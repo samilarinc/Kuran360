@@ -1526,6 +1526,9 @@
       {
         "date": "November 23, 2026",
         "bullets": [
+          "Prayer time widgets' text grows as you enlarge the widget, easy to read with weak eyesight; a tall Prayer times widget shows the times in two rows",
+          "New widget: prayer times on top, a verse's translation only below",
+          "Home screen widgets in the app's colors: a large gilded countdown, a thin rule under the current prayer, and verses in the app's Arabic and translation fonts",
           "New tafsir: Mawdudi's Tafhim al-Qur'an, with surah introductions and notes on the verses",
           "New tafsir: Ömer Nasuhi Bilmen's Kur'ân-ı Kerîm'in Türkçe Meâl-i Âlîsi ve Tefsiri, explaining each verse, with surah introductions",
           "A refreshed sign-in area on the Profile page: it says what signing in gives you, with a clean Google button and logo",
@@ -2524,7 +2527,7 @@
     "ongoingDescription": "Time left until the next prayer stays in the notification shade.",
     "ongoingTitleIos": "Countdown on the lock screen",
     "ongoingDescriptionIos": "Time left until the next prayer shows on the lock screen and in the Dynamic Island. iPhone shows it for up to 8 hours; it is renewed when you open the app.",
-    "ongoingUntil": "Until {{label}}",
+    "ongoingUntil": "{{label}} in",
     "collapsedTimesTitle": "Show times when collapsed",
     "locationNote": "Notifications follow the selected location: {{location}}.",
     "appOnly": "Notifications are only available in the Android and iPhone apps.",

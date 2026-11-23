@@ -12,8 +12,10 @@
   <string name="widget_verse_description">Arapçası ve mealiyle bir ayet; her vakitte, dokununca ya da sabit</string>
   <string name="widget_combined_label">Vakitler ve ayet</string>
   <string name="widget_combined_description">Üstte vakitler ve geri sayım, altta bir ayet</string>
+  <string name="widget_combined_meal_label">Vakitler ve meal</string>
+  <string name="widget_combined_meal_description">Üstte vakitler ve geri sayım, altta bir ayetin meali</string>
   <string name="widget_no_verse">Ayetler için Kuran360\'ı açın</string>
-  <string name="widget_preview_until">Öğle vaktine</string>
+  <string name="widget_preview_until">Öğle vaktine kalan</string>
   <string name="widget_preview_meal">Rahmân ve Rahîm olan Allah\'ın adıyla.</string>
   <string name="widget_preview_ref">Fatiha, 1</string>
   <string name="widget_preview_label_0">İmsak</string>

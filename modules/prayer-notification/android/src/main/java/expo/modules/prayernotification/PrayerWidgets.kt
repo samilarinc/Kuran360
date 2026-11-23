@@ -8,7 +8,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
 import android.os.SystemClock
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONObject
@@ -27,9 +29,28 @@ const val ACTION_WIDGET_NEXT_VERSE = "expo.modules.prayernotification.WIDGET_NEX
 
 private const val PRAYER_COUNT = 6
 
-private val WIDGET_CELL_IDS = intArrayOf(R.id.widget_cell_0, R.id.widget_cell_1, R.id.widget_cell_2, R.id.widget_cell_3, R.id.widget_cell_4, R.id.widget_cell_5)
 private val WIDGET_LABEL_IDS = intArrayOf(R.id.widget_label_0, R.id.widget_label_1, R.id.widget_label_2, R.id.widget_label_3, R.id.widget_label_4, R.id.widget_label_5)
 private val WIDGET_TIME_IDS = intArrayOf(R.id.widget_time_0, R.id.widget_time_1, R.id.widget_time_2, R.id.widget_time_3, R.id.widget_time_4, R.id.widget_time_5)
+private val WIDGET_RULE_IDS = intArrayOf(R.id.widget_rule_0, R.id.widget_rule_1, R.id.widget_rule_2, R.id.widget_rule_3, R.id.widget_rule_4, R.id.widget_rule_5)
+
+/**
+ * The times part's text sizes (widget_times_part.xml) are set for a content area of this size, a 4x1-like
+ * widget; bindTimes scales them all by one factor from the real size so they keep those proportions.
+ */
+private const val TIMES_BASE_WIDTH_DP = 274f
+private const val TIMES_BASE_HEIGHT_DP = 71f
+/** The same for the two-row times widget (widget_times_part_grid.xml): half the width, the height of two rows */
+private const val TIMES_GRID_BASE_WIDTH_DP = 137f
+private const val TIMES_GRID_BASE_HEIGHT_DP = 120f
+/** "Yatsı vaktine kalan" grows less than the rest, so it still fits next to the countdown */
+private const val TIMES_LABEL_MAX_SCALE = 1.3f
+private const val TIMES_LABEL_SIZE = 13f
+private const val TIMES_COUNTDOWN_SIZE = 22f
+private const val TIMES_CELL_LABEL_SIZE = 11f
+private const val TIMES_CELL_TIME_SIZE = 16f
+/** The widgets' padding (widget_times.xml, widget_combined*.xml) and, in the combined ones, the divider with its margins */
+private const val WIDGET_PADDING_DP = 10f
+private const val COMBINED_DIVIDER_DP = 17f
 
 /** Resizable (1x1 by default): the next prayer's name and the countdown to it. */
 class CountdownWidget : PrayerWidgetProvider()
@@ -43,11 +64,17 @@ class VerseWidget : PrayerWidgetProvider()
 /** Resizable (4x3 by default): the times on top, a verse below. */
 class CombinedWidget : PrayerWidgetProvider()
 
+/** Resizable (4x3 by default): the times on top, a verse's translation (no Arabic) below. */
+class CombinedMealWidget : PrayerWidgetProvider()
+
 /** Every widget is rebuilt together, so the providers only differ in their class (and layout, see PrayerWidgets). */
 open class PrayerWidgetProvider : AppWidgetProvider() {
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = PrayerWidgets.updateAll(context)
 
   override fun onDisabled(context: Context) = PrayerWidgets.updateAll(context)
+
+  /** Resized: the times part's text sizes follow the widget's size */
+  override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = PrayerWidgets.updateAll(context)
 }
 
 /** How the verse widgets pick their verse; set in the app's settings. */
@@ -105,20 +132,27 @@ object PrayerWidgets {
     val timesIds = widgetIds(context, manager, TimesWidget::class.java)
     val verseIds = widgetIds(context, manager, VerseWidget::class.java)
     val combinedIds = widgetIds(context, manager, CombinedWidget::class.java)
-    if (countdownIds.isEmpty() && timesIds.isEmpty() && verseIds.isEmpty() && combinedIds.isEmpty()) {
+    val combinedMealIds = widgetIds(context, manager, CombinedMealWidget::class.java)
+    if (countdownIds.isEmpty() && timesIds.isEmpty() && verseIds.isEmpty() && combinedIds.isEmpty() && combinedMealIds.isEmpty()) {
       cancelRefresh(context)
       return
     }
     val now = System.currentTimeMillis()
     val config = loadData(context)
     val times = config?.let { PrayerNotifier.computeState(it, now) }?.let { Times(config, it) }
-    val verseData = if (verseIds.isNotEmpty() || combinedIds.isNotEmpty()) loadVerses(context) else null
+    val verseData = if (verseIds.isNotEmpty() || combinedIds.isNotEmpty() || combinedMealIds.isNotEmpty()) loadVerses(context) else null
     val verse = verseData?.let { currentVerse(context, it, times) }
 
     if (countdownIds.isNotEmpty()) manager.updateAppWidget(countdownIds, countdownViews(context, times, now))
-    if (timesIds.isNotEmpty()) {
-      manager.updateAppWidget(timesIds, RemoteViews(context.packageName, R.layout.widget_times).apply {
-        bindTimes(this, times, now)
+    // The widgets with the times part are built one by one, for their own size
+    for (id in timesIds) {
+      val (width, height) = widgetSizeDp(manager, id).let { (w, h) -> w - 2 * WIDGET_PADDING_DP to h - 2 * WIDGET_PADDING_DP }
+      // Six times in a row, or in two rows of three when that lets the text grow larger (a tall, narrow widget)
+      val rowScale = timesScale(width, height)
+      val gridScale = timesScale(width, height, TIMES_GRID_BASE_WIDTH_DP, TIMES_GRID_BASE_HEIGHT_DP)
+      val grid = gridScale > rowScale
+      manager.updateAppWidget(id, RemoteViews(context.packageName, if (grid) R.layout.widget_times_grid else R.layout.widget_times).apply {
+        bindTimes(this, times, now, if (grid) gridScale else rowScale)
         setOnClickPendingIntent(R.id.widget_root, openAppIntent(context, "prayer-times"))
       })
     }
@@ -127,16 +161,50 @@ object PrayerWidgets {
         bindVerse(context, this, verseData, verse)
       })
     }
-    if (combinedIds.isNotEmpty()) {
-      manager.updateAppWidget(combinedIds, RemoteViews(context.packageName, R.layout.widget_combined).apply {
-        bindTimes(this, times, now)
+    for (id in combinedIds) {
+      manager.updateAppWidget(id, RemoteViews(context.packageName, R.layout.widget_combined).apply {
+        bindTimes(this, times, now, combinedTimesScale(manager, id))
         setOnClickPendingIntent(R.id.widget_times_part, openAppIntent(context, "prayer-times"))
         bindVerse(context, this, verseData, verse)
+      })
+    }
+    for (id in combinedMealIds) {
+      manager.updateAppWidget(id, RemoteViews(context.packageName, R.layout.widget_combined_meal).apply {
+        bindTimes(this, times, now, combinedTimesScale(manager, id))
+        setOnClickPendingIntent(R.id.widget_times_part, openAppIntent(context, "prayer-times"))
+        bindVerse(context, this, verseData, verse, showArabic = false)
       })
     }
 
     // No times for today: the app hasn't sent them yet, or the year's data ran out; JS sends new ones when the app opens
     if (times == null) cancelRefresh(context) else PrayerNotifier.scheduleScreenUpdate(context, times.state.refreshAt, refreshIntent(context))
+  }
+
+  /**
+   * The widget's size in dp, as in portrait (the smallest width and the largest height the launcher gives);
+   * 0 when the launcher hasn't told it yet.
+   */
+  private fun widgetSizeDp(manager: AppWidgetManager, id: Int): Pair<Float, Float> {
+    val options = manager.getAppWidgetOptions(id)
+    return options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).toFloat() to
+      options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).toFloat()
+  }
+
+  /** The times part's scale for a content area of this size; 1 (the layout's own sizes) when the size isn't known yet */
+  private fun timesScale(
+    widthDp: Float,
+    heightDp: Float,
+    baseWidthDp: Float = TIMES_BASE_WIDTH_DP,
+    baseHeightDp: Float = TIMES_BASE_HEIGHT_DP,
+  ): Float {
+    if (widthDp <= 0f || heightDp <= 0f) return 1f
+    return minOf(widthDp / baseWidthDp, heightDp / baseHeightDp).coerceIn(0.6f, 3f)
+  }
+
+  /** In the combined widgets the times part takes half the height under the padding and divider */
+  private fun combinedTimesScale(manager: AppWidgetManager, id: Int): Float {
+    val (width, height) = widgetSizeDp(manager, id)
+    return timesScale(width - 2 * WIDGET_PADDING_DP, (height - 2 * WIDGET_PADDING_DP - COMBINED_DIVIDER_DP) / 2)
   }
 
   private fun widgetIds(context: Context, manager: AppWidgetManager, provider: Class<out AppWidgetProvider>) =
@@ -158,8 +226,12 @@ object PrayerWidgets {
       setOnClickPendingIntent(R.id.widget_root, openAppIntent(context, "prayer-times"))
     }
 
-  /** The times part (widget_times_part.xml): the countdown to the next prayer and today's six times, the current one marked. */
-  private fun bindTimes(views: RemoteViews, times: Times?, now: Long) {
+  /**
+   * The times part (widget_times_part.xml): the countdown to the next prayer and today's six times, the
+   * current one marked. Text sizes are the layout's ones times `scale`, in dp so they fit the widget
+   * whatever the system font size (the widget grows instead).
+   */
+  private fun bindTimes(views: RemoteViews, times: Times?, now: Long, scale: Float) {
     val visibility = if (times == null) View.GONE else View.VISIBLE
     views.setViewVisibility(R.id.widget_times_header, visibility)
     views.setViewVisibility(R.id.widget_times_row, visibility)
@@ -168,20 +240,24 @@ object PrayerWidgets {
     val (config, state) = times.config to times.state
     views.setTextViewText(R.id.widget_next_label, config.untilFormat.replace("%s", config.labels[state.nextIndex]))
     startCountdown(views, R.id.widget_times_countdown, state.nextAt, now)
+    views.setTextViewTextSize(R.id.widget_next_label, TypedValue.COMPLEX_UNIT_DIP, TIMES_LABEL_SIZE * minOf(scale, TIMES_LABEL_MAX_SCALE))
+    views.setTextViewTextSize(R.id.widget_times_countdown, TypedValue.COMPLEX_UNIT_DIP, TIMES_COUNTDOWN_SIZE * scale)
     for (i in 0 until PRAYER_COUNT) {
       views.setTextViewText(WIDGET_LABEL_IDS[i], config.labels[i])
       views.setTextViewText(WIDGET_TIME_IDS[i], state.day.times[i])
-      views.setInt(WIDGET_CELL_IDS[i], "setBackgroundResource", if (i == state.currentIndex) R.drawable.widget_cell_current else 0)
+      views.setTextViewTextSize(WIDGET_LABEL_IDS[i], TypedValue.COMPLEX_UNIT_DIP, TIMES_CELL_LABEL_SIZE * scale)
+      views.setTextViewTextSize(WIDGET_TIME_IDS[i], TypedValue.COMPLEX_UNIT_DIP, TIMES_CELL_TIME_SIZE * scale)
+      views.setViewVisibility(WIDGET_RULE_IDS[i], if (i == state.currentIndex) View.VISIBLE else View.INVISIBLE)
     }
   }
 
   /**
-   * The verse part (widget_verse_part.xml). Tapping it shows a new verse in TAP mode and opens the
+   * The verse part (widget_verse_part.xml; widget_meal_part.xml with `showArabic` off). Tapping it shows a new verse in TAP mode and opens the
    * verse in the app otherwise; in TAP mode the reference line still opens it.
    */
-  private fun bindVerse(context: Context, views: RemoteViews, data: VerseData?, verse: WidgetVerse?) {
+  private fun bindVerse(context: Context, views: RemoteViews, data: VerseData?, verse: WidgetVerse?, showArabic: Boolean = true) {
     val visibility = if (verse == null) View.GONE else View.VISIBLE
-    views.setViewVisibility(R.id.widget_verse_arabic, visibility)
+    views.setViewVisibility(R.id.widget_verse_arabic, if (showArabic) visibility else View.GONE)
     views.setViewVisibility(R.id.widget_verse_meal, visibility)
     views.setViewVisibility(R.id.widget_verse_footer, visibility)
     views.setViewVisibility(R.id.widget_verse_empty, if (verse == null) View.VISIBLE else View.GONE)

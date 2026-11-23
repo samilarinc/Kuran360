@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home screen widget colors; values-night has the dark mode ones -->
+<!-- Home screen widget colors, from the app palette (src/theme/index.ts): paper, ink green text, gilding; values-night has the dark mode ones -->
 <resources>
-  <color name="widget_background">#E62E7D32</color>
-  <color name="widget_text">#FFFFFFFF</color>
-  <color name="widget_text_secondary">#CCFFFFFF</color>
-  <color name="widget_text_meal">#E6FFFFFF</color>
-  <color name="widget_text_hint">#99FFFFFF</color>
-  <color name="widget_divider">#33FFFFFF</color>
-  <color name="widget_cell_current">#33FFFFFF</color>
+  <color name="widget_background">#F5FAFBF7</color>
+  <color name="widget_text">#FF1B2420</color>
+  <color name="widget_text_secondary">#FF5D6862</color>
+  <color name="widget_text_meal">#FF2C3832</color>
+  <color name="widget_text_hint">#FF8A948E</color>
+  <color name="widget_divider">#4D966B22</color>
+  <!-- Gilding: the countdown, the current prayer's rule and the verse reference -->
+  <color name="widget_accent">#FF966B22</color>
   <!-- Ongoing prayer times notification, for the light shade -->
   <color name="notification_text">#DE000000</color>
   <color name="notification_text_secondary">#8A000000</color>

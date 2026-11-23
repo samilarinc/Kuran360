@@ -59,9 +59,13 @@ function withReleaseMinify(config) {
     });
 }
 
+// APP_VARIANT=dev builds a separate "Kuran360 Dev" app (scripts/run_android_dev.sh) that installs next to
+// the Play Store one, so native changes can be tried on a phone without replacing it
+const IS_DEV_VARIANT = process.env.APP_VARIANT === 'dev';
+
 export default ({ config }) => ({
     ...config,
-    name: "Kuran360",
+    name: IS_DEV_VARIANT ? "Kuran360 Dev" : "Kuran360",
     owner: "msarinc",
     slug: "kuran360",
     version: "1.0.0",
@@ -126,7 +130,7 @@ export default ({ config }) => ({
             foregroundImage: "./public/favicon.png",
             backgroundColor: "#2E7D32"
         },
-        package: "com.kuran360",
+        package: IS_DEV_VARIANT ? "com.kuran360.dev" : "com.kuran360",
         softwareKeyboardLayoutMode: "pan",
         // expo-sensors declares this for its pedometer; shake detection only uses the accelerometer,
         // and Google Play treats apps holding it as health apps

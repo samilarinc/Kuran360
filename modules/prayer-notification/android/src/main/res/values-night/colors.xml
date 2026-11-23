@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Dark mode widget colors: a dark surface with the app's green for the current prayer, instead of
-  the light green some launchers (MIUI/HyperOS) recolor on their own and leave hard to read.
+  Dark mode widget colors: the app's binding green-black with gilding, a dark surface instead of
+  the light one some launchers (MIUI/HyperOS) recolor on their own and leave hard to read.
 -->
 <resources>
-  <color name="widget_background">#F21B211C</color>
-  <color name="widget_text">#FFF1F5F1</color>
-  <color name="widget_text_secondary">#FFB5C7B6</color>
-  <color name="widget_text_meal">#FFDCE5DC</color>
-  <color name="widget_text_hint">#FF8FA391</color>
-  <color name="widget_divider">#33FFFFFF</color>
-  <color name="widget_cell_current">#8C2E7D32</color>
+  <color name="widget_background">#F00E1512</color>
+  <color name="widget_text">#FFE6EAE5</color>
+  <color name="widget_text_secondary">#FF9AA69F</color>
+  <color name="widget_text_meal">#FFCBD3CD</color>
+  <color name="widget_text_hint">#FF7F8B84</color>
+  <color name="widget_divider">#40D2A857</color>
+  <!-- Gilding: the countdown, the current prayer's rule and the verse reference -->
+  <color name="widget_accent">#FFD2A857</color>
   <!-- Ongoing prayer times notification, for the dark shade (MIUI/HyperOS recolors fixed light-theme colors poorly) -->
   <color name="notification_text">#FFF1F5F1</color>
   <color name="notification_text_secondary">#FFB5C7B6</color>

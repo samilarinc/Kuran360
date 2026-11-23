@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Times and translation widget: the times on top, a verse's translation below (see widget_times_part and widget_meal_part) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+  <include
+      layout="@layout/widget_times_part"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1" />
+
+  <!-- Divider; a FrameLayout since plain Views aren't allowed in widgets -->
+  <FrameLayout
+      android:layout_width="match_parent"
+      android:layout_height="1dp"
+      android:layout_marginStart="24dp"
+      android:layout_marginTop="8dp"
+      android:layout_marginEnd="24dp"
+      android:layout_marginBottom="8dp"
+      android:background="@color/widget_divider" />
+
+  <include
+      layout="@layout/widget_meal_part"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1" />
+</LinearLayout>

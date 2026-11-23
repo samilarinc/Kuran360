@@ -15,11 +15,12 @@
       android:layout_width="match_parent"
       android:layout_height="0dp"
       android:layout_weight="3"
-      android:autoSizeMaxTextSize="24sp"
+      android:autoSizeMaxTextSize="28sp"
       android:autoSizeMinTextSize="9sp"
       android:autoSizeTextType="uniform"
       android:gravity="center"
-      android:lineSpacingMultiplier="1.15"
+      android:fontFamily="@font/widget_arabic"
+      android:lineSpacingMultiplier="1.05"
       android:text="@string/widget_preview_arabic"
       android:textColor="@color/widget_text"
       android:textDirection="rtl"
@@ -34,7 +35,9 @@
       android:autoSizeMaxTextSize="15sp"
       android:autoSizeMinTextSize="8sp"
       android:autoSizeTextType="uniform"
+      android:fontFamily="@font/widget_meal"
       android:gravity="center"
+      android:lineSpacingMultiplier="1.1"
       android:text="@string/widget_preview_meal"
       android:textColor="@color/widget_text_meal"
       android:textSize="12sp" />
@@ -59,9 +62,8 @@
         android:gravity="start|center_vertical"
         android:maxLines="1"
         android:text="@string/widget_preview_ref"
-        android:textColor="@color/widget_text_secondary"
-        android:textSize="11sp"
-        android:textStyle="bold" />
+        android:textColor="@color/widget_accent"
+        android:textSize="11sp" />
 
     <TextView
         android:id="@+id/widget_verse_hint"

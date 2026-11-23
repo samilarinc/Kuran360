@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Times widget, tall: the countdown and today's six times in two rows (see widget_times_part_grid) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+  <include
+      layout="@layout/widget_times_part_grid"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent" />
+</LinearLayout>

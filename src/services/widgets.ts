@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { TFunction } from 'i18next';
 import { getSurahsList, loadVerse } from '@/data/quranData';
 import { getSurahNameByNumber } from '@/utils/surahName';
+import { getSpacedArabicText } from '@/utils/arabicText';
 import { WidgetVerseMode } from '@/types';
 import { PrayerNotification, PrayerWidgetVerses } from '../../modules/prayer-notification';
 
@@ -51,7 +52,7 @@ const toWidgetVerse = async (ref: { surah: number; verse: number }, translation:
         surah: ref.surah,
         verse: ref.verse,
         ref: t('widgets.verseRef', { surah: getSurahNameByNumber(t, ref.surah), verse: ref.verse }),
-        arabic: verse.arabicText,
+        arabic: getSpacedArabicText(verse),
         meal: verse.allTranslations?.[translation] || verse.translation,
     };
 };

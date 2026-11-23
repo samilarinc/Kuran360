@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The current prayer's cell in the widgets -->
+<!-- The gilded rule under the current prayer's time in the widgets, like the app's segmented control -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-  <solid android:color="@color/widget_cell_current" />
-  <corners android:radius="8dp" />
+  <solid android:color="@color/widget_accent" />
+  <corners android:radius="1dp" />
 </shape>

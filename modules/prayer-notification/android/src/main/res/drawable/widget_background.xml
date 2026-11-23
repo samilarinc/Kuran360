@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget background: the app's green, slightly see-through like other home screen widgets -->
+<!-- Widget background: the app's paper (binding green-black in dark mode), slightly see-through like other home screen widgets -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
   <solid android:color="@color/widget_background" />
   <corners android:radius="18dp" />

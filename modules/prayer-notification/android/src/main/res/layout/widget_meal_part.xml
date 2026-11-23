@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Verse part of the times and translation widget: like widget_verse_part, with the translation only.
+  The Arabic view stays (gone) since bindVerse fills the same ids; text auto-sizes to the widget's size.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_verse_part"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+  <TextView
+      android:id="@+id/widget_verse_arabic"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="3"
+      android:visibility="gone"
+      android:autoSizeMaxTextSize="28sp"
+      android:autoSizeMinTextSize="9sp"
+      android:autoSizeTextType="uniform"
+      android:gravity="center"
+      android:fontFamily="@font/widget_arabic"
+      android:lineSpacingMultiplier="1.05"
+      android:text="@string/widget_preview_arabic"
+      android:textColor="@color/widget_text"
+      android:textDirection="rtl"
+      android:textSize="16sp" />
+
+  <TextView
+      android:id="@+id/widget_verse_meal"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="5"
+      android:autoSizeMaxTextSize="19sp"
+      android:autoSizeMinTextSize="8sp"
+      android:autoSizeTextType="uniform"
+      android:fontFamily="@font/widget_meal"
+      android:gravity="center"
+      android:lineSpacingMultiplier="1.1"
+      android:text="@string/widget_preview_meal"
+      android:textColor="@color/widget_text_meal"
+      android:textSize="12sp" />
+
+  <LinearLayout
+      android:id="@+id/widget_verse_footer"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:layout_marginTop="4dp"
+      android:gravity="center_vertical"
+      android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/widget_verse_ref"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:autoSizeMaxTextSize="12sp"
+        android:autoSizeMinTextSize="7sp"
+        android:autoSizeTextType="uniform"
+        android:gravity="start|center_vertical"
+        android:maxLines="1"
+        android:text="@string/widget_preview_ref"
+        android:textColor="@color/widget_accent"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/widget_verse_hint"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:autoSizeMaxTextSize="11sp"
+        android:autoSizeMinTextSize="7sp"
+        android:autoSizeTextType="uniform"
+        android:gravity="end|center_vertical"
+        android:maxLines="1"
+        android:textColor="@color/widget_text_hint"
+        android:textSize="10sp"
+        android:visibility="gone" />
+  </LinearLayout>
+
+  <!-- Until the app has sent the verses (or the Quran data isn't downloaded yet) -->
+  <TextView
+      android:id="@+id/widget_verse_empty"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:autoSizeMaxTextSize="16sp"
+      android:autoSizeMinTextSize="9sp"
+      android:autoSizeTextType="uniform"
+      android:gravity="center"
+      android:maxLines="3"
+      android:text="@string/widget_no_verse"
+      android:textColor="@color/widget_text"
+      android:textSize="11sp"
+      android:visibility="gone" />
+</LinearLayout>

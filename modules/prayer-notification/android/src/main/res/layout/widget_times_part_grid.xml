@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Times part of the times widget when it's tall and narrow: as widget_times_part.xml, with the six times in
+  two rows of three so each gets twice the width (PrayerWidgets picks the layout that lets the text grow
+  larger). The text sizes are the ones for the base size TIMES_GRID_BASE_*_DP; bindTimes scales them.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_times_part"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:orientation="vertical">
+
+  <LinearLayout
+      android:id="@+id/widget_times_header"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="center_vertical"
+      android:orientation="horizontal"
+      android:paddingStart="2dp"
+      android:paddingEnd="2dp">
+
+    <TextView
+        android:id="@+id/widget_next_label"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/widget_preview_until"
+        android:textColor="@color/widget_text_secondary"
+        android:textSize="13sp" />
+
+    <Chronometer
+        android:id="@+id/widget_times_countdown"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:fontFeatureSettings="tnum"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/widget_accent"
+        android:textSize="22sp" />
+  </LinearLayout>
+
+  <!-- The six times in two rows of three, so each gets twice the width -->
+  <LinearLayout
+      android:id="@+id/widget_times_row"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="8dp"
+      android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+      <LinearLayout
+          android:id="@+id/widget_cell_0"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:gravity="center_horizontal"
+          android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_label_0"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_preview_label_0"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/widget_time_0"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_preview_time_0"
+            android:textColor="@color/widget_text"
+            android:textSize="16sp" />
+
+        <!-- The current prayer's gilded rule; a FrameLayout since plain Views aren't allowed in widgets -->
+        <FrameLayout
+            android:id="@+id/widget_rule_0"
+            android:layout_width="22dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/widget_cell_current"
+            android:visibility="invisible" />
+      </LinearLayout>
+      <LinearLayout
+          android:id="@+id/widget_cell_1"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:gravity="center_horizontal"
+          android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_label_1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_preview_label_1"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/widget_time_1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_preview_time_1"
+            android:textColor="@color/widget_text"
+            android:textSize="16sp" />
+
+        <!-- The current prayer's gilded rule; a FrameLayout since plain Views aren't allowed in widgets -->
+        <FrameLayout
+            android:id="@+id/widget_rule_1"
+            android:layout_width="22dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/widget_cell_current"
+            android:visibility="invisible" />
+      </LinearLayout>
+      <LinearLayout
+          android:id="@+id/widget_cell_2"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:gravity="center_horizontal"
+          android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_label_2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_preview_label_2"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/widget_time_2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_preview_time_2"
+            android:textColor="@color/widget_text"
+            android:textSize="16sp" />
+
+        <!-- The current prayer's gilded rule; a FrameLayout since plain Views aren't allowed in widgets -->
+        <FrameLayout
+            android:id="@+id/widget_rule_2"
+            android:layout_width="22dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/widget_cell_current"
+            android:visibility="invisible" />
+      </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+      <LinearLayout
+          android:id="@+id/widget_cell_3"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:gravity="center_horizontal"
+          android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_label_3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_preview_label_3"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/widget_time_3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_preview_time_3"
+            android:textColor="@color/widget_text"
+            android:textSize="16sp" />
+
+        <!-- The current prayer's gilded rule; a FrameLayout since plain Views aren't allowed in widgets -->
+        <FrameLayout
+            android:id="@+id/widget_rule_3"
+            android:layout_width="22dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/widget_cell_current"
+            android:visibility="invisible" />
+      </LinearLayout>
+      <LinearLayout
+          android:id="@+id/widget_cell_4"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:gravity="center_horizontal"
+          android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_label_4"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_preview_label_4"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/widget_time_4"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_preview_time_4"
+            android:textColor="@color/widget_text"
+            android:textSize="16sp" />
+
+        <!-- The current prayer's gilded rule; a FrameLayout since plain Views aren't allowed in widgets -->
+        <FrameLayout
+            android:id="@+id/widget_rule_4"
+            android:layout_width="22dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/widget_cell_current"
+            android:visibility="invisible" />
+      </LinearLayout>
+      <LinearLayout
+          android:id="@+id/widget_cell_5"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:gravity="center_horizontal"
+          android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_label_5"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_preview_label_5"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/widget_time_5"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_preview_time_5"
+            android:textColor="@color/widget_text"
+            android:textSize="16sp" />
+
+        <!-- The current prayer's gilded rule; a FrameLayout since plain Views aren't allowed in widgets -->
+        <FrameLayout
+            android:id="@+id/widget_rule_5"
+            android:layout_width="22dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/widget_cell_current"
+            android:visibility="invisible" />
+      </LinearLayout>
+    </LinearLayout>
+  </LinearLayout>
+
+  <!-- Until the app has sent the times -->
+  <TextView
+      android:id="@+id/widget_times_empty"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:autoSizeMaxTextSize="16sp"
+      android:autoSizeMinTextSize="9sp"
+      android:autoSizeTextType="uniform"
+      android:gravity="center"
+      android:maxLines="3"
+      android:text="@string/widget_no_data"
+      android:textColor="@color/widget_text"
+      android:textSize="11sp"
+      android:visibility="gone" />
+</LinearLayout>
