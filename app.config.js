@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { withGradleProperties, withAppBuildGradle } from '@expo/config-plugins';
+import { withGradleProperties, withAppBuildGradle, withAndroidManifest } from '@expo/config-plugins';
 
 function withReleaseSigningConfig(config) {
     config = withGradleProperties(config, (c) => {
@@ -38,6 +38,21 @@ function withReleaseSigningConfig(config) {
     });
 
     return config;
+}
+
+// The portrait lock (orientation: "portrait") makes Play treat android.hardware.screen.portrait as
+// required, and it blocks the release since that hides the app from desktops, XR headsets and some
+// tablets. Declared optional, the app still opens in portrait wherever it's installed.
+function withOptionalPortraitScreen(config) {
+    return withAndroidManifest(config, (c) => {
+        const manifest = c.modResults.manifest;
+        const features = (manifest['uses-feature'] ||= []);
+        const name = 'android.hardware.screen.portrait';
+        const existing = features.find(f => f.$['android:name'] === name);
+        if (existing) existing.$['android:required'] = 'false';
+        else features.push({ $: { 'android:name': name, 'android:required': 'false' } });
+        return c;
+    });
 }
 
 // R8 shrinking and obfuscation for release builds: Google Play flags apps whose DEX code is barely optimized
@@ -168,7 +183,8 @@ export default ({ config }) => ({
         // The home screen widgets' WidgetKit extension, from targets/PrayerWidgets
         "@bacons/apple-targets",
         withReleaseSigningConfig,
-        withReleaseMinify
+        withReleaseMinify,
+        withOptionalPortraitScreen
     ],
     extra: {
         ...(config?.extra || {}),
