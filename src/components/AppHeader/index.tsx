@@ -35,6 +35,8 @@ interface AppHeaderProps {
     showHomeButton?: boolean;
     onHomePress?: () => void;
     fontSizeToggle?: React.ReactNode;
+    /** Screen-specific buttons placed after the font size toggle (e.g. HeaderIconButton) */
+    extraControls?: React.ReactNode;
     children?: React.ReactNode;
 }
 
@@ -47,6 +49,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     showHomeButton = false,
     onHomePress,
     fontSizeToggle,
+    extraControls,
     children,
 }) => {
     const { theme } = useTheme();
@@ -78,6 +81,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     const controls = (
         <>
             {fontSizeControl}
+            {extraControls}
             <HeaderReciterButton onPress={() => setReciterPickerVisible(true)} />
             <LanguageSelector
                 compact

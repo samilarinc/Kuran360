@@ -8,6 +8,8 @@ import {
     ScrollView,
     SafeAreaView,
     PanResponder,
+    GestureResponderEvent,
+    PanResponderGestureState,
     Animated,
 } from 'react-native';
 import { Verse } from '../Verse';
@@ -27,6 +29,8 @@ const initialDimensions = getScreenDimensions();
 interface PaginatedVerseViewProps {
     verses: VerseType[];
     initialVerseIndex?: number;
+    /** Passed to each Verse: show only the translations */
+    translationOnly?: boolean;
     onVerseChange?: (verseIndex: number) => void;
     navigation?: any;
 }
@@ -34,6 +38,7 @@ interface PaginatedVerseViewProps {
 export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(({
     verses,
     initialVerseIndex = 0,
+    translationOnly = false,
     onVerseChange,
     navigation,
 }) => {
@@ -183,9 +188,11 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
         }
     };
 
-    // Enhanced pan responder for smooth swipe animations
-    const panResponder = PanResponder.create({
-        onMoveShouldSetPanResponder: (evt, gestureState) => {
+    // Swipe handlers, renewed every render so they see the current verse and state. The pan responder below
+    // is created once and calls into them: a responder created per render lost the gesture whenever the view
+    // re-rendered mid-swipe (a timer, the audio state) and the card jumped back to where the swipe started.
+    const swipeHandlers = {
+        onMoveShouldSetPanResponder: (_evt: GestureResponderEvent, gestureState: PanResponderGestureState) => {
             // More sensitive detection for phones
             const minSwipeDistance = isMobileScreen ? 15 : 20;
             return !isAnimating && Math.abs(gestureState.dx) > Math.abs(gestureState.dy) && Math.abs(gestureState.dx) > minSwipeDistance;
@@ -194,7 +201,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
             // User started swiping - temporarily disable auto-tracking
             setIsUserNavigating(true);
         },
-        onPanResponderMove: (evt, gestureState) => {
+        onPanResponderMove: (_evt: GestureResponderEvent, gestureState: PanResponderGestureState) => {
             if (isAnimating) return;
 
             const { dx } = gestureState;
@@ -220,7 +227,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
             // Update translation in real-time
             translateX.setValue(restOffset(currentVerseIndex) + clampedDx);
         },
-        onPanResponderRelease: (evt, gestureState) => {
+        onPanResponderRelease: (_evt: GestureResponderEvent, gestureState: PanResponderGestureState) => {
             if (isAnimating) return;
 
             const { dx, vx } = gestureState;
@@ -288,7 +295,30 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
                 });
             }
         },
-    });
+        // Another view took the gesture over (the system, a parent): put the card back
+        onPanResponderTerminate: () => {
+            Animated.spring(translateX, {
+                toValue: restOffset(currentVerseIndex),
+                useNativeDriver: true,
+                tension: 150,
+                friction: 8,
+            }).start(() => {
+                setIsAnimating(false);
+                setTimeout(() => setIsUserNavigating(false), 500);
+            });
+        },
+    };
+    const swipeHandlersRef = useRef(swipeHandlers);
+    swipeHandlersRef.current = swipeHandlers;
+    const panResponder = useRef(PanResponder.create({
+        onMoveShouldSetPanResponder: (evt, gestureState) => swipeHandlersRef.current.onMoveShouldSetPanResponder(evt, gestureState),
+        onPanResponderGrant: () => swipeHandlersRef.current.onPanResponderGrant(),
+        onPanResponderMove: (evt, gestureState) => swipeHandlersRef.current.onPanResponderMove(evt, gestureState),
+        onPanResponderRelease: (evt, gestureState) => swipeHandlersRef.current.onPanResponderRelease(evt, gestureState),
+        onPanResponderTerminate: () => swipeHandlersRef.current.onPanResponderTerminate(),
+        // Keep a started swipe: the verse's vertical ScrollView must not take it over halfway
+        onPanResponderTerminationRequest: () => false,
+    })).current;
 
     const currentVerse = verses[currentVerseIndex];
 
@@ -378,6 +408,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
                                         surahVerseCount={verses.length}
                                         showBookmarkButton={!!user}
                                         navigation={navigation}
+                                        translationOnly={translationOnly}
                                     />
                                 </ScrollView>
                             </View>

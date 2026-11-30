@@ -112,11 +112,22 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing?.surahNumber, playing?.number]);
 
-  const translationOptions: TranslationPickerOption[] = useMemo(() => [
-    { id: NO_TRANSLATION_ID, label: t('quranPageScreen.noTranslation') },
-    { id: WORD_BY_WORD_TRANSLATION_ID, label: t('quranPageScreen.wordByWordTranslation') },
-    ...availableTranslations.map(name => ({ id: name, label: name })),
-  ], [availableTranslations, t]);
+  // The favorite and the translations chosen in the settings come first, each with a note saying why
+  const { favoriteTranslation, selectedTranslations } = settings;
+  const translationOptions: TranslationPickerOption[] = useMemo(() => {
+    const pinned = [favoriteTranslation, ...selectedTranslations.filter(name => name !== favoriteTranslation)]
+      .filter(name => availableTranslations.includes(name));
+    return [
+      { id: NO_TRANSLATION_ID, label: t('quranPageScreen.noTranslation') },
+      { id: WORD_BY_WORD_TRANSLATION_ID, label: t('quranPageScreen.wordByWordTranslation') },
+      ...pinned.map(name => ({
+        id: name,
+        label: name,
+        note: t(name === favoriteTranslation ? 'quranPageScreen.favoriteTranslationNote' : 'quranPageScreen.selectedTranslationNote'),
+      })),
+      ...availableTranslations.filter(name => !pinned.includes(name)).map(name => ({ id: name, label: name })),
+    ];
+  }, [availableTranslations, favoriteTranslation, selectedTranslations, t]);
 
   const selectedTranslationLabel = translationOptions.find(o => o.id === settings.quranPageTranslation)?.label
     ?? t('quranPageScreen.noTranslation');

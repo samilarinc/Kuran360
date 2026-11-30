@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, Modal, Pressable, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SPACING } from '@/theme';
 import { useTranslation } from 'react-i18next';
 import { CircleDot, SkipForward, Repeat, Repeat1, ListEnd, Play, Pause, Square, LocateFixed, LocateOff, type LucideIcon } from 'lucide-react-native';
 import { useGlobalAudio } from '@/contexts/AudioContext';
@@ -26,14 +28,15 @@ const PLAY_MODES: { key: PlayMode; Icon: LucideIcon; settings: Partial<AppSettin
 const getPlayMode = ({ autoplayEnabled, audioPlayMode }: AppSettings): PlayMode =>
     !autoplayEnabled && audioPlayMode !== 'loopVerse' ? 'singleVerse' : audioPlayMode;
 
-const PLAYBACK_RATES = [1.0, 1.25, 1.5, 1.75, 2.0];
+// Chosen from a sheet: seven rates are too many to cycle through with taps
+const PLAYBACK_RATES = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 const HINT_DURATION_MS = 2000;
 const ICON_SIZE = 18;
 
 export const GlobalAudioBar: React.FC = () => {
     const { audioState, togglePlayPause, stop, changePlaybackRate } = useGlobalAudio();
     const { settings, updateSettings } = useSettings();
-    const { theme } = useTheme();
+    const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
     const { t } = useTranslation();
     const { goToSurahVerse } = useNavigationHelpers();
@@ -59,11 +62,13 @@ export const GlobalAudioBar: React.FC = () => {
         showHint(t(`audioBar.modes.${next.key}`));
     }, [currentModeIndex, updateSettings, showHint, t]);
 
-    const handlePlaybackRateChange = useCallback(async () => {
-        const nextRate = PLAYBACK_RATES[(PLAYBACK_RATES.indexOf(settings.playbackRate) + 1) % PLAYBACK_RATES.length];
-        updateSettings({ playbackRate: nextRate });
-        await changePlaybackRate(nextRate);
-    }, [settings.playbackRate, updateSettings, changePlaybackRate]);
+    const [rateSheetVisible, setRateSheetVisible] = useState(false);
+    const insets = useSafeAreaInsets();
+    const handlePlaybackRateChange = useCallback(async (rate: number) => {
+        setRateSheetVisible(false);
+        updateSettings({ playbackRate: rate });
+        await changePlaybackRate(rate);
+    }, [updateSettings, changePlaybackRate]);
 
     const handleTrackingToggle = useCallback(async () => {
         const enabled = !settings.audioTrackingEnabled;
@@ -76,6 +81,9 @@ export const GlobalAudioBar: React.FC = () => {
     }, [settings.audioTrackingEnabled, updateSettings, showHint, t, audioState.currentVerse, goToSurahVerse]);
 
     const verse = audioState.currentVerse;
+    const handleGoToVerse = useCallback(() => {
+        if (verse) goToSurahVerse(verse.surahNumber, verse.number - 1);
+    }, [verse, goToSurahVerse]);
     const title = useMemo(
         () => (verse ? `${getSurahNameByNumber(t, verse.surahNumber)} · ${t('audioBar.verse', { number: verse.number })}` : ''),
         [verse, t],
@@ -95,7 +103,12 @@ export const GlobalAudioBar: React.FC = () => {
 
     return (
         <View style={styles.audioBar}>
-            <View style={styles.info}>
+            <TouchableOpacity
+                style={styles.info}
+                onPress={handleGoToVerse}
+                accessibilityRole="button"
+                accessibilityLabel={t('audioBar.goToVerse', { title })}
+            >
                 {hint ? (
                     <Text style={styles.hint} numberOfLines={2}>{hint}</Text>
                 ) : (
@@ -104,7 +117,7 @@ export const GlobalAudioBar: React.FC = () => {
                         <Text style={styles.status} numberOfLines={1}>{status}</Text>
                     </>
                 )}
-            </View>
+            </TouchableOpacity>
 
             <View style={styles.controls}>
                 <TouchableOpacity
@@ -131,7 +144,7 @@ export const GlobalAudioBar: React.FC = () => {
 
                 <TouchableOpacity
                     style={styles.rateButton}
-                    onPress={handlePlaybackRateChange}
+                    onPress={() => setRateSheetVisible(true)}
                     accessibilityLabel={t('audioBar.speed', { rate: settings.playbackRate })}
                 >
                     <Text style={styles.rateText}>{settings.playbackRate}x</Text>
@@ -155,6 +168,40 @@ export const GlobalAudioBar: React.FC = () => {
                     )}
                 </TouchableOpacity>
             </View>
+
+            <Modal visible={rateSheetVisible} animationType="slide" transparent onRequestClose={() => setRateSheetVisible(false)}>
+                <View style={common.sheetOverlay}>
+                    <Pressable style={StyleSheet.absoluteFill} onPress={() => setRateSheetVisible(false)} accessibilityLabel={t('audioBar.close')} />
+                    <View style={[common.sheetContainer, { paddingBottom: SPACING.lg + insets.bottom }]}>
+                        <View style={common.sheetHandle} />
+                        <View style={[common.pickerHeader, styles.rateSheetHeader]}>
+                            <Text style={common.pickerHeaderTitle}>{t('audioBar.speedTitle')}</Text>
+                            <TouchableOpacity onPress={() => setRateSheetVisible(false)} style={common.pickerCloseButton} accessibilityLabel={t('audioBar.close')}>
+                                <Text style={common.pickerCloseButtonText}>✕</Text>
+                            </TouchableOpacity>
+                        </View>
+                        <View style={styles.rateSheetBody}>
+                            <View style={common.segmented} accessibilityRole="radiogroup">
+                                {PLAYBACK_RATES.map(rate => {
+                                    const active = rate === settings.playbackRate;
+                                    return (
+                                        <TouchableOpacity
+                                            key={rate}
+                                            style={[common.segment, active && common.segmentActive]}
+                                            onPress={() => handlePlaybackRateChange(rate)}
+                                            accessibilityRole="radio"
+                                            accessibilityState={{ selected: active }}
+                                        >
+                                            <Text style={[common.segmentText, active && common.segmentTextActive]} numberOfLines={1}>{rate}x</Text>
+                                            {active && <View style={common.segmentGilding} />}
+                                        </TouchableOpacity>
+                                    );
+                                })}
+                            </View>
+                        </View>
+                    </View>
+                </View>
+            </Modal>
         </View>
     );
 };

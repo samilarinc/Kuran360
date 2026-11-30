@@ -28,7 +28,7 @@
         android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"
         android:textSize="17sp"
         android:textStyle="bold"
-        android:textColor="@color/notification_text" />
+        android:textColor="@color/notification_countdown" />
 
     <TextView
         android:id="@+id/prayer_kerahat"

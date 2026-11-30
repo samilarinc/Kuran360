@@ -35,6 +35,7 @@ const NOTIFICATION_SETTINGS_KEY = 'prayerTimes.notificationSettings';
 export const TRAVEL_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 /** ...and only looks the place up again after moving this far, so the geocoder is rarely called. */
 const TRAVEL_MIN_DISTANCE_KM = 10;
+const LAST_KNOWN_MAX_AGE_MS = 5 * 60 * 1000;
 
 /** The saved location, or İstanbul when none is saved (or it is no longer in the list). */
 export const findPrayerLocation = (id?: string): PrayerLocation =>
@@ -230,13 +231,19 @@ export type DetectResult =
     | { status: 'denied' }
     | { status: 'notFound' };
 
+/**
+ * The device's position: the cached fix only when it is a few minutes old, else a fresh one. An older
+ * cached fix can be from the city the user has just left and switch the location back there.
+ */
+const getRecentPosition = async () =>
+    (await Location.getLastKnownPositionAsync({ maxAge: LAST_KNOWN_MAX_AGE_MS, requiredAccuracy: 5000 }).catch(() => null)) ??
+    (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+
 /** Finds the location for the device's position; asks for location permission unless `silent`. */
 export const detectPrayerLocation = async (silent = false): Promise<DetectResult> => {
     const permission = silent ? await Location.getForegroundPermissionsAsync() : await Location.requestForegroundPermissionsAsync();
     if (!permission.granted) return { status: 'denied' };
-    const position =
-        (await Location.getLastKnownPositionAsync({ maxAge: TRAVEL_CHECK_INTERVAL_MS / 4 }).catch(() => null)) ??
-        (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+    const position = await getRecentPosition();
     const coords = { latitude: position.coords.latitude, longitude: position.coords.longitude };
     const place = await reverseGeocode(coords);
     const location = place && matchPrayerLocation(place);
@@ -264,9 +271,7 @@ export const checkTravelLocation = async (currentId: string | undefined): Promis
     const last: { latitude: number; longitude: number; at: number; id: string } | null = stored ? JSON.parse(stored) : null;
     if (last && Date.now() - last.at < TRAVEL_CHECK_INTERVAL_MS) return null;
 
-    const position =
-        (await Location.getLastKnownPositionAsync({ maxAge: TRAVEL_CHECK_INTERVAL_MS }).catch(() => null)) ??
-        (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+    const position = await getRecentPosition();
     const coords = { latitude: position.coords.latitude, longitude: position.coords.longitude };
     if (last && last.id === currentId && getDistanceKm(last, coords) < TRAVEL_MIN_DISTANCE_KM) {
         await AsyncStorage.setItem(TRAVEL_LAST_CHECK_KEY, JSON.stringify({ ...last, at: Date.now() }));

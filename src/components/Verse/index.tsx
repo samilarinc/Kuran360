@@ -12,7 +12,8 @@ import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserData } from '@/contexts/UserDataContext';
-import { getFontOption, getArabicFontFamily } from '@/constants/fonts';
+import { getFontOption, getArabicFontFamily, DEFAULT_SURAH_FONT_SIZE } from '@/constants/fonts';
+import { FONT_SIZES, arabicMarkRoom } from '@/theme';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useActiveWord } from '@/hooks/useActiveWordIndex';
 import { RecitedBackdrop, SpokenWordMarker, useHiddenWordStyle } from '../SpokenWordMarker';
@@ -56,7 +57,7 @@ const InlineArabicWithHover: React.FC<{
   // spacing is the same whether or not the verse plays (the recited word's marker needs the room under it).
   // In that case it mimics a plain paragraph: no word padding and a real Arabic space.
   const hasHoverWords = inlineWordTranslations && verse.wordTranslations.length > 0;
-  const arabicLineStyle = { fontFamily: arabicFontFamily, fontSize: surahFontSize, lineHeight: surahFontSize * 1.5 };
+  const arabicLineStyle = { fontFamily: arabicFontFamily, fontSize: surahFontSize, lineHeight: surahFontSize * 1.5, ...arabicMarkRoom(surahFontSize) };
   const wordStyle = [common.arabicText, arabicLineStyle, hasHoverWords && styles.inlineArabicWord];
 
   // Source text has no spaces; each segment is one listed word plus any particle folded into its translation
@@ -153,9 +154,11 @@ interface VerseProps {
   label?: string;
   /** false hides the bookmark, translations and tafsir buttons; the play button stays */
   showActions?: boolean;
+  /** Translation-only reading: just the translations, sized with the surah font size; no Arabic, transliteration, word boxes or memorization */
+  translationOnly?: boolean;
 }
 
-export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, surahVerseCount, showBookmarkButton = false, showMemorization = true, navigation, label, showActions = true }) => {
+export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, surahVerseCount, showBookmarkButton = false, showMemorization = true, navigation, label, showActions = true, translationOnly = false }) => {
   const { settings } = useSettings();
   const { theme, common } = useTheme();
   const { t } = useTranslation();
@@ -184,6 +187,13 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
 
   const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
   const canStartMem = useMemo(() => endVerse >= verse.number, [endVerse, verse.number]);
+
+  // With the Arabic hidden, the header's font size buttons size the translations instead
+  const translationOnlyTextSize = useMemo(() => {
+    if (!translationOnly) return null;
+    const fontSize = Math.round(FONT_SIZES.translation * settings.surahFontSize / DEFAULT_SURAH_FONT_SIZE);
+    return { fontSize, lineHeight: Math.round(fontSize * 1.45) };
+  }, [translationOnly, settings.surahFontSize]);
 
   const renderTranslations = () => {
     if (!verse.allTranslations) return null;
@@ -214,7 +224,8 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
           </Text>
           <Text style={[
             styles.translationText,
-            isFavorite && styles.favoriteTranslationTextStyle
+            isFavorite && styles.favoriteTranslationTextStyle,
+            translationOnlyTextSize
           ]}>
             {translationText}
           </Text>
@@ -341,7 +352,7 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
       </View>
 
       <View style={common.gapMd}>
-        <InlineArabicWithHover
+        {!translationOnly && <InlineArabicWithHover
           verse={verse}
           inlineWordTranslations={settings.inlineWordTranslations}
           surahFontSize={settings.surahFontSize}
@@ -349,9 +360,9 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
           common={common}
           styles={styles}
           onWordPress={setSelectedWord}
-        />
+        />}
 
-        {settings.showTransliteration && verse.transliteration && (
+        {!translationOnly && settings.showTransliteration && verse.transliteration && (
           <Text style={styles.transliterationText}>{verse.transliteration}</Text>
         )}
 
@@ -359,12 +370,12 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
           {renderTranslations()}
         </View>
 
-        {renderWordTranslations()}
+        {!translationOnly && renderWordTranslations()}
         {/* Outside renderWordTranslations: the hover-translation line opens it too, with the word boxes off */}
         <WordRootModal word={selectedWord} onClose={() => setSelectedWord(null)} onSearchRoot={goToRoot} />
 
         {/* Memorization inline control */}
-        {showMemorization && (
+        {showMemorization && !translationOnly && (
           <View style={common.mtSm}>
             {!memOpen ? (
               <TouchableOpacity style={styles.memToggle} onPress={() => setMemOpen(true)}>

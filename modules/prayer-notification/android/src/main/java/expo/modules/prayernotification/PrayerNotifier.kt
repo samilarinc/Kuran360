@@ -493,7 +493,7 @@ object PrayerNotifier {
     val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, CHANNEL_ID) else Notification.Builder(context).setPriority(Notification.PRIORITY_DEFAULT)
     builder
       .setSmallIcon(R.drawable.ic_stat_prayer)
-      .setColor(0xFF2E7D32.toInt())
+      .setColor(context.getColor(R.color.notification_accent))
       .setContentTitle(config.untilFormat.replace("%s", config.labels[state.nextIndex]))
       .setContentText(config.location)
       .setStyle(Notification.DecoratedCustomViewStyle())
@@ -621,7 +621,7 @@ object PrayerNotifier {
     }
     builder
       .setSmallIcon(R.drawable.ic_stat_prayer)
-      .setColor(0xFF2E7D32.toInt())
+      .setColor(context.getColor(R.color.notification_accent))
       .setContentTitle(title)
       .setContentText("${config.location} · ${alert.time}")
       .setCategory(Notification.CATEGORY_REMINDER)
@@ -645,7 +645,7 @@ object PrayerNotifier {
     }
     builder
       .setSmallIcon(R.drawable.ic_stat_prayer)
-      .setColor(0xFF2E7D32.toInt())
+      .setColor(context.getColor(R.color.notification_accent))
       .setContentTitle(alert.title)
       .setContentText(alert.text)
       .setStyle(Notification.BigTextStyle().bigText(alert.text))

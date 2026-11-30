@@ -5,7 +5,7 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/services/firebase';
 import { useAuth } from './AuthContext';
 import { AppSettings, SettingsContextType } from '@/types';
-import { DEFAULT_ARABIC_FONT_ID, DEFAULT_IMAGE_FONT_ID } from '@/constants/fonts';
+import { DEFAULT_ARABIC_FONT_ID, DEFAULT_IMAGE_FONT_ID, DEFAULT_SURAH_FONT_SIZE } from '@/constants/fonts';
 import { DEFAULT_TAFSIR_SOURCE } from '@/services/tafsir';
 
 const ASYNC_STORAGE_KEY = 'quran_app_settings';
@@ -25,6 +25,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     inlineWordTranslations: false,
     showWordRoots: true,
     usePaginatedView: false,
+    translationOnlyMode: false,
     theme: 'system',
     audioTrackingEnabled: true,
     wordTrackingEnabled: true,
@@ -34,7 +35,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     arabicFont: DEFAULT_ARABIC_FONT_ID,
     imageArabicFont: DEFAULT_IMAGE_FONT_ID,
     quranPageFontSize: 28,
-    surahFontSize: 24,
+    surahFontSize: DEFAULT_SURAH_FONT_SIZE,
     quranPageTranslation: '',
     verseNumberStyle: 'latin',
     tafsirSource: DEFAULT_TAFSIR_SOURCE,
@@ -159,9 +160,22 @@ const AVAILABLE_RECITERS = [
     }
 ];
 
+// The prayer location belongs to this device (travel mode follows where the phone is), so it is kept in
+// its own key, written at once, and wins over the copy in the cloud: that one can be another device's,
+// or older than a change the debounced save didn't get to the cloud (offline, app closed)
+const LOCAL_PRAYER_LOCATION_KEY = 'quran_app_prayer_location';
+
 const readLocalSettings = async (): Promise<AppSettings> => {
     const localSettings = await AsyncStorage.getItem(ASYNC_STORAGE_KEY);
     return localSettings ? { ...DEFAULT_SETTINGS, ...JSON.parse(localSettings) } : DEFAULT_SETTINGS;
+};
+
+/** This device's prayer location; before the key existed, the one in the local settings copy */
+const readLocalPrayerLocation = async (): Promise<AppSettings['prayerLocation']> => {
+    const own = await AsyncStorage.getItem(LOCAL_PRAYER_LOCATION_KEY);
+    if (own) return JSON.parse(own);
+    const localSettings = await AsyncStorage.getItem(ASYNC_STORAGE_KEY);
+    return localSettings ? JSON.parse(localSettings).prayerLocation : undefined;
 };
 
 const fetchSettings = async (userId?: string): Promise<AppSettings> => {
@@ -174,7 +188,8 @@ const fetchSettings = async (userId?: string): Promise<AppSettings> => {
         const snap = await getDoc(ref);
         if (snap.exists()) {
             const cloud = snap.data() as Partial<AppSettings>;
-            const merged = { ...DEFAULT_SETTINGS, ...cloud };
+            const localLocation = await readLocalPrayerLocation();
+            const merged = { ...DEFAULT_SETTINGS, ...cloud, ...(localLocation && { prayerLocation: localLocation }) };
             await AsyncStorage.setItem(ASYNC_STORAGE_KEY, JSON.stringify(merged));
             return merged;
         }
@@ -245,6 +260,10 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
         // in between (e.g. from another screen) aren't overwritten
         const updated = { ...(queryClient.getQueryData<AppSettings>(queryKey) ?? settings), ...newSettings };
         queryClient.setQueryData(queryKey, updated);
+        if (newSettings.prayerLocation) {
+            AsyncStorage.setItem(LOCAL_PRAYER_LOCATION_KEY, JSON.stringify(newSettings.prayerLocation))
+                .catch(error => console.error('Error saving the prayer location:', error));
+        }
 
         const userId = user?.uid;
         pendingSave.current = () => mutation.mutate({ updated: queryClient.getQueryData<AppSettings>(['settings', userId ?? 'anon']) ?? updated, userId });
