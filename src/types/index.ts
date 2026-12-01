@@ -59,6 +59,7 @@ export interface AppSettings {
   inlineWordTranslations: boolean;
   showWordRoots: boolean; // word roots: tinted word chips, root on the hover card, tap to open the root
   usePaginatedView: boolean;
+  translationOnlyMode: boolean; // surah reading shows only the translations (no Arabic, transliteration or word boxes)
   theme: ThemePreference;
   audioTrackingEnabled: boolean;
   wordTrackingEnabled: boolean; // Highlight the word being recited (reciters with word timings only)

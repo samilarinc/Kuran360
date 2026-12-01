@@ -6,6 +6,8 @@ import { useTheme } from '@/contexts/ThemeContext';
 export interface TranslationPickerOption {
     id: string;
     label: string;
+    /** Shown under the label, e.g. why the option is listed first */
+    note?: string;
 }
 
 interface TranslationPickerModalProps {
@@ -79,9 +81,12 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                                     style={[common.pickerOption, common.rowBetween, common.gapSm, isSelected && common.pickerOptionSelected]}
                                     onPress={() => handleSelect(option.id)}
                                 >
-                                    <Text style={[common.text, common.flex1, isSelected && common.textAccent]}>
-                                        {option.label}
-                                    </Text>
+                                    <View style={common.flex1}>
+                                        <Text style={[common.text, isSelected && common.textAccent]}>
+                                            {option.label}
+                                        </Text>
+                                        {option.note && <Text style={common.smallText}>{option.note}</Text>}
+                                    </View>
                                     {isSelected && <Text style={common.textAccent}>✓</Text>}
                                 </TouchableOpacity>
                             );

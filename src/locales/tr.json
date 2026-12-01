@@ -59,6 +59,7 @@
   },
   "audioBar": {
     "verse": "{{number}}. Ayet",
+    "goToVerse": "{{title}}: okunan ayete git",
     "loading": "Yükleniyor...",
     "playing": "Çalıyor",
     "paused": "Duraklatıldı",
@@ -66,6 +67,8 @@
     "play": "Oynat",
     "pause": "Duraklat",
     "stop": "Durdur",
+    "speedTitle": "Okuma Hızı",
+    "close": "Kapat",
     "speed": "Okuma hızı: {{rate}}x",
     "modeLabel": "Sure bitince",
     "modes": {
@@ -75,6 +78,8 @@
       "stopAtEnd": "Sure bitince: dur",
       "loopVerse": "Aynı ayeti tekrarla"
     },
+    "subtitles": "Meal altyazı penceresi",
+    "subtitlesOn": "Meal altyazısı ayrı pencerede açıldı",
     "tracking": "Okunan ayeti takip et",
     "trackingOn": "Okunan ayet takip ediliyor",
     "trackingOff": "Ayet takibi kapalı"
@@ -367,7 +372,9 @@
     "loadingVerses": "Ayetler yükleniyor...",
     "loadingNote": "(Bu işlem sadece bir kez yapılır)",
     "decreaseFontSize": "Yazıyı küçült",
-    "increaseFontSize": "Yazıyı büyüt"
+    "increaseFontSize": "Yazıyı büyüt",
+    "translationOnly": "Sadece meali göster",
+    "showArabic": "Arapça metni göster"
   },
   "quranPageScreen": {
     "playPage": "Sayfayı dinle",
@@ -379,6 +386,8 @@
     "increaseFontSize": "Yazıyı büyüt",
     "noTranslation": "Hiçbiri",
     "wordByWordTranslation": "Kelime Meali",
+    "favoriteTranslationNote": "⭐ Favori mealiniz",
+    "selectedTranslationNote": "Ayarlarda seçtiğiniz meallerden",
     "chooseTranslation": "Meal Seç",
     "searchTranslation": "Meal ara...",
     "translationLabel": "Meal: {{translation}}",
@@ -1403,6 +1412,8 @@
       "wordRootsTitle": "Kelime Kökleri",
       "wordRootsWarning": "Kelime Çevirileri veya Kelime Üstüne Gelince Çeviri'den birini açmalısınız.",
       "wordRootsDescription": "Kelime çevirilerinde kökü olan kelimeleri işaretle; dokununca kökü ve kökten gelen ayetleri göster",
+      "translationOnlyTitle": "Sadece Meal",
+      "translationOnlyDescription": "Sure okurken yalnızca mealleri göster; Arapça, okunuş ve kelime mealleri gizlenir. Yazı boyutu düğmeleri meali büyütür",
       "paginatedViewTitle": "Sayfalı Görünüm",
       "paginatedViewDescription": "Her ayeti ayrı sayfada göster (kaydırarak geçiş)",
       "arabicVerseNumbersTitle": "Arapça Durak Numaraları",
@@ -1523,6 +1534,38 @@
     ],
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
+      {
+        "date": "1 Aralık 2026",
+        "bullets": [
+          "Web'de (Chrome ve Edge, bilgisayar) ses çubuğundaki altyazı düğmesiyle okunan ayetin meali her zaman üstte duran küçük bir pencerede gösteriliyor; başka sekmeye geçince de takip edebilirsiniz. Diğer tarayıcılarda meal, tarayıcının medya kontrolünde görünüyor"
+        ]
+      },
+      {
+        "date": "30 Kasım 2026",
+        "bullets": [
+          "Okuma hızına 0.5x ve 0.75x eklendi; hız düğmesine basınca açılan listeden istediğiniz hızı tek dokunuşla seçebilirsiniz",
+          "Bazı ayetlerde (özellikle Scheherazade yazı tipinde, Android'de) harflerin altındaki harekelerin kesilmesi düzeltildi",
+          "Ayarlar'daki yazı tipi seçicide Arapça yazı tipi adlarının kayık ve yarım görünmesi düzeltildi",
+          "Sayfa görünümünde meal seçerken favori mealiniz ve ayarlarda seçtiğiniz mealler, neden üstte olduklarını belirten bir notla en üstte listeleniyor",
+          "Sayfalı görünümde ayeti yavaşça kaydırırken kartın bir anda başa dönmesi düzeltildi",
+          "Sadece Meal modu eklendi: sure okurken başlıktaki kitap düğmesiyle (veya Ayarlar > Görünüm'den) Arapçayı gizleyip yalnızca mealleri okuyabilirsiniz; yazı boyutu düğmeleri meali büyütüyor",
+          "Okuma sürerken alttaki ses çubuğuna dokununca okunan ayete gidiliyor",
+          "Kalıcı namaz vakti bildirimi yeni temaya uyarlandı: mürekkep yeşili geri sayım, yaldız çerçeveli geçerli vakit ve yaldızlı ayırıcı çizgi; açık ve koyu bildirim panelinde okunur",
+          "Seyahat modunda şehrin durduk yere başka bir şehre (ör. önceki şehre) dönmesi düzeltildi: bu cihazın konumu artık buluttaki eski kayıtla ezilmiyor ve eski konum bilgisi kullanılmıyor"
+        ]
+      },
+      {
+        "date": "27 Kasım 2026",
+        "bullets": [
+          "Uygulamadan çıkınca bildirimdeki oynatma tuşları (önceki, duraklat, sonraki) sonraki ayetlere geçince de çalışmaya devam ediyor"
+        ]
+      },
+      {
+        "date": "24 Kasım 2026",
+        "bullets": [
+          "iPhone widget'ları da yeni tasarımda; Vakitler ve meal widget'ı iPhone'da da var, Vakitler ve geri sayım widget'ları küçük ve büyük boyutta da eklenebiliyor"
+        ]
+      },
       {
         "date": "23 Kasım 2026",
         "bullets": [

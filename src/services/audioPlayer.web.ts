@@ -97,7 +97,7 @@ class WebPlayer {
         this.listeners.get(event)?.forEach(listener => listener(payload));
     }
 
-    setActiveForLockScreen(active: boolean, metadata?: { title?: string; artist?: string; artworkUrl?: string }) {
+    setActiveForLockScreen(active: boolean, metadata?: { title?: string; artist?: string; album?: string; artworkUrl?: string }) {
         const session = typeof navigator !== 'undefined' ? navigator.mediaSession : undefined;
         if (!session) return;
         if (!active) {
@@ -108,6 +108,7 @@ class WebPlayer {
         session.metadata = new MediaMetadata({
             title: metadata?.title ?? '',
             artist: metadata?.artist ?? '',
+            album: metadata?.album ?? '',
             artwork: metadata?.artworkUrl ? [{ src: metadata.artworkUrl }] : [],
         });
         const command = (name: LockScreenCommand) => () => lockScreenPlayer?.emit('lockScreenCommand', { command: name });
@@ -178,8 +179,9 @@ class WebPlayer {
 const asPlayer = (player: WebPlayer) => player as unknown as AudioPlayer;
 const asWeb = (player: AudioPlayer) => player as unknown as WebPlayer;
 
-export const showOnLockScreen = (player: AudioPlayer, title: string, artist?: string) => {
-    asWeb(player).setActiveForLockScreen(true, { title, artist, artworkUrl: ARTWORK_URL });
+// album: the verse's translation, shown by browsers without the subtitle window (useSubtitleWindow)
+export const showOnLockScreen = (player: AudioPlayer, title: string, artist?: string, album?: string) => {
+    asWeb(player).setActiveForLockScreen(true, { title, artist, album, artworkUrl: ARTWORK_URL });
 };
 
 export const onLockScreenCommand = (player: AudioPlayer, handler: (command: LockScreenCommand) => void) =>

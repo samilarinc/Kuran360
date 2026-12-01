@@ -20,6 +20,13 @@ OUTPUT_PATH="./builds/app-release.aab"
 EAS_NO_VCS=1 npx eas-cli build --platform android --profile production --local --non-interactive --output "$OUTPUT_PATH"
 
 if [ $? -eq 0 ]; then
+  # patches/expo-audio+1.1.1.patch must be in the build (notification previous/next, one media session
+  # across verses). With ignore-scripts in ~/.npmrc the postinstall doesn't run; the
+  # eas-build-post-install script in package.json applies it instead. Fail loudly if it still didn't.
+  if ! unzip -p "$OUTPUT_PATH" 'base/dex/*.dex' | grep -a -q "lockScreenCommand"; then
+    echo "ERROR: the AAB was built without patches/expo-audio+1.1.1.patch (stock expo-audio). Not uploading this."
+    exit 1
+  fi
   echo "----------------------------------------------------------"
   echo "SUCCESS: AAB file created at:"
   echo "$OUTPUT_PATH"

@@ -75,4 +75,13 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
+    // Speed sheet: the header and the rates under it
+    rateSheetHeader: {
+        paddingTop: SPACING.sm,
+        borderBottomColor: theme.border,
+    },
+    rateSheetBody: {
+        paddingHorizontal: SPACING.md,
+        paddingTop: SPACING.md,
+    },
 });

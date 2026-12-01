@@ -16,8 +16,9 @@ export type LockScreenCommand = 'previous' | 'next';
 /** Media notification artwork: the app icon from the website */
 const ARTWORK_URL = 'https://kuran360.com/favicon.png';
 
-/** Show this player in the media notification / lock screen, with previous and next buttons */
-export const showOnLockScreen = (player: AudioPlayer, title: string, artist?: string) => {
+/** Show this player in the media notification / lock screen, with previous and next buttons.
+ *  album (the verse's translation) is only used on the web. */
+export const showOnLockScreen = (player: AudioPlayer, title: string, artist?: string, _album?: string) => {
     const metadata: AudioMetadata = { title, artist, artworkUrl: ARTWORK_URL };
     try {
         // The seek buttons are patched to previous/next track

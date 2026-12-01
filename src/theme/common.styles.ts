@@ -1,6 +1,6 @@
 import { StyleSheet, Platform, Dimensions } from 'react-native';
 import { createBaseStyles, SHADOW } from '@msarinc/ui';
-import { SPACING, FONT_SIZES, RADIUS, Theme } from './index';
+import { SPACING, FONT_SIZES, RADIUS, Theme, arabicMarkRoom } from './index';
 import { TRANSLATION_FONT_FAMILY } from '@/constants/fonts';
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
@@ -46,6 +46,7 @@ export const createCommonStyles = (theme: Theme) => {
         arabicText: {
             fontSize: FONT_SIZES.arabic,
             lineHeight: FONT_SIZES.arabic * 1.5,
+            ...arabicMarkRoom(FONT_SIZES.arabic),
             textAlign: 'right',
             color: theme.text,
             fontWeight: '600',

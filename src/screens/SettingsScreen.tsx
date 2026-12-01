@@ -245,6 +245,16 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                     />
 
                     <SettingItem
+                        title={t('settingsScreen.items.translationOnlyTitle')}
+                        description={t('settingsScreen.items.translationOnlyDescription')}
+                        value={settings.translationOnlyMode}
+                        onValueChange={(value) => updateSettings({ translationOnlyMode: value })}
+                        icon={<BookOpenText size={16} color={iconColor} />}
+                        iconColor={iconColor}
+                        theme={theme}
+                    />
+
+                    <SettingItem
                         title={t('settingsScreen.items.paginatedViewTitle')}
                         description={t('settingsScreen.items.paginatedViewDescription')}
                         value={settings.usePaginatedView}

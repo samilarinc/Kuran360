@@ -1,0 +1,7 @@
+• Translation Only mode: hide the Arabic and read just the translations
+• New 0.5x and 0.75x playback speeds
+• Tap the audio bar to jump to the verse being recited
+• The ongoing prayer times notification matches the new theme
+• Fixed travel mode switching back to the previous city by itself
+• Fixed cut-off vowel marks and the verse card jumping back while swiping
+• Favorite and selected translations listed first in the page view

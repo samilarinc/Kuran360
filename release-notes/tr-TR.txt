@@ -1,0 +1,7 @@
+• Sadece Meal modu: sure okurken Arapçayı gizleyip yalnızca meali okuyabilirsiniz
+• 0.5x ve 0.75x okuma hızları eklendi
+• Ses çubuğuna dokununca okunan ayete gidiliyor
+• Kalıcı namaz vakti bildirimi yeni temada
+• Seyahat modunda şehrin kendiliğinden eski şehre dönmesi düzeltildi
+• Harekelerin kesilmesi ve sayfalı görünümde kartın geri sıçraması düzeltildi
+• Sayfa görünümünde favori ve seçili mealler en üstte

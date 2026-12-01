@@ -22,7 +22,12 @@
     }
   },
   "submit": {
-    "production": {},
+    "production": {
+      "android": {
+        "track": "production",
+        "serviceAccountKeyPath": "./credentials/play-service-account.json"
+      }
+    },
     "closed": {
       "android": {
         "track": "alpha",

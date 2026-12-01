@@ -59,6 +59,7 @@
   },
   "audioBar": {
     "verse": "Verse {{number}}",
+    "goToVerse": "{{title}}: go to the verse being recited",
     "loading": "Loading...",
     "playing": "Playing",
     "paused": "Paused",
@@ -66,6 +67,8 @@
     "play": "Play",
     "pause": "Pause",
     "stop": "Stop",
+    "speedTitle": "Playback Speed",
+    "close": "Close",
     "speed": "Playback speed: {{rate}}x",
     "modeLabel": "At surah end",
     "modes": {
@@ -75,6 +78,8 @@
       "stopAtEnd": "At surah end: stop",
       "loopVerse": "Repeat the same verse"
     },
+    "subtitles": "Translation subtitle window",
+    "subtitlesOn": "Translation subtitles opened in a separate window",
     "tracking": "Follow the playing verse",
     "trackingOn": "Following the playing verse",
     "trackingOff": "Verse following off"
@@ -367,7 +372,9 @@
     "loadingVerses": "Loading verses...",
     "loadingNote": "(This only happens once)",
     "decreaseFontSize": "Decrease text size",
-    "increaseFontSize": "Increase text size"
+    "increaseFontSize": "Increase text size",
+    "translationOnly": "Show only the translation",
+    "showArabic": "Show the Arabic text"
   },
   "quranPageScreen": {
     "playPage": "Listen to the page",
@@ -379,6 +386,8 @@
     "increaseFontSize": "Increase text size",
     "noTranslation": "None",
     "wordByWordTranslation": "Word-by-word Translation",
+    "favoriteTranslationNote": "⭐ Your favorite translation",
+    "selectedTranslationNote": "One of the translations chosen in the settings",
     "chooseTranslation": "Choose Translation",
     "searchTranslation": "Search translation...",
     "translationLabel": "Translation: {{translation}}",
@@ -1403,6 +1412,8 @@
       "wordRootsTitle": "Word Roots",
       "wordRootsWarning": "Turn on Word Translations or Translation on Hover.",
       "wordRootsDescription": "Highlight words that have a root in word translations; tap to see the root and the verses it appears in",
+      "translationOnlyTitle": "Translation Only",
+      "translationOnlyDescription": "Show only the translations while reading a surah; the Arabic, transliteration and word-by-word are hidden. The text size buttons resize the translation",
       "paginatedViewTitle": "Paginated View",
       "paginatedViewDescription": "Show each verse on its own page (swipe to move on)",
       "arabicVerseNumbersTitle": "Arabic Verse Numbers",
@@ -1523,6 +1534,38 @@
     ],
     "updatesSectionTitle": "Release Notes",
     "updates": [
+      {
+        "date": "December 1, 2026",
+        "bullets": [
+          "On the web (Chrome and Edge, desktop), the subtitles button in the audio bar shows the translation of the recited verse in a small always-on-top window, so you can follow along from another tab. In other browsers, the translation appears in the browser's media controls"
+        ]
+      },
+      {
+        "date": "November 30, 2026",
+        "bullets": [
+          "Added 0.5x and 0.75x playback speeds; tap the speed button and pick any speed from the list in one tap",
+          "Fixed the marks under the letters being cut off in some verses (especially with the Scheherazade font on Android)",
+          "Fixed the Arabic font names looking misaligned and cut off in the font picker in Settings",
+          "When choosing the page view's translation, your favorite and the translations chosen in the settings are listed first, with a note saying why",
+          "Fixed the verse card jumping back to where it started while swiping slowly in the paginated view",
+          "Added a Translation Only mode: while reading a surah, hide the Arabic with the book button in the header (or in Settings > Display) and read just the translations; the text size buttons resize them",
+          "Tapping the audio bar at the bottom while a recitation plays takes you to the verse being recited",
+          "The ongoing prayer times notification matches the new theme: an ink-green countdown, the current prayer in a gilded frame and a gilded rule, readable on light and dark shades",
+          "Fixed travel mode switching the city back to another one (e.g. the previous city) by itself: this device's location is no longer overwritten by an older copy in the cloud, and stale location fixes are no longer used"
+        ]
+      },
+      {
+        "date": "November 27, 2026",
+        "bullets": [
+          "Playback buttons in the notification (previous, pause, next) keep working after recitation moves on to the next verses while the app is in the background"
+        ]
+      },
+      {
+        "date": "November 24, 2026",
+        "bullets": [
+          "iPhone widgets get the new design too; the Prayer times and translation widget is on iPhone as well, and the prayer times and countdown widgets come in small and large sizes"
+        ]
+      },
       {
         "date": "November 23, 2026",
         "bullets": [

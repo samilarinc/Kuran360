@@ -4,11 +4,15 @@ import type { LucideIcon } from 'lucide-react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 
 const BUTTON_SIZE = 36;
+// Dark icon on the accent (gold) fill, readable in every theme
+const ACTIVE_ICON_COLOR = '#1F1F1F';
 
 interface HeaderIconButtonProps {
     icon: LucideIcon;
     accessibilityLabel: string;
     onPress: () => void;
+    /** A toggle that is on: filled with the accent color */
+    active?: boolean;
 }
 
 /**
@@ -16,16 +20,19 @@ interface HeaderIconButtonProps {
  * Whatever it opens (a modal) must be mounted outside HeaderMenu: on narrow screens these buttons
  * live inside the slide-down menu, and a modal mounted there doesn't receive touches.
  */
-export const HeaderIconButton: React.FC<HeaderIconButtonProps> = ({ icon: Icon, accessibilityLabel, onPress }) => {
+export const HeaderIconButton: React.FC<HeaderIconButtonProps> = ({ icon: Icon, accessibilityLabel, onPress, active }) => {
     const { theme } = useTheme();
 
     return (
         <TouchableOpacity
             accessibilityLabel={accessibilityLabel}
+            accessibilityState={active === undefined ? undefined : { selected: active }}
             onPress={onPress}
-            style={[styles.button, { backgroundColor: theme.surface, borderColor: theme.border }]}
+            style={[styles.button, active
+                ? { backgroundColor: theme.accent, borderColor: theme.accent }
+                : { backgroundColor: theme.surface, borderColor: theme.border }]}
         >
-            <Icon size={18} color={theme.primary} />
+            <Icon size={18} color={active ? ACTIVE_ICON_COLOR : theme.primary} />
         </TouchableOpacity>
     );
 };

@@ -1,4 +1,5 @@
 import AppIntents
+import CoreText
 import SwiftUI
 import WidgetKit
 
@@ -24,18 +25,22 @@ private enum WidgetText {
   }
   static var combinedLabel: String { turkish ? "Vakitler ve ayet" : "Prayer times and verse" }
   static var combinedDescription: String { turkish ? "Üstte vakitler ve geri sayım, altta bir ayet" : "The prayer times and countdown on top, a verse below" }
+  static var combinedMealLabel: String { turkish ? "Vakitler ve meal" : "Prayer times and translation" }
+  static var combinedMealDescription: String {
+    turkish ? "Üstte vakitler ve geri sayım, altta bir ayetin meali" : "The prayer times and countdown on top, a verse's translation below"
+  }
   static var nextVerse: String { turkish ? "Yeni ayet" : "New verse" }
 
   /// Shown in the widget gallery before the app has sent anything
   static var previewLabels: [String] {
     turkish ? ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"] : ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"]
   }
-  static var previewUntil: String { turkish ? "%s vaktine" : "Until %s" }
+  static var previewUntil: String { turkish ? "%s vaktine kalan" : "%s in" }
   static var previewMeal: String { turkish ? "Rahmân ve Rahîm olan Allah'ın adıyla." : "In the name of Allah, the Most Gracious, the Most Merciful." }
   static var previewRef: String { turkish ? "Fatiha, 1" : "Al-Fatiha, 1" }
 }
 
-// MARK: - Colors (as in res/values/colors.xml and values-night)
+// MARK: - Colors (as in res/values/colors.xml and values-night: the app's paper or binding green-black, with gilding)
 
 private struct WidgetColors {
   let background: Color
@@ -44,26 +49,58 @@ private struct WidgetColors {
   let meal: Color
   let hint: Color
   let divider: Color
-  let current: Color
+  /// Gilding: the countdown, the current prayer's rule and the verse reference
+  let accent: Color
+
+  private static func rgb(_ hex: UInt32, _ opacity: Double = 1) -> Color {
+    Color(
+      red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255,
+      opacity: opacity)
+  }
 
   static func of(_ scheme: ColorScheme) -> WidgetColors {
     scheme == .dark
       ? WidgetColors(
-        background: Color(red: 0x1B / 255, green: 0x21 / 255, blue: 0x1C / 255),
-        text: Color(red: 0xF1 / 255, green: 0xF5 / 255, blue: 0xF1 / 255),
-        secondary: Color(red: 0xB5 / 255, green: 0xC7 / 255, blue: 0xB6 / 255),
-        meal: Color(red: 0xDC / 255, green: 0xE5 / 255, blue: 0xDC / 255),
-        hint: Color(red: 0x8F / 255, green: 0xA3 / 255, blue: 0x91 / 255),
-        divider: Color.white.opacity(0.2),
-        current: Color(red: 0x2E / 255, green: 0x7D / 255, blue: 0x32 / 255).opacity(0.55))
+        background: rgb(0x0E1512),
+        text: rgb(0xE6EAE5),
+        secondary: rgb(0x9AA69F),
+        meal: rgb(0xCBD3CD),
+        hint: rgb(0x7F8B84),
+        divider: rgb(0xD2A857, 0.25),
+        accent: rgb(0xD2A857))
       : WidgetColors(
-        background: Color(red: 0x2E / 255, green: 0x7D / 255, blue: 0x32 / 255),
-        text: .white,
-        secondary: Color.white.opacity(0.8),
-        meal: Color.white.opacity(0.9),
-        hint: Color.white.opacity(0.6),
-        divider: Color.white.opacity(0.2),
-        current: Color.white.opacity(0.2))
+        background: rgb(0xFAFBF7),
+        text: rgb(0x1B2420),
+        secondary: rgb(0x5D6862),
+        meal: rgb(0x2C3832),
+        hint: rgb(0x8A948E),
+        divider: rgb(0x966B22, 0.3),
+        accent: rgb(0x966B22))
+  }
+}
+
+// MARK: - Fonts (the same files as the Android widgets' res/font)
+
+/// Scheherazade New for the Arabic and Lora for the translation. The .ttf files sit next to this file,
+/// so they're in the extension's bundle; they're registered for the process here instead of in Info.plist,
+/// which @bacons/apple-targets writes.
+private enum WidgetFonts {
+  private static let registered: Void = {
+    for name in ["widget_arabic", "widget_meal"] {
+      if let url = Bundle.main.url(forResource: name, withExtension: "ttf") {
+        CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+      }
+    }
+  }()
+
+  static func arabic(_ size: CGFloat) -> Font {
+    _ = registered
+    return .custom("ScheherazadeNew-Regular", fixedSize: size)
+  }
+
+  static func meal(_ size: CGFloat) -> Font {
+    _ = registered
+    return .custom("Lora-Regular", fixedSize: size)
   }
 }
 
@@ -219,95 +256,162 @@ private struct Countdown: View {
   }
 }
 
+/// The countdown widget: the next prayer's name and the gilded countdown, both sized from the widget, so
+/// they keep growing with it and stay readable for people with weak eyesight.
 private struct CountdownView: View {
   let entry: PrayerEntry
   @Environment(\.colorScheme) private var scheme
 
   var body: some View {
     let colors = WidgetColors.of(scheme)
-    VStack(spacing: 4) {
-      if let times = entry.times {
-        Text(times.config.labels[times.state.nextIndex])
-          .font(.subheadline.weight(.medium))
-          .foregroundStyle(colors.secondary)
-          .lineLimit(1)
-        Countdown(entry: entry, state: times.state)
-          .font(.system(size: 26, weight: .bold))
-          .foregroundStyle(colors.text)
-          .multilineTextAlignment(.center)
-          .minimumScaleFactor(0.6)
-          .lineLimit(1)
-      } else {
-        Text(WidgetText.noData).font(.caption).foregroundStyle(colors.text).multilineTextAlignment(.center)
+    GeometryReader { geo in
+      let size = min(geo.size.height, geo.size.width * 0.6)
+      VStack(spacing: size * 0.04) {
+        if let times = entry.times {
+          Text(times.config.labels[times.state.nextIndex])
+            .font(.system(size: size * 0.16))
+            .foregroundStyle(colors.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.4)
+          Countdown(entry: entry, state: times.state)
+            .font(.system(size: size * 0.3, weight: .medium))
+            .foregroundStyle(colors.accent)
+            .multilineTextAlignment(.center)
+            .lineLimit(1)
+            .minimumScaleFactor(0.2)
+        } else {
+          Text(WidgetText.noData).font(.caption).foregroundStyle(colors.text).multilineTextAlignment(.center)
+        }
       }
+      .frame(width: geo.size.width, height: geo.size.height)
     }
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
     .containerBackground(colors.background, for: .widget)
     .widgetURL(appURL("prayer-times"))
   }
 }
 
-/// The times part (widget_times_part.xml): the countdown to the next prayer and today's six times, the current one marked.
+/**
+ * The times part's text sizes are set for a content area of this size, a 4x1-like widget (as in
+ * PrayerWidgets.kt); they're all scaled by one factor from the real size so they keep these proportions.
+ */
+private let TIMES_BASE = CGSize(width: 274, height: 71)
+/** The same for the two-row times (three a row): half the width, the height of two rows */
+private let TIMES_GRID_BASE = CGSize(width: 137, height: 120)
+/** "Yatsı vaktine kalan" grows less than the rest, so it still fits next to the countdown */
+private let TIMES_LABEL_MAX_SCALE: CGFloat = 1.3
+
+private func timesScale(_ size: CGSize, _ base: CGSize) -> CGFloat {
+  guard size.width > 0, size.height > 0 else { return 1 }
+  return min(max(min(size.width / base.width, size.height / base.height), 0.6), 3)
+}
+
+/**
+ * The times part (widget_times_part.xml): the countdown to the next prayer and today's six times, the
+ * current one marked with a gilded rule. Six in a row, or in two rows of three when that lets the text
+ * grow larger (a tall widget).
+ */
 private struct TimesPart: View {
   let entry: PrayerEntry
   let colors: WidgetColors
 
   var body: some View {
     if let times = entry.times {
-      let config = times.config
-      let state = times.state
-      VStack(spacing: 8) {
-        HStack(alignment: .firstTextBaseline) {
-          Text(config.untilFormat.replacingOccurrences(of: "%s", with: config.labels[state.nextIndex]))
-            .font(.subheadline)
-            .foregroundStyle(colors.secondary)
-            .lineLimit(1)
-          Spacer(minLength: 8)
-          Countdown(entry: entry, state: state)
-            .font(.title3.weight(.bold))
-            .foregroundStyle(colors.text)
-            .multilineTextAlignment(.trailing)
-            .lineLimit(1)
-        }
-        HStack(spacing: 2) {
-          ForEach(0..<PRAYER_COUNT, id: \.self) { i in
-            VStack(spacing: 2) {
-              Text(config.labels[i]).font(.caption2).foregroundStyle(colors.secondary).lineLimit(1).minimumScaleFactor(0.7)
-              Text(state.day.times[i]).font(.footnote.weight(.semibold)).foregroundStyle(colors.text).monospacedDigit().lineLimit(1)
+      GeometryReader { geo in
+        let rowScale = timesScale(geo.size, TIMES_BASE)
+        let gridScale = timesScale(geo.size, TIMES_GRID_BASE)
+        let grid = gridScale > rowScale
+        let scale = grid ? gridScale : rowScale
+        VStack(spacing: 8 * scale) {
+          header(times, scale)
+          if grid {
+            VStack(spacing: 8 * scale) {
+              cells(times, 0..<3, scale)
+              cells(times, 3..<PRAYER_COUNT, scale)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 4)
-            .background(RoundedRectangle(cornerRadius: 6).fill(i == state.currentIndex ? colors.current : .clear))
+          } else {
+            cells(times, 0..<PRAYER_COUNT, scale)
           }
         }
+        .frame(width: geo.size.width, height: geo.size.height)
       }
     } else {
-      Text(WidgetText.noData).font(.caption).foregroundStyle(colors.text).frame(maxWidth: .infinity)
+      Text(WidgetText.noData).font(.caption).foregroundStyle(colors.text).frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+  }
+
+  private func header(_ times: WidgetTimes, _ scale: CGFloat) -> some View {
+    let config = times.config
+    return HStack(alignment: .firstTextBaseline) {
+      Text(config.untilFormat.replacingOccurrences(of: "%s", with: config.labels[times.state.nextIndex]))
+        .font(.system(size: 13 * min(scale, TIMES_LABEL_MAX_SCALE)))
+        .foregroundStyle(colors.secondary)
+        .lineLimit(1)
+        .truncationMode(.tail)
+      Spacer(minLength: 8)
+      Countdown(entry: entry, state: times.state)
+        .font(.system(size: 22 * scale, weight: .medium))
+        .foregroundStyle(colors.accent)
+        .multilineTextAlignment(.trailing)
+        .lineLimit(1)
+        .fixedSize()
+    }
+    .padding(.horizontal, 2)
+  }
+
+  private func cells(_ times: WidgetTimes, _ range: Range<Int>, _ scale: CGFloat) -> some View {
+    HStack(spacing: 0) {
+      ForEach(range, id: \.self) { i in
+        VStack(spacing: 0) {
+          Text(times.config.labels[i])
+            .font(.system(size: 11 * scale))
+            .foregroundStyle(colors.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+          Text(times.state.day.times[i])
+            .font(.system(size: 16 * scale, weight: .medium))
+            .foregroundStyle(colors.text)
+            .monospacedDigit()
+            .lineLimit(1)
+            .padding(.top, 2 * scale)
+          RoundedRectangle(cornerRadius: 1)
+            .fill(colors.accent)
+            .frame(width: 22 * scale, height: 2 * scale)
+            .padding(.top, 4 * scale)
+            .opacity(i == times.state.currentIndex ? 1 : 0)
+        }
+        .frame(maxWidth: .infinity)
+      }
     }
   }
 }
 
-/// The verse part (widget_verse_part.xml). In tap mode the verse is a button for a new one and the
-/// reference line opens it; otherwise the whole part opens the verse in the app.
+/// The verse part (widget_verse_part.xml; widget_meal_part.xml with `showArabic` off). In tap mode the
+/// verse is a button for a new one and the reference line opens it; otherwise the whole part opens the
+/// verse in the app.
 private struct VersePart: View {
   let entry: PrayerEntry
   let colors: WidgetColors
+  var showArabic = true
 
   var body: some View {
     if let data = entry.verseData, let verse = entry.verse {
       let open = appURL("surah/\(verse.surah)/verse/\(verse.verse)")
       let content = VStack(spacing: 6) {
-        Text(verse.arabic)
-          .font(.system(size: 18))
-          .foregroundStyle(colors.text)
-          .multilineTextAlignment(.center)
-          .environment(\.layoutDirection, .rightToLeft)
-          .minimumScaleFactor(0.6)
+        if showArabic {
+          Text(verse.arabic)
+            .font(WidgetFonts.arabic(28))
+            .lineSpacing(2)
+            .foregroundStyle(colors.text)
+            .multilineTextAlignment(.center)
+            .environment(\.layoutDirection, .rightToLeft)
+            .minimumScaleFactor(0.3)
+        }
         Text(verse.meal)
-          .font(.footnote)
+          .font(WidgetFonts.meal(showArabic ? 15 : 19))
+          .lineSpacing(3)
           .foregroundStyle(colors.meal)
           .multilineTextAlignment(.center)
-          .minimumScaleFactor(0.6)
+          .minimumScaleFactor(0.4)
         Spacer(minLength: 0)
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -319,12 +423,12 @@ private struct VersePart: View {
           Link(destination: open) { content }
         }
         HStack {
-          if data.mode == .tap && !data.hint.isEmpty {
-            Text(data.hint).font(.caption2).foregroundStyle(colors.hint).lineLimit(1)
+          Link(destination: open) {
+            Text(verse.ref).font(.system(size: 12)).foregroundStyle(colors.accent).lineLimit(1)
           }
           Spacer(minLength: 4)
-          Link(destination: open) {
-            Text(verse.ref).font(.caption.weight(.medium)).foregroundStyle(colors.secondary).lineLimit(1)
+          if data.mode == .tap && !data.hint.isEmpty {
+            Text(data.hint).font(.system(size: 11)).foregroundStyle(colors.hint).lineLimit(1)
           }
         }
       }
@@ -360,16 +464,21 @@ private struct VerseView: View {
   }
 }
 
+/// The times on top and a verse below, in equal halves with a gilded divider; `showArabic` off for the
+/// times and translation widget.
 private struct CombinedView: View {
   let entry: PrayerEntry
+  var showArabic = true
   @Environment(\.colorScheme) private var scheme
 
   var body: some View {
     let colors = WidgetColors.of(scheme)
-    VStack(spacing: 10) {
-      Link(destination: appURL("prayer-times")) { TimesPart(entry: entry, colors: colors) }
-      Rectangle().fill(colors.divider).frame(height: 1)
-      VersePart(entry: entry, colors: colors)
+    VStack(spacing: 8) {
+      Link(destination: appURL("prayer-times")) {
+        TimesPart(entry: entry, colors: colors).frame(maxHeight: .infinity)
+      }
+      Rectangle().fill(colors.divider).frame(height: 1).padding(.horizontal, 24)
+      VersePart(entry: entry, colors: colors, showArabic: showArabic).frame(maxHeight: .infinity)
     }
     .containerBackground(colors.background, for: .widget)
   }
@@ -382,7 +491,7 @@ struct CountdownWidget: Widget {
     StaticConfiguration(kind: "CountdownWidget", provider: PrayerProvider()) { CountdownView(entry: $0) }
       .configurationDisplayName(WidgetText.countdownLabel)
       .description(WidgetText.countdownDescription)
-      .supportedFamilies([.systemSmall])
+      .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
   }
 }
 
@@ -391,7 +500,7 @@ struct TimesWidget: Widget {
     StaticConfiguration(kind: "TimesWidget", provider: PrayerProvider()) { TimesView(entry: $0) }
       .configurationDisplayName(WidgetText.timesLabel)
       .description(WidgetText.timesDescription)
-      .supportedFamilies([.systemMedium])
+      .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
   }
 }
 
@@ -413,6 +522,15 @@ struct CombinedWidget: Widget {
   }
 }
 
+struct CombinedMealWidget: Widget {
+  var body: some WidgetConfiguration {
+    StaticConfiguration(kind: "CombinedMealWidget", provider: PrayerProvider()) { CombinedView(entry: $0, showArabic: false) }
+      .configurationDisplayName(WidgetText.combinedMealLabel)
+      .description(WidgetText.combinedMealDescription)
+      .supportedFamilies([.systemLarge])
+  }
+}
+
 @main
 struct PrayerWidgetsBundle: WidgetBundle {
   var body: some Widget {
@@ -420,6 +538,7 @@ struct PrayerWidgetsBundle: WidgetBundle {
     TimesWidget()
     VerseWidget()
     CombinedWidget()
+    CombinedMealWidget()
     PrayerLiveActivityWidget()
   }
 }

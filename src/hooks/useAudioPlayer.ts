@@ -429,7 +429,8 @@ export const useAudioPlayer = () => {
 
         // Media notification / lock screen: takes over from the previous verse's sound, then that one goes
         const reciterName = availableReciters.find(r => r.id === settingsRef.current.selectedReciter)?.name;
-        showOnLockScreen(newSound, `${getSurahNameByNumber(t, verse.surahNumber)} ${verse.number}`, reciterName);
+        const translation = verse.allTranslations?.[settingsRef.current.favoriteTranslation] || verse.translation;
+        showOnLockScreen(newSound, `${getSurahNameByNumber(t, verse.surahNumber)} ${verse.number}`, reciterName, translation);
         releasePrevious();
 
         // Starts the next verse OVERLAP_LEAD_MS before this one ends, so there is no audible gap.

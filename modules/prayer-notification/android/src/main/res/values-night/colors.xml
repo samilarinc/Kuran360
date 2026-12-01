@@ -13,8 +13,12 @@
   <!-- Gilding: the countdown, the current prayer's rule and the verse reference -->
   <color name="widget_accent">#FFD2A857</color>
   <!-- Ongoing prayer times notification, for the dark shade (MIUI/HyperOS recolors fixed light-theme colors poorly) -->
-  <color name="notification_text">#FFF1F5F1</color>
-  <color name="notification_text_secondary">#FFB5C7B6</color>
-  <color name="notification_kerahat">#FFFFB74D</color>
-  <color name="notification_cell_current">#8C2E7D32</color>
+  <!-- The app's dark palette (src/theme DARK_COLORS) -->
+  <color name="notification_accent">#FF7FB096</color>
+  <color name="notification_text">#FFE6EAE5</color>
+  <color name="notification_text_secondary">#FF9AA69F</color>
+  <color name="notification_countdown">#FF7FB096</color>
+  <color name="notification_kerahat">#FFD9A441</color>
+  <color name="notification_cell_current">#2ED2A857</color>
+  <color name="notification_gilding">#FFD2A857</color>
 </resources>

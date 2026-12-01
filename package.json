@@ -19,7 +19,8 @@
     "build:aab": "scripts/build_aab.sh",
     "build:ipa": "scripts/build_ipa.sh",
     "android:run": "scripts/run_android.sh",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "eas-build-post-install": "patch-package --error-on-fail"
   },
   "dependencies": {
     "@expo-google-fonts/amiri": "^0.4.1",
