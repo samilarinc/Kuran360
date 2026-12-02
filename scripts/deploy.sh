@@ -66,8 +66,10 @@ METRO
 fi
 
 if [ "$SKIP_TESTS" = 0 ]; then
-  echo "Typecheck and unit tests..."
+  echo "Typecheck, lint and unit tests..."
   npx tsc --noEmit
+  # Errors only: the warnings (mostly inline styles) don't block a deploy
+  npx eslint . --quiet
   npx jest
 fi
 
