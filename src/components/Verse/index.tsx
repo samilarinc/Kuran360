@@ -20,6 +20,7 @@ import { WordRootModal } from '../WordRootModal';
 import { VerseRepeatButton } from '../RepeatSheet/VerseRepeatButton';
 import { NoteSheet } from '../NoteSheet';
 import { VerseNote } from '../VerseNote';
+import { TajweedRuns, useTajweedRuns } from '../TajweedText';
 import { useTranslation } from 'react-i18next';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { formatVerseNumber } from '@/utils/numerals';
@@ -61,6 +62,8 @@ const InlineArabicWithHover: React.FC<{
 
   // Source text has no spaces; each segment is one listed word plus any particle folded into its translation
   const segments = getWordSegments(verse);
+  // Colored tajweed per word; a hovered word and the recited ones keep their highlight color instead
+  const tajweedRuns = useTajweedRuns(verse, segments.map(segment => segment.arabic));
 
   // Hover: a click opens the root directly. Touch: the first tap shows the card, a second tap on the same word
   // opens the root (or closes the card when there is no root); the card's root chip also opens it.
@@ -95,7 +98,9 @@ const InlineArabicWithHover: React.FC<{
                 style={[wordStyle, isHover && styles.inlineArabicWordHover, activeWord && idx < activeWord.index && styles.recitedWord, activeWord?.index === idx && hiddenWordStyle]}
                 onPress={hasHoverWords && (!CAN_HOVER || (showRoots && segment.root)) ? () => handleWordPress(segment, idx) : undefined}
               >
-                {segment.arabic}
+                {tajweedRuns && !isHover && !(activeWord && idx <= activeWord.index)
+                  ? <TajweedRuns runs={tajweedRuns[idx]} />
+                  : segment.arabic}
               </Text>
               {activeWord?.index === idx && (
                 <SpokenWordMarker

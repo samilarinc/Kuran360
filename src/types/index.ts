@@ -58,6 +58,7 @@ export interface AppSettings {
   showWordTranslations: boolean;
   inlineWordTranslations: boolean;
   showWordRoots: boolean; // word roots: tinted word chips, root on the hover card, tap to open the root
+  tajweedColors: boolean; // colored tajweed in the verse's Arabic text (services/tajweed.ts)
   usePaginatedView: boolean;
   translationOnlyMode: boolean; // surah reading shows only the translations (no Arabic, transliteration or word boxes)
   theme: ThemePreference;

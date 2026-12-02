@@ -24,6 +24,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     showWordTranslations: true,
     inlineWordTranslations: false,
     showWordRoots: true,
+    tajweedColors: false,
     usePaginatedView: false,
     translationOnlyMode: false,
     theme: 'system',

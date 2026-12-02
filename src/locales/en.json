@@ -1488,6 +1488,7 @@
       "inlineWordTranslationsTitle": "Translation on Hover",
       "wordRootsTitle": "Word Roots",
       "wordRootsWarning": "Turn on one of the word translation views first.",
+      "tajweedColorsTitle": "Colored Tajweed",
       "translationOnlyTitle": "Translation Only",
       "paginatedViewTitle": "Paginated View",
       "arabicVerseNumbersTitle": "Arabic Verse Numbers"
@@ -1605,7 +1606,8 @@
     ],
     "creditsSectionTitle": "Models Used",
     "creditsSectionBullets": [
-      "Verse Shazam · FastConformer: \"fastconformer-quran-ar\" by mohammed (huggingface.co/mohammed/fastconformer-quran-ar). Based on NVIDIA NeMo FastConformer, trained on tarteel-ai/everyayah. License: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Used without modification."
+      "Verse Shazam · FastConformer: \"fastconformer-quran-ar\" by mohammed (huggingface.co/mohammed/fastconformer-quran-ar). Based on NVIDIA NeMo FastConformer, trained on tarteel-ai/everyayah. License: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Used without modification.",
+      "Tajweed data: cpfair/quran-tajweed (github.com/cpfair/quran-tajweed). License: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Adapted to the app's Arabic spelling, with the rules merged into color groups."
     ],
     "updatesSectionTitle": "Release Notes",
     "updates": [
@@ -2181,6 +2183,44 @@
     },
     "topic": {
       "title": "Topic search model"
+    }
+  },
+  "tajweed": {
+    "legendTitle": "Tajweed Colors",
+    "close": "Close",
+    "groups": {
+      "gunne": {
+        "name": "Ghunnah",
+        "hint": "Nun and mim with shaddah, idgham with ghunnah: read through the nose"
+      },
+      "ihfa": {
+        "name": "Ikhfa",
+        "hint": "Silent nun, tanween and mim hidden, read through the nose"
+      },
+      "iklab": {
+        "name": "Iqlab",
+        "hint": "Silent nun and tanween before ba are read as mim"
+      },
+      "idgam": {
+        "name": "Idgham",
+        "hint": "Idgham without ghunnah: merged into the next letter (lam, ra; mutajanisayn, mutaqaribayn)"
+      },
+      "kalkale": {
+        "name": "Qalqalah",
+        "hint": "Silent ق ط ب ج د are read with an echo"
+      },
+      "med": {
+        "name": "Madd",
+        "hint": "Natural madd: lengthened by two counts"
+      },
+      "uzunMed": {
+        "name": "Long madd",
+        "hint": "Muttasil, munfasil, arid and lazim madd: lengthened further"
+      },
+      "silent": {
+        "name": "Silent letter",
+        "hint": "Hamzat al-wasl, sun lam and letters written but not read"
+      }
     }
   },
   "tafsir": {

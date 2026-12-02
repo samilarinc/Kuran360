@@ -17,7 +17,8 @@ import { getJuzForPage, getJuzStartPage, getPageForVerse, getVerseRangesForPage,
 import { SelectBox, SelectBoxOption } from '@/components/SelectBox';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { formatVerseNumber } from '@/utils/numerals';
-import { getSpacedArabicText, getWordSegments } from '@/utils/arabicText';
+import { getWordSegments } from '@/utils/arabicText';
+import { TajweedVerseText } from '@/components/TajweedText';
 import { WordRootModal } from '@/components/WordRootModal';
 import { createStyles } from './QuranPageScreen.styles';
 
@@ -247,7 +248,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
                           style={isPlayingVerse(verse) && styles.playingVerse}
                           onPress={() => handleVersePress(verse)}
                         >
-                          {getSpacedArabicText(verse)}
+                          <TajweedVerseText verse={verse} />
                           {'\u00A0'}
                           <Text style={[styles.verseNumberMark, { fontSize: Math.max(14, fontSize * 0.6) }]}>
                             {`\ufd3f${formatVerseNumber(verse.number, settings.verseNumberStyle)}\ufd3e`}
@@ -271,7 +272,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
                           ]}
                           onPress={() => handleVersePress(verse)}
                         >
-                          {getSpacedArabicText(verse)}
+                          <TajweedVerseText verse={verse} />
                           {'\u00A0'}
                           <Text style={[styles.verseNumberMark, { fontSize: Math.max(14, fontSize * 0.6) }]}>
                             {`\ufd3e${formatVerseNumber(verse.number, settings.verseNumberStyle)}\ufd3f`}

@@ -12,6 +12,7 @@ import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext
 import { useSettings } from '@/contexts/SettingsContext';
 import { Verse as VerseType, VerseShareData } from '@/types';
 import { getSpacedArabicText } from '@/utils/arabicText';
+import { TajweedVerseText } from '@/components/TajweedText';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { formatVerseNumber } from '@/utils/numerals';
 import { shadow } from '@msarinc/ui';
@@ -102,7 +103,7 @@ export const AllTranslationsScreen: React.FC<AllTranslationsScreenProps> = ({ na
                 {/* Ayet Header */}
                 <View style={styles.verseHeader}>
                     <ArabicText style={styles.arabicText}>
-                        {getSpacedArabicText(verse)}
+                        <TajweedVerseText verse={verse} />
                     </ArabicText>
                     <View style={[common.rowBetween, common.mtSm]}>
                         <Text style={styles.surahInfo}>
