@@ -1515,8 +1515,7 @@
     ],
     "creditsSectionTitle": "Kullanılan Modeller",
     "creditsSectionBullets": [
-      "Ayet Shazam · FastConformer: \"fastconformer-quran-ar\", mohammed (huggingface.co/mohammed/fastconformer-quran-ar). NVIDIA NeMo FastConformer tabanlı, tarteel-ai/everyayah ile eğitilmiş. Lisans: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Değiştirilmeden kullanılmıştır.",
-      "Ayet Shazam · Whisper: \"whisper-base-ar-quran\", Tarteel AI (huggingface.co/tarteel-ai/whisper-base-ar-quran). Lisans: Apache 2.0."
+      "Ayet Shazam · FastConformer: \"fastconformer-quran-ar\", mohammed (huggingface.co/mohammed/fastconformer-quran-ar). NVIDIA NeMo FastConformer tabanlı, tarteel-ai/everyayah ile eğitilmiş. Lisans: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Değiştirilmeden kullanılmıştır."
     ],
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
@@ -1532,7 +1531,7 @@
           "Meal seçimi de aynı sade listeye geçti; favori meali yanındaki yıldızla seçin",
           "Web'de sekme başlığında bazen \"undefined\" yazması düzeltildi",
           "Web'de sekme başlığı açık olan sayfanın adını gösteriyor",
-          "Hakkında sayfası ana menüyle aynı genişlikte, iletişim bağlantıları yan yana düğmeler"
+          "Hakkında sayfası ana menüyle aynı genişlikte, iletişim bağlantıları GitHub ve LinkedIn logolarıyla yan yana düğmeler"
         ]
       },
       {
@@ -2078,10 +2077,10 @@
     "deleteMessage": "{{name}} cihazdan silinecek. Gerekirse yeniden indirebilirsiniz.",
     "speechNote": "Ayet Bulucu, Ezber ve Zikirmatik'te sesli tanıma için. Tanıma tamamen cihazda yapılır.",
     "sections": {
-      "quran": "KUR'AN VE MEALLER",
-      "tafsir": "TEFSİRLER",
-      "speech": "SES TANIMA",
-      "topic": "KONU ARAMASI"
+      "quran": "Kur'an ve mealler",
+      "tafsir": "Tefsirler",
+      "speech": "Ses tanıma",
+      "topic": "Konu araması"
     },
     "quran": {
       "title": "Kur'an verisi",

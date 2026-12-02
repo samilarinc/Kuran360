@@ -1,6 +1,7 @@
 import React from 'react';
 import { SafeAreaView } from 'react-native';
-import { Mail, GitBranch, Link, CodeXml, Droplet, Globe } from 'lucide-react-native';
+import { Mail, CodeXml, Droplet, Globe } from 'lucide-react-native';
+import { GitHubLogo, LinkedInLogo } from '@/components/BrandLogos';
 import { useTranslation } from 'react-i18next';
 import {
     AboutScreen as MsarincAboutScreen,
@@ -47,9 +48,9 @@ const AboutScreenContent: React.FC = () => {
                 support: { icon: Droplet, label: t('about.buyMeZamzam'), url: 'https://buymeacoffee.com/msarinc' },
                 contacts: [
                     { icon: Mail, label: 'Email', url: 'mailto:msamilarinc@gmail.com' },
-                    { icon: GitBranch, label: 'GitHub', url: 'https://github.com/samilarinc' },
+                    { icon: GitHubLogo, label: 'GitHub', url: 'https://github.com/samilarinc' },
                     { icon: CodeXml, label: t('about.sourceCode'), url: 'https://github.com/samilarinc/Kuran360' },
-                    { icon: Link, label: 'LinkedIn', url: 'https://www.linkedin.com/in/samil-arinc/' },
+                    { icon: LinkedInLogo, label: 'LinkedIn', url: 'https://www.linkedin.com/in/samil-arinc/' },
                     { icon: Globe, label: 'Website', url: 'https://www.msarinc.com.tr' },
                 ],
             }}

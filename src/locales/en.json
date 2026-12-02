@@ -1515,8 +1515,7 @@
     ],
     "creditsSectionTitle": "Models Used",
     "creditsSectionBullets": [
-      "Verse Shazam · FastConformer: \"fastconformer-quran-ar\" by mohammed (huggingface.co/mohammed/fastconformer-quran-ar). Based on NVIDIA NeMo FastConformer, trained on tarteel-ai/everyayah. License: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Used without modification.",
-      "Verse Shazam · Whisper: \"whisper-base-ar-quran\" by Tarteel AI (huggingface.co/tarteel-ai/whisper-base-ar-quran). License: Apache 2.0."
+      "Verse Shazam · FastConformer: \"fastconformer-quran-ar\" by mohammed (huggingface.co/mohammed/fastconformer-quran-ar). Based on NVIDIA NeMo FastConformer, trained on tarteel-ai/everyayah. License: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Used without modification."
     ],
     "updatesSectionTitle": "Release Notes",
     "updates": [
@@ -1532,7 +1531,7 @@
           "Translations are picked from the same plain list; star one to make it your favorite",
           "Fixed the browser tab title sometimes reading \"undefined\" on the web",
           "On the web the tab title now shows the open page's name",
-          "The About page is as wide as the main menu, with the contact links as buttons side by side"
+          "The About page is as wide as the main menu, with the contact links as buttons side by side, GitHub and LinkedIn with their logos"
         ]
       },
       {
@@ -2077,10 +2076,10 @@
     "deleteMessage": "{{name}} will be removed from this device. You can download it again any time.",
     "speechNote": "For voice recognition in Verse Finder, Memorization and the Dhikr counter. Recognition runs entirely on the device.",
     "sections": {
-      "quran": "QURAN AND TRANSLATIONS",
-      "tafsir": "TAFSIRS",
-      "speech": "SPEECH RECOGNITION",
-      "topic": "TOPIC SEARCH"
+      "quran": "Quran and translations",
+      "tafsir": "Tafsirs",
+      "speech": "Speech recognition",
+      "topic": "Topic search"
     },
     "quran": {
       "title": "Quran data",
