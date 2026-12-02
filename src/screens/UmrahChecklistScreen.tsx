@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, Linking, Platform, SafeAreaView, Alert } from 'react-native';
+import { View, Text, ScrollView, Linking, Platform, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -137,7 +138,8 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
         update({ customItems: [...trip.customItems, { id: Date.now().toString(36), text }] });
 
     const removeCustom = (id: string) => {
-        const { [customKey(id)]: _removed, ...checklist } = trip.checklist;
+        const checklist = { ...trip.checklist };
+        delete checklist[customKey(id)];
         update({ customItems: trip.customItems.filter((c) => c.id !== id), checklist });
     };
 
@@ -185,7 +187,7 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
         key === 'nusukReady' ? <Text style={common.smallText}>{t('umrahChecklistScreen.nusukDescription')}</Text> : null;
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             <AppHeader
                 title={t('screenTitles.umrahChecklist')}
                 showBackButton={true}

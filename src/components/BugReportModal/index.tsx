@@ -10,7 +10,7 @@ import { SPACING } from '@/theme';
 
 interface BugReportModalProps {
     visible: boolean;
-    screenRef: React.MutableRefObject<string>;
+    screenRef: React.RefObject<string>;
     onClose: () => void;
     onSubmitted: () => void;
 }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { SafeAreaView, ScrollView, Alert, Platform } from 'react-native';
+import { ScrollView, Alert, Platform } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
     Volume2,
     Repeat,
@@ -142,7 +143,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
     };
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.container}>
             <AppHeader
                 title={t('settingsScreen.title')}
                 showBackButton={true}

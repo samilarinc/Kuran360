@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, SafeAreaView, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { ShareModal } from '@/components/ShareModal';
@@ -69,7 +70,7 @@ export const AllTranslationsScreen: React.FC<AllTranslationsScreenProps> = ({ na
 
     if (availableTranslations.length === 0) {
         return (
-            <SafeAreaView style={common.container}>
+            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
                 <AppHeader
                     title={t('screenTitles.allTranslations')}
                     showBackButton={true}
@@ -87,7 +88,7 @@ export const AllTranslationsScreen: React.FC<AllTranslationsScreenProps> = ({ na
     }
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             <AppHeader
                 title={t('screenTitles.allTranslations')}
                 subtitle={t('allTranslationsScreen.verseSubtitle', { surahName, verseNumber: formatVerseNumber(verse.number, settings.verseNumberStyle) })}

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { View, Text, SafeAreaView, ScrollView, Alert, useWindowDimensions, Platform } from 'react-native';
+import { View, Text, ScrollView, Alert, useWindowDimensions, Platform } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -230,7 +231,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
         }
     };
 
-    const onDateChange = (event: any, selectedDate?: Date) => {
+    const onDateChange = (_event: any, selectedDate?: Date) => {
         setShowDatePicker(Platform.OS === 'ios');
         if (selectedDate) {
             const currentDeadline = editDeadline || new Date();
@@ -242,7 +243,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
         }
     };
 
-    const onTimeChange = (event: any, selectedTime?: Date) => {
+    const onTimeChange = (_event: any, selectedTime?: Date) => {
         setShowTimePicker(Platform.OS === 'ios');
         if (selectedTime) {
             const currentDeadline = editDeadline || new Date();
@@ -325,7 +326,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
 
     if (loading) {
         return (
-            <SafeAreaView style={styles.container}>
+            <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.container}>
                 <LoadingView />
             </SafeAreaView>
         );
@@ -333,7 +334,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
 
     if (!hatim) {
         return (
-            <SafeAreaView style={styles.container}>
+            <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.container}>
                 <View style={styles.centerFill}>
                     <Text style={{ color: theme.text }}>{t('hatimDetailScreen.notFound')}</Text>
                     <AppButton
@@ -362,7 +363,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
     };
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.container}>
             <AppHeader
                 title={hatim.title}
                 showBackButton={true}

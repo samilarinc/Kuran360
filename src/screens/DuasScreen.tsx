@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { LayoutChangeEvent, Linking, SafeAreaView, ScrollView, StyleProp, Text, TextStyle, TouchableOpacity, View } from 'react-native';
+import { LayoutChangeEvent, Linking, ScrollView, StyleProp, Text, TextStyle, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { BookOpenText, ExternalLink, HandHeart, ListChecks } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
@@ -82,7 +83,7 @@ export const DuasScreen: React.FC<DuasScreenProps> = ({ navigation, duaId }) => 
     ];
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             <AppHeader
                 title={t('duas.title')}
                 showBackButton
@@ -168,7 +169,7 @@ const DuaReader: React.FC<{ dua: Dua; onBack: () => void; onHome: () => void }> 
     };
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             <AppHeader
                 title={t(`duas.items.${dua.id}.title`)}
                 showBackButton

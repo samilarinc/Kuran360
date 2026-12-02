@@ -1,13 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  SafeAreaView,
-  TouchableOpacity,
-  TextInput,
-  ActivityIndicator,
-} from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Pause, Play } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { FontSizeToggle } from '@msarinc/ui';
@@ -204,7 +197,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
   const increaseFontSize = () => updateSettings({ quranPageFontSize: Math.min(MAX_FONT_SIZE, fontSize + FONT_SIZE_STEP) });
 
   return (
-    <SafeAreaView style={common.container}>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
       <AppHeader
         title={subtitle}
         showBackButton

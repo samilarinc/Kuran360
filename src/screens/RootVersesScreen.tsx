@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useIsRestoredScreen, useScreenScroll, useScreenState } from '@/hooks/useScreenState';
-import { SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -81,7 +82,7 @@ export const RootVersesScreen: React.FC<RootVersesScreenProps> = ({ navigation, 
     const visibleResults = useMemo(() => results.slice(0, visibleCount), [results, visibleCount]);
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             <AppHeader
                 title={t('rootVerses.title', { root: formatRoot(root) })}
                 showBackButton={true}

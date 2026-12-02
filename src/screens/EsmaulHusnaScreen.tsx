@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-    Animated, BackHandler, FlatList, NativeScrollEvent, NativeSyntheticEvent, Platform, SafeAreaView, ScrollView, Text,
-    TouchableOpacity, useWindowDimensions, View,
-} from 'react-native';
+import { Animated, BackHandler, FlatList, NativeScrollEvent, NativeSyntheticEvent, Platform, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BookOpen, ChevronLeft, ChevronRight, X } from 'lucide-react-native';
@@ -197,7 +195,7 @@ export const EsmaulHusnaScreen: React.FC<EsmaulHusnaScreenProps> = ({ navigation
     );
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             <AppHeader
                 title={t('esmaulHusna.title')}
                 showBackButton

@@ -36,7 +36,6 @@ if (Platform.OS !== 'web') {
 
 export class ShareService {
     private static readonly APP_URL = 'https://kuran360.com';
-    private static readonly APP_NAME = 'Kuran 360';
     private static lastVerseData: VerseShareData | null = null;
 
     /**
@@ -201,7 +200,7 @@ export class ShareService {
     /**
      * Web'de resim ve link paylaşımı - Sadece resim ve link
      */
-    static async shareImageOnWeb(imageUrl: string, message: string, title: string, url: string, verseData?: VerseShareData): Promise<void> {
+    static async shareImageOnWeb(imageUrl: string, message: string, _title: string, url: string, verseData?: VerseShareData): Promise<void> {
         try {
             // Web Share API ile resim ve link paylaşımı
             if (typeof navigator !== 'undefined' && navigator.share && navigator.canShare) {

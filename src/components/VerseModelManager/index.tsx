@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Modal, TouchableOpacity, ScrollView, SafeAreaView, StyleSheet } from 'react-native';
+import { View, Text, Modal, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Download, Trash2, X } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
@@ -56,7 +57,7 @@ export const VerseModelManager: React.FC<VerseModelManagerProps> = ({
     return (
         <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
             <View style={common.pickerOverlay}>
-                <SafeAreaView style={common.modalContainerCentered}>
+                <SafeAreaView edges={['bottom', 'left', 'right']} style={common.modalContainerCentered}>
                     <View style={common.pickerHeader}>
                         <Text style={common.pickerHeaderTitle}>{t('verseFinder.models.title')}</Text>
                         <TouchableOpacity onPress={onClose} style={common.pickerCloseButton}>

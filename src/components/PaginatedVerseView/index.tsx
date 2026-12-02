@@ -1,17 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-    View,
-    Text,
-    Dimensions,
-    TouchableOpacity,
-    ScrollView,
-    SafeAreaView,
-    PanResponder,
-    GestureResponderEvent,
-    PanResponderGestureState,
-    Animated,
-} from 'react-native';
+import { View, Text, Dimensions, TouchableOpacity, ScrollView, PanResponder, GestureResponderEvent, PanResponderGestureState, Animated } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Verse } from '../Verse';
 import { GoToVerseModal } from '../GoToVerseModal';
 import { Verse as VerseType } from '@/types';
@@ -326,7 +316,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
 
     if (!currentVerse) {
         return (
-            <SafeAreaView style={common.container}>
+            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
                 <View style={styles.emptyVerseContainer}>
                     <Text style={[common.subtitle, common.textCenter]}>{t('pagedView.notFound')}</Text>
                 </View>
@@ -335,7 +325,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
     }
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             {/* Header with verse info and navigation */}
             <View style={styles.header}>
                 <TouchableOpacity

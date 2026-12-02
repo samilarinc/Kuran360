@@ -1,15 +1,6 @@
 import React from 'react';
-import {
-    View,
-    Text,
-    TouchableOpacity,
-    Modal,
-    ScrollView,
-    SafeAreaView,
-    Image,
-    Platform,
-    Alert,
-} from 'react-native';
+import { View, Text, TouchableOpacity, Modal, ScrollView, Image, Platform, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import { Sun, Moon, RefreshCw, Download, Copy, ExternalLink, BookOpen, Share2 } from 'lucide-react-native';
 import { NativeVerseImageDesign } from '../NativeVerseImageDesign';
@@ -189,7 +180,7 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
             onRequestClose={onClose}
         >
             <View style={styles.overlay}>
-                <SafeAreaView style={styles.container}>
+                <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.container}>
                     <View style={styles.modal}>
 
                         {/* Header */}

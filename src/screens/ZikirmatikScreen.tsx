@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, SafeAreaView, ScrollView, Alert, Platform, Animated, Pressable } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Alert, Platform, Animated, Pressable } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
 import {
@@ -193,8 +194,10 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
         if (!activeId) return;
         const remove = () => {
             const current = stateRef.current;
-            const { [activeId]: _progress, ...progressRest } = current.progress;
-            const { [activeId]: _target, ...targetsRest } = current.targets;
+            const progressRest = { ...current.progress };
+            delete progressRest[activeId];
+            const targetsRest = { ...current.targets };
+            delete targetsRest[activeId];
             commit({
                 ...current,
                 activeId: null,
@@ -304,7 +307,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
 
     if (!loaded) {
         return (
-            <SafeAreaView style={common.container}>
+            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
                 <AppHeader title={t('zikirmatik.title')} showBackButton onBackPress={() => navigation.goBack()} />
                 <LoadingView />
             </SafeAreaView>
@@ -313,7 +316,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
 
     if (creating) {
         return (
-            <SafeAreaView style={common.container}>
+            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
                 <AppHeader title={t('zikirmatik.form.title')} showBackButton onBackPress={handleBack} />
                 <ScrollView contentContainerStyle={styles.formContent} keyboardShouldPersistTaps="handled">
                     <DhikrForm onSave={handleSaveCustom} onCancel={() => setCreating(false)} />
@@ -324,7 +327,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
 
     if (!preset || !activeId || !step) {
         return (
-            <SafeAreaView style={common.container}>
+            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
                 <AppHeader
                     title={t('zikirmatik.title')}
                     showBackButton
@@ -394,7 +397,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
     };
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             <AppHeader
                 title={getName(activeId)}
                 showBackButton

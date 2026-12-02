@@ -1,12 +1,6 @@
 import React, { useEffect } from 'react';
-import {
-    Alert,
-    View,
-    Text,
-    TouchableOpacity,
-    SafeAreaView,
-    ScrollView,
-} from 'react-native';
+import { Alert, View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import {
     Sparkles,
@@ -126,7 +120,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
     const appSection = sections[sections.length - 1];
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
 
             <AppHeader
                 title={t('mainScreen.appTitle')}

@@ -68,7 +68,7 @@ export const SpeechStatusRows: React.FC<{ rows: StatusRow[] }> = ({ rows }) => {
     );
 };
 
-const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
+const createStyles = (_theme: Theme, common: CommonStyles) => StyleSheet.create({
     row: {
         ...common.rowBetween,
         paddingVertical: SPACING.xs,

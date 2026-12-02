@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, SafeAreaView, FlatList, ScrollView, ActivityIndicator, TouchableOpacity, Linking, Platform, StyleSheet } from 'react-native';
+import { View, Text, FlatList, ScrollView, ActivityIndicator, TouchableOpacity, Linking, Platform, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
@@ -124,7 +125,7 @@ export const TafsirScreen: React.FC<TafsirScreenProps> = ({ navigation, surahNum
     );
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             <AppHeader
                 title={t('screenTitles.tafsir')}
                 subtitle={getSurahNameByNumber(t, surahNumber)}

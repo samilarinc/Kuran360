@@ -4,7 +4,7 @@ import {
     CanvasSource,
     Mp4OutputFormat,
     Output,
-    QUALITY_HIGH,
+    Quality,
     canEncodeAudio,
     getFirstEncodableVideoCodec,
 } from 'mediabunny';
@@ -115,8 +115,8 @@ export const generateVerseVideo = async (
         format: new Mp4OutputFormat({ fastStart: 'in-memory' }),
         target: new BufferTarget(),
     });
-    const videoSource = new CanvasSource(canvas, { codec: videoCodec, bitrate: QUALITY_HIGH });
-    const audioSource = new AudioBufferSource({ codec: 'aac', bitrate: QUALITY_HIGH });
+    const videoSource = new CanvasSource(canvas, { codec: videoCodec, bitrate: new Quality('high') });
+    const audioSource = new AudioBufferSource({ codec: 'aac', bitrate: new Quality('high') });
     output.addVideoTrack(videoSource, { frameRate: 1 / FRAME_SECONDS });
     output.addAudioTrack(audioSource);
 

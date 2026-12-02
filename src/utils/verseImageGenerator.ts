@@ -237,7 +237,7 @@ export class VerseImageGenerator {
   /**
    * Font boyutlarını dinamik olarak hesaplar - okunabilir ama sığacak boyutlar
    */
-  private static calculateFontSizes(ctx: CanvasRenderingContext2D, arabicText: string, translation: string, imageSize: ImageSize, fontScale: number = 1.0): { arabic: number; translation: number } {
+  private static calculateFontSizes(_ctx: CanvasRenderingContext2D, arabicText: string, translation: string, imageSize: ImageSize, fontScale: number = 1.0): { arabic: number; translation: number } {
     // Resim boyutuna göre temel font boyutunu hesapla
     const baseArea = 800 * 600; // Default area
     const currentArea = imageSize.width * imageSize.height;

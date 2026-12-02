@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, SafeAreaView, ScrollView, TouchableOpacity, TextInput, RefreshControl, Alert, Platform, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, RefreshControl, Alert, Platform, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
@@ -239,7 +240,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     };
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             <AppHeader
                 title={isAdmin ? t('screenTitles.bugReports') : t('screenTitles.myBugReports')}
                 showBackButton

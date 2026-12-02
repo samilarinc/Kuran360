@@ -1,5 +1,6 @@
 import React from 'react';
-import { Alert, Platform, SafeAreaView, ScrollView } from 'react-native';
+import { Alert, Platform, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { BookHeart, CircleDot, Landmark, Navigation2, Scroll, Sparkle } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
@@ -77,7 +78,7 @@ export const PrayerMenuScreen: React.FC<PrayerMenuScreenProps> = ({ navigation }
     ];
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             <AppHeader
                 title={t('prayerMenu.title')}
                 showBackButton={true}

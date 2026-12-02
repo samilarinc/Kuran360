@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { SafeAreaView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { SurahList } from '@/components/SurahList';
 import { AppHeader } from '@/components/AppHeader';
 import { DownloadRequired } from '@/components/DownloadRequired';
@@ -78,7 +78,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   if (loading) {
     return (
-      <SafeAreaView style={common.container}>
+      <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
         <AppHeader
           title={t('homeScreen.arabicTitle')}
           showBackButton={true}
@@ -94,7 +94,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   // Show download screen if data is not available
   if (!isDataAvailable) {
     return (
-      <SafeAreaView style={common.container}>
+      <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
         <AppHeader
           title={t('homeScreen.arabicTitle')}
           showBackButton={true}
@@ -117,7 +117,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   }
 
   return (
-    <SafeAreaView style={common.container}>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
       <AppHeader
         title={t('homeScreen.arabicTitle')}
         showBackButton={true}
