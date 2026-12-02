@@ -56,7 +56,7 @@ const App: React.FC = () => {
     configureAudioMode();
   }, []);
 
-  // Web-only: keep document title pinned to 'Kuran360'
+  // Web-only: first title, favicon, manifest and analytics (AppNavigator then titles each screen)
   useEffect(() => {
     if (Platform.OS === 'web') {
       const win: any = (globalThis as any).window;
@@ -168,11 +168,6 @@ const App: React.FC = () => {
               doc.head && doc.head.appendChild(configScript);
             }
           } catch { }
-        }
-        if (win) {
-          const handler = () => { try { if (doc) doc.title = 'Kuran360'; } catch { } };
-          win.addEventListener('popstate', handler);
-          return () => win.removeEventListener('popstate', handler);
         }
       } catch { }
     }

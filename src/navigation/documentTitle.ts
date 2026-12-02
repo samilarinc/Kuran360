@@ -1,0 +1,55 @@
+import type { TFunction } from 'i18next';
+import { getSurahNameByNumber } from '@/utils/surahName';
+
+const APP_NAME = 'Kuran360';
+
+/** Each screen's name for the web tab title, the same text its header shows */
+const TITLE_KEYS: Record<string, string> = {
+    Home: 'mainScreen.menu.surahs',
+    Settings: 'settingsScreen.title',
+    Search: 'searchScreen.title',
+    SearchMenu: 'searchMenu.title',
+    PrayerMenu: 'prayerMenu.title',
+    TopicSearch: 'topicSearch.title',
+    About: 'screenTitles.about',
+    Profile: 'screenTitles.profile',
+    Forum: 'screenTitles.forum',
+    ForumThread: 'screenTitles.forumThread',
+    RandomVerse: 'screenTitles.randomVerse',
+    AllTranslations: 'screenTitles.allTranslations',
+    Hatim: 'screenTitles.hatim',
+    HatimDetail: 'screenTitles.hatim',
+    PrayerTimes: 'screenTitles.prayerTimes',
+    PrayerNotificationSettings: 'prayerNotifications.title',
+    Qibla: 'screenTitles.qibla',
+    Hutbe: 'screenTitles.hutbe',
+    UmrahMenu: 'screenTitles.umrahMenu',
+    UmrahProgress: 'screenTitles.umrahProgress',
+    DuaList: 'screenTitles.duaList',
+    UmrahDuas: 'screenTitles.umrahDuas',
+    UmrahChecklist: 'screenTitles.umrahChecklist',
+    DuaRequest: 'screenTitles.duaRequest',
+    HijriCalendar: 'hijriCalendar.title',
+    QuranPage: 'mainScreen.menu.quranPage',
+    VerseFinder: 'verseFinder.title',
+    Memorization: 'memorization.title',
+    Zikirmatik: 'zikirmatik.title',
+    EsmaulHusna: 'esmaulHusna.title',
+    Duas: 'duas.title',
+    QuranDuas: 'quranDuas.title',
+    BugReports: 'screenTitles.bugReports',
+    Tafsir: 'screenTitles.tafsir',
+    DataManagement: 'screenTitles.dataManagement',
+};
+
+/** The web tab title for a screen: "<screen> | Kuran360", the surah's or root's name where there is one, just the app name on the main menu. */
+export const getDocumentTitle = (
+    route: { screen: string; params?: { surah?: { number: number }; root?: string } },
+    t: TFunction,
+): string => {
+    let name: string | undefined;
+    if (route.screen === 'SurahDetail' && route.params?.surah) name = getSurahNameByNumber(t, route.params.surah.number);
+    else if (route.screen === 'RootVerses' && route.params?.root) name = route.params.root;
+    else if (TITLE_KEYS[route.screen]) name = t(TITLE_KEYS[route.screen]);
+    return name ? `${name} | ${APP_NAME}` : APP_NAME;
+};

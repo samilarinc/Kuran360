@@ -52,6 +52,8 @@ import { loadSurah } from '@/data/quranData';
 import { rootToSlug, slugToRoot } from '@/utils/arabicText';
 import { NavigationProvider } from '@/contexts/NavigationContext';
 import { LoadingView } from '@/components/LoadingView';
+import { getDocumentTitle } from './documentTitle';
+import { useTranslation } from 'react-i18next';
 
 // Safe window access for web platform
 const getWindow = (): any => {
@@ -124,6 +126,7 @@ type NavigationHistoryItem = {
 };
 
 export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAvailable }) => {
+  const { t } = useTranslation();
   const [navigationHistory, setNavigationHistory] = useState<NavigationHistoryItem[]>([
     { screen: 'Main' }
   ]);
@@ -646,19 +649,11 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
   // Only the surah list gets the shortcut: the main menu's Surahs card has its own way back, and while reading it would just cover the verses
   const showResumeButton = currentRoute.screen === 'Home';
 
-  // Ensure the web document title is always 'Kuran360'
+  // Web tab title follows the screen (React Navigation's own title only sees its container, not this history)
+  const documentTitle = getDocumentTitle(currentRoute, t);
   useEffect(() => {
-    if (Platform.OS === 'web') {
-      try {
-        const doc = (globalThis as any).document;
-        if (doc && doc.title !== 'Kuran360') {
-          doc.title = 'Kuran360';
-        }
-      } catch {
-        // no-op
-      }
-    }
-  }, [currentIndex, navigationHistory]);
+    if (Platform.OS === 'web' && typeof document !== 'undefined') document.title = documentTitle;
+  }, [documentTitle]);
 
   if (isLoadingRoute) {
     return (
@@ -699,7 +694,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
   return (
     <NavigationContainer
       documentTitle={{
-        formatter: () => 'Kuran360',
+        formatter: () => documentTitle,
       }}
     >
       <NavigationProvider value={navHelpers}>

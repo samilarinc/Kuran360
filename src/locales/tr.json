@@ -1530,7 +1530,8 @@
           "Yazı tipi, tefsir ve okuyucu seçimi aynı sade listeye geçti; yazı tiplerini örnek besmeleyle karşılaştırabilirsiniz",
           "Veri Yönetimi sadeleşti: her öğe tek satır, boyutu ve indirme, silme ya da güncelleme düğmesi yanında; toplam kullanım sayfanın başında",
           "Meal seçimi de aynı sade listeye geçti; favori meali yanındaki yıldızla seçin",
-          "Web'de sekme başlığında bazen \"undefined\" yazması düzeltildi"
+          "Web'de sekme başlığında bazen \"undefined\" yazması düzeltildi",
+          "Web'de sekme başlığı açık olan sayfanın adını gösteriyor"
         ]
       },
       {
