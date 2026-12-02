@@ -1,7 +1,6 @@
-• Sadece Meal modu: sure okurken Arapçayı gizleyip yalnızca meali okuyabilirsiniz
-• 0.5x ve 0.75x okuma hızları eklendi
-• Ses çubuğuna dokununca okunan ayete gidiliyor
-• Kalıcı namaz vakti bildirimi yeni temada
-• Seyahat modunda şehrin kendiliğinden eski şehre dönmesi düzeltildi
-• Harekelerin kesilmesi ve sayfalı görünümde kartın geri sıçraması düzeltildi
-• Sayfa görünümünde favori ve seçili mealler en üstte
+• Kalıcı namaz vakti bildirimine görünüm seçimi: beş stil arasından önizlemeyle seçin
+• Uygulama simgesini değiştirebilirsiniz: Ayarlar > Uygulama simgesi
+• Ayarlar sadeleşti; okuyucu, yazı tipi, tefsir ve meal seçimi aynı sade listede
+• Veri Yönetimi yenilendi: her öğe tek satır, boyutu ve düğmesi yanında
+• Ayet Shazam yalnızca hızlı FastConformer modeliyle çalışıyor
+• Paylaşım görseli, hatim ve arama ekranları uygulamanın renklerinde
