@@ -2070,11 +2070,11 @@
     "error": "Olmadı: {{message}}",
     "deleteTitle": "Silinsin mi?",
     "deleteMessage": "{{name}} cihazdan silinecek. Gerekirse yeniden indirebilirsiniz.",
-    "speechNote": "Ses modelleri Ayet Bulucu, Ezber ve Zikirmatik'te sesli tanıma için kullanılır. Tanıma tamamen cihazda yapılır.",
+    "speechNote": "Ayet Bulucu, Ezber ve Zikirmatik'te sesli tanıma için. Tanıma tamamen cihazda yapılır.",
     "sections": {
       "quran": "KUR'AN VE MEALLER",
       "tafsir": "TEFSİRLER",
-      "speech": "SES TANIMA MODELLERİ",
+      "speech": "SES TANIMA",
       "topic": "KONU ARAMASI"
     },
     "quran": {

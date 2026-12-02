@@ -233,6 +233,8 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                                 <DownloadItem
                                     key={model.id}
                                     title={name}
+                                    // The one offered model says what it's for; retired ones are only listed to delete
+                                    description={VERSE_MODELS.includes(model) ? t('dataManagement.speechNote') : undefined}
                                     sizeMb={model.sizeMb}
                                     downloaded={models.has(model.id)}
                                     unavailableReason={unsupportedText(model.id)}
@@ -251,7 +253,6 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                             );
                         })}
                     </View>
-                    <Text style={[common.smallText, styles.note]}>{t('dataManagement.speechNote')}</Text>
                 </View>
 
                 <View>
@@ -293,9 +294,5 @@ const createStyles = (_theme: Theme, common: CommonStyles) => StyleSheet.create(
         ...common.textStrong,
         fontVariant: ['tabular-nums'],
         marginLeft: SPACING.sm,
-    },
-    note: {
-        marginTop: SPACING.sm,
-        marginHorizontal: SPACING.xs,
     },
 });

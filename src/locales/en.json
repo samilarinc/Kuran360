@@ -2069,11 +2069,11 @@
     "error": "Failed: {{message}}",
     "deleteTitle": "Delete?",
     "deleteMessage": "{{name}} will be removed from this device. You can download it again any time.",
-    "speechNote": "Speech models power voice recognition in Verse Finder, Memorization and the Dhikr counter. Recognition runs entirely on the device.",
+    "speechNote": "For voice recognition in Verse Finder, Memorization and the Dhikr counter. Recognition runs entirely on the device.",
     "sections": {
       "quran": "QURAN AND TRANSLATIONS",
       "tafsir": "TAFSIRS",
-      "speech": "SPEECH RECOGNITION MODELS",
+      "speech": "SPEECH RECOGNITION",
       "topic": "TOPIC SEARCH"
     },
     "quran": {
