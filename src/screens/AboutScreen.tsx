@@ -9,6 +9,11 @@ import {
 } from '@msarinc/ui';
 import { useTheme } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
+import { MENU_MAX_WIDTH } from '@/components/MenuTileGrid/index.styles';
+import { SPACING } from '@/theme';
+
+// The main menu's column, so the page is as wide as the menu it opens from
+const CONTENT_STYLE = { maxWidth: MENU_MAX_WIDTH, paddingHorizontal: SPACING.lg };
 
 interface AboutScreenProps {
     navigation: any;
@@ -49,6 +54,7 @@ const AboutScreenContent: React.FC = () => {
                 ],
             }}
             sections={sections}
+            contentStyle={CONTENT_STYLE}
         />
     );
 };
