@@ -84,6 +84,40 @@
     "trackingOn": "Following the playing verse",
     "trackingOff": "Verse following off"
   },
+  "repeat": {
+    "title": "Verse Repeat",
+    "open": "Repeat verses",
+    "range": "Range",
+    "startVerse": "From",
+    "endVerse": "To",
+    "thisVerse": "This verse",
+    "plusVerses_one": "+{{count}} verse",
+    "plusVerses_other": "+{{count}} verses",
+    "toSurahEnd": "To surah end",
+    "counts": "Repeats",
+    "perVerse": "Each verse",
+    "wholeRange": "Whole range",
+    "continuous": "Continuous",
+    "gap": "Pause between",
+    "gapNone": "None",
+    "gapSeconds": "{{count}} s",
+    "summaryPerVerse_one": "each verse once",
+    "summaryPerVerse_other": "each verse {{count}} times",
+    "summaryCycles_one": "{{count}} round",
+    "summaryCycles_other": "{{count}} rounds",
+    "summaryContinuous": "continuous",
+    "summaryGap": "{{count}} s pause",
+    "startButton": "Start",
+    "stopSession": "End repeat",
+    "decrease": "{{label}}: decrease",
+    "increase": "{{label}}: increase",
+    "status": "Repeat",
+    "statusCycle": "round {{current}}/{{total}}",
+    "statusCycleInfinite": "round {{current}}",
+    "statusWaiting": "pausing",
+    "edit": "Open repeat settings",
+    "longPressHint": "Long press for verse repeat"
+  },
   "resumeReading": {
     "accessibilityLabel": "Continue where you left off: {{place}}"
   },
@@ -2177,16 +2211,7 @@
   },
   "verse": {
     "wordTranslations": "Word translations:",
-    "surahFallback": "Surah",
-    "memorize": "Memorize",
-    "until": "Up to",
-    "perVerse": "Per verse",
-    "repeatCount": "Repeat count",
-    "memorizationMode": "Memorization mode",
-    "range": "Range",
-    "verseByVerse": "Verse by verse",
-    "start": "Start",
-    "close": "Close"
+    "surahFallback": "Surah"
   },
   "goToVerse": {
     "title": "Go to Verse",

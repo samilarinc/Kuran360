@@ -4,17 +4,48 @@ import { FONT_SIZES, SPACING, Theme } from '@/theme';
 
 const BUTTON_SIZE = 36;
 const PLAY_BUTTON_SIZE = 44;
+const REPEAT_STRIP_HEIGHT = 36;
 
 export const createStyles = (theme: Theme) => StyleSheet.create({
+    container: {
+        width: '100%',
+        backgroundColor: theme.primary,
+        ...SHADOW.md,
+    },
     audioBar: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: SPACING.sm,
-        width: '100%',
-        backgroundColor: theme.primary,
         paddingVertical: SPACING.sm,
         paddingHorizontal: SPACING.md,
-        ...SHADOW.md,
+    },
+    // Running verse repeat: a thin line above the controls; tap it to change the repeat, ✕ ends it
+    repeatStrip: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingLeft: SPACING.md,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: theme.headerText + '33',
+    },
+    repeatInfo: {
+        flex: 1,
+        minWidth: 0,
+        minHeight: REPEAT_STRIP_HEIGHT,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: SPACING.xs,
+    },
+    repeatText: {
+        flexShrink: 1,
+        color: theme.headerText,
+        fontSize: FONT_SIZES.small,
+        fontWeight: '600',
+    },
+    repeatClose: {
+        width: REPEAT_STRIP_HEIGHT + SPACING.sm,
+        height: REPEAT_STRIP_HEIGHT,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     info: {
         flex: 1,

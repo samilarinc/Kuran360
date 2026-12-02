@@ -7,6 +7,10 @@ import logger from '@/utils/logger';
 import { getVerseAudioUrl } from '@/utils/audioUrls';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import {
+  RepeatPlan, RepeatPosition, RepeatSession, getFirstRepeatPosition, getJumpPosition, getNextRepeatPosition,
+  getSkipBackPosition, getSkipForwardPosition, normalizeRepeatPlan,
+} from '@/utils/repeatSequence';
+import {
   AudioPlayer, LockScreenCommand, PlayerStatus, loadPlayer, onLockScreenCommand, onStatus, releasePlayer, showOnLockScreen,
 } from '@/services/audioPlayer';
 
@@ -75,17 +79,27 @@ export const useAudioPlayer = () => {
     return () => { positionListenersRef.current.delete(listener); };
   }, []);
 
-  // Memorization mode state (range within a single surah, repeating the whole range N times)
-  const memActiveRef = useRef(false);
-  const memSurahRef = useRef<number | null>(null);
-  const memStartRef = useRef<number>(1);
-  const memEndRef = useRef<number>(1);
-  const memCyclesTotalRef = useRef<number>(1); // total times to play the whole range
-  const memCyclesDoneRef = useRef<number>(0); // completed cycles
+  // Verse repeat session: a range within one surah, each verse N times, the whole range M rounds
+  // (sequencing in utils/repeatSequence). Overrides the play mode while active.
+  const repeatRef = useRef<{ surah: number; plan: RepeatPlan; position: RepeatPosition } | null>(null);
+  // The same, as state for the UI (audio bar status, repeat sheet)
+  const [repeatSession, setRepeatSession] = useState<RepeatSession | null>(null);
+  // Silent pause between repeat plays: `proceed` starts the next play, `timer` is null while paused
+  const gapRef = useRef<{ proceed: () => void; timer: ReturnType<typeof setTimeout> | null } | null>(null);
 
-  // Mode switch: 'range' = old mode (repeat whole range), 'individual' = new mode (repeat each verse)
-  const memModeRef = useRef<'range' | 'individual'>('range');
-  const memCurrentVerseRepeatsRef = useRef<number>(0); // how many times current verse has been repeated
+  const publishRepeat = (waiting = false) => {
+    const repeat = repeatRef.current;
+    setRepeatSession(repeat ? { ...repeat, waiting } : null);
+  };
+  const clearGap = () => {
+    if (gapRef.current?.timer) clearTimeout(gapRef.current.timer);
+    gapRef.current = null;
+  };
+  const endRepeat = () => {
+    clearGap();
+    repeatRef.current = null;
+    setRepeatSession(null);
+  };
 
   // Keep settings ref updated
   useEffect(() => {
@@ -115,6 +129,7 @@ export const useAudioPlayer = () => {
   useEffect(() => () => {
     detachRef.current?.();
     releasePlayer(soundRef.current);
+    if (gapRef.current?.timer) clearTimeout(gapRef.current.timer);
   }, []);
 
   // Clean up preloaded audio cache
@@ -166,22 +181,18 @@ export const useAudioPlayer = () => {
 
   /**
    * The verse that will play after `verse` finishes, mirroring the finish handler below
-   * (memorization > loopVerse > autoplay > end-of-surah mode). Used to preload its audio.
+   * (repeat session > loopVerse > autoplay > end-of-surah mode). Used to preload its audio.
    * Returns null when nothing follows or it isn't loaded yet (next surah is handled separately).
    */
   const getUpcomingVerse = (verse: VerseType): VerseType | null => {
     const versesArr = allVersesRef.current;
     const findInSurah = (num: number) => versesArr.find(v => v.surahNumber === verse.surahNumber && v.number === num) ?? null;
 
-    if (memActiveRef.current) {
-      if (memModeRef.current === 'individual' && memCurrentVerseRepeatsRef.current + 1 < memCyclesTotalRef.current) {
-        return verse;
-      }
-      if (verse.number < memEndRef.current) return findInSurah(verse.number + 1);
-      if (memModeRef.current === 'range' && memCyclesDoneRef.current + 1 < Math.max(1, memCyclesTotalRef.current)) {
-        return findInSurah(memStartRef.current);
-      }
-      return null;
+    const repeat = repeatRef.current;
+    if (repeat) {
+      const next = getNextRepeatPosition(repeat.plan, repeat.position);
+      if (!next) return null;
+      return next.verse === verse.number ? verse : findInSurah(next.verse);
     }
 
     const mode = settingsRef.current.audioPlayMode;
@@ -204,14 +215,14 @@ export const useAudioPlayer = () => {
     }
     const versesArr = allVersesRef.current;
     const isLastVerse = versesArr.length > 0 && versesArr[versesArr.length - 1].id === verse.id;
-    if (!memActiveRef.current && isLastVerse && settingsRef.current.audioPlayMode === 'nextSurah' && verse.surahNumber < 114) {
+    if (!repeatRef.current && isLastVerse && settingsRef.current.audioPlayMode === 'nextSurah' && verse.surahNumber < 114) {
       loadSurah(verse.surahNumber + 1)
         .then(next => { if (next?.verses[0]) preloadVerse(next.verses[0]); })
         .catch(() => { });
     }
   };
 
-  // Restart the current sound from the beginning (loopVerse / memorization repeats) without reloading
+  // Restart the current sound from the beginning (loopVerse / repeat session) without reloading
   const replayVerse = async (verse: VerseType) => {
     const current = soundRef.current;
     if (!current) return playVerse(verse);
@@ -352,6 +363,7 @@ export const useAudioPlayer = () => {
     try {
       // Start a new play session; invalidate previous timers/callbacks
       const myToken = ++playTokenRef.current;
+      clearGap();
       setAudioState(prev => ({ ...prev, isLoading: true, loadError: false }));
 
       // Stop the previous sound without waiting for it; the next one starts loading right away.
@@ -444,6 +456,8 @@ export const useAudioPlayer = () => {
         const startNextEarly = () => {
           earlyTimer = null;
           if (startedEarly || myToken !== playTokenRef.current) return;
+          // A pause between repeat plays must follow the end, not overlap it
+          if (repeatRef.current && repeatRef.current.plan.gapMs > 0) return;
           // Only for a different verse; repeats replay this same sound after it finishes
           const upcoming = getUpcomingVerse(verse);
           if (!upcoming || upcoming.id === verse.id) return;
@@ -456,88 +470,38 @@ export const useAudioPlayer = () => {
         const handleFinished = async () => {
           // Abort if a new play/stop happened
           if (myToken !== playTokenRef.current) return;
-          // Memorization mode overrides normal autoplay/play mode
-          if (memActiveRef.current) {
-            const versesArr = allVersesRef.current;
-            const targetSurah = memSurahRef.current;
-            const startNum = memStartRef.current;
-            const endNum = memEndRef.current;
-            const mode = memModeRef.current;
-
-            // If we somehow left the target surah, cancel memorization
-            if (!targetSurah || verse.surahNumber !== targetSurah) {
-              memActiveRef.current = false;
-              memCyclesDoneRef.current = 0;
-              memCurrentVerseRepeatsRef.current = 0;
+          // A repeat session overrides autoplay and the play mode
+          const repeat = repeatRef.current;
+          if (repeat) {
+            const stopRepeat = () => {
+              endRepeat();
               setAudioState(prev => ({ ...prev, isPlaying: false, currentVerse: null }));
+            };
+            // Playback left the session's surah
+            if (verse.surahNumber !== repeat.surah) return stopRepeat();
+            const next = getNextRepeatPosition(repeat.plan, repeat.position);
+            const target = !next ? undefined : next.verse === verse.number
+              ? verse
+              : allVersesRef.current.find(v => v.surahNumber === repeat.surah && v.number === next.verse);
+            if (!next || !target) return stopRepeat();
+
+            const proceed = () => {
+              clearGap();
+              if (myToken !== playTokenRef.current || repeatRef.current !== repeat) return;
+              repeatRef.current = { ...repeat, position: next };
+              publishRepeat();
+              if (target.id === verse.id) replayVerse(verse);
+              else playVerse(target);
+            };
+            if (repeat.plan.gapMs <= 0) {
+              proceed();
               return;
             }
-
-            if (mode === 'individual') {
-              // New mode: repeat each verse individually
-              const currentRepeats = memCurrentVerseRepeatsRef.current + 1;
-
-              if (currentRepeats < memCyclesTotalRef.current) {
-                // Repeat the same verse
-                memCurrentVerseRepeatsRef.current = currentRepeats;
-                await replayVerse(verse);
-                return;
-              } else {
-                // Move to next verse
-                memCurrentVerseRepeatsRef.current = 0;
-
-                if (verse.number < endNum) {
-                  const next = versesArr.find(v => v.surahNumber === targetSurah && v.number === verse.number + 1);
-                  if (next) {
-                    await playVerse(next);
-                    return;
-                  }
-                }
-
-                // Finished all verses in range
-                memActiveRef.current = false;
-                memCyclesDoneRef.current = 0;
-                memCurrentVerseRepeatsRef.current = 0;
-                setAudioState(prev => ({ ...prev, isPlaying: false, currentVerse: null }));
-                return;
-              }
-            } else {
-              // Original mode: repeat whole range
-              // Move to next verse within range
-              if (verse.number < endNum) {
-                const next = versesArr.find(v => v.surahNumber === targetSurah && v.number === verse.number + 1);
-                if (next) {
-                  await playVerse(next);
-                  return;
-                }
-                // If next not found, cancel memorization gracefully
-                memActiveRef.current = false;
-                setAudioState(prev => ({ ...prev, isPlaying: false, currentVerse: null }));
-                return;
-              }
-
-              // Finished the end of the range; either loop the whole range or stop
-              const cyclesDone = memCyclesDoneRef.current + 1;
-              if (cyclesDone < Math.max(1, memCyclesTotalRef.current)) {
-                memCyclesDoneRef.current = cyclesDone;
-                const startVerse = versesArr.find(v => v.surahNumber === targetSurah && v.number === startNum);
-                if (startVerse) {
-                  await playVerse(startVerse);
-                  return;
-                }
-                // Start not found; cancel
-                memActiveRef.current = false;
-                memCyclesDoneRef.current = 0;
-                setAudioState(prev => ({ ...prev, isPlaying: false, currentVerse: null }));
-                return;
-              } else {
-                // All cycles completed
-                memActiveRef.current = false;
-                memCyclesDoneRef.current = 0;
-                setAudioState(prev => ({ ...prev, isPlaying: false, currentVerse: null }));
-                return;
-              }
-            }
+            // Silent pause: shown as still playing; pause() holds it, resume() skips the rest of it
+            gapRef.current = { proceed, timer: setTimeout(proceed, repeat.plan.gapMs) };
+            publishRepeat(true);
+            setAudioState(prev => ({ ...prev, isPlaying: true }));
+            return;
           }
 
           const mode = settingsRef.current.audioPlayMode;
@@ -621,12 +585,20 @@ export const useAudioPlayer = () => {
             failPlayback(verse);
             return;
           }
+          // Play pressed on the lock screen during a pause between repeats: go on right away
+          const gap = gapRef.current;
+          if (gap && status.playing && !status.didJustFinish) {
+            player.pause();
+            gap.proceed();
+            return;
+          }
           const positionMillis = (status.currentTime || 0) * 1000;
           const durationMillis = (status.duration || 0) * 1000;
           positionListenersRef.current.forEach(listener => listener(verse.id, positionMillis));
           // Position ticks alone don't touch audioState (nothing reads it; see subscribeToPosition)
           setAudioState(prev => {
-            const isPlaying = status.playing || false;
+            // A running pause between repeats counts as playing (the finished sound itself reports paused)
+            const isPlaying = gapRef.current?.timer ? true : status.playing || false;
             if (prev.isPlaying === isPlaying && prev.duration === durationMillis && !prev.isLoading) return prev;
             return { ...prev, isPlaying, duration: durationMillis, position: positionMillis, isLoading: false };
           });
@@ -673,32 +645,47 @@ export const useAudioPlayer = () => {
 
   // Media notification / lock screen buttons. "Next" goes to the following verse (the next surah after
   // the last one); "previous" restarts the verse, or goes to the one before when it has just started.
-  // In memorization they stay within the range.
+  // In a repeat session they stay within the range.
   lockCommandRef.current = (command: LockScreenCommand) => {
     const verse = currentVerseRef.current;
     const current = soundRef.current;
     if (!verse) return;
     const versesArr = allVersesRef.current;
     const inSurah = (num: number) => versesArr.find(v => v.surahNumber === verse.surahNumber && v.number === num);
+    const repeat = repeatRef.current;
+    const restart = () => {
+      clearGap();
+      if (repeat) publishRepeat();
+      rearmRef.current?.();
+      current?.seekTo(0).then(() => current.play()).catch(() => { });
+    };
 
     if (command === 'previous') {
       const playedSeconds = current?.currentTime ?? 0;
-      const atRangeStart = memActiveRef.current && verse.number <= memStartRef.current;
-      const before = atRangeStart ? undefined : inSurah(verse.number - 1);
+      const back = repeat ? getSkipBackPosition(repeat.plan, repeat.position) : null;
+      const before = repeat ? (back ? inSurah(back.verse) : undefined) : inSurah(verse.number - 1);
       if (playedSeconds > RESTART_THRESHOLD_SECONDS || !before) {
-        rearmRef.current?.();
-        current?.seekTo(0).then(() => current.play()).catch(() => { });
+        restart();
         return;
       }
-      memCurrentVerseRepeatsRef.current = 0;
+      if (repeat && back) {
+        repeatRef.current = { ...repeat, position: back };
+        publishRepeat();
+      }
       playVerse(before);
       return;
     }
 
-    if (memActiveRef.current) {
-      memCurrentVerseRepeatsRef.current = 0;
-      const next = verse.number < memEndRef.current ? inSurah(verse.number + 1) : inSurah(memStartRef.current);
-      if (next) playVerse(next);
+    if (repeat) {
+      const forward = getSkipForwardPosition(repeat.plan, repeat.position);
+      const next = inSurah(forward.verse);
+      if (!next) return;
+      repeatRef.current = { ...repeat, position: forward };
+      if (next.id === verse.id) restart();
+      else {
+        publishRepeat();
+        playVerse(next);
+      }
       return;
     }
     const next = inSurah(verse.number + 1);
@@ -746,6 +733,11 @@ export const useAudioPlayer = () => {
 
   const pause = async () => {
     try {
+      // Hold a pause between repeats; resume() goes on from there
+      if (gapRef.current?.timer) {
+        clearTimeout(gapRef.current.timer);
+        gapRef.current.timer = null;
+      }
       soundRef.current?.pause();
       setAudioState(prev => ({ ...prev, isPlaying: false }));
     } catch (error) {
@@ -755,6 +747,10 @@ export const useAudioPlayer = () => {
 
   const resume = async () => {
     try {
+      if (gapRef.current) {
+        gapRef.current.proceed();
+        return;
+      }
       soundRef.current?.play();
       setAudioState(prev => ({ ...prev, isPlaying: true }));
     } catch (error) {
@@ -766,6 +762,7 @@ export const useAudioPlayer = () => {
     try {
       // Invalidate current session to cancel pending timers/callbacks
       playTokenRef.current++;
+      endRepeat();
       const current = soundRef.current;
       if (current) {
         soundRef.current = null;
@@ -792,6 +789,21 @@ export const useAudioPlayer = () => {
     }
   };
 
+  // A verse the user chose to play: inside the repeat range the session goes on from there, otherwise it ends
+  const playVerseFromUser = async (verse: VerseType) => {
+    const repeat = repeatRef.current;
+    if (repeat) {
+      const jump = verse.surahNumber === repeat.surah ? getJumpPosition(repeat.plan, repeat.position, verse.number) : null;
+      if (jump) {
+        repeatRef.current = { ...repeat, position: jump };
+        publishRepeat();
+      } else {
+        endRepeat();
+      }
+    }
+    await playVerse(verse);
+  };
+
   // Verse play button: stops the verse if it's the one playing, otherwise plays it
   const toggleVerse = async (verse: VerseType) => {
     const isThisVersePlaying = audioState.isPlaying &&
@@ -800,7 +812,7 @@ export const useAudioPlayer = () => {
     if (isThisVersePlaying) {
       await stop();
     } else {
-      await playVerse(verse);
+      await playVerseFromUser(verse);
     }
   };
 
@@ -826,68 +838,49 @@ export const useAudioPlayer = () => {
     }
   };
 
-  // Start memorization over a range within a single surah.
-  const startMemorization = async (
-    surahNumber: number,
-    startVerseNumber: number,
-    endVerseNumber: number,
-    repetitionCount: number,
-    mode: 'range' | 'individual' = 'range'
-  ) => {
+  /**
+   * Starts a repeat session over start..end of one surah: each verse `perVerse` times, the whole range
+   * `rangeCycles` rounds (0 = until stopped), with `gapMs` of silence between plays.
+   */
+  const startRepeat = async (surahNumber: number, options: RepeatPlan) => {
     try {
-      // Normalize inputs
-      const startNum = Math.max(1, Math.floor(startVerseNumber));
-      let endNum = Math.max(startNum, Math.floor(endVerseNumber));
-      const cycles = Math.max(1, Math.floor(repetitionCount));
-
       // Ensure we have the correct surah verses loaded
       if (!allVersesRef.current.length || allVersesRef.current[0].surahNumber !== surahNumber) {
         pendingSurahRef.current = surahNumber;
         const loaded = await loadSurah(surahNumber);
         pendingSurahRef.current = null;
         if (!loaded || !loaded.verses.length) {
-          console.warn('Unable to load surah for memorization');
+          console.warn('Unable to load surah for verse repeat');
           return;
         }
         setAllVerses(loaded.verses);
         allVersesRef.current = loaded.verses;
       }
 
-      // Optional clamp: ensure end doesn't exceed this surah's total verses
       const versesArr = allVersesRef.current;
-      const maxNumInSurah = versesArr.reduce((max, v) => v.surahNumber === surahNumber ? Math.max(max, v.number) : max, 0);
-      if (maxNumInSurah > 0) {
-        endNum = Math.min(endNum, maxNumInSurah);
-      }
-
-      // Find starting verse
-      const startVerse = versesArr.find(v => v.surahNumber === surahNumber && v.number === startNum);
+      const verseCount = versesArr.reduce((max, v) => v.surahNumber === surahNumber ? Math.max(max, v.number) : max, 0);
+      const plan = normalizeRepeatPlan(options, verseCount);
+      const startVerse = versesArr.find(v => v.surahNumber === surahNumber && v.number === plan.start);
       if (!startVerse) {
-        console.warn('Start verse not found for memorization');
+        console.warn('Start verse not found for verse repeat');
         return;
       }
 
-      // Initialize memorization state
-      memActiveRef.current = true;
-      memSurahRef.current = surahNumber;
-      memStartRef.current = startNum;
-      memEndRef.current = endNum;
-      memCyclesTotalRef.current = cycles;
-      memCyclesDoneRef.current = 0;
-      memModeRef.current = mode;
-      memCurrentVerseRepeatsRef.current = 0;
-
-      // Begin playback at start verse
+      clearGap();
+      repeatRef.current = { surah: surahNumber, plan, position: getFirstRepeatPosition(plan) };
+      publishRepeat();
       await playVerse(startVerse);
     } catch (error) {
-      console.error('Error starting memorization:', error);
+      console.error('Error starting verse repeat:', error);
     }
   };
 
-  const cancelMemorization = () => {
-    memActiveRef.current = false;
-    memCyclesDoneRef.current = 0;
-    memCurrentVerseRepeatsRef.current = 0;
+  // Ends the repeat session; playback goes on with the normal play mode. Stops instead when it
+  // ends during a pause between plays, as nothing would play next.
+  const cancelRepeat = () => {
+    const waiting = !!gapRef.current;
+    endRepeat();
+    if (waiting) stop();
   };
 
   // Play preview with specific reciter without changing settings
@@ -984,7 +977,7 @@ export const useAudioPlayer = () => {
 
   return {
     audioState,
-    playVerse,
+    playVerse: playVerseFromUser,
     pause,
     resume,
     stop,
@@ -992,8 +985,9 @@ export const useAudioPlayer = () => {
     toggleVerse,
     changePlaybackRate,
     setVersesForAutoplay,
-    startMemorization,
-    cancelMemorization,
+    startRepeat,
+    cancelRepeat,
+    repeatSession,
     playPreviewWithReciter,
     subscribeToPosition,
   };

@@ -84,6 +84,37 @@
     "trackingOn": "Okunan ayet takip ediliyor",
     "trackingOff": "Ayet takibi kapalı"
   },
+  "repeat": {
+    "title": "Ayet Tekrarı",
+    "open": "Ayet tekrarı",
+    "range": "Aralık",
+    "startVerse": "Başlangıç",
+    "endVerse": "Bitiş",
+    "thisVerse": "Bu ayet",
+    "plusVerses": "+{{count}} ayet",
+    "toSurahEnd": "Sure sonuna",
+    "counts": "Tekrar sayısı",
+    "perVerse": "Her ayet",
+    "wholeRange": "Tüm aralık",
+    "continuous": "Sürekli",
+    "gap": "Arada bekle",
+    "gapNone": "Yok",
+    "gapSeconds": "{{count}} sn",
+    "summaryPerVerse": "her ayet {{count}} kez",
+    "summaryCycles": "{{count}} tur",
+    "summaryContinuous": "sürekli",
+    "summaryGap": "{{count}} sn ara",
+    "startButton": "Başlat",
+    "stopSession": "Tekrarı bitir",
+    "decrease": "{{label}}: azalt",
+    "increase": "{{label}}: artır",
+    "status": "Tekrar",
+    "statusCycle": "tur {{current}}/{{total}}",
+    "statusCycleInfinite": "tur {{current}}",
+    "statusWaiting": "bekleniyor",
+    "edit": "Tekrar ayarlarını aç",
+    "longPressHint": "Basılı tutunca ayet tekrarı açılır"
+  },
   "resumeReading": {
     "accessibilityLabel": "Kaldığın yerden devam et: {{place}}"
   },
@@ -2178,16 +2209,7 @@
   },
   "verse": {
     "wordTranslations": "Kelime Çevirileri:",
-    "surahFallback": "Sure",
-    "memorize": "Ezberle",
-    "until": "Şuraya Kadar",
-    "perVerse": "Her Ayet İçin",
-    "repeatCount": "Tekrar Sayısı",
-    "memorizationMode": "Ezber Modu",
-    "range": "Aralık",
-    "verseByVerse": "Ayet Ayet",
-    "start": "Başlat",
-    "close": "Kapat"
+    "surahFallback": "Sure"
   },
   "goToVerse": {
     "title": "Ayete Git",

@@ -3,14 +3,17 @@ import { View, Text, TouchableOpacity, ActivityIndicator, Modal, Pressable, Styl
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SPACING } from '@/theme';
 import { useTranslation } from 'react-i18next';
-import { CircleDot, SkipForward, Repeat, Repeat1, ListEnd, Play, Pause, Square, LocateFixed, LocateOff, Captions, CaptionsOff, type LucideIcon } from 'lucide-react-native';
+import { CircleDot, SkipForward, Repeat, Repeat1, ListEnd, Play, Pause, Square, LocateFixed, LocateOff, Captions, CaptionsOff, X, type LucideIcon } from 'lucide-react-native';
 import { useSubtitleWindow } from '@/hooks/useSubtitleWindow';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
+import { useRepeatSheet } from '@/contexts/RepeatSheetContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { AppSettings } from '@/types';
+import { isSingleListen } from '@/utils/repeatSequence';
+import { formatRepeatStatus } from '../RepeatSheet/format';
 import { createStyles } from './index.styles';
 
 type PlayMode = 'singleVerse' | AppSettings['audioPlayMode'];
@@ -35,7 +38,8 @@ const HINT_DURATION_MS = 2000;
 const ICON_SIZE = 18;
 
 export const GlobalAudioBar: React.FC = () => {
-    const { audioState, togglePlayPause, stop, changePlaybackRate } = useGlobalAudio();
+    const { audioState, togglePlayPause, stop, changePlaybackRate, repeatSession, cancelRepeat } = useGlobalAudio();
+    const { openRepeatSheet } = useRepeatSheet();
     const { settings, updateSettings } = useSettings();
     const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
@@ -100,6 +104,9 @@ export const GlobalAudioBar: React.FC = () => {
         return null;
     }
 
+    // A one-off listen (memorization screen) runs as a repeat session too, but has nothing to show
+    const repeatStatus = repeatSession && !isSingleListen(repeatSession.plan) ? formatRepeatStatus(t, repeatSession) : null;
+
     const status = audioState.isLoading
         ? t('audioBar.loading')
         : audioState.loadError
@@ -110,122 +117,143 @@ export const GlobalAudioBar: React.FC = () => {
     const SubtitlesIcon = subtitles.isOpen ? Captions : CaptionsOff;
 
     return (
-        <View style={styles.audioBar}>
-            <TouchableOpacity
-                style={styles.info}
-                onPress={handleGoToVerse}
-                accessibilityRole="button"
-                accessibilityLabel={t('audioBar.goToVerse', { title })}
-            >
-                {hint ? (
-                    <Text style={styles.hint} numberOfLines={2}>{hint}</Text>
-                ) : (
-                    <>
-                        <Text style={styles.title} numberOfLines={1}>{title}</Text>
-                        <Text style={styles.status} numberOfLines={1}>{status}</Text>
-                    </>
-                )}
-            </TouchableOpacity>
-
-            <View style={styles.controls}>
-                <TouchableOpacity
-                    style={styles.iconButton}
-                    onPress={handleCyclePlayMode}
-                    accessibilityLabel={`${t('audioBar.modeLabel')}: ${t(`audioBar.modes.${currentMode.key}`)}`}
-                >
-                    <ModeIcon size={ICON_SIZE} color={theme.headerText} />
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    style={styles.iconButton}
-                    onPress={handleTrackingToggle}
-                    accessibilityRole="switch"
-                    accessibilityState={{ checked: settings.audioTrackingEnabled }}
-                    accessibilityLabel={t('audioBar.tracking')}
-                >
-                    <TrackingIcon
-                        size={ICON_SIZE}
-                        color={theme.headerText}
-                        style={!settings.audioTrackingEnabled && styles.iconOff}
-                    />
-                </TouchableOpacity>
-
-                {subtitles.supported && (
+        <View style={styles.container}>
+            {repeatSession && repeatStatus && (
+                <View style={styles.repeatStrip}>
                     <TouchableOpacity
-                        style={styles.iconButton}
-                        onPress={handleSubtitlesToggle}
-                        accessibilityRole="switch"
-                        accessibilityState={{ checked: subtitles.isOpen }}
-                        accessibilityLabel={t('audioBar.subtitles')}
+                        style={styles.repeatInfo}
+                        onPress={() => openRepeatSheet(repeatSession.surah, repeatSession.position.verse)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${repeatStatus}. ${t('repeat.edit')}`}
                     >
-                        <SubtitlesIcon
-                            size={ICON_SIZE}
-                            color={theme.headerText}
-                            style={!subtitles.isOpen && styles.iconOff}
-                        />
+                        <Repeat size={14} color={theme.featuredIcon} />
+                        <Text style={styles.repeatText} numberOfLines={1}>{repeatStatus}</Text>
                     </TouchableOpacity>
-                )}
-
+                    <TouchableOpacity style={styles.repeatClose} onPress={cancelRepeat} accessibilityLabel={t('repeat.stopSession')}>
+                        <X size={16} color={theme.headerText} />
+                    </TouchableOpacity>
+                </View>
+            )}
+            <View style={styles.audioBar}>
                 <TouchableOpacity
-                    style={styles.rateButton}
-                    onPress={() => setRateSheetVisible(true)}
-                    accessibilityLabel={t('audioBar.speed', { rate: settings.playbackRate })}
+                    style={styles.info}
+                    onPress={handleGoToVerse}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('audioBar.goToVerse', { title })}
                 >
-                    <Text style={styles.rateText}>{settings.playbackRate}x</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity style={styles.iconButton} onPress={stop} accessibilityLabel={t('audioBar.stop')}>
-                    <Square size={ICON_SIZE - 2} color={theme.headerText} fill={theme.headerText} />
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    style={styles.playButton}
-                    onPress={togglePlayPause}
-                    accessibilityLabel={t(audioState.isPlaying ? 'audioBar.pause' : 'audioBar.play')}
-                >
-                    {audioState.isLoading ? (
-                        <ActivityIndicator size="small" color={theme.primary} />
-                    ) : audioState.isPlaying ? (
-                        <Pause size={20} color={theme.primary} fill={theme.primary} />
+                    {hint ? (
+                        <Text style={styles.hint} numberOfLines={2}>{hint}</Text>
                     ) : (
-                        <Play size={20} color={theme.primary} fill={theme.primary} />
+                        <>
+                            <Text style={styles.title} numberOfLines={1}>{title}</Text>
+                            <Text style={styles.status} numberOfLines={1}>{status}</Text>
+                        </>
                     )}
                 </TouchableOpacity>
-            </View>
 
-            <Modal visible={rateSheetVisible} animationType="slide" transparent onRequestClose={() => setRateSheetVisible(false)}>
-                <View style={common.sheetOverlay}>
-                    <Pressable style={StyleSheet.absoluteFill} onPress={() => setRateSheetVisible(false)} accessibilityLabel={t('audioBar.close')} />
-                    <View style={[common.sheetContainer, { paddingBottom: SPACING.lg + insets.bottom }]}>
-                        <View style={common.sheetHandle} />
-                        <View style={[common.pickerHeader, styles.rateSheetHeader]}>
-                            <Text style={common.pickerHeaderTitle}>{t('audioBar.speedTitle')}</Text>
-                            <TouchableOpacity onPress={() => setRateSheetVisible(false)} style={common.pickerCloseButton} accessibilityLabel={t('audioBar.close')}>
-                                <Text style={common.pickerCloseButtonText}>✕</Text>
-                            </TouchableOpacity>
-                        </View>
-                        <View style={styles.rateSheetBody}>
-                            <View style={common.segmented} accessibilityRole="radiogroup">
-                                {PLAYBACK_RATES.map(rate => {
-                                    const active = rate === settings.playbackRate;
-                                    return (
-                                        <TouchableOpacity
-                                            key={rate}
-                                            style={[common.segment, active && common.segmentActive]}
-                                            onPress={() => handlePlaybackRateChange(rate)}
-                                            accessibilityRole="radio"
-                                            accessibilityState={{ selected: active }}
-                                        >
-                                            <Text style={[common.segmentText, active && common.segmentTextActive]} numberOfLines={1}>{rate}x</Text>
-                                            {active && <View style={common.segmentGilding} />}
-                                        </TouchableOpacity>
-                                    );
-                                })}
+                <View style={styles.controls}>
+                    <TouchableOpacity
+                        style={styles.iconButton}
+                        onPress={handleCyclePlayMode}
+                        // Long press: repeat settings for the playing verse
+                        onLongPress={() => openRepeatSheet(verse.surahNumber, verse.number)}
+                        accessibilityLabel={`${t('audioBar.modeLabel')}: ${t(`audioBar.modes.${currentMode.key}`)}`}
+                        accessibilityHint={t('repeat.longPressHint')}
+                    >
+                        <ModeIcon size={ICON_SIZE} color={theme.headerText} />
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                        style={styles.iconButton}
+                        onPress={handleTrackingToggle}
+                        accessibilityRole="switch"
+                        accessibilityState={{ checked: settings.audioTrackingEnabled }}
+                        accessibilityLabel={t('audioBar.tracking')}
+                    >
+                        <TrackingIcon
+                            size={ICON_SIZE}
+                            color={theme.headerText}
+                            style={!settings.audioTrackingEnabled && styles.iconOff}
+                        />
+                    </TouchableOpacity>
+
+                    {subtitles.supported && (
+                        <TouchableOpacity
+                            style={styles.iconButton}
+                            onPress={handleSubtitlesToggle}
+                            accessibilityRole="switch"
+                            accessibilityState={{ checked: subtitles.isOpen }}
+                            accessibilityLabel={t('audioBar.subtitles')}
+                        >
+                            <SubtitlesIcon
+                                size={ICON_SIZE}
+                                color={theme.headerText}
+                                style={!subtitles.isOpen && styles.iconOff}
+                            />
+                        </TouchableOpacity>
+                    )}
+
+                    <TouchableOpacity
+                        style={styles.rateButton}
+                        onPress={() => setRateSheetVisible(true)}
+                        accessibilityLabel={t('audioBar.speed', { rate: settings.playbackRate })}
+                    >
+                        <Text style={styles.rateText}>{settings.playbackRate}x</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity style={styles.iconButton} onPress={stop} accessibilityLabel={t('audioBar.stop')}>
+                        <Square size={ICON_SIZE - 2} color={theme.headerText} fill={theme.headerText} />
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                        style={styles.playButton}
+                        onPress={togglePlayPause}
+                        accessibilityLabel={t(audioState.isPlaying ? 'audioBar.pause' : 'audioBar.play')}
+                    >
+                        {audioState.isLoading ? (
+                            <ActivityIndicator size="small" color={theme.primary} />
+                        ) : audioState.isPlaying ? (
+                            <Pause size={20} color={theme.primary} fill={theme.primary} />
+                        ) : (
+                            <Play size={20} color={theme.primary} fill={theme.primary} />
+                        )}
+                    </TouchableOpacity>
+                </View>
+
+                <Modal visible={rateSheetVisible} animationType="slide" transparent onRequestClose={() => setRateSheetVisible(false)}>
+                    <View style={common.sheetOverlay}>
+                        <Pressable style={StyleSheet.absoluteFill} onPress={() => setRateSheetVisible(false)} accessibilityLabel={t('audioBar.close')} />
+                        <View style={[common.sheetContainer, { paddingBottom: SPACING.lg + insets.bottom }]}>
+                            <View style={common.sheetHandle} />
+                            <View style={[common.pickerHeader, styles.rateSheetHeader]}>
+                                <Text style={common.pickerHeaderTitle}>{t('audioBar.speedTitle')}</Text>
+                                <TouchableOpacity onPress={() => setRateSheetVisible(false)} style={common.pickerCloseButton} accessibilityLabel={t('audioBar.close')}>
+                                    <Text style={common.pickerCloseButtonText}>✕</Text>
+                                </TouchableOpacity>
+                            </View>
+                            <View style={styles.rateSheetBody}>
+                                <View style={common.segmented} accessibilityRole="radiogroup">
+                                    {PLAYBACK_RATES.map(rate => {
+                                        const active = rate === settings.playbackRate;
+                                        return (
+                                            <TouchableOpacity
+                                                key={rate}
+                                                style={[common.segment, active && common.segmentActive]}
+                                                onPress={() => handlePlaybackRateChange(rate)}
+                                                accessibilityRole="radio"
+                                                accessibilityState={{ selected: active }}
+                                            >
+                                                <Text style={[common.segmentText, active && common.segmentTextActive]} numberOfLines={1}>{rate}x</Text>
+                                                {active && <View style={common.segmentGilding} />}
+                                            </TouchableOpacity>
+                                        );
+                                    })}
+                                </View>
                             </View>
                         </View>
                     </View>
-                </View>
-            </Modal>
+                </Modal>
+            </View>
         </View>
     );
 };

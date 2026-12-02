@@ -1,6 +1,7 @@
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useAudioPlayer } from '@/hooks/useAudioPlayer';
 import { Verse as VerseType, AudioState } from '@/types';
+import type { RepeatPlan, RepeatSession } from '@/utils/repeatSequence';
 
 interface AudioContextType {
     audioState: AudioState;
@@ -12,8 +13,12 @@ interface AudioContextType {
     toggleVerse: (verse: VerseType) => Promise<void>;
     changePlaybackRate: (rate: number) => Promise<void>;
     setVersesForAutoplay: (verses: VerseType[]) => void;
-    startMemorization: (surahNumber: number, startVerseNumber: number, endVerseNumber: number, repetitionCount: number, mode?: 'range' | 'individual') => Promise<void>;
-    cancelMemorization: () => void;
+    /** Repeats start..end of one surah: each verse perVerse times, the range rangeCycles rounds (0 = until stopped), gapMs of silence between plays */
+    startRepeat: (surahNumber: number, plan: RepeatPlan) => Promise<void>;
+    /** Ends the repeat session; playback goes on with the normal play mode */
+    cancelRepeat: () => void;
+    /** The running repeat session and where it is, or null */
+    repeatSession: RepeatSession | null;
     playPreviewWithReciter: (verse: VerseType, reciterId: string) => Promise<void>;
     /** Playback position ticks (every ~100 ms) for the playing verse; returns the unsubscribe function. */
     subscribeToPosition: (listener: (verseId: string, positionMillis: number) => void) => () => void;

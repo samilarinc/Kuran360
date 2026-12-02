@@ -67,6 +67,10 @@ export interface AppSettings {
   playbackRate: number;
   // Audio play behavior
   audioPlayMode: 'nextSurah' | 'loopSurah' | 'stopAtEnd' | 'loopVerse';
+  // Verse repeat sheet: last used counts (see utils/repeatSequence)
+  repeatPerVerse: number; // plays of each verse in a row
+  repeatRangeCycles: number; // rounds of the whole range; 0 = until stopped
+  repeatGapMs: number; // silence between plays
   // Font settings
   arabicFont: string;      // font id for Quran reading
   imageArabicFont: string; // font id for image generation

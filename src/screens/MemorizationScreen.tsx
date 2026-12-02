@@ -114,15 +114,15 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
 
     const stopListening = () => {
         if (!listening) return;
-        audio.cancelMemorization();
+        audio.cancelRepeat();
         audio.stop();
     };
 
     /** Plays the current verse once in the selected reciter's voice, or stops it. */
     const toggleListen = () => {
         if (listening) stopListening();
-        // A one-verse, one-repeat memorization range stops by itself after the verse
-        else audio.startMemorization(selection.surahNumber, verseNumber, verseNumber, 1, 'individual');
+        // A one-verse, one-play repeat session stops by itself after the verse
+        else audio.startRepeat(selection.surahNumber, { start: verseNumber, end: verseNumber, perVerse: 1, rangeCycles: 1, gapMs: 0 });
     };
 
     useEffect(() => {

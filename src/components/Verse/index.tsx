@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -6,7 +6,7 @@ import {
   Platform,
   LayoutChangeEvent,
 } from 'react-native';
-import { Bookmark, Library, Play, Square, BrainCircuit, BookOpenText } from 'lucide-react-native';
+import { Bookmark, Library, Play, Square, BookOpenText } from 'lucide-react-native';
 import { Verse as VerseType, WordTranslation } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -14,11 +14,11 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useUserData } from '@/contexts/UserDataContext';
 import { getFontOption, getArabicFontFamily, DEFAULT_SURAH_FONT_SIZE } from '@/constants/fonts';
 import { FONT_SIZES, arabicMarkRoom } from '@/theme';
-import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useActiveWord } from '@/hooks/useActiveWordIndex';
 import { RecitedBackdrop, SpokenWordMarker, useHiddenWordStyle } from '../SpokenWordMarker';
 import { ArabicText } from '../ArabicText';
 import { WordRootModal } from '../WordRootModal';
+import { VerseRepeatButton } from '../RepeatSheet/VerseRepeatButton';
 import { useTranslation } from 'react-i18next';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { formatVerseNumber } from '@/utils/numerals';
@@ -144,7 +144,7 @@ interface VerseProps {
   verse: VerseType;
   isPlaying: boolean;
   onPlayPress: (verse: VerseType) => void;
-  surahVerseCount?: number; // clamp end to this count
+  surahVerseCount?: number; // the repeat sheet's last selectable verse
   showBookmarkButton?: boolean;
   showMemorization?: boolean;
   navigation?: any; // Navigation prop for going to the all translations and tafsir screens
@@ -167,24 +167,7 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
   const arabicFontFamily = getArabicFontFamily(arabicFontOption, true);
   const { user } = useAuth();
   const { addBookmark, removeBookmark, isBookmarked, bookmarks } = useUserData();
-  const { startMemorization, cancelMemorization } = useGlobalAudio();
-  const [memOpen, setMemOpen] = useState(false);
   const [selectedWord, setSelectedWord] = useState<WordTranslation | null>(null);
-  const maxEnd = useMemo(() => {
-    // Cap strictly to provided surah count; if missing, default to current verse (no growth)
-    return surahVerseCount && surahVerseCount > 0 ? surahVerseCount : verse.number;
-  }, [surahVerseCount, verse.number]);
-  const [endVerse, setEndVerse] = useState<number>(Math.min(verse.number, maxEnd));
-
-  // Keep endVerse within [currentVerseNumber, maxEnd] when surah count changes
-  useEffect(() => {
-    setEndVerse(v => clamp(v, verse.number, maxEnd));
-  }, [maxEnd, verse.number]);
-  const [repeats, setRepeats] = useState<number>(3);
-  const [memMode, setMemMode] = useState<'range' | 'individual'>('range');
-
-  const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
-  const canStartMem = useMemo(() => endVerse >= verse.number, [endVerse, verse.number]);
 
   // With the Arabic hidden, the header's font size buttons size the translations instead
   const translationOnlyTextSize = useMemo(() => {
@@ -316,6 +299,9 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
               <BookOpenText size={17} color={theme.iconPrimary} />
             </TouchableOpacity>
           )}
+          {showMemorization && !translationOnly && (
+            <VerseRepeatButton verse={verse} verseCount={surahVerseCount} style={styles.iconButton} />
+          )}
           <TouchableOpacity
             style={[
               styles.playButton,
@@ -355,101 +341,6 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
         {/* Outside renderWordTranslations: the hover-translation line opens it too, with the word boxes off */}
         <WordRootModal word={selectedWord} onClose={() => setSelectedWord(null)} onSearchRoot={goToRoot} />
 
-        {/* Memorization inline control */}
-        {showMemorization && !translationOnly && (
-          <View style={common.mtSm}>
-            {!memOpen ? (
-              <TouchableOpacity style={styles.memToggle} onPress={() => setMemOpen(true)}>
-                <BrainCircuit size={18} color={theme.iconPrimary} />
-                <Text style={styles.memToggleText}>{t('verse.memorize')}</Text>
-              </TouchableOpacity>
-            ) : (
-              <View style={styles.memPanel}>
-                <View style={common.rowBetween}>
-                  <Text style={common.textStrong}>{t('verse.until')}</Text>
-                  <View style={common.rowGap}>
-                    <TouchableOpacity
-                      style={styles.stepBtn}
-                      onPress={() => setEndVerse(v => clamp(v - 1, verse.number, maxEnd))}
-                    >
-                      <Text style={styles.stepText}>-</Text>
-                    </TouchableOpacity>
-                    <Text style={styles.memValue}>{endVerse}</Text>
-                    <TouchableOpacity
-                      style={styles.stepBtn}
-                      onPress={() => setEndVerse(v => clamp(v + 1, verse.number, maxEnd))}
-                    >
-                      <Text style={styles.stepText}>+</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-                <View style={common.rowBetween}>
-                  <Text style={common.textStrong}>
-                    {memMode === 'individual' ? t('verse.perVerse') : t('verse.repeatCount')}
-                  </Text>
-                  <View style={common.rowGap}>
-                    <TouchableOpacity
-                      style={styles.stepBtn}
-                      onPress={() => setRepeats(r => clamp(r - 1, 1, 99))}
-                    >
-                      <Text style={styles.stepText}>-</Text>
-                    </TouchableOpacity>
-                    <Text style={styles.memValue}>{repeats}</Text>
-                    <TouchableOpacity
-                      style={styles.stepBtn}
-                      onPress={() => setRepeats(r => clamp(r + 1, 1, 99))}
-                    >
-                      <Text style={styles.stepText}>+</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-                <View style={common.rowBetween}>
-                  <Text style={common.textStrong}>{t('verse.memorizationMode')}</Text>
-                  <View style={styles.memToggleContainer}>
-                    <TouchableOpacity
-                      style={[
-                        styles.memModeBtn,
-                        styles.memModeBtnLeft,
-                        memMode === 'range' && common.buttonPrimary
-                      ]}
-                      onPress={() => setMemMode('range')}
-                    >
-                      <Text style={[
-                        styles.memModeText,
-                        memMode === 'range' && common.buttonTextPrimary
-                      ]}>{t('verse.range')}</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[
-                        styles.memModeBtn,
-                        styles.memModeBtnRight,
-                        memMode === 'individual' && common.buttonPrimary
-                      ]}
-                      onPress={() => setMemMode('individual')}
-                    >
-                      <Text style={[
-                        styles.memModeText,
-                        memMode === 'individual' && common.buttonTextPrimary
-                      ]}>{t('verse.verseByVerse')}</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-                <View style={common.modalButtonsRow}>
-                  <TouchableOpacity
-                    style={[styles.memButton, { backgroundColor: theme.primary }, !canStartMem && common.disabled]}
-                    disabled={!canStartMem}
-                    onPress={() => startMemorization(verse.surahNumber, verse.number, endVerse, repeats, memMode)}
-                  >
-                    <Text style={styles.memButtonText}>{t('verse.start')}</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={[styles.memButton, { backgroundColor: theme.accent }]} onPress={() => { cancelMemorization(); setMemOpen(false); }}>
-                    <Text style={styles.memButtonText}>{t('verse.close')}</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            )}
-          </View>
-        )}
       </View>
     </View>
   );
