@@ -1,135 +1,112 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Play } from 'lucide-react-native';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { SPACING, Theme } from '@/theme';
 import { RECITER_PREVIEW_VERSE } from '@/constants/reciterPreview';
-import { shadow } from '@msarinc/ui';
 
+/**
+ * Reciter list in the audio settings: rows lined up with the switch rows above them (same padding, hairline
+ * separators and icon box), a radio on the left to choose and a play button on the right to hear a sample.
+ */
 export const ReciterSelector: React.FC = () => {
     const { settings, updateSettings, availableReciters } = useSettings();
-    const { common } = useTheme();
+    const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
     const { playPreviewWithReciter } = useGlobalAudio();
     const { t } = useTranslation();
 
     const playPreview = async (reciterId: string) => {
         try {
-            // Use the new preview function that doesn't change settings
+            // Plays a sample without changing the chosen reciter
             await playPreviewWithReciter(RECITER_PREVIEW_VERSE, reciterId);
         } catch (error) {
             console.log('Preview playback failed:', error);
         }
     };
 
-    const handleReciterChange = async (reciterId: string) => {
-        await updateSettings({ selectedReciter: reciterId });
-    };
-
     return (
-        <View style={styles.container}>
-            <Text style={[common.title, common.mbMd]}>{t('reciterSelector.title')}</Text>
-            <View style={common.gapSm}>
-                {availableReciters.map((reciter) => (
-                    <TouchableOpacity
-                        key={reciter.id}
-                        style={[
-                            styles.reciterItem,
-                            settings.selectedReciter === reciter.id && styles.selectedReciterItem,
-                        ]}
-                        onPress={() => handleReciterChange(reciter.id)}
-                        activeOpacity={0.7}
-                    >
-                        <View style={common.rowFill}>
-                            <Text
-                                style={[
-                                    common.text,
-                                    common.flex1,
-                                    settings.selectedReciter === reciter.id && common.textAccent,
-                                ]}
-                            >
+        <View>
+            <Text style={styles.label}>{t('reciterSelector.title')}</Text>
+            {availableReciters.map((reciter) => {
+                const selected = settings.selectedReciter === reciter.id;
+                return (
+                    <View key={reciter.id} style={[styles.row, selected && styles.rowSelected]}>
+                        <TouchableOpacity
+                            style={styles.choose}
+                            onPress={() => updateSettings({ selectedReciter: reciter.id })}
+                            activeOpacity={0.7}
+                            accessibilityRole="radio"
+                            accessibilityState={{ selected }}
+                        >
+                            <View style={[common.pickerRadio, selected && common.pickerRadioSelected]}>
+                                {selected && <View style={common.pickerRadioDot} />}
+                            </View>
+                            <Text style={[styles.name, selected && styles.nameSelected]} numberOfLines={1}>
                                 {reciter.name}
                             </Text>
-                            <TouchableOpacity
-                                style={styles.previewButton}
-                                onPress={(e) => {
-                                    e.stopPropagation();
-                                    playPreview(reciter.id);
-                                }}
-                                activeOpacity={0.6}
-                            >
-                                <Text style={common.text}>🔊</Text>
-                            </TouchableOpacity>
-                        </View>
-                        <View style={[
-                            styles.radioButton,
-                            settings.selectedReciter === reciter.id && styles.selectedRadioButton,
-                        ]}>
-                            {settings.selectedReciter === reciter.id && (
-                                <View style={styles.radioButtonInner} />
-                            )}
-                        </View>
-                    </TouchableOpacity>
-                ))}
-            </View>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            style={styles.play}
+                            onPress={() => playPreview(reciter.id)}
+                            activeOpacity={0.6}
+                            accessibilityLabel={t('reciterSelector.preview')}
+                            hitSlop={8}
+                        >
+                            <Play size={14} color={theme.iconPrimary} fill={theme.iconPrimary} />
+                        </TouchableOpacity>
+                    </View>
+                );
+            })}
         </View>
     );
 };
 
 const createStyles = (theme: Theme, common: CommonStyles) => {
     return StyleSheet.create({
-    container: {
-        marginVertical: SPACING.md,
-    },
-    reciterItem: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        ...common.card,
-        borderRadius: 12,
-        marginBottom: 0,
-        paddingVertical: SPACING.sm,
-        borderWidth: 1,
-        borderColor: theme.border,
-        // 3D effect
-        ...shadow({ opacity: 0.1, radius: 2, offset: { width: 0, height: 1 }, elevation: 2 }),
-    },
-    selectedReciterItem: {
-        backgroundColor: theme.primary + '15',
-        borderColor: theme.primary,
-        borderWidth: 2,
-        // Enhanced 3D effect for selected state
-        ...shadow({ opacity: 0.2, radius: 4, offset: { width: 0, height: 2 }, elevation: 4 }),
-    },
-    previewButton: {
-        width: 28,
-        height: 28,
-        borderRadius: 14,
-        backgroundColor: theme.primary + '20',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginHorizontal: SPACING.sm,
-    },
-    radioButton: {
-        width: 20,
-        height: 20,
-        borderRadius: 10,
-        borderWidth: 2,
-        borderColor: theme.border,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: theme.background,
-    },
-    selectedRadioButton: {
-        borderColor: theme.primary,
-    },
-    radioButtonInner: {
-        width: 10,
-        height: 10,
-        borderRadius: 5,
-        backgroundColor: theme.primary,
-    },
+        label: {
+            ...common.sectionLabel,
+            paddingHorizontal: SPACING.md,
+            paddingTop: SPACING.sm + SPACING.xs,
+            paddingBottom: SPACING.xs,
+        },
+        row: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingHorizontal: SPACING.md,
+            borderBottomWidth: StyleSheet.hairlineWidth,
+            borderBottomColor: theme.border + '30',
+        },
+        rowSelected: {
+            backgroundColor: theme.primary + '10',
+        },
+        choose: {
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: SPACING.sm + SPACING.xs,
+            paddingVertical: SPACING.sm + SPACING.xs,
+        },
+        name: {
+            ...common.text,
+            flex: 1,
+        },
+        nameSelected: {
+            fontWeight: '600',
+            color: theme.primary,
+        },
+        // Same size and tint as the switch rows' icon box
+        play: {
+            width: 30,
+            height: 30,
+            borderRadius: 8,
+            backgroundColor: theme.iconPrimary + '1A',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginLeft: SPACING.sm,
+        },
     });
 };

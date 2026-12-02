@@ -1523,7 +1523,7 @@
         "bullets": [
           "Choose how the persistent notification looks: One line, Simple, Simple with times, Classic or Gold, with a preview of each in the notification settings. It now reads short, like \"Dhuhr in 49:33\", with only the Hijri date under it",
           "Change the app icon: pick Green, Night, Paper, Gold, Star or Mihrab in Settings > App icon",
-          "A cleaner Settings page: the descriptions are gone, only the warnings you need remain"
+          "A cleaner Settings page: the descriptions are gone, only the warnings you need remain; tighter rows and a redone reciter list"
         ]
       },
       {
