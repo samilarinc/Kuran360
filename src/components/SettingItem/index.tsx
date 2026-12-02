@@ -71,15 +71,15 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            paddingHorizontal: SPACING.lg,
-            paddingVertical: SPACING.md,
+            paddingHorizontal: SPACING.md,
+            paddingVertical: SPACING.sm,
             borderBottomWidth: StyleSheet.hairlineWidth,
             borderBottomColor: theme.border + '30',
         },
         settingIconWrap: {
-            width: 36,
-            height: 36,
-            borderRadius: 10,
+            width: 30,
+            height: 30,
+            borderRadius: 8,
             justifyContent: 'center',
             alignItems: 'center',
             marginRight: SPACING.md,
@@ -91,7 +91,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         settingLabel: {
             ...common.text,
             fontWeight: '500',
-            marginBottom: 2,
         },
         settingLabelDisabled: {
             color: theme.secondary,
@@ -100,6 +99,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             ...common.smallText,
             color: theme.secondary,
             lineHeight: 18,
+            marginTop: 2,
         },
         settingWarning: {
             color: theme.warning,

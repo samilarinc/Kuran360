@@ -90,6 +90,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
         ...common.card,
         borderRadius: 12,
         marginBottom: 0,
+        paddingVertical: SPACING.sm,
         borderWidth: 1,
         borderColor: theme.border,
         // 3D effect
@@ -103,9 +104,9 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
         ...shadow({ opacity: 0.2, radius: 4, offset: { width: 0, height: 2 }, elevation: 4 }),
     },
     previewButton: {
-        width: 32,
-        height: 32,
-        borderRadius: 16,
+        width: 28,
+        height: 28,
+        borderRadius: 14,
         backgroundColor: theme.primary + '20',
         alignItems: 'center',
         justifyContent: 'center',

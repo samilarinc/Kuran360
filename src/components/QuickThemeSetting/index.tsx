@@ -52,15 +52,15 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             ...common.card,
             padding: 0,
             marginTop: SPACING.md,
-            marginBottom: SPACING.lg,
+            marginBottom: SPACING.sm + SPACING.xs,
             overflow: 'hidden',
         },
         quickSettingsTitle: {
             ...common.sectionLabel,
             color: theme.secondary,
             textTransform: 'uppercase',
-            paddingHorizontal: SPACING.lg,
-            paddingTop: SPACING.md,
+            paddingHorizontal: SPACING.md,
+            paddingTop: SPACING.sm + SPACING.xs,
             paddingBottom: SPACING.xs,
         },
     });

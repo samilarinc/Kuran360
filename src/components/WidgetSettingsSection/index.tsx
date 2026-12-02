@@ -65,8 +65,8 @@ export const WidgetSettingsSection: React.FC = () => {
 const createStyles = (_theme: Theme, _common: CommonStyles) => {
     return StyleSheet.create({
         container: {
-            paddingHorizontal: SPACING.lg,
-            paddingVertical: SPACING.md,
+            paddingHorizontal: SPACING.md,
+            paddingVertical: SPACING.sm,
         },
         fixedRow: {
             marginTop: SPACING.sm,

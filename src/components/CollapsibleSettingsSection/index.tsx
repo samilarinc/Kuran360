@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { ChevronUp, ChevronDown, ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
-import { SPACING, Theme } from '@/theme';
+import { SPACING, RADIUS, Theme } from '@/theme';
 
 interface CollapsibleSettingsSectionProps {
     title: string;
@@ -37,8 +37,8 @@ export const CollapsibleSettingsSection: React.FC<CollapsibleSettingsSectionProp
                 activeOpacity={0.8}
             >
                 <View style={common.rowFill}>
-                    <View style={[common.iconBox, { backgroundColor: color + '1A' }]}>
-                        <Icon size={20} color={color} />
+                    <View style={[common.iconBox, styles.iconBox, { backgroundColor: color + '1A' }]}>
+                        <Icon size={18} color={color} />
                     </View>
                     <Text style={[common.textStrong, common.flex1]}>{title}</Text>
                 </View>
@@ -68,25 +68,31 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
         section: {
             ...common.card,
             padding: 0,
-            marginBottom: SPACING.lg,
+            marginBottom: SPACING.sm + SPACING.xs,
             overflow: 'hidden',
         },
         sectionHeader: {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: SPACING.lg,
+            paddingHorizontal: SPACING.md,
+            paddingVertical: SPACING.sm + SPACING.xs,
             backgroundColor: theme.primary + '08',
             borderBottomWidth: 1,
             borderBottomColor: theme.border,
+        },
+        iconBox: {
+            width: 32,
+            height: 32,
+            borderRadius: RADIUS.sm,
         },
         sectionHeaderLink: {
             borderBottomWidth: 0,
         },
         expandButton: {
-            width: 32,
-            height: 32,
-            borderRadius: 16,
+            width: 28,
+            height: 28,
+            borderRadius: 14,
             backgroundColor: theme.border + '30',
             alignItems: 'center',
             justifyContent: 'center',
