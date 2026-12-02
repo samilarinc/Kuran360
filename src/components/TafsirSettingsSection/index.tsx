@@ -1,8 +1,8 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
-import { useTheme } from '@/contexts/ThemeContext';
+import { RadioListRow } from '@/components/RadioListRow';
 import { TAFSIR_SOURCES } from '@/services/tafsir';
 
 /**
@@ -10,35 +10,20 @@ import { TAFSIR_SOURCES } from '@/services/tafsir';
  * screen.
  */
 export const TafsirSettingsSection: React.FC = () => {
-    const { common } = useTheme();
     const { t } = useTranslation();
     const { settings, updateSettings } = useSettings();
 
     return (
         <View>
-            {TAFSIR_SOURCES.map(source => {
-                const isSelected = settings.tafsirSource === source.id;
-                return (
-                    <TouchableOpacity
-                        key={source.id}
-                        style={[common.pickerOption, isSelected && common.pickerOptionSelected]}
-                        onPress={() => updateSettings({ tafsirSource: source.id })}
-                        activeOpacity={0.7}
-                    >
-                        <View style={[common.row, common.gapSm]}>
-                            <View style={[common.pickerRadio, isSelected && common.pickerRadioSelected]}>
-                                {isSelected && <View style={common.pickerRadioDot} />}
-                            </View>
-                            <Text style={[common.textStrong, common.flex1, isSelected && common.textAccent]}>
-                                {t(`tafsir.sources.${source.id}.name`)}
-                            </Text>
-                        </View>
-                        {source.incomplete && (
-                            <Text style={[common.smallText, common.pickerRadioIndented]}>{t('tafsir.incompleteNote')}</Text>
-                        )}
-                    </TouchableOpacity>
-                );
-            })}
+            {TAFSIR_SOURCES.map(source => (
+                <RadioListRow
+                    key={source.id}
+                    title={t(`tafsir.sources.${source.id}.name`)}
+                    note={source.incomplete ? t('tafsir.incompleteNote') : undefined}
+                    selected={settings.tafsirSource === source.id}
+                    onPress={() => updateSettings({ tafsirSource: source.id })}
+                />
+            ))}
         </View>
     );
 };

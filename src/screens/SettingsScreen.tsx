@@ -7,7 +7,7 @@ import {
     PenLine,
     Type,
     MousePointerClick,
-    Sprout,
+    Radical,
     FileText,
     Hash,
     PenTool,
@@ -233,7 +233,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                         disabled={wordViewsOff}
                         value={settings.showWordRoots && !wordViewsOff}
                         onValueChange={(value) => updateSettings({ showWordRoots: value })}
-                        icon={<Sprout size={16} color={iconColor} />}
+                        icon={<Radical size={16} color={iconColor} />}
                         iconColor={iconColor}
                         theme={theme}
                     />

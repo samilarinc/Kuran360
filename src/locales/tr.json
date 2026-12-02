@@ -1404,8 +1404,8 @@
       "arabicVerseNumbersTitle": "Arapça Durak Numaraları"
     },
     "fonts": {
-      "readingFont": "Kuran Okuma Fontu",
-      "imageFont": "Resim / Paylaşım Fontu"
+      "readingFont": "Okuma",
+      "imageFont": "Paylaşım görseli"
     },
     "translations": {
       "selectAll": "Tümünü Seç",
@@ -1524,7 +1524,8 @@
           "Kalıcı bildirime görünüm seçimi geldi: Tek satır, Sade, Sade ve vakitler, Klasik ve Altın arasından bildirim ayarlarında önizlemeye bakarak seçebilirsiniz. Bildirim artık \"Öğlene 49:33\" gibi kısa yazıyor, altında yalnızca Hicri tarih var",
           "Uygulama simgesini değiştirebilirsiniz: Ayarlar > Uygulama simgesi'nden Yeşil, Gece, Kağıt, Altın, Hatem ve Mihrap arasından seçin",
           "Ayarlar sayfası sadeleşti: açıklama yazıları kaldırıldı, yalnızca gerekli uyarılar kaldı; satırlar daha derli toplu, okuyucu listesi yenilendi",
-          "Ayet Shazam'da yalnızca hızlı FastConformer modeli kaldı; web'de daha önce indirilen Whisper modelleri Veri Yönetimi'nden silinebilir"
+          "Ayet Shazam'da yalnızca hızlı FastConformer modeli kaldı; web'de daha önce indirilen Whisper modelleri Veri Yönetimi'nden silinebilir",
+          "Yazı tipi, tefsir ve okuyucu seçimi aynı sade listeye geçti; yazı tiplerini örnek besmeleyle karşılaştırabilirsiniz"
         ]
       },
       {
