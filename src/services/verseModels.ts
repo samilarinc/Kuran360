@@ -72,8 +72,15 @@ const ALL_MODELS: VerseModel[] = [
 
 const isWeb = Platform.OS === 'web';
 
-/** Whisper runs through Transformers.js in the browser; Android runs FastConformer natively. */
-export const VERSE_MODELS: VerseModel[] = isWeb ? ALL_MODELS : ALL_MODELS.filter(model => model.worker === 'fastconformer');
+/**
+ * The models offered: FastConformer only, on every platform. The Whisper models (browser only, through
+ * Transformers.js) are no longer offered since FastConformer is as accurate and much faster, but their worker
+ * and definitions stay so they can come back by listing them here again.
+ */
+export const VERSE_MODELS: VerseModel[] = ALL_MODELS.filter(model => model.worker === 'fastconformer');
+
+/** Models no longer offered that may still be downloaded from before: listed in data management only to delete them */
+export const RETIRED_MODELS: VerseModel[] = isWeb ? ALL_MODELS.filter(model => !VERSE_MODELS.includes(model)) : [];
 
 /** The model the verse finder uses unless another one is picked under its technical details */
 export const DEFAULT_MODEL_ID: VerseModelId = 'fastconformer';
@@ -110,7 +117,7 @@ export const areFilesCached = async (files: string[]): Promise<boolean> => {
 /** Which models have every file in the cache. */
 export const getDownloadedModels = async (): Promise<Set<VerseModelId>> => {
     const downloaded = new Set<VerseModelId>();
-    for (const model of VERSE_MODELS) {
+    for (const model of [...VERSE_MODELS, ...RETIRED_MODELS]) {
         if (await areFilesCached(model.files)) downloaded.add(model.id);
     }
     return downloaded;

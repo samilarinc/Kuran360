@@ -15,7 +15,7 @@ import {
     VERSES_URL,
 } from '@/data/quranData';
 import { deleteEdition, downloadEdition, getEdition, isEditionDownloaded, TAFSIR_SOURCES } from '@/services/tafsir';
-import { deleteModel, downloadModel, getDownloadedModels, VERSE_MODELS, VerseModelId } from '@/services/verseModels';
+import { deleteModel, downloadModel, getDownloadedModels, RETIRED_MODELS, VERSE_MODELS, VerseModelId } from '@/services/verseModels';
 import { checkDeviceSupport, DeviceSupport, getUnsupportedReason, speechModel } from '@/services/verseFinder';
 import { deleteTopicModel, downloadTopicModel, isTopicModelDownloaded, TOPIC_MODEL_SIZE_MB } from '@/services/topicSearch';
 import { SPACING } from '@/theme';
@@ -147,8 +147,10 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
         );
 
     const quranUpToDate = dataVersion === CURRENT_VERSION;
+    // The offered models, plus retired ones still on the device so their space can be freed
+    const listedModels = [...VERSE_MODELS, ...RETIRED_MODELS.filter(m => models.has(m.id))];
     const unsupportedText = (id: VerseModelId) => {
-        const model = VERSE_MODELS.find(m => m.id === id)!;
+        const model = listedModels.find(m => m.id === id)!;
         const reason = support ? getUnsupportedReason(model, support) : null;
         return reason ? t(`verseFinder.models.unsupported.${reason}`) : null;
     };
@@ -157,7 +159,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
     const usedMb =
         (isDataAvailable ? quranSizeMb ?? 0 : 0) +
         editions.filter(({ edition }) => tafsirs.has(edition)).reduce((sum, { source }) => sum + source.sizeMb, 0) +
-        VERSE_MODELS.filter(m => models.has(m.id)).reduce((sum, m) => sum + m.sizeMb, 0) +
+        listedModels.filter(m => models.has(m.id)).reduce((sum, m) => sum + m.sizeMb, 0) +
         (topicModel ? TOPIC_MODEL_SIZE_MB : 0);
 
     return (
@@ -223,7 +225,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                 <View>
                     <Text style={common.groupLabel}>{t('dataManagement.sections.speech')}</Text>
                     <View style={common.groupCard}>
-                        {VERSE_MODELS.map((model, index) => {
+                        {listedModels.map((model, index) => {
                             const key = modelKey(model.id);
                             const name = t(`verseFinder.models.${model.id}.name`);
                             return (
@@ -244,7 +246,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                                             await deleteModel(model);
                                         })
                                     }
-                                    isLast={index === VERSE_MODELS.length - 1}
+                                    isLast={index === listedModels.length - 1}
                                 />
                             );
                         })}
