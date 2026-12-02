@@ -99,6 +99,8 @@ export interface PrayerWidgetVerses {
     poolId: string;
     /** "Tap for a new verse", shown in 'tap' mode */
     hint: string;
+    /** The verse and combined widgets show the translation without the Arabic */
+    mealOnly: boolean;
     verses: { surah: number; verse: number; ref: string; arabic: string; meal: string }[];
 }
 

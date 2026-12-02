@@ -1616,6 +1616,9 @@
       {
         "date": "2 Aralık 2026",
         "bullets": [
+          "Arapça metindeki harekeler artık üstte ve altta kesilmeden, tam görünüyor",
+          "Ayet widget'ı varsayılan olarak yalnızca meali gösteriyor; Arapçayı ayarlardan geri açabilirsiniz",
+          "\"Dokununca yeni ayet\" modunda widget'taki çerçeveli sure adına dokununca ayetin meali açılıyor",
           "Renkli tecvit: Ayarlar > Görünüm Seçenekleri'nden açın; hangi rengin ne anlama geldiği Tecvit Renkleri'nde",
           "Ayet tekrarı yenilendi: başlangıç ve bitiş ayetini, her ayetin ve tüm aralığın kaç kez okunacağını, aralarda bekleme süresini seçin; tekrarın durumu ses çubuğunda",
           "Kaydedilenler: ayetleri oturum açmadan da kaydedip not ekleyebilirsiniz; arama, sıralama ve notlu süzgeci olan yeni sayfa ana menüde",
@@ -2843,6 +2846,8 @@
     },
     "verseRef": "{{surah}}, {{verse}}",
     "tapHint": "Yeni ayet için dokunun",
+    "mealOnlyTitle": "Sadece meal",
+    "mealOnlyDescription": "Ayet widget'larında Arapça metin olmadan yalnızca meali gösterir",
     "changeVerse": "Değiştir",
     "pickerTitle": "Widget ayeti",
     "pickerConfirm": "Seç"

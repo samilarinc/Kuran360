@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, StyleProp, TextStyle } from 'react-native';
 import { useSettings } from '@/contexts/SettingsContext';
-import { getFontOption, getArabicFontFamily } from '@/constants/fonts';
+import { getFontOption, getArabicFontFamily, withArabicMarkRoom } from '@/constants/fonts';
 
 interface ArabicTextProps {
     children: React.ReactNode;
@@ -20,7 +20,7 @@ export const ArabicText: React.FC<ArabicTextProps> = ({ children, style, numberO
     const fontFamily = getArabicFontFamily(fontOption, isBold);
 
     return (
-        <Text style={[style, { fontFamily }]} numberOfLines={numberOfLines} onPress={onPress} selectable={selectable}>
+        <Text style={withArabicMarkRoom([style, { fontFamily }], fontOption)} numberOfLines={numberOfLines} onPress={onPress} selectable={selectable}>
             {children}
         </Text>
     );

@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { Platform, StyleProp, StyleSheet, TextStyle } from 'react-native';
 import {
   ScheherazadeNew_400Regular,
   ScheherazadeNew_700Bold,
@@ -22,6 +22,19 @@ export interface ArabicFontOption {
   boldFamily: string;
   /** false when the font has no Quranic annotation glyphs (waqf/stop marks, sajdah sign, ﴿﴾). */
   hasQuranMarks?: boolean;
+  metrics: ArabicFontMetrics;
+}
+
+/**
+ * Vertical font metrics in em, the larger of the regular and bold files: the line ascent and descent the font
+ * declares (hhea), and how far its glyphs actually reach above and below the baseline (marks stacked on letters,
+ * tall ligatures). Measured with fontTools from the bundled .ttf files.
+ */
+export interface ArabicFontMetrics {
+  ascent: number;
+  descent: number;
+  top: number;
+  bottom: number;
 }
 
 export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
@@ -31,6 +44,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'شهرزاد جديد',
     regularFamily: 'ScheherazadeNew_400Regular',
     boldFamily: 'ScheherazadeNew_700Bold',
+    metrics: { ascent: 1.34, descent: 0.7, top: 1.41, bottom: 0.78 },
   },
   {
     id: 'amiri',
@@ -38,6 +52,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'أميري',
     regularFamily: 'Amiri_400Regular',
     boldFamily: 'Amiri_700Bold',
+    metrics: { ascent: 1.12, descent: 0.63, top: 1.82, bottom: 0.9 },
   },
   {
     id: 'aref-ruqaa',
@@ -45,6 +60,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'عارف رقعة',
     regularFamily: 'ArefRuqaa_400Regular',
     boldFamily: 'ArefRuqaa_700Bold',
+    metrics: { ascent: 1.22, descent: 0.24, top: 1.05, bottom: 0.36 },
     hasQuranMarks: false,
   },
   {
@@ -53,6 +69,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'نوتو نسخ',
     regularFamily: 'NotoNaskhArabic_400Regular',
     boldFamily: 'NotoNaskhArabic_700Bold',
+    metrics: { ascent: 1.07, descent: 0.63, top: 1.41, bottom: 0.59 },
   },
   {
     id: 'lateef',
@@ -60,6 +77,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'لطيف',
     regularFamily: 'Lateef_400Regular',
     boldFamily: 'Lateef_700Bold',
+    metrics: { ascent: 0.95, descent: 0.5, top: 1.05, bottom: 0.52 },
   },
   {
     id: 'markazi',
@@ -67,6 +85,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'مركزي',
     regularFamily: 'MarkaziText_400Regular',
     boldFamily: 'MarkaziText_700Bold',
+    metrics: { ascent: 0.84, descent: 0.36, top: 0.81, bottom: 0.47 },
     hasQuranMarks: false,
   },
   {
@@ -75,6 +94,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'ريم كوفي',
     regularFamily: 'ReemKufi_400Regular',
     boldFamily: 'ReemKufi_700Bold',
+    metrics: { ascent: 1.1, descent: 0.4, top: 1.24, bottom: 0.4 },
     hasQuranMarks: false,
   },
   {
@@ -83,6 +103,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'المسيري',
     regularFamily: 'ElMessiri_400Regular',
     boldFamily: 'ElMessiri_700Bold',
+    metrics: { ascent: 1.02, descent: 0.54, top: 1.02, bottom: 0.54 },
     hasQuranMarks: false,
   },
   {
@@ -91,6 +112,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'هرمتان',
     regularFamily: 'Harmattan_400Regular',
     boldFamily: 'Harmattan_700Bold',
+    metrics: { ascent: 1.06, descent: 0.65, top: 1.05, bottom: 0.65 },
   },
   {
     id: 'mirza',
@@ -98,6 +120,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'ميرزا',
     regularFamily: 'Mirza_400Regular',
     boldFamily: 'Mirza_700Bold',
+    metrics: { ascent: 0.55, descent: 0.45, top: 1.02, bottom: 0.6 },
   },
 ];
 
@@ -106,6 +129,38 @@ export const SURAH_FONT_SIZE = { min: 18, max: 44, step: 2 };
 export const DEFAULT_SURAH_FONT_SIZE = 24;
 
 export const DEFAULT_ARABIC_FONT_ID = 'scheherazade';
+
+/** Extra room on top of the measured glyph reach, for rounding and the marks' antialiasing */
+const MARK_ROOM_SLACK = 0.06;
+
+const firstNumber = (...values: unknown[]) => {
+  const value = values.find(v => typeof v === 'number');
+  return typeof value === 'number' ? value : 0;
+};
+
+/**
+ * Android: lets the marks above and below Arabic letters draw in full when the text has a lineHeight. React Native
+ * splits the leading evenly above and below the font's ascent and descent, and a Text view clips its first line's
+ * top and its last line's bottom to that line box, so tall marks (shadda with fatha, stacked marks, small letters)
+ * are cut at the top and kasra or tanwin at the bottom. This pads the text by how far the font's glyphs reach past
+ * the line box and takes the same amount back with negative margins, so the layout stays as it was.
+ */
+export const withArabicMarkRoom = (style: StyleProp<TextStyle>, font: ArabicFontOption): StyleProp<TextStyle> => {
+  if (Platform.OS !== 'android') return style;
+  const flat = StyleSheet.flatten(style) ?? {};
+  const { fontSize = 14, lineHeight } = flat;
+  if (!lineHeight) return style;
+  const { ascent, descent, top, bottom } = font.metrics;
+  const halfLeading = (lineHeight / fontSize - ascent - descent) / 2;
+  const roomTop = Math.ceil(fontSize * (Math.max(0, top - ascent - halfLeading) + MARK_ROOM_SLACK));
+  const roomBottom = Math.ceil(fontSize * (Math.max(0, bottom - descent - halfLeading) + MARK_ROOM_SLACK));
+  return [style, {
+    paddingTop: firstNumber(flat.paddingTop, flat.paddingVertical, flat.padding) + roomTop,
+    paddingBottom: firstNumber(flat.paddingBottom, flat.paddingVertical, flat.padding) + roomBottom,
+    marginTop: firstNumber(flat.marginTop, flat.marginVertical, flat.margin) - roomTop,
+    marginBottom: firstNumber(flat.marginBottom, flat.marginVertical, flat.margin) - roomBottom,
+  }];
+};
 export const DEFAULT_IMAGE_FONT_ID = 'amiri';
 
 // Reading serif for translation ("meal") text, paired against the Arabic fonts above.

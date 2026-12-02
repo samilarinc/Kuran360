@@ -1619,6 +1619,9 @@
       {
         "date": "December 2, 2026",
         "bullets": [
+          "Diacritics in the Arabic text now show in full, no longer cut off above or below",
+          "The verse widget shows only the translation by default; turn the Arabic back on in settings",
+          "In \"New verse on tap\" mode, tap the outlined surah name on the widget to open the verse's translation",
           "Colored tajweed: turn it on in Settings > Display options; Tajweed colors explains each color",
           "Verse repeat redone: pick the first and last verse, how many times each verse and the whole range play, and a pause between them; the audio bar shows the repeat's progress",
           "Saved verses: save verses and add notes even when signed out; a new page on the main menu with search, sorting and a notes filter",
@@ -2845,6 +2848,8 @@
     },
     "verseRef": "{{surah}}, {{verse}}",
     "tapHint": "Tap for a new verse",
+    "mealOnlyTitle": "Translation only",
+    "mealOnlyDescription": "Verse widgets show only the translation, without the Arabic text",
     "changeVerse": "Change",
     "pickerTitle": "Widget verse",
     "pickerConfirm": "Select"

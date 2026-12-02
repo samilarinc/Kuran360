@@ -304,6 +304,8 @@ struct PrayerVerseData {
   let poolId: String
   /// "Tap for a new verse", shown in tap mode
   let hint: String
+  /// The verse and combined widgets show the translation without the Arabic
+  var mealOnly = false
   let verses: [PrayerWidgetVerse]
 }
 
@@ -320,7 +322,7 @@ func parsePrayerVerses(_ json: String) throws -> PrayerVerseData {
     return PrayerWidgetVerse(surah: surah.intValue, verse: verse.intValue, ref: ref, arabic: arabic, meal: meal)
   }
   let mode: PrayerVerseMode = modeName == "tap" ? .tap : (modeName == "fixed" ? .fixed : .prayer)
-  return PrayerVerseData(mode: mode, poolId: optString(obj, "poolId"), hint: optString(obj, "hint"), verses: verses)
+  return PrayerVerseData(mode: mode, poolId: optString(obj, "poolId"), hint: optString(obj, "hint"), mealOnly: (obj["mealOnly"] as? Bool) ?? false, verses: verses)
 }
 
 /// Index into the pool, wrapped like Math.floorMod.

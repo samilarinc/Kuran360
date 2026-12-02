@@ -6,7 +6,7 @@ import { ChevronRight, Info } from 'lucide-react-native';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { createStyles as createSettingItemStyles } from '@/components/SettingItem';
 import { ArabicText } from '@/components/ArabicText';
-import { FONT_SIZES, SPACING, Theme, arabicMarkRoom } from '@/theme';
+import { FONT_SIZES, SPACING, Theme } from '@/theme';
 
 const EXAMPLE_FONT_SIZE = FONT_SIZES.arabic + 2;
 import { TAJWEED_GROUPS, TajweedGroup } from '@/utils/tajweed';
@@ -121,7 +121,6 @@ const createStyles = (theme: Theme, common: CommonStyles) =>
             ...common.arabicText,
             fontSize: EXAMPLE_FONT_SIZE,
             lineHeight: EXAMPLE_FONT_SIZE * 1.6,
-            ...arabicMarkRoom(EXAMPLE_FONT_SIZE),
             minWidth: 72,
         },
     });

@@ -90,6 +90,8 @@ export interface AppSettings {
   // Home screen verse widgets (Android): a new verse each prayer time, a new verse on every tap, or one fixed verse
   widgetVerseMode: WidgetVerseMode;
   widgetFixedVerse: { surah: number; verse: number };
+  /** The verse widgets show the translation without the Arabic */
+  widgetVerseMealOnly: boolean;
 }
 
 export type WidgetVerseMode = 'prayer' | 'tap' | 'fixed';

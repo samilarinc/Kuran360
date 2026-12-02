@@ -55,11 +55,11 @@ export const PrayerTimesSync: React.FC = () => {
         };
     }, [locationId, t, i18n.language]);
 
-    const { widgetVerseMode, favoriteTranslation } = settings;
+    const { widgetVerseMode, widgetVerseMealOnly, favoriteTranslation } = settings;
     const { surah: fixedSurah, verse: fixedVerse } = settings.widgetFixedVerse;
     useEffect(() => {
         const refreshVerses = () =>
-            syncVerseWidget({ mode: widgetVerseMode, fixedVerse: { surah: fixedSurah, verse: fixedVerse }, translation: favoriteTranslation }, t)
+            syncVerseWidget({ mode: widgetVerseMode, fixedVerse: { surah: fixedSurah, verse: fixedVerse }, translation: favoriteTranslation, mealOnly: widgetVerseMealOnly }, t)
                 .catch(error => console.warn('Verse widget refresh failed:', error));
 
         refreshVerses();
@@ -67,7 +67,7 @@ export const PrayerTimesSync: React.FC = () => {
             if (state === 'active') refreshVerses();
         });
         return () => subscription.remove();
-    }, [widgetVerseMode, fixedSurah, fixedVerse, favoriteTranslation, t, i18n.language]);
+    }, [widgetVerseMode, widgetVerseMealOnly, fixedSurah, fixedVerse, favoriteTranslation, t, i18n.language]);
 
     return null;
 };

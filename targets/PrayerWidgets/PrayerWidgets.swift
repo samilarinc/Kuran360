@@ -396,8 +396,9 @@ private struct VersePart: View {
   var body: some View {
     if let data = entry.verseData, let verse = entry.verse {
       let open = appURL("surah/\(verse.surah)/verse/\(verse.verse)")
+      let withArabic = showArabic && !data.mealOnly
       let content = VStack(spacing: 6) {
-        if showArabic {
+        if withArabic {
           Text(verse.arabic)
             .font(WidgetFonts.arabic(28))
             .lineSpacing(2)
@@ -407,7 +408,7 @@ private struct VersePart: View {
             .minimumScaleFactor(0.3)
         }
         Text(verse.meal)
-          .font(WidgetFonts.meal(showArabic ? 15 : 19))
+          .font(WidgetFonts.meal(withArabic ? 15 : 19))
           .lineSpacing(3)
           .foregroundStyle(colors.meal)
           .multilineTextAlignment(.center)

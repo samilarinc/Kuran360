@@ -32,6 +32,8 @@ export interface VerseWidgetSettings {
     fixedVerse: { surah: number; verse: number };
     /** Shown under the Arabic text; the verse's default translation when it lacks this one */
     translation: string;
+    /** Translation without the Arabic */
+    mealOnly: boolean;
 }
 
 /** A random verse, every verse equally likely. */
@@ -91,13 +93,13 @@ export const syncVerseWidget = (settings: VerseWidgetSettings, t: TFunction): Pr
     const native = PrayerNotification;
     if (!native) return Promise.resolve();
     const run = async () => {
-        const { mode, fixedVerse, translation } = settings;
+        const { mode, fixedVerse, translation, mealOnly } = settings;
         const pool = mode === 'fixed'
             ? { id: `fixed:${fixedVerse.surah}:${fixedVerse.verse}`, verses: [fixedVerse] }
             : await getPool(translation, t);
         const verses = (await Promise.all(pool.verses.map(ref => toWidgetVerse(ref, translation, t))))
             .filter((verse): verse is NonNullable<typeof verse> => verse !== null);
-        const data: PrayerWidgetVerses = { mode, poolId: pool.id, hint: t('widgets.tapHint'), verses };
+        const data: PrayerWidgetVerses = { mode, poolId: pool.id, hint: t('widgets.tapHint'), mealOnly, verses };
         await native.setWidgetVerses(JSON.stringify(data));
     };
     syncing = syncing.catch(() => { }).then(run);

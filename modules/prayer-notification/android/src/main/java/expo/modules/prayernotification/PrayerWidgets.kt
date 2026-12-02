@@ -89,6 +89,8 @@ private class VerseData(
   val poolId: String,
   /** "Tap for a new verse", shown in TAP mode */
   val hint: String,
+  /** The verse and combined widgets show the translation without the Arabic */
+  val mealOnly: Boolean,
   val verses: List<WidgetVerse>,
 )
 
@@ -157,15 +159,17 @@ object PrayerWidgets {
       })
     }
     if (verseIds.isNotEmpty()) {
-      manager.updateAppWidget(verseIds, RemoteViews(context.packageName, R.layout.widget_verse).apply {
-        bindVerse(context, this, verseData, verse)
+      val layout = if (verseData?.mealOnly == true) R.layout.widget_verse_meal else R.layout.widget_verse
+      manager.updateAppWidget(verseIds, RemoteViews(context.packageName, layout).apply {
+        bindVerse(context, this, verseData, verse, showArabic = verseData?.mealOnly != true)
       })
     }
     for (id in combinedIds) {
-      manager.updateAppWidget(id, RemoteViews(context.packageName, R.layout.widget_combined).apply {
+      val mealOnly = verseData?.mealOnly == true
+      manager.updateAppWidget(id, RemoteViews(context.packageName, if (mealOnly) R.layout.widget_combined_meal else R.layout.widget_combined).apply {
         bindTimes(this, times, now, combinedTimesScale(manager, id))
         setOnClickPendingIntent(R.id.widget_times_part, openAppIntent(context, "prayer-times"))
-        bindVerse(context, this, verseData, verse)
+        bindVerse(context, this, verseData, verse, showArabic = !mealOnly)
       })
     }
     for (id in combinedMealIds) {
@@ -253,7 +257,8 @@ object PrayerWidgets {
 
   /**
    * The verse part (widget_verse_part.xml; widget_meal_part.xml with `showArabic` off). Tapping it shows a new verse in TAP mode and opens the
-   * verse in the app otherwise; in TAP mode the reference line still opens it.
+   * verse in the app otherwise; in TAP mode the reference, outlined with an arrow, still opens it. (Widgets get
+   * no long press: the launcher keeps it for moving and removing the widget.)
    */
   private fun bindVerse(context: Context, views: RemoteViews, data: VerseData?, verse: WidgetVerse?, showArabic: Boolean = true) {
     val visibility = if (verse == null) View.GONE else View.VISIBLE
@@ -267,14 +272,19 @@ object PrayerWidgets {
     }
     views.setTextViewText(R.id.widget_verse_arabic, verse.arabic)
     views.setTextViewText(R.id.widget_verse_meal, verse.meal)
-    views.setTextViewText(R.id.widget_verse_ref, verse.ref)
     val tap = data.mode == VerseMode.TAP
+    views.setTextViewText(R.id.widget_verse_ref, if (tap) "${verse.ref}  ›" else verse.ref)
+    views.setInt(R.id.widget_verse_ref, "setBackgroundResource", if (tap) R.drawable.widget_ref_link else 0)
+    val padX = if (tap) dp(context, 9) else dp(context, 2)
+    views.setViewPadding(R.id.widget_verse_ref, padX, dp(context, 3), padX, dp(context, 3))
     views.setViewVisibility(R.id.widget_verse_hint, if (tap && data.hint.isNotEmpty()) View.VISIBLE else View.GONE)
     views.setTextViewText(R.id.widget_verse_hint, data.hint)
     val openVerse = openAppIntent(context, "surah/${verse.surah}/verse/${verse.verse}")
     views.setOnClickPendingIntent(R.id.widget_verse_part, if (tap) nextVerseIntent(context) else openVerse)
     views.setOnClickPendingIntent(R.id.widget_verse_ref, openVerse)
   }
+
+  private fun dp(context: Context, value: Int) = (value * context.resources.displayMetrics.density).toInt()
 
   private fun startCountdown(views: RemoteViews, id: Int, at: Long, now: Long) {
     views.setChronometer(id, SystemClock.elapsedRealtime() + (at - now), null, true)
@@ -330,7 +340,7 @@ object PrayerWidgets {
       "fixed" -> VerseMode.FIXED
       else -> VerseMode.PRAYER
     }
-    return VerseData(mode, obj.optString("poolId"), obj.optString("hint"), verses)
+    return VerseData(mode, obj.optString("poolId"), obj.optString("hint"), obj.optBoolean("mealOnly", false), verses)
   }
 
   /**

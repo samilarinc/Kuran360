@@ -51,16 +51,18 @@
       android:gravity="center_vertical"
       android:orientation="horizontal">
 
+    <!-- Opens the verse in the app; in tap mode outlined, as the rest of the verse brings a new one -->
     <TextView
         android:id="@+id/widget_verse_ref"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:autoSizeMaxTextSize="12sp"
-        android:autoSizeMinTextSize="7sp"
-        android:autoSizeTextType="uniform"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:gravity="start|center_vertical"
         android:maxLines="1"
+        android:paddingStart="2dp"
+        android:paddingTop="2dp"
+        android:paddingEnd="2dp"
+        android:paddingBottom="2dp"
         android:text="@string/widget_preview_ref"
         android:textColor="@color/widget_accent"
         android:textSize="11sp" />
@@ -70,6 +72,7 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
+        android:layout_marginStart="6dp"
         android:autoSizeMaxTextSize="11sp"
         android:autoSizeMinTextSize="7sp"
         android:autoSizeTextType="uniform"

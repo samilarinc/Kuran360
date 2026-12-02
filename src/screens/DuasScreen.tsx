@@ -10,7 +10,7 @@ import { DhikrAudioBar } from '@/components/DhikrAudioBar';
 import { MenuTileGrid, type MenuTile } from '@/components/MenuTileGrid';
 import { RecitedBackdrop, SpokenWordMarker, useHiddenWordStyle } from '@/components/SpokenWordMarker';
 import { createStyles as createVerseStyles } from '@/components/Verse/index.styles';
-import { getArabicFontFamily, getFontOption, SURAH_FONT_SIZE } from '@/constants/fonts';
+import { getArabicFontFamily, getFontOption, SURAH_FONT_SIZE, withArabicMarkRoom } from '@/constants/fonts';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -111,10 +111,11 @@ const DuaReader: React.FC<{ dua: Dua; onBack: () => void; onHome: () => void }> 
 
     const meanings = t(`duas.items.${dua.id}.parts`, { returnObjects: true }) as string[];
     const fontSize = settings.surahFontSize;
-    const arabicStyle = [
+    const arabicFont = getFontOption(settings.arabicFont);
+    const arabicStyle = withArabicMarkRoom([
         common.arabicText,
-        { fontFamily: getArabicFontFamily(getFontOption(settings.arabicFont), true), fontSize, lineHeight: fontSize * 1.8 },
-    ];
+        { fontFamily: getArabicFontFamily(arabicFont, true), fontSize, lineHeight: fontSize * 1.8 },
+    ], arabicFont);
 
     // Back to the start once it ends, which also clears the highlights
     const player = useDhikrAudio(dua.audio?.url ?? null, rate, () => { }, () => player.seek(0), {

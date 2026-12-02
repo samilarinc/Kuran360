@@ -11,8 +11,8 @@ import { Verse as VerseType, WordTranslation } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useVerseBookmark } from '@/hooks/useVerseBookmark';
-import { getFontOption, getArabicFontFamily, DEFAULT_SURAH_FONT_SIZE } from '@/constants/fonts';
-import { FONT_SIZES, arabicMarkRoom } from '@/theme';
+import { getFontOption, getArabicFontFamily, DEFAULT_SURAH_FONT_SIZE, withArabicMarkRoom } from '@/constants/fonts';
+import { FONT_SIZES } from '@/theme';
 import { useActiveWord } from '@/hooks/useActiveWordIndex';
 import { RecitedBackdrop, SpokenWordMarker, useHiddenWordStyle } from '../SpokenWordMarker';
 import { ArabicText } from '../ArabicText';
@@ -59,8 +59,8 @@ const InlineArabicWithHover: React.FC<{
   // spacing is the same whether or not the verse plays (the recited word's marker needs the room under it).
   // In that case it mimics a plain paragraph: no word padding and a real Arabic space.
   const hasHoverWords = inlineWordTranslations && verse.wordTranslations.length > 0;
-  const arabicLineStyle = { fontFamily: arabicFontFamily, fontSize: surahFontSize, lineHeight: surahFontSize * 1.5, ...arabicMarkRoom(surahFontSize) };
-  const wordStyle = [common.arabicText, arabicLineStyle, hasHoverWords && styles.inlineArabicWord];
+  const arabicLineStyle = { fontFamily: arabicFontFamily, fontSize: surahFontSize, lineHeight: surahFontSize * 1.5 };
+  const wordStyle = withArabicMarkRoom([common.arabicText, arabicLineStyle, hasHoverWords && styles.inlineArabicWord], getFontOption(settings.arabicFont));
 
   // Source text has no spaces; each segment is one listed word plus any particle folded into its translation
   const segments = getWordSegments(verse);

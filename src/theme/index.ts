@@ -1,6 +1,5 @@
 import type { Palette, ThemeName } from '@msarinc/ui';
 import { FONT_SIZES as BASE_FONT_SIZES } from '@msarinc/theme-core';
-import { Platform } from 'react-native';
 import type { TajweedGroup } from '@/utils/tajweed';
 // Audio file naming format: SSSAAA.mp3 where SSS = surah number, AAA = verse number
 export const AUDIO_FILE_FORMAT = (surahNumber: number, verseNumber: number): string => {
@@ -165,21 +164,6 @@ export const FONT_SIZES = {
     arabic: 24,
     translation: 16,
 } as const;
-
-/** Share of the font size kept below an Arabic line for the marks under the letters (kasra, tanwin, small ya) */
-const ARABIC_MARK_ROOM = 0.6;
-
-/**
- * Android: room for the marks under Arabic letters in a line with a set lineHeight. When lineHeight is smaller
- * than the font's own height, React Native keeps the font's full ascent and cuts its descent, so the marks
- * under the letters are clipped (Scheherazade New: 1.34em ascent in a 1.5em line leaves 0.16em below the baseline).
- * The padding lets them draw; the matching negative margin keeps the layout as it was.
- */
-export const arabicMarkRoom = (fontSize: number) => {
-    if (Platform.OS !== 'android') return null;
-    const room = Math.ceil(fontSize * ARABIC_MARK_ROOM);
-    return { paddingBottom: room, marginBottom: -room };
-};
 
 // Tafsir accent: the verse's tafsir button, the main menu entry and the settings section
 export const TAFSIR_COLOR = '#0EA5E9';

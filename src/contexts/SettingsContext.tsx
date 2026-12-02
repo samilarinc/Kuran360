@@ -49,6 +49,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     },
     useGPSForPrayer: false,
     widgetVerseMode: 'prayer',
+    widgetVerseMealOnly: true,
     widgetFixedVerse: { surah: 2, verse: 255 },
 };
 
