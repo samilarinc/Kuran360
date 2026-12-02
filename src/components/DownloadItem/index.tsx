@@ -10,12 +10,12 @@ import { SPACING, Theme } from '@/theme';
 interface DownloadItemProps {
     title: string;
     description?: string;
-    /** Size of the download, shown before the status */
+    /** Size of the download, shown before the button */
     sizeMb?: number;
     downloaded: boolean;
     /** Why it can't be downloaded here (e.g. no WebGPU); a downloaded item can still be deleted */
     unavailableReason?: string | null;
-    /** Overrides the status, e.g. "up to date (version 3.3)" */
+    /** A line under the name when there's something to say, e.g. "Up to date, version 3.3" */
     status?: string;
     /** 0–100 while downloading */
     progress?: number | null;
@@ -32,8 +32,8 @@ interface DownloadItemProps {
 }
 
 /**
- * One downloadable thing on the data management screen: its name over its size and status (or the progress while
- * downloading), and one icon button at the end to download, update, delete or cancel.
+ * One downloadable thing on the data management screen: its name (over a status line or the progress while
+ * downloading), its size, and one icon button at the end to download, update, delete or cancel.
  */
 export const DownloadItem: React.FC<DownloadItemProps> = ({
     title,
@@ -56,12 +56,10 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
     const styles = useThemedStyles(createStyles);
     const downloading = progress !== null && progress !== undefined;
 
-    const statusText = downloaded
-        ? status ?? unavailableReason ?? t('dataManagement.downloaded')
-        : unavailableReason ?? status ?? t('dataManagement.notDownloaded');
-    const meta = unavailableReason && !downloaded
-        ? unavailableReason
-        : sizeMb !== undefined ? t('dataManagement.meta', { size: sizeMb, status: statusText }) : statusText;
+    // Downloaded or not shows in the button; only something more needs a line (up to date, read online, unsupported)
+    const statusText = downloaded ? status ?? unavailableReason : unavailableReason ?? status;
+    // The size sits by the button: what downloading takes or deleting frees
+    const showSize = sizeMb !== undefined && (downloaded || !unavailableReason);
 
     let action: React.ReactNode = null;
     if (downloading) {
@@ -87,14 +85,18 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
                         <Text style={styles.meta}>%{progress}</Text>
                     </View>
                 ) : (
-                    <Text style={[styles.meta, downloaded && styles.metaDownloaded]}>{meta}</Text>
+                    !!statusText && <Text style={styles.meta}>{statusText}</Text>
                 )}
                 {!!error && <Text style={[styles.meta, styles.error]}>{t('dataManagement.error', { message: error })}</Text>}
             </View>
-            {action}
+            {showSize && <Text style={styles.size}>{t('dataManagement.size', { size: sizeMb })}</Text>}
+            {action ?? <View style={styles.actionSpace} />}
         </View>
     );
 };
+
+// RowIconButton's width plus its left margin
+export const ACTION_WIDTH = 30 + SPACING.sm;
 
 const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
     item: {
@@ -122,8 +124,15 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
         color: theme.secondary,
         marginTop: 2,
     },
-    metaDownloaded: {
-        color: theme.success,
+    size: {
+        ...common.smallText,
+        color: theme.secondary,
+        fontVariant: ['tabular-nums'],
+        marginLeft: SPACING.sm,
+    },
+    // Keeps the size lined up with the rows that have a button
+    actionSpace: {
+        width: ACTION_WIDTH,
     },
     progress: {
         flexDirection: 'row',

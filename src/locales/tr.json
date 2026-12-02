@@ -1526,7 +1526,7 @@
           "Ayarlar sayfası sadeleşti: açıklama yazıları kaldırıldı, yalnızca gerekli uyarılar kaldı; satırlar daha derli toplu, okuyucu listesi yenilendi",
           "Ayet Shazam'da yalnızca hızlı FastConformer modeli kaldı; web'de daha önce indirilen Whisper modelleri Veri Yönetimi'nden silinebilir",
           "Yazı tipi, tefsir ve okuyucu seçimi aynı sade listeye geçti; yazı tiplerini örnek besmeleyle karşılaştırabilirsiniz",
-          "Veri Yönetimi sadeleşti: her öğe tek satır, indirme, silme ve güncelleme yanındaki simge düğmesinde"
+          "Veri Yönetimi sadeleşti: her öğe tek satır, boyutu ve indirme, silme ya da güncelleme düğmesi yanında; toplam kullanım sayfanın başında"
         ]
       },
       {
@@ -2060,11 +2060,9 @@
   },
   "dataManagement": {
     "settingsTitle": "Veri Yönetimi",
-    "used": "Cihazda yaklaşık {{size}} MB",
+    "used": "Cihazda kullanılan",
     "size": "{{size}} MB",
-    "downloaded": "indirildi",
-    "notDownloaded": "indirilmedi",
-    "live": "internetten okunuyor",
+    "live": "İnternetten okunuyor",
     "download": "İndir",
     "update": "Güncelle",
     "delete": "Sil",
@@ -2081,13 +2079,12 @@
     },
     "quran": {
       "title": "Kur'an verisi",
-      "upToDate": "güncel, sürüm {{version}}",
-      "updateAvailable": "yeni sürüm var"
+      "upToDate": "Güncel, sürüm {{version}}",
+      "updateAvailable": "Yeni sürüm var"
     },
     "topic": {
       "title": "Konu araması modeli"
-    },
-    "meta": "{{size}} MB, {{status}}"
+    }
   },
   "tafsir": {
     "surahOption": "{{number}}. {{name}}",

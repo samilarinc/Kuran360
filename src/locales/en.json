@@ -1526,7 +1526,7 @@
           "A cleaner Settings page: the descriptions are gone, only the warnings you need remain; tighter rows and a redone reciter list",
           "Verse Shazam now uses only the fast FastConformer model; Whisper models downloaded earlier on the web can be deleted in Data Management",
           "Fonts, tafsirs and reciters are now picked from the same plain list; compare fonts by their Bismillah sample",
-          "A simpler Data Management page: one row per item, with download, delete and update on the icon button beside it"
+          "A simpler Data Management page: one row per item with its size and a download, delete or update button beside it; total storage at the top"
         ]
       },
       {
@@ -2059,11 +2059,9 @@
   },
   "dataManagement": {
     "settingsTitle": "Data Management",
-    "used": "About {{size}} MB on this device",
+    "used": "Used on this device",
     "size": "{{size}} MB",
-    "downloaded": "downloaded",
-    "notDownloaded": "not downloaded",
-    "live": "read online",
+    "live": "Read online",
     "download": "Download",
     "update": "Update",
     "delete": "Delete",
@@ -2080,13 +2078,12 @@
     },
     "quran": {
       "title": "Quran data",
-      "upToDate": "up to date, version {{version}}",
-      "updateAvailable": "new version available"
+      "upToDate": "Up to date, version {{version}}",
+      "updateAvailable": "New version available"
     },
     "topic": {
       "title": "Topic search model"
-    },
-    "meta": "{{size}} MB, {{status}}"
+    }
   },
   "tafsir": {
     "surahOption": "{{number}}. {{name}}",

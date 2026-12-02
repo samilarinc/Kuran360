@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, SafeAreaView, ScrollView, Alert, Platform, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
-import { DownloadItem } from '@/components/DownloadItem';
-import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
+import { ACTION_WIDTH, DownloadItem } from '@/components/DownloadItem';
+import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { useDataAvailability } from '@/contexts/DataAvailabilityContext';
 import {
     clearCachedData,
@@ -17,7 +17,7 @@ import { deleteEdition, downloadEdition, getEdition, isEditionDownloaded, TAFSIR
 import { deleteModel, downloadModel, getDownloadedModels, RETIRED_MODELS, VERSE_MODELS, VerseModelId } from '@/services/verseModels';
 import { checkDeviceSupport, DeviceSupport, getUnsupportedReason, speechModel } from '@/services/verseFinder';
 import { deleteTopicModel, downloadTopicModel, isTopicModelDownloaded, TOPIC_MODEL_SIZE_MB } from '@/services/topicSearch';
-import { SPACING } from '@/theme';
+import { SPACING, Theme } from '@/theme';
 import { DOWNLOAD_KEYS, DownloadTask, useDownloadFinished, useDownloads } from '@/services/downloads';
 
 interface DataManagementScreenProps {
@@ -164,7 +164,6 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
         <SafeAreaView style={common.container}>
             <AppHeader
                 title={t('screenTitles.dataManagement')}
-                subtitle={t('dataManagement.used', { size: usedMb })}
                 showBackButton={true}
                 onBackPress={() => navigation.goBack()}
                 showHomeButton={true}
@@ -172,6 +171,11 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
             />
 
             <ScrollView style={common.flex1} contentContainerStyle={styles.content}>
+                <View style={[common.groupCard, styles.usedRow]}>
+                    <Text style={[common.textStrong, common.flex1]}>{t('dataManagement.used')}</Text>
+                    <Text style={styles.usedSize}>{t('dataManagement.size', { size: usedMb })}</Text>
+                </View>
+
                 <View>
                     <Text style={common.groupLabel}>{t('dataManagement.sections.quran')}</Text>
                     <View style={common.groupCard}>
@@ -271,11 +275,24 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
     );
 };
 
-const createStyles = () => StyleSheet.create({
+const createStyles = (_theme: Theme, common: CommonStyles) => StyleSheet.create({
     content: {
         padding: SPACING.md,
         gap: SPACING.lg,
         paddingBottom: SPACING.xl,
+    },
+    usedRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingLeft: SPACING.md,
+        paddingRight: SPACING.md + ACTION_WIDTH,
+        paddingVertical: SPACING.sm + SPACING.xs,
+    },
+    // Lined up with the sizes in the rows below
+    usedSize: {
+        ...common.textStrong,
+        fontVariant: ['tabular-nums'],
+        marginLeft: SPACING.sm,
     },
     note: {
         marginTop: SPACING.sm,
