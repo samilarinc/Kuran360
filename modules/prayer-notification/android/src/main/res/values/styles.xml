@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- PrayerAlertActivity and PrayerAlarmActivity: full screen on the paper background; values-night has the dark one -->
+  <style name="PrayerScreenTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/prayer_screen_background</item>
+    <item name="android:statusBarColor">@color/prayer_screen_background</item>
+    <item name="android:navigationBarColor">@color/prayer_screen_background</item>
+    <item name="android:windowLightStatusBar">true</item>
+  </style>
+</resources>

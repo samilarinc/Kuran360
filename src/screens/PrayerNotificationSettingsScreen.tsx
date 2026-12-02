@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AudioPlayer, createPlayer, onStatus, releasePlayer } from '@/services/audioPlayer';
 import { View, Text, ScrollView, TouchableOpacity, Alert, AppState, Platform } from 'react-native';
-import { AlarmClock, BellOff, BellRing, CalendarClock, CheckCircle2, ChevronDown, Landmark, Moon, MoonStar, Music, Plane, Play, Plus, Sparkles, Square, Star, Trash2, UtensilsCrossed } from 'lucide-react-native';
+import { AlarmClock, BellOff, BellRing, CalendarClock, CheckCircle2, ChevronDown, Landmark, Maximize2, Moon, MoonStar, Music, Plane, Play, Plus, Sparkles, Square, Star, Sunrise, Trash2, UtensilsCrossed, Vibrate } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -14,14 +14,19 @@ import { OngoingStylePicker } from '@/components/OngoingStylePicker';
 import { PRAYER_ICONS } from '@/constants/prayerIcons';
 import { PrayerTime } from '@/types';
 import {
+    ALARM_DEFAULT_SOUND,
     ALERT_BEFORE_OPTIONS,
     BUILT_IN_SOUNDS,
     CUMA_BEFORE_OPTIONS,
+    MORNING_ALARM_OFFSETS,
+    MORNING_ALARM_SNOOZE_OPTIONS,
+    MorningAlarmSettings,
     PRAYER_KEYS,
     PrayerNotificationSettings,
     SAHUR_BEFORE_OPTIONS,
     alertSoundUri,
     canScheduleExactAlarms,
+    canUseFullScreenIntent,
     deleteAlertSound,
     detectPrayerLocation,
     fetchPrayerTimes,
@@ -36,7 +41,9 @@ import {
     isOngoingNotificationSupported,
     isPrayerNotificationSupported,
     isTravelModeOn,
+    morningAlarmTime,
     openExactAlarmSettings,
+    openFullScreenIntentSettings,
     requestNotificationPermission,
     saveNotificationSettings,
     setTravelMode,
@@ -68,7 +75,12 @@ const Pills = <T extends string | number>({ options, value, onChange, format }: 
     );
 };
 
-/** Prayer time settings: travel mode, alerts and the ongoing countdown. Opened from Settings and the Prayer Times screen. */
+const ALARM_ANCHORS: MorningAlarmSettings['anchor'][] = ['imsak', 'gunes'];
+
+/** The full-screen alert and the morning alarm are Android only */
+const IS_ANDROID = Platform.OS === 'android';
+
+/** Prayer time settings: travel mode, alerts, the morning alarm and the ongoing countdown. Opened from Settings and the Prayer Times screen. */
 export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     const { theme, common } = useTheme();
     const { t, i18n } = useTranslation();
@@ -77,10 +89,12 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
     const [settings, setSettings] = useState<PrayerNotificationSettings | null>(null);
     const [today, setToday] = useState<PrayerTime | undefined>();
     const [exactAlarms, setExactAlarms] = useState(canScheduleExactAlarms);
+    const [fullScreenAllowed, setFullScreenAllowed] = useState(canUseFullScreenIntent);
     const [permission, setPermission] = useState(true);
     const [travelOn, setTravelOn] = useState(false);
     /** Prayer whose sound is being picked */
     const [soundPickerFor, setSoundPickerFor] = useState<number | null>(null);
+    const [alarmSoundPicker, setAlarmSoundPicker] = useState(false);
     const [missed] = useState(getMissedPrayers);
     /** Sound from "Seslerim" being previewed */
     const [playing, setPlaying] = useState<string | null>(null);
@@ -131,6 +145,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
         const subscription = AppState.addEventListener('change', state => {
             if (state !== 'active') return;
             setExactAlarms(canScheduleExactAlarms());
+            setFullScreenAllowed(canUseFullScreenIntent());
             hasNotificationPermission().then(setPermission);
         });
         return () => subscription.remove();
@@ -160,6 +175,18 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
     const updateAlert = (index: number, change: Partial<PrayerNotificationSettings['alerts'][number]>) => {
         if (!settings) return;
         update({ ...settings, alerts: settings.alerts.map((alert, i) => (i === index ? { ...alert, ...change } : alert)) });
+    };
+
+    const updateMorningAlarm = (change: Partial<MorningAlarmSettings>) => {
+        if (!settings) return;
+        update({ ...settings, morningAlarm: { ...settings.morningAlarm, ...change } });
+    };
+
+    /** Keeps the minutes when the other anchor offers them, else takes its first choice */
+    const changeAlarmAnchor = (anchor: MorningAlarmSettings['anchor']) => {
+        if (!settings) return;
+        const options = MORNING_ALARM_OFFSETS[anchor];
+        updateMorningAlarm({ anchor, offset: options.includes(settings.morningAlarm.offset) ? settings.morningAlarm.offset : options[0] });
     };
 
     const updateSpecialDays = (change: Partial<PrayerNotificationSettings['specialDays']>) => {
@@ -202,6 +229,9 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
             ? t(`prayerNotifications.sounds.${sound}`)
             : settings?.sounds.find(entry => entry.name === sound)?.label ?? t('prayerNotifications.sounds.default');
 
+    const alarmSoundLabel = (sound: string) =>
+        settings?.sounds.find(entry => entry.name === sound)?.label ?? t('prayerNotifications.morningAlarm.defaultSound');
+
     const addSound = async () => {
         if (!settings) return;
         try {
@@ -213,7 +243,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
         }
     };
 
-    /** Prayers set to a removed sound go back to the default */
+    /** Prayers set to a removed sound go back to the default, the morning alarm to the alarm sound */
     const removeSound = (name: string) => {
         if (!settings) return;
         if (playing === name) stopPreview();
@@ -222,6 +252,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
             ...settings,
             sounds: settings.sounds.filter(sound => sound.name !== name),
             alerts: settings.alerts.map(alert => (alert.sound === name ? { ...alert, sound: 'default' } : alert)),
+            morningAlarm: settings.morningAlarm.sound === name ? { ...settings.morningAlarm, sound: ALARM_DEFAULT_SOUND } : settings.morningAlarm,
         });
     };
 
@@ -276,6 +307,17 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                                 </View>
                                 <Text style={[common.smallText, common.mbMd]}>{t('prayerNotifications.exactAlarmMessage')}</Text>
                                 <AppButton title={t('prayerNotifications.exactAlarmButton')} size="small" onPress={openExactAlarmSettings} />
+                            </View>
+                        )}
+
+                        {IS_ANDROID && (settings.fullScreen || settings.morningAlarm.enabled) && permission && !fullScreenAllowed && (
+                            <View style={[common.card, styles.warningCard]}>
+                                <View style={[common.row, common.gapSm, common.mbSm]}>
+                                    <Maximize2 size={20} color={theme.warning} />
+                                    <Text style={[common.textStrong, common.flex1]}>{t('prayerNotifications.fullScreenPermissionTitle')}</Text>
+                                </View>
+                                <Text style={[common.smallText, common.mbMd]}>{t('prayerNotifications.fullScreenPermissionMessage')}</Text>
+                                <AppButton title={t('prayerNotifications.fullScreenPermissionButton')} size="small" onPress={openFullScreenIntentSettings} />
                             </View>
                         )}
 
@@ -364,6 +406,103 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                                 </View>
                             )}
                         </View>
+
+                        {IS_ANDROID && (
+                            <View style={styles.card}>
+                                <SettingItem
+                                    title={t('prayerNotifications.fullScreenTitle')}
+                                    description={t('prayerNotifications.fullScreenDescription')}
+                                    value={settings.fullScreen}
+                                    onValueChange={fullScreen => update({ ...settings, fullScreen })}
+                                    icon={<Maximize2 size={20} color={theme.accent} />}
+                                    iconColor={theme.accent}
+                                    theme={theme}
+                                />
+                            </View>
+                        )}
+
+                        {IS_ANDROID && (
+                            <>
+                                <Text style={styles.sectionTitle}>{t('prayerNotifications.morningAlarm.sectionTitle')}</Text>
+                                <View style={styles.card}>
+                                    <SettingItem
+                                        title={t('prayerNotifications.morningAlarm.title')}
+                                        description={t('prayerNotifications.morningAlarm.description')}
+                                        value={settings.morningAlarm.enabled}
+                                        onValueChange={enabled => updateMorningAlarm({ enabled })}
+                                        icon={<Sunrise size={20} color={theme.accent} />}
+                                        iconColor={theme.accent}
+                                        theme={theme}
+                                    />
+                                    {settings.morningAlarm.enabled && (
+                                        <>
+                                            <View style={styles.subOptions}>
+                                                <View style={common.segmented} accessibilityRole="tablist">
+                                                    {ALARM_ANCHORS.map(anchor => {
+                                                        const active = settings.morningAlarm.anchor === anchor;
+                                                        return (
+                                                            <TouchableOpacity
+                                                                key={anchor}
+                                                                style={[common.segment, active && common.segmentActive]}
+                                                                onPress={() => changeAlarmAnchor(anchor)}
+                                                                activeOpacity={0.8}
+                                                                accessibilityRole="tab"
+                                                                accessibilityState={{ selected: active }}
+                                                            >
+                                                                <Text style={[common.segmentText, active && common.segmentTextActive]} numberOfLines={1}>
+                                                                    {t(anchor === 'imsak' ? 'prayerNotifications.morningAlarm.anchorImsak' : 'prayerNotifications.morningAlarm.anchorGunes')}
+                                                                </Text>
+                                                                {active && <View style={common.segmentGilding} />}
+                                                            </TouchableOpacity>
+                                                        );
+                                                    })}
+                                                </View>
+                                                <View style={styles.beforeRow}>
+                                                    <Text style={styles.beforeLabel}>
+                                                        {t(settings.morningAlarm.anchor === 'imsak' ? 'prayerNotifications.morningAlarm.offsetImsak' : 'prayerNotifications.morningAlarm.offsetGunes')}
+                                                    </Text>
+                                                    <Pills
+                                                        options={MORNING_ALARM_OFFSETS[settings.morningAlarm.anchor]}
+                                                        value={settings.morningAlarm.offset}
+                                                        onChange={offset => updateMorningAlarm({ offset })}
+                                                        format={String}
+                                                    />
+                                                </View>
+                                                {today && (
+                                                    <Text style={[common.smallText, common.mtSm]}>
+                                                        {t('prayerNotifications.morningAlarm.nextTime', { time: morningAlarmTime(settings.morningAlarm, today) })}
+                                                    </Text>
+                                                )}
+                                                <TouchableOpacity style={styles.soundRow} onPress={() => setAlarmSoundPicker(true)}>
+                                                    <Music size={16} color={theme.textSecondary} />
+                                                    <Text style={[common.smallText, common.flex1]} numberOfLines={1}>
+                                                        {t('prayerNotifications.soundLabel', { sound: alarmSoundLabel(settings.morningAlarm.sound) })}
+                                                    </Text>
+                                                    <ChevronDown size={16} color={theme.textSecondary} />
+                                                </TouchableOpacity>
+                                            </View>
+                                            <SettingItem
+                                                title={t('prayerNotifications.morningAlarm.vibrate')}
+                                                value={settings.morningAlarm.vibrate}
+                                                onValueChange={vibrate => updateMorningAlarm({ vibrate })}
+                                                icon={<Vibrate size={20} color={theme.accent} />}
+                                                iconColor={theme.accent}
+                                                theme={theme}
+                                            />
+                                            <View style={styles.subOptions}>
+                                                <Text style={styles.beforeLabel}>{t('prayerNotifications.morningAlarm.snooze')}</Text>
+                                                <Pills
+                                                    options={MORNING_ALARM_SNOOZE_OPTIONS}
+                                                    value={settings.morningAlarm.snooze}
+                                                    onChange={snooze => updateMorningAlarm({ snooze })}
+                                                    format={String}
+                                                />
+                                            </View>
+                                        </>
+                                    )}
+                                </View>
+                            </>
+                        )}
 
                         <Text style={styles.sectionTitle}>{t('prayerNotifications.fastingTitle')}</Text>
                         <View style={styles.card}>
@@ -522,6 +661,19 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                         setSoundPickerFor(null);
                     }}
                     onClose={() => setSoundPickerFor(null)}
+                />
+            )}
+
+            {settings && alarmSoundPicker && (
+                <CityPickerModal
+                    visible
+                    title={t('prayerNotifications.morningAlarm.pickSoundTitle')}
+                    cities={[ALARM_DEFAULT_SOUND, ...settings.sounds.map(sound => sound.name)].map(sound => ({ code: sound, name: alarmSoundLabel(sound) }))}
+                    onSelect={option => {
+                        updateMorningAlarm({ sound: option.code });
+                        setAlarmSoundPicker(false);
+                    }}
+                    onClose={() => setAlarmSoundPicker(false)}
                 />
             )}
         </View>

@@ -26,4 +26,12 @@
   <!-- Gold style: the text on the solid gilding -->
   <color name="notification_on_gilding">#FF14201A</color>
   <color name="notification_gilding">#FFD2A857</color>
+  <!-- Full-screen alert and morning alarm screens (src/theme DARK_COLORS): binding green-black, gilding -->
+  <color name="prayer_screen_background">#FF0E1512</color>
+  <color name="prayer_screen_text">#FFE6EAE5</color>
+  <color name="prayer_screen_text_secondary">#FF9AA69F</color>
+  <color name="prayer_screen_gilding">#FFD2A857</color>
+  <color name="prayer_screen_primary">#FF4E8A70</color>
+  <color name="prayer_screen_on_primary">#FFFFFFFF</color>
+  <color name="prayer_screen_ripple">#33D2A857</color>
 </resources>

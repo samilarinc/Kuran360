@@ -2747,8 +2747,8 @@
     "permissionCardMessage": "Bildirimlerin gelmesi için uygulamaya bildirim izni verin.",
     "permissionButton": "İzin ver",
     "texts": {
-      "alertAt": "{{label}} vakti girdi",
-      "alertBefore": "{{label}} vaktine {{minutes}} dakika kaldı",
+      "alertAt": "{{label}} vakti",
+      "alertBefore": "{{label}} vaktine {{minutes}} dakika",
       "cuma": "Cuma namazına {{minutes}} dakika kaldı",
       "kaza": "{{label}} için kazanız var",
       "sahur": "Sahur: imsaka {{minutes}} dakika kaldı",
@@ -2756,7 +2756,10 @@
       "prayed": "Kıldım",
       "kerahat": "Kerahat vakti",
       "notPrayed": "Kılmadım",
-      "madeUp": "Kaza kıldım"
+      "madeUp": "Kaza kıldım",
+      "alarmTitle": "Sabah namazı",
+      "snooze": "Ertele ({{minutes}} dk)",
+      "dismiss": "Kapat"
     },
     "kazaLabels": {
       "imsak": "Sabah",
@@ -2773,7 +2776,26 @@
     "soundLabel": "Ses: {{sound}}",
     "pickSoundTitle": "{{label}} sesi",
     "playSound": "Sesi çal",
-    "stopSound": "Durdur"
+    "stopSound": "Durdur",
+    "fullScreenTitle": "Vakit girince tam ekran göster",
+    "fullScreenDescription": "Vakit bildirimi kilit ekranında tam ekran açılır; kaza takibi açıksa \"Kıldım\" / \"Kılmadım\" düğmeleriyle.",
+    "fullScreenPermissionTitle": "Tam ekran izni kapalı",
+    "fullScreenPermissionMessage": "Sabah alarmının ve tam ekran vakit bildiriminin kilit ekranında açılabilmesi için tam ekran bildirim iznini açın.",
+    "fullScreenPermissionButton": "İzni aç",
+    "morningAlarm": {
+      "sectionTitle": "Sabah alarmı",
+      "title": "Sabah alarmı",
+      "description": "Sabah namazı için gerçek bir alarm: sessiz modda da çalar, kapatana ya da erteleyene kadar sürer.",
+      "anchorImsak": "İmsak'tan sonra",
+      "anchorGunes": "Güneş'ten önce",
+      "offsetImsak": "İmsak'tan kaç dakika sonra",
+      "offsetGunes": "Güneş'ten kaç dakika önce",
+      "nextTime": "Bugünkü vakitlere göre çalma saati: {{time}}",
+      "defaultSound": "Alarm sesi",
+      "pickSoundTitle": "Alarm sesi",
+      "vibrate": "Titreşim",
+      "snooze": "Erteleme süresi (dakika)"
+    }
   },
   "dataUpdatePrompt": {
     "title": "Yeni veriler var",

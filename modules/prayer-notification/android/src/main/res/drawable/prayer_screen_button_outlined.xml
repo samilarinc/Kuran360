@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The second button on the full-screen alert and alarm: a gilded outline -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/prayer_screen_ripple">
+  <item>
+    <shape android:shape="rectangle">
+      <stroke android:width="1.5dp" android:color="@color/prayer_screen_gilding" />
+      <corners android:radius="28dp" />
+    </shape>
+  </item>
+</ripple>

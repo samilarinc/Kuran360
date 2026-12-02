@@ -27,6 +27,14 @@ export interface PrayerNotificationConfig {
     fasting: { ramadan: boolean; mode: boolean; sahurBefore: number; iftar: boolean };
     /** Kandil and blessed-day reminders, soonest first: epoch millis of the alert, with its translated title and text */
     reminders: { at: number; title: string; text: string }[];
+    /** Android: show the alert when a prayer time begins full screen, over the lock screen */
+    fullScreen: boolean;
+    /**
+     * Android: the morning alarm for the dawn prayer, `offset` minutes after imsak or before güneş (`anchor`),
+     * ringing with `sound` ('alarm' for the system's alarm sound, or a file name from importSound) until it is
+     * dismissed, snoozed for `snooze` minutes, or has rung for ten minutes
+     */
+    morningAlarm: { enabled: boolean; anchor: 'imsak' | 'gunes'; offset: number; sound: string; vibrate: boolean; snooze: number };
     /** Minutes of the kerahat windows */
     kerahat: { afterSunrise: number; beforeOgle: number; beforeAksam: number };
     /** Translated texts; `%1` is replaced with a prayer's name, `%2` with minutes */
@@ -43,6 +51,12 @@ export interface PrayerNotificationConfig {
         kerahat: string;
         /** Prayer names in kaza texts ("Sabah" instead of "İmsak") */
         kazaLabels: string[];
+        /** The morning alarm's title */
+        alarmTitle: string;
+        /** The snooze button; `%2` is replaced with its minutes */
+        snooze: string;
+        /** Closes the full-screen alert and stops the morning alarm */
+        dismiss: string;
     };
     /** Upcoming days; `times` are the six "HH:mm" times, `info` the Hijri date under them */
     days: { date: string; times: string[]; info: string; ramadan: boolean }[];
@@ -65,6 +79,10 @@ interface PrayerNotificationModule {
     makeUpPrayer(date: string, index: number): void;
     canScheduleExactAlarms(): boolean;
     openExactAlarmSettings(): void;
+    /** Android only: whether full-screen notifications may be shown (Android 14+ lets the user turn them off) */
+    canUseFullScreenIntent?(): boolean;
+    /** Android only: opens the full-screen notifications permission screen (Android 14+) */
+    openFullScreenIntentSettings?(): void;
     /** iOS only: asks for permission to show alerts (the system asks once; later calls return the answer) */
     requestPermission?(): Promise<boolean>;
     /** iOS only: whether alerts may be shown */

@@ -19,8 +19,8 @@ import java.util.Calendar
 
 /** Number of prayer times in a day: imsak, güneş, öğle, ikindi, akşam, yatsı. */
 private const val PRAYER_COUNT = 6
-private const val IMSAK = 0
-private const val GUNES = 1
+internal const val IMSAK = 0
+internal const val GUNES = 1
 private const val OGLE = 2
 private const val AKSAM = 4
 
@@ -39,6 +39,8 @@ const val ACTION_ALERT = "expo.modules.prayernotification.ALERT"
 const val ACTION_PRAYED = "expo.modules.prayernotification.PRAYED"
 const val ACTION_MISSED = "expo.modules.prayernotification.MISSED"
 const val ACTION_MADE_UP = "expo.modules.prayernotification.MADE_UP"
+/** Sent (to this app only) when an alert is answered or closed, so its full-screen PrayerAlertActivity closes too */
+internal const val ACTION_ALERT_CLOSED = "expo.modules.prayernotification.ALERT_CLOSED"
 const val NOTIFICATION_ID = 36001
 /** Prayer alerts use one id per prayer, so a new alert for the same prayer replaces the old one */
 private const val ALERT_NOTIFICATION_ID = 37000
@@ -46,13 +48,13 @@ private const val KAZA_NOTIFICATION_ID = 37100
 private const val OTHER_NOTIFICATION_ID = 37200
 /** Kandil and blessed-day reminders: 1024 ids, picked from the reminder's time and title */
 private const val SPECIAL_NOTIFICATION_ID = 38000
-private const val EXTRA_AT = "at"
-private const val EXTRA_INDEX = "index"
-private const val EXTRA_DATE = "date"
-private const val EXTRA_NOTIFICATION = "notification"
+internal const val EXTRA_AT = "at"
+internal const val EXTRA_INDEX = "index"
+internal const val EXTRA_DATE = "date"
+internal const val EXTRA_NOTIFICATION = "notification"
 
 /** An alert delivered later than this (device off, inexact alarm) is dropped instead of shown out of time. */
-private const val ALERT_MAX_DELAY_MS = 10 * 60_000L
+internal const val ALERT_MAX_DELAY_MS = 10 * 60_000L
 
 /** How long after the user swipes the notification away it comes back (Android 14+ lets ongoing notifications be dismissed). */
 private const val RESHOW_DELAY_MS = 60_000L
@@ -84,6 +86,25 @@ internal class Texts(
   val kerahat: String,
   /** Prayer names in kaza texts ("Sabah" instead of "İmsak") */
   val kazaLabels: List<String>,
+  /** The morning alarm's title ("Sabah namazı") */
+  val alarmTitle: String,
+  /** The snooze button, `%2` is replaced with its minutes ("Ertele (%2 dk)") */
+  val snooze: String,
+  /** Closes the full-screen alert and stops the morning alarm ("Kapat") */
+  val dismiss: String,
+)
+
+/**
+ * The morning alarm, for the dawn prayer: rings `minutes` after imsak, or `minutes` before güneş when
+ * `beforeSunrise`, with `sound` ("alarm" for the system's alarm sound or a file name in
+ * filesDir/prayer_sounds) on a loop, and can be snoozed for `snooze` minutes (see PrayerMorningAlarm).
+ */
+internal class MorningAlarm(
+  val beforeSunrise: Boolean,
+  val minutes: Int,
+  val sound: String,
+  val vibrate: Boolean,
+  val snooze: Int,
 )
 
 /** The ongoing notification's looks, picked in the settings (`ongoingStyle` in the config). */
@@ -145,6 +166,10 @@ internal class Config(
   val days: Map<String, Day>,
   /** Kandil nights and blessed days, soonest first; not tied to the prayer times */
   val reminders: List<Reminder>,
+  /** Show the alert when a prayer time begins full screen, over the lock screen (PrayerAlertActivity) */
+  val fullScreen: Boolean,
+  /** The morning alarm, null when it is off */
+  val morningAlarm: MorningAlarm?,
 )
 
 private enum class AlertKind { PRAYER, CUMA, SAHUR, IFTAR, KAZA_CHECK, SPECIAL }
@@ -203,6 +228,7 @@ object PrayerNotifier {
     prefs(context).edit().remove(KEY_CONFIG).apply()
     stopOngoing(context)
     alarmManager(context).cancel(alertIntent(context, null))
+    PrayerMorningAlarm.stop(context)
   }
 
   /** Whether the ongoing notification is on */
@@ -213,6 +239,7 @@ object PrayerNotifier {
     val config = loadConfig(context) ?: run {
       stopOngoing(context)
       alarmManager(context).cancel(alertIntent(context, null))
+      PrayerMorningAlarm.schedule(context, null)
       return
     }
     val notification = if (config.ongoing) currentNotification(context, config) else null
@@ -225,6 +252,7 @@ object PrayerNotifier {
     }
     removeUnusedAlertChannels(context, config)
     scheduleNextAlert(context, config, System.currentTimeMillis())
+    PrayerMorningAlarm.schedule(context, config)
   }
 
   /** The ongoing notification for this moment (scheduling its next rebuild), or null when there is nothing to show. */
@@ -246,7 +274,7 @@ object PrayerNotifier {
     alarmManager(context).cancel(refreshIntent(context))
   }
 
-  private fun loadConfig(context: Context): Config? {
+  internal fun loadConfig(context: Context): Config? {
     val json = prefs(context).getString(KEY_CONFIG, null) ?: return null
     return try {
       parseConfig(json)
@@ -280,11 +308,15 @@ object PrayerNotifier {
   fun canScheduleExactAlarms(context: Context) =
     Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager(context).canScheduleExactAlarms()
 
-  private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+  /** Android 14+ lets the user take away full-screen notifications (alerts over the lock screen, the morning alarm). */
+  fun canUseFullScreenIntent(context: Context) =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || notificationManager(context).canUseFullScreenIntent()
 
-  private fun notificationManager(context: Context) = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+  internal fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-  private fun alarmManager(context: Context) = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+  internal fun notificationManager(context: Context) = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+  internal fun alarmManager(context: Context) = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
   internal fun parseConfig(json: String): Config {
     val obj = JSONObject(json)
@@ -306,6 +338,7 @@ object PrayerNotifier {
     val kaza = obj.optJSONObject("kaza")
     val fasting = obj.optJSONObject("fasting")
     val kerahat = obj.optJSONObject("kerahat")
+    val alarm = obj.optJSONObject("morningAlarm")?.takeIf { it.optBoolean("enabled") }
     val remindersArr = obj.optJSONArray("reminders")
     val reminders = List(remindersArr?.length() ?: 0) {
       val r = remindersArr!!.getJSONObject(it)
@@ -342,16 +375,29 @@ object PrayerNotifier {
         madeUp = texts.optString("madeUp", "OK"),
         kerahat = texts.optString("kerahat"),
         kazaLabels = if (kazaLabels?.size == PRAYER_COUNT) kazaLabels else labels,
+        alarmTitle = texts.optString("alarmTitle", labels[IMSAK]),
+        snooze = texts.optString("snooze", "+%2"),
+        dismiss = texts.optString("dismiss", "OK"),
       ),
       days = days,
       reminders = reminders,
+      fullScreen = obj.optBoolean("fullScreen"),
+      morningAlarm = alarm?.let {
+        MorningAlarm(
+          beforeSunrise = it.optString("anchor") == "gunes",
+          minutes = it.optInt("offset").coerceIn(0, 180),
+          sound = it.optString("sound").ifEmpty { "alarm" },
+          vibrate = it.optBoolean("vibrate", true),
+          snooze = it.optInt("snooze", 10).coerceIn(1, 60),
+        )
+      },
     )
   }
 
-  private fun dateKey(cal: Calendar) =
+  internal fun dateKey(cal: Calendar) =
     "%04d-%02d-%02d".format(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
 
-  private fun startOfDay(millis: Long, offsetDays: Int = 0) = Calendar.getInstance().apply {
+  internal fun startOfDay(millis: Long, offsetDays: Int = 0) = Calendar.getInstance().apply {
     timeInMillis = millis
     set(Calendar.HOUR_OF_DAY, 0)
     set(Calendar.MINUTE, 0)
@@ -361,7 +407,7 @@ object PrayerNotifier {
   }
 
   /** Epoch millis of "HH:mm" on the day of `dayStart` (local midnight). */
-  private fun timeOn(dayStart: Calendar, hhmm: String): Long {
+  internal fun timeOn(dayStart: Calendar, hhmm: String): Long {
     val (h, m) = hhmm.split(":").map { it.trim().toInt() }
     return (dayStart.clone() as Calendar).apply {
       set(Calendar.HOUR_OF_DAY, h)
@@ -413,7 +459,7 @@ object PrayerNotifier {
 
   private fun marks(context: Context, key: String) = prefs(context).getStringSet(key, emptySet())!!
 
-  private fun isAnswered(context: Context, date: String, index: Int) = marks(context, KEY_ANSWERED).contains(prayerKey(date, index))
+  internal fun isAnswered(context: Context, date: String, index: Int) = marks(context, KEY_ANSWERED).contains(prayerKey(date, index))
 
   private fun isMissed(context: Context, date: String, index: Int) = marks(context, KEY_MISSED).contains(prayerKey(date, index))
 
@@ -449,16 +495,26 @@ object PrayerNotifier {
       ACTION_MADE_UP -> makeUp(context, date, index)
     }
     val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION, 0)
-    if (notificationId != 0 && notificationId != NOTIFICATION_ID) notificationManager(context).cancel(notificationId)
+    if (notificationId != 0 && notificationId != NOTIFICATION_ID) closeAlert(context, notificationId)
     refresh(context)
   }
 
-  private fun answerAction(context: Context, action: String, title: String, date: String, index: Int, notificationId: Int): Notification.Action {
-    val intent = Intent(context, PrayerAlarmReceiver::class.java)
+  /** Removes an alert and closes its full-screen PrayerAlertActivity if that is open. */
+  internal fun closeAlert(context: Context, notificationId: Int) {
+    notificationManager(context).cancel(notificationId)
+    context.sendBroadcast(Intent(ACTION_ALERT_CLOSED).setPackage(context.packageName).putExtra(EXTRA_NOTIFICATION, notificationId))
+  }
+
+  /** The intent of a "Kıldım" / "Kılmadım" / "Kaza kıldım" answer, for onAnswer: sent by the notification buttons and PrayerAlertActivity alike. */
+  internal fun answerIntent(context: Context, action: String, date: String, index: Int, notificationId: Int): Intent =
+    Intent(context, PrayerAlarmReceiver::class.java)
       .setAction(action)
       .putExtra(EXTRA_DATE, date)
       .putExtra(EXTRA_INDEX, index)
       .putExtra(EXTRA_NOTIFICATION, notificationId)
+
+  private fun answerAction(context: Context, action: String, title: String, date: String, index: Int, notificationId: Int): Notification.Action {
+    val intent = answerIntent(context, action, date, index, notificationId)
     // A distinct request code per notification and button, or the PendingIntents would share their extras
     val requestCode = 1000 + notificationId * 4 + listOf(ACTION_PRAYED, ACTION_MISSED, ACTION_MADE_UP).indexOf(action)
     val pending = PendingIntent.getBroadcast(context, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -474,7 +530,7 @@ object PrayerNotifier {
   }
 
   /** Güneş isn't a prayer, so it is never asked about */
-  private fun tracksKaza(config: Config, index: Int) = config.kaza && index != GUNES
+  internal fun tracksKaza(config: Config, index: Int) = config.kaza && index != GUNES
 
   // --- Ongoing notification ---
 
@@ -687,16 +743,37 @@ object PrayerNotifier {
     }
     builder
       .setSmallIcon(R.drawable.ic_stat_prayer)
-      .setColor(context.getColor(R.color.notification_accent))
+      .setColor(context.getColor(R.color.notification_alert))
       .setContentTitle(title)
-      .setContentText("${config.location} · ${alert.time}")
+      // "İstanbul · 12:34": where and when the prayer time is
+      .setContentText(listOf(config.location, alert.time).filter { it.isNotBlank() }.joinToString(" · "))
+      .setWhen(alert.at)
+      .setShowWhen(true)
       .setCategory(Notification.CATEGORY_REMINDER)
       .setVisibility(Notification.VISIBILITY_PUBLIC)
       .setAutoCancel(true)
       .setContentIntent(launchIntent(context))
+    val atTime = alert.kind == AlertKind.PRAYER && alert.minutesBefore == 0
     when {
       alert.kind == AlertKind.KAZA_CHECK -> builder.addAction(answerAction(context, ACTION_MADE_UP, texts.madeUp, alert.date, alert.index, notificationId))
-      alert.kind == AlertKind.PRAYER && alert.minutesBefore == 0 -> addQuestion(context, builder, config, alert.date, alert.index, notificationId)
+      atTime -> addQuestion(context, builder, config, alert.date, alert.index, notificationId)
+    }
+    if (atTime && config.fullScreen) {
+      val screen = PrayerAlertActivity.intent(
+        context,
+        title = title,
+        time = alert.time,
+        location = config.location,
+        info = config.days[alert.date]?.info.orEmpty(),
+        date = alert.date,
+        index = alert.index,
+        notificationId = notificationId,
+        ask = tracksKaza(config, alert.index) && !isAnswered(context, alert.date, alert.index),
+        texts = texts,
+      )
+      // A distinct request code per alert, or the PendingIntents would share their extras
+      val pending = PendingIntent.getActivity(context, 2000 + notificationId, screen, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+      builder.setFullScreenIntent(pending, true)
     }
     notificationManager(context).notify(notificationId, builder.build())
   }
@@ -711,7 +788,7 @@ object PrayerNotifier {
     }
     builder
       .setSmallIcon(R.drawable.ic_stat_prayer)
-      .setColor(context.getColor(R.color.notification_accent))
+      .setColor(context.getColor(R.color.notification_alert))
       .setContentTitle(alert.title)
       .setContentText(alert.text)
       .setStyle(Notification.BigTextStyle().bigText(alert.text))
@@ -782,7 +859,7 @@ object PrayerNotifier {
     }
   }
 
-  private fun launchIntent(context: Context): PendingIntent? =
+  internal fun launchIntent(context: Context): PendingIntent? =
     context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
       PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }

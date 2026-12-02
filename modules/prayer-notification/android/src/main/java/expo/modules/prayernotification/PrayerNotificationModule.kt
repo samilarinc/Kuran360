@@ -78,6 +78,20 @@ class PrayerNotificationModule : Module() {
       PrayerNotifier.canScheduleExactAlarms(context)
     }
 
+    /** Android 14+: whether full-screen notifications (the full-screen alert, the morning alarm) are allowed */
+    Function("canUseFullScreenIntent") {
+      PrayerNotifier.canUseFullScreenIntent(context)
+    }
+
+    /** Opens the full-screen notifications permission screen (Android 14+) */
+    Function("openFullScreenIntentSettings") {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        val intent = Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${context.packageName}"))
+          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+      }
+    }
+
     /** Opens the "Alarms & reminders" permission screen (Android 12+), which lets the countdown switch to the next prayer on time. */
     Function("openExactAlarmSettings") {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

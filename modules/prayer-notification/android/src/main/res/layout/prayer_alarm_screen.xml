@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PrayerAlarmActivity: the ringing morning alarm over the lock screen -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/prayer_screen_background"
+    android:fitsSystemWindows="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingStart="32dp"
+    android:paddingTop="24dp"
+    android:paddingEnd="32dp"
+    android:paddingBottom="32dp">
+
+  <Space
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1" />
+
+  <TextView
+      android:id="@+id/prayer_screen_info"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginBottom="8dp"
+      android:gravity="center"
+      android:letterSpacing="0.06"
+      android:textColor="@color/prayer_screen_gilding"
+      android:textSize="15sp" />
+
+  <TextClock
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:fontFamily="sans-serif-light"
+      android:fontFeatureSettings="tnum"
+      android:format12Hour="h:mm"
+      android:format24Hour="HH:mm"
+      android:gravity="center"
+      android:includeFontPadding="false"
+      android:textColor="@color/prayer_screen_primary"
+      android:textSize="96sp" />
+
+  <View
+      android:layout_width="44dp"
+      android:layout_height="2dp"
+      android:layout_marginTop="20dp"
+      android:layout_marginBottom="16dp"
+      android:background="@color/prayer_screen_gilding" />
+
+  <TextView
+      android:id="@+id/prayer_screen_title"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:fontFamily="sans-serif-medium"
+      android:gravity="center"
+      android:textColor="@color/prayer_screen_text"
+      android:textSize="28sp" />
+
+  <TextView
+      android:id="@+id/prayer_screen_times"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="8dp"
+      android:fontFeatureSettings="tnum"
+      android:gravity="center"
+      android:textColor="@color/prayer_screen_text"
+      android:textSize="18sp" />
+
+  <TextView
+      android:id="@+id/prayer_screen_location"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="4dp"
+      android:gravity="center"
+      android:textColor="@color/prayer_screen_text_secondary"
+      android:textSize="16sp" />
+
+  <Space
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1" />
+
+  <TextView
+      android:id="@+id/prayer_screen_snooze"
+      android:layout_width="match_parent"
+      android:layout_height="60dp"
+      android:layout_marginBottom="12dp"
+      android:background="@drawable/prayer_screen_button_outlined"
+      android:clickable="true"
+      android:focusable="true"
+      android:fontFamily="sans-serif-medium"
+      android:gravity="center"
+      android:maxLines="1"
+      android:textColor="@color/prayer_screen_text"
+      android:textSize="18sp" />
+
+  <TextView
+      android:id="@+id/prayer_screen_dismiss"
+      android:layout_width="match_parent"
+      android:layout_height="60dp"
+      android:background="@drawable/prayer_screen_button_filled"
+      android:clickable="true"
+      android:focusable="true"
+      android:fontFamily="sans-serif-medium"
+      android:gravity="center"
+      android:maxLines="1"
+      android:textColor="@color/prayer_screen_on_primary"
+      android:textSize="18sp" />
+</LinearLayout>
