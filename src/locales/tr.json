@@ -1363,8 +1363,7 @@
       "system": "Sistem",
       "light": "Aydınlık",
       "dark": "Karanlık",
-      "lightsOut": "Işıklar Kapalı",
-      "accessibilityLabel": "Tema: {{current}}. Değiştirmek için dokun, sıradaki: {{next}}"
+      "lightsOut": "Siyah"
     },
     "minSelectedTranslationTitle": "Uyarı",
     "minSelectedTranslationMessage": "En az bir meal seçili olmalıdır.",
@@ -1381,7 +1380,6 @@
       "cancel": "İptal",
       "confirm": "Güncelle"
     },
-    "quickSettings": "Hızlı Ayarlar",
     "themeLabel": "Tema",
     "sections": {
       "audioTitle": "Ses Ayarları",
@@ -1531,6 +1529,7 @@
           "Meal seçimi de aynı sade listeye geçti; favori meali yanındaki yıldızla seçin",
           "Web'de sekme başlığında bazen \"undefined\" yazması düzeltildi",
           "Hatim, konu araması ve arama sonuçlarındaki renkler uygulamanın temasına uyduruldu; hatim ayarlarındaki anahtarlar da Ayarlar'dakilerle aynı",
+          "Paylaşım görseli uygulamanın renklerinde: mürekkep yeşili başlık, varak altını çizgi ve çerçeve; Ayarlar'da tema seçimi simgeli ve adlı dört düğme",
           "Web'de sekme başlığı açık olan sayfanın adını gösteriyor",
           "Hakkında sayfası ana menüyle aynı genişlikte, iletişim bağlantıları GitHub ve LinkedIn logolarıyla yan yana düğmeler"
         ]

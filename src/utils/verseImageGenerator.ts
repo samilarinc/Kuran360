@@ -3,6 +3,7 @@ import { VerseShareData, ImageSize, ImageGenerationOptions } from '@/types';
 import { getDefaultImageSize } from './imageSizes';
 import { DEFAULT_IMAGE_FONT_ID, getArabicFontFamily, getFontOption } from '@/constants/fonts';
 import { getVerseLabel } from './verseRange';
+import { LIGHT_COLORS, DARK_COLORS } from '@/theme';
 
 const DEFAULT_ARABIC_FONT_CSS = getArabicFontFamily(getFontOption(DEFAULT_IMAGE_FONT_ID));
 
@@ -41,27 +42,56 @@ interface CanvasRenderingContext2D {
 
 type ThemeMode = 'light' | 'dark';
 
-interface VerseImagePalette {
+export interface VerseImagePalette {
   background: string;
   text: string;
   translation: string;
+  /** The verse label */
   accent: string;
+  /** The rule under the label and the inner frame, like the gilded rules in the app */
+  gilding: string;
   border: string;
   gradientTop: string;
   gradientMid: string;
   gradientBottom: string;
-  footerText?: string;
+  footerText: string;
 }
+
+/** The share image's colors, taken from the app's themes so the image looks like the app: ink green and gilding on paper, or on the binding green-black. */
+export const getShareImagePalette = (mode: ThemeMode): VerseImagePalette => {
+  if (mode === 'dark') {
+    return {
+      background: DARK_COLORS.background,
+      text: DARK_COLORS.text,
+      translation: DARK_COLORS.textSecondary,
+      accent: DARK_COLORS.iconPrimary,
+      gilding: DARK_COLORS.accent,
+      border: DARK_COLORS.border,
+      gradientTop: 'rgba(127,176,150,0.05)',
+      gradientMid: 'rgba(255,255,255,0.02)',
+      gradientBottom: 'rgba(210,168,87,0.04)',
+      footerText: DARK_COLORS.accent,
+    };
+  }
+  return {
+    background: LIGHT_COLORS.surface,
+    text: LIGHT_COLORS.text,
+    translation: LIGHT_COLORS.textSecondary,
+    accent: LIGHT_COLORS.primary,
+    gilding: LIGHT_COLORS.accent,
+    border: LIGHT_COLORS.border,
+    gradientTop: 'rgba(30,74,56,0.015)',
+    gradientMid: 'rgba(255,255,255,0.3)',
+    gradientBottom: 'rgba(150,107,34,0.03)',
+    footerText: LIGHT_COLORS.accent,
+  };
+};
 
 export class VerseImageGenerator {
   // Default values (will be overridden by size parameter)
   private static readonly DEFAULT_IMAGE_WIDTH = 800;
   private static readonly DEFAULT_IMAGE_HEIGHT = 600;
   private static readonly DEFAULT_PADDING = 50;
-  private static readonly BACKGROUND_COLOR = '#FAFAFA';
-  private static readonly TEXT_COLOR = '#2C2C2C';
-  private static readonly ACCENT_COLOR = '#2E7D32';
-  private static readonly BORDER_COLOR = '#E8E8E8';
 
   /**
    * Ayet resmini oluşturur (sadece web platformunda)
@@ -86,7 +116,7 @@ export class VerseImageGenerator {
       }
 
       console.log('Ayet resmi çiziliyor...');
-      const palette = this.getPalette(options?.themeMode || 'light');
+      const palette = getShareImagePalette(options?.themeMode || 'light');
       const arabicFontCss = options?.arabicFontCss ?? DEFAULT_ARABIC_FONT_CSS;
       const fontScale = options?.fontScale ?? 1.0;
 
@@ -338,7 +368,7 @@ export class VerseImageGenerator {
     ctx.fillText(titleText, imageSize.width / 2, y);
 
     // Başlık altına elegant çizgi
-    ctx.strokeStyle = palette.accent;
+    ctx.strokeStyle = palette.gilding;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     const lineY = y + 15;
@@ -352,7 +382,7 @@ export class VerseImageGenerator {
    * Arapça metni çizer
    */
   private static async drawArabicText(ctx: CanvasRenderingContext2D, arabicText: string, fontSize: number, startY: number, precomputedLines?: string[], lineHeightOverride?: number, palette?: VerseImagePalette, imageSize?: ImageSize, padding?: number, arabicFontCss: string = DEFAULT_ARABIC_FONT_CSS): Promise<void> {
-    ctx.fillStyle = palette?.text || this.TEXT_COLOR;
+    ctx.fillStyle = (palette ?? getShareImagePalette('light')).text;
     ctx.font = `${fontSize}px ${arabicFontCss}`;
     // Blok ortalama: tüm satırlar için en geniş satırı bulup bloğu ortala
     ctx.textAlign = 'right';
@@ -380,7 +410,7 @@ export class VerseImageGenerator {
    * Çeviri metnini çizer
    */
   private static drawTranslation(ctx: CanvasRenderingContext2D, translation: string, fontSize: number, startY: number, precomputedLines?: string[], lineHeightOverride?: number, palette?: VerseImagePalette, imageSize?: ImageSize, padding?: number): void {
-    ctx.fillStyle = palette?.translation || '#666666';
+    ctx.fillStyle = (palette ?? getShareImagePalette('light')).translation;
     ctx.font = `${fontSize}px "Georgia", serif`;
     ctx.textAlign = 'left';
     ctx.direction = 'ltr';
@@ -407,7 +437,7 @@ export class VerseImageGenerator {
    * Alt bilgi kısmını çizer
    */
   private static drawFooter(ctx: CanvasRenderingContext2D, palette: VerseImagePalette, imageSize: ImageSize, fontScale: number = 1.0): void {
-    ctx.fillStyle = palette.footerText || palette.accent;
+    ctx.fillStyle = palette.footerText;
     const uiScale = 1 + (fontScale - 1) * 0.4;
     const fontSize = Math.round(14 * Math.sqrt(imageSize.width * imageSize.height / (800 * 600)) * uiScale);
     ctx.font = `${fontSize}px Arial, sans-serif`;
@@ -429,7 +459,7 @@ export class VerseImageGenerator {
     ctx.strokeRect(5, 5, imageSize.width - 10, imageSize.height - 10);
 
     // İç dekoratif çerçeve - daha elegant
-    ctx.strokeStyle = palette.accent;
+    ctx.strokeStyle = palette.gilding;
     ctx.lineWidth = 0.5;
     ctx.strokeRect(20, 20, imageSize.width - 40, imageSize.height - 40);
   }
@@ -510,31 +540,4 @@ export class VerseImageGenerator {
     return response.blob();
   }
 
-  /** Tema paleti üretir */
-  private static getPalette(mode: ThemeMode): VerseImagePalette {
-    if (mode === 'dark') {
-      return {
-        background: '#0F120F',
-        text: '#F2F5F2',
-        translation: '#C2C7C2',
-        accent: '#66BB6A',
-        border: '#1F2A1F',
-        gradientTop: 'rgba(102,187,106,0.05)',
-        gradientMid: 'rgba(255,255,255,0.03)',
-        gradientBottom: 'rgba(102,187,106,0.04)',
-        footerText: '#7AD27E'
-      };
-    }
-    // light (default)
-    return {
-      background: this.BACKGROUND_COLOR,
-      text: this.TEXT_COLOR,
-      translation: '#666666',
-      accent: this.ACCENT_COLOR,
-      border: this.BORDER_COLOR,
-      gradientTop: 'rgba(46,125,50,0.01)',
-      gradientMid: 'rgba(255,255,255,0.3)',
-      gradientBottom: 'rgba(46,125,50,0.02)'
-    };
-  }
 }

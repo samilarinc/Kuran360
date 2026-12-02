@@ -50,13 +50,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
     // (the saved choice is kept, so it is back as before once a view is turned on again)
     const wordViewsOff = !settings.showWordTranslations && !settings.inlineWordTranslations;
     const styles = useTheme().common;
-    const THEME_TOGGLE_LABELS = {
-        system: t('settingsScreen.theme.system'),
-        light: t('settingsScreen.theme.light'),
-        dark: t('settingsScreen.theme.dark'),
-        lightsOut: t('settingsScreen.theme.lightsOut'),
-        accessibilityLabel: (current: string, next: string) => t('settingsScreen.theme.accessibilityLabel', { current, next }),
-    };
     const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
         audio: false,
         display: false,
@@ -163,7 +156,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingHorizontal: SPACING.lg, paddingBottom: SPACING.xl }}
             >
-                <QuickThemeSetting labels={THEME_TOGGLE_LABELS} />
+                <QuickThemeSetting />
 
                 <CollapsibleSettingsSection
                     title={t('settingsScreen.sections.audioTitle')}

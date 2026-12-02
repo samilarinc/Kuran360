@@ -1363,8 +1363,7 @@
       "system": "System",
       "light": "Light",
       "dark": "Dark",
-      "lightsOut": "Lights Out",
-      "accessibilityLabel": "Theme: {{current}}. Tap to switch, next: {{next}}"
+      "lightsOut": "Black"
     },
     "minSelectedTranslationTitle": "Warning",
     "minSelectedTranslationMessage": "At least one translation must be selected.",
@@ -1381,7 +1380,6 @@
       "cancel": "Cancel",
       "confirm": "Update"
     },
-    "quickSettings": "Quick Settings",
     "themeLabel": "Theme",
     "sections": {
       "audioTitle": "Audio Settings",
@@ -1531,6 +1529,7 @@
           "Translations are picked from the same plain list; star one to make it your favorite",
           "Fixed the browser tab title sometimes reading \"undefined\" on the web",
           "Hatim, topic search and search results now use the app's theme colors, and the hatim switches match the ones in Settings",
+          "Share images in the app's colors: an ink green title with a gilded rule and frame; the theme choice in Settings is four buttons with icon and name",
           "On the web the tab title now shows the open page's name",
           "The About page is as wide as the main menu, with the contact links as buttons side by side, GitHub and LinkedIn with their logos"
         ]

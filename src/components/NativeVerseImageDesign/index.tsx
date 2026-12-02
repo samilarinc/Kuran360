@@ -7,6 +7,7 @@ import { VerseShareData, ImageSize } from '@/types';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { getVerseLabel } from '@/utils/verseRange';
+import { getShareImagePalette } from '@/utils/verseImageGenerator';
 import { createStyles } from './index.styles';
 
 interface NativeVerseImageDesignProps {
@@ -31,15 +32,7 @@ export const NativeVerseImageDesign: React.FC<NativeVerseImageDesignProps> = ({
     const isDark = themeMode === 'dark';
     const { arabicText, translation } = verseData;
 
-    // Palette (matching VerseImageGenerator.ts)
-    const palette = {
-        background: isDark ? '#0F120F' : '#FAFAFA',
-        text: isDark ? '#F2F5F2' : '#2C2C2C',
-        translation: isDark ? '#C2C7C2' : '#666666',
-        accent: isDark ? '#66BB6A' : '#2E7D32',
-        border: isDark ? '#1F2A1F' : '#E8E8E8',
-        footerText: isDark ? '#7AD27E' : '#2E7D32',
-    };
+    const palette = getShareImagePalette(isDark ? 'dark' : 'light');
 
     // Calculate scaling based on target size vs base size (800x600)
     const scale = Math.sqrt((size.width * size.height) / (800 * 600));
@@ -67,7 +60,7 @@ export const NativeVerseImageDesign: React.FC<NativeVerseImageDesignProps> = ({
             <View style={[styles.outerBorder, { borderColor: palette.border }]} pointerEvents="none" />
 
             {/* Inner Decorative Border */}
-            <View style={[styles.innerBorder, { borderColor: palette.accent, margin: 15 * scale }]} pointerEvents="none" />
+            <View style={[styles.innerBorder, { borderColor: palette.gilding, margin: 15 * scale }]} pointerEvents="none" />
 
             {/* Content Container */}
             <View style={styles.content}>
@@ -76,7 +69,7 @@ export const NativeVerseImageDesign: React.FC<NativeVerseImageDesignProps> = ({
                     <Text style={[styles.title, { color: palette.accent, fontSize: titleFontSize }]}>
                         {getVerseLabel(verseData, settings.verseNumberStyle)}
                     </Text>
-                    <View style={[styles.titleLine, { backgroundColor: palette.accent, width: Math.min(300, size.width * 0.4) }]} />
+                    <View style={[styles.titleLine, { backgroundColor: palette.gilding, width: Math.min(300, size.width * 0.4) }]} />
                 </View>
 
                 {/* Arabic Text */}
