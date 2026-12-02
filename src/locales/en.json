@@ -1532,7 +1532,7 @@
           "Translations are picked from the same plain list; star one to make it your favorite",
           "Fixed the browser tab title sometimes reading \"undefined\" on the web",
           "On the web the tab title now shows the open page's name",
-          "The About page is as wide as the main menu"
+          "The About page is as wide as the main menu, with the contact links as buttons side by side"
         ]
       },
       {
