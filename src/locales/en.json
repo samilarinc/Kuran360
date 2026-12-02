@@ -1383,41 +1383,25 @@
     },
     "quickSettings": "Quick Settings",
     "themeLabel": "Theme",
-    "themeDescription": "Light, dark or lights-out",
     "sections": {
       "audioTitle": "Audio Settings",
-      "audioSubtitle": "Autoplay and reciter selection",
       "displayTitle": "Display Options",
-      "displaySubtitle": "Verse view and word translations",
       "fontsTitle": "Font",
-      "fontsSubtitle": "Choose a separate font for reading and images",
       "translationsTitle": "Translation Selection",
-      "translationsSubtitle": "{{count}} translations selected • Favorite: {{favorite}}",
-      "systemTitle": "System & Data",
-      "systemSubtitle": "Manage and update app data"
+      "systemTitle": "System & Data"
     },
     "items": {
       "autoplayTitle": "Autoplay",
-      "autoplayDescription": "Automatically move to the next verse when one finishes",
       "wordTrackingTitle": "Word Tracking",
-      "wordTrackingDescription": "Mark the word being recited in the verse text while listening.",
-      "wordTrackingWarning": "Currently only available for the Sudais reciter.",
+      "wordTrackingWarning": "Only works with the Sudais recitation.",
       "transliterationTitle": "Transliteration",
-      "transliterationDescription": "Show how the verses are pronounced",
       "wordTranslationsTitle": "Word Translations",
-      "wordTranslationsDescription": "Show the meaning of each word underneath it",
       "inlineWordTranslationsTitle": "Translation on Hover",
-      "inlineWordTranslationsDescription": "Show the translation when hovering over a word in a verse (or tapping it on a touch screen).",
-      "inlineWordTranslationsWarning": "Note: spacing between words gets wider",
       "wordRootsTitle": "Word Roots",
-      "wordRootsWarning": "Turn on Word Translations or Translation on Hover.",
-      "wordRootsDescription": "Highlight words that have a root in word translations; tap to see the root and the verses it appears in",
+      "wordRootsWarning": "Turn on one of the word translation views first.",
       "translationOnlyTitle": "Translation Only",
-      "translationOnlyDescription": "Show only the translations while reading a surah; the Arabic, transliteration and word-by-word are hidden. The text size buttons resize the translation",
       "paginatedViewTitle": "Paginated View",
-      "paginatedViewDescription": "Show each verse on its own page (swipe to move on)",
-      "arabicVerseNumbersTitle": "Arabic Verse Numbers",
-      "arabicVerseNumbersDescription": "Show verse numbers in Arabic-Indic digits (٣) instead of Latin digits (3)"
+      "arabicVerseNumbersTitle": "Arabic Verse Numbers"
     },
     "fonts": {
       "readingFont": "Quran Reading Font",
@@ -1538,7 +1522,8 @@
         "date": "December 2, 2026",
         "bullets": [
           "Choose how the persistent notification looks: One line, Simple, Simple with times, Classic or Gold, with a preview of each in the notification settings. It now reads short, like \"Dhuhr in 49:33\", with only the Hijri date under it",
-          "Change the app icon: pick Green, Night, Paper, Gold, Star or Mihrab in Settings > App icon"
+          "Change the app icon: pick Green, Night, Paper, Gold, Star or Mihrab in Settings > App icon",
+          "A cleaner Settings page: the descriptions are gone, only the warnings you need remain"
         ]
       },
       {
@@ -2071,7 +2056,6 @@
   },
   "dataManagement": {
     "settingsTitle": "Data Management",
-    "settingsSubtitle": "Quran data, translations, tafsirs and models: download, update, delete",
     "used": "About {{size}} MB on this device",
     "size": "{{size}} MB",
     "downloaded": "Downloaded",
@@ -2112,11 +2096,9 @@
     "verseRange": "{{surah}}, verses {{from}}–{{to}}",
     "loadError": "Couldn't load the tafsir. Check your internet connection.",
     "downloadHint": "To read it offline, download the tafsir under Settings > Data Management.",
-    "downloadNote": "To read tafsirs offline, download them under Settings > Data Management.",
     "retry": "Try again",
     "empty": "This source has no separate explanation for this verse; see the tafsir of the nearby verses.",
     "settingsTitle": "Tafsir",
-    "settingsSubtitle": "The source the tafsir page opens with",
     "sources": {
       "muhtasar": {
         "name": "Al-Mukhtasar Tafsir",
@@ -2173,7 +2155,8 @@
         "description": "Al-Qurtubi's tafsir, focused on the legal rulings in the verses. Very detailed; Arabic original.",
         "credit": "Source: al-Jami' li-Ahkam al-Qur'an, al-Qurtubi · Quran.com / QUL"
       }
-    }
+    },
+    "incompleteNote": "Some verses have no commentary."
   },
   "wordRootModal": {
     "root": "Root",
@@ -2217,7 +2200,6 @@
   },
   "reciterSelector": {
     "title": "Reciter",
-    "description": "Choose the reciter for the audio",
     "preview": "Play preview"
   },
   "download": {
@@ -2568,7 +2550,6 @@
   },
   "prayerNotifications": {
     "title": "Prayer Time Settings",
-    "menuDescription": "Prayer alerts, live countdown, travel mode",
     "alertsTitle": "Prayer alerts",
     "atTime": "Notify when it begins",
     "before": "Remind me before (minutes)",
@@ -2676,7 +2657,6 @@
   },
   "appIcon": {
     "sectionTitle": "App icon",
-    "sectionSubtitle": "The Kuran360 icon on your home screen",
     "noteAndroid": "The new icon shows on the home screen after you leave the app. Shortcuts you added to the home screen may be removed.",
     "noteIos": "iPhone shows a short notice when the icon changes.",
     "icons": {
@@ -2690,21 +2670,16 @@
   },
   "widgets": {
     "sectionTitle": "Widgets",
-    "sectionSubtitle": "Settings of the home screen widgets",
     "verseTitle": "Verse widget",
-    "verseDescription": "How should the verse in the verse and combined widgets change?",
     "modes": {
       "prayer": {
-        "title": "New verse each prayer time",
-        "description": "A new verse comes at every prayer time. Tap the verse to open it in the app."
+        "title": "New verse each prayer time"
       },
       "tap": {
-        "title": "New verse on tap",
-        "description": "Every tap on the widget brings a new verse. Tap the surah name to open the verse in the app."
+        "title": "New verse on tap"
       },
       "fixed": {
-        "title": "Fixed verse",
-        "description": "The verse you pick is always shown."
+        "title": "Fixed verse"
       }
     },
     "verseRef": "{{surah}}, {{verse}}",

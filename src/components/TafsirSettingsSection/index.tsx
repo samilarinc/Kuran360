@@ -33,13 +33,12 @@ export const TafsirSettingsSection: React.FC = () => {
                                 {t(`tafsir.sources.${source.id}.name`)}
                             </Text>
                         </View>
-                        <Text style={[common.smallText, common.pickerRadioIndented]}>
-                            {t(`tafsir.sources.${source.id}.description`)}
-                        </Text>
+                        {source.incomplete && (
+                            <Text style={[common.smallText, common.pickerRadioIndented]}>{t('tafsir.incompleteNote')}</Text>
+                        )}
                     </TouchableOpacity>
                 );
             })}
-            <Text style={[common.smallText, common.pMd]}>{t('tafsir.downloadNote')}</Text>
         </View>
     );
 };

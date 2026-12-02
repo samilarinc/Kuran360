@@ -30,10 +30,7 @@ export const ReciterSelector: React.FC = () => {
 
     return (
         <View style={styles.container}>
-            <Text style={common.title}>{t('reciterSelector.title')}</Text>
-            <Text style={[common.smallText, common.mbMd]}>
-                {t('reciterSelector.description')}
-            </Text>
+            <Text style={[common.title, common.mbMd]}>{t('reciterSelector.title')}</Text>
             <View style={common.gapSm}>
                 {availableReciters.map((reciter) => (
                     <TouchableOpacity

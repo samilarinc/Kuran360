@@ -1383,41 +1383,25 @@
     },
     "quickSettings": "Hızlı Ayarlar",
     "themeLabel": "Tema",
-    "themeDescription": "Aydınlık, karanlık veya ışıklar kapalı",
     "sections": {
       "audioTitle": "Ses Ayarları",
-      "audioSubtitle": "Otomatik oynatma ve kıraat seçimi",
       "displayTitle": "Görünüm Seçenekleri",
-      "displaySubtitle": "Ayet görünümü ve kelime çevirileri",
       "fontsTitle": "Yazı Tipi",
-      "fontsSubtitle": "Okuma ve resim için ayrı font seçin",
       "translationsTitle": "Meal Seçimi",
-      "translationsSubtitle": "{{count}} meal seçili • Favori: {{favorite}}",
-      "systemTitle": "Sistem & Veri",
-      "systemSubtitle": "Uygulama verilerini yönet ve güncelle"
+      "systemTitle": "Sistem & Veri"
     },
     "items": {
       "autoplayTitle": "Otomatik Oynatma",
-      "autoplayDescription": "Bir ayet bitince otomatik olarak sonraki ayete geç",
       "wordTrackingTitle": "Kelime Takibi",
-      "wordTrackingDescription": "Ayet dinlerken okunan kelimeyi ayet metninde işaretle.",
-      "wordTrackingWarning": "Şu an yalnızca Sudais okuyucusunda kullanılabilir.",
+      "wordTrackingWarning": "Yalnızca Sudais kıraatinde çalışır.",
       "transliterationTitle": "Türkçe Okunuş",
-      "transliterationDescription": "Ayetlerin okunuş şeklini göster",
       "wordTranslationsTitle": "Kelime Çevirileri",
-      "wordTranslationsDescription": "Her kelimenin altında Türkçe karşılığını göster",
       "inlineWordTranslationsTitle": "Kelime Üstüne Gelince Çeviri",
-      "inlineWordTranslationsDescription": "Ayet içinde kelimenin üstüne gelince (dokunmatik ekranda dokununca) çeviriyi göster.",
-      "inlineWordTranslationsWarning": "Dikkat: kelime boşlukları artar",
       "wordRootsTitle": "Kelime Kökleri",
-      "wordRootsWarning": "Kelime Çevirileri veya Kelime Üstüne Gelince Çeviri'den birini açmalısınız.",
-      "wordRootsDescription": "Kelime çevirilerinde kökü olan kelimeleri işaretle; dokununca kökü ve kökten gelen ayetleri göster",
+      "wordRootsWarning": "Önce kelime çevirilerinden birini açın.",
       "translationOnlyTitle": "Sadece Meal",
-      "translationOnlyDescription": "Sure okurken yalnızca mealleri göster; Arapça, okunuş ve kelime mealleri gizlenir. Yazı boyutu düğmeleri meali büyütür",
       "paginatedViewTitle": "Sayfalı Görünüm",
-      "paginatedViewDescription": "Her ayeti ayrı sayfada göster (kaydırarak geçiş)",
-      "arabicVerseNumbersTitle": "Arapça Durak Numaraları",
-      "arabicVerseNumbersDescription": "Ayet numaralarını Arapça rakamlarla göster (٣) yerine Latin rakamlarla (3)"
+      "arabicVerseNumbersTitle": "Arapça Durak Numaraları"
     },
     "fonts": {
       "readingFont": "Kuran Okuma Fontu",
@@ -1538,7 +1522,8 @@
         "date": "2 Aralık 2026",
         "bullets": [
           "Kalıcı bildirime görünüm seçimi geldi: Tek satır, Sade, Sade ve vakitler, Klasik ve Altın arasından bildirim ayarlarında önizlemeye bakarak seçebilirsiniz. Bildirim artık \"Öğlene 49:33\" gibi kısa yazıyor, altında yalnızca Hicri tarih var",
-          "Uygulama simgesini değiştirebilirsiniz: Ayarlar > Uygulama simgesi'nden Yeşil, Gece, Kağıt, Altın, Hatem ve Mihrap arasından seçin"
+          "Uygulama simgesini değiştirebilirsiniz: Ayarlar > Uygulama simgesi'nden Yeşil, Gece, Kağıt, Altın, Hatem ve Mihrap arasından seçin",
+          "Ayarlar sayfası sadeleşti: açıklama yazıları kaldırıldı, yalnızca gerekli uyarılar kaldı"
         ]
       },
       {
@@ -2072,7 +2057,6 @@
   },
   "dataManagement": {
     "settingsTitle": "Veri Yönetimi",
-    "settingsSubtitle": "Kur'an verisi, mealler, tefsirler ve modeller: indirme, güncelleme, silme",
     "used": "Cihazda yaklaşık {{size}} MB",
     "size": "{{size}} MB",
     "downloaded": "İndirildi",
@@ -2113,11 +2097,9 @@
     "verseRange": "{{surah}} {{from}}–{{to}}. ayetler",
     "loadError": "Tefsir yüklenemedi. İnternet bağlantınızı kontrol edin.",
     "downloadHint": "İnternetsiz okumak için tefsiri Ayarlar > Veri Yönetimi'nden indirebilirsiniz.",
-    "downloadNote": "Tefsirleri internetsiz okumak için Ayarlar > Veri Yönetimi'nden indirebilirsiniz.",
     "retry": "Tekrar dene",
     "empty": "Bu kaynakta bu ayet için ayrı bir açıklama yok; yakın ayetlerin tefsirine bakabilirsiniz.",
     "settingsTitle": "Tefsir",
-    "settingsSubtitle": "Tefsir sayfasının açıldığı kaynak",
     "sources": {
       "muhtasar": {
         "name": "el-Muhtasar Tefsiri",
@@ -2174,7 +2156,8 @@
         "description": "Kurtubî'nin ayetlerin fıkhi hükümlerine ağırlık veren tefsiri. Çok ayrıntılı; Arapça aslı.",
         "credit": "Kaynak: el-Câmi' li-Ahkâmi'l-Kur'ân, el-Kurtubî · Quran.com / QUL"
       }
-    }
+    },
+    "incompleteNote": "Bazı ayetlerin açıklaması yok."
   },
   "wordRootModal": {
     "root": "Kök",
@@ -2218,7 +2201,6 @@
   },
   "reciterSelector": {
     "title": "Okuyucu Seçimi",
-    "description": "Ses dosyalarını okuyacak okuyucuyu seçin",
     "preview": "Önizleme dinle"
   },
   "download": {
@@ -2569,7 +2551,6 @@
   },
   "prayerNotifications": {
     "title": "Ezan Vakti Ayarları",
-    "menuDescription": "Vakit bildirimleri, kalıcı geri sayım, seyahat modu",
     "alertsTitle": "Vakit bildirimleri",
     "atTime": "Vakit girince bildir",
     "before": "Önceden hatırlat (dakika)",
@@ -2677,7 +2658,6 @@
   },
   "appIcon": {
     "sectionTitle": "Uygulama simgesi",
-    "sectionSubtitle": "Ana ekrandaki Kuran360 simgesi",
     "noteAndroid": "Yeni simge, uygulamadan çıkınca ana ekranda görünür. Ana ekrana eklediğiniz kısayollar kaldırılabilir.",
     "noteIos": "iPhone, simge değişince kısa bir uyarı gösterir.",
     "icons": {
@@ -2691,21 +2671,16 @@
   },
   "widgets": {
     "sectionTitle": "Widget'lar",
-    "sectionSubtitle": "Ana ekran widget'larının ayarları",
     "verseTitle": "Ayet widget'ı",
-    "verseDescription": "Ayet ve birleşik widget'larda gösterilen ayet nasıl değişsin?",
     "modes": {
       "prayer": {
-        "title": "Her vakitte yeni ayet",
-        "description": "Her namaz vakti girdiğinde yeni bir ayet gelir. Ayete dokununca uygulamada açılır."
+        "title": "Her vakitte yeni ayet"
       },
       "tap": {
-        "title": "Dokununca yeni ayet",
-        "description": "Widget'a her dokunduğunuzda yeni bir ayet gelir. Sure adına dokununca ayet uygulamada açılır."
+        "title": "Dokununca yeni ayet"
       },
       "fixed": {
-        "title": "Sabit ayet",
-        "description": "Seçtiğiniz ayet hep gösterilir."
+        "title": "Sabit ayet"
       }
     },
     "verseRef": "{{surah}}, {{verse}}",

@@ -6,7 +6,6 @@ import { SPACING, Theme } from '@/theme';
 
 interface CollapsibleSettingsSectionProps {
     title: string;
-    subtitle: string;
     icon: LucideIcon;
     color: string;
     /** Unused with `link` */
@@ -20,7 +19,6 @@ interface CollapsibleSettingsSectionProps {
 
 export const CollapsibleSettingsSection: React.FC<CollapsibleSettingsSectionProps> = ({
     title,
-    subtitle,
     icon: Icon,
     color,
     expanded = false,
@@ -42,10 +40,7 @@ export const CollapsibleSettingsSection: React.FC<CollapsibleSettingsSectionProp
                     <View style={[common.iconBox, { backgroundColor: color + '1A' }]}>
                         <Icon size={20} color={color} />
                     </View>
-                    <View style={common.flex1}>
-                        <Text style={common.textStrong}>{title}</Text>
-                        <Text style={styles.sectionSubtitle}>{subtitle}</Text>
-                    </View>
+                    <Text style={[common.textStrong, common.flex1]}>{title}</Text>
                 </View>
                 <View style={[styles.expandButton, expanded && styles.expandButtonActive]}>
                     {link ? (
@@ -87,10 +82,6 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
         },
         sectionHeaderLink: {
             borderBottomWidth: 0,
-        },
-        sectionSubtitle: {
-            ...common.smallText,
-            color: theme.secondary,
         },
         expandButton: {
             width: 32,

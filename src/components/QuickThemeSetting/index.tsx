@@ -37,7 +37,6 @@ export const QuickThemeSetting: React.FC<QuickThemeSettingProps> = ({ labels }) 
                     </View>
                     <View style={settingItemStyles.settingInfo}>
                         <Text style={settingItemStyles.settingLabel}>{t('settingsScreen.themeLabel')}</Text>
-                        <Text style={settingItemStyles.settingDescription}>{t('settingsScreen.themeDescription')}</Text>
                     </View>
                 </View>
                 <ThemeToggle labels={labels} compact={false} includeSystem />

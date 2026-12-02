@@ -49,7 +49,7 @@ export const SettingItem: React.FC<SettingItemProps> = ({
                     {(description || warning) && (
                         <Text style={[styles.settingDescription, disabled && styles.settingDescriptionDisabled]}>
                             {description}
-                            {warning && <Text style={warningTone === 'error' ? styles.settingWarningError : styles.settingWarning}> {warning}</Text>}
+                            {warning && <Text style={warningTone === 'error' ? styles.settingWarningError : styles.settingWarning}>{description ? ' ' : ''}{warning}</Text>}
                         </Text>
                     )}
                 </View>

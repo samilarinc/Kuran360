@@ -24,7 +24,6 @@ export const WidgetSettingsSection: React.FC = () => {
     return (
         <View style={styles.container}>
             <Text style={common.textStrong}>{t('widgets.verseTitle')}</Text>
-            <Text style={[common.smallText, styles.description]}>{t('widgets.verseDescription')}</Text>
 
             {MODES.map(mode => {
                 const selected = settings.widgetVerseMode === mode;
@@ -34,10 +33,7 @@ export const WidgetSettingsSection: React.FC = () => {
                         style={[common.pickerOption, common.rowBetween, common.gapSm, selected && common.pickerOptionSelected]}
                         onPress={() => updateSettings({ widgetVerseMode: mode })}
                     >
-                        <View style={common.flex1}>
-                            <Text style={common.textStrong}>{t(`widgets.modes.${mode}.title`)}</Text>
-                            <Text style={common.smallText}>{t(`widgets.modes.${mode}.description`)}</Text>
-                        </View>
+                        <Text style={[common.textStrong, common.flex1]}>{t(`widgets.modes.${mode}.title`)}</Text>
                         {selected && <Check size={18} color={theme.primary} />}
                     </TouchableOpacity>
                 );
@@ -71,9 +67,6 @@ const createStyles = (_theme: Theme, _common: CommonStyles) => {
         container: {
             paddingHorizontal: SPACING.lg,
             paddingVertical: SPACING.md,
-        },
-        description: {
-            marginBottom: SPACING.sm,
         },
         fixedRow: {
             marginTop: SPACING.sm,

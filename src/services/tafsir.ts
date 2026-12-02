@@ -21,6 +21,8 @@ export interface TafsirSource {
     sizeMb: number;
     /** Where the text comes from, linked in the credit line; none when it's not online. */
     sourceUrl?: string;
+    /** Some verses have no commentary in it; noted under its name in settings */
+    incomplete?: boolean;
 }
 
 export const TAFSIR_SOURCES: TafsirSource[] = [
@@ -46,16 +48,19 @@ export const TAFSIR_SOURCES: TafsirSource[] = [
         id: 'elmalili',
         editions: { tr: 'elmalili-tr' },
         sizeMb: 10,
+        incomplete: true,
     },
     {
         id: 'bilmen',
         editions: { tr: 'bilmen-tr' },
         sizeMb: 8,
+        incomplete: true,
     },
     {
         id: 'tefhim',
         editions: { tr: 'tefhim-tr' },
         sizeMb: 7,
+        incomplete: true,
     },
 ];
 

@@ -167,7 +167,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
 
                 <CollapsibleSettingsSection
                     title={t('settingsScreen.sections.audioTitle')}
-                    subtitle={t('settingsScreen.sections.audioSubtitle')}
                     icon={Volume2}
                     color={iconColor}
                     expanded={expandedSections.audio}
@@ -175,7 +174,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                 >
                     <SettingItem
                         title={t('settingsScreen.items.autoplayTitle')}
-                        description={t('settingsScreen.items.autoplayDescription')}
                         value={settings.autoplayEnabled}
                         onValueChange={(value) => updateSettings({ autoplayEnabled: value })}
                         icon={<Repeat size={17} color={iconColor} />}
@@ -184,7 +182,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                     />
                     <SettingItem
                         title={t('settingsScreen.items.wordTrackingTitle')}
-                        description={t('settingsScreen.items.wordTrackingDescription')}
                         warning={t('settingsScreen.items.wordTrackingWarning')}
                         value={settings.wordTrackingEnabled}
                         onValueChange={(value) => updateSettings({ wordTrackingEnabled: value })}
@@ -197,7 +194,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
 
                 <CollapsibleSettingsSection
                     title={t('settingsScreen.sections.displayTitle')}
-                    subtitle={t('settingsScreen.sections.displaySubtitle')}
                     icon={Eye}
                     color={iconColor}
                     expanded={expandedSections.display}
@@ -205,7 +201,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                 >
                     <SettingItem
                         title={t('settingsScreen.items.transliterationTitle')}
-                        description={t('settingsScreen.items.transliterationDescription')}
                         value={settings.showTransliteration}
                         onValueChange={(value) => updateSettings({ showTransliteration: value })}
                         icon={<PenLine size={16} color={iconColor} />}
@@ -215,7 +210,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
 
                     <SettingItem
                         title={t('settingsScreen.items.wordTranslationsTitle')}
-                        description={t('settingsScreen.items.wordTranslationsDescription')}
                         value={settings.showWordTranslations}
                         onValueChange={(value) => updateSettings({ showWordTranslations: value })}
                         icon={<Type size={16} color={iconColor} />}
@@ -225,8 +219,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
 
                     <SettingItem
                         title={t('settingsScreen.items.inlineWordTranslationsTitle')}
-                        description={t('settingsScreen.items.inlineWordTranslationsDescription')}
-                        warning={t('settingsScreen.items.inlineWordTranslationsWarning')}
                         value={settings.inlineWordTranslations}
                         onValueChange={(value) => updateSettings({ inlineWordTranslations: value })}
                         icon={<MousePointerClick size={16} color={iconColor} />}
@@ -236,7 +228,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
 
                     <SettingItem
                         title={t('settingsScreen.items.wordRootsTitle')}
-                        description={t('settingsScreen.items.wordRootsDescription')}
                         warning={wordViewsOff ? t('settingsScreen.items.wordRootsWarning') : undefined}
                         warningTone="error"
                         disabled={wordViewsOff}
@@ -249,7 +240,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
 
                     <SettingItem
                         title={t('settingsScreen.items.translationOnlyTitle')}
-                        description={t('settingsScreen.items.translationOnlyDescription')}
                         value={settings.translationOnlyMode}
                         onValueChange={(value) => updateSettings({ translationOnlyMode: value })}
                         icon={<BookOpenText size={16} color={iconColor} />}
@@ -259,7 +249,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
 
                     <SettingItem
                         title={t('settingsScreen.items.paginatedViewTitle')}
-                        description={t('settingsScreen.items.paginatedViewDescription')}
                         value={settings.usePaginatedView}
                         onValueChange={(value) => updateSettings({ usePaginatedView: value })}
                         icon={<FileText size={16} color={iconColor} />}
@@ -269,7 +258,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
 
                     <SettingItem
                         title={t('settingsScreen.items.arabicVerseNumbersTitle')}
-                        description={t('settingsScreen.items.arabicVerseNumbersDescription')}
                         value={settings.verseNumberStyle === 'arabic'}
                         onValueChange={(value) => updateSettings({ verseNumberStyle: value ? 'arabic' : 'latin' })}
                         icon={<Hash size={16} color={iconColor} />}
@@ -280,7 +268,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
 
                 <CollapsibleSettingsSection
                     title={t('settingsScreen.sections.fontsTitle')}
-                    subtitle={t('settingsScreen.sections.fontsSubtitle')}
                     icon={PenTool}
                     color={iconColor}
                     expanded={expandedSections.fonts}
@@ -291,10 +278,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
 
                 <CollapsibleSettingsSection
                     title={t('settingsScreen.sections.translationsTitle')}
-                    subtitle={t('settingsScreen.sections.translationsSubtitle', {
-                        count: settings.selectedTranslations.length,
-                        favorite: `${settings.favoriteTranslation.substring(0, 20)}${settings.favoriteTranslation.length > 20 ? '...' : ''}`,
-                    })}
                     icon={Languages}
                     color={iconColor}
                     expanded={expandedSections.translations}
@@ -313,7 +296,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
 
                 <CollapsibleSettingsSection
                     title={t('tafsir.settingsTitle')}
-                    subtitle={t('tafsir.settingsSubtitle')}
                     icon={BookOpenText}
                     color={iconColor}
                     expanded={expandedSections.tafsir}
@@ -327,7 +309,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                     <CollapsibleSettingsSection
                         link
                         title={t('prayerNotifications.title')}
-                        subtitle={t('prayerNotifications.menuDescription')}
                         icon={BellRing}
                         color={iconColor}
                         onToggle={() => navigation.navigate('PrayerNotificationSettings')}
@@ -338,7 +319,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                 {isPrayerNotificationSupported() && (
                     <CollapsibleSettingsSection
                         title={t('widgets.sectionTitle')}
-                        subtitle={t('widgets.sectionSubtitle')}
                         icon={LayoutGrid}
                         color={iconColor}
                         expanded={expandedSections.widgets}
@@ -351,7 +331,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                 {Platform.OS !== 'web' && (
                     <CollapsibleSettingsSection
                         title={t('appIcon.sectionTitle')}
-                        subtitle={t('appIcon.sectionSubtitle')}
                         icon={Smartphone}
                         color={iconColor}
                         expanded={expandedSections.appIcon}
@@ -363,7 +342,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
 
                 <CollapsibleSettingsSection
                     title={t('dataManagement.settingsTitle')}
-                    subtitle={t('dataManagement.settingsSubtitle')}
                     icon={HardDrive}
                     color={iconColor}
                     onToggle={() => navigation.navigate('DataManagement')}
