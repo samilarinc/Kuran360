@@ -9,12 +9,12 @@ import {
     Modal,
     SafeAreaView,
     Platform,
-    Switch,
     Alert
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
+import { ModernSwitch } from '@/components/ModernSwitch';
 import { useAuth } from '@/contexts/AuthContext';
 import { HatimService } from '@/services/HatimService';
 import { Hatim } from '@/types';
@@ -213,21 +213,19 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
 
                         <View style={common.toggleRow}>
                             <Text style={[common.inputLabel, styles.inputLabelNoMargin]}>{t('hatimScreen.setDeadline')}</Text>
-                            <Switch
+                            <ModernSwitch
                                 value={hasDeadline}
                                 onValueChange={setHasDeadline}
-                                trackColor={{ false: theme.border, true: theme.primary + '80' }}
-                                thumbColor={hasDeadline ? theme.primary : '#f4f3f4'}
+                                theme={theme}
                             />
                         </View>
 
                         <View style={common.toggleRow}>
                             <Text style={[common.inputLabel, styles.inputLabelNoMargin]}>{t('hatimScreen.privateHatim')}</Text>
-                            <Switch
+                            <ModernSwitch
                                 value={isPrivate}
                                 onValueChange={setIsPrivate}
-                                trackColor={{ false: theme.border, true: theme.primary + '80' }}
-                                thumbColor={isPrivate ? theme.primary : '#f4f3f4'}
+                                theme={theme}
                             />
                         </View>
 

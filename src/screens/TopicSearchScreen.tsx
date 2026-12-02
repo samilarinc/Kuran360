@@ -39,7 +39,8 @@ type ModelState =
     | { status: 'error'; message: string };
 
 const SEARCH_DELAY_MS = 400;
-const LEVEL_COLORS: Record<MatchLevel, string> = { strong: '#2E7D32', related: '#607D8B', keyword: '#3B82F6' };
+const levelColor = (level: MatchLevel, theme: Theme): string =>
+    ({ strong: theme.success, related: theme.textSecondary, keyword: theme.accent })[level];
 
 export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation, isDataAvailable }) => {
     const { settings } = useSettings();
@@ -132,7 +133,7 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
                         matchedText: verse.allTranslations?.[translationName] ?? verse.translation,
                         matchedField: 'translation',
                         translationName,
-                        badge: { label: t(`topicSearch.level.${hit.level}`), color: LEVEL_COLORS[hit.level] },
+                        badge: { label: t(`topicSearch.level.${hit.level}`), color: levelColor(hit.level, theme) },
                     });
                 }
                 if (searchId !== latestSearch.current) return;
@@ -146,7 +147,7 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
             }
         }, SEARCH_DELAY_MS);
         return () => clearTimeout(timeout);
-    }, [query, modelState.status, settings.favoriteTranslation, t]);
+    }, [query, modelState.status, settings.favoriteTranslation, t, theme]);
 
     const header = (
         <AppHeader

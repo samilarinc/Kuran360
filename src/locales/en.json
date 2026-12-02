@@ -1226,9 +1226,9 @@
     },
     "form": {
       "title": "New dhikr",
-      "textLabel": "DHIKR TEXT",
+      "textLabel": "Dhikr text",
       "textPlaceholder": "Type your dhikr",
-      "targetLabel": "TARGET",
+      "targetLabel": "Target",
       "save": "Save",
       "voiceHint": "Or tap the microphone and recite the dhikr; what is heard is added above.",
       "voiceStart": "Write by voice",
@@ -1530,6 +1530,7 @@
           "A simpler Data Management page: one row per item with its size and a download, delete or update button beside it; total storage at the top",
           "Translations are picked from the same plain list; star one to make it your favorite",
           "Fixed the browser tab title sometimes reading \"undefined\" on the web",
+          "Hatim, topic search and search results now use the app's theme colors, and the hatim switches match the ones in Settings",
           "On the web the tab title now shows the open page's name",
           "The About page is as wide as the main menu, with the contact links as buttons side by side, GitHub and LinkedIn with their logos"
         ]

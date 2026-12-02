@@ -44,7 +44,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         },
         privateLabel: {
             fontSize: 12,
-            color: '#f44336',
+            color: theme.error,
         },
         listWrapper: {
             flex: 1,

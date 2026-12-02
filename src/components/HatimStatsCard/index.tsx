@@ -54,7 +54,7 @@ export const HatimStatsCard: React.FC<HatimStatsCardProps> = ({
                     <ProgressBar
                         progress={(completedCount / 30) * 100}
                         height={6}
-                        fillColor="#4CAF50"
+                        fillColor={theme.success}
                         style={common.mtSm}
                     />
                 </View>

@@ -1226,9 +1226,9 @@
     },
     "form": {
       "title": "Yeni zikir",
-      "textLabel": "ZİKİR METNİ",
+      "textLabel": "Zikir metni",
       "textPlaceholder": "Zikrinizi yazın",
-      "targetLabel": "HEDEF",
+      "targetLabel": "Hedef",
       "save": "Kaydet",
       "voiceHint": "Ya da mikrofona dokunup zikri okuyun; duyulan metin yukarıya eklenir.",
       "voiceStart": "Sesle yaz",
@@ -1530,6 +1530,7 @@
           "Veri Yönetimi sadeleşti: her öğe tek satır, boyutu ve indirme, silme ya da güncelleme düğmesi yanında; toplam kullanım sayfanın başında",
           "Meal seçimi de aynı sade listeye geçti; favori meali yanındaki yıldızla seçin",
           "Web'de sekme başlığında bazen \"undefined\" yazması düzeltildi",
+          "Hatim, konu araması ve arama sonuçlarındaki renkler uygulamanın temasına uyduruldu; hatim ayarlarındaki anahtarlar da Ayarlar'dakilerle aynı",
           "Web'de sekme başlığı açık olan sayfanın adını gösteriyor",
           "Hakkında sayfası ana menüyle aynı genişlikte, iletişim bağlantıları GitHub ve LinkedIn logolarıyla yan yana düğmeler"
         ]

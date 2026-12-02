@@ -143,8 +143,8 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
         },
         highlightedText: {
             fontWeight: 'bold',
-            backgroundColor: '#FFD700',
-            color: '#000000',
+            backgroundColor: theme.accent + '40',
+            color: theme.text,
             borderRadius: 2,
             paddingHorizontal: 2,
         },

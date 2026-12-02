@@ -38,16 +38,20 @@ export const HatimPartsGrid: React.FC<HatimPartsGridProps> = ({
     return (
         <View style={[styles.gridContainer, { width: availableWidth + SPACING.md }]}>
             <View style={styles.grid}>
-                {parts.map((part) => (
+                {parts.map((part) => {
+                    // Someone else's part sits on the grey text color, so its writing takes the page color to stay readable in every theme
+                    const takenByOther = !!part.claimedById && !part.isCompleted && part.claimedById !== currentUserId;
+                    const onColor = takenByOther ? theme.background : '#FFFFFF';
+                    return (
                     <TouchableOpacity
                         key={part.partNumber}
                         style={[
                             styles.partItem,
                             {
                                 backgroundColor: part.isCompleted
-                                    ? '#2E7D32'
+                                    ? theme.primary
                                     : part.claimedById
-                                        ? (part.claimedById === currentUserId ? '#1976D2' : '#78909C')
+                                        ? (part.claimedById === currentUserId ? theme.accent : theme.textSecondary)
                                         : theme.cardBackground,
                                 width: partItemWidth,
                             }
@@ -56,28 +60,29 @@ export const HatimPartsGrid: React.FC<HatimPartsGridProps> = ({
                         disabled={actionLoading === part.partNumber}
                     >
                         {actionLoading === part.partNumber ? (
-                            <ActivityIndicator size="small" color="#fff" />
+                            <ActivityIndicator size="small" color={onColor} />
                         ) : (
                             <>
-                                <Text style={[styles.partNumber, { color: part.claimedById ? '#fff' : theme.text, fontSize: numberFontSize }]}>
+                                <Text style={[styles.partNumber, { color: part.claimedById ? onColor : theme.text, fontSize: numberFontSize }]}>
                                     {part.partNumber}
                                 </Text>
-                                <Text style={[styles.partClaimant, { color: part.claimedById ? 'rgba(255,255,255,0.8)' : theme.textSecondary, fontSize: claimantFontSize }]} numberOfLines={1}>
+                                <Text style={[styles.partClaimant, { color: part.claimedById ? onColor + 'CC' : theme.textSecondary, fontSize: claimantFontSize }]} numberOfLines={1}>
                                     {part.claimedById === currentUserId ? (currentUserDisplayName || t('hatimDetailScreen.me')) : (part.claimedByName || t('hatimDetailScreen.available'))}
                                 </Text>
                                 {part.claimedById && !part.isCompleted && (
                                     <ProgressBar
                                         progress={((part.pagesRead || 0) / (part.totalPages || 20)) * 100}
                                         height={4}
-                                        trackColor="rgba(255,255,255,0.2)"
-                                        fillColor="#4CAF50"
+                                        trackColor={onColor + '33'}
+                                        fillColor={onColor}
                                         style={styles.progressBarBackground}
                                     />
                                 )}
                             </>
                         )}
                     </TouchableOpacity>
-                ))}
+                );
+                })}
             </View>
         </View>
     );

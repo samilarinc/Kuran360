@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, Modal, TextInput, Switch, TouchableOpacity, Platform, StyleSheet } from 'react-native';
+import { View, Text, Modal, TextInput, TouchableOpacity, Platform, StyleSheet } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
 import { useTheme, CommonStyles, useThemedStyles } from '@/contexts/ThemeContext';
+import { ModernSwitch } from '@/components/ModernSwitch';
 import { SPACING, Theme } from '@/theme';
 import { AppButton } from '@/components/AppButton';
 
@@ -85,31 +86,28 @@ export const HatimEditModal: React.FC<HatimEditModalProps> = ({
 
                     <View style={common.toggleRow}>
                         <Text style={[styles.inputLabel, styles.inputLabelNoMarginTop]}>{t('hatimDetailScreen.setDeadline')}</Text>
-                        <Switch
+                        <ModernSwitch
                             value={hasDeadline}
                             onValueChange={onToggleHasDeadline}
-                            trackColor={{ false: theme.border, true: theme.primary + '80' }}
-                            thumbColor={hasDeadline ? theme.primary : '#f4f3f4'}
+                            theme={theme}
                         />
                     </View>
 
                     <View style={common.toggleRow}>
                         <Text style={[styles.inputLabel, styles.inputLabelNoMarginTop]}>{t('hatimDetailScreen.privateHatim')}</Text>
-                        <Switch
+                        <ModernSwitch
                             value={isPrivate}
                             onValueChange={onTogglePrivate}
-                            trackColor={{ false: theme.border, true: theme.primary + '80' }}
-                            thumbColor={isPrivate ? theme.primary : '#f4f3f4'}
+                            theme={theme}
                         />
                     </View>
 
                     <View style={common.toggleRow}>
                         <Text style={[styles.inputLabel, styles.inputLabelNoMarginTop]}>{t('hatimDetailScreen.lockHatim')}</Text>
-                        <Switch
+                        <ModernSwitch
                             value={isLocked}
                             onValueChange={onToggleLocked}
-                            trackColor={{ false: theme.border, true: '#607D8B' }}
-                            thumbColor={isLocked ? '#455A64' : '#f4f3f4'}
+                            theme={theme}
                         />
                     </View>
 
