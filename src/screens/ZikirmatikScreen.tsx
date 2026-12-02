@@ -494,7 +494,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                         <View style={styles.buttonRow}>
                             <AppButton
                                 title={t('zikirmatik.restart')}
-                                icon={<RotateCcw size={16} color="#FFFFFF" />}
+                                icon={<RotateCcw size={16} color={theme.headerText} />}
                                 onPress={() => moveTo(EMPTY_PROGRESS)}
                             />
                             <AppButton title={t('zikirmatik.backToList')} variant="outline" onPress={closePreset} />
@@ -569,7 +569,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                             />
                             <AppButton
                                 title={isLast ? t('zikirmatik.finish') : t('zikirmatik.next')}
-                                icon={<ChevronRight size={18} color="#FFFFFF" />}
+                                icon={<ChevronRight size={18} color={theme.headerText} />}
                                 iconPosition="right"
                                 onPress={() => moveTo(advance(preset, progress))}
                                 disabled={locked}

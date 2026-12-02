@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { SPACING, Theme } from '@/theme';
+import { SPACING, Theme, RADIUS } from '@/theme';
 
 export const createStyles = (theme: Theme) => StyleSheet.create({
     preview: {
@@ -7,7 +7,7 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         maxHeight: 420,
         alignSelf: 'center',
         marginBottom: SPACING.sm,
-        borderRadius: 12,
+        borderRadius: RADIUS.md,
         overflow: 'hidden',
         backgroundColor: theme.surface,
     },

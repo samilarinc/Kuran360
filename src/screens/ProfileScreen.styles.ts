@@ -61,14 +61,14 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             color: theme.text,
         },
         avatarFallback: { backgroundColor: theme.primary + '20', alignItems: 'center', justifyContent: 'center' },
-        avatarInitials: { fontSize: 24, color: theme.primary, fontWeight: '700' },
+        avatarInitials: { fontSize: FONT_SIZES.xlarge, color: theme.primary, fontWeight: '700' },
         name: { fontSize: FONT_SIZES.large, color: theme.text, fontWeight: '600', flex: 1 },
         email: { fontSize: FONT_SIZES.small, color: theme.secondary },
         editNameButton: {
             padding: SPACING.xs,
             marginLeft: SPACING.sm,
             backgroundColor: theme.surface,
-            borderRadius: 6,
+            borderRadius: RADIUS.sm,
             borderWidth: 1,
             borderColor: theme.border,
         },
@@ -78,7 +78,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             fontWeight: '600',
             borderWidth: 1,
             borderColor: theme.border,
-            borderRadius: 8,
+            borderRadius: RADIUS.sm,
             padding: SPACING.sm,
             backgroundColor: theme.surface,
             marginBottom: SPACING.sm,
@@ -87,7 +87,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             flex: 1,
             paddingVertical: SPACING.xs,
             paddingHorizontal: SPACING.sm,
-            borderRadius: 6,
+            borderRadius: RADIUS.sm,
             alignItems: 'center',
         },
         cancelButton: {
@@ -106,7 +106,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         removeButton: {
             padding: SPACING.xs,
             backgroundColor: theme.accent,
-            borderRadius: 6,
+            borderRadius: RADIUS.sm,
         },
         timeText: {
             ...common.smallText,

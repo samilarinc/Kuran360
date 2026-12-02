@@ -18,7 +18,7 @@ export const createCommonStyles = (theme: Theme) => {
         text: theme.text,
         textMuted: theme.textSecondary,
         primary: theme.primary,
-        onPrimary: '#FFFFFF',
+        onPrimary: theme.headerText,
         border: theme.border,
     });
 
@@ -66,7 +66,7 @@ export const createCommonStyles = (theme: Theme) => {
             backgroundColor: theme.surface,
             paddingVertical: SPACING.xs,
             paddingHorizontal: SPACING.xs,
-            borderRadius: 6,
+            borderRadius: RADIUS.sm,
             borderWidth: 1,
             borderColor: 'transparent', // keeps chips the same size as wordItemWithRoot, which has a visible border
             minWidth: 60,
@@ -101,7 +101,7 @@ export const createCommonStyles = (theme: Theme) => {
             alignItems: 'center',
             paddingHorizontal: SPACING.md,
             paddingVertical: SPACING.sm,
-            borderRadius: 8,
+            borderRadius: RADIUS.sm,
             minWidth: 100,
             gap: SPACING.xs,
             backgroundColor: theme.cardBackground,
@@ -207,7 +207,7 @@ export const createCommonStyles = (theme: Theme) => {
             marginLeft: SPACING.xs,
         },
         groupCard: {
-            borderRadius: 16,
+            borderRadius: RADIUS.lg,
             borderWidth: 1,
             overflow: 'hidden',
             backgroundColor: theme.cardBackground,

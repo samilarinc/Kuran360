@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 
 /** Widest a tile menu gets on tablets and desktop browsers */
 export const MENU_MAX_WIDTH = 640;
@@ -22,7 +22,7 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         flexBasis: '40%',
         padding: SPACING.sm + 4,
         gap: SPACING.sm,
-        borderRadius: 14,
+        borderRadius: RADIUS.md,
         backgroundColor: theme.cardBackground,
         borderWidth: StyleSheet.hairlineWidth,
         borderColor: theme.border,
@@ -48,7 +48,7 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
     tileIcon: {
         width: 36,
         height: 36,
-        borderRadius: 10,
+        borderRadius: RADIUS.sm,
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -71,7 +71,7 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
     featuredTileIcon: {
         width: 44,
         height: 44,
-        borderRadius: 12,
+        borderRadius: RADIUS.md,
     },
     featuredTileTitle: {
         fontSize: FONT_SIZES.medium,

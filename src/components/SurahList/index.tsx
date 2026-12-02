@@ -6,7 +6,7 @@ import { Surah } from '@/types';
 import { useTheme, Theme, useThemedStyles } from '@/contexts/ThemeContext';
 import { getSurahName } from '@/utils/surahName';
 import { MenuListRow } from '../MenuListRow';
-import { FONT_SIZES, SPACING } from '@/theme';
+import { FONT_SIZES, SPACING, RADIUS } from '@/theme';
 
 interface SurahListProps {
   surahs: Surah[];
@@ -96,7 +96,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
   surahItem: {
     backgroundColor: theme.cardBackground,
     marginVertical: SPACING.xs,
-    borderRadius: 12,
+    borderRadius: RADIUS.md,
     paddingVertical: SPACING.md,
     paddingHorizontal: SPACING.md,
     ...SHADOW.sm,

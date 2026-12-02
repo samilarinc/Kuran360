@@ -2,7 +2,7 @@ import React from 'react';
 import { TouchableOpacity, StyleSheet } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useTheme } from '@/contexts/ThemeContext';
-import { SPACING } from '@/theme';
+import { SPACING, RADIUS } from '@/theme';
 
 interface RowIconButtonProps {
     icon: LucideIcon;
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     button: {
         width: 30,
         height: 30,
-        borderRadius: 8,
+        borderRadius: RADIUS.sm,
         alignItems: 'center',
         justifyContent: 'center',
         marginLeft: SPACING.sm,

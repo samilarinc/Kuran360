@@ -83,7 +83,7 @@ export const MemorizationSummary: React.FC<MemorizationSummaryProps> = ({
                 {withMistakes + unread > 0 && (
                     <AppButton
                         title={t('memorization.summaryView.retryMistakes')}
-                        icon={<RotateCcw size={16} color="#FFFFFF" />}
+                        icon={<RotateCcw size={16} color={theme.headerText} />}
                         size="small"
                         onPress={onRetryMistakes}
                     />

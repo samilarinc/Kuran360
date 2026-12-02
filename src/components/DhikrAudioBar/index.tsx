@@ -44,10 +44,10 @@ export const DhikrAudioBar: React.FC<DhikrAudioBarProps> = ({ title, hint, state
                 accessibilityLabel={isPlaying ? t('zikirmatik.audio.pause') : t('zikirmatik.audio.play')}
             >
                 {isLoading
-                    ? <ActivityIndicator size="small" color="#FFFFFF" />
+                    ? <ActivityIndicator size="small" color={theme.headerText} />
                     : isPlaying
-                        ? <Pause size={18} color="#FFFFFF" fill="#FFFFFF" />
-                        : <Play size={18} color="#FFFFFF" fill="#FFFFFF" />}
+                        ? <Pause size={18} color={theme.headerText} fill={theme.headerText} />
+                        : <Play size={18} color={theme.headerText} fill={theme.headerText} />}
             </TouchableOpacity>
             <View style={styles.info}>
                 <View style={common.rowBetween}>

@@ -133,7 +133,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         fontVariant: ['tabular-nums'],
     },
     tileArabic: {
-        fontSize: 24,
+        fontSize: FONT_SIZES.xlarge,
         lineHeight: 46,
         color: theme.primary,
         textAlign: 'center',

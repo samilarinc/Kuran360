@@ -8,7 +8,7 @@ import { SearchScopeSelector, SearchScope } from '@/components/SearchScopeSelect
 import { TranslationScopeSelector } from '@/components/TranslationScopeSelector';
 import { SurahFilterSelector } from '@/components/SurahFilterSelector';
 import { MatchTypeSelector } from '@/components/MatchTypeSelector';
-import { SPACING, Theme } from '@/theme';
+import { SPACING, Theme, RADIUS } from '@/theme';
 
 type SurahFilter = 'all' | number;
 
@@ -116,7 +116,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             alignItems: 'center',
             backgroundColor: theme.cardBackground,
             padding: SPACING.md,
-            borderRadius: 12,
+            borderRadius: RADIUS.md,
             marginBottom: SPACING.md,
         },
         filtersToggleText: {
@@ -125,7 +125,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
         },
         filtersContainer: {
             backgroundColor: theme.cardBackground,
-            borderRadius: 12,
+            borderRadius: RADIUS.md,
             padding: SPACING.md,
             marginBottom: SPACING.lg,
         },

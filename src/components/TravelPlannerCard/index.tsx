@@ -210,7 +210,7 @@ export const TravelPlannerCard: React.FC<TravelPlannerCardProps> = ({
                 <AppButton
                     variant="primary"
                     style={styles.flightButton}
-                    icon={<Plane size={16} color="#FFFFFF" />}
+                    icon={<Plane size={16} color={theme.headerText} />}
                     title={t('umrahChecklistScreen.searchFlights')}
                     disabled={!flightsReady}
                     onPress={onOpenFlights}

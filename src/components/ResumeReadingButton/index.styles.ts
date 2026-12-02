@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { SHADOW } from '@msarinc/ui';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 
 export const createStyles = (theme: Theme) => StyleSheet.create({
     button: {
@@ -13,7 +13,7 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         backgroundColor: theme.primary,
         paddingVertical: SPACING.sm,
         paddingHorizontal: SPACING.md,
-        borderRadius: 24,
+        borderRadius: RADIUS.xl,
         zIndex: 10,
         ...SHADOW.md,
     },

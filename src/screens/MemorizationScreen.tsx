@@ -488,8 +488,8 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                                 accessibilityLabel={phase === 'recording' ? t('verseFinder.stop') : t('verseFinder.start')}
                             >
                                 {phase === 'recording'
-                                    ? <Square size={40} color="#fff" fill="#fff" />
-                                    : <Mic size={48} color="#fff" />}
+                                    ? <Square size={40} color={theme.headerText} fill={theme.headerText} />
+                                    : <Mic size={48} color={theme.headerText} />}
                             </TouchableOpacity>
                             <Text style={micStyles.micHint}>{support && !support.microphone ? t('verseFinder.errors.unsupported') : micHint}</Text>
                             {phase === 'recording' && (

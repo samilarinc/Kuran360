@@ -102,12 +102,12 @@ const DhikrVoiceInput: React.FC<{ onHeard: (text: string) => void }> = ({ onHear
                     accessibilityLabel={phase === 'recording' ? t('verseFinder.stop') : t('zikirmatik.form.voiceStart')}
                 >
                     {phase === 'recording'
-                        ? <Square size={22} color="#fff" fill="#fff" />
-                        : <Mic size={26} color="#fff" />}
+                        ? <Square size={22} color={theme.headerText} fill={theme.headerText} />
+                        : <Mic size={26} color={theme.headerText} />}
                 </TouchableOpacity>
                 <Text style={[common.smallText, common.flex1]}>{support && !support.microphone ? t('verseFinder.errors.unsupported') : hint}</Text>
                 <AppButton
-                    icon={<Boxes size={16} color={activeModel ? theme.primary : '#FFFFFF'} />}
+                    icon={<Boxes size={16} color={activeModel ? theme.primary : theme.headerText} />}
                     title={t('verseFinder.manageModels')}
                     variant={activeModel ? 'ghost' : 'primary'}
                     size="small"

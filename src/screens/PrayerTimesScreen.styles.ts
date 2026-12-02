@@ -29,7 +29,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         locationName: {
             fontSize: FONT_SIZES.medium + 1,
             fontWeight: '700',
-            color: '#FFF',
+            color: theme.headerText,
             flexShrink: 1,
         },
         dateText: {
@@ -53,7 +53,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         countdown: {
             fontSize: 48,
             fontWeight: '700',
-            color: '#FFF',
+            color: theme.headerText,
             fontVariant: ['tabular-nums'],
             letterSpacing: 1,
             marginVertical: SPACING.xs,
@@ -108,7 +108,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             flex: 1,
         },
         timeValue: {
-            fontSize: 20,
+            fontSize: FONT_SIZES.large,
             fontWeight: '700',
             color: theme.text,
             fontVariant: ['tabular-nums'],
@@ -123,7 +123,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             marginRight: SPACING.sm + 4,
         },
         nowBadgeText: {
-            color: '#FFF',
+            color: theme.headerText,
         },
         modalContent: {
             ...common.modalContent,
@@ -133,7 +133,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             padding: 20,
         },
         searchContainer: {
-            borderRadius: 8,
+            borderRadius: RADIUS.sm,
             paddingHorizontal: 12,
             marginBottom: 16,
             borderColor: theme.border,

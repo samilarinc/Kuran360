@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 import { shadow } from '@msarinc/ui';
 
 export const createStyles = (theme: Theme) => StyleSheet.create({
@@ -16,7 +16,7 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
     navButton: {
         paddingVertical: SPACING.xs,
         paddingHorizontal: SPACING.sm,
-        borderRadius: 8,
+        borderRadius: RADIUS.sm,
         backgroundColor: theme.primary,
         minWidth: 80,
     },
@@ -36,7 +36,7 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         alignItems: 'center',
         paddingVertical: SPACING.sm,
         paddingHorizontal: SPACING.md,
-        borderRadius: 12,
+        borderRadius: RADIUS.md,
         backgroundColor: theme.primary,
         borderWidth: 2,
         borderColor: '#ffffff30',
@@ -54,7 +54,7 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
     verseNumberButtonText: {
         fontSize: FONT_SIZES.large,
         fontWeight: 'bold',
-        color: '#FFFFFF',
+        color: theme.headerText,
         textShadowColor: 'rgba(0, 0, 0, 0.3)',
         textShadowOffset: { width: 1, height: 1 },
         textShadowRadius: 2,

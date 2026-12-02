@@ -235,7 +235,7 @@ export const SurahVersePickerModal: React.FC<SurahVersePickerModalProps> = ({
 
                         <AppButton
                             title={confirmTitle ?? t('memorization.picker.start')}
-                            icon={confirmIcon ?? <Play size={16} color="#FFFFFF" />}
+                            icon={confirmIcon ?? <Play size={16} color={theme.headerText} />}
                             onPress={() => {
                                 onSelect(draft);
                                 onClose();
@@ -308,7 +308,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             color: theme.textSecondary,
         },
         segmentTextSelected: {
-            color: '#FFFFFF',
+            color: theme.headerText,
         },
         stepperPair: {
             flexDirection: 'row',

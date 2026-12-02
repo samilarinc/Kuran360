@@ -11,7 +11,7 @@ import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext
 import { useUserData } from '@/contexts/UserDataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { DuaRequest } from '@/types';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 
 declare const navigator: any;
 
@@ -357,13 +357,13 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             backgroundColor: theme.primary,
         },
         addButtonText: {
-            color: '#FFFFFF',
-            fontSize: 24,
+            color: theme.headerText,
+            fontSize: FONT_SIZES.xlarge,
             fontWeight: 'bold',
         },
         input: {
             ...common.input,
-            borderRadius: 8,
+            borderRadius: RADIUS.sm,
             marginBottom: SPACING.sm,
             backgroundColor: theme.background,
             fontSize: FONT_SIZES.medium,
