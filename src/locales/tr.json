@@ -234,6 +234,11 @@
     "removeWithNoteTitle": "Kayıt kaldırılsın mı?",
     "removeWithNoteMessage": "Bu ayetin notu da silinecek."
   },
+  "verseActions": {
+    "more": "Diğer işlemler",
+    "close": "Kapat",
+    "allTranslations": "Tüm mealler"
+  },
   "noteSheet": {
     "label": "Not",
     "placeholder": "Bu ayetle ilgili notun…",
@@ -1611,6 +1616,12 @@
       {
         "date": "2 Aralık 2026",
         "bullets": [
+          "Renkli tecvit: Ayarlar > Görünüm Seçenekleri'nden açın; hangi rengin ne anlama geldiği Tecvit Renkleri'nde",
+          "Ayet tekrarı yenilendi: başlangıç ve bitiş ayetini, her ayetin ve tüm aralığın kaç kez okunacağını, aralarda bekleme süresini seçin; tekrarın durumu ses çubuğunda",
+          "Kaydedilenler: ayetleri oturum açmadan da kaydedip not ekleyebilirsiniz; arama, sıralama ve notlu süzgeci olan yeni sayfa ana menüde",
+          "Sabah alarmı (Android): imsaktan sonra ya da güneşten önce, telefon sessizdeyken de çalan, ertelenebilen alarm",
+          "Vakit uyarıları daha anlaşılır yazıyor; isterseniz kilit ekranında tam ekran açılıyor, Kıldım/Kılmadım da orada",
+          "Ayet başlığı sadeleşti: not, tekrar ve tüm mealler üç noktalı düğmede",
           "Kalıcı bildirime görünüm seçimi geldi: Tek satır, Sade, Sade ve vakitler, Klasik ve Altın arasından bildirim ayarlarında önizlemeye bakarak seçebilirsiniz. Bildirim artık \"Öğlene 49:33\" gibi kısa yazıyor, altında yalnızca Hicri tarih var",
           "Uygulama simgesini değiştirebilirsiniz: Ayarlar > Uygulama simgesi'nden Yeşil, Gece, Kağıt, Altın, Hatem ve Mihrap arasından seçin",
           "Ayarlar sayfası sadeleşti: açıklama yazıları kaldırıldı, yalnızca gerekli uyarılar kaldı; satırlar daha derli toplu, okuyucu listesi yenilendi",

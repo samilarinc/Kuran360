@@ -237,6 +237,11 @@
     "removeWithNoteTitle": "Remove this verse?",
     "removeWithNoteMessage": "Its note will be deleted too."
   },
+  "verseActions": {
+    "more": "More actions",
+    "close": "Close",
+    "allTranslations": "All translations"
+  },
   "noteSheet": {
     "label": "Note",
     "placeholder": "Your note on this verse…",
@@ -1614,6 +1619,12 @@
       {
         "date": "December 2, 2026",
         "bullets": [
+          "Colored tajweed: turn it on in Settings > Display options; Tajweed colors explains each color",
+          "Verse repeat redone: pick the first and last verse, how many times each verse and the whole range play, and a pause between them; the audio bar shows the repeat's progress",
+          "Saved verses: save verses and add notes even when signed out; a new page on the main menu with search, sorting and a notes filter",
+          "Morning alarm (Android): after imsak or before sunrise, rings even when the phone is on silent, with snooze",
+          "Clearer prayer time alerts; optionally full screen on the lock screen, with Prayed / Missed right there",
+          "A tidier verse header: note, repeat and all translations are under the three-dot button",
           "Choose how the persistent notification looks: One line, Simple, Simple with times, Classic or Gold, with a preview of each in the notification settings. It now reads short, like \"Dhuhr in 49:33\", with only the Hijri date under it",
           "Change the app icon: pick Green, Night, Paper, Gold, Star or Mihrab in Settings > App icon",
           "A cleaner Settings page: the descriptions are gone, only the warnings you need remain; tighter rows and a redone reciter list",

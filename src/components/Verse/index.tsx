@@ -6,7 +6,7 @@ import {
   Platform,
   LayoutChangeEvent,
 } from 'react-native';
-import { Bookmark, Library, Play, Square, BookOpenText, NotebookPen } from 'lucide-react-native';
+import { Bookmark, Library, Play, Square, BookOpenText, NotebookPen, Ellipsis, Repeat } from 'lucide-react-native';
 import { Verse as VerseType, WordTranslation } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -17,7 +17,9 @@ import { useActiveWord } from '@/hooks/useActiveWordIndex';
 import { RecitedBackdrop, SpokenWordMarker, useHiddenWordStyle } from '../SpokenWordMarker';
 import { ArabicText } from '../ArabicText';
 import { WordRootModal } from '../WordRootModal';
-import { VerseRepeatButton } from '../RepeatSheet/VerseRepeatButton';
+import { VerseActionsSheet, VerseAction } from '../VerseActionsSheet';
+import { useGlobalAudio } from '@/contexts/AudioContext';
+import { useRepeatSheet } from '@/contexts/RepeatSheetContext';
 import { NoteSheet } from '../NoteSheet';
 import { VerseNote } from '../VerseNote';
 import { TajweedRuns, useTajweedRuns } from '../TajweedText';
@@ -178,6 +180,26 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
     verse.allTranslations?.[settings.favoriteTranslation] || verse.translation || verse.arabicText,
   );
   const [selectedWord, setSelectedWord] = useState<WordTranslation | null>(null);
+  // Note, repeat and all translations sit behind the "more" button so the header keeps four buttons
+  const [moreOpen, setMoreOpen] = useState(false);
+  const { repeatSession } = useGlobalAudio();
+  const { openRepeatSheet } = useRepeatSheet();
+  const inRepeat = !!repeatSession && repeatSession.surah === verse.surahNumber
+    && verse.number >= repeatSession.plan.start && verse.number <= repeatSession.plan.end;
+  const moreActions: VerseAction[] = [
+    ...(canSave ? [{
+      key: 'note', icon: NotebookPen, active: !!saved.note,
+      label: t(saved.note ? 'noteSheet.editLabel' : 'noteSheet.addLabel'), onPress: saved.openNote,
+    }] : []),
+    ...(showMemorization && !translationOnly ? [{
+      key: 'repeat', icon: Repeat, active: inRepeat,
+      label: t('repeat.open'), onPress: () => openRepeatSheet(verse.surahNumber, verse.number, surahVerseCount),
+    }] : []),
+    ...(showActions && navigation ? [{
+      key: 'translations', icon: Library,
+      label: t('verseActions.allTranslations'), onPress: () => navigation.navigate('AllTranslations', { verse }),
+    }] : []),
+  ];
 
   // With the Arabic hidden, the header's font size buttons size the translations instead
   const translationOnlyTextSize = useMemo(() => {
@@ -272,24 +294,6 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
               />
             </TouchableOpacity>
           )}
-          {canSave && (
-            <TouchableOpacity
-              style={styles.iconButton}
-              onPress={saved.openNote}
-              accessibilityRole="button"
-              accessibilityLabel={t(saved.note ? 'noteSheet.editLabel' : 'noteSheet.addLabel')}
-            >
-              <NotebookPen size={17} color={saved.note ? theme.accent : theme.iconPrimary} />
-            </TouchableOpacity>
-          )}
-          {showActions && navigation && (
-            <TouchableOpacity
-              style={styles.iconButton}
-              onPress={() => navigation.navigate('AllTranslations', { verse })}
-            >
-              <Library size={18} color={theme.iconPrimary} />
-            </TouchableOpacity>
-          )}
           {showActions && navigation && (
             <TouchableOpacity
               style={styles.iconButton}
@@ -299,8 +303,15 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
               <BookOpenText size={17} color={theme.iconPrimary} />
             </TouchableOpacity>
           )}
-          {showMemorization && !translationOnly && (
-            <VerseRepeatButton verse={verse} verseCount={surahVerseCount} style={styles.iconButton} />
+          {moreActions.length > 0 && (
+            <TouchableOpacity
+              style={styles.iconButton}
+              onPress={() => setMoreOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={t('verseActions.more')}
+            >
+              <Ellipsis size={18} color={saved.note || inRepeat ? theme.accent : theme.iconPrimary} />
+            </TouchableOpacity>
           )}
           <TouchableOpacity
             style={[
@@ -338,6 +349,9 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
         </View>
 
         {canSave && !!saved.note && <VerseNote note={saved.note} onPress={saved.openNote} />}
+        {moreOpen && (
+          <VerseActionsSheet visible title={saved.reference} actions={moreActions} onClose={() => setMoreOpen(false)} />
+        )}
         {saved.noteOpen && (
           <NoteSheet
             visible
