@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Expanded prayer times notification: countdown, today's times with their names and the date (filled in PrayerNotifier.bindViews) -->
+<!-- Expanded ongoing notification (every style but the one-line one): the same line as the collapsed one, today's
+     times with the one counted down to marked as the style wants (PrayerNotifier.bindTimes) and the past ones faded,
+     and the Hijri date at the end (filled in PrayerNotifier.bindHeader / bindTimes) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -10,63 +12,61 @@
       android:layout_height="wrap_content"
       android:gravity="center_vertical"
       android:orientation="horizontal">
-
-    <TextView
-        android:id="@+id/prayer_next_label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:maxLines="1"
-        android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"
-        android:textColor="@color/notification_text" />
-
-    <Chronometer
-        android:id="@+id/prayer_countdown"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="6dp"
-        android:maxLines="1"
-        android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"
-        android:textSize="17sp"
-        android:textStyle="bold"
-        android:textColor="@color/notification_countdown" />
-
-    <TextView
-        android:id="@+id/prayer_kerahat"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:maxLines="1"
-        android:textAppearance="@android:style/TextAppearance.Material.Notification.Info"
-        android:textColor="@color/notification_kerahat"
-        android:textStyle="bold"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/prayer_location"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_weight="1"
-        android:ellipsize="end"
-        android:gravity="end"
-        android:maxLines="1"
-        android:textAppearance="@android:style/TextAppearance.Material.Notification.Info"
-        android:textColor="@color/notification_text_secondary" />
+      <TextView
+          android:id="@+id/prayer_next_label"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:maxLines="1"
+          android:textSize="15sp"
+          android:textColor="@color/notification_text" />
+      <Chronometer
+          android:id="@+id/prayer_countdown"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="6dp"
+          android:fontFamily="sans-serif-medium"
+          android:fontFeatureSettings="tnum"
+          android:maxLines="1"
+          android:textColor="@color/notification_countdown"
+          android:textSize="17sp" />
+      <TextView
+          android:id="@+id/prayer_kerahat"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="8dp"
+          android:maxLines="1"
+          android:textSize="13sp"
+          android:fontFamily="sans-serif-medium"
+          android:textColor="@color/notification_kerahat"
+          android:visibility="gone" />
+      <TextView
+          android:id="@+id/prayer_location"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="8dp"
+          android:layout_weight="1"
+          android:ellipsize="end"
+          android:gravity="end"
+          android:maxLines="1"
+          android:textSize="13sp"
+          android:textColor="@color/notification_text_hint" />
   </LinearLayout>
 
-  <!-- Gilded rule under the countdown, like the section headings in the app (RemoteViews has no plain View) -->
+  <!-- Classic style: a gilded rule under the countdown (RemoteViews has no plain View) -->
   <ImageView
+      android:id="@+id/prayer_rule"
       android:layout_width="match_parent"
       android:layout_height="1dp"
       android:layout_marginTop="6dp"
-      android:background="@color/notification_gilding"
       android:alpha="0.6"
-      android:importantForAccessibility="no" />
+      android:background="@color/notification_gilding"
+      android:importantForAccessibility="no"
+      android:visibility="gone" />
 
   <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_marginTop="6dp"
+      android:layout_marginTop="4dp"
       android:baselineAligned="false"
       android:orientation="horizontal">
     <LinearLayout
@@ -76,25 +76,23 @@
         android:layout_weight="1"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp">
-
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp">
       <TextView
           android:id="@+id/prayer_label_0"
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
           android:maxLines="1"
-          android:textAppearance="@android:style/TextAppearance.Material.Notification.Info"
+          android:textSize="13sp"
           android:textColor="@color/notification_text_secondary" />
-
       <TextView
           android:id="@+id/prayer_time_0"
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
+          android:fontFamily="sans-serif-medium"
+          android:fontFeatureSettings="tnum"
           android:maxLines="1"
-          android:textAppearance="@android:style/TextAppearance.Material.Notification"
           android:textSize="15sp"
-          android:textStyle="bold"
           android:textColor="@color/notification_text" />
     </LinearLayout>
     <LinearLayout
@@ -104,25 +102,23 @@
         android:layout_weight="1"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp">
-
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp">
       <TextView
           android:id="@+id/prayer_label_1"
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
           android:maxLines="1"
-          android:textAppearance="@android:style/TextAppearance.Material.Notification.Info"
+          android:textSize="13sp"
           android:textColor="@color/notification_text_secondary" />
-
       <TextView
           android:id="@+id/prayer_time_1"
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
+          android:fontFamily="sans-serif-medium"
+          android:fontFeatureSettings="tnum"
           android:maxLines="1"
-          android:textAppearance="@android:style/TextAppearance.Material.Notification"
           android:textSize="15sp"
-          android:textStyle="bold"
           android:textColor="@color/notification_text" />
     </LinearLayout>
     <LinearLayout
@@ -132,25 +128,23 @@
         android:layout_weight="1"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp">
-
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp">
       <TextView
           android:id="@+id/prayer_label_2"
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
           android:maxLines="1"
-          android:textAppearance="@android:style/TextAppearance.Material.Notification.Info"
+          android:textSize="13sp"
           android:textColor="@color/notification_text_secondary" />
-
       <TextView
           android:id="@+id/prayer_time_2"
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
+          android:fontFamily="sans-serif-medium"
+          android:fontFeatureSettings="tnum"
           android:maxLines="1"
-          android:textAppearance="@android:style/TextAppearance.Material.Notification"
           android:textSize="15sp"
-          android:textStyle="bold"
           android:textColor="@color/notification_text" />
     </LinearLayout>
     <LinearLayout
@@ -160,25 +154,23 @@
         android:layout_weight="1"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp">
-
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp">
       <TextView
           android:id="@+id/prayer_label_3"
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
           android:maxLines="1"
-          android:textAppearance="@android:style/TextAppearance.Material.Notification.Info"
+          android:textSize="13sp"
           android:textColor="@color/notification_text_secondary" />
-
       <TextView
           android:id="@+id/prayer_time_3"
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
+          android:fontFamily="sans-serif-medium"
+          android:fontFeatureSettings="tnum"
           android:maxLines="1"
-          android:textAppearance="@android:style/TextAppearance.Material.Notification"
           android:textSize="15sp"
-          android:textStyle="bold"
           android:textColor="@color/notification_text" />
     </LinearLayout>
     <LinearLayout
@@ -188,25 +180,23 @@
         android:layout_weight="1"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp">
-
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp">
       <TextView
           android:id="@+id/prayer_label_4"
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
           android:maxLines="1"
-          android:textAppearance="@android:style/TextAppearance.Material.Notification.Info"
+          android:textSize="13sp"
           android:textColor="@color/notification_text_secondary" />
-
       <TextView
           android:id="@+id/prayer_time_4"
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
+          android:fontFamily="sans-serif-medium"
+          android:fontFeatureSettings="tnum"
           android:maxLines="1"
-          android:textAppearance="@android:style/TextAppearance.Material.Notification"
           android:textSize="15sp"
-          android:textStyle="bold"
           android:textColor="@color/notification_text" />
     </LinearLayout>
     <LinearLayout
@@ -216,25 +206,23 @@
         android:layout_weight="1"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp">
-
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp">
       <TextView
           android:id="@+id/prayer_label_5"
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
           android:maxLines="1"
-          android:textAppearance="@android:style/TextAppearance.Material.Notification.Info"
+          android:textSize="13sp"
           android:textColor="@color/notification_text_secondary" />
-
       <TextView
           android:id="@+id/prayer_time_5"
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
+          android:fontFamily="sans-serif-medium"
+          android:fontFeatureSettings="tnum"
           android:maxLines="1"
-          android:textAppearance="@android:style/TextAppearance.Material.Notification"
           android:textSize="15sp"
-          android:textStyle="bold"
           android:textColor="@color/notification_text" />
     </LinearLayout>
   </LinearLayout>
@@ -243,10 +231,10 @@
       android:id="@+id/prayer_date"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_marginTop="6dp"
-      android:gravity="center_horizontal"
-      android:maxLines="1"
+      android:layout_marginTop="2dp"
       android:ellipsize="end"
-      android:textAppearance="@android:style/TextAppearance.Material.Notification.Info"
-      android:textColor="@color/notification_text_secondary" />
+      android:gravity="end"
+      android:maxLines="1"
+      android:textSize="12sp"
+      android:textColor="@color/notification_text_hint" />
 </LinearLayout>

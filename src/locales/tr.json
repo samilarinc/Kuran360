@@ -1535,6 +1535,13 @@
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
       {
+        "date": "2 Aralık 2026",
+        "bullets": [
+          "Kalıcı bildirime görünüm seçimi geldi: Tek satır, Sade, Sade ve vakitler, Klasik ve Altın arasından bildirim ayarlarında önizlemeye bakarak seçebilirsiniz. Bildirim artık \"Öğlene 49:33\" gibi kısa yazıyor, altında yalnızca Hicri tarih var",
+          "Uygulama simgesini değiştirebilirsiniz: Ayarlar > Uygulama simgesi'nden Yeşil, Gece, Kağıt, Altın, Hatem ve Mihrap arasından seçin"
+        ]
+      },
+      {
         "date": "1 Aralık 2026",
         "bullets": [
           "Web'de (Chrome ve Edge, bilgisayar) ses çubuğundaki altyazı düğmesiyle okunan ayetin meali her zaman üstte duran küçük bir pencerede gösteriliyor; başka sekmeye geçince de takip edebilirsiniz. Diğer tarayıcılarda meal, tarayıcının medya kontrolünde görünüyor"
@@ -2572,7 +2579,37 @@
     "ongoingTitleIos": "Kilit ekranında geri sayım",
     "ongoingDescriptionIos": "Sonraki vakte kalan süre kilit ekranında ve Dynamic Island'da görünür. iPhone bunu en fazla 8 saat gösterir; uygulamayı açtığınızda yenilenir.",
     "ongoingUntil": "{{label}} vaktine kalan",
-    "collapsedTimesTitle": "Kapalıyken vakitleri de göster",
+    "styles": {
+      "line": {
+        "name": "Tek satır",
+        "description": "Yalnızca sonraki vakit ve kalan süre. Açılmaz."
+      },
+      "simple": {
+        "name": "Sade",
+        "description": "Kapalıyken tek satır, açınca günün vakitleri."
+      },
+      "simpleTimes": {
+        "name": "Sade ve vakitler",
+        "description": "Günün vakitleri kapalıyken de görünür."
+      },
+      "classic": {
+        "name": "Klasik",
+        "description": "Altın çizgi, sıradaki vakit altın çerçevede."
+      },
+      "gold": {
+        "name": "Altın",
+        "description": "Altın sayaç, sıradaki vakit altın zeminde."
+      }
+    },
+    "previewHijri": "23 Cemaziyelahir 1448",
+    "untilShort": {
+      "imsak": "İmsağa",
+      "gunes": "Gün doğumuna",
+      "ogle": "Öğlene",
+      "ikindi": "İkindiye",
+      "aksam": "Akşama",
+      "yatsi": "Yatsıya"
+    },
     "locationNote": "Bildirimler seçili konuma göre gelir: {{location}}.",
     "appOnly": "Bildirimler yalnızca Android ve iPhone uygulamalarında var.",
     "iosSoundNote": "iPhone bildirim seslerinin yalnızca ilk 30 saniyesini çalar; eklediğiniz ses bu yüzden ilk 30 saniyesiyle kaydedilir.",
@@ -2637,6 +2674,20 @@
     "message": "Mealler ve kelime anlamları için daha yeni veriler hazır. Şimdi indirmek ister misiniz? Mevcut veriler güncellenene kadar kullanılmaya devam eder.",
     "later": "Sonra",
     "update": "İndir"
+  },
+  "appIcon": {
+    "sectionTitle": "Uygulama simgesi",
+    "sectionSubtitle": "Ana ekrandaki Kuran360 simgesi",
+    "noteAndroid": "Yeni simge, uygulamadan çıkınca ana ekranda görünür. Ana ekrana eklediğiniz kısayollar kaldırılabilir.",
+    "noteIos": "iPhone, simge değişince kısa bir uyarı gösterir.",
+    "icons": {
+      "default": "Yeşil",
+      "night": "Gece",
+      "paper": "Kağıt",
+      "gold": "Altın",
+      "hatem": "Hatem",
+      "mihrab": "Mihrap"
+    }
   },
   "widgets": {
     "sectionTitle": "Widget'lar",

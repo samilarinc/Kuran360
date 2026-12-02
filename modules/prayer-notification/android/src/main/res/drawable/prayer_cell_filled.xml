@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gold style ongoing notification: the prayer counted down to on solid gilding -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+  <solid android:color="@color/notification_gilding" />
+  <corners android:radius="10dp" />
+</shape>

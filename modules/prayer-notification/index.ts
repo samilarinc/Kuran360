@@ -9,8 +9,10 @@ export interface PrayerNotificationConfig {
     untilFormat: string;
     /** Whether the ongoing notification is on */
     ongoing: boolean;
-    /** Whether the collapsed ongoing notification lists the times too, not only the countdown */
-    collapsedTimes: boolean;
+    /** The ongoing notification's looks (ONGOING_NOTIFICATION_STYLES in src/services/prayerTimes.ts) */
+    ongoingStyle: 'line' | 'simple' | 'simpleTimes' | 'classic' | 'gold';
+    /** Short labels before the ongoing notification's countdown, imsak first ("Öğlene"); the widgets keep `untilFormat` */
+    untilShort: string[];
     /**
      * Per prayer, imsak first: alert when its time begins, and/or `before` minutes earlier (0 = no),
      * with `sound`: 'default', 'vibrate', 'silent' or a file name from importSound. Cuma, sahur and
@@ -42,7 +44,7 @@ export interface PrayerNotificationConfig {
         /** Prayer names in kaza texts ("Sabah" instead of "İmsak") */
         kazaLabels: string[];
     };
-    /** Upcoming days; `times` are the six "HH:mm" times, `info` the date line under them */
+    /** Upcoming days; `times` are the six "HH:mm" times, `info` the Hijri date under them */
     days: { date: string; times: string[]; info: string; ramadan: boolean }[];
 }
 

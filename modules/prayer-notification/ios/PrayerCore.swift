@@ -68,7 +68,6 @@ struct PrayerConfig {
   let labels: [String]
   let untilFormat: String
   let ongoing: Bool
-  let collapsedTimes: Bool
   /// Per prayer: alert when its time begins
   let alertAt: [Bool]
   /// Per prayer: also alert this many minutes before (0 = no)
@@ -168,7 +167,6 @@ func parsePrayerConfig(_ json: String) throws -> PrayerConfig {
     labels: labels,
     untilFormat: untilFormat,
     ongoing: optBool(obj, "ongoing", true),
-    collapsedTimes: optBool(obj, "collapsedTimes"),
     alertAt: (0..<PRAYER_COUNT).map { optBool(alert($0), "atTime") },
     alertBefore: (0..<PRAYER_COUNT).map { optInt(alert($0), "before") },
     alertSound: (0..<PRAYER_COUNT).map { let s = optString(alert($0), "sound"); return s.isEmpty ? "default" : s },

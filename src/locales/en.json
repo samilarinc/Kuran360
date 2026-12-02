@@ -1535,6 +1535,13 @@
     "updatesSectionTitle": "Release Notes",
     "updates": [
       {
+        "date": "December 2, 2026",
+        "bullets": [
+          "Choose how the persistent notification looks: One line, Simple, Simple with times, Classic or Gold, with a preview of each in the notification settings. It now reads short, like \"Dhuhr in 49:33\", with only the Hijri date under it",
+          "Change the app icon: pick Green, Night, Paper, Gold, Star or Mihrab in Settings > App icon"
+        ]
+      },
+      {
         "date": "December 1, 2026",
         "bullets": [
           "On the web (Chrome and Edge, desktop), the subtitles button in the audio bar shows the translation of the recited verse in a small always-on-top window, so you can follow along from another tab. In other browsers, the translation appears in the browser's media controls"
@@ -2571,7 +2578,37 @@
     "ongoingTitleIos": "Countdown on the lock screen",
     "ongoingDescriptionIos": "Time left until the next prayer shows on the lock screen and in the Dynamic Island. iPhone shows it for up to 8 hours; it is renewed when you open the app.",
     "ongoingUntil": "{{label}} in",
-    "collapsedTimesTitle": "Show times when collapsed",
+    "styles": {
+      "line": {
+        "name": "One line",
+        "description": "Only the next prayer and the time left. Does not expand."
+      },
+      "simple": {
+        "name": "Simple",
+        "description": "One line when collapsed, today's times when expanded."
+      },
+      "simpleTimes": {
+        "name": "Simple with times",
+        "description": "Today's times show when collapsed too."
+      },
+      "classic": {
+        "name": "Classic",
+        "description": "A gold rule, the next prayer in a gold frame."
+      },
+      "gold": {
+        "name": "Gold",
+        "description": "A gold countdown, the next prayer on gold."
+      }
+    },
+    "previewHijri": "23 Cemaziyelahir 1448",
+    "untilShort": {
+      "imsak": "Fajr in",
+      "gunes": "Sunrise in",
+      "ogle": "Dhuhr in",
+      "ikindi": "Asr in",
+      "aksam": "Maghrib in",
+      "yatsi": "Isha in"
+    },
     "locationNote": "Notifications follow the selected location: {{location}}.",
     "appOnly": "Notifications are only available in the Android and iPhone apps.",
     "iosSoundNote": "iPhone plays only the first 30 seconds of a notification sound, so an added sound is saved with its first 30 seconds.",
@@ -2636,6 +2673,20 @@
     "message": "Newer translations and word meanings are ready. Download them now? Your current data keeps working until then.",
     "later": "Later",
     "update": "Download"
+  },
+  "appIcon": {
+    "sectionTitle": "App icon",
+    "sectionSubtitle": "The Kuran360 icon on your home screen",
+    "noteAndroid": "The new icon shows on the home screen after you leave the app. Shortcuts you added to the home screen may be removed.",
+    "noteIos": "iPhone shows a short notice when the icon changes.",
+    "icons": {
+      "default": "Green",
+      "night": "Night",
+      "paper": "Paper",
+      "gold": "Gold",
+      "hatem": "Star",
+      "mihrab": "Mihrab"
+    }
   },
   "widgets": {
     "sectionTitle": "Widgets",

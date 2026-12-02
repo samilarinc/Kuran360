@@ -78,6 +78,15 @@ function withReleaseMinify(config) {
 // the Play Store one, so native changes can be tried on a phone without replacing it
 const IS_DEV_VARIANT = process.env.APP_VARIANT === 'dev';
 
+// Alternate app icons: [native name, file in assets/app-icons, adaptive icon background]
+const ALTERNATE_APP_ICONS = [
+    ["Night", "night", "#0E1512"],
+    ["Paper", "paper", "#F3F5EF"],
+    ["Gold", "gold", "#C29A48"],
+    ["Hatem", "hatem", "#1E4A38"],
+    ["Mihrab", "mihrab", "#0E1512"],
+];
+
 export default ({ config }) => ({
     ...config,
     name: IS_DEV_VARIANT ? "Kuran360 Dev" : "Kuran360",
@@ -85,7 +94,7 @@ export default ({ config }) => ({
     slug: "kuran360",
     version: "1.0.0",
     orientation: "portrait",
-    icon: "./public/favicon.png",
+    icon: "./assets/app-icons/default.png",
     userInterfaceStyle: "automatic",
     // The reversed iOS client ID lets Google sign-in redirect back to the app on iOS
     scheme: [process.env.APP_SCHEME || "kuran360", process.env.EXPO_PUBLIC_GOOGLE_IOS_REVERSED_CLIENT_ID].filter(Boolean),
@@ -142,8 +151,8 @@ export default ({ config }) => ({
     },
     android: {
         adaptiveIcon: {
-            foregroundImage: "./public/favicon.png",
-            backgroundColor: "#2E7D32"
+            foregroundImage: "./assets/app-icons/default-foreground.png",
+            backgroundColor: "#10422C"
         },
         package: IS_DEV_VARIANT ? "com.kuran360.dev" : "com.kuran360",
         softwareKeyboardLayoutMode: "pan",
@@ -184,7 +193,13 @@ export default ({ config }) => ({
         "@bacons/apple-targets",
         withReleaseSigningConfig,
         withReleaseMinify,
-        withOptionalPortraitScreen
+        withOptionalPortraitScreen,
+        // The icons picked in Settings > App icon (APP_ICONS in src/constants/appIcons.ts), drawn by scripts/build_app_icons.py
+        ["expo-alternate-app-icons", ALTERNATE_APP_ICONS.map(([name, file, backgroundColor]) => ({
+            name,
+            ios: `./assets/app-icons/${file}.png`,
+            android: { foregroundImage: `./assets/app-icons/${file}-foreground.png`, backgroundColor },
+        }))]
     ],
     extra: {
         ...(config?.extra || {}),

@@ -86,14 +86,42 @@ internal class Texts(
   val kazaLabels: List<String>,
 )
 
+/** The ongoing notification's looks, picked in the settings (`ongoingStyle` in the config). */
+internal enum class OngoingStyle {
+  /** One line, "İkindiye 1:12:45": no location, no times and no expanded view */
+  LINE,
+  /** The countdown and the location; expanded, today's times with the one counted down to in the countdown's colour */
+  SIMPLE,
+  /** SIMPLE with the times in the collapsed notification too */
+  SIMPLE_TIMES,
+  /** Expanded, a gilded rule under the countdown and the prayer counted down to in a gilded frame */
+  CLASSIC,
+  /** A gilded countdown and, expanded, the prayer counted down to on solid gilding */
+  GOLD;
+
+  companion object {
+    /** A config saved before the styles existed only had `collapsedTimes` */
+    fun parse(value: String, collapsedTimes: Boolean) = when (value) {
+      "line" -> LINE
+      "simpleTimes" -> SIMPLE_TIMES
+      "classic" -> CLASSIC
+      "gold" -> GOLD
+      "simple" -> SIMPLE
+      else -> if (collapsedTimes) SIMPLE_TIMES else SIMPLE
+    }
+  }
+}
+
 internal class Config(
   val location: String,
   val labels: List<String>,
   val untilFormat: String,
   /** Whether the ongoing notification is on */
   val ongoing: Boolean,
-  /** Whether the collapsed ongoing notification lists the times too, not only the countdown */
-  val collapsedTimes: Boolean,
+  /** How the ongoing notification looks */
+  val ongoingStyle: OngoingStyle,
+  /** Short labels before the countdown, imsak first ("Öğlene"); empty in a config saved before they existed */
+  val untilShort: List<String>,
   /** Per prayer: alert when its time begins */
   val alertAt: BooleanArray,
   /** Per prayer: also alert this many minutes before (0 = no) */
@@ -288,7 +316,8 @@ object PrayerNotifier {
       labels = labels,
       untilFormat = obj.getString("untilFormat"),
       ongoing = obj.optBoolean("ongoing", true),
-      collapsedTimes = obj.optBoolean("collapsedTimes"),
+      ongoingStyle = OngoingStyle.parse(obj.optString("ongoingStyle"), obj.optBoolean("collapsedTimes")),
+      untilShort = obj.optJSONArray("untilShort")?.let { arr -> List(arr.length()) { arr.getString(it) } }.orEmpty(),
       alertAt = BooleanArray(PRAYER_COUNT) { alerts?.optJSONObject(it)?.optBoolean("atTime") ?: false },
       alertBefore = IntArray(PRAYER_COUNT) { alerts?.optJSONObject(it)?.optInt("before") ?: 0 },
       alertSound = List(PRAYER_COUNT) { alerts?.optJSONObject(it)?.optString("sound").orEmpty().ifEmpty { "default" } },
@@ -465,27 +494,64 @@ object PrayerNotifier {
     manager.createNotificationChannel(channel)
   }
 
-  private fun bindViews(views: RemoteViews, config: Config, state: State, now: Long, withLabels: Boolean) {
-    views.setTextViewText(R.id.prayer_next_label, config.untilFormat.replace("%s", config.labels[state.nextIndex]))
+  /** "İkindiye", the countdown, the kerahat note and the location (the one-line layout has no location) */
+  private fun bindHeader(context: Context, views: RemoteViews, config: Config, state: State, now: Long) {
+    val label = config.untilShort.getOrNull(state.nextIndex) ?: config.untilFormat.replace("%s", config.labels[state.nextIndex])
+    views.setTextViewText(R.id.prayer_next_label, label)
     views.setChronometer(R.id.prayer_countdown, SystemClock.elapsedRealtime() + (state.nextAt - now), null, true)
     views.setChronometerCountDown(R.id.prayer_countdown, true)
-    views.setTextViewText(R.id.prayer_location, config.location)
+    if (config.ongoingStyle == OngoingStyle.GOLD) views.setTextColor(R.id.prayer_countdown, context.getColor(R.color.notification_gilding))
     views.setTextViewText(R.id.prayer_kerahat, config.texts.kerahat)
     views.setViewVisibility(R.id.prayer_kerahat, if (state.inKerahat) View.VISIBLE else View.GONE)
-    for (i in 0 until PRAYER_COUNT) {
-      views.setTextViewText(TIME_IDS[i], state.day.times[i])
-      if (withLabels) views.setTextViewText(LABEL_IDS[i], config.labels[i])
-      views.setInt(CELL_IDS[i], "setBackgroundResource", if (i == state.currentIndex) R.drawable.prayer_cell_current else 0)
+    if (config.ongoingStyle != OngoingStyle.LINE) views.setTextViewText(R.id.prayer_location, config.location)
+  }
+
+  /**
+   * Today's times, the ones already past faded. The one the countdown runs to is in the countdown's colour, or
+   * in the classic style in a gilded frame and in the gold style on solid gilding (expanded only: the collapsed
+   * row has no room for them). After yatsı the countdown runs to tomorrow's imsak and nothing is faded; before
+   * imsak nothing has passed.
+   */
+  private fun bindTimes(context: Context, views: RemoteViews, config: Config, state: State, expanded: Boolean) {
+    val pastBefore = if (state.nextIndex == 0) 0 else state.currentIndex
+    val text = context.getColor(R.color.notification_text)
+    val secondary = context.getColor(R.color.notification_text_secondary)
+    val hint = context.getColor(R.color.notification_text_hint)
+    val style = if (expanded) config.ongoingStyle else OngoingStyle.SIMPLE
+    val (nextTime, nextLabel, nextBackground) = when (style) {
+      OngoingStyle.CLASSIC -> Triple(text, secondary, R.drawable.prayer_cell_current)
+      OngoingStyle.GOLD -> context.getColor(R.color.notification_on_gilding).let { Triple(it, it, R.drawable.prayer_cell_filled) }
+      else -> context.getColor(R.color.notification_countdown).let { Triple(it, it, 0) }
     }
+    for (i in 0 until PRAYER_COUNT) {
+      val isNext = i == state.nextIndex
+      val past = i < pastBefore
+      views.setTextViewText(TIME_IDS[i], state.day.times[i])
+      views.setTextColor(TIME_IDS[i], if (isNext) nextTime else if (past) hint else text)
+      if (expanded) {
+        views.setTextViewText(LABEL_IDS[i], config.labels[i])
+        views.setTextColor(LABEL_IDS[i], if (isNext) nextLabel else if (past) hint else secondary)
+        views.setInt(CELL_IDS[i], "setBackgroundResource", if (isNext) nextBackground else 0)
+      }
+    }
+    if (expanded) views.setViewVisibility(R.id.prayer_rule, if (style == OngoingStyle.CLASSIC) View.VISIBLE else View.GONE)
   }
 
   private fun buildNotification(context: Context, config: Config, state: State, now: Long): Notification {
-    val collapsed = RemoteViews(context.packageName, R.layout.prayer_notification).also {
-      bindViews(it, config, state, now, false)
-      it.setViewVisibility(R.id.prayer_times_row, if (config.collapsedTimes) View.VISIBLE else View.GONE)
+    val style = config.ongoingStyle
+    val collapsed = if (style == OngoingStyle.LINE) {
+      RemoteViews(context.packageName, R.layout.prayer_notification_simple).also { bindHeader(context, it, config, state, now) }
+    } else {
+      RemoteViews(context.packageName, R.layout.prayer_notification).also {
+        bindHeader(context, it, config, state, now)
+        if (style == OngoingStyle.SIMPLE_TIMES) bindTimes(context, it, config, state, false)
+        it.setViewVisibility(R.id.prayer_times_row, if (style == OngoingStyle.SIMPLE_TIMES) View.VISIBLE else View.GONE)
+      }
     }
-    val expanded = RemoteViews(context.packageName, R.layout.prayer_notification_big).also {
-      bindViews(it, config, state, now, true)
+    // The one-line style has no expanded view
+    val expanded = if (style == OngoingStyle.LINE) null else RemoteViews(context.packageName, R.layout.prayer_notification_big).also {
+      bindHeader(context, it, config, state, now)
+      bindTimes(context, it, config, state, true)
       it.setTextViewText(R.id.prayer_date, state.day.info)
     }
 

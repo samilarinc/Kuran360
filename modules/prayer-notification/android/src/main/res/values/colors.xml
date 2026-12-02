@@ -15,6 +15,11 @@
   <color name="notification_text_secondary">#FF5D6862</color>
   <color name="notification_countdown">#FF1E4A38</color>
   <color name="notification_kerahat">#FFB7791F</color>
+  <!-- The location, the date and the prayers already past -->
+  <color name="notification_text_hint">#FF8A948E</color>
+  <!-- Classic style: the wash inside the gilded frame -->
   <color name="notification_cell_current">#1F966B22</color>
+  <!-- Gold style: the text on the solid gilding -->
+  <color name="notification_on_gilding">#FFFFFFFF</color>
   <color name="notification_gilding">#FF966B22</color>
 </resources>

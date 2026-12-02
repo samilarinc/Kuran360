@@ -301,11 +301,18 @@ export interface PrayerAlertSetting {
 
 export const BUILT_IN_SOUNDS = ['default', 'vibrate', 'silent'];
 
+/**
+ * Looks of the ongoing notification (OngoingStyle in PrayerNotifier.kt): one line; the countdown with the times
+ * when expanded; the same with the times collapsed too; a gilded rule and frame; a gilded countdown and pill.
+ */
+export const ONGOING_NOTIFICATION_STYLES = ['line', 'simple', 'simpleTimes', 'classic', 'gold'] as const;
+export type OngoingNotificationStyle = (typeof ONGOING_NOTIFICATION_STYLES)[number];
+
 export interface PrayerNotificationSettings {
     /** The ongoing notification with the countdown to the next prayer */
     ongoing: boolean;
-    /** Whether the collapsed ongoing notification lists the times too, not only the countdown */
-    collapsedTimes: boolean;
+    /** How the ongoing notification looks */
+    ongoingStyle: OngoingNotificationStyle;
     /** One per prayer, in PRAYER_KEYS order */
     alerts: PrayerAlertSetting[];
     /** Friday reminder before öğle (Cuma namazı) */
@@ -333,7 +340,7 @@ const KERAHAT = { afterSunrise: 45, beforeOgle: 10, beforeAksam: 45 };
 
 const DEFAULT_NOTIFICATION_SETTINGS: PrayerNotificationSettings = {
     ongoing: false,
-    collapsedTimes: false,
+    ongoingStyle: 'simple',
     alerts: PRAYER_KEYS.map(() => ({ atTime: false, before: 0, sound: 'default' })),
     cuma: { enabled: true, before: 60 },
     kaza: { enabled: false },
@@ -347,11 +354,17 @@ const DEFAULT_NOTIFICATION_SETTINGS: PrayerNotificationSettings = {
 export const getNotificationSettings = async (): Promise<PrayerNotificationSettings> => {
     const stored = await AsyncStorage.getItem(NOTIFICATION_SETTINGS_KEY);
     if (!stored) return DEFAULT_NOTIFICATION_SETTINGS;
-    const parsed = JSON.parse(stored) as Partial<PrayerNotificationSettings>;
+    const parsed = JSON.parse(stored) as Partial<PrayerNotificationSettings> & { collapsedTimes?: boolean };
     const defaults = DEFAULT_NOTIFICATION_SETTINGS;
+    // Before the styles there was only "show times when collapsed"
+    const { collapsedTimes, ...rest } = parsed;
+    const ongoingStyle = ONGOING_NOTIFICATION_STYLES.includes(parsed.ongoingStyle as OngoingNotificationStyle)
+        ? parsed.ongoingStyle!
+        : collapsedTimes ? 'simpleTimes' : defaults.ongoingStyle;
     return {
         ...defaults,
-        ...parsed,
+        ...rest,
+        ongoingStyle,
         alerts: PRAYER_KEYS.map((_, i) => ({ ...defaults.alerts[i], ...parsed.alerts?.[i] })),
         cuma: { ...defaults.cuma, ...parsed.cuma },
         kaza: { ...defaults.kaza, ...parsed.kaza },
@@ -383,7 +396,7 @@ const isoDate = (date: Date) =>
     `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 /** The times part of the native config, from yesterday on: what both the notifications and the widgets need. */
-const buildTimesData = (location: PrayerLocation, times: PrayerTime[], t: TFunction, language: string): PrayerWidgetData => {
+const buildTimesData = (location: PrayerLocation, times: PrayerTime[], t: TFunction): PrayerWidgetData => {
     const year = dataYear(times);
     const todayIndex = dayOfYear(new Date());
     const days = times
@@ -393,7 +406,8 @@ const buildTimesData = (location: PrayerLocation, times: PrayerTime[], t: TFunct
             return {
                 date: isoDate(date),
                 times: PRAYER_KEYS.map(key => day[key]),
-                info: `${formatPrayerDate(date, language)} · ${day.hicri}`,
+                // Only the Hijri date: the phone already shows the Gregorian one
+                info: day.hicri,
                 // The Hijri date text is always Turkish ("12 Ramazan 1448")
                 ramadan: day.hicri.includes('Ramazan'),
             };
@@ -440,7 +454,8 @@ const buildNotificationConfig = (
     return {
         ...timesData,
         ongoing: settings.ongoing,
-        collapsedTimes: settings.collapsedTimes,
+        ongoingStyle: settings.ongoingStyle,
+        untilShort: PRAYER_KEYS.map(key => t(`prayerNotifications.untilShort.${key}`)),
         // A sound removed from the library falls back to the default
         alerts: settings.alerts.map(alert => ({
             ...alert,
@@ -476,7 +491,7 @@ export const syncPrayerNotifications = async (location: PrayerLocation, t: TFunc
     if (!PrayerNotification) return;
     const settings = await getNotificationSettings();
     const times = await fetchPrayerTimes(location);
-    const timesData = buildTimesData(location, times, t, language);
+    const timesData = buildTimesData(location, times, t);
     await PrayerNotification.setWidgetData(JSON.stringify(timesData));
     if (!hasAnyNotification(settings)) {
         await PrayerNotification.stop();

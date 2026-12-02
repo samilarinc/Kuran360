@@ -10,6 +10,7 @@ import { AppButton } from '@/components/AppButton';
 import { ModernSwitch } from '@/components/ModernSwitch';
 import { SettingItem } from '@/components/SettingItem';
 import { CityPickerModal } from '@/components/CityPickerModal';
+import { OngoingStylePicker } from '@/components/OngoingStylePicker';
 import { PRAYER_COLORS, PRAYER_ICONS } from '@/constants/prayerIcons';
 import { PrayerTime } from '@/types';
 import {
@@ -494,13 +495,10 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                                         theme={theme}
                                     />
                                     {settings.ongoing && Platform.OS === 'android' && (
-                                        <SettingItem
-                                            title={t('prayerNotifications.collapsedTimesTitle')}
-                                            value={settings.collapsedTimes}
-                                            onValueChange={value => update({ ...settings, collapsedTimes: value })}
-                                            icon={<CalendarClock size={20} color={theme.primary} />}
-                                            iconColor={theme.primary}
-                                            theme={theme}
+                                        <OngoingStylePicker
+                                            value={settings.ongoingStyle}
+                                            location={formatLocationName(location)}
+                                            onChange={ongoingStyle => update({ ...settings, ongoingStyle })}
                                         />
                                     )}
                                 </View>

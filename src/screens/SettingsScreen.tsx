@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SafeAreaView, ScrollView, Alert } from 'react-native';
+import { SafeAreaView, ScrollView, Alert, Platform } from 'react-native';
 import {
     Volume2,
     Repeat,
@@ -17,6 +17,7 @@ import {
     BellRing,
     LayoutGrid,
     BookOpenText,
+    Smartphone,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -32,6 +33,7 @@ import { TranslationsSection } from '@/components/TranslationsSection';
 import { SPACING } from '@/theme';
 import { isPrayerNotificationSupported } from '@/services/prayerTimes';
 import { WidgetSettingsSection } from '@/components/WidgetSettingsSection';
+import { AppIconSettingsSection } from '@/components/AppIconSettingsSection';
 import { TafsirSettingsSection } from '@/components/TafsirSettingsSection';
 
 interface SettingsScreenProps {
@@ -62,6 +64,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
         translations: false,
         tafsir: false,
         widgets: false,
+        appIcon: false,
     });
     const [dataVersion, setDataVersion] = useState<string | null>(null);
 
@@ -342,6 +345,19 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                         onToggle={() => toggleSection('widgets')}
                     >
                         <WidgetSettingsSection />
+                    </CollapsibleSettingsSection>
+                )}
+
+                {Platform.OS !== 'web' && (
+                    <CollapsibleSettingsSection
+                        title={t('appIcon.sectionTitle')}
+                        subtitle={t('appIcon.sectionSubtitle')}
+                        icon={Smartphone}
+                        color={iconColor}
+                        expanded={expandedSections.appIcon}
+                        onToggle={() => toggleSection('appIcon')}
+                    >
+                        <AppIconSettingsSection />
                     </CollapsibleSettingsSection>
                 )}
 
