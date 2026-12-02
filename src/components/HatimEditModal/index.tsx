@@ -4,7 +4,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
 import { useTheme, CommonStyles, useThemedStyles } from '@/contexts/ThemeContext';
 import { ModernSwitch } from '@/components/ModernSwitch';
-import { SPACING, Theme } from '@/theme';
+import { SPACING, RADIUS, Theme } from '@/theme';
 import { AppButton } from '@/components/AppButton';
 
 interface HatimEditModalProps {
@@ -59,6 +59,19 @@ export const HatimEditModal: React.FC<HatimEditModalProps> = ({
     const { theme, common } = useTheme();
     const { t, i18n } = useTranslation();
     const styles = useThemedStyles(createStyles);
+    // The web date and hour pickers are plain DOM inputs, styled like the native inputs
+    const webField = {
+        padding: 12,
+        borderRadius: RADIUS.md,
+        border: `1px solid ${theme.border}`,
+        backgroundColor: 'transparent',
+        color: theme.text,
+        outline: 'none',
+        fontFamily: 'inherit',
+        fontSize: '16px',
+    };
+    const webDateStyle = { ...webField, width: '100%', marginBottom: 8 };
+    const webSelectStyle = { ...webField, flex: 1, appearance: 'auto' as const };
 
     return (
         <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
@@ -119,18 +132,7 @@ export const HatimEditModal: React.FC<HatimEditModalProps> = ({
                                 <View style={common.mbMd}>
                                     <input
                                         type="date"
-                                        style={{
-                                            width: '100%',
-                                            padding: 12,
-                                            borderRadius: 12,
-                                            border: `1px solid ${theme.border}`,
-                                            backgroundColor: 'transparent',
-                                            color: theme.text,
-                                            marginBottom: 8,
-                                            outline: 'none',
-                                            fontFamily: 'inherit',
-                                            fontSize: '16px'
-                                        }}
+                                        style={webDateStyle}
                                         onChange={(e: any) => {
                                             const val = e.target.value;
                                             if (!val) return;
@@ -145,18 +147,7 @@ export const HatimEditModal: React.FC<HatimEditModalProps> = ({
                                     />
                                     <View style={common.row}>
                                         <select
-                                            style={{
-                                                flex: 1,
-                                                padding: 12,
-                                                borderRadius: 12,
-                                                border: `1px solid ${theme.border}`,
-                                                backgroundColor: 'transparent',
-                                                color: theme.text,
-                                                outline: 'none',
-                                                fontFamily: 'inherit',
-                                                fontSize: '16px',
-                                                appearance: 'auto'
-                                            }}
+                                            style={webSelectStyle}
                                             onChange={(e: any) => {
                                                 const h = parseInt(e.target.value, 10);
                                                 const current = deadline || new Date();
@@ -171,18 +162,7 @@ export const HatimEditModal: React.FC<HatimEditModalProps> = ({
                                         </select>
                                         <Text style={common.timeSeparator}>:</Text>
                                         <select
-                                            style={{
-                                                flex: 1,
-                                                padding: 12,
-                                                borderRadius: 12,
-                                                border: `1px solid ${theme.border}`,
-                                                backgroundColor: 'transparent',
-                                                color: theme.text,
-                                                outline: 'none',
-                                                fontFamily: 'inherit',
-                                                fontSize: '16px',
-                                                appearance: 'auto'
-                                            }}
+                                            style={webSelectStyle}
                                             onChange={(e: any) => {
                                                 const m = parseInt(e.target.value, 10);
                                                 const current = deadline || new Date();

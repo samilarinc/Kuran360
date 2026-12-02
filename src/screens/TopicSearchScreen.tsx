@@ -147,7 +147,7 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
             }
         }, SEARCH_DELAY_MS);
         return () => clearTimeout(timeout);
-    }, [query, modelState.status, settings.favoriteTranslation, t, theme]);
+    }, [query, modelState.status, settings.favoriteTranslation, t, theme, setResults]);
 
     const header = (
         <AppHeader

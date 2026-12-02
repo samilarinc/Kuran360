@@ -76,7 +76,7 @@ export const RootVersesScreen: React.FC<RootVersesScreenProps> = ({ navigation, 
         findVerses();
 
         return () => { cancelled = true; };
-    }, [root, isDataAvailable, settings.favoriteTranslation]);
+    }, [root, isDataAvailable, settings.favoriteTranslation, setVisibleCount]);
 
     const visibleResults = useMemo(() => results.slice(0, visibleCount), [results, visibleCount]);
 

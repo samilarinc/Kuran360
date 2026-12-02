@@ -41,6 +41,8 @@ export interface Theme {
     featuredMuted: string;
     featuredIcon: string;
     featuredIconBackground: string;
+    /** One color per prayer time (imsak to yatsı), night blue through gilding to dusk rose: muted to sit with ink green and gold */
+    prayerColors: readonly string[];
 }
 
 // Palette: ink green (mushaf binding) + gilding gold, on a paper tone in light and a binding tone in dark
@@ -67,6 +69,7 @@ export const LIGHT_COLORS: Theme = {
     featuredMuted: '#B9CBBF',
     featuredIcon: '#E3C27E',
     featuredIconBackground: '#2C5E49',
+    prayerColors: ['#3E5C76', '#A87A26', '#B8902F', '#A8642A', '#9C4F55', '#4B4F7A'],
 };
 
 export const LIGHTS_OUT_COLORS: Theme = {
@@ -92,6 +95,7 @@ export const LIGHTS_OUT_COLORS: Theme = {
     featuredMuted: '#8E8E93',
     featuredIcon: '#B8913F',
     featuredIconBackground: '#183A2D',
+    prayerColors: ['#8FAAC4', '#D2A857', '#DDBB66', '#D9925E', '#CF8A90', '#9A9ED0'],
 };
 
 export const DARK_COLORS: Theme = {
@@ -117,6 +121,7 @@ export const DARK_COLORS: Theme = {
     featuredMuted: '#9FBCAD',
     featuredIcon: '#D2A857',
     featuredIconBackground: '#21503D',
+    prayerColors: ['#8FAAC4', '#D2A857', '#DDBB66', '#D9925E', '#CF8A90', '#9A9ED0'],
 };
 
 export { SPACING, RADIUS } from '@msarinc/theme-core';

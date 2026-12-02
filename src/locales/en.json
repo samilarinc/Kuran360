@@ -2059,7 +2059,7 @@
     "system": "System",
     "light": "Light",
     "dark": "Dark",
-    "lightsOut": "Lights Out",
+    "lightsOut": "Black",
     "accessibilityLabel": "Theme: {{current}}. Tap to switch, next: {{next}}"
   },
   "dataManagement": {

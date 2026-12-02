@@ -11,7 +11,7 @@ import { ModernSwitch } from '@/components/ModernSwitch';
 import { SettingItem } from '@/components/SettingItem';
 import { CityPickerModal } from '@/components/CityPickerModal';
 import { OngoingStylePicker } from '@/components/OngoingStylePicker';
-import { PRAYER_COLORS, PRAYER_ICONS } from '@/constants/prayerIcons';
+import { PRAYER_ICONS } from '@/constants/prayerIcons';
 import { PrayerTime } from '@/types';
 import {
     ALERT_BEFORE_OPTIONS,
@@ -287,8 +287,8 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                                 return (
                                     <View key={key} style={[styles.prayerRow, index === PRAYER_KEYS.length - 1 && styles.prayerRowLast]}>
                                         <View style={common.row}>
-                                            <View style={[styles.prayerIcon, { backgroundColor: PRAYER_COLORS[index] + '1F' }]}>
-                                                <Icon size={20} color={PRAYER_COLORS[index]} />
+                                            <View style={[styles.prayerIcon, { backgroundColor: theme.prayerColors[index] + '1F' }]}>
+                                                <Icon size={20} color={theme.prayerColors[index]} />
                                             </View>
                                             <View style={common.flex1}>
                                                 <Text style={common.textStrong}>

@@ -1,3 +1,4 @@
+/* eslint-env node */
 /**
  * Serves the exported site (dist/) the way nginx does on the server: files as they are, any other
  * path falls back to index.html. The large media folders the deploy never uploads (prayer times,

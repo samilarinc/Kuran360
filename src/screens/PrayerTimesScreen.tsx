@@ -10,7 +10,7 @@ import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
 import { ProgressBar } from '@/components/ProgressBar';
 import { SearchInput } from '@/components/SearchInput';
-import { PRAYER_COLORS, PRAYER_ICONS } from '@/constants/prayerIcons';
+import { PRAYER_ICONS } from '@/constants/prayerIcons';
 import { PrayerTime } from '@/types';
 import {
     PRAYER_KEYS,
@@ -215,8 +215,8 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
                                     key={key}
                                     style={[styles.timeRow, index === PRAYER_KEYS.length - 1 && styles.timeRowLast, isCurrent && styles.currentTimeRow, isPast && common.disabled]}
                                 >
-                                    <View style={[styles.timeIcon, { backgroundColor: PRAYER_COLORS[index] + '1F' }]}>
-                                        <Icon size={20} color={PRAYER_COLORS[index]} />
+                                    <View style={[styles.timeIcon, { backgroundColor: theme.prayerColors[index] + '1F' }]}>
+                                        <Icon size={20} color={theme.prayerColors[index]} />
                                     </View>
                                     <Text style={[styles.timeLabel, isCurrent && styles.currentText]}>
                                         {t(`prayerTimesScreen.prayers.${key}`)}

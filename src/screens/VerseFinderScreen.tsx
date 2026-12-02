@@ -193,7 +193,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
         } finally {
             setPhase('done');
         }
-    }, [loadModel, t]);
+    }, [loadModel, t, setError, setInferenceMs, setPhase, setResults, setTranscript]);
 
     const recognize = useCallback(async (recording: Recording) => {
         setPhase('recognizing');
@@ -207,7 +207,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
         }
         setLastAudio(audio);
         await recognizeAudio(audio);
-    }, [recognizeAudio, t]);
+    }, [recognizeAudio, t, setError, setLastAudio, setPhase]);
 
     const stopRecording = useCallback(() => {
         if (timerRef.current) clearInterval(timerRef.current);

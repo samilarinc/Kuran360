@@ -2060,7 +2060,7 @@
     "system": "Sistem",
     "light": "Aydınlık",
     "dark": "Karanlık",
-    "lightsOut": "Işıklar Kapalı",
+    "lightsOut": "Siyah",
     "accessibilityLabel": "Tema: {{current}}. Değiştirmek için dokun, sıradaki: {{next}}"
   },
   "dataManagement": {
