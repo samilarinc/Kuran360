@@ -1525,7 +1525,8 @@
           "Change the app icon: pick Green, Night, Paper, Gold, Star or Mihrab in Settings > App icon",
           "A cleaner Settings page: the descriptions are gone, only the warnings you need remain; tighter rows and a redone reciter list",
           "Verse Shazam now uses only the fast FastConformer model; Whisper models downloaded earlier on the web can be deleted in Data Management",
-          "Fonts, tafsirs and reciters are now picked from the same plain list; compare fonts by their Bismillah sample"
+          "Fonts, tafsirs and reciters are now picked from the same plain list; compare fonts by their Bismillah sample",
+          "A simpler Data Management page: one row per item, with download, delete and update on the icon button beside it"
         ]
       },
       {
@@ -2060,9 +2061,9 @@
     "settingsTitle": "Data Management",
     "used": "About {{size}} MB on this device",
     "size": "{{size}} MB",
-    "downloaded": "Downloaded",
-    "notDownloaded": "Not downloaded",
-    "live": "Read online",
+    "downloaded": "downloaded",
+    "notDownloaded": "not downloaded",
+    "live": "read online",
     "download": "Download",
     "update": "Update",
     "delete": "Delete",
@@ -2079,14 +2080,13 @@
     },
     "quran": {
       "title": "Quran data",
-      "description": "Arabic text, {{count}} translations, word meanings and roots. The app needs it to work.",
-      "upToDate": "Up to date (version {{version}})",
-      "updateAvailable": "New version available"
+      "upToDate": "up to date, version {{version}}",
+      "updateAvailable": "new version available"
     },
     "topic": {
-      "title": "Topic search model",
-      "description": "Multilingual model that finds verses by meaning, used by topic search."
-    }
+      "title": "Topic search model"
+    },
+    "meta": "{{size}} MB, {{status}}"
   },
   "tafsir": {
     "surahOption": "{{number}}. {{name}}",

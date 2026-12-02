@@ -1525,7 +1525,8 @@
           "Uygulama simgesini değiştirebilirsiniz: Ayarlar > Uygulama simgesi'nden Yeşil, Gece, Kağıt, Altın, Hatem ve Mihrap arasından seçin",
           "Ayarlar sayfası sadeleşti: açıklama yazıları kaldırıldı, yalnızca gerekli uyarılar kaldı; satırlar daha derli toplu, okuyucu listesi yenilendi",
           "Ayet Shazam'da yalnızca hızlı FastConformer modeli kaldı; web'de daha önce indirilen Whisper modelleri Veri Yönetimi'nden silinebilir",
-          "Yazı tipi, tefsir ve okuyucu seçimi aynı sade listeye geçti; yazı tiplerini örnek besmeleyle karşılaştırabilirsiniz"
+          "Yazı tipi, tefsir ve okuyucu seçimi aynı sade listeye geçti; yazı tiplerini örnek besmeleyle karşılaştırabilirsiniz",
+          "Veri Yönetimi sadeleşti: her öğe tek satır, indirme, silme ve güncelleme yanındaki simge düğmesinde"
         ]
       },
       {
@@ -2061,9 +2062,9 @@
     "settingsTitle": "Veri Yönetimi",
     "used": "Cihazda yaklaşık {{size}} MB",
     "size": "{{size}} MB",
-    "downloaded": "İndirildi",
-    "notDownloaded": "İndirilmedi",
-    "live": "İnternetten okunuyor",
+    "downloaded": "indirildi",
+    "notDownloaded": "indirilmedi",
+    "live": "internetten okunuyor",
     "download": "İndir",
     "update": "Güncelle",
     "delete": "Sil",
@@ -2080,14 +2081,13 @@
     },
     "quran": {
       "title": "Kur'an verisi",
-      "description": "Arapça metin, {{count}} meal, kelime anlamları ve kökler. Uygulamanın çalışması için gerekli.",
-      "upToDate": "Güncel (sürüm {{version}})",
-      "updateAvailable": "Yeni sürüm var"
+      "upToDate": "güncel, sürüm {{version}}",
+      "updateAvailable": "yeni sürüm var"
     },
     "topic": {
-      "title": "Konu araması modeli",
-      "description": "Ayetleri anlamına göre bulan çok dilli model. Konu aramasında kullanılır."
-    }
+      "title": "Konu araması modeli"
+    },
+    "meta": "{{size}} MB, {{status}}"
   },
   "tafsir": {
     "surahOption": "{{number}}. {{name}}",

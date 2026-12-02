@@ -2,20 +2,20 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Download, RefreshCw, Trash2, X } from 'lucide-react-native';
-import { AppButton } from '@/components/AppButton';
 import { ProgressBar } from '@/components/ProgressBar';
-import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
+import { RowIconButton } from '@/components/RowIconButton';
+import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { SPACING, Theme } from '@/theme';
 
 interface DownloadItemProps {
     title: string;
     description?: string;
-    /** Size of the download, shown next to the title */
+    /** Size of the download, shown before the status */
     sizeMb?: number;
     downloaded: boolean;
     /** Why it can't be downloaded here (e.g. no WebGPU); a downloaded item can still be deleted */
     unavailableReason?: string | null;
-    /** Overrides the status line, e.g. "Up to date (3.3)" */
+    /** Overrides the status, e.g. "up to date (version 3.3)" */
     status?: string;
     /** 0–100 while downloading */
     progress?: number | null;
@@ -31,7 +31,10 @@ interface DownloadItemProps {
     isLast?: boolean;
 }
 
-/** One downloadable thing on the data management screen: its size, whether it's on the device, and its actions. */
+/**
+ * One downloadable thing on the data management screen: its name over its size and status (or the progress while
+ * downloading), and one icon button at the end to download, update, delete or cancel.
+ */
 export const DownloadItem: React.FC<DownloadItemProps> = ({
     title,
     description,
@@ -53,100 +56,82 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
     const styles = useThemedStyles(createStyles);
     const downloading = progress !== null && progress !== undefined;
 
+    const statusText = downloaded
+        ? status ?? unavailableReason ?? t('dataManagement.downloaded')
+        : unavailableReason ?? status ?? t('dataManagement.notDownloaded');
+    const meta = unavailableReason && !downloaded
+        ? unavailableReason
+        : sizeMb !== undefined ? t('dataManagement.meta', { size: sizeMb, status: statusText }) : statusText;
+
+    let action: React.ReactNode = null;
+    if (downloading) {
+        if (onCancel) action = <RowIconButton icon={X} onPress={onCancel} accessibilityLabel={t('dataManagement.cancel')} />;
+    } else if (downloaded) {
+        action = onUpdate ? (
+            <RowIconButton icon={RefreshCw} onPress={onUpdate} disabled={busy} accessibilityLabel={t('dataManagement.update')} />
+        ) : onDelete ? (
+            <RowIconButton icon={Trash2} color={theme.error} onPress={onDelete} disabled={busy} accessibilityLabel={t('dataManagement.delete')} />
+        ) : null;
+    } else if (!unavailableReason) {
+        action = <RowIconButton icon={Download} onPress={onDownload} disabled={busy} accessibilityLabel={t('dataManagement.download')} />;
+    }
+
     return (
         <View style={[styles.item, !isLast && styles.divider]}>
-            <View style={[common.row, common.gapSm]}>
-                <Text style={[common.textStrong, common.flex1]}>{title}</Text>
-                {sizeMb !== undefined && <Text style={common.smallText}>{t('dataManagement.size', { size: sizeMb })}</Text>}
-            </View>
-            {!!description && <Text style={[common.smallText, styles.description]}>{description}</Text>}
-
-            <View style={styles.actions}>
+            <View style={common.flex1}>
+                <Text style={styles.title}>{title}</Text>
+                {!!description && <Text style={styles.description}>{description}</Text>}
                 {downloading ? (
-                    <>
+                    <View style={styles.progress}>
                         <ProgressBar progress={progress} style={common.flex1} />
-                        <Text style={common.smallText}>%{progress}</Text>
-                        {onCancel && (
-                            <AppButton
-                                icon={<X size={14} color={theme.primary} />}
-                                title={t('dataManagement.cancel')}
-                                variant="ghost"
-                                size="small"
-                                onPress={onCancel}
-                            />
-                        )}
-                    </>
-                ) : downloaded ? (
-                    <>
-                        <Text style={[common.smallText, common.flex1, styles.downloaded]}>
-                            {status ?? unavailableReason ?? t('dataManagement.downloaded')}
-                        </Text>
-                        {onUpdate && (
-                            <AppButton
-                                icon={<RefreshCw size={14} color={busy ? theme.textSecondary : theme.primary} />}
-                                title={t('dataManagement.update')}
-                                variant="outline"
-                                size="small"
-                                onPress={onUpdate}
-                                disabled={busy}
-                            />
-                        )}
-                        {onDelete && (
-                            <AppButton
-                                icon={<Trash2 size={14} color={theme.error} />}
-                                title={t('dataManagement.delete')}
-                                variant="ghost"
-                                size="small"
-                                textStyle={styles.errorText}
-                                onPress={onDelete}
-                                disabled={busy}
-                            />
-                        )}
-                    </>
-                ) : unavailableReason ? (
-                    <Text style={[common.smallText, common.flex1]}>{unavailableReason}</Text>
+                        <Text style={styles.meta}>%{progress}</Text>
+                    </View>
                 ) : (
-                    <>
-                        <Text style={[common.smallText, common.flex1]}>{status ?? t('dataManagement.notDownloaded')}</Text>
-                        <AppButton
-                            icon={<Download size={14} color={busy ? theme.textSecondary : theme.primary} />}
-                            title={t('dataManagement.download')}
-                            variant="outline"
-                            size="small"
-                            onPress={onDownload}
-                            disabled={busy}
-                        />
-                    </>
+                    <Text style={[styles.meta, downloaded && styles.metaDownloaded]}>{meta}</Text>
                 )}
+                {!!error && <Text style={[styles.meta, styles.error]}>{t('dataManagement.error', { message: error })}</Text>}
             </View>
-            {!!error && <Text style={[common.smallText, styles.errorText]}>{t('dataManagement.error', { message: error })}</Text>}
+            {action}
         </View>
     );
 };
 
-const createStyles = (theme: Theme) => StyleSheet.create({
+const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
     item: {
-        padding: SPACING.md,
-        gap: SPACING.xs,
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: SPACING.md,
+        paddingVertical: SPACING.sm + SPACING.xs,
     },
     divider: {
-        borderBottomWidth: 1,
+        borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: theme.border,
     },
-    description: {
-        lineHeight: 18,
+    title: {
+        ...common.text,
+        fontWeight: '500',
     },
-    actions: {
+    description: {
+        ...common.smallText,
+        color: theme.secondary,
+        lineHeight: 18,
+        marginTop: 2,
+    },
+    meta: {
+        ...common.smallText,
+        color: theme.secondary,
+        marginTop: 2,
+    },
+    metaDownloaded: {
+        color: theme.success,
+    },
+    progress: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: SPACING.sm,
         marginTop: SPACING.xs,
-        minHeight: 32,
     },
-    downloaded: {
-        color: theme.success,
-    },
-    errorText: {
+    error: {
         color: theme.error,
     },
 });

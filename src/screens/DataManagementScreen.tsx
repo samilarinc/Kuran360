@@ -3,7 +3,6 @@ import { View, Text, SafeAreaView, ScrollView, Alert, Platform, StyleSheet } fro
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { DownloadItem } from '@/components/DownloadItem';
-import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useDataAvailability } from '@/contexts/DataAvailabilityContext';
 import {
@@ -50,7 +49,6 @@ const confirm = (title: string, message: string, confirmLabel: string, cancelLab
 export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navigation, startDataUpdate }) => {
     const { common } = useTheme();
     const { t, i18n } = useTranslation();
-    const { availableTranslations } = useSettings();
     const { isDataAvailable, refreshDataAvailability } = useDataAvailability();
     const styles = useThemedStyles(createStyles);
 
@@ -179,7 +177,6 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                     <View style={common.groupCard}>
                         <DownloadItem
                             title={t('dataManagement.quran.title')}
-                            description={t('dataManagement.quran.description', { count: availableTranslations.length })}
                             sizeMb={quranSizeMb}
                             downloaded={isDataAvailable}
                             status={
@@ -232,7 +229,6 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                                 <DownloadItem
                                     key={model.id}
                                     title={name}
-                                    description={t(`verseFinder.models.${model.id}.description`)}
                                     sizeMb={model.sizeMb}
                                     downloaded={models.has(model.id)}
                                     unavailableReason={unsupportedText(model.id)}
@@ -259,7 +255,6 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                     <View style={common.groupCard}>
                         <DownloadItem
                             title={t('dataManagement.topic.title')}
-                            description={t('dataManagement.topic.description')}
                             sizeMb={TOPIC_MODEL_SIZE_MB}
                             downloaded={topicModel}
                             progress={progressOf(TOPIC_KEY)}
