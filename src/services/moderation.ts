@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { addDoc, collection } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, getDocs, limit, orderBy, query, updateDoc } from 'firebase/firestore';
 import { db, auth } from '@/services/firebase';
 
 /**
@@ -13,6 +13,22 @@ const RULES_ACCEPTED_KEY = 'moderation.communityRulesAccepted';
 const REPORTS_COLLECTION = 'contentReports';
 
 export type ReportTarget = { type: 'hatim'; id: string; ownerId: string; title: string };
+
+export type ContentReportStatus = 'new' | 'resolved';
+
+/** A report as stored in contentReports (read by the admin only) */
+export interface ContentReport {
+    id: string;
+    type: 'hatim';
+    targetId: string;
+    ownerId: string;
+    title: string;
+    reporterId: string;
+    status: ContentReportStatus;
+    createdAt: number;
+}
+
+const REPORTS_LIST_LIMIT = 200;
 
 export const getBlockedUsers = async (): Promise<string[]> => {
     try {
@@ -44,3 +60,14 @@ export const hasAcceptedCommunityRules = async (): Promise<boolean> =>
     (await AsyncStorage.getItem(RULES_ACCEPTED_KEY).catch(() => null)) === '1';
 
 export const acceptCommunityRules = () => AsyncStorage.setItem(RULES_ACCEPTED_KEY, '1');
+
+/** The newest reports first; firestore.rules lets only the admin read them */
+export const fetchContentReports = async (): Promise<ContentReport[]> => {
+    const snapshot = await getDocs(query(collection(db, REPORTS_COLLECTION), orderBy('createdAt', 'desc'), limit(REPORTS_LIST_LIMIT)));
+    return snapshot.docs.map(item => ({ id: item.id, ...(item.data() as Omit<ContentReport, 'id'>) }));
+};
+
+export const setContentReportStatus = (id: string, status: ContentReportStatus) =>
+    updateDoc(doc(db, REPORTS_COLLECTION, id), { status });
+
+export const deleteContentReport = (id: string) => deleteDoc(doc(db, REPORTS_COLLECTION, id));

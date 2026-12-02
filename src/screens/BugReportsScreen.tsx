@@ -8,6 +8,7 @@ import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
 import { LinkifiedText } from '@/components/LinkifiedText';
 import { SearchFilterPill } from '@/components/SearchFilterPill';
+import { ContentReportsList } from '@/components/ContentReportsList';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBugReport } from '@/contexts/BugReportContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
@@ -39,6 +40,9 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     const [resolvingId, setResolvingId] = useState<string | null>(null);
     const [noteDraft, setNoteDraft] = useState('');
     const [saving, setSaving] = useState(false);
+    // The admin also reviews reported hatims here
+    const [tab, setTab] = useState<'bugs' | 'content'>('bugs');
+    const [contentRefreshKey, setContentRefreshKey] = useState(0);
 
     const load = useCallback(async () => {
         if (!uid) return;
@@ -62,6 +66,10 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     }, [uid, load, submittedCount]);
 
     const handleRefresh = async () => {
+        if (tab === 'content') {
+            setContentRefreshKey(key => key + 1);
+            return;
+        }
         setRefreshing(true);
         await load();
         setRefreshing(false);
@@ -261,6 +269,33 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                     style={common.content}
                     refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={theme.primary} />}
                 >
+                    {isAdmin && (
+                        <View style={[common.segmented, common.mbMd]} accessibilityRole="tablist">
+                            {(['bugs', 'content'] as const).map(key => {
+                                const active = tab === key;
+                                return (
+                                    <TouchableOpacity
+                                        key={key}
+                                        style={[common.segment, active && common.segmentActive]}
+                                        onPress={() => setTab(key)}
+                                        activeOpacity={0.8}
+                                        accessibilityRole="tab"
+                                        accessibilityState={{ selected: active }}
+                                    >
+                                        <Text style={[common.segmentText, active && common.segmentTextActive]} numberOfLines={1}>
+                                            {t(key === 'bugs' ? 'contentReports.tabBugs' : 'contentReports.tabContent')}
+                                        </Text>
+                                        {active && <View style={common.segmentGilding} />}
+                                    </TouchableOpacity>
+                                );
+                            })}
+                        </View>
+                    )}
+
+                    {tab === 'content' ? (
+                        <ContentReportsList navigation={navigation} refreshKey={contentRefreshKey} />
+                    ) : (
+                    <>
                     <AppButton
                         title={t('bugReportsScreen.newReport')}
                         onPress={openBugReport}
@@ -288,6 +323,8 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                         <Text style={styles.emptyText}>{t('bugReportsScreen.empty')}</Text>
                     ) : (
                         visibleReports.map(renderReport)
+                    )}
+                    </>
                     )}
                 </ScrollView>
             )}

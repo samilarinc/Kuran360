@@ -21,6 +21,29 @@
     "successMessage": "Your report has reached us.",
     "close": "Close"
   },
+  "contentReports": {
+    "tabBugs": "Bug reports",
+    "tabContent": "Hatim reports",
+    "status": {
+      "new": "New",
+      "resolved": "Reviewed"
+    },
+    "owner": "Hatim owner: {{uid}}",
+    "reporter": "Reported by: {{uid}}",
+    "anonymousReporter": "Reported by: a signed-out user",
+    "openHatim": "Open hatim",
+    "markReviewed": "Reviewed",
+    "reopen": "Reopen",
+    "takeDown": "Take hatim down",
+    "takeDownConfirm": "\"{{title}}\" will be deleted for everyone and the reports about it marked reviewed.",
+    "deleteReport": "Delete report",
+    "deleteReportConfirm": "This report will be deleted. The hatim stays as it is.",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "empty": "No reports here.",
+    "loadError": "Couldn't load the reports.",
+    "updateError": "Couldn't update the report."
+  },
   "bugReportsScreen": {
     "filter": {
       "new": "New",
@@ -144,7 +167,7 @@
     "signInText": "Your favorites, recently read verses and settings are saved to your account and come with you when you sign in on another device.",
     "signInWithGoogle": "Sign in with Google",
     "bugReports": "Bug Reports",
-    "bugReportsSubtitle": "Reports sent by users (admin only)",
+    "bugReportsSubtitle": "Bug reports and hatim reports (admin only)",
     "myBugReports": "My Bug Reports",
     "myBugReportsSubtitle": "Reports you've sent and their status",
     "deleteAccount": "Delete Account",
@@ -1530,6 +1553,7 @@
           "Fixed the browser tab title sometimes reading \"undefined\" on the web",
           "Hatim, topic search and search results now use the app's theme colors, and the hatim switches match the ones in Settings",
           "Share images in the app's colors: an ink green title with a gilded rule and frame; the theme choice in Settings is four buttons with icon and name",
+          "Prayer time colors now match the app's palette; the theme button in the top bar also says Black",
           "On the web the tab title now shows the open page's name",
           "The About page is as wide as the main menu, with the contact links as buttons side by side, GitHub and LinkedIn with their logos"
         ]

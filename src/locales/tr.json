@@ -21,6 +21,29 @@
     "successMessage": "Raporunuz bize ulaştı.",
     "close": "Kapat"
   },
+  "contentReports": {
+    "tabBugs": "Hata bildirimleri",
+    "tabContent": "Hatim şikâyetleri",
+    "status": {
+      "new": "Yeni",
+      "resolved": "İncelendi"
+    },
+    "owner": "Hatim sahibi: {{uid}}",
+    "reporter": "Bildiren: {{uid}}",
+    "anonymousReporter": "Bildiren: oturum açmamış kullanıcı",
+    "openHatim": "Hatimi aç",
+    "markReviewed": "İncelendi",
+    "reopen": "Yeniden aç",
+    "takeDown": "Hatimi kaldır",
+    "takeDownConfirm": "\"{{title}}\" hatmi herkes için silinecek ve bu hatimle ilgili şikâyetler incelendi olarak işaretlenecek.",
+    "deleteReport": "Şikâyeti sil",
+    "deleteReportConfirm": "Bu şikâyet kaydı silinecek. Hatim olduğu gibi kalır.",
+    "delete": "Sil",
+    "cancel": "Vazgeç",
+    "empty": "Burada şikâyet yok.",
+    "loadError": "Şikâyetler yüklenemedi.",
+    "updateError": "Şikâyet güncellenemedi."
+  },
   "bugReportsScreen": {
     "filter": {
       "new": "Yeni",
@@ -144,7 +167,7 @@
     "signInText": "Favorilerin, son okuduğun ayetler ve ayarların hesabına kaydedilir; başka cihazda giriş yapınca hepsi seninle gelir.",
     "signInWithGoogle": "Google ile Giriş Yap",
     "bugReports": "Hata Raporları",
-    "bugReportsSubtitle": "Kullanıcıların gönderdiği raporlar (yalnızca admin)",
+    "bugReportsSubtitle": "Hata bildirimleri ve hatim şikâyetleri (yalnızca admin)",
     "myBugReports": "Hata Raporlarım",
     "myBugReportsSubtitle": "Gönderdiğiniz raporlar ve durumları",
     "deleteAccount": "Hesabı Sil",
@@ -1530,6 +1553,7 @@
           "Web'de sekme başlığında bazen \"undefined\" yazması düzeltildi",
           "Hatim, konu araması ve arama sonuçlarındaki renkler uygulamanın temasına uyduruldu; hatim ayarlarındaki anahtarlar da Ayarlar'dakilerle aynı",
           "Paylaşım görseli uygulamanın renklerinde: mürekkep yeşili başlık, varak altını çizgi ve çerçeve; Ayarlar'da tema seçimi simgeli ve adlı dört düğme",
+          "Namaz vakitlerinin renkleri uygulamanın paletine uyduruldu; üst bardaki tema düğmesinde de Siyah adı kullanılıyor",
           "Web'de sekme başlığı açık olan sayfanın adını gösteriyor",
           "Hakkında sayfası ana menüyle aynı genişlikte, iletişim bağlantıları GitHub ve LinkedIn logolarıyla yan yana düğmeler"
         ]
