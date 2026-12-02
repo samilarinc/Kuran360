@@ -2625,8 +2625,8 @@
     "permissionCardMessage": "Allow notifications for the app so the alerts can arrive.",
     "permissionButton": "Allow",
     "texts": {
-      "alertAt": "It's time for {{label}}",
-      "alertBefore": "{{minutes}} minutes until {{label}}",
+      "alertAt": "{{label}} time",
+      "alertBefore": "{{label}} in {{minutes}} minutes",
       "cuma": "{{minutes}} minutes until Friday prayer",
       "kaza": "You have a missed {{label}} prayer to make up",
       "sahur": "Suhoor: {{minutes}} minutes until Fajr",
@@ -2634,7 +2634,10 @@
       "prayed": "Prayed",
       "kerahat": "Makruh time",
       "notPrayed": "Not prayed",
-      "madeUp": "Made up"
+      "madeUp": "Made up",
+      "alarmTitle": "Fajr prayer",
+      "snooze": "Snooze ({{minutes}} min)",
+      "dismiss": "Dismiss"
     },
     "kazaLabels": {
       "imsak": "Fajr",
@@ -2651,7 +2654,26 @@
     "soundLabel": "Sound: {{sound}}",
     "pickSoundTitle": "{{label}} sound",
     "playSound": "Play sound",
-    "stopSound": "Stop"
+    "stopSound": "Stop",
+    "fullScreenTitle": "Show full screen when a prayer time begins",
+    "fullScreenDescription": "The prayer alert opens full screen on the lock screen, with \"Prayed\" / \"Not prayed\" buttons when missed prayer tracking is on.",
+    "fullScreenPermissionTitle": "Full-screen permission is off",
+    "fullScreenPermissionMessage": "Turn on full-screen notifications so the morning alarm and the full-screen prayer alert can open on the lock screen.",
+    "fullScreenPermissionButton": "Turn on",
+    "morningAlarm": {
+      "sectionTitle": "Morning alarm",
+      "title": "Morning alarm",
+      "description": "A real alarm for the Fajr prayer: it rings in silent mode too and keeps ringing until you dismiss or snooze it.",
+      "anchorImsak": "After Fajr begins",
+      "anchorGunes": "Before sunrise",
+      "offsetImsak": "Minutes after Fajr begins",
+      "offsetGunes": "Minutes before sunrise",
+      "nextTime": "Rings at {{time}} with today's times",
+      "defaultSound": "Alarm sound",
+      "pickSoundTitle": "Alarm sound",
+      "vibrate": "Vibrate",
+      "snooze": "Snooze length (minutes)"
+    }
   },
   "dataUpdatePrompt": {
     "title": "New data available",

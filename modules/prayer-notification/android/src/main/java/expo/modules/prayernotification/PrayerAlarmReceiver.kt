@@ -16,8 +16,9 @@ private val HANDLED_ACTIONS = setOf(
 /**
  * Rebuilds the ongoing prayer times notification at each prayer time, after a reboot or update, and
  * when the clock or time zone changes; schedules it back when the user swipes it away; shows alerts
- * and handles their "Kıldım" / "Kılmadım" / "Kaza kıldım" buttons; rebuilds the home screen widgets
- * too and moves their verse on when it is tapped.
+ * and handles their "Kıldım" / "Kılmadım" / "Kaza kıldım" buttons; rings the morning alarm and handles
+ * its "Ertele" / "Kapat" buttons; rebuilds the home screen widgets too and moves their verse on when it
+ * is tapped.
  */
 class PrayerAlarmReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
@@ -25,6 +26,9 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
       ACTION_DISMISSED -> PrayerNotifier.onDismissed(context)
       ACTION_ALERT -> PrayerNotifier.onAlert(context, intent)
       ACTION_PRAYED, ACTION_MISSED, ACTION_MADE_UP -> PrayerNotifier.onAnswer(context, intent)
+      ACTION_MORNING_ALARM -> PrayerMorningAlarm.onAlarm(context, intent)
+      ACTION_ALARM_SNOOZE -> PrayerMorningAlarm.snooze(context)
+      ACTION_ALARM_DISMISS -> PrayerMorningAlarm.dismiss(context)
       ACTION_WIDGET_REFRESH -> PrayerWidgets.updateAll(context)
       ACTION_WIDGET_NEXT_VERSE -> PrayerWidgets.nextVerse(context)
       in HANDLED_ACTIONS -> {

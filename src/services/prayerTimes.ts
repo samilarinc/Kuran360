@@ -301,6 +301,36 @@ export interface PrayerAlertSetting {
 
 export const BUILT_IN_SOUNDS = ['default', 'vibrate', 'silent'];
 
+/** The morning alarm's sound: the system's alarm sound, or one of "Seslerim" */
+export const ALARM_DEFAULT_SOUND = 'alarm';
+
+/** The morning alarm (Android): a real alarm for the dawn prayer, set relative to imsak or güneş */
+export interface MorningAlarmSettings {
+    enabled: boolean;
+    /** Rings `offset` minutes after imsak, or `offset` minutes before güneş */
+    anchor: 'imsak' | 'gunes';
+    offset: number;
+    /** ALARM_DEFAULT_SOUND or the name of a sound in the library */
+    sound: string;
+    vibrate: boolean;
+    /** Minutes "Ertele" snoozes it for */
+    snooze: number;
+}
+
+/** Minutes after imsak / before güneş the morning alarm can ring at */
+export const MORNING_ALARM_OFFSETS: Record<MorningAlarmSettings['anchor'], number[]> = {
+    imsak: [0, 10, 15, 20, 30, 45, 60],
+    gunes: [15, 20, 30, 45, 60],
+};
+export const MORNING_ALARM_SNOOZE_OPTIONS = [5, 10, 15];
+
+/** "HH:mm" the morning alarm rings at on a day with these imsak and güneş times */
+export const morningAlarmTime = (alarm: MorningAlarmSettings, day: { imsak: string; gunes: string }) => {
+    const [hours, minutes] = (alarm.anchor === 'imsak' ? day.imsak : day.gunes).split(':').map(Number);
+    const total = (((hours * 60 + minutes + (alarm.anchor === 'imsak' ? alarm.offset : -alarm.offset)) % 1440) + 1440) % 1440;
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+};
+
 /**
  * Looks of the ongoing notification (OngoingStyle in PrayerNotifier.kt): one line; the countdown with the times
  * when expanded; the same with the times collapsed too; a gilded rule and frame; a gilded countdown and pill.
@@ -325,6 +355,10 @@ export interface PrayerNotificationSettings {
     sounds: { name: string; label: string }[];
     /** Reminders for kandil nights, bayrams and other blessed days (see SPECIAL_DAYS) */
     specialDays: SpecialDayReminderSettings;
+    /** Android: the alert when a prayer time begins also shows full screen, over the lock screen */
+    fullScreen: boolean;
+    /** Android: the morning alarm for the dawn prayer */
+    morningAlarm: MorningAlarmSettings;
 }
 
 /** Choices for the reminder before a prayer time, in minutes (0 = none) */
@@ -348,6 +382,8 @@ const DEFAULT_NOTIFICATION_SETTINGS: PrayerNotificationSettings = {
     sounds: [],
     // On like the Cuma and Ramadan reminders: a handful of notifications a year; the less common blessed days are opt-in
     specialDays: { enabled: true, categories: { kandil: true, bayram: true, blessed: false }, leadDays: 1 },
+    fullScreen: false,
+    morningAlarm: { enabled: false, anchor: 'imsak', offset: 15, sound: ALARM_DEFAULT_SOUND, vibrate: true, snooze: 10 },
 };
 
 /** Kept on the device, not in the synced settings: notifications belong to the phone they ring on. */
@@ -369,6 +405,7 @@ export const getNotificationSettings = async (): Promise<PrayerNotificationSetti
         cuma: { ...defaults.cuma, ...parsed.cuma },
         kaza: { ...defaults.kaza, ...parsed.kaza },
         fasting: { ...defaults.fasting, ...parsed.fasting },
+        morningAlarm: { ...defaults.morningAlarm, ...parsed.morningAlarm },
         specialDays: {
             ...defaults.specialDays,
             ...parsed.specialDays,
@@ -387,6 +424,7 @@ export const hasAnyNotification = (settings: PrayerNotificationSettings) =>
     settings.kaza.enabled ||
     settings.fasting.ramadan ||
     settings.fasting.mode ||
+    settings.morningAlarm.enabled ||
     (settings.specialDays.enabled && Object.values(settings.specialDays.categories).some(Boolean));
 
 export const formatLocationName = (location: { cityName: string; districtName?: string | null }) =>
@@ -467,6 +505,12 @@ const buildNotificationConfig = (
         fasting: { ...settings.fasting, iftar: true },
         kerahat: KERAHAT,
         reminders,
+        fullScreen: settings.fullScreen,
+        // A sound removed from the library falls back to the system's alarm sound
+        morningAlarm: {
+            ...settings.morningAlarm,
+            sound: settings.sounds.some(sound => sound.name === settings.morningAlarm.sound) ? settings.morningAlarm.sound : ALARM_DEFAULT_SOUND,
+        },
         texts: {
             alertAt: label('alertAt', { label: '%1' }),
             alertBefore: label('alertBefore', { label: '%1', minutes: '%2' }),
@@ -479,6 +523,9 @@ const buildNotificationConfig = (
             madeUp: label('madeUp'),
             kerahat: label('kerahat'),
             kazaLabels: PRAYER_KEYS.map(key => t(`prayerNotifications.kazaLabels.${key}`)),
+            alarmTitle: label('alarmTitle'),
+            snooze: label('snooze', { minutes: '%2' }),
+            dismiss: label('dismiss'),
         },
     };
 };
@@ -548,3 +595,8 @@ export const hasNotificationPermission = async () => {
 export const canScheduleExactAlarms = () => PrayerNotification?.canScheduleExactAlarms() ?? true;
 
 export const openExactAlarmSettings = () => PrayerNotification?.openExactAlarmSettings();
+
+/** Android 14+ lets the user turn off full-screen notifications, which the full-screen alert and the morning alarm need */
+export const canUseFullScreenIntent = () => PrayerNotification?.canUseFullScreenIntent?.() ?? true;
+
+export const openFullScreenIntentSettings = () => PrayerNotification?.openFullScreenIntentSettings?.();

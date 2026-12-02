@@ -1,9 +1,15 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+  <!-- The morning alarm: rings from a media playback foreground service on the alarm stream and vibrates -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <!-- The morning alarm and the optional full-screen prayer time alert, shown over the lock screen -->
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
   <application>
     <!-- Exported without a permission so the system can play the user's alert sound; read only, see PrayerSoundProvider -->
@@ -21,6 +27,34 @@
           android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
           android:value="Shows today's prayer times and a live countdown to the next prayer in an ongoing notification the user turns on in the app" />
     </service>
+
+    <!-- Rings the morning alarm (PrayerMorningAlarm): plays its sound until it is snoozed or dismissed -->
+    <service
+        android:name="expo.modules.prayernotification.PrayerAlarmService"
+        android:exported="false"
+        android:foregroundServiceType="mediaPlayback" />
+
+    <!-- Full-screen screens over the lock screen: the ringing morning alarm and the prayer time alert -->
+    <activity
+        android:name="expo.modules.prayernotification.PrayerAlarmActivity"
+        android:exported="false"
+        android:theme="@style/PrayerScreenTheme"
+        android:launchMode="singleTask"
+        android:taskAffinity=""
+        android:excludeFromRecents="true"
+        android:showWhenLocked="true"
+        android:turnScreenOn="true"
+        tools:targetApi="27" />
+    <activity
+        android:name="expo.modules.prayernotification.PrayerAlertActivity"
+        android:exported="false"
+        android:theme="@style/PrayerScreenTheme"
+        android:launchMode="singleTask"
+        android:taskAffinity=""
+        android:excludeFromRecents="true"
+        android:showWhenLocked="true"
+        android:turnScreenOn="true"
+        tools:targetApi="27" />
 
     <receiver android:name="expo.modules.prayernotification.PrayerAlarmReceiver" android:exported="false">
       <intent-filter>

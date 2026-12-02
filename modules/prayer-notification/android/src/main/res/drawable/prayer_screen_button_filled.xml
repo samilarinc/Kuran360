@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The main button on the full-screen alert and alarm: solid ink green -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
+  <item>
+    <shape android:shape="rectangle">
+      <solid android:color="@color/prayer_screen_primary" />
+      <corners android:radius="28dp" />
+    </shape>
+  </item>
+</ripple>
