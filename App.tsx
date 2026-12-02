@@ -14,6 +14,7 @@ import { ThemeProvider } from './src/contexts/ThemeContext';
 import { DataAvailabilityProvider } from './src/contexts/DataAvailabilityContext';
 import { AudioProvider } from './src/contexts/AudioContext';
 import { BugReportProvider } from './src/contexts/BugReportContext';
+import { RepeatSheetProvider } from './src/contexts/RepeatSheetContext';
 import { StatusBarManager } from './src/components/StatusBarManager';
 import { ThemeSyncBridge } from './src/components/ThemeSyncBridge';
 import { PrayerTimesSync } from './src/components/PrayerTimesSync';
@@ -193,11 +194,13 @@ const App: React.FC = () => {
                 <ThemeProvider>
                   <AudioProvider>
                     <StatusBarManager />
-                    <BugReportProvider>
-                      <DataAvailabilityProvider value={dataAvailability}>
-                        <AppNavigator isDataAvailable={isDataAvailable} />
-                      </DataAvailabilityProvider>
-                    </BugReportProvider>
+                    <RepeatSheetProvider>
+                      <BugReportProvider>
+                        <DataAvailabilityProvider value={dataAvailability}>
+                          <AppNavigator isDataAvailable={isDataAvailable} />
+                        </DataAvailabilityProvider>
+                      </BugReportProvider>
+                    </RepeatSheetProvider>
                   </AudioProvider>
                 </ThemeProvider>
               </MsarincThemeProvider>
