@@ -11,6 +11,7 @@ import {
     BookOpen,
     BookOpenText,
     BookCheck,
+    Bookmark,
     Compass,
     HandHeart,
     Moon,
@@ -38,7 +39,7 @@ import { MenuTileGrid, type MenuTile } from '@/components/MenuTileGrid';
 let dataUpdatePromptShown = false;
 
 interface MainScreenProps {
-    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'PrayerMenu' | 'HijriCalendar' | 'PrayerTimes' | 'QuranPage' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement', params?: any) => void;
+    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'PrayerMenu' | 'HijriCalendar' | 'PrayerTimes' | 'QuranPage' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks', params?: any) => void;
 }
 
 export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
@@ -94,6 +95,8 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                 { id: 'quran-page', title: t('mainScreen.menu.quranPage'), Icon: BookOpen, color: theme.iconPrimary, onPress: () => onNavigate('QuranPage') },
                 { id: 'tafsir', title: t('mainScreen.menu.tafsir'), Icon: BookOpenText, color: theme.iconPrimary, onPress: () => onNavigate('Tafsir') },
                 { id: 'hatim', title: t('mainScreen.menu.hatim'), Icon: BookCheck, color: theme.iconPrimary, onPress: () => onNavigate('Hatim') },
+                // Saved verses and their notes
+                { id: 'bookmarks', title: t('mainScreen.menu.bookmarks'), Icon: Bookmark, color: theme.iconPrimary, onPress: () => onNavigate('Bookmarks') },
             ],
         },
         {

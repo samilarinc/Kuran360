@@ -1,11 +1,14 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { doc, setDoc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, arrayUnion } from 'firebase/firestore';
 import { db } from '@/services/firebase';
 import { useAuth } from './AuthContext';
 import { Bookmark, LastRead, UserData, DuaItem, DuaRequest } from '@/types';
 import { collection, onSnapshot, query, where, orderBy, deleteDoc } from 'firebase/firestore';
+import {
+    bookmarkKey, mergeBookmarks, VerseInfo, withBookmark, withNote, withoutBookmark, withRestoredBookmark,
+} from '@/utils/bookmarks';
 
 type UserDataContextType = {
     bookmarks: Bookmark[];
@@ -14,6 +17,14 @@ type UserDataContextType = {
     duaRequests: DuaRequest[];
     addBookmark: (surahNumber: number, verseNumber: number, surahName: string, verseText: string, note?: string) => Promise<void>;
     removeBookmark: (bookmarkId: string) => Promise<void>;
+    /** Puts a just removed bookmark back as it was (undo) */
+    restoreBookmark: (bookmark: Bookmark) => Promise<void>;
+    /**
+     * Sets a verse's note; an empty note removes the note and keeps the bookmark.
+     * A verse without a bookmark is bookmarked, with the surah name and text from `verse`.
+     */
+    updateBookmarkNote: (surahNumber: number, verseNumber: number, note: string, verse?: Pick<VerseInfo, 'surahName' | 'verseText'>) => Promise<void>;
+    getBookmark: (surahNumber: number, verseNumber: number) => Bookmark | undefined;
     isBookmarked: (surahNumber: number, verseNumber: number) => boolean;
     addToLastRead: (surahNumber: number, verseNumber: number, surahName: string, verseText: string) => Promise<void>;
     // Dua methods
@@ -30,6 +41,7 @@ const UserDataContext = createContext<UserDataContextType | undefined>(undefined
 const EMPTY_USER_DATA: UserData = { bookmarks: [], lastRead: [], duaList: [] };
 
 const LAST_READ_STORAGE_KEY = 'quran_app_last_read';
+const BOOKMARKS_STORAGE_KEY = 'quran_app_bookmarks';
 const MAX_LAST_READ = 5;
 
 // Union of the lists: each verse keeps its newest timestamp, newest verses first, capped
@@ -90,6 +102,27 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
             .catch((error) => console.error('Error saving local last read:', error));
     }, [localLastRead, localLoaded]);
 
+    // Bookmarks (with their notes) work signed out too: kept on the device, and moved into the account on sign-in
+    const [localBookmarks, setLocalBookmarks] = useState<Bookmark[]>([]);
+    const [localBookmarksLoaded, setLocalBookmarksLoaded] = useState(false);
+    const localBookmarksRef = useRef<Bookmark[]>([]);
+    localBookmarksRef.current = localBookmarks;
+
+    useEffect(() => {
+        AsyncStorage.getItem(BOOKMARKS_STORAGE_KEY)
+            .then((raw) => {
+                if (raw) setLocalBookmarks((current) => mergeBookmarks(current, JSON.parse(raw)));
+            })
+            .catch((error) => console.error('Error reading local bookmarks:', error))
+            .finally(() => setLocalBookmarksLoaded(true));
+    }, []);
+
+    useEffect(() => {
+        if (!localBookmarksLoaded) return;
+        AsyncStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(localBookmarks))
+            .catch((error) => console.error('Error saving local bookmarks:', error));
+    }, [localBookmarks, localBookmarksLoaded]);
+
     useEffect(() => {
         if (!user?.uid) {
             queryClient.setQueryData(userDataKey, EMPTY_USER_DATA);
@@ -132,7 +165,8 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user?.uid]);
 
-    const { bookmarks, duaList = [] } = userData;
+    const { duaList = [] } = userData;
+    const remoteBookmarks = userData.bookmarks;
     const remoteLastRead = userData.lastRead;
     const remoteReady = !!user?.uid && remoteReadyUid === user.uid;
     const lastRead = useMemo(() => mergeLastRead(localLastRead, remoteLastRead), [localLastRead, remoteLastRead]);
@@ -147,62 +181,83 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         }
     }, [lastRead, localLastRead, remoteLastRead, localLoaded, remoteReady, user?.uid]);
 
-    const addBookmarkMutation = useMutation({
-        mutationFn: async (newBookmark: Bookmark) => {
-            if (!user?.uid) return;
-            const userDocRef = doc(db, 'users', user.uid, 'data', 'userData');
-            await updateDoc(userDocRef, { bookmarks: arrayUnion(newBookmark) });
-        },
-    });
+    // Signed in: the account's bookmarks, plus any device ones not moved yet (they are on the next write).
+    // Duplicates in stored data (one verse saved twice) are shown once.
+    const bookmarks = useMemo(
+        () => (user?.uid ? mergeBookmarks(remoteBookmarks, localBookmarks) : mergeBookmarks(localBookmarks)),
+        [user?.uid, remoteBookmarks, localBookmarks],
+    );
+    const bookmarksByVerse = useMemo(() => new Map(bookmarks.map((b) => [bookmarkKey(b), b])), [bookmarks]);
 
-    const addBookmark = async (surahNumber: number, verseNumber: number, surahName: string, verseText: string, note?: string) => {
-        if (!user?.uid) return;
-        if (!surahNumber || !verseNumber || !surahName || !verseText) {
-            console.error('Invalid bookmark data:', { surahNumber, verseNumber, surahName, verseText });
+    /**
+     * Applies a change to the bookmark list. Signed out it changes the device copy. Signed in it rewrites the account's
+     * `bookmarks` array from the cached snapshot (works offline, unlike a transaction), folding in the device's
+     * bookmarks, which are then cleared.
+     */
+    const changeBookmarks = useCallback(async (change: (list: Bookmark[]) => Bookmark[]) => {
+        const uid = user?.uid;
+        if (!uid) {
+            setLocalBookmarks((current) => change(mergeBookmarks(current)));
             return;
         }
-
-        const base = {
-            id: `${surahNumber}-${verseNumber}-${Date.now()}`,
-            surahNumber,
-            verseNumber,
-            surahName,
-            verseText: verseText.substring(0, 100) + (verseText.length > 100 ? '...' : ''),
-            createdAt: Date.now(),
-        } as const;
-        const newBookmark: Bookmark = (note && note.trim().length > 0)
-            ? { ...base, note }
-            : { ...base };
-
+        const userDocRef = doc(db, 'users', uid, 'data', 'userData');
+        const key = ['userData', uid];
         try {
-            await addBookmarkMutation.mutateAsync(newBookmark);
+            // Before the first snapshot the cache is empty: read the document so cloud bookmarks are never overwritten
+            const remote = remoteReadyUid === uid
+                ? queryClient.getQueryData<UserData>(key)?.bookmarks ?? []
+                : ((await getDoc(userDocRef)).data() as UserData | undefined)?.bookmarks ?? [];
+            const moved = localBookmarksRef.current;
+            const next = change(mergeBookmarks(remote, moved));
+            queryClient.setQueryData<UserData>(key, (old) => ({ ...(old ?? EMPTY_USER_DATA), bookmarks: next }));
+            if (moved.length > 0) setLocalBookmarks([]);
+            await setDoc(userDocRef, { bookmarks: next }, { merge: true }).catch((error) => {
+                // Not saved: keep the device's bookmarks so nothing is lost
+                if (moved.length > 0) setLocalBookmarks((current) => mergeBookmarks(current, moved));
+                throw error;
+            });
         } catch (error) {
-            console.error('Error adding bookmark:', error);
+            console.error('Error saving bookmarks:', error);
         }
-    };
+    }, [user?.uid, remoteReadyUid, queryClient]);
 
-    const removeBookmarkMutation = useMutation({
-        mutationFn: async (bookmarkToRemove: Bookmark) => {
-            if (!user?.uid) return;
-            const userDocRef = doc(db, 'users', user.uid, 'data', 'userData');
-            await updateDoc(userDocRef, { bookmarks: arrayRemove(bookmarkToRemove) });
-        },
-    });
+    // Signed in with bookmarks saved on the device: move them into the account once its data has loaded
+    useEffect(() => {
+        if (user?.uid && remoteReady && localBookmarksLoaded && localBookmarks.length > 0) {
+            changeBookmarks((list) => list);
+        }
+    }, [user?.uid, remoteReady, localBookmarksLoaded, localBookmarks.length, changeBookmarks]);
+
+    const addBookmark = async (surahNumber: number, verseNumber: number, surahName: string, verseText: string, note?: string) => {
+        if (!surahNumber || !verseNumber || !surahName) {
+            console.error('Invalid bookmark data:', { surahNumber, verseNumber, surahName });
+            return;
+        }
+        const verse = { surahNumber, verseNumber, surahName, verseText };
+        await changeBookmarks((list) => withBookmark(list, verse, Date.now(), note));
+    };
 
     const removeBookmark = async (bookmarkId: string) => {
-        if (!user?.uid) return;
-        const bookmarkToRemove = bookmarks.find(b => b.id === bookmarkId);
-        if (!bookmarkToRemove) return;
-        try {
-            await removeBookmarkMutation.mutateAsync(bookmarkToRemove);
-        } catch (error) {
-            console.error('Error removing bookmark:', error);
-        }
+        const bookmark = bookmarks.find((b) => b.id === bookmarkId);
+        if (!bookmark) return;
+        await changeBookmarks((list) => withoutBookmark(list, bookmark.surahNumber, bookmark.verseNumber));
     };
 
-    const isBookmarked = (surahNumber: number, verseNumber: number): boolean => {
-        return bookmarks.some(b => b.surahNumber === surahNumber && b.verseNumber === verseNumber);
+    const restoreBookmark = async (bookmark: Bookmark) => {
+        await changeBookmarks((list) => withRestoredBookmark(list, bookmark));
     };
+
+    const updateBookmarkNote = async (
+        surahNumber: number, verseNumber: number, note: string, verse?: Pick<VerseInfo, 'surahName' | 'verseText'>,
+    ) => {
+        const info = verse ? { surahNumber, verseNumber, ...verse } : undefined;
+        await changeBookmarks((list) => withNote(list, surahNumber, verseNumber, note, Date.now(), info));
+    };
+
+    const getBookmark = (surahNumber: number, verseNumber: number): Bookmark | undefined =>
+        bookmarksByVerse.get(bookmarkKey({ surahNumber, verseNumber }));
+
+    const isBookmarked = (surahNumber: number, verseNumber: number): boolean => !!getBookmark(surahNumber, verseNumber);
 
     const addToLastRead = useCallback(async (surahNumber: number, verseNumber: number, surahName: string, verseText: string) => {
         if (!surahNumber || !verseNumber || !surahName) {
@@ -309,6 +364,9 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         duaRequests,
         addBookmark,
         removeBookmark,
+        restoreBookmark,
+        updateBookmarkNote,
+        getBookmark,
         isBookmarked,
         addToLastRead,
         addDua,

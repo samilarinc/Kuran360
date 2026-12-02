@@ -11,7 +11,6 @@ import { LoadingView } from '@/components/LoadingView';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme } from '@/contexts/ThemeContext';
-import { useAuth } from '@/contexts/AuthContext';
 import { useUserData } from '@/contexts/UserDataContext';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { useTranslation } from 'react-i18next';
@@ -51,7 +50,6 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
   const { settings, updateSettings } = useSettings();
   const { common } = useTheme();
   const { t } = useTranslation();
-  const { user } = useAuth();
   const { addToLastRead } = useUserData();
   const { audioState, playVerse, stop, setVersesForAutoplay } = useGlobalAudio();
   const flatListRef = useRef<FlatList>(null);
@@ -280,7 +278,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
         isPlaying={isVerseCurrentlyPlaying(item)}
         onPlayPress={handleVersePress}
         surahVerseCount={surah.verses.length > 0 ? surah.verses.length : surah.verseCount}
-        showBookmarkButton={!!user}
+        showBookmarkButton
         navigation={navigation}
         translationOnly={settings.translationOnlyMode}
       />
@@ -358,7 +356,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
                     isPlaying={isVerseCurrentlyPlaying(item)}
                     onPlayPress={handleVersePress}
                     surahVerseCount={surah.verses.length > 0 ? surah.verses.length : surah.verseCount}
-                    showBookmarkButton={!!user}
+                    showBookmarkButton
                     navigation={navigation}
                     translationOnly={settings.translationOnlyMode}
                   />

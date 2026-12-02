@@ -6,12 +6,11 @@ import {
   Platform,
   LayoutChangeEvent,
 } from 'react-native';
-import { Bookmark, Library, Play, Square, BookOpenText } from 'lucide-react-native';
+import { Bookmark, Library, Play, Square, BookOpenText, NotebookPen } from 'lucide-react-native';
 import { Verse as VerseType, WordTranslation } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { useAuth } from '@/contexts/AuthContext';
-import { useUserData } from '@/contexts/UserDataContext';
+import { useVerseBookmark } from '@/hooks/useVerseBookmark';
 import { getFontOption, getArabicFontFamily, DEFAULT_SURAH_FONT_SIZE } from '@/constants/fonts';
 import { FONT_SIZES, arabicMarkRoom } from '@/theme';
 import { useActiveWord } from '@/hooks/useActiveWordIndex';
@@ -19,6 +18,8 @@ import { RecitedBackdrop, SpokenWordMarker, useHiddenWordStyle } from '../Spoken
 import { ArabicText } from '../ArabicText';
 import { WordRootModal } from '../WordRootModal';
 import { VerseRepeatButton } from '../RepeatSheet/VerseRepeatButton';
+import { NoteSheet } from '../NoteSheet';
+import { VerseNote } from '../VerseNote';
 import { useTranslation } from 'react-i18next';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { formatVerseNumber } from '@/utils/numerals';
@@ -165,8 +166,12 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
   const styles = useThemedStyles(createStyles);
   // Matches common.arabicText's fontWeight: '600' below
   const arabicFontFamily = getArabicFontFamily(arabicFontOption, true);
-  const { user } = useAuth();
-  const { addBookmark, removeBookmark, isBookmarked, bookmarks } = useUserData();
+  const canSave = showActions && showBookmarkButton;
+  const saved = useVerseBookmark(
+    verse.surahNumber,
+    verse.number,
+    verse.allTranslations?.[settings.favoriteTranslation] || verse.translation || verse.arabicText,
+  );
   const [selectedWord, setSelectedWord] = useState<WordTranslation | null>(null);
 
   // With the Arabic hidden, the header's font size buttons size the translations instead
@@ -238,29 +243,6 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
     );
   };
 
-  const handleBookmarkToggle = async () => {
-    if (!user || !showBookmarkButton) return;
-
-    const surahName = verse.surahNumber === 1 ? "Al-Fatiha" : `Surah ${verse.surahNumber}`;
-    const verseText = verse.allTranslations?.[settings.favoriteTranslation] || verse.translation || '';
-
-    // Don't proceed if we don't have verse text
-    if (!verseText.trim()) {
-      console.warn('Cannot bookmark verse without text');
-      return;
-    }
-
-    if (isBookmarked(verse.surahNumber, verse.number)) {
-      // Find the bookmark to remove by its ID
-      const bookmark = bookmarks.find(b => b.surahNumber === verse.surahNumber && b.verseNumber === verse.number);
-      if (bookmark) {
-        await removeBookmark(bookmark.id);
-      }
-    } else {
-      await addBookmark(verse.surahNumber, verse.number, surahName, verseText);
-    }
-  };
-
   return (
     <View style={styles.container}>
       <View style={[common.rowBetween, common.mbMd]}>
@@ -270,16 +252,29 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
           </Text>
         </View>
         <View style={common.rowGap}>
-          {showActions && showBookmarkButton && user && (
+          {canSave && (
             <TouchableOpacity
               style={styles.iconButton}
-              onPress={handleBookmarkToggle}
+              onPress={saved.toggleBookmark}
+              accessibilityRole="button"
+              accessibilityLabel={t(saved.bookmarked ? 'bookmarks.unsave' : 'bookmarks.save')}
+              accessibilityState={{ selected: saved.bookmarked }}
             >
               <Bookmark
                 size={18}
-                color={isBookmarked(verse.surahNumber, verse.number) ? theme.accent : theme.iconPrimary}
-                fill={isBookmarked(verse.surahNumber, verse.number) ? theme.accent : 'transparent'}
+                color={saved.bookmarked ? theme.accent : theme.iconPrimary}
+                fill={saved.bookmarked ? theme.accent : 'transparent'}
               />
+            </TouchableOpacity>
+          )}
+          {canSave && (
+            <TouchableOpacity
+              style={styles.iconButton}
+              onPress={saved.openNote}
+              accessibilityRole="button"
+              accessibilityLabel={t(saved.note ? 'noteSheet.editLabel' : 'noteSheet.addLabel')}
+            >
+              <NotebookPen size={17} color={saved.note ? theme.accent : theme.iconPrimary} />
             </TouchableOpacity>
           )}
           {showActions && navigation && (
@@ -336,6 +331,18 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
         <View style={common.gapSm}>
           {renderTranslations()}
         </View>
+
+        {canSave && !!saved.note && <VerseNote note={saved.note} onPress={saved.openNote} />}
+        {saved.noteOpen && (
+          <NoteSheet
+            visible
+            title={saved.reference}
+            initialNote={saved.note}
+            onSave={saved.saveNote}
+            onDelete={saved.deleteNote}
+            onClose={saved.closeNote}
+          />
+        )}
 
         {!translationOnly && renderWordTranslations()}
         {/* Outside renderWordTranslations: the hover-translation line opens it too, with the word boxes off */}
