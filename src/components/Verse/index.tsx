@@ -19,8 +19,6 @@ import { useActiveWord } from '@/hooks/useActiveWordIndex';
 import { RecitedBackdrop, SpokenWordMarker, useHiddenWordStyle } from '../SpokenWordMarker';
 import { ArabicText } from '../ArabicText';
 import { WordRootModal } from '../WordRootModal';
-import { ShareService } from '@/utils/shareUtils';
-import { getSurahsList } from '@/data/quranData';
 import { useTranslation } from 'react-i18next';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { formatVerseNumber } from '@/utils/numerals';
@@ -256,23 +254,6 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
       </View>
     );
   };
-
-  // Web'de meta etiketlerini güncelle
-  useEffect(() => {
-    if (Platform.OS === 'web') {
-      try {
-        ShareService.updateWebMetaForVerse({
-          arabicText: verse.arabicText,
-          translation: verse.allTranslations?.[settings.favoriteTranslation] || verse.translation || '',
-          surahName: getSurahsList()[verse.surahNumber - 1]?.name || t('verse.surahFallback'),
-          surahNumber: verse.surahNumber,
-          verseNumber: verse.number,
-        } as any);
-      } catch (e) {
-        // Sessiz geç
-      }
-    }
-  }, [verse.surahNumber, verse.number, verse.arabicText, verse.allTranslations, verse.translation, settings.favoriteTranslation, t]);
 
   const handleBookmarkToggle = async () => {
     if (!user || !showBookmarkButton) return;

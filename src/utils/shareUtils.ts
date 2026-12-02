@@ -47,51 +47,6 @@ export class ShareService {
     }
 
     /**
-     * Web ortamında (SPA) dinamik meta etiketlerini günceller (Twitter / OG). Bu sadece paylaşılan linki açan kullanıcı için çalışır; 
-     * Twitter botu client-side JS çalıştırmadığı için gerçek kart önizlemesi sunucu-side destek olmadan oluşmaz.
-     */
-    static updateWebMetaForVerse(verse: VerseShareData) {
-        if (Platform.OS !== 'web' || typeof document === 'undefined') return;
-        try {
-            const verseUrl = this.generateVerseUrl(verse.surahNumber, verse.verseNumber);
-            const title = `${verse.surahName} ${verse.verseNumber}. Ayet | Kuran360`;
-            const description = `${verse.translation}`.slice(0, 180);
-            const image = 'https://kuran360.com/social/default-card.png'; // Dinamik üretim için sunucu gerekir
-
-            const setTag = (attr: string, name: string, content: string) => {
-                let el = document.querySelector(`${attr}[name='${name}']`) || document.querySelector(`${attr}[property='${name}']`);
-                if (!el) {
-                    el = document.createElement('meta');
-                    if (attr === 'meta') {
-                        if (name.startsWith('og:')) el.setAttribute('property', name); else el.setAttribute('name', name);
-                    }
-                    document.head.appendChild(el);
-                }
-                el.setAttribute('content', content);
-            };
-
-            setTag('meta', 'twitter:card', 'summary_large_image');
-            setTag('meta', 'twitter:site', '@kuran360');
-            setTag('meta', 'twitter:title', title);
-            setTag('meta', 'twitter:description', description);
-            setTag('meta', 'twitter:image', image);
-            setTag('meta', 'twitter:url', verseUrl);
-
-            setTag('meta', 'og:type', 'article');
-            setTag('meta', 'og:site_name', 'Kuran360');
-            setTag('meta', 'og:title', title);
-            setTag('meta', 'og:description', description);
-            setTag('meta', 'og:image', image);
-            setTag('meta', 'og:url', verseUrl);
-
-            // Document title güncelle
-            document.title = title;
-        } catch (e) {
-            console.log('Meta update hata:', e);
-        }
-    }
-
-    /**
      * Ana ayetin paylaşım metnini oluşturur
      */
     static generateShareText(verseData: VerseShareData): string {
