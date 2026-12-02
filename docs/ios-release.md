@@ -55,6 +55,14 @@ certificate and profiles, as on the Mac. Swift compile errors show up in the bui
 home screen widgets are a WidgetKit extension in `targets/PrayerWidgets`, added by `@bacons/apple-targets`
 on prebuild. None of this could be compiled on Linux, so build and test it on the Mac first.
 
+`modules/quran-speech` is left out of iOS builds for now (`platforms: ["android"]` in its expo-module.config.json):
+its onnxruntime-objc / onnxruntime-c pods download from download.onnxruntime.ai, which since November 2026 answers
+with an azureedge.net certificate, so `pod install` fails. Without the native module `QuranSpeech` is null on iOS
+and the speech features (Verse Shazam, memorization check, dhikr counting by voice, topic search) stay hidden.
+To bring them back, add `"apple"` to `platforms` with `"apple": { "modules": ["QuranSpeechModule"] }` once
+`curl -sI https://download.onnxruntime.ai/pod-archive-onnxruntime-c-1.30.0.zip` works again, or point the pods at
+a self-hosted copy (the iOS xcframework is also in the Microsoft.ML.OnnxRuntime NuGet package).
+
 Before the first build:
 
 1. developer.apple.com → Identifiers → App Groups: register **`group.com.kuran360`** if EAS doesn't create

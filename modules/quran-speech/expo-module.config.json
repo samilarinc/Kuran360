@@ -1,9 +1,10 @@
 {
-  "platforms": ["android", "apple"],
+  "platforms": [
+    "android"
+  ],
   "android": {
-    "modules": ["expo.modules.quranspeech.QuranSpeechModule"]
-  },
-  "apple": {
-    "modules": ["QuranSpeechModule"]
+    "modules": [
+      "expo.modules.quranspeech.QuranSpeechModule"
+    ]
   }
 }
