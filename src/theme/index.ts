@@ -1,6 +1,7 @@
 import type { Palette, ThemeName } from '@msarinc/ui';
 import { FONT_SIZES as BASE_FONT_SIZES } from '@msarinc/theme-core';
 import { Platform } from 'react-native';
+import type { TajweedGroup } from '@/utils/tajweed';
 // Audio file naming format: SSSAAA.mp3 where SSS = surah number, AAA = verse number
 export const AUDIO_FILE_FORMAT = (surahNumber: number, verseNumber: number): string => {
     const surah = surahNumber.toString().padStart(3, '0');
@@ -41,6 +42,8 @@ export interface Theme {
     featuredMuted: string;
     featuredIcon: string;
     featuredIconBackground: string;
+    /** Colored tajweed, one color per rule group (utils/tajweed.ts), in the colored mushafs' tradition */
+    tajweedColors: Record<TajweedGroup, string>;
 }
 
 // Palette: ink green (mushaf binding) + gilding gold, on a paper tone in light and a binding tone in dark
@@ -67,6 +70,17 @@ export const LIGHT_COLORS: Theme = {
     featuredMuted: '#B9CBBF',
     featuredIcon: '#E3C27E',
     featuredIconBackground: '#2C5E49',
+    // Gunne green, kalkale blue, meds in reds, silent letters faded; at least 3.9:1 on paper except the silent gray
+    tajweedColors: {
+        gunne: '#15803D',
+        ihfa: '#C2560C',
+        iklab: '#8B3FB5',
+        idgam: '#0E7490',
+        kalkale: '#2747C7',
+        med: '#D02E5A',
+        uzunMed: '#9F1239',
+        silent: '#858F89',
+    },
 };
 
 export const LIGHTS_OUT_COLORS: Theme = {
@@ -92,6 +106,16 @@ export const LIGHTS_OUT_COLORS: Theme = {
     featuredMuted: '#8E8E93',
     featuredIcon: '#B8913F',
     featuredIconBackground: '#183A2D',
+    tajweedColors: {
+        gunne: '#4FB46F',
+        ihfa: '#D98642',
+        iklab: '#AC7DD1',
+        idgam: '#38AABD',
+        kalkale: '#7B93E6',
+        med: '#E87F9E',
+        uzunMed: '#DB5252',
+        silent: '#6B746F',
+    },
 };
 
 export const DARK_COLORS: Theme = {
@@ -117,6 +141,16 @@ export const DARK_COLORS: Theme = {
     featuredMuted: '#9FBCAD',
     featuredIcon: '#D2A857',
     featuredIconBackground: '#21503D',
+    tajweedColors: {
+        gunne: '#5BCB7E',
+        ihfa: '#F0954A',
+        iklab: '#C08AE8',
+        idgam: '#3FC1D6',
+        kalkale: '#8AA4FF',
+        med: '#FF8FB0',
+        uzunMed: '#F25B5B',
+        silent: '#76817B',
+    },
 };
 
 export { SPACING, RADIUS } from '@msarinc/theme-core';

@@ -18,6 +18,7 @@ import {
     LayoutGrid,
     BookOpenText,
     Smartphone,
+    Palette,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -35,6 +36,7 @@ import { isPrayerNotificationSupported } from '@/services/prayerTimes';
 import { WidgetSettingsSection } from '@/components/WidgetSettingsSection';
 import { AppIconSettingsSection } from '@/components/AppIconSettingsSection';
 import { TafsirSettingsSection } from '@/components/TafsirSettingsSection';
+import { TajweedLegendRow } from '@/components/TajweedLegend';
 
 interface SettingsScreenProps {
     navigation: any;
@@ -230,6 +232,17 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                         iconColor={iconColor}
                         theme={theme}
                     />
+
+                    <SettingItem
+                        title={t('settingsScreen.items.tajweedColorsTitle')}
+                        value={settings.tajweedColors}
+                        onValueChange={(value) => updateSettings({ tajweedColors: value })}
+                        icon={<Palette size={16} color={iconColor} />}
+                        iconColor={iconColor}
+                        theme={theme}
+                    />
+                    {/* The color legend, while the colors are on */}
+                    {settings.tajweedColors && <TajweedLegendRow iconColor={iconColor} />}
 
                     <SettingItem
                         title={t('settingsScreen.items.translationOnlyTitle')}

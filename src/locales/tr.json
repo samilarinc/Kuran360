@@ -1397,6 +1397,7 @@
       "inlineWordTranslationsTitle": "Kelime Üstüne Gelince Çeviri",
       "wordRootsTitle": "Kelime Kökleri",
       "wordRootsWarning": "Önce kelime çevirilerinden birini açın.",
+      "tajweedColorsTitle": "Renkli Tecvit",
       "translationOnlyTitle": "Sadece Meal",
       "paginatedViewTitle": "Sayfalı Görünüm",
       "arabicVerseNumbersTitle": "Arapça Durak Numaraları"
@@ -1513,7 +1514,8 @@
     ],
     "creditsSectionTitle": "Kullanılan Modeller",
     "creditsSectionBullets": [
-      "Ayet Shazam · FastConformer: \"fastconformer-quran-ar\", mohammed (huggingface.co/mohammed/fastconformer-quran-ar). NVIDIA NeMo FastConformer tabanlı, tarteel-ai/everyayah ile eğitilmiş. Lisans: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Değiştirilmeden kullanılmıştır."
+      "Ayet Shazam · FastConformer: \"fastconformer-quran-ar\", mohammed (huggingface.co/mohammed/fastconformer-quran-ar). NVIDIA NeMo FastConformer tabanlı, tarteel-ai/everyayah ile eğitilmiş. Lisans: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Değiştirilmeden kullanılmıştır.",
+      "Tecvit verisi: cpfair/quran-tajweed (github.com/cpfair/quran-tajweed). Lisans: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Uygulamanın Arapça yazımına uyarlanmış, kurallar renk gruplarında birleştirilmiştir."
     ],
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
@@ -2089,6 +2091,44 @@
     },
     "topic": {
       "title": "Konu araması modeli"
+    }
+  },
+  "tajweed": {
+    "legendTitle": "Tecvit Renkleri",
+    "close": "Kapat",
+    "groups": {
+      "gunne": {
+        "name": "Gunne",
+        "hint": "Şeddeli nûn ve mîm, gunneli idğâm: genizden okunur"
+      },
+      "ihfa": {
+        "name": "İhfâ",
+        "hint": "Sakin nûn, tenvin ve mîm gizlenip genizden okunur"
+      },
+      "iklab": {
+        "name": "İklâb",
+        "hint": "Sakin nûn ve tenvin, bâ'dan önce mîm okunur"
+      },
+      "idgam": {
+        "name": "İdğâm",
+        "hint": "Gunnesiz idğâm: harf sonrakine katılır (lâm, râ; mütecânis, mütekârib)"
+      },
+      "kalkale": {
+        "name": "Kalkale",
+        "hint": "Sakin ق ط ب ج د sarsılarak okunur"
+      },
+      "med": {
+        "name": "Med",
+        "hint": "Med-i tabîî: bir elif miktarı uzatılır"
+      },
+      "uzunMed": {
+        "name": "Uzun med",
+        "hint": "Muttasıl, munfasıl, ârız ve lâzım med: daha uzun çekilir"
+      },
+      "silent": {
+        "name": "Okunmayan harf",
+        "hint": "Vasıl elifi, şemsî lâm ve yazılıp okunmayan harfler"
+      }
     }
   },
   "tafsir": {
