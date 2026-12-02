@@ -103,11 +103,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             ...common.smallText,
             lineHeight: FONT_SIZES.small * 1.4,
         },
-        removeButton: {
-            padding: SPACING.xs,
-            backgroundColor: theme.accent,
-            borderRadius: 6,
-        },
         timeText: {
             ...common.smallText,
             fontStyle: 'italic',

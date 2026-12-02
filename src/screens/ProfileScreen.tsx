@@ -9,7 +9,7 @@ import { useUserData } from '@/contexts/UserDataContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { MenuListRow } from '@/components/MenuListRow';
 import { isAdminUid } from '@/constants/admin';
-import { Bug, CloudUpload } from 'lucide-react-native';
+import { Bookmark, Bug, CloudUpload } from 'lucide-react-native';
 import { GoogleLogo } from '@/components/GoogleLogo';
 import { RADIUS, SPACING } from '@/theme';
 import { createStyles } from './ProfileScreen.styles';
@@ -20,7 +20,7 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
         appleSignInAvailable, googleSignInAvailable, deleteAccount,
     } = useAuth();
     const [isDeleting, setIsDeleting] = useState(false);
-    const { bookmarks, lastRead, removeBookmark } = useUserData();
+    const { bookmarks, lastRead } = useUserData();
     const { theme, common, isDarkMode } = useTheme();
     const { t, i18n } = useTranslation();
     const styles = useThemedStyles(createStyles);
@@ -93,14 +93,6 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
         setNewDisplayName('');
     };
 
-    const handleBookmarkPress = (bookmark: any) => {
-        // Navigate to the specific verse
-        navigation.navigate('SurahDetail', {
-            surah: { number: bookmark.surahNumber, name: bookmark.surahName, verseCount: 0, verses: [] },
-            verseIndex: bookmark.verseNumber - 1
-        });
-    };
-
     const handleLastReadPress = (lastReadItem: any) => {
         // Navigate to the specific verse
         navigation.navigate('SurahDetail', {
@@ -108,28 +100,6 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             verseIndex: lastReadItem.verseNumber - 1
         });
     };
-
-    const renderBookmark = ({ item }: { item: any }) => (
-        <TouchableOpacity
-            style={[common.listItem, common.gapSm]}
-            onPress={() => handleBookmarkPress(item)}
-        >
-            <View style={common.flex1}>
-                <Text style={[common.textStrong, common.mbXs]}>
-                    {t('profileScreen.verseLabel', { surahName: item.surahName, verseNumber: item.verseNumber })}
-                </Text>
-                <Text style={styles.listItemSubtitle} numberOfLines={2}>
-                    {item.verseText}
-                </Text>
-            </View>
-            <TouchableOpacity
-                style={styles.removeButton}
-                onPress={() => removeBookmark(item.id)}
-            >
-                <Text style={common.text}>✕</Text>
-            </TouchableOpacity>
-        </TouchableOpacity>
-    );
 
     const renderLastRead = ({ item }: { item: any }) => (
         <TouchableOpacity
@@ -250,19 +220,16 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                             containerStyle={common.mtMd}
                         />
 
-                        {/* Bookmarks Section */}
-                        <View style={styles.section}>
-                            <Text style={[common.title, common.mbMd]}>{t('profileScreen.bookmarksTitle', { count: bookmarks.length })}</Text>
-                            {bookmarks.length > 0 ? (
-                                bookmarks.map((item) => (
-                                    <View key={`${item.surahNumber}-${item.verseNumber}`}>
-                                        {renderBookmark({ item })}
-                                    </View>
-                                ))
-                            ) : (
-                                <Text style={styles.emptyText}>{t('profileScreen.noBookmarks')}</Text>
-                            )}
-                        </View>
+                        {/* Saved verses and notes have their own screen */}
+                        <MenuListRow
+                            variant="card"
+                            icon={<Bookmark size={26} color={theme.primary} />}
+                            iconColor={theme.primary + '15'}
+                            title={t('screenTitles.bookmarks')}
+                            subtitle={bookmarks.length > 0 ? t('bookmarks.count', { count: bookmarks.length }) : t('bookmarks.emptyTitle')}
+                            onPress={() => navigation.navigate('Bookmarks')}
+                            containerStyle={common.mtMd}
+                        />
 
                         {/* Last Read Section */}
                         <View style={styles.section}>

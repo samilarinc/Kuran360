@@ -108,7 +108,10 @@ export interface Bookmark {
   surahName: string;
   verseText: string;
   createdAt: number;
+  /** The verse's own note (at most NOTE_MAX_LENGTH characters) */
   note?: string;
+  /** When the note last changed; merging keeps the newest note */
+  updatedAt?: number;
 }
 
 export interface LastRead {

@@ -18,7 +18,6 @@ import { Verse as VerseType } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { useAuth } from '@/contexts/AuthContext';
 import logger from '@/utils/logger';
 import { formatVerseNumber } from '@/utils/numerals';
 import { createStyles } from './index.styles';
@@ -46,7 +45,6 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
     const { common } = useTheme();
     const { audioState, toggleVerse } = useGlobalAudio();
     const { t } = useTranslation();
-    const { user } = useAuth();
     const [currentVerseIndex, setCurrentVerseIndex] = useState(initialVerseIndex);
     const [isInitialized, setIsInitialized] = useState(false);
     const lastInitializedSurah = useRef<number | null>(null);
@@ -406,7 +404,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
                                         isPlaying={index === currentVerseIndex && audioState?.currentVerse?.id === verse.id && audioState?.isPlaying}
                                         onPlayPress={toggleVerse}
                                         surahVerseCount={verses.length}
-                                        showBookmarkButton={!!user}
+                                        showBookmarkButton
                                         navigation={navigation}
                                         translationOnly={translationOnly}
                                     />
