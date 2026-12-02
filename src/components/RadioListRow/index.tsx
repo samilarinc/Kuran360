@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Check } from 'lucide-react-native';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { SPACING, Theme } from '@/theme';
 
@@ -13,13 +14,15 @@ interface RadioListRowProps {
     accessory?: React.ReactNode;
     /** A separate control after the row, e.g. a play button; tapping it doesn't choose the row */
     action?: React.ReactNode;
+    /** A checkbox instead of the radio, for lists where several can be chosen */
+    checkbox?: boolean;
 }
 
 /**
  * One choice in a settings list: lined up with the switch rows (same padding and hairline separator), the shared
  * picker radio on the left and a tinted background when chosen.
  */
-export const RadioListRow: React.FC<RadioListRowProps> = ({ title, selected, onPress, note, accessory, action }) => {
+export const RadioListRow: React.FC<RadioListRowProps> = ({ title, selected, onPress, note, accessory, action, checkbox }) => {
     const { common } = useTheme();
     const styles = useThemedStyles(createStyles);
 
@@ -29,12 +32,18 @@ export const RadioListRow: React.FC<RadioListRowProps> = ({ title, selected, onP
                 style={styles.choose}
                 onPress={onPress}
                 activeOpacity={0.7}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
+                accessibilityRole={checkbox ? 'checkbox' : 'radio'}
+                accessibilityState={checkbox ? { checked: selected } : { selected }}
             >
-                <View style={[common.pickerRadio, selected && common.pickerRadioSelected]}>
-                    {selected && <View style={common.pickerRadioDot} />}
-                </View>
+                {checkbox ? (
+                    <View style={[common.checkbox, styles.checkbox, selected && common.selected]}>
+                        {selected && <Check size={11} color="#FFFFFF" strokeWidth={3} />}
+                    </View>
+                ) : (
+                    <View style={[common.pickerRadio, selected && common.pickerRadioSelected]}>
+                        {selected && <View style={common.pickerRadioDot} />}
+                    </View>
+                )}
                 <View style={common.flex1}>
                     <Text style={[styles.title, selected && styles.titleSelected]} numberOfLines={1}>
                         {title}
@@ -62,6 +71,12 @@ const createStyles = (theme: Theme, common: CommonStyles) =>
             paddingHorizontal: SPACING.md,
             borderBottomWidth: StyleSheet.hairlineWidth,
             borderBottomColor: theme.border + '30',
+        },
+        // The radio's size, so checkbox and radio lists line up
+        checkbox: {
+            width: 18,
+            height: 18,
+            borderRadius: 4,
         },
         rowSelected: {
             backgroundColor: theme.primary + '10',

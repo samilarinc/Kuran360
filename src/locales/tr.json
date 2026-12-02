@@ -1408,8 +1408,10 @@
       "imageFont": "Paylaşım görseli"
     },
     "translations": {
-      "selectAll": "Tümünü Seç",
-      "selectDefault": "Varsayılan"
+      "selectAll": "Tümünü seç",
+      "selectDefault": "Varsayılan",
+      "selectedCount": "{{count}} meal seçili",
+      "favorite": "Favori meal yap"
     },
     "dataUpToDate": "Meal verileri güncel (v3.1)",
     "updateButton": "Meal Verilerini Güncelle"
@@ -1526,7 +1528,8 @@
           "Ayarlar sayfası sadeleşti: açıklama yazıları kaldırıldı, yalnızca gerekli uyarılar kaldı; satırlar daha derli toplu, okuyucu listesi yenilendi",
           "Ayet Shazam'da yalnızca hızlı FastConformer modeli kaldı; web'de daha önce indirilen Whisper modelleri Veri Yönetimi'nden silinebilir",
           "Yazı tipi, tefsir ve okuyucu seçimi aynı sade listeye geçti; yazı tiplerini örnek besmeleyle karşılaştırabilirsiniz",
-          "Veri Yönetimi sadeleşti: her öğe tek satır, boyutu ve indirme, silme ya da güncelleme düğmesi yanında; toplam kullanım sayfanın başında"
+          "Veri Yönetimi sadeleşti: her öğe tek satır, boyutu ve indirme, silme ya da güncelleme düğmesi yanında; toplam kullanım sayfanın başında",
+          "Meal seçimi de aynı sade listeye geçti; favori meali yanındaki yıldızla seçin"
         ]
       },
       {
