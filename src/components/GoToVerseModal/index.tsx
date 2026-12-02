@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, Text, Modal, TouchableOpacity, ScrollView, SafeAreaView, TextInput, StyleSheet } from 'react-native';
+import { View, Text, Modal, TouchableOpacity, ScrollView, TextInput, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Verse as VerseType } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles, Theme, CommonStyles } from '@/contexts/ThemeContext';
@@ -65,7 +66,7 @@ export const GoToVerseModal: React.FC<GoToVerseModalProps> = ({
             onRequestClose={onClose}
         >
             <View style={common.pickerOverlay}>
-                <SafeAreaView style={common.modalContainerCentered}>
+                <SafeAreaView edges={['bottom', 'left', 'right']} style={common.modalContainerCentered}>
                     {/* Header */}
                     <View style={common.pickerHeader}>
                         <Text style={common.pickerHeaderTitle}>{t('goToVerse.title')}</Text>

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, SafeAreaView, ScrollView, Alert, Platform, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, Alert, Platform, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { ACTION_WIDTH, DownloadItem } from '@/components/DownloadItem';
@@ -161,7 +162,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
         (topicModel ? TOPIC_MODEL_SIZE_MB : 0);
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             <AppHeader
                 title={t('screenTitles.dataManagement')}
                 showBackButton={true}

@@ -69,7 +69,7 @@ export const DhikrTargetPicker: React.FC<DhikrTargetPickerProps> = ({ value, onC
     );
 };
 
-const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
+const createStyles = (_theme: Theme, common: CommonStyles) => StyleSheet.create({
     container: {
         gap: SPACING.sm,
     },

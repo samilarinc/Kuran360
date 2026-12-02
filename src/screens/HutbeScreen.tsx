@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { View, Text, SafeAreaView, Platform, Dimensions, StyleSheet } from 'react-native';
+import { View, Text, Platform, Dimensions, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
@@ -37,7 +38,7 @@ export const HutbeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
 
     if (exists === false) {
         return (
-            <SafeAreaView style={common.container}>
+            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
                 <AppHeader
                     title={t('hutbeScreen.errorTitle')}
                     showBackButton={true}
@@ -60,7 +61,7 @@ export const HutbeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     }
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             <AppHeader
                 title={t('screenTitles.hutbe')}
                 showBackButton={true}
@@ -97,7 +98,7 @@ export const HutbeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     );
 };
 
-const createStyles = (theme: Theme, common: CommonStyles) => {
+const createStyles = (_theme: Theme, common: CommonStyles) => {
 
     return StyleSheet.create({
         mobileContainer: {

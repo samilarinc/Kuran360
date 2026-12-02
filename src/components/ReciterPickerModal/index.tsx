@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Modal, TouchableOpacity, ScrollView, SafeAreaView, StyleSheet } from 'react-native';
+import { View, Text, Modal, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Volume2 } from 'lucide-react-native';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -36,7 +37,7 @@ export const ReciterPickerModal: React.FC<ReciterPickerModalProps> = ({ visible,
     return (
         <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
             <View style={common.pickerOverlay}>
-                <SafeAreaView style={common.modalContainerCentered}>
+                <SafeAreaView edges={['bottom', 'left', 'right']} style={common.modalContainerCentered}>
                     <View style={common.pickerHeader}>
                         <Text style={common.pickerHeaderTitle}>{t('reciterSelector.title')}</Text>
                         <TouchableOpacity onPress={onClose} style={common.pickerCloseButton}>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, SafeAreaView, TouchableOpacity, Image, ScrollView, TextInput, Alert, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, Image, ScrollView, TextInput, Alert, Platform } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
@@ -151,7 +152,7 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     );
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             <AppHeader
                 title={t('screenTitles.profile')}
                 showBackButton

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, FlatList, TextInput, SafeAreaView } from 'react-native';
+import { View, Text, FlatList, TextInput } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
@@ -25,7 +26,7 @@ export const ForumThreadScreen: React.FC<{ navigation: any; route: any }> = ({ n
 
   const styles = useTheme().common;
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.container}>
       <AppHeader
         title={t('screenTitles.forumThread')}
         showBackButton={true}

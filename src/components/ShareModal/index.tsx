@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, Modal, ScrollView, SafeAreaView, Platform, Alert, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Modal, ScrollView, Platform, Alert, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { BookOpen, Ruler, ListOrdered, Minus, Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -159,7 +160,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
       onRequestClose={onClose}
     >
       <View style={common.modalOverlayBottom}>
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.container}>
           <View style={styles.modal}>
             {/* Header */}
             <View style={common.modalHeader}>

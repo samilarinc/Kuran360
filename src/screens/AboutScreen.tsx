@@ -1,5 +1,5 @@
 import React from 'react';
-import { SafeAreaView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Mail, CodeXml, Droplet, Globe } from 'lucide-react-native';
 import { GitHubLogo, LinkedInLogo } from '@/components/BrandLogos';
 import { useTranslation } from 'react-i18next';
@@ -64,7 +64,7 @@ export const AboutScreen: React.FC<AboutScreenProps> = ({ navigation }) => {
     const { t } = useTranslation();
     const { common: styles } = useTheme();
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.container}>
             <AppHeader
                 title={t('screenTitles.about')}
                 showBackButton={true}

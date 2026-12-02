@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, SafeAreaView, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Mic, Square, Play, RotateCcw, Boxes, TriangleAlert, ChevronLeft, ChevronRight, Eye, EyeOff, ChevronDown, Flag, Volume2, Lightbulb, Info, ChevronsLeft } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
@@ -215,11 +216,11 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
         />
     );
 
-    if (!restored) return <SafeAreaView style={common.container}>{header}</SafeAreaView>;
+    if (!restored) return <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>{header}</SafeAreaView>;
 
     if (!isDataAvailable) {
         return (
-            <SafeAreaView style={common.container}>
+            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
                 {header}
                 <DownloadRequired
                     title={t('memorization.downloadTitle')}
@@ -319,7 +320,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
     );
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             {header}
             <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
                 {support && !support.secureContext && (

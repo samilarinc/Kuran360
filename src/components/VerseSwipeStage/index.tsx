@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, LayoutChangeEvent, PanResponder, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { Animated, Easing, LayoutChangeEvent, PanResponder, StyleProp, StyleSheet, ViewStyle } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
 

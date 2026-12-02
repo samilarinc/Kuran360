@@ -1,12 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-    View,
-    SafeAreaView,
-    TouchableOpacity,
-    Dimensions,
-    Animated,
-    ScrollView,
-} from 'react-native';
+import { View, TouchableOpacity, Dimensions, Animated, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Shuffle } from 'lucide-react-native';
 import { Verse } from '@/components/Verse';
@@ -170,7 +164,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
 
     if (!isDataAvailable) {
         return (
-            <SafeAreaView style={common.container}>
+            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
                 <AppHeader
                     title={t('screenTitles.randomVerse')}
                     showBackButton={true}
@@ -194,7 +188,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
 
     if (isLoading) {
         return (
-            <SafeAreaView style={common.container}>
+            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
                 <LoadingView text={t('randomVerseScreen.loading')} />
             </SafeAreaView>
         );
@@ -202,7 +196,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
 
     if (!currentVerse) {
         return (
-            <SafeAreaView style={common.container}>
+            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
                 <ErrorView
                     text={t('randomVerseScreen.loadError')}
                     retryText={t('randomVerseScreen.retry')}
@@ -213,7 +207,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
     }
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             {/* Header */}
             <AppHeader
                 title={t('screenTitles.randomVerse')}

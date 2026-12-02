@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useIsRestoredScreen, useScreenScroll, useScreenState } from '@/hooks/useScreenState';
-import { SafeAreaView, ScrollView, Alert, StyleSheet } from 'react-native';
+import { ScrollView, Alert, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -177,7 +178,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
 
         let bestMatch: { index: number; distance: number } | null = null;
         for (let i = 0; i <= normalizedText.length - normalizedQuery.length; i++) {
-            const substring = normalizedText.substr(i, normalizedQuery.length);
+            const substring = normalizedText.slice(i, i + normalizedQuery.length);
             const distance = calculateSimilarity(normalizedQuery, substring);
             if (distance <= maxDistance && (!bestMatch || distance < bestMatch.distance)) {
                 bestMatch = { index: i, distance };
@@ -324,7 +325,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
 
     if (!isDataAvailable) {
         return (
-            <SafeAreaView style={common.container}>
+            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
                 <AppHeader
                     title={t('searchScreen.title')}
                     showBackButton={true}
@@ -353,7 +354,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
     };
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             <AppHeader
                 title={t('searchScreen.title')}
                 showBackButton={true}

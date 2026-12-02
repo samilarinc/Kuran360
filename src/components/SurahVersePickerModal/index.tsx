@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, Text, Modal, TouchableOpacity, ScrollView, SafeAreaView, TextInput, StyleSheet } from 'react-native';
+import { View, Text, Modal, TouchableOpacity, ScrollView, TextInput, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Minus, Plus, Play } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
 import { getSurahsList } from '@/data/quranData';
@@ -158,7 +159,7 @@ export const SurahVersePickerModal: React.FC<SurahVersePickerModalProps> = ({
     return (
         <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={onClose}>
             <View style={common.pickerOverlay}>
-                <SafeAreaView style={[common.modalContainerCentered, styles.container]}>
+                <SafeAreaView edges={['bottom', 'left', 'right']} style={[common.modalContainerCentered, styles.container]}>
                     <View style={common.pickerHeader}>
                         <Text style={common.pickerHeaderTitle}>{title ?? t('memorization.picker.title')}</Text>
                         <TouchableOpacity onPress={onClose} style={common.pickerCloseButton}>

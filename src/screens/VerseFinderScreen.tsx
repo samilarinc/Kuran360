@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useScreenScroll, useScreenState } from '@/hooks/useScreenState';
-import { View, Text, TouchableOpacity, SafeAreaView, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Mic, Square, Play, RotateCcw, Boxes, TriangleAlert, FileUp, Info } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
@@ -298,7 +299,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
 
     if (!isDataAvailable) {
         return (
-            <SafeAreaView style={common.container}>
+            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
                 {header}
                 <DownloadRequired
                     title={t('verseFinder.downloadTitle')}
@@ -354,7 +355,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                 : t('verseFinder.tapToStart');
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             {header}
             <ScrollView {...scroll} contentContainerStyle={styles.content}>
                 {support && !support.secureContext && (

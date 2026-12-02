@@ -1,16 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-    View,
-    Text,
-    FlatList,
-    TouchableOpacity,
-    ActivityIndicator,
-    TextInput,
-    Modal,
-    SafeAreaView,
-    Platform,
-    Alert
-} from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, TextInput, Modal, Platform, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -100,7 +90,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
         ]);
     };
 
-    const onDateChange = (event: any, selectedDate?: Date) => {
+    const onDateChange = (_event: any, selectedDate?: Date) => {
         setShowDatePicker(Platform.OS === 'ios');
         if (selectedDate) {
             const currentDeadline = newDeadline || new Date();
@@ -112,7 +102,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
         }
     };
 
-    const onTimeChange = (event: any, selectedTime?: Date) => {
+    const onTimeChange = (_event: any, selectedTime?: Date) => {
         setShowTimePicker(Platform.OS === 'ios');
         if (selectedTime) {
             const currentDeadline = newDeadline || new Date();
@@ -156,7 +146,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
     };
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             <AppHeader
                 title={t('screenTitles.hatim')}
                 showBackButton={true}

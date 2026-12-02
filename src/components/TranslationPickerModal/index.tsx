@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, Modal, TouchableOpacity, ScrollView, SafeAreaView, TextInput } from 'react-native';
+import { View, Text, Modal, TouchableOpacity, ScrollView, TextInput } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/contexts/ThemeContext';
 
@@ -45,7 +46,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
     return (
         <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
             <View style={common.pickerOverlay}>
-                <SafeAreaView style={common.modalContainerCentered}>
+                <SafeAreaView edges={['bottom', 'left', 'right']} style={common.modalContainerCentered}>
                     <View style={common.pickerHeader}>
                         <Text style={common.pickerHeaderTitle}>{title}</Text>
                         <TouchableOpacity onPress={onClose} style={common.pickerCloseButton}>

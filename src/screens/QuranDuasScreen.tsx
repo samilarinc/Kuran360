@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Modal, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronDown, Tags, Users } from 'lucide-react-native';
@@ -117,7 +118,7 @@ export const QuranDuasScreen: React.FC<QuranDuasScreenProps> = ({ navigation, is
     const verseCount = QURAN_DUAS.reduce((sum, d) => sum + duaVerseNumbers(d).length, 0);
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
             <AppHeader
                 title={t('quranDuas.title')}
                 showBackButton

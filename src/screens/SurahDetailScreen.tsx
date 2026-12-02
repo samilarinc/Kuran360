@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { View, FlatList, ScrollView, SafeAreaView, Platform } from 'react-native';
+import { View, FlatList, ScrollView, Platform } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { FontSizeToggle } from '@msarinc/ui';
 import { Verse } from '@/components/Verse';
 import { PaginatedVerseView } from '@/components/PaginatedVerseView';
@@ -293,7 +294,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
   const increaseFontSize = () => updateSettings({ surahFontSize: Math.min(SURAH_FONT_SIZE.max, fontSize + SURAH_FONT_SIZE.step) });
 
   return (
-    <SafeAreaView style={common.container}>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
       {loading ? (
         <LoadingView
           text={t('surahDetailScreen.loadingVerses')}
