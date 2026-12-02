@@ -5,7 +5,7 @@ import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext
 import { Hatim, HatimPart } from '@/types';
 import { AppButton } from '@/components/AppButton';
 import { canManageHatim } from '@/services/HatimService';
-import { SPACING, FONT_SIZES, Theme } from '@/theme';
+import { SPACING, FONT_SIZES, Theme, RADIUS } from '@/theme';
 
 interface PartActionModalProps {
     visible: boolean;
@@ -198,7 +198,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             width: 60,
             height: 40,
             borderWidth: 1,
-            borderRadius: 8,
+            borderRadius: RADIUS.sm,
             marginHorizontal: SPACING.md,
             textAlign: 'center',
             fontSize: FONT_SIZES.medium,

@@ -4,7 +4,7 @@ import { View, Text, Modal, TouchableOpacity, ScrollView, SafeAreaView, TextInpu
 import { Verse as VerseType } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles, Theme, CommonStyles } from '@/contexts/ThemeContext';
-import { FONT_SIZES, SPACING } from '@/theme';
+import { FONT_SIZES, SPACING, RADIUS } from '@/theme';
 
 interface GoToVerseModalProps {
     visible: boolean;
@@ -192,7 +192,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
         paddingVertical: SPACING.sm,
         paddingHorizontal: SPACING.md,
         backgroundColor: theme.primary + '20',
-        borderRadius: 6,
+        borderRadius: RADIUS.sm,
         minWidth: 70,
         alignItems: 'center',
     },

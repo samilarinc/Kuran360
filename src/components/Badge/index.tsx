@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleProp, ViewStyle, TextStyle, StyleSheet } from 'react-native';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { SPACING, Theme } from '@/theme';
+import { SPACING, Theme, FONT_SIZES } from '@/theme';
 
 export type BadgeVariant = 'solid' | 'tint';
 export type BadgeShape = 'rounded' | 'pill';
@@ -48,7 +48,7 @@ export const Badge: React.FC<BadgeProps> = ({
                 style={[
                     styles.text,
                     size === 'small' ? styles.textSmall : styles.textMedium,
-                    { color: variant === 'solid' ? '#FFFFFF' : baseColor },
+                    { color: variant === 'solid' ? theme.headerText : baseColor },
                     textStyle,
                 ]}
             >
@@ -83,6 +83,6 @@ const createStyles = (_theme: Theme) => StyleSheet.create({
         fontWeight: '700',
     },
     textMedium: {
-        fontSize: 12,
+        fontSize: FONT_SIZES.small,
     },
 });

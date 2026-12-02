@@ -17,7 +17,7 @@ import { formatVerseNumber } from '@/utils/numerals';
 import { MAX_SHARE_VERSES, buildVerseRangeShareData, getMaxRangeEnd, getVerseLabel } from '@/utils/verseRange';
 import { getFontOption, getArabicFontFamily } from '@/constants/fonts';
 import { ArabicText } from '../ArabicText';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 
 interface ShareModalProps {
   isVisible: boolean;
@@ -325,7 +325,7 @@ const createStyles = (theme: Theme) => {
   versePreview: {
     marginVertical: SPACING.md,
     padding: SPACING.md,
-    borderRadius: 12,
+    borderRadius: RADIUS.md,
     backgroundColor: theme.surface,
   },
   arabicText: {
@@ -360,7 +360,7 @@ const createStyles = (theme: Theme) => {
     paddingVertical: SPACING.md,
     paddingHorizontal: SPACING.md,
     marginBottom: SPACING.sm,
-    borderRadius: 12,
+    borderRadius: RADIUS.md,
     backgroundColor: theme.cardBackground,
   },
   platformName: {
@@ -370,7 +370,7 @@ const createStyles = (theme: Theme) => {
     color: theme.text,
   },
   arrow: {
-    fontSize: 20,
+    fontSize: FONT_SIZES.large,
     fontWeight: '300',
     color: theme.textSecondary,
   },

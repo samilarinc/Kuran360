@@ -6,7 +6,7 @@ import { ShareModal } from '@/components/ShareModal';
 import { AppButton } from '@/components/AppButton';
 import { ArabicText } from '@/components/ArabicText';
 import { Badge } from '@/components/Badge';
-import { SPACING, FONT_SIZES, Theme } from '@/theme';
+import { SPACING, FONT_SIZES, Theme, RADIUS } from '@/theme';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { Verse as VerseType, VerseShareData } from '@/types';
@@ -188,7 +188,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
         marginTop: SPACING.xs,
         marginBottom: SPACING.xs,
         padding: SPACING.md,
-        borderRadius: 12,
+        borderRadius: RADIUS.md,
         borderLeftWidth: 4,
         borderLeftColor: theme.primary,
         ...shadow({ opacity: 0.1, radius: 2, offset: { width: 0, height: 1 }, elevation: 2 }),

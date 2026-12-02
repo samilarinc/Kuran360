@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, SafeAreaView, ScrollView, StyleSheet } fr
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 
 interface UmrahDuasScreenProps {
     onNavigate: () => void;
@@ -346,7 +346,7 @@ const createStyles = (theme: Theme) => {
     },
     duasContainer: {
         marginTop: SPACING.sm,
-        borderRadius: 12,
+        borderRadius: RADIUS.md,
         overflow: 'hidden',
         backgroundColor: theme.surface,
     },

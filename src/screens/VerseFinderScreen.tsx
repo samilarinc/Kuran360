@@ -401,7 +401,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                         <View style={[styles.buttonRow, common.mtMd]}>
                             <AppButton
                                 title={t('verseFinder.manageModels')}
-                                icon={<Boxes size={16} color={activeModel ? theme.primary : '#FFFFFF'} />}
+                                icon={<Boxes size={16} color={activeModel ? theme.primary : theme.headerText} />}
                                 variant={activeModel ? 'outline' : 'primary'}
                                 size="small"
                                 onPress={() => setManagerVisible(true)}
@@ -440,8 +440,8 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                         accessibilityLabel={phase === 'recording' ? t('verseFinder.stop') : t('verseFinder.start')}
                     >
                         {phase === 'recording'
-                            ? <Square size={40} color="#fff" fill="#fff" />
-                            : <Mic size={48} color="#fff" />}
+                            ? <Square size={40} color={theme.headerText} fill={theme.headerText} />
+                            : <Mic size={48} color={theme.headerText} />}
                     </TouchableOpacity>
                     <Text style={styles.micHint}>{support && !support.microphone ? t('verseFinder.errors.unsupported') : micHint}</Text>
                     {phase === 'recording' && (

@@ -9,7 +9,7 @@ import { getSurahName } from '@/utils/surahName';
 import { getSpacedArabicText, getWordSegments } from '@/utils/arabicText';
 import { formatVerseNumber, VerseNumberStyle } from '@/utils/numerals';
 import { Verse, Surah } from '@/types';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 
 export interface SearchResult {
     verse: Verse;
@@ -103,7 +103,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
     return StyleSheet.create({
         resultItem: {
             backgroundColor: theme.cardBackground,
-            borderRadius: 12,
+            borderRadius: RADIUS.md,
             padding: SPACING.md,
             marginBottom: SPACING.md,
             borderLeftWidth: 4,

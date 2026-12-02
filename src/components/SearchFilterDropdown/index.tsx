@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { useThemedStyles, useTheme } from '@/contexts/ThemeContext';
-import { SPACING, Theme } from '@/theme';
+import { SPACING, Theme, RADIUS } from '@/theme';
 
 interface SearchFilterDropdownProps {
     children: React.ReactNode;
@@ -28,7 +28,7 @@ export const SearchFilterDropdown: React.FC<SearchFilterDropdownProps> = ({ chil
 const createStyles = (theme: Theme) => StyleSheet.create({
     surahDropdown: {
         backgroundColor: theme.cardBackground,
-        borderRadius: 8,
+        borderRadius: RADIUS.sm,
         marginTop: SPACING.xs,
         borderWidth: 1,
         borderColor: theme.border,

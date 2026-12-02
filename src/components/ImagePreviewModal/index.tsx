@@ -310,7 +310,7 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
                                         disabled={isGenerating}
                                     >
                                         <View>
-                                            <Sun size={16} color={mode === 'light' ? '#fff' : theme.text} />
+                                            <Sun size={16} color={mode === 'light' ? theme.headerText : theme.text} />
                                         </View>
                                         <Text style={[
                                             common.actionButtonText,
@@ -328,7 +328,7 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
                                         disabled={isGenerating}
                                     >
                                         <View>
-                                            <Moon size={16} color={mode === 'dark' ? '#fff' : theme.text} />
+                                            <Moon size={16} color={mode === 'dark' ? theme.headerText : theme.text} />
                                         </View>
                                         <Text style={[
                                             common.actionButtonText,

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useThemedStyles, useTheme } from '@/contexts/ThemeContext';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 
 interface SearchHistoryBarProps {
     visible: boolean;
@@ -55,7 +55,7 @@ const createStyles = (theme: Theme) => {
             backgroundColor: theme.background,
             paddingHorizontal: SPACING.sm,
             paddingVertical: SPACING.xs,
-            borderRadius: 20,
+            borderRadius: RADIUS.lg,
             marginRight: SPACING.xs,
             borderWidth: 1,
             borderColor: theme.border,

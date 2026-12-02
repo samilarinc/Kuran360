@@ -11,7 +11,7 @@ import { db } from '@/services/firebase';
 // Same limits as the duaRequests rule in firestore.rules
 const MAX_NAME_LENGTH = 100;
 const MAX_TOPIC_LENGTH = 1000;
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 
 interface DuaRequestScreenProps {
     navigation: any;
@@ -152,7 +152,7 @@ export const DuaRequestScreen: React.FC<DuaRequestScreenProps> = ({ navigation, 
                         disabled={isSubmitting}
                     >
                         {isSubmitting ? (
-                            <ActivityIndicator color="#FFFFFF" />
+                            <ActivityIndicator color={theme.headerText} />
                         ) : (
                             <Text style={[common.textStrong, common.buttonTextPrimary]}>{t('duaRequestScreen.submit')}</Text>
                         )}
@@ -192,7 +192,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             textAlignVertical: 'top',
         },
         submitButton: {
-            borderRadius: 12,
+            borderRadius: RADIUS.md,
             padding: SPACING.lg,
             alignItems: 'center',
             marginTop: SPACING.md,

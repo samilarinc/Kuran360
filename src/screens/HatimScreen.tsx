@@ -334,7 +334,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                                 disabled={creating}
                             >
                                 {creating ? (
-                                    <ActivityIndicator size="small" color="#fff" />
+                                    <ActivityIndicator size="small" color={theme.headerText} />
                                 ) : (
                                     <Text style={common.buttonTextPrimary}>{t('hatimScreen.create')}</Text>
                                 )}

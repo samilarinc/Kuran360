@@ -324,9 +324,9 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
             onPress={() => onPlayPress(verse)}
           >
             {isPlaying ? (
-              <Square size={20} color="#fff" fill="#fff" />
+              <Square size={20} color={theme.headerText} fill={theme.headerText} />
             ) : (
-              <Play size={22} color="#fff" fill="#fff" />
+              <Play size={22} color={theme.headerText} fill={theme.headerText} />
             )}
           </TouchableOpacity>
         </View>

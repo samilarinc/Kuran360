@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Theme } from '@/theme';
+import { Theme, FONT_SIZES, RADIUS } from '@/theme';
 import type { CommonStyles } from '@/contexts/ThemeContext';
 import { shadow } from '@msarinc/ui';
 
@@ -14,19 +14,19 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             ...shadow({ opacity: 0.1, radius: 4, offset: { width: 0, height: 2 }, elevation: 4 }),
         },
         infoTitle: {
-            fontSize: 20,
+            fontSize: FONT_SIZES.large,
             fontWeight: 'bold',
-            color: '#FFF',
+            color: theme.headerText,
             marginBottom: 4,
         },
         infoDetail: {
-            fontSize: 16,
+            fontSize: FONT_SIZES.medium,
             color: 'rgba(255,255,255,0.9)',
         },
         nearNotice: {
             marginTop: 16,
             padding: 16,
-            borderRadius: 12,
+            borderRadius: RADIUS.md,
             borderWidth: 1,
             borderColor: theme.warning,
             backgroundColor: theme.warning + '1A',
@@ -53,7 +53,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             textAlign: 'center',
         },
         hintText: {
-            fontSize: 16,
+            fontSize: FONT_SIZES.medium,
             color: theme.textSecondary,
             textAlign: 'center',
         },

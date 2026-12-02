@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { ModernSwitch } from '../ModernSwitch';
-import { Theme, SPACING } from '@/theme';
+import { Theme, SPACING, RADIUS } from '@/theme';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 
 interface SettingItemProps {
@@ -79,7 +79,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         settingIconWrap: {
             width: 30,
             height: 30,
-            borderRadius: 8,
+            borderRadius: RADIUS.sm,
             justifyContent: 'center',
             alignItems: 'center',
             marginRight: SPACING.md,

@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { SPACING, FONT_SIZES, Theme } from '@/theme';
+import { SPACING, FONT_SIZES, Theme, RADIUS } from '@/theme';
 import { TRANSLATION_FONT_FAMILY } from '@/constants/fonts';
 
 export const createStyles = (theme: Theme) => {
@@ -91,7 +91,7 @@ export const createStyles = (theme: Theme) => {
     },
     mealButton: {
       paddingVertical: SPACING.sm,
-      borderRadius: 12,
+      borderRadius: RADIUS.md,
       backgroundColor: theme.cardBackground,
       borderWidth: 1,
       borderColor: theme.border,
@@ -110,7 +110,7 @@ export const createStyles = (theme: Theme) => {
     pagerButton: {
       paddingHorizontal: SPACING.md,
       paddingVertical: SPACING.sm,
-      borderRadius: 12,
+      borderRadius: RADIUS.md,
       backgroundColor: theme.cardBackground,
       borderWidth: 1,
       borderColor: theme.border,
@@ -120,7 +120,7 @@ export const createStyles = (theme: Theme) => {
     // The verse being recited
     playingVerse: {
       backgroundColor: theme.primary + '26',
-      borderRadius: 8,
+      borderRadius: RADIUS.sm,
     },
     playButton: {
       width: 40,
@@ -133,7 +133,7 @@ export const createStyles = (theme: Theme) => {
     pageInput: {
       borderWidth: 1,
       borderColor: theme.border,
-      borderRadius: 12,
+      borderRadius: RADIUS.md,
       paddingHorizontal: SPACING.md,
       paddingVertical: SPACING.sm,
       color: theme.text,

@@ -4,7 +4,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
 import { useTheme, CommonStyles, useThemedStyles } from '@/contexts/ThemeContext';
 import { ModernSwitch } from '@/components/ModernSwitch';
-import { SPACING, Theme } from '@/theme';
+import { SPACING, Theme, RADIUS } from '@/theme';
 import { AppButton } from '@/components/AppButton';
 
 interface HatimEditModalProps {
@@ -122,7 +122,7 @@ export const HatimEditModal: React.FC<HatimEditModalProps> = ({
                                         style={{
                                             width: '100%',
                                             padding: 12,
-                                            borderRadius: 12,
+                                            borderRadius: RADIUS.md,
                                             border: `1px solid ${theme.border}`,
                                             backgroundColor: 'transparent',
                                             color: theme.text,
@@ -148,7 +148,7 @@ export const HatimEditModal: React.FC<HatimEditModalProps> = ({
                                             style={{
                                                 flex: 1,
                                                 padding: 12,
-                                                borderRadius: 12,
+                                                borderRadius: RADIUS.md,
                                                 border: `1px solid ${theme.border}`,
                                                 backgroundColor: 'transparent',
                                                 color: theme.text,
@@ -174,7 +174,7 @@ export const HatimEditModal: React.FC<HatimEditModalProps> = ({
                                             style={{
                                                 flex: 1,
                                                 padding: 12,
-                                                borderRadius: 12,
+                                                borderRadius: RADIUS.md,
                                                 border: `1px solid ${theme.border}`,
                                                 backgroundColor: 'transparent',
                                                 color: theme.text,

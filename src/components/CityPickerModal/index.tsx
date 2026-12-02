@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Modal, StyleSheet } from 'react-native';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { SPACING, Theme } from '@/theme';
+import { SPACING, Theme, RADIUS } from '@/theme';
 
 export interface CityOption {
     name: string;
@@ -46,7 +46,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     modalContent: {
         width: '100%',
         maxWidth: 400,
-        borderRadius: 12,
+        borderRadius: RADIUS.md,
         padding: SPACING.lg,
         maxHeight: '80%',
         backgroundColor: theme.surface,

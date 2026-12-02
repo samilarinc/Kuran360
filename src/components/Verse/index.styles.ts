@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { shadow } from '@msarinc/ui';
 import { MARKER_SPACE } from '../SpokenWordMarker/index.styles';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 import type { CommonStyles } from '@/theme/common.styles';
 
 const headerIconButton = {
@@ -19,7 +19,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
     backgroundColor: theme.cardBackground,
     marginVertical: SPACING.sm,
     marginHorizontal: SPACING.md,
-    borderRadius: 12,
+    borderRadius: RADIUS.md,
     padding: SPACING.md,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: theme.border,
@@ -71,7 +71,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
     elevation: 8,
   },
   inlineArabicWord: {
-    borderRadius: 6,
+    borderRadius: RADIUS.sm,
     paddingHorizontal: 4,
     paddingVertical: 2,
     // keep same font and direction as arabicText; Text merges styles
@@ -104,7 +104,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
   },
   hoverCard: {
     backgroundColor: theme.cardBackground,
-    borderRadius: 12,
+    borderRadius: RADIUS.md,
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderWidth: 2,
@@ -123,7 +123,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
   // Same tinted chip as a word-by-word box that has a root
   hoverCardRootChip: {
     ...common.wordItemWithRoot,
-    borderRadius: 6,
+    borderRadius: RADIUS.sm,
     paddingTop: 0,
     paddingBottom: 2,
     paddingHorizontal: 8,
@@ -175,7 +175,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
     marginTop: SPACING.sm,
     padding: SPACING.sm,
     backgroundColor: theme.surface,
-    borderRadius: 8,
+    borderRadius: RADIUS.sm,
   },
   sectionTitle: {
     fontSize: FONT_SIZES.small,
@@ -198,7 +198,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
     borderColor: theme.border,
     paddingHorizontal: SPACING.sm,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: RADIUS.sm,
   },
   memToggleText: {
     color: theme.iconPrimary,
@@ -206,14 +206,14 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
   },
   memPanel: {
     backgroundColor: theme.surface,
-    borderRadius: 10,
+    borderRadius: RADIUS.sm,
     padding: SPACING.sm,
     gap: SPACING.sm,
   },
   stepBtn: {
     width: 34,
     height: 34,
-    borderRadius: 6,
+    borderRadius: RADIUS.sm,
     backgroundColor: theme.cardBackground,
     alignItems: 'center',
     justifyContent: 'center',
@@ -231,7 +231,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
   memButton: {
     paddingHorizontal: SPACING.md,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: RADIUS.sm,
   },
   memButtonText: {
     color: theme.headerText,
@@ -239,7 +239,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
   },
   memToggleContainer: {
     flexDirection: 'row',
-    borderRadius: 8,
+    borderRadius: RADIUS.sm,
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.border,

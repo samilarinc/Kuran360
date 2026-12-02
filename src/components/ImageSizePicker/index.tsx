@@ -32,7 +32,7 @@ export const ImageSizePicker: React.FC<ImageSizePickerProps> = ({ selected, onSe
                             disabled={disabled}
                         >
                             <View style={common.mbXs}>
-                                <PlatformIcon spec={size.icon} size={20} color={isSelected ? '#fff' : theme.text} />
+                                <PlatformIcon spec={size.icon} size={20} color={isSelected ? theme.headerText : theme.text} />
                             </View>
                             <Text style={[styles.title, onPrimary]}>{size.displayName}</Text>
                             <Text style={[styles.caption, onPrimary]}>{size.description}</Text>

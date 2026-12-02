@@ -129,7 +129,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             marginRight: SPACING.md,
         },
         cardIcon: {
-            fontSize: 32,
+            fontSize: FONT_SIZES.xxlarge,
         },
         // Icon container — list variant
         listIcon: {

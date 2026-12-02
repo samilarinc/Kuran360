@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 import { ONGOING_NOTIFICATION_STYLES, OngoingNotificationStyle, PRAYER_KEYS } from '@/services/prayerTimes';
 
 /** Sample times for the previews: güneş has passed, the countdown runs to öğle. */
@@ -108,7 +108,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
         marginTop: SPACING.sm,
         paddingVertical: SPACING.sm,
         paddingHorizontal: SPACING.sm + 4,
-        borderRadius: 14,
+        borderRadius: RADIUS.md,
         backgroundColor: theme.cardBackground,
         borderWidth: StyleSheet.hairlineWidth,
         borderColor: theme.border,
@@ -151,7 +151,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
         flex: 1,
         alignItems: 'center',
         paddingVertical: 3,
-        borderRadius: 6,
+        borderRadius: RADIUS.sm,
     },
     cellFramed: {
         borderWidth: 1,

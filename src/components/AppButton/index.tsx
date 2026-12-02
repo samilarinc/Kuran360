@@ -1,7 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, TouchableOpacity, Text, StyleProp, ViewStyle, TextStyle, StyleSheet } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
-import { SPACING, FONT_SIZES } from '@/theme';
+import { SPACING, FONT_SIZES, RADIUS } from '@/theme';
 
 export type AppButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'translucent';
 export type AppButtonSize = 'small' | 'medium' | 'large';
@@ -41,10 +41,10 @@ export const AppButton: React.FC<AppButtonProps> = ({
     const [background, foreground] = disabled
         ? [theme.border, theme.textSecondary]
         : ({
-            primary: [theme.primary, '#FFFFFF'],
-            secondary: [theme.secondary, '#FFFFFF'],
-            danger: [theme.error, '#FFFFFF'],
-            translucent: ['rgba(255, 255, 255, 0.2)', '#FFFFFF'],
+            primary: [theme.primary, theme.headerText],
+            secondary: [theme.secondary, theme.headerText],
+            danger: [theme.error, theme.headerText],
+            translucent: ['rgba(255, 255, 255, 0.2)', theme.headerText],
             outline: ['transparent', theme.primary],
             ghost: ['transparent', theme.primary],
         } as const)[variant];
@@ -81,7 +81,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
             accessibilityLabel={accessibilityLabel ?? title}
         >
             {loading ? (
-                <ActivityIndicator size="small" color={variant === 'outline' || variant === 'ghost' ? theme.primary : '#FFFFFF'} />
+                <ActivityIndicator size="small" color={variant === 'outline' || variant === 'ghost' ? theme.primary : theme.headerText} />
             ) : (
                 <>
                     {iconPosition === 'left' && renderIcon()}
@@ -109,10 +109,10 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         gap: SPACING.xs,
-        borderRadius: 8,
+        borderRadius: RADIUS.sm,
     },
     pill: {
-        borderRadius: 999,
+        borderRadius: RADIUS.pill,
     },
     text: {
         fontWeight: '600',

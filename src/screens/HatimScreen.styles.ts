@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { SHADOW } from '@msarinc/ui';
-import { SPACING, Theme } from '@/theme';
+import { SPACING, Theme, FONT_SIZES, RADIUS } from '@/theme';
 import type { CommonStyles } from '@/contexts/ThemeContext';
 
 export const createStyles = (theme: Theme, common: CommonStyles) => {
@@ -12,7 +12,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             bottom: SPACING.lg,
             width: 56,
             height: 56,
-            borderRadius: 16,
+            borderRadius: RADIUS.lg,
             justifyContent: 'center',
             alignItems: 'center',
             ...SHADOW.md,
@@ -20,8 +20,8 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             backgroundColor: theme.primary,
         },
         fabIcon: {
-            fontSize: 32,
-            color: '#FFFFFF',
+            fontSize: FONT_SIZES.xxlarge,
+            color: theme.headerText,
             fontWeight: '300',
         },
         hatimCard: {
@@ -43,7 +43,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             textAlign: 'right',
         },
         privateLabel: {
-            fontSize: 12,
+            fontSize: FONT_SIZES.small,
             color: theme.error,
         },
         listWrapper: {
@@ -59,7 +59,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         webDateInput: {
             width: '100%',
             padding: 12,
-            borderRadius: 12,
+            borderRadius: RADIUS.md,
             border: `1px solid ${theme.border}`,
             backgroundColor: 'transparent',
             color: theme.text,
@@ -71,7 +71,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         webSelect: {
             flex: 1,
             padding: 12,
-            borderRadius: 12,
+            borderRadius: RADIUS.md,
             border: `1px solid ${theme.border}`,
             backgroundColor: 'transparent',
             color: theme.text,

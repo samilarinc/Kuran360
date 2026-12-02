@@ -163,7 +163,7 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
                             onPress={() => setShowLocationPicker(true)}
                             accessibilityLabel={t('prayerTimesScreen.changeLocation')}
                         >
-                            <MapPin size={18} color="#FFF" />
+                            <MapPin size={18} color={theme.headerText} />
                             <Text style={styles.locationName} numberOfLines={1}>
                                 {formatLocationName(location)}
                             </Text>
@@ -176,7 +176,7 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
                                 shape="circle"
                                 size="small"
                                 disabled={locating}
-                                icon={locating ? <ActivityIndicator size="small" color="#FFF" /> : <LocateFixed size={20} color="#FFF" />}
+                                icon={locating ? <ActivityIndicator size="small" color={theme.headerText} /> : <LocateFixed size={20} color={theme.headerText} />}
                             />
                             {/* Prayer time notifications need the native module (modules/prayer-notification): Android and iOS */}
                             {isPrayerNotificationSupported() && (
@@ -185,7 +185,7 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
                                     variant="translucent"
                                     shape="circle"
                                     size="small"
-                                    icon={<Settings size={20} color="#FFF" />}
+                                    icon={<Settings size={20} color={theme.headerText} />}
                                 />
                             )}
                         </View>

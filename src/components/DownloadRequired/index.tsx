@@ -5,7 +5,7 @@ import { Download } from 'lucide-react-native';
 import { useTheme, Theme, CommonStyles, useThemedStyles } from '@/contexts/ThemeContext';
 import { DataUpdateProgress } from '../DataUpdateProgress';
 import { AppButton } from '../AppButton';
-import { SPACING } from '@/theme';
+import { SPACING, RADIUS } from '@/theme';
 import { shadow } from '@msarinc/ui';
 
 interface DownloadRequiredProps {
@@ -76,7 +76,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
     },
     card: {
         ...common.card,
-        borderRadius: 12,
+        borderRadius: RADIUS.md,
         padding: SPACING.xl,
         margin: SPACING.md,
         ...shadow({ opacity: 0.1, radius: 4, offset: { width: 0, height: 2 }, elevation: 3 }),

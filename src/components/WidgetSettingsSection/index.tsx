@@ -53,7 +53,7 @@ export const WidgetSettingsSection: React.FC = () => {
                 singleOnly
                 title={t('widgets.pickerTitle')}
                 confirmTitle={t('widgets.pickerConfirm')}
-                confirmIcon={<Check size={16} color="#FFFFFF" />}
+                confirmIcon={<Check size={16} color={theme.headerText} />}
                 selection={{ surahNumber: fixed.surah, scope: 'single', fromVerse: fixed.verse, toVerse: fixed.verse }}
                 onSelect={selection => updateSettings({ widgetFixedVerse: { surah: selection.surahNumber, verse: selection.fromVerse } })}
                 onClose={() => setPickerVisible(false)}

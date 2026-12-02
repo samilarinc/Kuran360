@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 import { MENU_MAX_WIDTH } from '@/components/MenuTileGrid/index.styles';
 import type { CommonStyles } from '@/contexts/ThemeContext';
 
@@ -18,7 +18,7 @@ export const createStyles = (theme: Theme, _common: CommonStyles) => {
         heroCard: {
             flexDirection: 'row',
             alignItems: 'center',
-            borderRadius: 18,
+            borderRadius: RADIUS.lg,
             padding: SPACING.lg,
             marginBottom: SPACING.lg,
             backgroundColor: theme.featured,
@@ -42,7 +42,7 @@ export const createStyles = (theme: Theme, _common: CommonStyles) => {
         heroIconWrap: {
             width: 48,
             height: 48,
-            borderRadius: 14,
+            borderRadius: RADIUS.md,
             backgroundColor: theme.featuredIconBackground,
             justifyContent: 'center',
             alignItems: 'center',
@@ -63,7 +63,7 @@ export const createStyles = (theme: Theme, _common: CommonStyles) => {
             alignItems: 'center',
             gap: SPACING.xs,
             paddingVertical: SPACING.sm + 4,
-            borderRadius: 12,
+            borderRadius: RADIUS.md,
             backgroundColor: theme.cardBackground,
             borderWidth: StyleSheet.hairlineWidth,
             borderColor: theme.border,

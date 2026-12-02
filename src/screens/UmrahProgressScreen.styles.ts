@@ -34,7 +34,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         borderColor: theme.border,
     },
     adjustButtonText: {
-        fontSize: 32,
+        fontSize: FONT_SIZES.xxlarge,
         fontWeight: 'bold',
         color: theme.text,
     },
@@ -61,7 +61,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         marginLeft: SPACING.md,
     },
     ihramTextActive: {
-        color: '#FFFFFF',
+        color: theme.headerText,
     },
     ihramTextInactive: {
         color: theme.text,

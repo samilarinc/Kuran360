@@ -14,7 +14,7 @@ import { isAdminUid } from '@/constants/admin';
 import {
     BugReport, BugReportStatus, fetchBugReports, resolveBugReport, reopenBugReport, deleteBugReport, MAX_RESOLUTION_NOTE_LENGTH,
 } from '@/services/bugReport';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 
 type Filter = BugReportStatus | 'all';
 const FILTERS: Filter[] = ['new', 'resolved', 'all'];
@@ -253,7 +253,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
             ) : !uid ? (
                 <View style={common.emptyState}>
                     <Text style={[common.emptyStateText, common.mbLg]}>{t('bugReportsScreen.signInToSee')}</Text>
-                    <AppButton title={t('bugReportsScreen.newReport')} onPress={openBugReport} icon={<Plus size={16} color="#FFFFFF" />} />
+                    <AppButton title={t('bugReportsScreen.newReport')} onPress={openBugReport} icon={<Plus size={16} color={theme.headerText} />} />
                 </View>
             ) : (
                 <ScrollView
@@ -263,7 +263,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                     <AppButton
                         title={t('bugReportsScreen.newReport')}
                         onPress={openBugReport}
-                        icon={<Plus size={16} color="#FFFFFF" />}
+                        icon={<Plus size={16} color={theme.headerText} />}
                         style={common.mbMd}
                     />
 
@@ -310,7 +310,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
     noteBox: {
         marginTop: SPACING.sm,
         padding: SPACING.sm,
-        borderRadius: 8,
+        borderRadius: RADIUS.sm,
         borderLeftWidth: 3,
         borderLeftColor: theme.primary,
         backgroundColor: theme.primary + '10',
@@ -339,7 +339,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
         color: theme.text,
         backgroundColor: theme.background,
         padding: SPACING.sm,
-        borderRadius: 6,
+        borderRadius: RADIUS.sm,
     },
     errorText: {
         ...common.smallText,

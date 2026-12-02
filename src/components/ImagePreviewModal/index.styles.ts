@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 import type { CommonStyles } from '@/contexts/ThemeContext';
 
 export const createStyles = (theme: Theme, common: CommonStyles) => {
@@ -15,14 +15,14 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         paddingHorizontal: SPACING.lg,
     },
     modal: {
-        borderRadius: 20,
+        borderRadius: RADIUS.lg,
         maxHeight: '90%',
         minHeight: '60%',
         backgroundColor: theme.background,
     },
     imageContainer: {
         margin: SPACING.lg,
-        borderRadius: 12,
+        borderRadius: RADIUS.md,
         padding: SPACING.sm,
         alignItems: 'center',
         backgroundColor: theme.surface,
@@ -30,7 +30,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
     image: {
         width: '100%',
         height: 300,
-        borderRadius: 8,
+        borderRadius: RADIUS.sm,
     },
     controlSection: {
         paddingHorizontal: SPACING.lg,
@@ -41,7 +41,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         alignItems: 'center',
         paddingHorizontal: SPACING.md,
         paddingVertical: SPACING.sm,
-        borderRadius: 8,
+        borderRadius: RADIUS.sm,
         minWidth: 100,
         justifyContent: 'center',
         gap: SPACING.xs,
@@ -57,7 +57,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
     },
     sizeButton: {
         padding: SPACING.md,
-        borderRadius: 12,
+        borderRadius: RADIUS.md,
         alignItems: 'center',
         minWidth: 120,
         maxWidth: 140,
@@ -78,13 +78,13 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         alignItems: 'center',
         paddingVertical: SPACING.md,
         paddingHorizontal: SPACING.md,
-        borderRadius: 12,
+        borderRadius: RADIUS.md,
         backgroundColor: theme.cardBackground,
     },
     verseInfo: {
         margin: SPACING.lg,
         padding: SPACING.md,
-        borderRadius: 12,
+        borderRadius: RADIUS.md,
         alignItems: 'center',
         backgroundColor: theme.surface,
     },
@@ -95,7 +95,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         color: theme.textSecondary,
     },
     fontLabelAr: {
-        fontSize: 20,
+        fontSize: FONT_SIZES.large,
         color: theme.text,
     },
     fontLabelTr: {
@@ -109,7 +109,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         fontWeight: '700',
     },
     scaleButtonTextLarge: {
-        fontSize: 20,
+        fontSize: FONT_SIZES.large,
         color: theme.text,
         fontWeight: '700',
     },

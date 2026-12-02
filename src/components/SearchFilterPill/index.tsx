@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { type LucideIcon } from 'lucide-react-native';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 
 interface SearchFilterPillProps {
     label: string;
@@ -28,7 +28,7 @@ export const SearchFilterPill: React.FC<SearchFilterPillProps> = ({
             onPress={onPress}
         >
             {Icon && (
-                <Icon size={14} color={selected ? '#FFFFFF' : theme.text} />
+                <Icon size={14} color={selected ? theme.headerText : theme.text} />
             )}
             <Text style={[styles.selectorOptionText, selected && common.buttonTextPrimary]}>
                 {label}
@@ -45,7 +45,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
         backgroundColor: theme.background,
         paddingHorizontal: SPACING.sm,
         paddingVertical: SPACING.xs,
-        borderRadius: 20,
+        borderRadius: RADIUS.lg,
         borderWidth: 1,
         borderColor: theme.border,
         marginBottom: SPACING.xs,

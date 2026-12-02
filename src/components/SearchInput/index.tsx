@@ -2,7 +2,7 @@ import React from 'react';
 import { View, TextInput, Text, TouchableOpacity, ActivityIndicator, StyleProp, ViewStyle, TextStyle, TextInputProps, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 
 interface SearchInputProps {
     value: string;
@@ -76,7 +76,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: theme.cardBackground,
-        borderRadius: 10,
+        borderRadius: RADIUS.sm,
         paddingHorizontal: SPACING.md,
         gap: SPACING.sm,
         borderWidth: 1,

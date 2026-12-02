@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme, CommonStyles, useThemedStyles } from '@/contexts/ThemeContext';
-import { SPACING, FONT_SIZES, Theme } from '@/theme';
+import { SPACING, FONT_SIZES, Theme, RADIUS } from '@/theme';
 import { HatimPart } from '@/types';
 import { ProgressBar } from '@/components/ProgressBar';
 import { shadow } from '@msarinc/ui';
@@ -41,7 +41,7 @@ export const HatimPartsGrid: React.FC<HatimPartsGridProps> = ({
                 {parts.map((part) => {
                     // Someone else's part sits on the grey text color, so its writing takes the page color to stay readable in every theme
                     const takenByOther = !!part.claimedById && !part.isCompleted && part.claimedById !== currentUserId;
-                    const onColor = takenByOther ? theme.background : '#FFFFFF';
+                    const onColor = takenByOther ? theme.background : theme.headerText;
                     return (
                     <TouchableOpacity
                         key={part.partNumber}
@@ -103,7 +103,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
         partItem: {
             ...common.card,
             aspectRatio: 1,
-            borderRadius: 12,
+            borderRadius: RADIUS.md,
             borderWidth: 1,
             justifyContent: 'center',
             alignItems: 'center',
