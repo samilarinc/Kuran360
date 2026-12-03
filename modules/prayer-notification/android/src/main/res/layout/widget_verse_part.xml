@@ -42,11 +42,11 @@
       android:textColor="@color/widget_text_meal"
       android:textSize="12sp" />
 
+  <!-- Its own height, not a share of the widget's: a share was too short for the outlined reference and cut it off -->
   <LinearLayout
       android:id="@+id/widget_verse_footer"
       android:layout_width="match_parent"
-      android:layout_height="0dp"
-      android:layout_weight="1"
+      android:layout_height="wrap_content"
       android:layout_marginTop="4dp"
       android:gravity="center_vertical"
       android:orientation="horizontal">

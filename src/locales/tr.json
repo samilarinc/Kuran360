@@ -1616,7 +1616,8 @@
       {
         "date": "3 Aralık 2026",
         "bullets": [
-          "Ezan vakti ayarları sadeleşti: her vaktin bildirimi, sesi, sabah alarmı ve Cuma hatırlatması o vaktin satırına dokununca bir arada açılıyor"
+          "Ezan vakti ayarları sadeleşti: her vaktin bildirimi, sesi, sabah alarmı ve Cuma hatırlatması o vaktin satırına dokununca bir arada açılıyor",
+          "Widget'taki çerçeveli sure adı artık alttan kesilmeden okunuyor"
         ]
       },
       {
