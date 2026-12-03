@@ -83,7 +83,7 @@ export const DuasScreen: React.FC<DuasScreenProps> = ({ navigation, duaId }) => 
     ];
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
                 title={t('duas.title')}
                 showBackButton
@@ -170,7 +170,7 @@ const DuaReader: React.FC<{ dua: Dua; onBack: () => void; onHome: () => void }> 
     };
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
                 title={t(`duas.items.${dua.id}.title`)}
                 showBackButton

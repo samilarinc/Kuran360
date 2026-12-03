@@ -162,7 +162,7 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
 
     if (!isDataAvailable) {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 {header}
                 <DownloadRequired
                     title={t('searchScreen.downloadTitle')}
@@ -183,7 +183,7 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
         const progress = topicDownload.progress;
         const totalBytes = TOPIC_MODEL_SIZE_MB * 1024 * 1024;
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 {header}
                 <DownloadRequired
                     title={t('topicSearch.downloadTitle')}
@@ -202,7 +202,7 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
 
     if (modelState.status === 'error') {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 {header}
                 <ErrorView text={t('topicSearch.modelError', { message: modelState.message })} retryText={t('topicSearch.retry')} onRetry={loadModel} />
             </SafeAreaView>
@@ -211,7 +211,7 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
 
     if (modelState.status !== 'ready') {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 {header}
                 <LoadingView text={t('topicSearch.loadingModel')} />
             </SafeAreaView>
@@ -221,7 +221,7 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
     const hasQuery = query.trim().length >= 2;
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             {header}
             <ScrollView
                 {...scroll}

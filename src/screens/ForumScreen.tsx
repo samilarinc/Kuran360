@@ -32,7 +32,7 @@ export const ForumScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
 
   const styles = useTheme().common;
   return (
-    <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.container}>
+    <SafeAreaView edges={['left', 'right']} style={styles.container}>
       <AppHeader
         title={t('screenTitles.forum')}
         showHomeButton={true}

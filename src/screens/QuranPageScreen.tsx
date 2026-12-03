@@ -198,7 +198,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
   const increaseFontSize = () => updateSettings({ quranPageFontSize: Math.min(MAX_FONT_SIZE, fontSize + FONT_SIZE_STEP) });
 
   return (
-    <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+    <SafeAreaView edges={['left', 'right']} style={common.container}>
       <AppHeader
         title={subtitle}
         showBackButton

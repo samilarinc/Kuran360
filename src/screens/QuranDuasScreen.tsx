@@ -118,7 +118,7 @@ export const QuranDuasScreen: React.FC<QuranDuasScreenProps> = ({ navigation, is
     const verseCount = QURAN_DUAS.reduce((sum, d) => sum + duaVerseNumbers(d).length, 0);
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
                 title={t('quranDuas.title')}
                 showBackButton

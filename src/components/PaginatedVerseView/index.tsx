@@ -314,7 +314,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
 
     if (!currentVerse) {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 <View style={styles.emptyVerseContainer}>
                     <Text style={[common.subtitle, common.textCenter]}>{t('pagedView.notFound')}</Text>
                 </View>
@@ -323,7 +323,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
     }
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             {/* Header with verse info and navigation */}
             <View style={styles.header}>
                 <TouchableOpacity

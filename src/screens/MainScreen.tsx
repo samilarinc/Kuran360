@@ -123,7 +123,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
     const appSection = sections[sections.length - 1];
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
 
             <AppHeader
                 title={t('mainScreen.appTitle')}

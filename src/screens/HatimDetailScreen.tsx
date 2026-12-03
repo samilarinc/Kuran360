@@ -326,7 +326,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
 
     if (loading) {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.container}>
+            <SafeAreaView edges={['left', 'right']} style={styles.container}>
                 <LoadingView />
             </SafeAreaView>
         );
@@ -334,7 +334,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
 
     if (!hatim) {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.container}>
+            <SafeAreaView edges={['left', 'right']} style={styles.container}>
                 <View style={styles.centerFill}>
                     <Text style={{ color: theme.text }}>{t('hatimDetailScreen.notFound')}</Text>
                     <AppButton
@@ -363,7 +363,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
     };
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.container}>
+        <SafeAreaView edges={['left', 'right']} style={styles.container}>
             <AppHeader
                 title={hatim.title}
                 showBackButton={true}

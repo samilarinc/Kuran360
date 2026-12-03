@@ -82,7 +82,7 @@ export const RootVersesScreen: React.FC<RootVersesScreenProps> = ({ navigation, 
     const visibleResults = useMemo(() => results.slice(0, visibleCount), [results, visibleCount]);
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
                 title={t('rootVerses.title', { root: formatRoot(root) })}
                 showBackButton={true}

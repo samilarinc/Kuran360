@@ -164,7 +164,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
 
     if (!isDataAvailable) {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 <AppHeader
                     title={t('screenTitles.randomVerse')}
                     showBackButton={true}
@@ -188,7 +188,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
 
     if (isLoading) {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 <LoadingView text={t('randomVerseScreen.loading')} />
             </SafeAreaView>
         );
@@ -196,7 +196,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
 
     if (!currentVerse) {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 <ErrorView
                     text={t('randomVerseScreen.loadError')}
                     retryText={t('randomVerseScreen.retry')}
@@ -207,7 +207,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
     }
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             {/* Header */}
             <AppHeader
                 title={t('screenTitles.randomVerse')}

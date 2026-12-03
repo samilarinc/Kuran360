@@ -71,7 +71,7 @@ export const AllTranslationsScreen: React.FC<AllTranslationsScreenProps> = ({ na
 
     if (availableTranslations.length === 0) {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 <AppHeader
                     title={t('screenTitles.allTranslations')}
                     showBackButton={true}
@@ -89,7 +89,7 @@ export const AllTranslationsScreen: React.FC<AllTranslationsScreenProps> = ({ na
     }
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
                 title={t('screenTitles.allTranslations')}
                 subtitle={t('allTranslationsScreen.verseSubtitle', { surahName, verseNumber: formatVerseNumber(verse.number, settings.verseNumberStyle) })}

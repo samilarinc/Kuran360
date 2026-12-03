@@ -307,7 +307,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
 
     if (!loaded) {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 <AppHeader title={t('zikirmatik.title')} showBackButton onBackPress={() => navigation.goBack()} />
                 <LoadingView />
             </SafeAreaView>
@@ -316,7 +316,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
 
     if (creating) {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 <AppHeader title={t('zikirmatik.form.title')} showBackButton onBackPress={handleBack} />
                 <ScrollView contentContainerStyle={styles.formContent} keyboardShouldPersistTaps="handled">
                     <DhikrForm onSave={handleSaveCustom} onCancel={() => setCreating(false)} />
@@ -327,7 +327,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
 
     if (!preset || !activeId || !step) {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 <AppHeader
                     title={t('zikirmatik.title')}
                     showBackButton
@@ -397,7 +397,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
     };
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
                 title={getName(activeId)}
                 showBackButton

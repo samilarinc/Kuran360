@@ -248,7 +248,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     };
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
                 title={isAdmin ? t('screenTitles.bugReports') : t('screenTitles.myBugReports')}
                 showBackButton

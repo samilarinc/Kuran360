@@ -216,11 +216,11 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
         />
     );
 
-    if (!restored) return <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>{header}</SafeAreaView>;
+    if (!restored) return <SafeAreaView edges={['left', 'right']} style={common.container}>{header}</SafeAreaView>;
 
     if (!isDataAvailable) {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 {header}
                 <DownloadRequired
                     title={t('memorization.downloadTitle')}
@@ -320,7 +320,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
     );
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             {header}
             <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
                 {support && !support.secureContext && (

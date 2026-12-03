@@ -252,7 +252,7 @@ export const UmrahDuasScreen: React.FC<UmrahDuasScreenProps> = ({ onNavigate }) 
     const styles = useThemedStyles(createStyles);
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
                 title={t('screenTitles.umrahDuas')}
                 showBackButton={true}

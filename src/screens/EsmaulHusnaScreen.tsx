@@ -195,7 +195,7 @@ export const EsmaulHusnaScreen: React.FC<EsmaulHusnaScreenProps> = ({ navigation
     );
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
                 title={t('esmaulHusna.title')}
                 showBackButton

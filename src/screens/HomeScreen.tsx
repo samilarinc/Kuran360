@@ -78,7 +78,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   if (loading) {
     return (
-      <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+      <SafeAreaView edges={['left', 'right']} style={common.container}>
         <AppHeader
           title={t('homeScreen.arabicTitle')}
           showBackButton={true}
@@ -94,7 +94,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   // Show download screen if data is not available
   if (!isDataAvailable) {
     return (
-      <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+      <SafeAreaView edges={['left', 'right']} style={common.container}>
         <AppHeader
           title={t('homeScreen.arabicTitle')}
           showBackButton={true}
@@ -117,7 +117,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   }
 
   return (
-    <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+    <SafeAreaView edges={['left', 'right']} style={common.container}>
       <AppHeader
         title={t('homeScreen.arabicTitle')}
         showBackButton={true}

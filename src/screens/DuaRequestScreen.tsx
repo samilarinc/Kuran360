@@ -79,7 +79,7 @@ export const DuaRequestScreen: React.FC<DuaRequestScreenProps> = ({ navigation, 
 
     if (loading) {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 <LoadingView />
             </SafeAreaView>
         );
@@ -87,7 +87,7 @@ export const DuaRequestScreen: React.FC<DuaRequestScreenProps> = ({ navigation, 
 
     if (isSuccess) {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 <View style={common.emptyState}>
                     <Text style={styles.successIcon}>✅</Text>
                     <Text style={[common.titleLarge, common.mbMd]}>{t('duaRequestScreen.successTitle')}</Text>
@@ -106,7 +106,7 @@ export const DuaRequestScreen: React.FC<DuaRequestScreenProps> = ({ navigation, 
     }
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
                 title={t('screenTitles.duaRequest')}
                 showBackButton={true}

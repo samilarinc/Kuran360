@@ -38,7 +38,7 @@ export const HutbeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
 
     if (exists === false) {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 <AppHeader
                     title={t('hutbeScreen.errorTitle')}
                     showBackButton={true}
@@ -61,7 +61,7 @@ export const HutbeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     }
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
                 title={t('screenTitles.hutbe')}
                 showBackButton={true}

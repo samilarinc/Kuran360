@@ -64,7 +64,7 @@ export const AboutScreen: React.FC<AboutScreenProps> = ({ navigation }) => {
     const { t } = useTranslation();
     const { common: styles } = useTheme();
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.container}>
+        <SafeAreaView edges={['left', 'right']} style={styles.container}>
             <AppHeader
                 title={t('screenTitles.about')}
                 showBackButton={true}

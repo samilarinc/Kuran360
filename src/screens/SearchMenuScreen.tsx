@@ -33,7 +33,7 @@ export const SearchMenuScreen: React.FC<SearchMenuScreenProps> = ({ navigation }
     ];
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
                 title={t('searchMenu.title')}
                 showBackButton={true}

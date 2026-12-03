@@ -26,7 +26,7 @@ export const ForumThreadScreen: React.FC<{ navigation: any; route: any }> = ({ n
 
   const styles = useTheme().common;
   return (
-    <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.container}>
+    <SafeAreaView edges={['left', 'right']} style={styles.container}>
       <AppHeader
         title={t('screenTitles.forumThread')}
         showBackButton={true}

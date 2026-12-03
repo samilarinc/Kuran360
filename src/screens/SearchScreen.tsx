@@ -325,7 +325,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
 
     if (!isDataAvailable) {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 <AppHeader
                     title={t('searchScreen.title')}
                     showBackButton={true}
@@ -354,7 +354,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
     };
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
                 title={t('searchScreen.title')}
                 showBackButton={true}

@@ -145,7 +145,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
     };
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.container}>
+        <SafeAreaView edges={['left', 'right']} style={styles.container}>
             <AppHeader
                 title={t('settingsScreen.title')}
                 showBackButton={true}

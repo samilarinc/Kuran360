@@ -187,7 +187,7 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
         key === 'nusukReady' ? <Text style={common.smallText}>{t('umrahChecklistScreen.nusukDescription')}</Text> : null;
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
                 title={t('screenTitles.umrahChecklist')}
                 showBackButton={true}

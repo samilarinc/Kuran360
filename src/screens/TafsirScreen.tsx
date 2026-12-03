@@ -125,7 +125,7 @@ export const TafsirScreen: React.FC<TafsirScreenProps> = ({ navigation, surahNum
     );
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
                 title={t('screenTitles.tafsir')}
                 subtitle={getSurahNameByNumber(t, surahNumber)}

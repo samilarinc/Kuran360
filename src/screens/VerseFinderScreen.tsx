@@ -299,7 +299,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
 
     if (!isDataAvailable) {
         return (
-            <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
                 {header}
                 <DownloadRequired
                     title={t('verseFinder.downloadTitle')}
@@ -355,7 +355,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                 : t('verseFinder.tapToStart');
 
     return (
-        <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             {header}
             <ScrollView {...scroll} contentContainerStyle={styles.content}>
                 {support && !support.secureContext && (

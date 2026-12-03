@@ -292,7 +292,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
   const increaseFontSize = () => updateSettings({ surahFontSize: Math.min(SURAH_FONT_SIZE.max, fontSize + SURAH_FONT_SIZE.step) });
 
   return (
-    <SafeAreaView edges={['bottom', 'left', 'right']} style={common.container}>
+    <SafeAreaView edges={['left', 'right']} style={common.container}>
       {loading ? (
         <LoadingView
           text={t('surahDetailScreen.loadingVerses')}
