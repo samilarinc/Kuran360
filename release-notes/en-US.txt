@@ -1,6 +1,8 @@
-• Choose how the persistent prayer time notification looks: five styles with previews
-• Change the app icon in Settings > App icon
-• A cleaner Settings page; reciters, fonts, tafsirs and translations are picked from the same plain list
-• Data Management redone: one row per item with its size and button beside it
-• Verse Shazam now runs only on the fast FastConformer model
-• Share images, hatim and search screens in the app's colors
+• Colored tajweed: turn it on in Settings > Display Options
+• Redesigned verse repeat: range, repeat counts and pauses
+• Saved verses: save verses and add notes without signing in
+• Morning alarm: rings even when the phone is silent, with snooze
+• Clearer prayer alerts, optionally shown full screen
+• The verse widget shows only the translation by default
+• Diacritics in the Arabic text now show in full
+• Simpler verse header: note, repeat and translations under ⋯
