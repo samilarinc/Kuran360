@@ -92,7 +92,7 @@ export default ({ config }) => ({
     name: IS_DEV_VARIANT ? "Kuran360 Dev" : "Kuran360",
     owner: "msarinc",
     slug: "kuran360",
-    version: "1.0.0",
+    version: "1.1.0",
     orientation: "portrait",
     icon: "./assets/app-icons/default.png",
     userInterfaceStyle: "automatic",
