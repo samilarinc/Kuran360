@@ -1,3 +1,4 @@
+• Ezan vakti ayarları sadeleşti: her vaktin ayarları kendi satırında
 • Renkli tecvit: Ayarlar > Görünüm Seçenekleri'nden açın
 • Ayet tekrarı yenilendi: aralık, tekrar sayısı ve bekleme süresi
 • Kaydedilenler: oturum açmadan ayet kaydedin, not ekleyin
@@ -5,4 +6,3 @@
 • Vakit uyarıları daha anlaşılır; isterseniz tam ekran açılır
 • Ayet widget'ı varsayılan olarak yalnızca meali gösteriyor
 • Arapça metindeki harekeler artık tam görünüyor
-• Ayet başlığı sadeleşti: not, tekrar ve mealler üç noktada

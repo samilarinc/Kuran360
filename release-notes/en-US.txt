@@ -1,3 +1,4 @@
+• Simpler prayer time settings: each prayer's options in its own row
 • Colored tajweed: turn it on in Settings > Display Options
 • Redesigned verse repeat: range, repeat counts and pauses
 • Saved verses: save verses and add notes without signing in
@@ -5,4 +6,3 @@
 • Clearer prayer alerts, optionally shown full screen
 • The verse widget shows only the translation by default
 • Diacritics in the Arabic text now show in full
-• Simpler verse header: note, repeat and translations under ⋯
