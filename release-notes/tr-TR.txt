@@ -1,8 +1,9 @@
-• Ezan vakti ayarları sadeleşti: her vaktin ayarları kendi satırında
-• Renkli tecvit: Ayarlar > Görünüm Seçenekleri'nden açın
-• Ayet tekrarı yenilendi: aralık, tekrar sayısı ve bekleme süresi
+• Ezan vakti ayarları sadeleşti
+• Renkli tecvit: Ayarlar > Görünüm Seçenekleri
+• Ayet tekrarı yenilendi: aralık, tekrar sayısı ve bekleme
 • Kaydedilenler: oturum açmadan ayet kaydedin, not ekleyin
 • Sabah alarmı: telefon sessizdeyken de çalar, ertelenebilir
-• Vakit uyarıları daha anlaşılır; isterseniz tam ekran açılır
+• Vakit uyarıları daha anlaşılır; istenirse tam ekran
 • Ayet widget'ı varsayılan olarak yalnızca meali gösteriyor
 • Arapça metindeki harekeler artık tam görünüyor
+• Ekranların altındaki gereksiz boşluk kaldırıldı
