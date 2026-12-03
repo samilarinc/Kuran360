@@ -1,14 +1,18 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AudioPlayer, createPlayer, onStatus, releasePlayer } from '@/services/audioPlayer';
 import { View, Text, ScrollView, TouchableOpacity, Alert, AppState, Platform } from 'react-native';
-import { AlarmClock, BellOff, BellRing, CalendarClock, CheckCircle2, ChevronDown, Landmark, Maximize2, Moon, MoonStar, Music, Plane, Play, Plus, Sparkles, Square, Star, Sunrise, Trash2, UtensilsCrossed, Vibrate } from 'lucide-react-native';
+import {
+    AlarmClock, Bell, BellOff, BellRing, CalendarClock, CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Landmark,
+    MapPin, Maximize2, Moon, MoonStar, Music, Plane, Play, Plus, Sparkles, Square, Star, Trash2, UtensilsCrossed, Vibrate,
+    type LucideIcon,
+} from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
-import { ModernSwitch } from '@/components/ModernSwitch';
 import { SettingItem } from '@/components/SettingItem';
+import { RowIconButton } from '@/components/RowIconButton';
 import { CityPickerModal } from '@/components/CityPickerModal';
 import { OngoingStylePicker } from '@/components/OngoingStylePicker';
 import { PRAYER_ICONS } from '@/constants/prayerIcons';
@@ -62,11 +66,17 @@ const Pills = <T extends string | number>({ options, value, onChange, format }: 
     const { common } = useTheme();
     const styles = useThemedStyles(createStyles);
     return (
-        <View style={styles.pills}>
+        <View style={styles.pills} accessibilityRole="radiogroup">
             {options.map(option => {
                 const selected = option === value;
                 return (
-                    <TouchableOpacity key={String(option)} style={[styles.pill, selected && common.selected]} onPress={() => onChange(option)}>
+                    <TouchableOpacity
+                        key={String(option)}
+                        style={[styles.pill, selected && common.selected]}
+                        onPress={() => onChange(option)}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected }}
+                    >
                         <Text style={[styles.pillText, selected && common.buttonTextPrimary]}>{format(option)}</Text>
                     </TouchableOpacity>
                 );
@@ -75,16 +85,63 @@ const Pills = <T extends string | number>({ options, value, onChange, format }: 
     );
 };
 
+/** Minutes or days to choose from under a switch row, with a short label above */
+const Choice: React.FC<{ label: string; note?: string; children: React.ReactNode }> = ({ label, note, children }) => {
+    const styles = useThemedStyles(createStyles);
+    return (
+        <View style={styles.choice}>
+            <Text style={styles.choiceLabel}>{label}</Text>
+            {children}
+            {note && <Text style={styles.choiceNote}>{note}</Text>}
+        </View>
+    );
+};
+
+/** A setting picked from a list (a sound): its name, then the choice and a chevron */
+const ValueRow: React.FC<{ icon: LucideIcon; title: string; value: string; onPress: () => void }> = ({ icon: Icon, title, value, onPress }) => {
+    const { theme, common } = useTheme();
+    const styles = useThemedStyles(createStyles);
+    return (
+        <TouchableOpacity style={styles.valueRow} onPress={onPress} activeOpacity={0.7} accessibilityRole="button">
+            <View style={styles.iconWrap}>
+                <Icon size={16} color={theme.iconPrimary} />
+            </View>
+            <Text style={[common.text, common.flex1]}>{title}</Text>
+            <Text style={styles.valueText} numberOfLines={1}>{value}</Text>
+            <ChevronRight size={16} color={theme.secondary} />
+        </TouchableOpacity>
+    );
+};
+
+/** A missing permission in the notice card at the top */
+interface Notice {
+    key: string;
+    icon: LucideIcon;
+    title: string;
+    message: string;
+    button: string;
+    onPress: () => void;
+}
+
 const ALARM_ANCHORS: MorningAlarmSettings['anchor'][] = ['imsak', 'gunes'];
+
+const IMSAK = PRAYER_KEYS.indexOf('imsak');
+const OGLE = PRAYER_KEYS.indexOf('ogle');
 
 /** The full-screen alert and the morning alarm are Android only */
 const IS_ANDROID = Platform.OS === 'android';
 
-/** Prayer time settings: travel mode, alerts, the morning alarm and the ongoing countdown. Opened from Settings and the Prayer Times screen. */
+/**
+ * Prayer time settings, opened from Settings and the Prayer Times screen. The location comes first, then the
+ * six prayers as a timetable: each row says what is set for it and opens in place with everything about that
+ * prayer (the morning alarm under imsak, the Friday reminder under öğle). The options for every alert, fasting,
+ * blessed days and the user's own sounds follow in their own groups.
+ */
 export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     const { theme, common } = useTheme();
     const { t, i18n } = useTranslation();
     const styles = useThemedStyles(createStyles);
+    const iconColor = theme.iconPrimary;
     const { settings: appSettings, updateSettings } = useSettings();
     const [settings, setSettings] = useState<PrayerNotificationSettings | null>(null);
     const [today, setToday] = useState<PrayerTime | undefined>();
@@ -92,6 +149,8 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
     const [fullScreenAllowed, setFullScreenAllowed] = useState(canUseFullScreenIntent);
     const [permission, setPermission] = useState(true);
     const [travelOn, setTravelOn] = useState(false);
+    /** The prayer whose settings are open; one at a time */
+    const [openPrayer, setOpenPrayer] = useState<number | null>(null);
     /** Prayer whose sound is being picked */
     const [soundPickerFor, setSoundPickerFor] = useState<number | null>(null);
     const [alarmSoundPicker, setAlarmSoundPicker] = useState(false);
@@ -256,6 +315,220 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
         });
     };
 
+    const minutesOrOff = (minutes: number) => (minutes === 0 ? t('prayerNotifications.off') : String(minutes));
+
+    /** What is set for a prayer, in a few words under its name ("Vaktinde, 15 dk önce, Alarm 05:56"); null when nothing is */
+    const prayerSummary = (index: number): string | null => {
+        if (!settings) return null;
+        const alert = settings.alerts[index];
+        const parts: string[] = [];
+        if (alert.atTime) parts.push(t('prayerNotifications.summary.atTime'));
+        if (alert.before > 0) parts.push(t('prayerNotifications.summary.before', { minutes: alert.before }));
+        if ((alert.atTime || alert.before > 0) && alert.sound !== 'default') parts.push(soundLabel(alert.sound));
+        if (index === IMSAK && IS_ANDROID && settings.morningAlarm.enabled) {
+            parts.push(today
+                ? t('prayerNotifications.summary.alarmAt', { time: morningAlarmTime(settings.morningAlarm, today) })
+                : t('prayerNotifications.morningAlarm.title'));
+        }
+        if (index === OGLE && settings.cuma.enabled) parts.push(t('prayerNotifications.summary.cuma', { minutes: settings.cuma.before }));
+        return parts.length ? parts.join(', ') : null;
+    };
+
+    const notices: Notice[] = [];
+    if (settings && hasAnyNotification(settings)) {
+        if (!permission) {
+            notices.push({
+                key: 'permission', icon: BellOff, onPress: askPermission,
+                title: t('prayerNotifications.permissionCardTitle'),
+                message: t('prayerNotifications.permissionCardMessage'),
+                button: t('prayerNotifications.permissionButton'),
+            });
+        } else {
+            if (!exactAlarms) {
+                notices.push({
+                    key: 'exact', icon: AlarmClock, onPress: openExactAlarmSettings,
+                    title: t('prayerNotifications.exactAlarmTitle'),
+                    message: t('prayerNotifications.exactAlarmMessage'),
+                    button: t('prayerNotifications.exactAlarmButton'),
+                });
+            }
+            if (IS_ANDROID && (settings.fullScreen || settings.morningAlarm.enabled) && !fullScreenAllowed) {
+                notices.push({
+                    key: 'fullScreen', icon: Maximize2, onPress: openFullScreenIntentSettings,
+                    title: t('prayerNotifications.fullScreenPermissionTitle'),
+                    message: t('prayerNotifications.fullScreenPermissionMessage'),
+                    button: t('prayerNotifications.fullScreenPermissionButton'),
+                });
+            }
+        }
+    }
+
+    /** The morning alarm, under imsak */
+    const renderMorningAlarm = (s: PrayerNotificationSettings) => (
+        <>
+            <SettingItem
+                title={t('prayerNotifications.morningAlarm.title')}
+                description={t('prayerNotifications.morningAlarm.description')}
+                value={s.morningAlarm.enabled}
+                onValueChange={enabled => updateMorningAlarm({ enabled })}
+                icon={<AlarmClock size={16} color={iconColor} />}
+                iconColor={iconColor}
+                theme={theme}
+            />
+            {s.morningAlarm.enabled && (
+                <>
+                    <View style={styles.choice}>
+                        <View style={[common.segmented, common.mbMd]} accessibilityRole="tablist">
+                            {ALARM_ANCHORS.map(anchor => {
+                                const active = s.morningAlarm.anchor === anchor;
+                                return (
+                                    <TouchableOpacity
+                                        key={anchor}
+                                        style={[common.segment, active && common.segmentActive]}
+                                        onPress={() => changeAlarmAnchor(anchor)}
+                                        activeOpacity={0.8}
+                                        accessibilityRole="tab"
+                                        accessibilityState={{ selected: active }}
+                                    >
+                                        <Text style={[common.segmentText, active && common.segmentTextActive]} numberOfLines={1}>
+                                            {t(anchor === 'imsak' ? 'prayerNotifications.morningAlarm.anchorImsak' : 'prayerNotifications.morningAlarm.anchorGunes')}
+                                        </Text>
+                                        {active && <View style={common.segmentGilding} />}
+                                    </TouchableOpacity>
+                                );
+                            })}
+                        </View>
+                        <Text style={styles.choiceLabel}>
+                            {t(s.morningAlarm.anchor === 'imsak' ? 'prayerNotifications.morningAlarm.offsetImsak' : 'prayerNotifications.morningAlarm.offsetGunes')}
+                        </Text>
+                        <Pills
+                            options={MORNING_ALARM_OFFSETS[s.morningAlarm.anchor]}
+                            value={s.morningAlarm.offset}
+                            onChange={offset => updateMorningAlarm({ offset })}
+                            format={String}
+                        />
+                        {today && (
+                            <Text style={styles.choiceNote}>
+                                {t('prayerNotifications.morningAlarm.nextTime', { time: morningAlarmTime(s.morningAlarm, today) })}
+                            </Text>
+                        )}
+                    </View>
+                    <ValueRow
+                        icon={Music}
+                        title={t('prayerNotifications.morningAlarm.soundTitle')}
+                        value={alarmSoundLabel(s.morningAlarm.sound)}
+                        onPress={() => setAlarmSoundPicker(true)}
+                    />
+                    <SettingItem
+                        title={t('prayerNotifications.morningAlarm.vibrate')}
+                        value={s.morningAlarm.vibrate}
+                        onValueChange={vibrate => updateMorningAlarm({ vibrate })}
+                        icon={<Vibrate size={16} color={iconColor} />}
+                        iconColor={iconColor}
+                        theme={theme}
+                    />
+                    <Choice label={t('prayerNotifications.morningAlarm.snooze')}>
+                        <Pills
+                            options={MORNING_ALARM_SNOOZE_OPTIONS}
+                            value={s.morningAlarm.snooze}
+                            onChange={snooze => updateMorningAlarm({ snooze })}
+                            format={String}
+                        />
+                    </Choice>
+                </>
+            )}
+        </>
+    );
+
+    /** One prayer: the row, and when it is open everything set for that prayer */
+    const renderPrayer = (s: PrayerNotificationSettings, key: typeof PRAYER_KEYS[number], index: number) => {
+        const Icon = PRAYER_ICONS[index];
+        const alert = s.alerts[index];
+        const open = openPrayer === index;
+        const summary = prayerSummary(index);
+        const name = t(`prayerTimesScreen.prayers.${key}`);
+        return (
+            <View key={key}>
+                <TouchableOpacity
+                    style={[styles.prayerRow, open && styles.prayerRowOpen]}
+                    onPress={() => setOpenPrayer(open ? null : index)}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: open }}
+                    accessibilityLabel={[name, today?.[key], summary ?? t('prayerNotifications.summary.off')].filter(Boolean).join(', ')}
+                >
+                    <View style={[styles.prayerIcon, { backgroundColor: theme.prayerColors[index] + '1F' }]}>
+                        <Icon size={18} color={theme.prayerColors[index]} />
+                    </View>
+                    <View style={common.flex1}>
+                        <Text style={common.textStrong}>{name}</Text>
+                        <Text style={[styles.prayerSummary, summary !== null && styles.prayerSummaryOn]} numberOfLines={1}>
+                            {summary ?? t('prayerNotifications.summary.off')}
+                        </Text>
+                    </View>
+                    {today && <Text style={[styles.prayerTime, summary === null && styles.prayerTimeOff]}>{today[key]}</Text>}
+                    {open ? <ChevronUp size={16} color={theme.primary} /> : <ChevronDown size={16} color={theme.secondary} />}
+                </TouchableOpacity>
+
+                {open && (
+                    <View style={styles.prayerDetails}>
+                        <SettingItem
+                            title={t('prayerNotifications.atTime')}
+                            value={alert.atTime}
+                            onValueChange={value => updateAlert(index, { atTime: value })}
+                            icon={<Bell size={16} color={iconColor} />}
+                            iconColor={iconColor}
+                            theme={theme}
+                        />
+                        <Choice label={t('prayerNotifications.before')}>
+                            <Pills
+                                options={ALERT_BEFORE_OPTIONS}
+                                value={alert.before}
+                                onChange={before => updateAlert(index, { before })}
+                                format={minutesOrOff}
+                            />
+                        </Choice>
+                        <ValueRow
+                            icon={Music}
+                            title={t('prayerNotifications.soundTitle')}
+                            value={soundLabel(alert.sound)}
+                            onPress={() => setSoundPickerFor(index)}
+                        />
+                        {index === IMSAK && IS_ANDROID && renderMorningAlarm(s)}
+                        {index === OGLE && (
+                            <>
+                                <SettingItem
+                                    title={t('prayerNotifications.cumaTitle')}
+                                    value={s.cuma.enabled}
+                                    onValueChange={enabled => update({ ...s, cuma: { ...s.cuma, enabled } })}
+                                    icon={<Landmark size={16} color={iconColor} />}
+                                    iconColor={iconColor}
+                                    theme={theme}
+                                />
+                                {s.cuma.enabled && (
+                                    <Choice label={t('prayerNotifications.cumaBefore')}>
+                                        <Pills
+                                            options={CUMA_BEFORE_OPTIONS}
+                                            value={s.cuma.before}
+                                            onChange={before => update({ ...s, cuma: { ...s.cuma, before } })}
+                                            format={String}
+                                        />
+                                    </Choice>
+                                )}
+                            </>
+                        )}
+                    </View>
+                )}
+            </View>
+        );
+    };
+
+    const missedSummary = PRAYER_KEYS
+        .map((key, index) => ({ key, count: missed.filter(entry => entry.index === index).length }))
+        .filter(entry => entry.count > 0)
+        .map(entry => `${t(`prayerNotifications.kazaLabels.${entry.key}`)} ${entry.count}`)
+        .join(', ');
+
     return (
         <View style={common.container}>
             <AppHeader
@@ -266,252 +539,111 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                 onHomePress={() => navigation.navigate('Main')}
             />
 
-            <ScrollView contentContainerStyle={[common.pMd, common.pbXl]}>
-                <Text style={styles.sectionTitle}>{t('prayerNotifications.locationTitle')}</Text>
-                <View style={styles.card}>
+            <ScrollView contentContainerStyle={styles.content}>
+                {/* Where the times come from */}
+                <View style={styles.group}>
+                    <View style={styles.locationRow}>
+                        <View style={styles.iconWrap}>
+                            <MapPin size={16} color={iconColor} />
+                        </View>
+                        <View style={common.flex1}>
+                            <Text style={styles.locationName}>{formatLocationName(location)}</Text>
+                            <Text style={common.smallText}>{t('prayerNotifications.locationDescription')}</Text>
+                        </View>
+                    </View>
                     <SettingItem
                         title={t('prayerTimesScreen.travelModeTitle')}
                         description={t('prayerTimesScreen.travelModeDescription')}
                         value={travelOn}
                         onValueChange={toggleTravelMode}
-                        icon={<Plane size={20} color={theme.accent} />}
-                        iconColor={theme.accent}
+                        icon={<Plane size={16} color={iconColor} />}
+                        iconColor={iconColor}
                         theme={theme}
                     />
                 </View>
 
                 {!supported && (
-                    <View style={common.card}>
+                    <View style={[styles.group, styles.appOnly]}>
                         <Text style={[common.text, common.textCenter]}>{t('prayerNotifications.appOnly')}</Text>
                     </View>
                 )}
 
                 {supported && settings && (
                     <>
-                        {hasAnyNotification(settings) && !permission && (
-                            <View style={[common.card, styles.warningCard]}>
-                                <View style={[common.row, common.gapSm, common.mbSm]}>
-                                    <BellOff size={20} color={theme.warning} />
-                                    <Text style={[common.textStrong, common.flex1]}>{t('prayerNotifications.permissionCardTitle')}</Text>
-                                </View>
-                                <Text style={[common.smallText, common.mbMd]}>{t('prayerNotifications.permissionCardMessage')}</Text>
-                                <AppButton title={t('prayerNotifications.permissionButton')} size="small" onPress={askPermission} />
-                            </View>
-                        )}
-
-                        {hasAnyNotification(settings) && permission && !exactAlarms && (
-                            <View style={[common.card, styles.warningCard]}>
-                                <View style={[common.row, common.gapSm, common.mbSm]}>
-                                    <AlarmClock size={20} color={theme.warning} />
-                                    <Text style={[common.textStrong, common.flex1]}>{t('prayerNotifications.exactAlarmTitle')}</Text>
-                                </View>
-                                <Text style={[common.smallText, common.mbMd]}>{t('prayerNotifications.exactAlarmMessage')}</Text>
-                                <AppButton title={t('prayerNotifications.exactAlarmButton')} size="small" onPress={openExactAlarmSettings} />
-                            </View>
-                        )}
-
-                        {IS_ANDROID && (settings.fullScreen || settings.morningAlarm.enabled) && permission && !fullScreenAllowed && (
-                            <View style={[common.card, styles.warningCard]}>
-                                <View style={[common.row, common.gapSm, common.mbSm]}>
-                                    <Maximize2 size={20} color={theme.warning} />
-                                    <Text style={[common.textStrong, common.flex1]}>{t('prayerNotifications.fullScreenPermissionTitle')}</Text>
-                                </View>
-                                <Text style={[common.smallText, common.mbMd]}>{t('prayerNotifications.fullScreenPermissionMessage')}</Text>
-                                <AppButton title={t('prayerNotifications.fullScreenPermissionButton')} size="small" onPress={openFullScreenIntentSettings} />
-                            </View>
-                        )}
-
-                        <Text style={styles.sectionTitle}>{t('prayerNotifications.alertsTitle')}</Text>
-                        <View style={styles.card}>
-                            {PRAYER_KEYS.map((key, index) => {
-                                const Icon = PRAYER_ICONS[index];
-                                const alert = settings.alerts[index];
-                                return (
-                                    <View key={key} style={[styles.prayerRow, index === PRAYER_KEYS.length - 1 && styles.prayerRowLast]}>
-                                        <View style={common.row}>
-                                            <View style={[styles.prayerIcon, { backgroundColor: theme.prayerColors[index] + '1F' }]}>
-                                                <Icon size={20} color={theme.prayerColors[index]} />
-                                            </View>
-                                            <View style={common.flex1}>
-                                                <Text style={common.textStrong}>
-                                                    {t(`prayerTimesScreen.prayers.${key}`)}
-                                                    {today && <Text style={styles.prayerTime}>  {today[key]}</Text>}
-                                                </Text>
-                                                <Text style={common.smallText}>{t('prayerNotifications.atTime')}</Text>
-                                            </View>
-                                            <ModernSwitch value={alert.atTime} onValueChange={value => updateAlert(index, { atTime: value })} theme={theme} />
+                        {notices.length > 0 && (
+                            <View style={[styles.group, styles.notice]}>
+                                {notices.map(notice => (
+                                    <View key={notice.key} style={styles.noticeItem}>
+                                        <View style={[common.row, common.gapSm]}>
+                                            <notice.icon size={18} color={theme.warning} />
+                                            <Text style={styles.noticeTitle}>{notice.title}</Text>
                                         </View>
-                                        <View style={styles.beforeRow}>
-                                            <Text style={styles.beforeLabel}>{t('prayerNotifications.before')}</Text>
-                                            <Pills
-                                                options={ALERT_BEFORE_OPTIONS}
-                                                value={alert.before}
-                                                onChange={before => updateAlert(index, { before })}
-                                                format={minutes => (minutes === 0 ? t('prayerNotifications.off') : String(minutes))}
-                                            />
-                                        </View>
-                                        <TouchableOpacity style={styles.soundRow} onPress={() => setSoundPickerFor(index)}>
-                                            <Music size={16} color={theme.textSecondary} />
-                                            <Text style={[common.smallText, common.flex1]} numberOfLines={1}>
-                                                {t('prayerNotifications.soundLabel', { sound: soundLabel(alert.sound) })}
-                                            </Text>
-                                            <ChevronDown size={16} color={theme.textSecondary} />
-                                        </TouchableOpacity>
+                                        <Text style={styles.noticeMessage}>{notice.message}</Text>
+                                        <AppButton title={notice.button} size="small" onPress={notice.onPress} />
                                     </View>
-                                );
-                            })}
+                                ))}
+                            </View>
+                        )}
+
+                        <Text style={common.groupLabel}>{t('prayerNotifications.alertsTitle')}</Text>
+                        <View style={styles.group}>
+                            {PRAYER_KEYS.map((key, index) => renderPrayer(settings, key, index))}
                         </View>
 
-                        <View style={styles.card}>
-                            <SettingItem
-                                title={t('prayerNotifications.cumaTitle')}
-                                value={settings.cuma.enabled}
-                                onValueChange={enabled => update({ ...settings, cuma: { ...settings.cuma, enabled } })}
-                                icon={<Landmark size={20} color={theme.accent} />}
-                                iconColor={theme.accent}
-                                theme={theme}
-                            />
-                            {settings.cuma.enabled && (
-                                <View style={styles.subOptions}>
-                                    <Text style={styles.beforeLabel}>{t('prayerNotifications.cumaBefore')}</Text>
-                                    <Pills
-                                        options={CUMA_BEFORE_OPTIONS}
-                                        value={settings.cuma.before}
-                                        onChange={before => update({ ...settings, cuma: { ...settings.cuma, before } })}
-                                        format={String}
-                                    />
-                                </View>
-                            )}
-                        </View>
-
-                        <View style={styles.card}>
+                        <Text style={common.groupLabel}>{t('prayerNotifications.optionsTitle')}</Text>
+                        <View style={styles.group}>
                             <SettingItem
                                 title={t('prayerNotifications.kazaTitle')}
                                 description={t('prayerNotifications.kazaDescription')}
+                                warning={settings.kaza.enabled && missedSummary ? t('prayerNotifications.kazaPending', { list: missedSummary }) : undefined}
                                 value={settings.kaza.enabled}
                                 onValueChange={enabled => update({ ...settings, kaza: { enabled } })}
-                                icon={<CheckCircle2 size={20} color={theme.accent} />}
-                                iconColor={theme.accent}
+                                icon={<CheckCircle2 size={16} color={iconColor} />}
+                                iconColor={iconColor}
                                 theme={theme}
                             />
-                            {settings.kaza.enabled && missed.length > 0 && (
-                                <View style={styles.subOptions}>
-                                    <Text style={styles.beforeLabel}>{t('prayerNotifications.kazaListTitle')}</Text>
-                                    <Text style={common.text}>
-                                        {PRAYER_KEYS.map((key, index) => ({ key, count: missed.filter(entry => entry.index === index).length }))
-                                            .filter(entry => entry.count > 0)
-                                            .map(entry => `${t(`prayerNotifications.kazaLabels.${entry.key}`)} ${entry.count}`)
-                                            .join(' · ')}
-                                    </Text>
-                                </View>
-                            )}
-                        </View>
-
-                        {IS_ANDROID && (
-                            <View style={styles.card}>
+                            {IS_ANDROID && (
                                 <SettingItem
                                     title={t('prayerNotifications.fullScreenTitle')}
                                     description={t('prayerNotifications.fullScreenDescription')}
                                     value={settings.fullScreen}
                                     onValueChange={fullScreen => update({ ...settings, fullScreen })}
-                                    icon={<Maximize2 size={20} color={theme.accent} />}
-                                    iconColor={theme.accent}
+                                    icon={<Maximize2 size={16} color={iconColor} />}
+                                    iconColor={iconColor}
                                     theme={theme}
                                 />
-                            </View>
-                        )}
-
-                        {IS_ANDROID && (
-                            <>
-                                <Text style={styles.sectionTitle}>{t('prayerNotifications.morningAlarm.sectionTitle')}</Text>
-                                <View style={styles.card}>
+                            )}
+                            {/* The ongoing countdown: a notification on Android, a Live Activity on iOS */}
+                            {isOngoingNotificationSupported() && (
+                                <>
                                     <SettingItem
-                                        title={t('prayerNotifications.morningAlarm.title')}
-                                        description={t('prayerNotifications.morningAlarm.description')}
-                                        value={settings.morningAlarm.enabled}
-                                        onValueChange={enabled => updateMorningAlarm({ enabled })}
-                                        icon={<Sunrise size={20} color={theme.accent} />}
-                                        iconColor={theme.accent}
+                                        title={t(Platform.OS === 'ios' ? 'prayerNotifications.ongoingTitleIos' : 'prayerNotifications.ongoingTitle')}
+                                        description={t(Platform.OS === 'ios' ? 'prayerNotifications.ongoingDescriptionIos' : 'prayerNotifications.ongoingDescription')}
+                                        value={settings.ongoing}
+                                        onValueChange={value => update({ ...settings, ongoing: value })}
+                                        icon={<BellRing size={16} color={iconColor} />}
+                                        iconColor={iconColor}
                                         theme={theme}
                                     />
-                                    {settings.morningAlarm.enabled && (
-                                        <>
-                                            <View style={styles.subOptions}>
-                                                <View style={common.segmented} accessibilityRole="tablist">
-                                                    {ALARM_ANCHORS.map(anchor => {
-                                                        const active = settings.morningAlarm.anchor === anchor;
-                                                        return (
-                                                            <TouchableOpacity
-                                                                key={anchor}
-                                                                style={[common.segment, active && common.segmentActive]}
-                                                                onPress={() => changeAlarmAnchor(anchor)}
-                                                                activeOpacity={0.8}
-                                                                accessibilityRole="tab"
-                                                                accessibilityState={{ selected: active }}
-                                                            >
-                                                                <Text style={[common.segmentText, active && common.segmentTextActive]} numberOfLines={1}>
-                                                                    {t(anchor === 'imsak' ? 'prayerNotifications.morningAlarm.anchorImsak' : 'prayerNotifications.morningAlarm.anchorGunes')}
-                                                                </Text>
-                                                                {active && <View style={common.segmentGilding} />}
-                                                            </TouchableOpacity>
-                                                        );
-                                                    })}
-                                                </View>
-                                                <View style={styles.beforeRow}>
-                                                    <Text style={styles.beforeLabel}>
-                                                        {t(settings.morningAlarm.anchor === 'imsak' ? 'prayerNotifications.morningAlarm.offsetImsak' : 'prayerNotifications.morningAlarm.offsetGunes')}
-                                                    </Text>
-                                                    <Pills
-                                                        options={MORNING_ALARM_OFFSETS[settings.morningAlarm.anchor]}
-                                                        value={settings.morningAlarm.offset}
-                                                        onChange={offset => updateMorningAlarm({ offset })}
-                                                        format={String}
-                                                    />
-                                                </View>
-                                                {today && (
-                                                    <Text style={[common.smallText, common.mtSm]}>
-                                                        {t('prayerNotifications.morningAlarm.nextTime', { time: morningAlarmTime(settings.morningAlarm, today) })}
-                                                    </Text>
-                                                )}
-                                                <TouchableOpacity style={styles.soundRow} onPress={() => setAlarmSoundPicker(true)}>
-                                                    <Music size={16} color={theme.textSecondary} />
-                                                    <Text style={[common.smallText, common.flex1]} numberOfLines={1}>
-                                                        {t('prayerNotifications.soundLabel', { sound: alarmSoundLabel(settings.morningAlarm.sound) })}
-                                                    </Text>
-                                                    <ChevronDown size={16} color={theme.textSecondary} />
-                                                </TouchableOpacity>
-                                            </View>
-                                            <SettingItem
-                                                title={t('prayerNotifications.morningAlarm.vibrate')}
-                                                value={settings.morningAlarm.vibrate}
-                                                onValueChange={vibrate => updateMorningAlarm({ vibrate })}
-                                                icon={<Vibrate size={20} color={theme.accent} />}
-                                                iconColor={theme.accent}
-                                                theme={theme}
-                                            />
-                                            <View style={styles.subOptions}>
-                                                <Text style={styles.beforeLabel}>{t('prayerNotifications.morningAlarm.snooze')}</Text>
-                                                <Pills
-                                                    options={MORNING_ALARM_SNOOZE_OPTIONS}
-                                                    value={settings.morningAlarm.snooze}
-                                                    onChange={snooze => updateMorningAlarm({ snooze })}
-                                                    format={String}
-                                                />
-                                            </View>
-                                        </>
+                                    {settings.ongoing && IS_ANDROID && (
+                                        <OngoingStylePicker
+                                            value={settings.ongoingStyle}
+                                            location={formatLocationName(location)}
+                                            onChange={ongoingStyle => update({ ...settings, ongoingStyle })}
+                                        />
                                     )}
-                                </View>
-                            </>
-                        )}
+                                </>
+                            )}
+                        </View>
 
-                        <Text style={styles.sectionTitle}>{t('prayerNotifications.fastingTitle')}</Text>
-                        <View style={styles.card}>
+                        <Text style={common.groupLabel}>{t('prayerNotifications.fastingTitle')}</Text>
+                        <View style={styles.group}>
                             <SettingItem
                                 title={t('prayerNotifications.ramadanTitle')}
                                 value={settings.fasting.ramadan}
                                 onValueChange={ramadan => update({ ...settings, fasting: { ...settings.fasting, ramadan } })}
-                                icon={<Moon size={20} color={theme.accent} />}
-                                iconColor={theme.accent}
+                                icon={<Moon size={16} color={iconColor} />}
+                                iconColor={iconColor}
                                 theme={theme}
                             />
                             <SettingItem
@@ -519,32 +651,31 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                                 description={t('prayerNotifications.fastingModeDescription')}
                                 value={settings.fasting.mode}
                                 onValueChange={mode => update({ ...settings, fasting: { ...settings.fasting, mode } })}
-                                icon={<UtensilsCrossed size={20} color={theme.accent} />}
-                                iconColor={theme.accent}
+                                icon={<UtensilsCrossed size={16} color={iconColor} />}
+                                iconColor={iconColor}
                                 theme={theme}
                             />
                             {(settings.fasting.ramadan || settings.fasting.mode) && (
-                                <View style={styles.subOptions}>
-                                    <Text style={styles.beforeLabel}>{t('prayerNotifications.sahurBefore')}</Text>
+                                <Choice label={t('prayerNotifications.sahurBefore')}>
                                     <Pills
                                         options={SAHUR_BEFORE_OPTIONS}
                                         value={settings.fasting.sahurBefore}
                                         onChange={sahurBefore => update({ ...settings, fasting: { ...settings.fasting, sahurBefore } })}
-                                        format={minutes => (minutes === 0 ? t('prayerNotifications.off') : String(minutes))}
+                                        format={minutesOrOff}
                                     />
-                                </View>
+                                </Choice>
                             )}
                         </View>
 
-                        <Text style={styles.sectionTitle}>{t('specialDays.settings.sectionTitle')}</Text>
-                        <View style={styles.card}>
+                        <Text style={common.groupLabel}>{t('specialDays.settings.sectionTitle')}</Text>
+                        <View style={styles.group}>
                             <SettingItem
                                 title={t('specialDays.settings.enabledTitle')}
                                 description={t('specialDays.settings.enabledDescription')}
                                 value={settings.specialDays.enabled}
                                 onValueChange={enabled => updateSpecialDays({ enabled })}
-                                icon={<MoonStar size={20} color={theme.accent} />}
-                                iconColor={theme.accent}
+                                icon={<MoonStar size={16} color={iconColor} />}
+                                iconColor={iconColor}
                                 theme={theme}
                             />
                             {settings.specialDays.enabled && (
@@ -554,8 +685,8 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                                         description={t('specialDays.settings.kandilDescription')}
                                         value={settings.specialDays.categories.kandil}
                                         onValueChange={kandil => updateSpecialDayCategory({ kandil })}
-                                        icon={<Star size={20} color={theme.accent} />}
-                                        iconColor={theme.accent}
+                                        icon={<Star size={16} color={iconColor} />}
+                                        iconColor={iconColor}
                                         theme={theme}
                                     />
                                     <SettingItem
@@ -563,8 +694,8 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                                         description={t('specialDays.settings.bayramDescription')}
                                         value={settings.specialDays.categories.bayram}
                                         onValueChange={bayram => updateSpecialDayCategory({ bayram })}
-                                        icon={<Sparkles size={20} color={theme.accent} />}
-                                        iconColor={theme.accent}
+                                        icon={<Sparkles size={16} color={iconColor} />}
+                                        iconColor={iconColor}
                                         theme={theme}
                                     />
                                     <SettingItem
@@ -572,80 +703,53 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                                         description={t('specialDays.settings.blessedDescription')}
                                         value={settings.specialDays.categories.blessed}
                                         onValueChange={blessed => updateSpecialDayCategory({ blessed })}
-                                        icon={<CalendarClock size={20} color={theme.accent} />}
-                                        iconColor={theme.accent}
+                                        icon={<CalendarClock size={16} color={iconColor} />}
+                                        iconColor={iconColor}
                                         theme={theme}
                                     />
-                                    <View style={styles.subOptions}>
-                                        <Text style={styles.beforeLabel}>{t('specialDays.settings.leadLabel')}</Text>
+                                    <Choice label={t('specialDays.settings.leadLabel')}>
                                         <Pills
                                             options={SPECIAL_DAY_LEAD_OPTIONS}
                                             value={settings.specialDays.leadDays}
                                             onChange={leadDays => updateSpecialDays({ leadDays })}
-                                            format={days => (days === 0 ? t('prayerNotifications.off') : String(days))}
+                                            format={minutesOrOff}
                                         />
-                                    </View>
+                                    </Choice>
                                 </>
                             )}
                         </View>
 
-                        <Text style={styles.sectionTitle}>{t('prayerNotifications.mySoundsTitle')}</Text>
-                        <View style={styles.card}>
+                        <Text style={common.groupLabel}>{t('prayerNotifications.mySoundsTitle')}</Text>
+                        <View style={styles.group}>
                             {settings.sounds.map(sound => (
-                                <View key={sound.name} style={styles.soundItem}>
-                                    <Music size={18} color={theme.textSecondary} />
+                                <View key={sound.name} style={styles.soundRow}>
+                                    <View style={styles.iconWrap}>
+                                        <Music size={16} color={iconColor} />
+                                    </View>
                                     <Text style={[common.text, common.flex1]} numberOfLines={1}>{sound.label}</Text>
-                                    <TouchableOpacity
-                                        style={styles.previewButton}
+                                    <RowIconButton
+                                        icon={playing === sound.name ? Square : Play}
+                                        filled
                                         onPress={() => togglePreview(sound.name)}
                                         accessibilityLabel={t(playing === sound.name ? 'prayerNotifications.stopSound' : 'prayerNotifications.playSound')}
-                                    >
-                                        {playing === sound.name
-                                            ? <Square size={14} color={theme.primary} fill={theme.primary} />
-                                            : <Play size={16} color={theme.primary} fill={theme.primary} />}
-                                    </TouchableOpacity>
-                                    <TouchableOpacity onPress={() => removeSound(sound.name)} accessibilityLabel={t('prayerNotifications.deleteSound')}>
-                                        <Trash2 size={18} color={theme.error} />
-                                    </TouchableOpacity>
+                                    />
+                                    <RowIconButton
+                                        icon={Trash2}
+                                        color={theme.error}
+                                        onPress={() => removeSound(sound.name)}
+                                        accessibilityLabel={t('prayerNotifications.deleteSound')}
+                                    />
                                 </View>
                             ))}
-                            <TouchableOpacity style={styles.soundItem} onPress={addSound}>
-                                <Plus size={18} color={theme.primary} />
+                            <TouchableOpacity style={styles.addRow} onPress={addSound} activeOpacity={0.7} accessibilityRole="button">
+                                <View style={styles.iconWrap}>
+                                    <Plus size={16} color={iconColor} />
+                                </View>
                                 <Text style={[common.textAccent, common.flex1]}>{t('prayerNotifications.addSound')}</Text>
                             </TouchableOpacity>
                         </View>
-
-                        {Platform.OS === 'ios' && (
-                            <Text style={[common.footerText, common.mtSm]}>{t('prayerNotifications.iosSoundNote')}</Text>
-                        )}
-
-                        {/* The ongoing countdown: a notification on Android, a Live Activity on iOS (which has no collapsed view) */}
-                        {isOngoingNotificationSupported() && (
-                            <>
-                                <Text style={styles.sectionTitle}>{t('prayerNotifications.ongoingSectionTitle')}</Text>
-                                <View style={styles.card}>
-                                    <SettingItem
-                                        title={t(Platform.OS === 'ios' ? 'prayerNotifications.ongoingTitleIos' : 'prayerNotifications.ongoingTitle')}
-                                        description={t(Platform.OS === 'ios' ? 'prayerNotifications.ongoingDescriptionIos' : 'prayerNotifications.ongoingDescription')}
-                                        value={settings.ongoing}
-                                        onValueChange={value => update({ ...settings, ongoing: value })}
-                                        icon={<BellRing size={20} color={theme.primary} />}
-                                        iconColor={theme.primary}
-                                        theme={theme}
-                                    />
-                                    {settings.ongoing && Platform.OS === 'android' && (
-                                        <OngoingStylePicker
-                                            value={settings.ongoingStyle}
-                                            location={formatLocationName(location)}
-                                            onChange={ongoingStyle => update({ ...settings, ongoingStyle })}
-                                        />
-                                    )}
-                                </View>
-                            </>
-                        )}
-
-                        <Text style={[common.footerText, common.mtSm]}>
-                            {t('prayerNotifications.locationNote', { location: formatLocationName(location) })}
+                        <Text style={styles.footnote}>
+                            {t(Platform.OS === 'ios' ? 'prayerNotifications.mySoundsNoteIos' : 'prayerNotifications.mySoundsNote')}
                         </Text>
                     </>
                 )}

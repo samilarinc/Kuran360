@@ -1614,6 +1614,12 @@
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
       {
+        "date": "3 Aralık 2026",
+        "bullets": [
+          "Ezan vakti ayarları sadeleşti: her vaktin bildirimi, sesi, sabah alarmı ve Cuma hatırlatması o vaktin satırına dokununca bir arada açılıyor"
+        ]
+      },
+      {
         "date": "2 Aralık 2026",
         "bullets": [
           "Arapça metindeki harekeler artık üstte ve altta kesilmeden, tam görünüyor",
@@ -2730,9 +2736,7 @@
       "aksam": "Akşama",
       "yatsi": "Yatsıya"
     },
-    "locationNote": "Bildirimler seçili konuma göre gelir: {{location}}.",
     "appOnly": "Bildirimler yalnızca Android ve iPhone uygulamalarında var.",
-    "iosSoundNote": "iPhone bildirim seslerinin yalnızca ilk 30 saniyesini çalar; eklediğiniz ses bu yüzden ilk 30 saniyesiyle kaydedilir.",
     "permissionTitle": "Bildirim izni gerekli",
     "permissionMessage": "Bildirimleri gösterebilmek için uygulamaya bildirim izni vermeniz gerekiyor.",
     "exactAlarmTitle": "Tam vaktinde gelsin",
@@ -2740,8 +2744,6 @@
     "exactAlarmButton": "İzni aç",
     "later": "Sonra",
     "errorMessage": "Vakitler yüklenemedi, bildirimler ayarlanamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
-    "locationTitle": "Konum",
-    "ongoingSectionTitle": "Geri sayım",
     "cumaTitle": "Cuma namazı hatırlatması",
     "cumaBefore": "Kaç dakika önce",
     "kazaTitle": "Kaza takibi",
@@ -2783,11 +2785,9 @@
       "aksam": "Akşam",
       "yatsi": "Yatsı"
     },
-    "kazaListTitle": "Takipteki kazalar",
     "mySoundsTitle": "Seslerim",
     "addSound": "Ses ekle",
     "deleteSound": "Sesi sil",
-    "soundLabel": "Ses: {{sound}}",
     "pickSoundTitle": "{{label}} sesi",
     "playSound": "Sesi çal",
     "stopSound": "Durdur",
@@ -2797,7 +2797,6 @@
     "fullScreenPermissionMessage": "Sabah alarmının ve tam ekran vakit bildiriminin kilit ekranında açılabilmesi için tam ekran bildirim iznini açın.",
     "fullScreenPermissionButton": "İzni aç",
     "morningAlarm": {
-      "sectionTitle": "Sabah alarmı",
       "title": "Sabah alarmı",
       "description": "Sabah namazı için gerçek bir alarm: sessiz modda da çalar, kapatana ya da erteleyene kadar sürer.",
       "anchorImsak": "İmsak'tan sonra",
@@ -2808,8 +2807,22 @@
       "defaultSound": "Alarm sesi",
       "pickSoundTitle": "Alarm sesi",
       "vibrate": "Titreşim",
-      "snooze": "Erteleme süresi (dakika)"
-    }
+      "snooze": "Erteleme süresi (dakika)",
+      "soundTitle": "Alarm sesi"
+    },
+    "locationDescription": "Vakitler ve bildirimler bu konuma göre.",
+    "optionsTitle": "Bildirim seçenekleri",
+    "soundTitle": "Bildirim sesi",
+    "kazaPending": "Takipteki kazalar: {{list}}.",
+    "summary": {
+      "atTime": "Vaktinde",
+      "before": "{{minutes}} dk önce",
+      "alarmAt": "Alarm {{time}}",
+      "cuma": "Cuma {{minutes}} dk önce",
+      "off": "Bildirim yok"
+    },
+    "mySoundsNote": "Eklediğiniz sesleri her vakit için ve sabah alarmında seçebilirsiniz.",
+    "mySoundsNoteIos": "Eklediğiniz sesleri her vakit için seçebilirsiniz. iPhone bildirim seslerinin yalnızca ilk 30 saniyesini çalar; eklediğiniz ses bu yüzden ilk 30 saniyesiyle kaydedilir."
   },
   "dataUpdatePrompt": {
     "title": "Yeni veriler var",

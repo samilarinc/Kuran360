@@ -217,7 +217,8 @@ final class PrayerNotifier {
       content.body = alert.text
       content.sound = .default
     } else {
-      content.body = "\(config.location) · \(alert.time)"
+      // "İstanbul · 12:34": where and when the prayer time is
+      content.body = [config.location, alert.time].filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.joined(separator: " · ")
       // Cuma, sahur and iftar sound like öğle, imsak and akşam
       content.sound = PrayerSounds.notificationSound(config.alertSound[alert.index])
       // Shown during Focus too (com.apple.developer.usernotifications.time-sensitive in app.config.js)

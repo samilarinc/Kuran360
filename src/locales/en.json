@@ -1617,6 +1617,12 @@
     "updatesSectionTitle": "Release Notes",
     "updates": [
       {
+        "date": "December 3, 2026",
+        "bullets": [
+          "Prayer time settings are simpler: tap a prayer to see its alerts, sound, morning alarm and Friday reminder in one place"
+        ]
+      },
+      {
         "date": "December 2, 2026",
         "bullets": [
           "Diacritics in the Arabic text now show in full, no longer cut off above or below",
@@ -2732,9 +2738,7 @@
       "aksam": "Maghrib in",
       "yatsi": "Isha in"
     },
-    "locationNote": "Notifications follow the selected location: {{location}}.",
     "appOnly": "Notifications are only available in the Android and iPhone apps.",
-    "iosSoundNote": "iPhone plays only the first 30 seconds of a notification sound, so an added sound is saved with its first 30 seconds.",
     "permissionTitle": "Notification permission needed",
     "permissionMessage": "Allow notifications for the app to show them.",
     "exactAlarmTitle": "Arrive right on time",
@@ -2742,8 +2746,6 @@
     "exactAlarmButton": "Turn on",
     "later": "Later",
     "errorMessage": "Couldn't load the prayer times, so the notifications weren't set. Check your internet connection and try again.",
-    "locationTitle": "Location",
-    "ongoingSectionTitle": "Countdown",
     "cumaTitle": "Friday prayer reminder",
     "cumaBefore": "Minutes before",
     "kazaTitle": "Missed prayer tracking",
@@ -2785,11 +2787,9 @@
       "aksam": "Maghrib",
       "yatsi": "Isha"
     },
-    "kazaListTitle": "Missed prayers to make up",
     "mySoundsTitle": "My sounds",
     "addSound": "Add a sound",
     "deleteSound": "Delete sound",
-    "soundLabel": "Sound: {{sound}}",
     "pickSoundTitle": "{{label}} sound",
     "playSound": "Play sound",
     "stopSound": "Stop",
@@ -2799,7 +2799,6 @@
     "fullScreenPermissionMessage": "Turn on full-screen notifications so the morning alarm and the full-screen prayer alert can open on the lock screen.",
     "fullScreenPermissionButton": "Turn on",
     "morningAlarm": {
-      "sectionTitle": "Morning alarm",
       "title": "Morning alarm",
       "description": "A real alarm for the Fajr prayer: it rings in silent mode too and keeps ringing until you dismiss or snooze it.",
       "anchorImsak": "After Fajr begins",
@@ -2810,8 +2809,22 @@
       "defaultSound": "Alarm sound",
       "pickSoundTitle": "Alarm sound",
       "vibrate": "Vibrate",
-      "snooze": "Snooze length (minutes)"
-    }
+      "snooze": "Snooze length (minutes)",
+      "soundTitle": "Alarm sound"
+    },
+    "locationDescription": "Times and alerts follow this location.",
+    "optionsTitle": "Alert options",
+    "soundTitle": "Alert sound",
+    "kazaPending": "Prayers to make up: {{list}}.",
+    "summary": {
+      "atTime": "On time",
+      "before": "{{minutes}} min before",
+      "alarmAt": "Alarm {{time}}",
+      "cuma": "Friday {{minutes}} min before",
+      "off": "No alerts"
+    },
+    "mySoundsNote": "Sounds you add can be picked for each prayer and for the morning alarm.",
+    "mySoundsNoteIos": "Sounds you add can be picked for each prayer. iPhone plays only the first 30 seconds of a notification sound, so an added sound is saved with its first 30 seconds."
   },
   "dataUpdatePrompt": {
     "title": "New data available",

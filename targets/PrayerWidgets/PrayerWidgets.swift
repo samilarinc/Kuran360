@@ -424,8 +424,19 @@ private struct VersePart: View {
           Link(destination: open) { content }
         }
         HStack {
+          // In tap mode the reference is outlined with an arrow, so it reads as the button that opens the verse
           Link(destination: open) {
-            Text(verse.ref).font(.system(size: 12)).foregroundStyle(colors.accent).lineLimit(1)
+            Text(data.mode == .tap ? "\(verse.ref)  ›" : verse.ref)
+              .font(.system(size: 12))
+              .foregroundStyle(colors.accent)
+              .lineLimit(1)
+              .padding(.horizontal, data.mode == .tap ? 9 : 2)
+              .padding(.vertical, 3)
+              .overlay {
+                if data.mode == .tap {
+                  Capsule().stroke(colors.accent, lineWidth: 1)
+                }
+              }
           }
           Spacer(minLength: 4)
           if data.mode == .tap && !data.hint.isEmpty {

@@ -3,100 +3,167 @@ import { Theme, SPACING, RADIUS, FONT_SIZES } from '@/theme';
 import type { CommonStyles } from '@/contexts/ThemeContext';
 
 export const createStyles = (theme: Theme, common: CommonStyles) => {
+    const separator = {
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: theme.border + '30',
+    };
 
     return StyleSheet.create({
-        card: {
-            ...common.card,
-            padding: 0,
-            overflow: 'hidden',
+        content: {
+            paddingHorizontal: SPACING.lg,
+            paddingTop: SPACING.md,
+            paddingBottom: SPACING.xl,
         },
-        warningCard: {
-            borderWidth: 1,
+        group: {
+            ...common.groupCard,
+            marginBottom: SPACING.lg,
+        },
+        appOnly: {
+            padding: SPACING.md,
+        },
+        // One card for every missing permission, in the warning color
+        notice: {
             borderColor: theme.warning,
         },
-        sectionTitle: {
-            ...common.sectionLabel,
-            fontSize: FONT_SIZES.medium,
-            color: theme.text,
-            marginTop: SPACING.sm,
-            marginBottom: SPACING.xs,
+        noticeItem: {
+            padding: SPACING.md,
+            ...separator,
         },
-        prayerRow: {
-            paddingVertical: SPACING.md,
+        noticeTitle: {
+            ...common.textStrong,
+            flex: 1,
+        },
+        noticeMessage: {
+            ...common.smallText,
+            marginTop: SPACING.xs,
+            marginBottom: SPACING.sm,
+        },
+        // The location at the top: where the times and alerts come from
+        locationRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
             paddingHorizontal: SPACING.md,
-            borderBottomWidth: StyleSheet.hairlineWidth,
-            borderBottomColor: theme.border,
+            paddingVertical: SPACING.sm + SPACING.xs,
+            ...separator,
         },
-        prayerRowLast: {
-            borderBottomWidth: 0,
+        locationName: {
+            ...common.textStrong,
         },
-        prayerIcon: {
-            width: 38,
-            height: 38,
-            borderRadius: 19,
+        iconWrap: {
+            width: 30,
+            height: 30,
+            borderRadius: RADIUS.sm,
             alignItems: 'center',
             justifyContent: 'center',
-            marginRight: SPACING.sm + 4,
+            marginRight: SPACING.md,
+            backgroundColor: theme.iconPrimary + '1A',
+        },
+        // A prayer's row: its icon, name and what is set, the time lined up on the right like a timetable
+        prayerRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingHorizontal: SPACING.md,
+            paddingVertical: SPACING.sm + SPACING.xs,
+            ...separator,
+        },
+        prayerRowOpen: {
+            backgroundColor: theme.primary + '08',
+        },
+        prayerIcon: {
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginRight: SPACING.md,
+        },
+        prayerSummary: {
+            ...common.smallText,
+            color: theme.secondary,
+            marginTop: 2,
+        },
+        prayerSummaryOn: {
+            color: theme.primary,
         },
         prayerTime: {
-            fontWeight: '400',
-            color: theme.textSecondary,
+            ...common.textStrong,
+            fontSize: FONT_SIZES.large,
             fontVariant: ['tabular-nums'],
+            marginLeft: SPACING.sm,
+            marginRight: SPACING.xs,
         },
-        beforeRow: {
+        prayerTimeOff: {
+            color: theme.secondary,
+            fontWeight: '400',
+        },
+        // The open prayer's settings, set off from the rows by a tint and a gilded rule on the left
+        prayerDetails: {
+            backgroundColor: theme.primary + '08',
+            borderLeftWidth: 2,
+            borderLeftColor: theme.accent,
+            ...separator,
+        },
+        // Minutes and other choices under a switch row
+        choice: {
+            paddingHorizontal: SPACING.md,
+            paddingVertical: SPACING.sm + SPACING.xs,
+            ...separator,
+        },
+        choiceLabel: {
+            ...common.smallText,
+            marginBottom: SPACING.sm,
+        },
+        choiceNote: {
+            ...common.smallText,
+            color: theme.secondary,
             marginTop: SPACING.sm,
         },
-        subOptions: {
-            paddingHorizontal: SPACING.lg,
-            paddingVertical: SPACING.md,
-            borderBottomWidth: StyleSheet.hairlineWidth,
-            borderBottomColor: theme.border + '30',
+        // A setting whose value is picked from a list: name on the left, the choice and a chevron on the right
+        valueRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingHorizontal: SPACING.md,
+            paddingVertical: SPACING.sm + SPACING.xs,
+            ...separator,
+        },
+        valueText: {
+            ...common.text,
+            color: theme.secondary,
+            marginRight: SPACING.xs,
+            flexShrink: 1,
         },
         soundRow: {
             flexDirection: 'row',
             alignItems: 'center',
-            gap: SPACING.sm,
-            marginTop: SPACING.sm,
+            paddingHorizontal: SPACING.md,
             paddingVertical: SPACING.sm,
-            paddingHorizontal: SPACING.sm + 4,
-            borderRadius: RADIUS.md,
-            backgroundColor: theme.background,
+            ...separator,
         },
-        previewButton: {
-            width: 32,
-            height: 32,
-            borderRadius: 16,
-            backgroundColor: theme.primary + '20',
-            alignItems: 'center',
-            justifyContent: 'center',
-        },
-        soundItem: {
+        addRow: {
             flexDirection: 'row',
             alignItems: 'center',
-            gap: SPACING.sm + 4,
-            paddingVertical: SPACING.md,
             paddingHorizontal: SPACING.md,
-            borderBottomWidth: StyleSheet.hairlineWidth,
-            borderBottomColor: theme.border,
+            paddingVertical: SPACING.sm + SPACING.xs,
         },
-        beforeLabel: {
-            ...common.smallText,
-            marginBottom: SPACING.xs,
+        footnote: {
+            ...common.footerText,
+            marginTop: -SPACING.sm,
+            marginBottom: SPACING.lg,
+            marginHorizontal: SPACING.xs,
         },
         pills: {
             ...common.rowWrap,
             gap: 6,
-            justifyContent: 'space-between',
         },
         pill: {
-            minWidth: 38,
+            minWidth: 40,
             alignItems: 'center',
             paddingHorizontal: SPACING.sm,
             paddingVertical: 5,
             borderRadius: RADIUS.xl,
             borderWidth: 1,
             borderColor: theme.border,
-            backgroundColor: theme.background,
+            backgroundColor: theme.cardBackground,
         },
         pillText: {
             fontSize: FONT_SIZES.small,
