@@ -1506,7 +1506,14 @@
       "selectAll": "Select all",
       "selectDefault": "Default",
       "selectedCount": "{{count}} selected",
-      "favorite": "Make favorite translation"
+      "favorite": "Make favorite translation",
+      "packSize": "Downloaded when chosen · {{size}} MB",
+      "packDownloading": "Downloading {{percent}}%",
+      "packFailed": "Download failed · tap to try again",
+      "downloadFailedTitle": "Translation could not be downloaded",
+      "downloadFailedMessage": "\"{{name}}\" could not be downloaded. Check your internet connection and try again; your selection has not changed.",
+      "retry": "Try again",
+      "cancel": "Cancel"
     },
     "dataUpToDate": "Translation data is up to date (v3.1)",
     "updateButton": "Update Translation Data"
@@ -1614,8 +1621,16 @@
       "Verse Shazam · FastConformer: \"fastconformer-quran-ar\" by mohammed (huggingface.co/mohammed/fastconformer-quran-ar). Based on NVIDIA NeMo FastConformer, trained on tarteel-ai/everyayah. License: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Used without modification.",
       "Tajweed data: cpfair/quran-tajweed (github.com/cpfair/quran-tajweed). License: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Adapted to the app's Arabic spelling, with the rules merged into color groups."
     ],
+    "mealCreditsTitle": "Kur'an ve Meal",
+    "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal offers Muhammed Hüseyin (R.A.)'s verse-by-verse expanded Turkish translation alongside the Arabic text, to read verse by verse, study word by word and listen to, and keeps translating it into other languages. Thank you very much for sharing this work with us.\nWebsite: kuranvemeal.com\nLicense: Used with the author's permission.",
     "updatesSectionTitle": "Release Notes",
     "updates": [
+      {
+        "date": "December 5, 2026",
+        "bullets": [
+          "New translation: Muhammed Hüseyin (R.A.)'s Expanded Translation by Verses (Kur'an ve Meal); choosing it in Settings downloads just this translation (about 1.3 MB), so the Quran data is not downloaded again. Credited on the About page"
+        ]
+      },
       {
         "date": "December 3, 2026",
         "bullets": [
@@ -2540,7 +2555,8 @@
       "quran": "Quran data",
       "topic": "topic search model",
       "tafsir": "tafsir",
-      "model": "speech model"
+      "model": "speech model",
+      "translation": "translation"
     }
   },
   "verseFinder": {

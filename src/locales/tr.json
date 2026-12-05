@@ -1503,7 +1503,14 @@
       "selectAll": "Tümünü seç",
       "selectDefault": "Varsayılan",
       "selectedCount": "{{count}} meal seçili",
-      "favorite": "Favori meal yap"
+      "favorite": "Favori meal yap",
+      "packSize": "Seçince indirilir · {{size}} MB",
+      "packDownloading": "İndiriliyor %{{percent}}",
+      "packFailed": "İndirilemedi · tekrar denemek için dokunun",
+      "downloadFailedTitle": "Meal indirilemedi",
+      "downloadFailedMessage": "\"{{name}}\" indirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin; seçiminiz değişmedi.",
+      "retry": "Tekrar dene",
+      "cancel": "Vazgeç"
     },
     "dataUpToDate": "Meal verileri güncel (v3.1)",
     "updateButton": "Meal Verilerini Güncelle"
@@ -1611,8 +1618,16 @@
       "Ayet Shazam · FastConformer: \"fastconformer-quran-ar\", mohammed (huggingface.co/mohammed/fastconformer-quran-ar). NVIDIA NeMo FastConformer tabanlı, tarteel-ai/everyayah ile eğitilmiş. Lisans: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Değiştirilmeden kullanılmıştır.",
       "Tecvit verisi: cpfair/quran-tajweed (github.com/cpfair/quran-tajweed). Lisans: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Uygulamanın Arapça yazımına uyarlanmış, kurallar renk gruplarında birleştirilmiştir."
     ],
+    "mealCreditsTitle": "Kur'an ve Meal",
+    "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal, Muhammed Hüseyin (R.A.)'ın âyetlere göre genişletilmiş mealini Arapça metinle birlikte âyet âyet okumanız, kelime kelime incelemeniz ve dinlemeniz için sunuyor; meali başka dillere de çevirmeye devam ediyor. Bu emeği bizimle paylaştıkları için kendilerine çok teşekkür ederiz.\nSite: kuranvemeal.com\nLisans: Yazarın izniyle kullanılmaktadır.",
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
+      {
+        "date": "5 Aralık 2026",
+        "bullets": [
+          "Yeni meal: Muhammed Hüseyin (R.A.)'ın Âyetlere Göre Genişletilmiş Meali (Kur'an ve Meal); Ayarlar'da seçince yalnızca bu meal (yaklaşık 1,3 MB) indirilir, Kur'an verisini yeniden indirmeniz gerekmez. Kaynak Hakkında sayfasında"
+        ]
+      },
       {
         "date": "3 Aralık 2026",
         "bullets": [
@@ -2538,7 +2553,8 @@
       "quran": "Kur'an verisi",
       "topic": "Konu arama modeli",
       "tafsir": "Tefsir",
-      "model": "Ses modeli"
+      "model": "Ses modeli",
+      "translation": "Meal"
     }
   },
   "verseFinder": {

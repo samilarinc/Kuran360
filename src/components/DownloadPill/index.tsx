@@ -15,6 +15,7 @@ const labelKey = (key: string) => {
     if (key === 'quran') return 'downloadPill.items.quran';
     if (key === 'topic') return 'downloadPill.items.topic';
     if (key.startsWith('tafsir:')) return 'downloadPill.items.tafsir';
+    if (key.startsWith('translation:')) return 'downloadPill.items.translation';
     return 'downloadPill.items.model';
 };
 
