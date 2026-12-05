@@ -3,7 +3,7 @@
 public/translations/muhammed-huseyin-genisletilmis.json, a flat { "<surah>:<verse>": "<meal>" } map the app downloads
 on demand (see src/services/translationPacks.ts); public/allVerses.json is not touched.
 
-Used with the author's permission (TODO: update the credit text once the written permission arrives).
+Used with the author's written permission.
 Only the Turkish meal text is taken; no audio, other languages or surah commentary.
 
 The 114 surah pages (https://kuranvemeal.com/sure/<slug>.html) are fetched once, politely (one request at a time,
