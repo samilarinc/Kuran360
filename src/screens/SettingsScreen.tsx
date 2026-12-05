@@ -25,6 +25,15 @@ import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { getStoredDataVersion } from '@/data/quranData';
+import { DOWNLOAD_KEYS, useDownloads } from '@/services/downloads';
+import {
+    getPackForTranslation,
+    installPack,
+    isPackInstalled,
+    loadInstalledPacks,
+    onPacksChanged,
+    TranslationPack,
+} from '@/services/translationPacks';
 import { AppHeader } from '@/components/AppHeader';
 import { ReciterSelector } from '@/components/ReciterSelector';
 import { QuickThemeSetting } from '@/components/QuickThemeSetting';
@@ -63,6 +72,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
         appIcon: false,
     });
     const [dataVersion, setDataVersion] = useState<string | null>(null);
+    const downloads = useDownloads();
+    // Re-render when a translation pack is installed (the list shows which ones still need downloading)
+    const [, setPacksVersion] = useState(0);
+    React.useEffect(() => {
+        loadInstalledPacks().then(() => setPacksVersion(v => v + 1));
+        return onPacksChanged(() => setPacksVersion(v => v + 1));
+    }, []);
 
     React.useEffect(() => {
         const checkVersion = async () => {
@@ -91,8 +107,55 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
         }));
     };
 
+    // Choosing a translation that is a downloadable pack fetches it first; the choice is only made once it is on the device
+    const latestSettings = React.useRef(settings);
+    latestSettings.current = settings;
+
+    const downloadPack = async (pack: TranslationPack) => {
+        const done = await downloads.start(DOWNLOAD_KEYS.translation(pack.id), (onProgress, signal) =>
+            installPack(pack, fraction => onProgress({ progress: Math.round(fraction * 100) }), signal));
+        if (done) {
+            const current = latestSettings.current;
+            if (!current.selectedTranslations.includes(pack.name)) {
+                updateSettings({ selectedTranslations: [...current.selectedTranslations, pack.name] });
+            }
+            return;
+        }
+        // Failed: the selection stays as it was, and the user can try again
+        Alert.alert(
+            t('settingsScreen.translations.downloadFailedTitle'),
+            t('settingsScreen.translations.downloadFailedMessage', { name: pack.name }),
+            [
+                { text: t('settingsScreen.translations.cancel'), style: 'cancel' },
+                { text: t('settingsScreen.translations.retry'), onPress: () => downloadPack(pack) },
+            ]
+        );
+    };
+
+    // Not memoized: the download progress and the installed packs change without the list changing
+    const translationNotes = (() => {
+        const notes: Record<string, string> = {};
+        for (const name of filteredTranslations) {
+            const pack = getPackForTranslation(name);
+            if (!pack || isPackInstalled(name)) continue;
+            const key = DOWNLOAD_KEYS.translation(pack.id);
+            const progress = downloads.progressOf(key);
+            notes[name] = progress !== null
+                ? t('settingsScreen.translations.packDownloading', { percent: progress })
+                : downloads.errorOf(key)
+                    ? t('settingsScreen.translations.packFailed')
+                    : t('settingsScreen.translations.packSize', { size: (pack.bytes / 1e6).toFixed(1) });
+        }
+        return notes;
+    })();
+
     const toggleTranslation = (translationName: string) => {
         const currentTranslations = settings.selectedTranslations;
+        const pack = getPackForTranslation(translationName);
+        if (pack && !currentTranslations.includes(translationName) && !isPackInstalled(translationName)) {
+            if (downloads.progressOf(DOWNLOAD_KEYS.translation(pack.id)) === null) downloadPack(pack);
+            return;
+        }
         let newTranslations;
         let newFavorite = settings.favoriteTranslation;
 
@@ -131,7 +194,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
     };
 
     const selectAllTranslations = () => {
-        updateSettings({ selectedTranslations: [...filteredTranslations] });
+        // Translations that still need downloading are left out, so "select all" never starts downloads
+        updateSettings({ selectedTranslations: filteredTranslations.filter(name => !getPackForTranslation(name) || isPackInstalled(name)) });
     };
 
     const selectDefaultTranslations = () => {
@@ -298,6 +362,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                         onToggleFavorite={toggleFavoriteTranslation}
                         onSelectAll={selectAllTranslations}
                         onSelectDefault={selectDefaultTranslations}
+                        notes={translationNotes}
                     />
                 </CollapsibleSettingsSection>
 

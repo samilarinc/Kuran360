@@ -33,6 +33,7 @@ const AboutScreenContent: React.FC = () => {
             title: t('about.creditsSectionTitle'),
             text: (t('about.creditsSectionBullets', { returnObjects: true }) as string[]).map((b) => `• ${b}`).join('\n'),
         },
+        { title: t('about.mealCreditsTitle'), text: t('about.mealCreditsText') },
         {
             title: t('about.updatesSectionTitle'),
             updates: t('about.updates', { returnObjects: true }) as AboutUpdate[],

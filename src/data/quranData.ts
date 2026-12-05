@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import logger from '@/utils/logger';
 import { sqliteHelper } from '@/services/sqliteService';
+import { loadInstalledPacks, onPacksChanged, withPackTranslations } from '@/services/translationPacks';
 
 interface VerseData {
   surah_number: number;
@@ -593,7 +594,8 @@ function convertToAppFormat(verseData: VerseData): Verse {
       translation: wt.turkish,
       root: wt.root
     })),
-    allTranslations: verseData.translations || {}
+    // Translations downloaded as packs (see translationPacks.ts) are added to the base data's
+    allTranslations: withPackTranslations(verseData.surah_number, verseData.verse_number, verseData.translations)
   };
 }
 
@@ -716,12 +718,15 @@ const SURAH_METADATA = [
 
 // Cache for loaded surahs
 const loadedSurahs = new Map<number, Surah>();
+// A pack installed or removed changes every verse's translations
+onPacksChanged(() => loadedSurahs.clear());
 
 // Load verses for a specific surah - optimized for IndexedDB and SQLite
 async function loadSurahVerses(surahNumber: number): Promise<Verse[]> {
   const surahMeta = SURAH_METADATA.find(s => s.number === surahNumber);
   if (!surahMeta) return [];
 
+  await loadInstalledPacks();
   if (Platform.OS === 'web') {
     // Use IndexedDB batch fetch for better performance
     const versesData = await idbHelper.getSurahVerses(surahNumber);
@@ -760,6 +765,7 @@ export async function loadSurah(surahNumber: number): Promise<Surah | null> {
 
 /** One verse, read on its own without loading (and caching) its whole surah; null when it isn't there or the data isn't downloaded. */
 export async function loadVerse(surahNumber: number, verseNumber: number): Promise<Verse | null> {
+  await loadInstalledPacks();
   const verseData = Platform.OS === 'web'
     ? await idbHelper.getVerse(surahNumber, verseNumber)
     : await sqliteHelper.getVerse(surahNumber, verseNumber);

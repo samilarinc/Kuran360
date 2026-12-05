@@ -30,6 +30,7 @@ export const DOWNLOAD_KEYS = {
     topic: 'topic',
     tafsir: (edition: string) => `tafsir:${edition}`,
     model: (id: string) => `model:${id}`,
+    translation: (id: string) => `translation:${id}`,
 };
 
 interface Entry {

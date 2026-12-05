@@ -17,6 +17,8 @@ interface TranslationsSectionProps {
     onToggleFavorite: (name: string) => void;
     onSelectAll: () => void;
     onSelectDefault: () => void;
+    /** A short line under a translation's name, e.g. the download size of one that is fetched when first chosen */
+    notes?: Record<string, string>;
 }
 
 /**
@@ -31,6 +33,7 @@ export const TranslationsSection: React.FC<TranslationsSectionProps> = ({
     onToggleFavorite,
     onSelectAll,
     onSelectDefault,
+    notes,
 }) => {
     const { t } = useTranslation();
     const { theme } = useTheme();
@@ -53,6 +56,7 @@ export const TranslationsSection: React.FC<TranslationsSectionProps> = ({
                         key={translation}
                         checkbox
                         title={translation}
+                        note={notes?.[translation]}
                         selected={selected}
                         onPress={() => onToggleTranslation(translation)}
                         action={

@@ -114,6 +114,7 @@ const AVAILABLE_TRANSLATIONS = [
     'Diyanet İşleri Kürtçe Meali (Arapça)',
     'Özbek Diyanet Meali',
     'Özbekçe (Latin)',
+    'Muhammed Hüseyin (R.A.) Meali (Âyetlere Göre Genişletilmiş)',
 ];
 
 // Available reciters
