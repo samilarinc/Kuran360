@@ -3,12 +3,14 @@ import Constants from 'expo-constants';
 import { collection, addDoc, getDocs, query, where, orderBy, limit, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '@/services/firebase';
 import { getRecentLogs } from '@/services/logBuffer';
+import {
+    BUG_REPORT_MAX_MESSAGE_LENGTH as MAX_MESSAGE_LENGTH,
+    BUG_REPORT_MAX_NAME_LENGTH as MAX_NAME_LENGTH,
+    BUG_REPORT_MAX_EMAIL_LENGTH as MAX_EMAIL_LENGTH,
+} from '@msarinc/ui';
 import { AppSettings } from '@/types';
 
-// Same limits as the bugReports rule in firestore.rules
-export const MAX_MESSAGE_LENGTH = 4000;
-export const MAX_NAME_LENGTH = 100;
-export const MAX_EMAIL_LENGTH = 200;
+// The shared form's limits; the bugReports rule in firestore.rules uses the same values
 const MAX_SETTINGS_LENGTH = 4000;
 const MAX_LOGS_LENGTH = 16000;
 
