@@ -61,6 +61,8 @@ function withReleaseMinify(config) {
         const props = [
             { type: 'property', key: 'android.enableMinifyInReleaseBuilds', value: 'true' },
             { type: 'property', key: 'android.enableShrinkResourcesInReleaseBuilds', value: 'true' },
+            // The default 512 MB of metaspace runs out in KSP once expo-updates is in the build
+            { type: 'property', key: 'org.gradle.jvmargs', value: '-Xmx4096m -XX:MaxMetaspaceSize=1536m' },
         ];
         for (const prop of props) {
             const idx = c.modResults.findIndex(p => p.type === 'property' && p.key === prop.key);
@@ -94,6 +96,16 @@ export default ({ config }) => ({
     slug: "kuran360",
     version: "1.1.0",
     orientation: "portrait",
+    // Over-the-air JS updates from our own server (scripts/publish_ota.mjs, docs/ota-updates.md). The fingerprint
+    // runtime version changes with every native change, so an update only reaches binaries built from the same native code
+    runtimeVersion: { policy: "fingerprint" },
+    updates: {
+        enabled: !IS_DEV_VARIANT,
+        url: "https://kuran360.com/ota/manifest",
+        checkAutomatically: "ON_LOAD",
+        // Start with what is on the phone; a new update downloads in the background and runs from the next launch
+        fallbackToCacheTimeout: 0,
+    },
     icon: "./assets/app-icons/default.png",
     userInterfaceStyle: "automatic",
     // The reversed iOS client ID lets Google sign-in redirect back to the app on iOS
