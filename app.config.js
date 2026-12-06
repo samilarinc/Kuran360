@@ -94,6 +94,16 @@ export default ({ config }) => ({
     slug: "kuran360",
     version: "1.1.0",
     orientation: "portrait",
+    // Over-the-air JS updates from our own server (scripts/publish_ota.mjs, docs/ota-updates.md). The fingerprint
+    // runtime version changes with every native change, so an update only reaches binaries built from the same native code
+    runtimeVersion: { policy: "fingerprint" },
+    updates: {
+        enabled: !IS_DEV_VARIANT,
+        url: "https://kuran360.com/ota/manifest",
+        checkAutomatically: "ON_LOAD",
+        // Start with what is on the phone; a new update downloads in the background and runs from the next launch
+        fallbackToCacheTimeout: 0,
+    },
     icon: "./assets/app-icons/default.png",
     userInterfaceStyle: "automatic",
     // The reversed iOS client ID lets Google sign-in redirect back to the app on iOS
