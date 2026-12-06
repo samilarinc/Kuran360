@@ -9,7 +9,7 @@ import * as FileSystem from 'expo-file-system/legacy';
  */
 
 export type TafsirSourceId =
-    | 'muhtasar' | 'saadi' | 'kuranyolu' | 'elmalili' | 'bilmen' | 'tefhim'
+    | 'muhtasar' | 'saadi' | 'kuranyolu' | 'elmalili' | 'elmalilitam' | 'bilmen' | 'tefhim'
     | 'saadiArabic' | 'celaleyn' | 'ibnkesir' | 'taberi' | 'kurtubi';
 export type TafsirLanguage = 'tr' | 'en';
 
@@ -49,6 +49,13 @@ export const TAFSIR_SOURCES: TafsirSource[] = [
         editions: { tr: 'elmalili-tr' },
         sizeMb: 10,
         incomplete: true,
+    },
+    {
+        // The full original text (Türkiye Yazma Eserler Kurumu edition), next to the simplified one above
+        id: 'elmalilitam',
+        editions: { tr: 'elmalilitam-tr' },
+        sizeMb: 9,
+        sourceUrl: 'https://archive.org/details/hak-dini-kuran-dili-1-6-elmalili-muhammed-hamdi-yazir-yek-yay',
     },
     {
         id: 'bilmen',

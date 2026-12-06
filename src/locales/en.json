@@ -1626,6 +1626,12 @@
     "updatesSectionTitle": "Release Notes",
     "updates": [
       {
+        "date": "December 6, 2026",
+        "bullets": [
+          "Added the full, unsimplified text of Elmalılı's Hak Dini Kur'an Dili: pick “Hak Dini Kur'an Dili (Elmalılı, full text)” under Tafsir. The simplified one stays too"
+        ]
+      },
+      {
         "date": "December 5, 2026",
         "bullets": [
           "New translation: Muhammed Hüseyin (R.A.)'s Expanded Translation by Verses (Kur'an ve Meal); choosing it in Settings downloads just this translation (about 1.3 MB), so the Quran data is not downloaded again. Credited on the About page"
@@ -2292,6 +2298,11 @@
         "name": "Hak Dini Kur'an Dili (Elmalılı)",
         "description": "Elmalılı Muhammed Hamdi Yazır's tafsir in simplified Turkish. Long, in-depth explanations; a few verses have none.",
         "credit": "Source: Elmalılı Muhammed Hamdi Yazır, Hak Dini Kur'an Dili (simplified)"
+      },
+      "elmalilitam": {
+        "name": "Hak Dini Kur'an Dili (Elmalılı, full text)",
+        "description": "Elmalılı Muhammed Hamdi Yazır's tafsir in its full original Turkish, not simplified. With surah introductions; verses are explained in the groups of his translation. Arabic quotations and footnotes are left out.",
+        "credit": "Source: Elmalılı Muhammed Hamdi Yazır, Hak Dini Kur'an Dili (ed. Asım Cüneyd Köksal, Murat Kaya), Türkiye Yazma Eserler Kurumu Başkanlığı, 2021"
       },
       "bilmen": {
         "name": "Ömer Nasuhi Bilmen Tefsiri",
