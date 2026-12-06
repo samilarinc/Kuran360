@@ -171,7 +171,8 @@
     "hutbe": "Friday Sermon",
     "bugReports": "Bug Reports",
     "myBugReports": "My Bug Reports",
-    "bookmarks": "Saved verses"
+    "bookmarks": "Saved verses",
+    "roadmap": "Roadmap"
   },
   "allTranslationsScreen": {
     "noTranslationsFound": "No translations found for this verse.",
@@ -2178,7 +2179,10 @@
       }
     ],
     "sourceCode": "Source Code",
-    "buyMeZamzam": "Buy Me a Zamzam"
+    "buyMeZamzam": "Buy Me a Zamzam",
+    "roadmapSectionTitle": "Roadmap",
+    "roadmapSectionText": "Kuran360's big steps since August 2025, and what comes next.",
+    "roadmapLink": "Open the roadmap"
   },
   "common": {
     "error": "Error",
@@ -3088,5 +3092,24 @@
     "reportedTitle": "Thank you",
     "reportedMessage": "We received your report and will review it within 24 hours, removing the content if needed.",
     "reportError": "The report could not be sent. Please try again."
+  },
+  "roadmap": {
+    "heroTitle": "The road of Kuran360",
+    "heroText": "It started as a reading app; today it is on Android, iPhone and the web. The big steps and what comes next are here.",
+    "statSince": "first step",
+    "statSteps": "big steps",
+    "statPlatforms": "platforms: Android, iPhone, web",
+    "plansTitle": "What's next",
+    "pastTitle": "So far",
+    "pastNote": "Newest first. Each step links to where the code changed (its commit).",
+    "phase": "Phase {{number}}",
+    "ongoing": "ongoing",
+    "commitLabel": "Open commit {{commit}} on GitHub",
+    "status": {
+      "soon": "Soon",
+      "designing": "Being designed",
+      "permission": "Waiting for permission",
+      "source": "Looking for a source"
+    }
   }
 }

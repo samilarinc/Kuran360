@@ -1,6 +1,8 @@
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Mail, CodeXml, Droplet, Globe } from 'lucide-react-native';
+import { Platform } from 'react-native';
+import Constants from 'expo-constants';
+import { Mail, CodeXml, Droplet, Globe, Map } from 'lucide-react-native';
 import { GitHubLogo, LinkedInLogo } from '@/components/BrandLogos';
 import { useTranslation } from 'react-i18next';
 import {
@@ -15,6 +17,10 @@ import { SPACING } from '@/theme';
 
 // The main menu's column, so the page is as wide as the menu it opens from
 const CONTENT_STYLE = { maxWidth: MENU_MAX_WIDTH, paddingHorizontal: SPACING.lg };
+
+// The app's own scheme ("kuran360", another one in the dev build): a link back into the app opens its screen
+const APP_SCHEME = [Constants.expoConfig?.scheme].flat()[0] || 'kuran360';
+const ROADMAP_URL = Platform.OS === 'web' ? '/roadmap' : `${APP_SCHEME}://roadmap`;
 
 interface AboutScreenProps {
     navigation: any;
@@ -34,6 +40,11 @@ const AboutScreenContent: React.FC = () => {
             text: (t('about.creditsSectionBullets', { returnObjects: true }) as string[]).map((b) => `• ${b}`).join('\n'),
         },
         { title: t('about.mealCreditsTitle'), text: t('about.mealCreditsText') },
+        {
+            title: t('about.roadmapSectionTitle'),
+            text: t('about.roadmapSectionText'),
+            links: [{ icon: Map, label: t('about.roadmapLink'), url: ROADMAP_URL }],
+        },
         {
             title: t('about.updatesSectionTitle'),
             updates: t('about.updates', { returnObjects: true }) as AboutUpdate[],

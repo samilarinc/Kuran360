@@ -168,7 +168,8 @@
     "hutbe": "Cuma Hutbesi",
     "bugReports": "Hata Raporları",
     "myBugReports": "Hata Raporlarım",
-    "bookmarks": "Kaydedilenler"
+    "bookmarks": "Kaydedilenler",
+    "roadmap": "Yol haritası"
   },
   "allTranslationsScreen": {
     "noTranslationsFound": "Bu ayet için meal bulunamadı.",
@@ -2176,7 +2177,10 @@
       }
     ],
     "sourceCode": "Kaynak Kod",
-    "buyMeZamzam": "Buy Me a Zamzam"
+    "buyMeZamzam": "Buy Me a Zamzam",
+    "roadmapSectionTitle": "Yol haritası",
+    "roadmapSectionText": "Kuran360'ın Ağustos 2025'ten bugüne büyük adımları ve sırada ne olduğu.",
+    "roadmapLink": "Yol haritasını aç"
   },
   "common": {
     "error": "Hata",
@@ -3086,5 +3090,24 @@
     "reportedTitle": "Teşekkürler",
     "reportedMessage": "Bildirimin bize ulaştı; 24 saat içinde inceleyip gerekirse içeriği kaldıracağız.",
     "reportError": "Bildirim gönderilemedi. Lütfen tekrar dene."
+  },
+  "roadmap": {
+    "heroTitle": "Kuran360'ın yolu",
+    "heroText": "Bir okuma uygulaması olarak başladı; bugün Android'de, iPhone'da ve web'de. Büyük adımlar ve sırada olanlar burada.",
+    "statSince": "ilk adım",
+    "statSteps": "büyük adım",
+    "statPlatforms": "platform: Android, iPhone, web",
+    "plansTitle": "Sırada ne var",
+    "pastTitle": "Bugüne kadar",
+    "pastNote": "En yenisi üstte. Her adımın yanında kodun değiştiği yer (commit) var.",
+    "phase": "Faz {{number}}",
+    "ongoing": "sürüyor",
+    "commitLabel": "{{commit}} commit'ini GitHub'da aç",
+    "status": {
+      "soon": "Yakında",
+      "designing": "Tasarlanıyor",
+      "permission": "İzin bekleniyor",
+      "source": "Kaynak aranıyor"
+    }
   }
 }
