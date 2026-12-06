@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { LayoutAnimation, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { LayoutAnimation, Linking, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Line } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
@@ -61,6 +61,7 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
     const styles = useThemedStyles(createStyles);
     const { openBugReport } = useBugReport();
     const reduceMotion = useReduceMotion();
+    const wide = useWindowDimensions().width >= 768;
     const lang: RoadmapLang = i18n.language?.startsWith('en') ? 'en' : 'tr';
 
     const today = isoDay(new Date());
@@ -144,6 +145,15 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
         </Pressable>
     );
 
+    const filters = (
+        <>
+            {renderFilter('all', t('roadmap.filterAll'), MILESTONES.length + PLANS.length, area === null, () => pickArea(null))}
+            {areas.map(({ area: a, icon }) =>
+                renderFilter(a, t(`roadmap.area.${a}`), counts[a] ?? 0, area === a, () => pickArea(area === a ? null : a), icon),
+            )}
+        </>
+    );
+
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
@@ -192,19 +202,22 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                     </View>
                 </View>
 
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    style={styles.filtersScroll}
-                    contentContainerStyle={[styles.filters, styles.filtersInner]}
-                    accessibilityRole="radiogroup"
-                    accessibilityLabel={t('roadmap.filterLabel')}
-                >
-                    {renderFilter('all', t('roadmap.filterAll'), MILESTONES.length + PLANS.length, area === null, () => pickArea(null))}
-                    {areas.map(({ area: a, icon }) =>
-                        renderFilter(a, t(`roadmap.area.${a}`), counts[a] ?? 0, area === a, () => pickArea(area === a ? null : a), icon),
-                    )}
-                </ScrollView>
+                {wide ? (
+                    <View style={[styles.filters, styles.filtersWrap]} accessibilityRole="radiogroup" accessibilityLabel={t('roadmap.filterLabel')}>
+                        {filters}
+                    </View>
+                ) : (
+                    <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        style={styles.filtersScroll}
+                        contentContainerStyle={[styles.filters, styles.filtersInner]}
+                        accessibilityRole="radiogroup"
+                        accessibilityLabel={t('roadmap.filterLabel')}
+                    >
+                        {filters}
+                    </ScrollView>
+                )}
 
                 {plans.length > 0 && (
                     <>

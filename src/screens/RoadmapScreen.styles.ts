@@ -58,10 +58,11 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
     journeySegment: {
         height: 10,
         borderRadius: 3,
-        backgroundColor: theme.featuredIcon,
-        opacity: 0.45,
+        backgroundColor: theme.featuredMuted,
+        opacity: 0.4,
     },
     journeySegmentCurrent: {
+        backgroundColor: theme.featuredIcon,
         opacity: 1,
     },
     journeyAhead: {
@@ -106,6 +107,12 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
     },
     filtersInner: {
         paddingHorizontal: SPACING.lg,
+    },
+    // Wide screens: every topic in view, wrapped
+    filtersWrap: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        marginBottom: SPACING.lg,
     },
     filter: {
         flexDirection: 'row',
@@ -169,8 +176,8 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         left: RAIL_LEFT,
         width: RAIL,
         top: STAR / 2,
-        // Down to the centre of today's star
-        bottom: TODAY_STAR / 2,
+        // Down to the centre of today's star, above its margin
+        bottom: SPACING.xl + TODAY_STAR / 2,
     },
     item: {
         paddingLeft: TEXT_LEFT,
