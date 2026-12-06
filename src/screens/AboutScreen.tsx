@@ -1,6 +1,6 @@
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Mail, CodeXml, Droplet, Globe } from 'lucide-react-native';
+import { Mail, CodeXml, Droplet, Globe, Map } from 'lucide-react-native';
 import { GitHubLogo, LinkedInLogo } from '@/components/BrandLogos';
 import { useTranslation } from 'react-i18next';
 import {
@@ -20,7 +20,7 @@ interface AboutScreenProps {
     navigation: any;
 }
 
-const AboutScreenContent: React.FC = () => {
+const AboutScreenContent: React.FC<AboutScreenProps> = ({ navigation }) => {
     const { t } = useTranslation();
 
     const sections: AboutSection[] = [
@@ -54,6 +54,10 @@ const AboutScreenContent: React.FC = () => {
                     { icon: LinkedInLogo, label: 'LinkedIn', url: 'https://www.linkedin.com/in/samil-arinc/' },
                     { icon: Globe, label: 'Website', url: 'https://www.msarinc.com.tr' },
                 ],
+                appLinks: {
+                    title: t('about.appLinksTitle'),
+                    links: [{ icon: Map, label: t('screenTitles.roadmap'), url: '/roadmap', onPress: () => navigation.navigate('Roadmap') }],
+                },
             }}
             sections={sections}
             contentStyle={CONTENT_STYLE}
@@ -73,7 +77,7 @@ export const AboutScreen: React.FC<AboutScreenProps> = ({ navigation }) => {
                 showHomeButton={true}
                 onHomePress={() => navigation.navigate('Main')}
             />
-            <AboutScreenContent />
+            <AboutScreenContent navigation={navigation} />
         </SafeAreaView>
     );
 };

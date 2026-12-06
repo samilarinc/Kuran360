@@ -5,10 +5,10 @@
     "menu": "View settings"
   },
   "bugReport": {
-    "title": "Report a Bug",
+    "title": "Bug Report / Suggestion",
     "intro": "Describe the problem you ran into or your suggestion, and we'll look into it as soon as possible.",
     "messageLabel": "Your message",
-    "messagePlaceholder": "What happened? What were you doing?",
+    "messagePlaceholder": "A problem, or an idea? For a problem, what were you doing?",
     "nameLabel": "Name (optional)",
     "namePlaceholder": "Your name",
     "emailLabel": "E-mail (optional)",
@@ -171,7 +171,8 @@
     "hutbe": "Friday Sermon",
     "bugReports": "Bug Reports",
     "myBugReports": "My Bug Reports",
-    "bookmarks": "Saved verses"
+    "bookmarks": "Saved verses",
+    "roadmap": "Roadmap"
   },
   "allTranslationsScreen": {
     "noTranslationsFound": "No translations found for this verse.",
@@ -2178,7 +2179,8 @@
       }
     ],
     "sourceCode": "Source Code",
-    "buyMeZamzam": "Buy Me a Zamzam"
+    "buyMeZamzam": "Buy Me a Zamzam",
+    "appLinksTitle": "Kuran360"
   },
   "common": {
     "error": "Error",
@@ -3088,5 +3090,44 @@
     "reportedTitle": "Thank you",
     "reportedMessage": "We received your report and will review it within 24 hours, removing the content if needed.",
     "reportError": "The report could not be sent. Please try again."
+  },
+  "roadmap": {
+    "heroTitle": "The road of Kuran360",
+    "heroText": "It set out in {{since}} as a reading app. {{count}} big steps later, it is on Android, iPhone and the web.",
+    "plansTitle": "What's next",
+    "pastTitle": "So far",
+    "pastNote": "Newest first. Each step shows the commit where the code changed; tap it to open GitHub.",
+    "phase": "Phase {{number}}",
+    "ongoing": "ongoing",
+    "commitLabel": "Open commit {{commit}} on GitHub",
+    "status": {
+      "soon": "Soon",
+      "designing": "Being designed",
+      "permission": "Waiting for permission",
+      "source": "Looking for a source"
+    },
+    "ahead": "ahead",
+    "nowIn": "Now in phase {{number}}:",
+    "jumpTo": "Go to phase {{number}}: {{name}}",
+    "filterLabel": "Filter by topic",
+    "filterAll": "All",
+    "today": "Today, {{date}}",
+    "showSteps": "Show {{count}} steps",
+    "hideSteps": "Hide the steps",
+    "feedbackTitle": "Tell us the next step",
+    "feedbackText": "Missing something, or have an idea? Write to us; the roadmap is shaped by the people who read it.",
+    "feedbackButton": "Write to us",
+    "area": {
+      "quran": "Quran",
+      "listening": "Listening",
+      "prayer": "Prayer",
+      "tafsir": "Tafsir",
+      "dua": "Duas",
+      "calendar": "Calendar",
+      "platform": "Platforms",
+      "design": "Design",
+      "account": "Account",
+      "infra": "Infrastructure"
+    }
   }
 }

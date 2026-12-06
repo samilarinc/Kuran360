@@ -41,6 +41,7 @@ const TITLE_KEYS: Record<string, string> = {
     Tafsir: 'screenTitles.tafsir',
     DataManagement: 'screenTitles.dataManagement',
     Bookmarks: 'screenTitles.bookmarks',
+    Roadmap: 'screenTitles.roadmap',
 };
 
 /** The web tab title for a screen: "<screen> | Kuran360", the surah's or root's name where there is one, just the app name on the main menu. */
