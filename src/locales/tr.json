@@ -5,10 +5,10 @@
     "menu": "Görünüm ayarları"
   },
   "bugReport": {
-    "title": "Hata Bildir",
+    "title": "Hata Raporu / Öneri",
     "intro": "Karşılaştığınız sorunu ya da önerinizi yazın, en kısa sürede inceleyelim.",
     "messageLabel": "Mesajınız",
-    "messagePlaceholder": "Ne oldu? Neyi yaparken oldu?",
+    "messagePlaceholder": "Bir sorun mu var, yoksa bir fikriniz mi? Sorunsa neyi yaparken oldu?",
     "nameLabel": "İsim (isteğe bağlı)",
     "namePlaceholder": "Adınız",
     "emailLabel": "E-posta (isteğe bağlı)",
@@ -2178,9 +2178,7 @@
     ],
     "sourceCode": "Kaynak Kod",
     "buyMeZamzam": "Buy Me a Zamzam",
-    "roadmapSectionTitle": "Yol haritası",
-    "roadmapSectionText": "Kuran360'ın Ağustos 2025'ten bugüne büyük adımları ve sırada ne olduğu.",
-    "roadmapLink": "Yol haritasını aç"
+    "appLinksTitle": "Kuran360"
   },
   "common": {
     "error": "Hata",

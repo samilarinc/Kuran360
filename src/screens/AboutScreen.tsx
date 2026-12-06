@@ -41,11 +41,6 @@ const AboutScreenContent: React.FC = () => {
         },
         { title: t('about.mealCreditsTitle'), text: t('about.mealCreditsText') },
         {
-            title: t('about.roadmapSectionTitle'),
-            text: t('about.roadmapSectionText'),
-            links: [{ icon: Map, label: t('about.roadmapLink'), url: ROADMAP_URL }],
-        },
-        {
             title: t('about.updatesSectionTitle'),
             updates: t('about.updates', { returnObjects: true }) as AboutUpdate[],
         },
@@ -65,6 +60,10 @@ const AboutScreenContent: React.FC = () => {
                     { icon: LinkedInLogo, label: 'LinkedIn', url: 'https://www.linkedin.com/in/samil-arinc/' },
                     { icon: Globe, label: 'Website', url: 'https://www.msarinc.com.tr' },
                 ],
+                appLinks: {
+                    title: t('about.appLinksTitle'),
+                    links: [{ icon: Map, label: t('screenTitles.roadmap'), url: ROADMAP_URL }],
+                },
             }}
             sections={sections}
             contentStyle={CONTENT_STYLE}
