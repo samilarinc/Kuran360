@@ -1,3 +1,4 @@
-• New translation: Muhammed Hüseyin (R.A.)'s Expanded Translation by Verses. Choosing it in Settings downloads just this translation (about 1.3 MB)
-• The full, unsimplified text of Elmalılı's Hak Dini Kur'an Dili: pick "full text" under Tafsir
-• Smaller updates will now reach the app without waiting for the store
+• New translation and tafsir: Tevhit Mesajı by Hasan Elik and Muhammed Coşkun. Pick the translation in Settings and the tafsir under Tafsir
+• Roadmap: the app's big steps and what's planned, on the About page
+• A renewed bug report and suggestion form
+• In dark mode, the text on the ongoing prayer times notification stays readable over a bright wallpaper
