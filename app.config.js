@@ -61,6 +61,8 @@ function withReleaseMinify(config) {
         const props = [
             { type: 'property', key: 'android.enableMinifyInReleaseBuilds', value: 'true' },
             { type: 'property', key: 'android.enableShrinkResourcesInReleaseBuilds', value: 'true' },
+            // The default 512 MB of metaspace runs out in KSP once expo-updates is in the build
+            { type: 'property', key: 'org.gradle.jvmargs', value: '-Xmx4096m -XX:MaxMetaspaceSize=1536m' },
         ];
         for (const prop of props) {
             const idx = c.modResults.findIndex(p => p.type === 'property' && p.key === prop.key);
