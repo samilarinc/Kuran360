@@ -299,12 +299,12 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                             )}
                             {expanded && (
                                 <View style={[styles.thread, area !== null && { marginTop: SPACING_TOP }]}>
-                                    {phase.shown.length > 1 && <View style={styles.rail} pointerEvents="none" />}
                                     {phase.shown.map((m, i) => {
                                         const Icon = AREA_ICON[m.area];
                                         const latest = running && i === 0 && area === null;
                                         return (
                                             <View key={m.commit} style={styles.item}>
+                                                {i < phase.shown.length - 1 && <View style={styles.railSegment} pointerEvents="none" />}
                                                 <View style={styles.star}>
                                                     <RubElHizb size={STAR} color={theme.accent} fill={latest ? theme.accent : theme.background} />
                                                 </View>

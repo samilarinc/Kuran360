@@ -162,12 +162,13 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         position: 'relative',
         marginLeft: SPACING.xs,
     },
-    rail: {
+    // From a step's star down to the next one's
+    railSegment: {
         position: 'absolute',
         left: RAIL_LEFT,
         width: RAIL,
-        top: STAR / 2,
-        bottom: STAR,
+        top: 2 + STAR / 2,
+        bottom: -(2 + STAR / 2),
         backgroundColor: theme.accent,
         opacity: 0.5,
     },
