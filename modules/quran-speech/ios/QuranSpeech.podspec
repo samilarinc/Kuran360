@@ -13,8 +13,10 @@ Pod::Spec.new do |s|
 
   s.dependency 'ExpoModulesCore'
   s.frameworks = 'AVFoundation', 'CoreMedia'
-  # Same version as onnxruntime-android in android/build.gradle and onnxruntime-web in public/workers
-  s.dependency 'onnxruntime-objc', '1.30.0'
+  # The pod is vendored in third_party/onnxruntime-ios (Microsoft's pods are gone) and wired into the Podfile by
+  # withOnnxRuntimePods in app.config.js. 1.24.2 is the newest release with sources and a binary we could verify;
+  # Android runs onnxruntime-android 1.30.0.
+  s.dependency 'onnxruntime-objc', '1.24.2'
 
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',
