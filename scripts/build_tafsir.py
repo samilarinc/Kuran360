@@ -49,6 +49,7 @@ EDITIONS = {
         'volumes': [3788, 3789, 3790, 3791, 3792],
     },
     'elmalili-tr': {'kind': 'elmalili', 'key': 'hak-dini-kuran-dili'},  # pages: ELMALILI_PAGES below
+    'elmalilitam-tr': {'kind': 'elmalili_yek', 'key': 'hak-dini-kuran-dili-yek'},  # text: ELMALILI_YEK_URL below
     'bilmen-tr': {'kind': 'bilmen', 'key': 'bilmen-meal-i-alisi-ve-tefsiri'},  # volumes: BILMEN_ITEM below
     'tefhim-tr': {'kind': 'tefhim', 'key': 'mevdudi-tefhimul-kuran'},  # text: TEFHIM_URL below
     # Arabic originals and English translations of the classical tafsirs: QUL_API below
@@ -711,6 +712,235 @@ def tefhim_surahs(edition):
 _verse_counts = None
 
 
+
+# The full original text of Hak Dini Kur'an Dili: the critical edition of Türkiye Yazma Eserler Kurumu (2021, six
+# volumes, ed. Asım Cüneyd Köksal and Murat Kaya), as OCR text on archive.org. The Arabic is unreadable in the OCR
+# and is left out.
+ELMALILI_YEK_URL = ('https://archive.org/download/hak-dini-kuran-dili-1-6-elmalili-muhammed-hamdi-yazir-yek-yay/'
+                    + urllib.parse.quote("Hak Dini Kur'an Dili 1-6 Elmalılı Muhammed Hamdi Yazır YEK Yay_djvu.txt"))
+# Each verse group: the Arabic, then "Meâl-i Şerifi" with the translation, the verses numbered "(12)", then commentary
+YEK_MEAL = re.compile(r'Me[âa]l[-\s]?[iİ]\s*[Şş]er[iîİ]f[iîİ]\W{0,3}\s*$')
+# A surah's introduction lists its verses, words and letters: "Âyetleri: Küfi'de seksen üç, ..."
+YEK_SURAH_INTRO = re.compile(r'^\s*[ÂA]yetleri\s*[:;]')
+YEK_SURAH_TITLE = re.compile(r"^[^a-zâîûçğıöşü]{0,20}S[ÜUÛ]RES[İI]\W*$")
+YEK_VERSE = re.compile(r'\((\d{1,3})\)')
+YEK_RUNNING_HEAD = re.compile(r'[DZ]ini\s+Kur.{0,3}n\s+D[iİ]l[iİ]|^\s*G[İI]R[İI]Ş\s*-')
+YEK_PAGE_NUMBER = re.compile(r'^[\W\d]{0,3}\d{1,4}[\W]{0,3}$')
+# Footnotes at the foot of the page: sources ("1 Beyhaki, ...") and the readings of the manuscripts and the first
+# printing ("H ve F: “Velâkin”.", "B: “kullarına”.", ": “eden”.")
+YEK_FOOTNOTE = re.compile(r'^\s*(\d{1,2}\s+[A-ZÂÎÛÇĞİÖŞÜa-zâîûçğıöşü]|[HBMFK](\s*ve\s*[HBMF])?\s*[:\-–“"K]\s*[“"]|[:;]\s*[“"]|[HBMF]\s*ve\s*[HBMF]\b)')
+# The indexes at the end of volume 5 (for 1-5) and of volume 6
+YEK_END = re.compile(r'^\s*KELİME VE KAVRAMLAR(\s+DİZİNİ)?\s*$')
+# The original printing's page numbers run through the text: "(4002)"
+YEK_PAGE_MARK = re.compile(r'\s*[(1]?\(?(\d{3,4})\)\s*')
+YEK_NOTE_MARK = re.compile(r'(?<=[^\W\d_])([”"’\'.,;:!]?)[\d*¹²³]{1,2}(?=[\s,.;:)”"]|$)')
+
+
+def download_elmalili_yek():
+    path = os.path.join(CACHE_DIR, 'elmalili-yek', 'yek.txt')
+    if not os.path.exists(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        request = urllib.request.Request(ELMALILI_YEK_URL, headers={'User-Agent': 'Kuran360 build script'})
+        with urllib.request.urlopen(request, timeout=600) as response, open(path + '.part', 'wb') as f:
+            f.write(response.read())
+        os.replace(path + '.part', path)
+    return path
+
+
+def odd_word(word):
+    bare = re.sub(r"['’\-]", '', word)
+    if not bare:
+        return False
+    if len(bare) <= 2:
+        return bare.lower() not in SHORT_WORDS
+    if not any(c in VOWELS for c in bare):
+        return True
+    return not (word.islower() or word.istitle() or (word.isupper() and len(bare) >= 4)
+                or (word[0].isupper() and word[1:].islower()))
+
+
+def yek_is_noise(text):
+    """A line that is mostly Arabic read as Latin letters (quoted names and terms make some Turkish lines look odd)."""
+    words = re.findall(r"[^\W\d_]+(?:['’\-][^\W\d_]+)*", text)
+    return not words or sum(map(odd_word, words)) / len(words) >= 0.45
+
+
+def drop_noise_runs(line):
+    """Arabic read as Latin letters inside a line of Turkish: three or more odd words in a row go."""
+    tokens = line.split()
+    keep, run = [], []
+    for token in tokens:
+        word = re.sub(r'^\W+|\W+$', '', token)
+        if not word or not re.search(r'[^\W\d_]', word) or odd_word(word):
+            run.append(token)
+            continue
+        if len(run) < 3:
+            keep += run
+        run = []
+        keep.append(token)
+    if len(run) < 3:
+        keep += run
+    return ' '.join(keep)
+
+
+def yek_clean_lines(lines):
+    """The body text of a stretch of pages: no running heads, page numbers, footnotes or Arabic."""
+    out, in_footnotes = [], False
+    for raw in lines:
+        line = raw.strip(' \t|')
+        if not line:
+            out.append('')
+            continue
+        if YEK_RUNNING_HEAD.search(line) and len(line) < 70:
+            in_footnotes = False  # a new page
+            continue
+        if YEK_PAGE_NUMBER.match(line):
+            in_footnotes = False
+            continue
+        if YEK_FOOTNOTE.match(line):
+            in_footnotes = True
+        if in_footnotes or YEK_MEAL.search(line) or YEK_SURAH_TITLE.match(line) or yek_is_noise(line):
+            continue
+        line = drop_noise_runs(line)
+        if line:
+            out.append(line)
+    return out
+
+
+def yek_text(lines):
+    paragraphs, current, blank = [], '', False
+    for line in yek_clean_lines(lines):
+        if not line:
+            blank = True
+            continue
+        if not current:
+            current = line
+        elif current.endswith('-') and current[-2:-1].isalpha() and line[:1].islower():
+            current = current[:-1] + line
+        elif blank and current.endswith(SENTENCE_END) and line[:1].isupper():
+            paragraphs.append(current)
+            current = line
+        else:
+            current += ' ' + line
+        blank = False
+    if current:
+        paragraphs.append(current)
+    text = '\n\n'.join(p for p in paragraphs if len(p) > 1)
+    text = YEK_PAGE_MARK.sub(' ', text)
+    text = YEK_NOTE_MARK.sub(r'\1', text)
+    # A footnote read as "!" or "?" right after a word, mid-sentence
+    text = re.sub(r'([^\W\d_][’\'”]?)[!?](?= [a-zâîûçğıöşü])', r'\1', text)
+    return re.sub(r'[ \t]{2,}', ' ', text).strip()
+
+
+def yek_intro_start(lines, at):
+    """Where a surah's introduction begins: after its title ("YÂSİN SÜRESİ"), at "Yâsin Süresi Mekkidir.", or at
+    the verse count line when neither was read."""
+    for i in range(at - 1, max(at - 15, 0), -1):
+        if YEK_SURAH_TITLE.match(lines[i].strip()):
+            return i + 1
+    for i in range(at - 1, max(at - 6, 0), -1):
+        if re.search(r'S[üu]re(si|-i)\b.*\b(Mekk|Meden)', lines[i]):
+            return i
+    return at
+
+
+def elmalili_yek_surahs(edition):
+    """
+    Verse groups are found by their "Meâl-i Şerifi" heading; the translation's verse numbers give the group's range
+    ("(12)" closes verse 12), and the commentary runs from the end of the translation to the next group. A surah
+    starts at its introduction ("Âyetleri: ...") or, where that wasn't read, at a group starting again at verse 1.
+    The introduction is put in front of the surah's first commentary. A surah or stretch with no group heading
+    found keeps its commentary in the block before it.
+    """
+    counts = {int(k): max(b['to'] for b in v) for k, v in
+              json.load(open(os.path.join(OUT_DIR, 'muhtasar-tr', 'all.json')))['surahs'].items()}
+    lines = open(download_elmalili_yek(), encoding='utf-8').read().splitlines()
+    indexes = [i for i, line in enumerate(lines) if YEK_END.match(line)]
+    end = indexes[-1]
+    heads = [i for i in range(end) if YEK_MEAL.search(lines[i]) and len(lines[i].strip()) < 40]
+    intros = [i for i in range(end) if YEK_SURAH_INTRO.match(lines[i])]
+
+    def chain(numbers, start):
+        found = []
+        for j, n in numbers:
+            if (not found and n == start) or (found and n == found[-1][1] + 1):
+                found.append((j, n))
+            elif found and j - found[-1][0] > 5:
+                break
+        return found
+
+    # Events in text order: ('intro', line) and ('group', line, from, to, end of translation)
+    events = [('intro', i) for i in intros]
+    for k, i in enumerate(heads):
+        stop = heads[k + 1] if k + 1 < len(heads) else end
+        numbers = [(j, int(m.group(1))) for j in range(i + 1, min(stop, i + 200)) for m in YEK_VERSE.finditer(lines[j])]
+        events.append(('group', i, numbers))
+    events.sort(key=lambda e: e[1])
+
+    surah, expected, fresh = 1, 1, True
+    blocks = collections.defaultdict(list)  # surah -> [{'from', 'to', 'start', 'end'}]
+    intro_at = {}
+    for event in events:
+        if event[0] == 'intro':
+            # Every introduction opens the next surah, unless a group starting at verse 1 just did
+            if surah < 114 and not fresh:
+                surah, expected, fresh = surah + 1, 1, True
+            intro_at.setdefault(surah, event[1])
+            continue
+        _, i, numbers = event
+        found = None
+        if numbers:
+            first = numbers[0][1]
+            if surah < 114 and first <= 3 and not fresh and expected > counts[surah] * 0.6:
+                # A surah whose introduction wasn't read
+                surah, expected = surah + 1, 1
+                found = chain(numbers, first)
+            elif expected - 3 <= first <= counts[surah]:
+                found = chain(numbers, first)
+        if not found:
+            continue  # its text stays with the block before
+        fresh = False
+        found = [f for f in found if f[1] <= counts[surah]]
+        blocks[surah].append({'from': found[0][1], 'to': found[-1][1], 'head': i, 'start': found[-1][0] + 1})
+        expected = found[-1][1] + 1
+
+    # A surah whose introduction wasn't read starts at its title, when that was
+    previous_end = 0
+    for surah in range(1, 115):
+        group = blocks.get(surah)
+        if not group:
+            continue
+        if surah not in intro_at:
+            for i in range(group[0]['head'] - 1, previous_end, -1):
+                if YEK_SURAH_TITLE.match(lines[i].strip()):
+                    intro_at[surah] = i + 1
+                    break
+        previous_end = group[-1]['start']
+
+    # Every block's text runs to the next block's heading or the next surah's introduction
+    starts = sorted([b['head'] for bs in blocks.values() for b in bs] + list(intro_at.values()) + indexes)
+    result = {}
+    for surah in range(1, 115):
+        group = blocks.get(surah, [])
+        if not group:
+            continue
+        out = []
+        for n, block in enumerate(group):
+            stop = next(x for x in starts if x > block['head'])
+            text = yek_text(lines[block['start']:stop])
+            if n == 0 and surah in intro_at and intro_at[surah] < block['head']:
+                intro = yek_text(lines[yek_intro_start(lines, intro_at[surah]):block['head']])
+                text = intro + '\n\n' + text if intro else text
+            start = 1 if n == 0 else block['from']
+            to = group[n + 1]['from'] - 1 if n + 1 < len(group) else counts[surah]
+            if to < start:
+                continue
+            out.append({'from': start, 'to': to, 'text': text})
+        result[str(surah)] = out
+    return result
+
+
 def verse_count(surah):
     global _verse_counts
     if _verse_counts is None:
@@ -796,7 +1026,7 @@ def build(edition_id):
     out = os.path.join(OUT_DIR, edition_id)
     os.makedirs(out, exist_ok=True)
     whole = {'epub': kuran_yolu_surahs, 'elmalili': elmalili_surahs, 'bilmen': bilmen_surahs,
-             'tefhim': tefhim_surahs}.get(edition['kind'], lambda _: None)(edition)
+             'tefhim': tefhim_surahs, 'elmalili_yek': elmalili_yek_surahs}.get(edition['kind'], lambda _: None)(edition)
     surahs = {}
     for surah in range(1, 115):
         if whole is None:
