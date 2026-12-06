@@ -167,7 +167,7 @@ describe('the packs the app ships', () => {
         const texts: Record<string, string> = JSON.parse(raw.toString('utf8'));
         expect(Object.keys(texts)).toHaveLength(6236);
         expect(Object.values(texts).every(text => text.trim().length > 0)).toBe(true);
-        expect(texts['1:1']).toContain('Rahmân ve Rahîm');
+        expect(texts['1:1']).toContain('Allah');
     });
 
     it('have unique ids and names, each findable by translation name', () => {

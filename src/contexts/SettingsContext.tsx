@@ -115,6 +115,7 @@ const AVAILABLE_TRANSLATIONS = [
     'Özbek Diyanet Meali',
     'Özbekçe (Latin)',
     'Muhammed Hüseyin (R.A.) Meali (Âyetlere Göre Genişletilmiş)',
+    'Hasan Elik-Muhammed Coşkun Meali (Tevhit Mesajı)',
 ];
 
 // Available reciters
