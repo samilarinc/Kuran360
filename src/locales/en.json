@@ -3095,13 +3095,10 @@
   },
   "roadmap": {
     "heroTitle": "The road of Kuran360",
-    "heroText": "It started as a reading app; today it is on Android, iPhone and the web. The big steps and what comes next are here.",
-    "statSince": "first step",
-    "statSteps": "big steps",
-    "statPlatforms": "platforms: Android, iPhone, web",
+    "heroText": "It set out in {{since}} as a reading app. {{count}} big steps later, it is on Android, iPhone and the web.",
     "plansTitle": "What's next",
     "pastTitle": "So far",
-    "pastNote": "Newest first. Each step links to where the code changed (its commit).",
+    "pastNote": "Newest first. Each step shows the commit where the code changed; tap it to open GitHub.",
     "phase": "Phase {{number}}",
     "ongoing": "ongoing",
     "commitLabel": "Open commit {{commit}} on GitHub",
@@ -3110,6 +3107,29 @@
       "designing": "Being designed",
       "permission": "Waiting for permission",
       "source": "Looking for a source"
+    },
+    "ahead": "ahead",
+    "nowIn": "Now in phase {{number}}:",
+    "jumpTo": "Go to phase {{number}}: {{name}}",
+    "filterLabel": "Filter by topic",
+    "filterAll": "All",
+    "today": "Today, {{date}}",
+    "showSteps": "Show {{count}} steps",
+    "hideSteps": "Hide the steps",
+    "feedbackTitle": "Tell us the next step",
+    "feedbackText": "Missing something, or have an idea? Write to us; the roadmap is shaped by the people who read it.",
+    "feedbackButton": "Write to us",
+    "area": {
+      "quran": "Quran",
+      "listening": "Listening",
+      "prayer": "Prayer",
+      "tafsir": "Tafsir",
+      "dua": "Duas",
+      "calendar": "Calendar",
+      "platform": "Platforms",
+      "design": "Design",
+      "account": "Account",
+      "infra": "Infrastructure"
     }
   }
 }

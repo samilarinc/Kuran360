@@ -33,6 +33,7 @@ export type PlanStatus = 'soon' | 'designing' | 'permission' | 'source';
 
 export interface RoadmapPlan {
     status: PlanStatus;
+    area: RoadmapArea;
     title: Text;
     detail: Text;
 }
@@ -97,6 +98,7 @@ export const PHASES: RoadmapPhase[] = [
 export const PLANS: RoadmapPlan[] = [
     {
         status: 'soon',
+        area: 'platform',
         title: { tr: "iPhone'a son yenilikler", en: 'The latest features on iPhone' },
         detail: {
             tr: "Kur'an ve Meal meali, Elmalılı'nın tam metni ve mağazayı beklemeyen güncellemeler iPhone'a da geliyor.",
@@ -105,6 +107,7 @@ export const PLANS: RoadmapPlan[] = [
     },
     {
         status: 'designing',
+        area: 'prayer',
         title: { tr: 'Yeni vakit uyarısı', en: 'A new prayer alert' },
         detail: {
             tr: 'Vakit girince gelen uyarı yeniden tasarlanıyor: Kıldım düğmesi ve tam ekran görünümle birlikte.',
@@ -113,6 +116,7 @@ export const PLANS: RoadmapPlan[] = [
     },
     {
         status: 'permission',
+        area: 'tafsir',
         title: { tr: 'Klasik tefsirler', en: 'The classical tafsirs' },
         detail: {
             tr: "Sa'dî, Celâleyn, İbn Kesîr, Taberî ve Kurtubî tefsirleri hazır; yayın izinleri bekleniyor.",
@@ -121,6 +125,7 @@ export const PLANS: RoadmapPlan[] = [
     },
     {
         status: 'source',
+        area: 'tafsir',
         title: { tr: "Hülâsatü'l-Beyân", en: "Hulasat al-Bayan" },
         detail: {
             tr: 'Mehmed Vehbi Efendi\'nin tefsiri için okunabilir bir dijital metin aranıyor.',

@@ -4,11 +4,14 @@ import type { CommonStyles } from '@/contexts/ThemeContext';
 import { TRANSLATION_FONT_FAMILY, TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
 
 export const CONTENT_MAX_WIDTH = 720;
+/** The star that marks every step on the thread */
+export const STAR = 16;
+/** The bigger star where the thread passes today */
+export const TODAY_STAR = 26;
 const RAIL = 2;
-const DOT = 11;
-// The rail runs through the dots' centres; text starts past them
-const RAIL_LEFT = DOT / 2 - RAIL / 2;
-const TEXT_LEFT = DOT + SPACING.md;
+// The thread runs through the stars' centres; text starts past them
+const RAIL_LEFT = STAR / 2 - RAIL / 2;
+const TEXT_LEFT = STAR + SPACING.md;
 
 export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
     content: {
@@ -19,103 +22,263 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         paddingTop: SPACING.md,
         paddingBottom: SPACING.xl * 2,
     },
-    // The one bold block: like the main menu's Surahs card
+
+    // ----- Hero: the one bold block, with the whole road as a bar -----
     hero: {
         backgroundColor: theme.featured,
         borderColor: theme.featuredBorder,
         borderWidth: 1,
         borderRadius: RADIUS.lg,
         padding: SPACING.lg,
-        marginBottom: SPACING.xl,
+        marginBottom: SPACING.lg,
     },
     heroTitle: {
         fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
-        fontSize: 26,
-        lineHeight: 32,
+        fontSize: 28,
+        lineHeight: 34,
         color: theme.featuredText,
     },
     heroText: {
         fontFamily: TRANSLATION_FONT_FAMILY,
         fontSize: FONT_SIZES.medium,
-        lineHeight: 24,
+        lineHeight: 25,
         color: theme.featuredMuted,
         marginTop: SPACING.sm,
+        maxWidth: 520,
     },
-    heroRule: {
-        height: 1,
-        backgroundColor: theme.featuredIcon,
-        opacity: 0.55,
-        marginVertical: SPACING.md,
+    journey: {
+        marginTop: SPACING.lg,
     },
-    stats: {
+    journeyBar: {
         flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: SPACING.md,
+        alignItems: 'center',
+        gap: 3,
+        height: 28,
     },
-    stat: {
-        flexGrow: 1,
-        flexBasis: 90,
+    journeySegment: {
+        height: 10,
+        borderRadius: 3,
+        backgroundColor: theme.featuredIcon,
+        opacity: 0.45,
     },
-    statValue: {
-        fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
-        fontSize: 24,
-        lineHeight: 30,
-        color: theme.featuredIcon,
+    journeySegmentCurrent: {
+        opacity: 1,
     },
-    statLabel: {
+    journeyAhead: {
+        height: 10,
+        borderRadius: 3,
+        borderWidth: 1,
+        borderStyle: 'dashed',
+        borderColor: theme.featuredIcon,
+    },
+    journeyToday: {
+        position: 'absolute',
+        top: 14 - 9,
+        marginLeft: -9,
+    },
+    journeyLabels: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginTop: 2,
+    },
+    journeyLabel: {
         fontSize: FONT_SIZES.small,
         color: theme.featuredMuted,
     },
+    journeyNow: {
+        fontSize: 14,
+        color: theme.featuredText,
+        marginTop: SPACING.sm,
+    },
+    journeyNowName: {
+        fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
+        color: theme.featuredIcon,
+    },
+
+    // ----- Topic filter -----
+    filters: {
+        gap: SPACING.sm,
+        paddingBottom: SPACING.xs,
+    },
+    filtersScroll: {
+        marginHorizontal: -SPACING.lg,
+        marginBottom: SPACING.lg,
+    },
+    filtersInner: {
+        paddingHorizontal: SPACING.lg,
+    },
+    filter: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        minHeight: 36,
+        paddingHorizontal: 12,
+        borderRadius: RADIUS.pill,
+        borderWidth: 1,
+        borderColor: theme.border,
+        backgroundColor: theme.surface,
+    },
+    filterActive: {
+        backgroundColor: theme.featured,
+        borderColor: theme.featured,
+    },
+    filterText: {
+        fontSize: 14,
+        color: theme.text,
+    },
+    filterTextActive: {
+        color: theme.featuredText,
+        fontWeight: '600',
+    },
+    filterCount: {
+        fontSize: FONT_SIZES.small,
+        color: theme.textSecondary,
+    },
+    filterCountActive: {
+        color: theme.featuredIcon,
+    },
+
     sectionLabel: {
         ...common.groupLabel,
     },
     sectionNote: {
         fontSize: 14,
+        lineHeight: 20,
         color: theme.textSecondary,
         marginTop: -SPACING.xs,
-        marginBottom: SPACING.md,
+        marginBottom: SPACING.lg,
         marginLeft: SPACING.xs,
     },
-    // ----- Plans -----
-    plansCard: {
-        ...common.groupCard,
-        marginBottom: SPACING.xl,
+
+    // ----- The thread -----
+    thread: {
+        position: 'relative',
+        marginLeft: SPACING.xs,
     },
-    plan: {
-        padding: SPACING.md,
+    rail: {
+        position: 'absolute',
+        left: RAIL_LEFT,
+        width: RAIL,
+        top: STAR / 2,
+        bottom: STAR,
+        backgroundColor: theme.accent,
+        opacity: 0.5,
     },
-    planDivider: {
-        borderTopWidth: StyleSheet.hairlineWidth,
-        borderTopColor: theme.border,
+    railAhead: {
+        position: 'absolute',
+        left: RAIL_LEFT,
+        width: RAIL,
+        top: STAR / 2,
+        // Down to the centre of today's star
+        bottom: TODAY_STAR / 2,
     },
-    chip: {
-        alignSelf: 'flex-start',
-        borderWidth: 1,
-        borderColor: theme.accent,
-        borderRadius: RADIUS.pill,
-        paddingHorizontal: SPACING.sm,
-        paddingVertical: 2,
-        marginBottom: SPACING.xs,
+    item: {
+        paddingLeft: TEXT_LEFT,
+        paddingBottom: SPACING.lg,
     },
-    chipText: {
+    star: {
+        position: 'absolute',
+        left: 0,
+        top: 2,
+    },
+    itemMeta: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        columnGap: SPACING.md,
+        rowGap: 2,
+    },
+    itemDate: {
+        fontSize: FONT_SIZES.small,
+        color: theme.textSecondary,
+    },
+    itemArea: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+    },
+    itemAreaText: {
+        fontSize: FONT_SIZES.small,
+        color: theme.textSecondary,
+    },
+    itemCommit: {
+        fontSize: FONT_SIZES.small,
+        color: theme.iconPrimary,
+        fontFamily: 'monospace',
+    },
+    itemTitle: {
+        fontSize: FONT_SIZES.medium,
+        fontWeight: '600',
+        lineHeight: 22,
+        color: theme.text,
+        marginTop: 3,
+    },
+    itemDetail: {
+        fontSize: 14,
+        lineHeight: 21,
+        color: theme.textSecondary,
+        marginTop: 2,
+    },
+
+    // Plans: the thread ahead of today
+    planStatus: {
         fontSize: FONT_SIZES.small,
         fontWeight: '600',
         color: theme.accent,
     },
     planTitle: {
-        fontSize: FONT_SIZES.medium,
-        fontWeight: '600',
+        fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
+        fontSize: 18,
+        lineHeight: 24,
         color: theme.text,
+        marginTop: 1,
     },
-    planDetail: {
-        fontSize: 14,
-        lineHeight: 20,
-        color: theme.textSecondary,
-        marginTop: 2,
+    today: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: SPACING.md - (TODAY_STAR - STAR) / 2,
+        marginLeft: -(TODAY_STAR - STAR) / 2,
+        marginBottom: SPACING.xl,
     },
-    // ----- Phases -----
+    todayText: {
+        fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
+        fontSize: 18,
+        color: theme.accent,
+    },
+    todayAlone: {
+        marginLeft: SPACING.xs - (TODAY_STAR - STAR) / 2,
+    },
+
+    // ----- Phases: a framed title like a surah's in the mushaf -----
     phase: {
         marginBottom: SPACING.xl,
+    },
+    cartouche: {
+        borderWidth: 1,
+        borderColor: theme.accent,
+        borderRadius: RADIUS.md,
+        padding: 3,
+    },
+    cartoucheInner: {
+        borderWidth: 1,
+        borderColor: theme.accent,
+        borderRadius: RADIUS.md - 3,
+        paddingVertical: SPACING.md,
+        paddingHorizontal: SPACING.xl + SPACING.sm,
+        alignItems: 'center',
+        backgroundColor: theme.surface,
+    },
+    cartoucheStarLeft: {
+        position: 'absolute',
+        left: SPACING.md,
+        top: '50%',
+        marginTop: -7,
+    },
+    cartoucheStarRight: {
+        position: 'absolute',
+        right: SPACING.md,
+        top: '50%',
+        marginTop: -7,
     },
     phaseNumber: {
         fontSize: FONT_SIZES.small,
@@ -127,6 +290,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         fontSize: 21,
         lineHeight: 27,
         color: theme.text,
+        textAlign: 'center',
         marginTop: 2,
     },
     phaseDates: {
@@ -137,66 +301,56 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
     phaseText: {
         fontFamily: TRANSLATION_FONT_FAMILY,
         fontSize: 15,
-        lineHeight: 22,
+        lineHeight: 23,
         color: theme.text,
-        marginTop: SPACING.sm,
+        marginTop: SPACING.md,
+        marginBottom: SPACING.sm,
+    },
+    toggle: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        alignSelf: 'flex-start',
+        gap: 6,
+        minHeight: 44,
+        marginBottom: SPACING.xs,
+    },
+    toggleText: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: theme.iconPrimary,
+    },
+
+    // ----- Closing: ask for the next step -----
+    feedback: {
+        ...common.groupCard,
+        padding: SPACING.lg,
+        alignItems: 'flex-start',
+    },
+    feedbackTitle: {
+        fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
+        fontSize: 20,
+        lineHeight: 26,
+        color: theme.text,
+    },
+    feedbackText: {
+        fontSize: 15,
+        lineHeight: 22,
+        color: theme.textSecondary,
+        marginTop: SPACING.xs,
         marginBottom: SPACING.md,
     },
-    timeline: {
-        position: 'relative',
-    },
-    rail: {
-        position: 'absolute',
-        left: RAIL_LEFT,
-        top: DOT,
-        bottom: DOT,
-        width: RAIL,
-        backgroundColor: theme.border,
-    },
-    item: {
-        paddingLeft: TEXT_LEFT,
-        paddingBottom: SPACING.md,
-    },
-    dot: {
-        position: 'absolute',
-        left: 0,
-        top: 4,
-        width: DOT,
-        height: DOT,
-        borderRadius: DOT / 2,
-        borderWidth: 2,
-        borderColor: theme.accent,
-        backgroundColor: theme.background,
-    },
-    dotCurrent: {
-        backgroundColor: theme.accent,
-    },
-    itemMeta: {
+    feedbackButton: {
         flexDirection: 'row',
-        flexWrap: 'wrap',
-        alignItems: 'baseline',
-        columnGap: SPACING.sm,
+        alignItems: 'center',
+        gap: SPACING.sm,
+        minHeight: 44,
+        paddingHorizontal: SPACING.md,
+        borderRadius: RADIUS.md,
+        backgroundColor: theme.featured,
     },
-    itemDate: {
-        fontSize: FONT_SIZES.small,
-        color: theme.textSecondary,
-    },
-    itemCommit: {
-        fontSize: FONT_SIZES.small,
-        color: theme.iconPrimary,
-        fontFamily: 'monospace',
-        textDecorationLine: 'underline',
-    },
-    itemTitle: {
-        fontSize: FONT_SIZES.medium,
+    feedbackButtonText: {
+        fontSize: 15,
         fontWeight: '600',
-        color: theme.text,
-        marginTop: 1,
-    },
-    itemDetail: {
-        fontSize: 14,
-        lineHeight: 20,
-        color: theme.textSecondary,
-        marginTop: 2,
+        color: theme.featuredText,
     },
 });

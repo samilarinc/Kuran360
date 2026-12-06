@@ -3093,14 +3093,11 @@
   },
   "roadmap": {
     "heroTitle": "Kuran360'ın yolu",
-    "heroText": "Bir okuma uygulaması olarak başladı; bugün Android'de, iPhone'da ve web'de. Büyük adımlar ve sırada olanlar burada.",
-    "statSince": "ilk adım",
-    "statSteps": "büyük adım",
-    "statPlatforms": "platform: Android, iPhone, web",
+    "heroText": "{{since}}'te bir okuma uygulaması olarak yola çıktı. {{count}} büyük adımdan sonra bugün Android'de, iPhone'da ve web'de.",
     "plansTitle": "Sırada ne var",
     "pastTitle": "Bugüne kadar",
-    "pastNote": "En yenisi üstte. Her adımın yanında kodun değiştiği yer (commit) var.",
-    "phase": "Faz {{number}}",
+    "pastNote": "En yenisi üstte. Her adımın yanında kodun değiştiği commit var; dokununca GitHub'da açılır.",
+    "phase": "{{number}}. faz",
     "ongoing": "sürüyor",
     "commitLabel": "{{commit}} commit'ini GitHub'da aç",
     "status": {
@@ -3108,6 +3105,29 @@
       "designing": "Tasarlanıyor",
       "permission": "İzin bekleniyor",
       "source": "Kaynak aranıyor"
+    },
+    "ahead": "sırada",
+    "nowIn": "Şimdi {{number}}. fazda:",
+    "jumpTo": "{{number}}. faza git: {{name}}",
+    "filterLabel": "Konuya göre süz",
+    "filterAll": "Hepsi",
+    "today": "Bugün, {{date}}",
+    "showSteps": "{{count}} adımı göster",
+    "hideSteps": "Adımları gizle",
+    "feedbackTitle": "Sıradaki adımı sen söyle",
+    "feedbackText": "Eksik bulduğun bir şey ya da bir fikrin mi var? Yaz; yol haritası okuyanlarla şekilleniyor.",
+    "feedbackButton": "Bize yaz",
+    "area": {
+      "quran": "Kur'an",
+      "listening": "Dinleme",
+      "prayer": "Namaz",
+      "tafsir": "Tefsir",
+      "dua": "Dua",
+      "calendar": "Takvim",
+      "platform": "Platform",
+      "design": "Tasarım",
+      "account": "Hesap",
+      "infra": "Altyapı"
     }
   }
 }
