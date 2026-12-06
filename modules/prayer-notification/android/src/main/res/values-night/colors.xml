@@ -16,7 +16,8 @@
   <!-- The app's dark palette (src/theme DARK_COLORS) -->
   <color name="notification_accent">#FF7FB096</color>
   <color name="notification_text">#FFE6EAE5</color>
-  <color name="notification_text_secondary">#FF9AA69F</color>
+  <!-- Prayer names: lighter than before (#FF9AA69F), which looked dim on the dark shade -->
+  <color name="notification_text_secondary">#FFB7C1BB</color>
   <color name="notification_countdown">#FF7FB096</color>
   <color name="notification_kerahat">#FFD9A441</color>
   <!-- The location, the date and the prayers already past -->

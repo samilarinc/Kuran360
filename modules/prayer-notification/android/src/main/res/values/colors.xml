@@ -12,7 +12,8 @@
   <!-- Ongoing prayer times notification, for the light shade: the app's ink green and gilding (src/theme LIGHT_COLORS) -->
   <color name="notification_accent">#FF1E4A38</color>
   <color name="notification_text">#FF1B2420</color>
-  <color name="notification_text_secondary">#FF5D6862</color>
+  <!-- Prayer names: a step lighter than the times so they read as labels (were #FF5D6862) -->
+  <color name="notification_text_secondary">#FF6E7973</color>
   <color name="notification_countdown">#FF1E4A38</color>
   <color name="notification_kerahat">#FFB7791F</color>
   <!-- The location, the date and the prayers already past -->
