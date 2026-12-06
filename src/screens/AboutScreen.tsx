@@ -1,7 +1,5 @@
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Platform } from 'react-native';
-import Constants from 'expo-constants';
 import { Mail, CodeXml, Droplet, Globe, Map } from 'lucide-react-native';
 import { GitHubLogo, LinkedInLogo } from '@/components/BrandLogos';
 import { useTranslation } from 'react-i18next';
@@ -18,15 +16,11 @@ import { SPACING } from '@/theme';
 // The main menu's column, so the page is as wide as the menu it opens from
 const CONTENT_STYLE = { maxWidth: MENU_MAX_WIDTH, paddingHorizontal: SPACING.lg };
 
-// The app's own scheme ("kuran360", another one in the dev build): a link back into the app opens its screen
-const APP_SCHEME = [Constants.expoConfig?.scheme].flat()[0] || 'kuran360';
-const ROADMAP_URL = Platform.OS === 'web' ? '/roadmap' : `${APP_SCHEME}://roadmap`;
-
 interface AboutScreenProps {
     navigation: any;
 }
 
-const AboutScreenContent: React.FC = () => {
+const AboutScreenContent: React.FC<AboutScreenProps> = ({ navigation }) => {
     const { t } = useTranslation();
 
     const sections: AboutSection[] = [
@@ -62,7 +56,7 @@ const AboutScreenContent: React.FC = () => {
                 ],
                 appLinks: {
                     title: t('about.appLinksTitle'),
-                    links: [{ icon: Map, label: t('screenTitles.roadmap'), url: ROADMAP_URL }],
+                    links: [{ icon: Map, label: t('screenTitles.roadmap'), url: '/roadmap', onPress: () => navigation.navigate('Roadmap') }],
                 },
             }}
             sections={sections}
@@ -83,7 +77,7 @@ export const AboutScreen: React.FC<AboutScreenProps> = ({ navigation }) => {
                 showHomeButton={true}
                 onHomePress={() => navigation.navigate('Main')}
             />
-            <AboutScreenContent />
+            <AboutScreenContent navigation={navigation} />
         </SafeAreaView>
     );
 };
