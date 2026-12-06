@@ -5,10 +5,10 @@
     "menu": "View settings"
   },
   "bugReport": {
-    "title": "Report a Bug",
+    "title": "Bug Report / Suggestion",
     "intro": "Describe the problem you ran into or your suggestion, and we'll look into it as soon as possible.",
     "messageLabel": "Your message",
-    "messagePlaceholder": "What happened? What were you doing?",
+    "messagePlaceholder": "A problem, or an idea? For a problem, what were you doing?",
     "nameLabel": "Name (optional)",
     "namePlaceholder": "Your name",
     "emailLabel": "E-mail (optional)",
@@ -2180,9 +2180,7 @@
     ],
     "sourceCode": "Source Code",
     "buyMeZamzam": "Buy Me a Zamzam",
-    "roadmapSectionTitle": "Roadmap",
-    "roadmapSectionText": "Kuran360's big steps since August 2025, and what comes next.",
-    "roadmapLink": "Open the roadmap"
+    "appLinksTitle": "Kuran360"
   },
   "common": {
     "error": "Error",
