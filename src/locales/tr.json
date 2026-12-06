@@ -1624,6 +1624,12 @@
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
       {
+        "date": "7 Aralık 2026",
+        "bullets": [
+          "iPhone'da Ayet Shazam, ezber kontrolü, zikri sesle sayma ve konu arama geri geldi"
+        ]
+      },
+      {
         "date": "6 Aralık 2026",
         "bullets": [
           "Yeni meal ve tefsir: Hasan Elik ve Muhammed Coşkun'un Tevhit Mesajı. Meali Ayarlar'dan seçince yalnızca bu meal (yaklaşık 1,8 MB) indirilir; tefsiri Tefsir'de “Tevhit Mesajı (Hasan Elik)” seçerek okuyabilirsiniz",

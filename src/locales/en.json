@@ -1627,6 +1627,12 @@
     "updatesSectionTitle": "Release Notes",
     "updates": [
       {
+        "date": "December 7, 2026",
+        "bullets": [
+          "Verse Shazam, the memorization check, dhikr counting by voice and topic search are back on iPhone"
+        ]
+      },
+      {
         "date": "December 6, 2026",
         "bullets": [
           "New translation and tafsir: Tevhit Mesajı by Hasan Elik and Muhammed Coşkun. Choosing the translation in Settings downloads just that translation (about 1.8 MB); read the tafsir by picking “Tevhit Mesajı (Hasan Elik)” in Tafsir",
