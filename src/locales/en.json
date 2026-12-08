@@ -1633,6 +1633,9 @@
       {
         "date": "December 8, 2026",
         "bullets": [
+          "The 0.75x, 1.25x and 1.75x reading speeds are no longer cut off",
+          "The word translation card closes when you tap anywhere else",
+          "Typing a custom dhikr target no longer finishes the dhikr early; the target applies when you're done typing",
           "Talks: add YouTube talk series by their link; mark what you watched, continue where you left off and take notes at the moment; synced with your account",
           "Missed Prayers in the prayer menu: a count for each prayer, the witr and fasting; add a missed period by its length or by dates",
           "Simpler prayer notification settings: tap the city to change it, travel mode on by default, special day reminders on one switch",

@@ -1630,6 +1630,9 @@
       {
         "date": "8 Aralık 2026",
         "bullets": [
+          "Okuma hızı seçiminde 0.75x, 1.25x ve 1.75x artık kesilmeden görünüyor",
+          "Kelime meali kartı ekranın başka bir yerine dokununca kapanıyor",
+          "Zikirmatikte özel hedef yazarken zikir artık kendiliğinden tamamlanmıyor; hedef yazmayı bitirince uygulanıyor",
           "Sohbetler: YouTube sohbet serilerini linkiyle ekleyin; izlediklerinizi işaretleyin, kaldığınız yerden devam edin, dakikasıyla not alın; hesabınızla eşitlenir",
           "Namaz menüsünde Kaza Takibi: her vakit, vitir ve oruç için kaza sayacı; kılınmayan bir dönemi süreden ya da tarihlerden ekleyebilirsiniz",
           "Ezan vakti ayarları sadeleşti: şehre dokununca şehir seçici açılıyor, seyahat modu baştan açık, kandil hatırlatmaları tek tuşta",
