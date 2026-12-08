@@ -101,13 +101,32 @@ def playlist_from_rss(pid: str) -> dict:
     return {"id": pid, "title": root.findtext("a:title", default="", namespaces=ns), "items": items, "complete": False}
 
 
+JSON_TEXT = r'"((?:[^"\\]|\\.)*)"'
+
+
+def page_title(page: str) -> str:
+    """The video's title from its watch page. From a server YouTube often asks to sign in ("not a bot") and leaves
+    the meta tags empty, but the page's own data still carries the title."""
+    for pattern in (r'<meta name="title" content="([^"]*)"', r'<meta property="og:title" content="([^"]*)"'):
+        m = re.search(pattern, page)
+        if m and m.group(1).strip():
+            return html.unescape(m.group(1)).strip()
+    for pattern in (r'"videoDetails":\{"videoId":"[^"]*","title":' + JSON_TEXT, r'"title":\{"runs":\[\{"text":' + JSON_TEXT):
+        m = re.search(pattern, page)
+        if m:
+            title = json.loads(f'"{m.group(1)}"').strip()
+            if title:
+                return title
+    return ""
+
+
 def video_from_page(vid: str) -> dict:
+    """Only reached when oEmbed refused the video, which it does when embedding is off"""
     page = fetch(f"https://www.youtube.com/watch?v={vid}", browser=True).decode("utf-8", "replace")
-    m = re.search(r'<meta name="title" content="([^"]*)"', page) or re.search(r'<meta property="og:title" content="([^"]*)"', page)
-    if not m or not m.group(1).strip():
+    title = page_title(page)
+    if not title:
         raise LookupError("video not found")
-    embeddable = '"playableInEmbed":false' not in page
-    return {"id": vid, "title": html.unescape(m.group(1)).strip(), "thumbnail": thumb(vid), "embeddable": embeddable}
+    return {"id": vid, "title": title, "thumbnail": thumb(vid), "embeddable": False}
 
 
 def video(vid: str) -> dict:
