@@ -1632,6 +1632,7 @@
       {
         "date": "9 Aralık 2026",
         "bullets": [
+          "Sohbetler'in adı Video defteri oldu: her türlü YouTube videosu ve playlist'i için; video ve seri adı artık oynatıcının altında, uzun adlar mobilde sığıyor",
           "Sohbetler: başka uygulamalarda oynatılması kapalı videolar da eklenebiliyor ve kaldığın yerden YouTube'da açılıyor; bağlantıdaki başlangıç zamanı (ör. ?t=2127) artık dikkate alınıyor",
           "Kur'an'daki Dualar, Dua listesi ve tek tek dualar da kısayol olarak eklenebiliyor"
         ]
@@ -3211,15 +3212,15 @@
   "talks": {
     "notEmbeddable": "Bu videoyu sahibi yalnızca YouTube'da izlenebilir yapmış.",
     "openOnYouTube": "YouTube'da aç",
-    "title": "Sohbetler",
+    "title": "Video defteri",
     "linkLabel": "YouTube linki",
     "linkPlaceholder": "YouTube video veya playlist linki",
     "add": "Ekle",
     "errorLink": "Bu bir YouTube video ya da playlist linki değil.",
     "errorNotFound": "YouTube'da bulunamadı; liste gizli ya da silinmiş olabilir.",
     "errorUnavailable": "YouTube'a şu an ulaşılamıyor, birazdan tekrar deneyin.",
-    "emptyTitle": "Takip ettiğiniz sohbetler burada",
-    "emptyText": "Bir sohbet serisinin YouTube playlist linkini yapıştırın; bölümleri sırayla listeler, izlediklerinizi ve aldığınız notları saklar. Tek bir video da ekleyebilirsiniz.",
+    "emptyTitle": "Takip ettiğiniz videolar burada",
+    "emptyText": "Bir YouTube videosunun ya da playlist'inin linkini yapıştırın; playlist'in videolarını sırayla listeler, izlediklerinizi, kaldığınız yeri ve aldığınız notları saklar.",
     "progress": "{{done}} / {{total}} izlendi",
     "singleVideo": "Video",
     "watched": "İzlendi",
@@ -3236,8 +3237,8 @@
     "refresh": "Listeyi yenile",
     "partial": "YouTube şimdilik bu listenin yalnızca son 15 videosunu veriyor.",
     "leftAt": "{{time}}'da kaldınız",
-    "missing": "Bu seri artık listenizde yok.",
-    "removeSeries": "Seriyi listeden kaldır",
+    "missing": "Bu video ya da playlist artık listenizde yok.",
+    "removeSeries": "Listeden kaldır",
     "removeVideo": "Videoyu listeden kaldır",
     "removeTitle": "Listeden kaldırılsın mı?",
     "removeMessage": "Notlarınız ve izlendi işaretleriniz silinmez.",
