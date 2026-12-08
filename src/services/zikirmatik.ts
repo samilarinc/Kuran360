@@ -6,6 +6,8 @@ const STORAGE_KEY = 'zikirmatik.v1';
 
 export const CUSTOM_PREFIX = 'custom:';
 export const MAX_TARGET = 99999;
+/** The target of a counter that has none (the free counter's default) */
+export const NO_TARGET = 0;
 
 const ARABIC_SCRIPT = /[\u0600-\u06FF]/;
 
@@ -57,9 +59,11 @@ export const resolvePreset = (id: string, state: ZikirmatikState): DhikrPreset |
     const builtIn = DHIKR_PRESETS.find(p => p.id === id);
     if (builtIn) {
         const target = state.targets[id];
-        return builtIn.adjustableTarget && target
-            ? { ...builtIn, steps: [{ ...builtIn.steps[0], count: target }] }
-            : builtIn;
+        if (!builtIn.adjustableTarget || target === undefined) return builtIn;
+        const step = target === NO_TARGET
+            ? { ...builtIn.steps[0], count: undefined, unlimited: true }
+            : { ...builtIn.steps[0], count: target, unlimited: false };
+        return { ...builtIn, steps: [step] };
     }
     const custom = state.custom.find(c => CUSTOM_PREFIX + c.id === id);
     if (!custom) return null;
@@ -78,6 +82,8 @@ export const resolvePreset = (id: string, state: ZikirmatikState): DhikrPreset |
 /** Fraction of a preset done, 0..1, counting each step by its own target (read-only steps count as one). */
 export const getProgressFraction = (preset: DhikrPreset, progress: DhikrProgress): number => {
     if (progress.done) return 1;
+    // A count with no target has no share done
+    if (preset.steps.some(s => s.unlimited)) return 0;
     const weight = (s: DhikrStep) => s.count ?? 1;
     const total = preset.steps.reduce((sum, s) => sum + weight(s), 0);
     const before = preset.steps.slice(0, progress.step).reduce((sum, s) => sum + weight(s), 0);
@@ -86,7 +92,9 @@ export const getProgressFraction = (preset: DhikrPreset, progress: DhikrProgress
 
 /** Progress after one tap on a counted step, moving to the next step (or finishing) when the target is reached. */
 export const tap = (preset: DhikrPreset, progress: DhikrProgress): { progress: DhikrProgress; reachedTarget: boolean } => {
-    const target = preset.steps[progress.step]?.count ?? 0;
+    const step = preset.steps[progress.step];
+    if (step?.unlimited && !progress.done) return { progress: { ...progress, count: progress.count + 1 }, reachedTarget: false };
+    const target = step?.count ?? 0;
     if (progress.done || target === 0) return { progress, reachedTarget: false };
     const count = progress.count + 1;
     if (count < target) return { progress: { ...progress, count }, reachedTarget: false };

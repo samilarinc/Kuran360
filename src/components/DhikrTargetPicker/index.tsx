@@ -4,32 +4,36 @@ import { useTranslation } from 'react-i18next';
 import { SearchFilterPill } from '@/components/SearchFilterPill';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { TARGET_OPTIONS } from '@/data/dhikrPresets';
-import { MAX_TARGET } from '@/services/zikirmatik';
+import { MAX_TARGET, NO_TARGET } from '@/services/zikirmatik';
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
 
 interface DhikrTargetPickerProps {
     value: number;
     onChange: (target: number) => void;
+    /** Offers "No target" first (value NO_TARGET): the free counter */
+    allowNone?: boolean;
 }
+
+const isChipValue = (v: number, allowNone: boolean) => TARGET_OPTIONS.includes(v) || (allowNone && v === NO_TARGET);
 
 /**
  * Target chips (33 / 99 / 100 / 500 / 1000) plus a field for any other number. The typed number is applied when
  * the field is left (done key, tap elsewhere, panel closed), not digit by digit: typing 1000 past a count of 150
  * would otherwise set 1 first and finish the dhikr.
  */
-export const DhikrTargetPicker: React.FC<DhikrTargetPickerProps> = ({ value, onChange }) => {
+export const DhikrTargetPicker: React.FC<DhikrTargetPickerProps> = ({ value, onChange, allowNone = false }) => {
     const { theme, common } = useTheme();
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
-    const [customOpen, setCustomOpen] = useState(!TARGET_OPTIONS.includes(value));
-    const [customText, setCustomText] = useState(TARGET_OPTIONS.includes(value) ? '' : String(value));
+    const [customOpen, setCustomOpen] = useState(!isChipValue(value, allowNone));
+    const [customText, setCustomText] = useState(isChipValue(value, allowNone) ? '' : String(value));
 
     // A target changed from outside (another dhikr was opened) resets the field
     useEffect(() => {
-        const isPreset = TARGET_OPTIONS.includes(value);
+        const isPreset = isChipValue(value, allowNone);
         setCustomOpen(!isPreset);
         setCustomText(isPreset ? '' : String(value));
-    }, [value]);
+    }, [value, allowNone]);
 
     // The latest typed text and onChange, for the commit when the field goes away with the closing panel
     const pending = useRef<string | null>(null);
@@ -53,6 +57,17 @@ export const DhikrTargetPicker: React.FC<DhikrTargetPickerProps> = ({ value, onC
     return (
         <View style={styles.container}>
             <View style={styles.pills}>
+                {allowNone && (
+                    <SearchFilterPill
+                        label={t('zikirmatik.noTarget')}
+                        selected={!customOpen && value === NO_TARGET}
+                        onPress={() => {
+                            pending.current = null;
+                            setCustomOpen(false);
+                            onChange(NO_TARGET);
+                        }}
+                    />
+                )}
                 {TARGET_OPTIONS.map(option => (
                     <SearchFilterPill
                         key={option}

@@ -297,7 +297,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                     <Text style={styles.featuredSubtitle}>{t(`zikirmatik.presets.${FREE_COUNTER_ID}.description`)}</Text>
                 </View>
                 {freeProgress && freeProgress.count > 0 && !freeProgress.done ? (
-                    <Text style={styles.featuredCount}>{freeProgress.count} / {freeTarget}</Text>
+                    <Text style={styles.featuredCount}>{freeTarget ? `${freeProgress.count} / ${freeTarget}` : freeProgress.count}</Text>
                 ) : (
                     <ChevronRight size={22} color={theme.featuredMuted} />
                 )}
@@ -499,12 +499,12 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                             />
                             <AppButton title={t('zikirmatik.backToList')} variant="outline" onPress={closePreset} />
                         </View>
-                    ) : target > 0 ? (
+                    ) : target > 0 || step.unlimited ? (
                         <>
                             <View style={styles.tapRow}>
                                 {sideButton('previous') ?? <View style={styles.sideButtonPlaceholder} />}
                                 <ProgressRing
-                                    progress={(progress.count / target) * 100}
+                                    progress={target > 0 ? (progress.count / target) * 100 : 0}
                                     size={TAP_RING}
                                     strokeWidth={RING_STROKE}
                                 >
@@ -517,17 +517,17 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                                             disabled={locked}
                                             accessibilityRole="button"
                                             accessibilityLabel={t('zikirmatik.tapToCount')}
-                                            accessibilityValue={{ text: `${progress.count} / ${target}` }}
+                                            accessibilityValue={{ text: target > 0 ? `${progress.count} / ${target}` : String(progress.count) }}
                                         >
                                             <Text style={styles.tapCount}>{progress.count}</Text>
-                                            <Text style={styles.tapTarget}>/ {target}</Text>
+                                            {target > 0 && <Text style={styles.tapTarget}>/ {target}</Text>}
                                         </Pressable>
                                     </Animated.View>
                                 </ProgressRing>
                                 {sideButton('next') ?? <View style={styles.sideButtonPlaceholder} />}
                             </View>
                             {preset.adjustableTarget && targetOpen && (
-                                <DhikrTargetPicker value={target} onChange={handleTargetChange} />
+                                <DhikrTargetPicker value={target} onChange={handleTargetChange} allowNone={activeId === FREE_COUNTER_ID} />
                             )}
                             <View style={styles.actionRow}>
                                 <AppButton
@@ -548,7 +548,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                                 />
                                 {preset.adjustableTarget && (
                                     <AppButton
-                                        title={t('zikirmatik.target', { count: target })}
+                                        title={target > 0 ? t('zikirmatik.target', { count: target }) : t('zikirmatik.setTarget')}
                                         icon={<Target size={16} color={theme.primary} />}
                                         variant="ghost"
                                         size="small"
