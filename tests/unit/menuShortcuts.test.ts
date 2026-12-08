@@ -30,3 +30,14 @@ describe('menu shortcuts', () => {
         expect(movePinned(['a', 'b'], 'a', -1)).toEqual(['a', 'b']);
     });
 });
+
+describe('dua tools', () => {
+    it('lists the duas screen and each dua, opening it with its id', () => {
+        const { MENU_TOOLS, duaToolId } = require('@/data/menuTools');
+        const { DUAS } = require('@/data/duas');
+        expect(AVAILABLE_TOOLS).toEqual(expect.arrayContaining(['quran-duas', 'dua-list']));
+        for (const dua of DUAS) {
+            expect(MENU_TOOLS[duaToolId(dua.id)]).toMatchObject({ screen: 'Duas', params: { duaId: dua.id } });
+        }
+    });
+});

@@ -1630,6 +1630,12 @@
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
       {
+        "date": "9 Aralık 2026",
+        "bullets": [
+          "Kur'an'daki Dualar, Dua listesi ve tek tek dualar da kısayol olarak eklenebiliyor"
+        ]
+      },
+      {
         "date": "8 Aralık 2026",
         "bullets": [
           "Ana menüde Kısayollar: istediğin aracı (alt menülerdekiler dahil) basılı tutarak ya da Düzenle'den en üste sabitle; sabitlemeden önce en çok açtıkların görünür",

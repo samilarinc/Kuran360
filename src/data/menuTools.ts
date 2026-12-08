@@ -9,6 +9,7 @@ import {
     Sparkle, Sparkles,
 } from 'lucide-react-native';
 import { QuranSpeech } from '../../modules/quran-speech';
+import { DUAS } from './duas';
 
 /** Speech recognition and topic search: in the browser, or natively where modules/quran-speech is built in (Android, iOS) */
 export const HAS_SPEECH = Platform.OS === 'web' || QuranSpeech !== null;
@@ -20,13 +21,17 @@ export interface MenuTool {
     titleKey: string;
     Icon: LucideIcon;
     tone: ToolTone;
-    /** The screen it opens */
+    /** The screen it opens, and with what */
     screen: string;
+    params?: Record<string, unknown>;
     /** Needs speech recognition; left out where there is none */
     speech?: boolean;
 }
 
-export const MENU_TOOLS = {
+/** Shortcut and tile id of a single dua in the Duas screen */
+export const duaToolId = (duaId: string) => `dua-${duaId}`;
+
+const TOOLS = {
     'verse-finder': { titleKey: 'mainScreen.menu.verseFinder', Icon: AudioLines, tone: 'quran', screen: 'VerseFinder', speech: true },
     'random-verse': { titleKey: 'mainScreen.menu.randomVerse', Icon: Sparkles, tone: 'quran', screen: 'RandomVerse' },
     // Without topic search the search button opens the classic search directly
@@ -50,16 +55,23 @@ export const MENU_TOOLS = {
     'umrah-checklist': { titleKey: 'umrahMenuScreen.checklistTitle', Icon: ListChecks, tone: 'worship', screen: 'UmrahChecklist' },
     'umrah-progress': { titleKey: 'umrahMenuScreen.progressTitle', Icon: Navigation, tone: 'worship', screen: 'UmrahProgress' },
     'umrah-duas': { titleKey: 'umrahMenuScreen.duasTitle', Icon: BookHeart, tone: 'worship', screen: 'UmrahDuas' },
+    'quran-duas': { titleKey: 'quranDuas.title', Icon: BookOpenText, tone: 'worship', screen: 'QuranDuas' },
+    'dua-list': { titleKey: 'mainScreen.menu.duaList', Icon: ListChecks, tone: 'worship', screen: 'DuaList' },
     'hijri-calendar': { titleKey: 'mainScreen.menu.hijriCalendar', Icon: Moon, tone: 'worship', screen: 'HijriCalendar' },
     talks: { titleKey: 'talks.title', Icon: MonitorPlay, tone: 'worship', screen: 'Talks' },
 } satisfies Record<string, MenuTool>;
 
-export type MenuToolId = keyof typeof MENU_TOOLS;
+/** The fixed tools, then each dua of the Duas screen (a new dua becomes a tool by itself) */
+export const MENU_TOOLS: Record<string, MenuTool> = {
+    ...TOOLS,
+    ...Object.fromEntries(DUAS.map(dua => [duaToolId(dua.id), {
+        titleKey: `duas.items.${dua.id}.title`, Icon: HandHeart, tone: 'worship', screen: 'Duas', params: { duaId: dua.id },
+    } satisfies MenuTool])),
+};
 
-export const isMenuTool = (id: string): id is MenuToolId => Object.prototype.hasOwnProperty.call(MENU_TOOLS, id);
+export type MenuToolId = string;
 
 /** The tools this device can open, in the menus' order */
-export const AVAILABLE_TOOLS = (Object.keys(MENU_TOOLS) as MenuToolId[])
-    .filter(id => HAS_SPEECH || !(MENU_TOOLS[id] as MenuTool).speech);
+export const AVAILABLE_TOOLS: MenuToolId[] = Object.keys(MENU_TOOLS).filter(id => HAS_SPEECH || !MENU_TOOLS[id].speech);
 
-export const isAvailableTool = (id: string): id is MenuToolId => (AVAILABLE_TOOLS as string[]).includes(id);
+export const isAvailableTool = (id: string): boolean => AVAILABLE_TOOLS.includes(id);
