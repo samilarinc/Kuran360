@@ -52,6 +52,8 @@ export interface QuranData {
 
 export interface AppSettings {
   selectedTranslations: string[];
+  /** Tool ids pinned to the main menu's shortcuts row (src/data/menuTools.ts), in order */
+  menuShortcuts?: string[];
   favoriteTranslation: string; // Favori meal
   autoplayEnabled: boolean;
   showTransliteration: boolean;

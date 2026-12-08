@@ -1,0 +1,65 @@
+/**
+ * Every tool the main menu and its submenus open, in one place: the menus build their tiles from it, and the main
+ * menu's shortcuts row can show any of them, submenu tools included.
+ */
+import { Platform } from 'react-native';
+import {
+    AudioLines, BookCheck, BookHeart, Bookmark, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
+    HandHeart, Landmark, Lightbulb, ListChecks, LucideIcon, MonitorPlay, Moon, Navigation, Navigation2, Scroll, Search,
+    Sparkle, Sparkles,
+} from 'lucide-react-native';
+import { QuranSpeech } from '../../modules/quran-speech';
+
+/** Speech recognition and topic search: in the browser, or natively where modules/quran-speech is built in (Android, iOS) */
+export const HAS_SPEECH = Platform.OS === 'web' || QuranSpeech !== null;
+
+/** Quran tools take the primary icon color, worship tools the accent */
+export type ToolTone = 'quran' | 'worship';
+
+export interface MenuTool {
+    titleKey: string;
+    Icon: LucideIcon;
+    tone: ToolTone;
+    /** The screen it opens */
+    screen: string;
+    /** Needs speech recognition; left out where there is none */
+    speech?: boolean;
+}
+
+export const MENU_TOOLS = {
+    'verse-finder': { titleKey: 'mainScreen.menu.verseFinder', Icon: AudioLines, tone: 'quran', screen: 'VerseFinder', speech: true },
+    'random-verse': { titleKey: 'mainScreen.menu.randomVerse', Icon: Sparkles, tone: 'quran', screen: 'RandomVerse' },
+    // Without topic search the search button opens the classic search directly
+    search: { titleKey: 'mainScreen.menu.search', Icon: Search, tone: 'quran', screen: HAS_SPEECH ? 'SearchMenu' : 'Search' },
+    'classic-search': { titleKey: 'searchMenu.classicTitle', Icon: Search, tone: 'quran', screen: 'Search', speech: true },
+    'topic-search': { titleKey: 'searchMenu.topicTitle', Icon: Lightbulb, tone: 'quran', screen: 'TopicSearch', speech: true },
+    memorization: { titleKey: 'mainScreen.menu.memorization', Icon: Brain, tone: 'quran', screen: 'Memorization', speech: true },
+    'quran-page': { titleKey: 'mainScreen.menu.quranPage', Icon: BookOpen, tone: 'quran', screen: 'QuranPage' },
+    tafsir: { titleKey: 'mainScreen.menu.tafsir', Icon: BookOpenText, tone: 'quran', screen: 'Tafsir' },
+    hatim: { titleKey: 'mainScreen.menu.hatim', Icon: BookCheck, tone: 'quran', screen: 'Hatim' },
+    bookmarks: { titleKey: 'mainScreen.menu.bookmarks', Icon: Bookmark, tone: 'quran', screen: 'Bookmarks' },
+    'prayer-times': { titleKey: 'mainScreen.menu.prayerTimes', Icon: Landmark, tone: 'worship', screen: 'PrayerTimes' },
+    prayers: { titleKey: 'mainScreen.menu.prayers', Icon: HandHeart, tone: 'worship', screen: 'PrayerMenu' },
+    qibla: { titleKey: 'mainScreen.menu.qibla', Icon: Navigation2, tone: 'worship', screen: 'Qibla' },
+    duas: { titleKey: 'duas.title', Icon: BookHeart, tone: 'worship', screen: 'Duas' },
+    kaza: { titleKey: 'kaza.title', Icon: CalendarCheck, tone: 'worship', screen: 'Kaza' },
+    zikirmatik: { titleKey: 'mainScreen.menu.zikirmatik', Icon: CircleDot, tone: 'worship', screen: 'Zikirmatik' },
+    'esmaul-husna': { titleKey: 'esmaulHusna.title', Icon: Sparkle, tone: 'worship', screen: 'EsmaulHusna' },
+    hutbe: { titleKey: 'mainScreen.menu.hutbe', Icon: Scroll, tone: 'worship', screen: 'Hutbe' },
+    umrah: { titleKey: 'mainScreen.menu.umrah', Icon: Compass, tone: 'worship', screen: 'UmrahMenu' },
+    'umrah-checklist': { titleKey: 'umrahMenuScreen.checklistTitle', Icon: ListChecks, tone: 'worship', screen: 'UmrahChecklist' },
+    'umrah-progress': { titleKey: 'umrahMenuScreen.progressTitle', Icon: Navigation, tone: 'worship', screen: 'UmrahProgress' },
+    'umrah-duas': { titleKey: 'umrahMenuScreen.duasTitle', Icon: BookHeart, tone: 'worship', screen: 'UmrahDuas' },
+    'hijri-calendar': { titleKey: 'mainScreen.menu.hijriCalendar', Icon: Moon, tone: 'worship', screen: 'HijriCalendar' },
+    talks: { titleKey: 'talks.title', Icon: MonitorPlay, tone: 'worship', screen: 'Talks' },
+} satisfies Record<string, MenuTool>;
+
+export type MenuToolId = keyof typeof MENU_TOOLS;
+
+export const isMenuTool = (id: string): id is MenuToolId => Object.prototype.hasOwnProperty.call(MENU_TOOLS, id);
+
+/** The tools this device can open, in the menus' order */
+export const AVAILABLE_TOOLS = (Object.keys(MENU_TOOLS) as MenuToolId[])
+    .filter(id => HAS_SPEECH || !(MENU_TOOLS[id] as MenuTool).speech);
+
+export const isAvailableTool = (id: string): id is MenuToolId => (AVAILABLE_TOOLS as string[]).includes(id);

@@ -1632,6 +1632,7 @@
       {
         "date": "8 Aralık 2026",
         "bullets": [
+          "Ana menüde Kısayollar: istediğin aracı (alt menülerdekiler dahil) basılı tutarak ya da Düzenle'den en üste sabitle; sabitlemeden önce en çok açtıkların görünür",
           "Serbest zikirmatik artık hedefsiz açılıyor ve sınırsız sayıyor; istersen hedef koyabilirsin",
           "Okuma hızı seçiminde 0.75x, 1.25x ve 1.75x artık kesilmeden görünüyor",
           "Kelime meali kartı ekranın başka bir yerine dokununca kapanıyor",
@@ -3233,5 +3234,24 @@
     "removeMessage": "Notlarınız ve izlendi işaretleriniz silinmez.",
     "remove": "Kaldır",
     "cancel": "Vazgeç"
+  },
+  "shortcuts": {
+    "title": "Kısayollarım",
+    "autoTitle": "Sık kullandıkların",
+    "edit": "Düzenle",
+    "hint": "Sık kullandığın araçlar burada çıkar. İstediğini sabitlemek için bir menü kutusuna basılı tut ya da Düzenle'ye dokun.",
+    "pin": "Kısayollara ekle",
+    "unpin": "Kısayollardan çıkar",
+    "pinMessage": "Ana menünün en üstünde, tek dokunuşla açılır.",
+    "unpinMessage": "Ana menüdeki kısayollardan kaldırılır.",
+    "cancel": "Vazgeç",
+    "full": "En fazla {{count}} kısayol eklenebilir. Önce birini çıkar.",
+    "editTitle": "Kısayolları düzenle",
+    "close": "Kapat",
+    "pinnedTitle": "Kısayollarım ({{count}}/{{max}})",
+    "pinnedEmpty": "Henüz sabitlenen yok; ana menü şimdilik en çok açtıklarını gösteriyor. Aşağıdan ekle.",
+    "addTitle": "Ekle",
+    "moveUp": "{{title}} yukarı",
+    "moveDown": "{{title}} aşağı"
   }
 }

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -27,13 +27,15 @@ import { useUserData } from '@/contexts/UserDataContext';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { Platform } from 'react-native';
-import { QuranSpeech } from '../../modules/quran-speech';
 import { isDataUpdateAvailable } from '@/data/quranData';
 import { createStyles } from './MainScreen.styles';
 
-/** Speech recognition and topic search: in the browser, or natively where modules/quran-speech is built in (Android, iOS) */
-const hasSpeech = Platform.OS === 'web' || QuranSpeech !== null;
+const hasSpeech = HAS_SPEECH;
 import { MenuTileGrid, type MenuTile } from '@/components/MenuTileGrid';
+import { ShortcutsSheet } from '@/components/ShortcutsSheet';
+import { HAS_SPEECH, MENU_TOOLS } from '@/data/menuTools';
+import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
+import { recordToolUse } from '@/services/menuShortcuts';
 
 
 /** The new data prompt is shown once per app launch, not every time the main screen opens */
@@ -53,6 +55,8 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
         ? `${getSurahNameByNumber(t, lastReadPosition.surahNumber)} ${lastReadPosition.verseNumber}`
         : '';
     const styles = useThemedStyles(createStyles);
+    const shortcuts = useMenuShortcuts();
+    const [shortcutsSheetOpen, setShortcutsSheetOpen] = useState(false);
 
     // A newer app version can bring newer data (translations, word meanings): offer to download it
     useEffect(() => {
@@ -166,6 +170,41 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                     <ChevronRight size={22} color={theme.featuredIcon} strokeWidth={2.5} />
                 </TouchableOpacity>
 
+                {/* Shortcuts: pinned tools, or while none is pinned the most opened; any tool, submenus' included */}
+                <View style={common.mbLg}>
+                    <View style={styles.shortcutsHeader}>
+                        <Text style={common.groupLabel}>{shortcuts.auto ? t('shortcuts.autoTitle') : t('shortcuts.title')}</Text>
+                        <TouchableOpacity onPress={() => setShortcutsSheetOpen(true)} accessibilityRole="button" hitSlop={8}>
+                            <Text style={styles.shortcutsEdit}>{t('shortcuts.edit')}</Text>
+                        </TouchableOpacity>
+                    </View>
+                    {shortcuts.shown.length === 0 ? (
+                        <Text style={styles.shortcutsHint}>{t('shortcuts.hint')}</Text>
+                    ) : (
+                        <View style={styles.shortcutsGrid}>
+                            {shortcuts.shown.map(id => {
+                                const tool = MENU_TOOLS[id];
+                                const color = tool.tone === 'quran' ? theme.iconPrimary : theme.accent;
+                                return (
+                                    <TouchableOpacity
+                                        key={id}
+                                        style={styles.shortcut}
+                                        onPress={() => { recordToolUse(id); onNavigate(tool.screen as any); }}
+                                        onLongPress={() => setShortcutsSheetOpen(true)}
+                                        activeOpacity={0.7}
+                                        accessibilityRole="button"
+                                    >
+                                        <View style={[styles.shortcutIcon, { backgroundColor: color + '1F' }]}>
+                                            <tool.Icon size={22} color={color} />
+                                        </View>
+                                        <Text style={styles.shortcutTitle} numberOfLines={2}>{t(tool.titleKey)}</Text>
+                                    </TouchableOpacity>
+                                );
+                            })}
+                        </View>
+                    )}
+                </View>
+
                 {/* Tool sections as a two-column grid: every tool one tap away without a long list */}
                 {gridSections.map((section) => (
                     <View key={section.title} style={common.mbLg}>
@@ -201,6 +240,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                     </Text>
                 </View>
             </ScrollView>
+            <ShortcutsSheet visible={shortcutsSheetOpen} onClose={() => setShortcutsSheetOpen(false)} />
         </SafeAreaView>
     );
 };
