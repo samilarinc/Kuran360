@@ -33,3 +33,7 @@ Both deploys stop before uploading if the typecheck, the unit tests or the brows
 - nginx: `/etc/nginx/sites-available/quran` and `kuran360-dev`. The dev site serves prayer times, recitations
   and sermons (`2025_ezan`, `*_all_verse`, `audio`, `hutbe`) from `~/quran`, and sends `X-Robots-Tag: noindex`.
 - The dev site uses the same Firebase project as the live site, so data written there is real.
+- `kuran360.com/api/youtube/` (playlist and video lookups for the Talks screen) is `server/youtube-proxy`: a Python
+  service (`kuran360-youtube.service`, port 8790, `~/kuran360-youtube`) behind the `location /api/youtube/` block in
+  the `quran` site. Put `YOUTUBE_API_KEY=...` in `~/kuran360-youtube/youtube.env` and restart it for whole playlists;
+  without a key it reads YouTube's RSS feed, which only lists a playlist's newest 15 videos.

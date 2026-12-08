@@ -1,0 +1,139 @@
+/**
+ * Talks: YouTube series (a playlist) or single videos the user adds by link, with what was watched,
+ * where each video was left and timestamped notes. Kept on the device and, when signed in, in
+ * users/{uid}/data/talks; the newer of the two wins.
+ * Playlists are read through kuran360.com/api/youtube/ (server/youtube-proxy), which holds the API key.
+ */
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { db } from '@/services/firebase';
+
+const API = 'https://kuran360.com/api/youtube';
+const STORAGE_KEY = 'talks.v1';
+
+export interface TalkItem {
+    videoId: string;
+    title: string;
+    thumbnail: string;
+    /** Length in seconds; 0 when YouTube didn't say */
+    seconds: number;
+}
+
+export interface TalkSeries {
+    /** The playlist id, or "v:" + the video id for a single video */
+    id: string;
+    kind: 'playlist' | 'video';
+    title: string;
+    items: TalkItem[];
+    /** false when the playlist came from YouTube's short feed (its newest 15 videos only) */
+    complete: boolean;
+    addedAt: number;
+    /** The video last opened, to continue from */
+    lastVideoId?: string;
+}
+
+export interface TalkNote {
+    id: string;
+    /** Seconds into the video */
+    at: number;
+    text: string;
+    createdAt: number;
+}
+
+export interface TalksState {
+    series: TalkSeries[];
+    /** videoId -> when it was marked watched */
+    watched: Record<string, number>;
+    /** videoId -> seconds it was left at */
+    positions: Record<string, number>;
+    notes: Record<string, TalkNote[]>;
+    updatedAt: number;
+}
+
+export const EMPTY_TALKS: TalksState = { series: [], watched: {}, positions: {}, notes: {}, updatedAt: 0 };
+
+export type ParsedLink = { kind: 'playlist'; id: string } | { kind: 'video'; id: string };
+
+const ID = /^[A-Za-z0-9_-]{6,64}$/;
+
+/** A YouTube link (watch, youtu.be, shorts, embed, playlist) read as a playlist or a single video; null if it isn't one */
+export const parseYouTubeLink = (text: string): ParsedLink | null => {
+    let url: URL;
+    try {
+        const trimmed = text.trim();
+        url = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`);
+    } catch {
+        return null;
+    }
+    const host = url.hostname.replace(/^(www\.|m\.|music\.)/, '');
+    if (!['youtube.com', 'youtu.be', 'youtube-nocookie.com'].includes(host)) return null;
+    const list = url.searchParams.get('list');
+    // A video opened from a playlist carries the list too: the series is what the user means
+    if (list && ID.test(list) && !list.startsWith('RD')) return { kind: 'playlist', id: list };
+    const path = url.pathname.split('/').filter(Boolean);
+    const video = host === 'youtu.be'
+        ? path[0]
+        : url.searchParams.get('v') ?? (['shorts', 'embed', 'live', 'v'].includes(path[0]) ? path[1] : undefined);
+    return video && ID.test(video) ? { kind: 'video', id: video } : null;
+};
+
+const getJson = async (url: string) => {
+    const res = await fetch(url);
+    if (res.status === 404) throw new Error('notFound');
+    if (!res.ok) throw new Error('unavailable');
+    return res.json();
+};
+
+/** The series for a link, read from YouTube; throws "notFound" or "unavailable" */
+export const fetchSeries = async (link: ParsedLink): Promise<TalkSeries> => {
+    if (link.kind === 'playlist') {
+        const data = await getJson(`${API}/playlist?id=${encodeURIComponent(link.id)}`);
+        if (!data.items?.length) throw new Error('notFound');
+        return { id: link.id, kind: 'playlist', title: data.title, items: data.items, complete: !!data.complete, addedAt: Date.now() };
+    }
+    const data = await getJson(`${API}/video?id=${encodeURIComponent(link.id)}`);
+    return {
+        id: `v:${link.id}`,
+        kind: 'video',
+        title: data.title,
+        items: [{ videoId: link.id, title: data.title, thumbnail: data.thumbnail, seconds: 0 }],
+        complete: true,
+        addedAt: Date.now(),
+    };
+};
+
+export const loadLocalTalks = async (): Promise<TalksState> => {
+    try {
+        const stored = await AsyncStorage.getItem(STORAGE_KEY);
+        if (stored) return { ...EMPTY_TALKS, ...JSON.parse(stored) };
+    } catch { }
+    return EMPTY_TALKS;
+};
+
+export const saveLocalTalks = (state: TalksState) =>
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => { });
+
+const remoteRef = (uid: string) => doc(db, 'users', uid, 'data', 'talks');
+
+export const loadRemoteTalks = async (uid: string): Promise<TalksState | null> => {
+    const snapshot = await getDoc(remoteRef(uid));
+    return snapshot.exists() ? { ...EMPTY_TALKS, ...(snapshot.data() as Partial<TalksState>) } : null;
+};
+
+export const saveRemoteTalks = (uid: string, state: TalksState) => setDoc(remoteRef(uid), state);
+
+/** The first video of a series not watched yet, else its first */
+export const nextVideo = (series: TalkSeries, state: TalksState) =>
+    series.items.find(item => !state.watched[item.videoId]) ?? series.items[0];
+
+export const watchedCount = (series: TalkSeries, state: TalksState) =>
+    series.items.filter(item => state.watched[item.videoId]).length;
+
+/** "1:02:03" or "12:03" */
+export const formatClock = (seconds: number) => {
+    const s = Math.max(0, Math.floor(seconds));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = String(s % 60).padStart(2, '0');
+    return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+};

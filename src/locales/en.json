@@ -1633,6 +1633,7 @@
       {
         "date": "December 8, 2026",
         "bullets": [
+          "Talks: add YouTube talk series by their link; mark what you watched, continue where you left off and take notes at the moment; synced with your account",
           "Missed Prayers in the prayer menu: a count for each prayer, the witr and fasting; add a missed period by its length or by dates",
           "Simpler prayer notification settings: tap the city to change it, travel mode on by default, special day reminders on one switch",
           "Creating a hatim starts with choosing everyone or only you; the community rules are asked only for a public one",
@@ -3198,5 +3199,39 @@
     "makeUpA11y": "Made up one {{name}}",
     "addA11y": "Add one {{name}}",
     "footnote": "Tap a number to type it. Prayers you answer \"Not prayed\" on a notification are added here on their own."
+  },
+  "talks": {
+    "title": "Talks",
+    "linkLabel": "YouTube link",
+    "linkPlaceholder": "YouTube video or playlist link",
+    "add": "Add",
+    "errorLink": "This isn't a YouTube video or playlist link.",
+    "errorNotFound": "Not found on YouTube; the playlist may be private or deleted.",
+    "errorUnavailable": "YouTube can't be reached right now, try again shortly.",
+    "emptyTitle": "The talks you follow live here",
+    "emptyText": "Paste the YouTube playlist link of a talk series: its episodes are listed in order, with what you watched and the notes you took. A single video works too.",
+    "progress": "{{done}} / {{total}} watched",
+    "singleVideo": "Video",
+    "watched": "Watched",
+    "markWatched": "Mark watched",
+    "next": "Next",
+    "episode": "Episode {{n}} of {{total}}",
+    "notes": "Notes",
+    "notePlaceholder": "Take a note…",
+    "addNote": "Save",
+    "noteHint": "A note is saved with the moment in the video; tap the time to jump back there.",
+    "seekA11y": "Go to {{time}}",
+    "deleteNote": "Delete note",
+    "episodes": "Episodes",
+    "refresh": "Refresh the list",
+    "partial": "For now YouTube only gives the newest 15 videos of this playlist.",
+    "leftAt": "Left at {{time}}",
+    "missing": "This series is no longer in your list.",
+    "removeSeries": "Remove the series from your list",
+    "removeVideo": "Remove the video from your list",
+    "removeTitle": "Remove from your list?",
+    "removeMessage": "Your notes and watched marks are kept.",
+    "remove": "Remove",
+    "cancel": "Cancel"
   }
 }
