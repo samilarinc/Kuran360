@@ -1635,6 +1635,7 @@
       {
         "date": "December 8, 2026",
         "bullets": [
+          "Shortcuts on the main menu: pin any tool, submenu ones included, by pressing and holding it or from Edit; until you do, the ones you open most show up",
           "The free dhikr counter now opens with no target and counts without limit; you can still set one",
           "The 0.75x, 1.25x and 1.75x reading speeds are no longer cut off",
           "The word translation card closes when you tap anywhere else",
@@ -3239,5 +3240,24 @@
     "removeMessage": "Your notes and watched marks are kept.",
     "remove": "Remove",
     "cancel": "Cancel"
+  },
+  "shortcuts": {
+    "title": "My shortcuts",
+    "autoTitle": "Used most",
+    "edit": "Edit",
+    "hint": "The tools you use most show up here. To pin one, press and hold a menu tile or tap Edit.",
+    "pin": "Add to shortcuts",
+    "unpin": "Remove from shortcuts",
+    "pinMessage": "It sits at the top of the main menu, one tap away.",
+    "unpinMessage": "It leaves the main menu's shortcuts.",
+    "cancel": "Cancel",
+    "full": "Up to {{count}} shortcuts. Remove one first.",
+    "editTitle": "Edit shortcuts",
+    "close": "Close",
+    "pinnedTitle": "My shortcuts ({{count}}/{{max}})",
+    "pinnedEmpty": "Nothing pinned yet; for now the main menu shows the tools you open most. Add some below.",
+    "addTitle": "Add",
+    "moveUp": "Move {{title}} up",
+    "moveDown": "Move {{title}} down"
   }
 }

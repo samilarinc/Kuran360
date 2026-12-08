@@ -1,7 +1,11 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, useWindowDimensions } from 'react-native';
+import { View, Text, TouchableOpacity, useWindowDimensions, Alert, Platform } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { useThemedStyles } from '@/contexts/ThemeContext';
+import { isAvailableTool } from '@/data/menuTools';
+import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
+import { MAX_SHORTCUTS, recordToolUse } from '@/services/menuShortcuts';
 import { createStyles, MENU_MAX_WIDTH } from './index.styles';
 
 export interface MenuTile {
@@ -28,6 +32,35 @@ const INLINE_TILES_MIN_WIDTH = 460;
  */
 export const MenuTileGrid: React.FC<MenuTileGridProps> = ({ items }) => {
     const styles = useThemedStyles(createStyles);
+    const { t } = useTranslation();
+    const shortcuts = useMenuShortcuts();
+
+    // A tool's tile counts its opens for the automatic shortcuts, and a long press pins or unpins it
+    const press = (item: MenuTile) => {
+        recordToolUse(item.id);
+        item.onPress();
+    };
+
+    const longPress = (item: MenuTile) => {
+        const id = item.id;
+        if (!isAvailableTool(id)) return;
+        const pinned = shortcuts.isPinned(id);
+        if (!pinned && shortcuts.isFull) {
+            const message = t('shortcuts.full', { count: MAX_SHORTCUTS });
+            if (Platform.OS === 'web') (globalThis as any).alert?.(message);
+            else Alert.alert(item.title, message);
+            return;
+        }
+        const action = pinned ? t('shortcuts.unpin') : t('shortcuts.pin');
+        if (Platform.OS === 'web') {
+            if ((globalThis as any).confirm?.(`${item.title}: ${action}?`)) shortcuts.toggle(id);
+            return;
+        }
+        Alert.alert(item.title, pinned ? t('shortcuts.unpinMessage') : t('shortcuts.pinMessage'), [
+            { text: t('shortcuts.cancel'), style: 'cancel' },
+            { text: action, onPress: () => shortcuts.toggle(id) },
+        ]);
+    };
     const { width: windowWidth } = useWindowDimensions();
     // Icon beside the title once a tile is wide enough to keep titles on one line; on phones the icon sits on top
     const inline = Math.min(windowWidth, MENU_MAX_WIDTH) >= INLINE_TILES_MIN_WIDTH;
@@ -41,7 +74,8 @@ export const MenuTileGrid: React.FC<MenuTileGridProps> = ({ items }) => {
                 <TouchableOpacity
                     key={item.id}
                     style={[styles.tile, styles.tileInline, styles.featuredTile]}
-                    onPress={item.onPress}
+                    onPress={() => press(item)}
+                    onLongPress={() => longPress(item)}
                     activeOpacity={0.7}
                     accessibilityRole="button"
                 >
@@ -66,7 +100,8 @@ export const MenuTileGrid: React.FC<MenuTileGridProps> = ({ items }) => {
                                 wide && styles.tileWide,
                                 wide && !inline && styles.tileWideCentered,
                             ]}
-                            onPress={item.onPress}
+                            onPress={() => press(item)}
+                            onLongPress={() => longPress(item)}
                             activeOpacity={0.7}
                             accessibilityRole="button"
                         >
