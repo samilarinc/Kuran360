@@ -53,7 +53,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
         fetchHatims();
     }, [fetchHatims]);
 
-    const handleCreate = async () => {
+    const createHatim = async () => {
         if (!newTitle.trim() || !user) return;
         try {
             setCreating(true);
@@ -73,13 +73,15 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
         }
     };
 
-    // Public hatims are seen by everyone: the community rules are accepted once before the first one
-    const openCreateModal = async () => {
-        if (await hasAcceptedCommunityRules()) {
-            setModalVisible(true);
+    // Public hatims are seen by everyone: the community rules are accepted once before the first one.
+    // A private hatim is the user's own, so it is created without them.
+    const handleCreate = async () => {
+        if (!newTitle.trim() || !user) return;
+        if (isPrivate || (await hasAcceptedCommunityRules())) {
+            createHatim();
             return;
         }
-        const accept = () => acceptCommunityRules().finally(() => setModalVisible(true));
+        const accept = () => acceptCommunityRules().finally(createHatim);
         if (Platform.OS === 'web') {
             if ((globalThis as any).confirm?.(t('moderation.rulesMessage'))) accept();
             return;
@@ -184,6 +186,28 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                 <View style={common.modalOverlay}>
                     <View style={common.modalContent}>
                         <Text style={common.modalTitle}>{t('hatimScreen.createTitle')}</Text>
+                        <View style={common.segmented} accessibilityRole="radiogroup" accessibilityLabel={t('hatimScreen.visibilityLabel')}>
+                            {[false, true].map(priv => {
+                                const active = isPrivate === priv;
+                                return (
+                                    <TouchableOpacity
+                                        key={String(priv)}
+                                        style={[common.segment, active && common.segmentActive]}
+                                        onPress={() => setIsPrivate(priv)}
+                                        accessibilityRole="radio"
+                                        accessibilityState={{ selected: active }}
+                                    >
+                                        <Text style={[common.segmentText, active && common.segmentTextActive]} numberOfLines={1}>
+                                            {t(priv ? 'hatimScreen.visibilityPrivate' : 'hatimScreen.visibilityPublic')}
+                                        </Text>
+                                        {active && <View style={common.segmentGilding} />}
+                                    </TouchableOpacity>
+                                );
+                            })}
+                        </View>
+                        <Text style={[common.smallText, common.mtSm, common.mbMd]}>
+                            {t(isPrivate ? 'hatimScreen.visibilityPrivateHint' : 'hatimScreen.visibilityPublicHint')}
+                        </Text>
                         <TextInput
                             style={common.input}
                             placeholder={t('hatimScreen.titlePlaceholder')}
@@ -206,15 +230,6 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                             <ModernSwitch
                                 value={hasDeadline}
                                 onValueChange={setHasDeadline}
-                                theme={theme}
-                            />
-                        </View>
-
-                        <View style={common.toggleRow}>
-                            <Text style={[common.inputLabel, styles.inputLabelNoMargin]}>{t('hatimScreen.privateHatim')}</Text>
-                            <ModernSwitch
-                                value={isPrivate}
-                                onValueChange={setIsPrivate}
                                 theme={theme}
                             />
                         </View>
@@ -335,7 +350,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
             </Modal>
             <TouchableOpacity
                 style={styles.fab}
-                onPress={openCreateModal}
+                onPress={() => setModalVisible(true)}
             >
                 <Text style={styles.fabIcon}>+</Text>
             </TouchableOpacity>

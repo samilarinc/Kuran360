@@ -538,6 +538,11 @@
     "update": "Update"
   },
   "hatimScreen": {
+    "visibilityLabel": "Who sees this hatim",
+    "visibilityPublic": "Everyone",
+    "visibilityPrivate": "Only me",
+    "visibilityPublicHint": "Everyone can see it and take a juz.",
+    "visibilityPrivateHint": "Only you see it, to follow your own hatim.",
     "private": " (Private)",
     "completed": "Completed",
     "locked": "Locked",
@@ -1629,6 +1634,7 @@
         "date": "December 8, 2026",
         "bullets": [
           "Simpler prayer notification settings: tap the city to change it, travel mode on by default, special day reminders on one switch",
+          "Creating a hatim starts with choosing everyone or only you; the community rules are asked only for a public one",
           "The roadmap shows the open bug reports and ideas from GitHub, and you can open an issue there directly"
         ]
       },

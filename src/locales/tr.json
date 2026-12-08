@@ -535,6 +535,11 @@
     "update": "Güncelle"
   },
   "hatimScreen": {
+    "visibilityLabel": "Hatmi kim görsün",
+    "visibilityPublic": "Herkese açık",
+    "visibilityPrivate": "Sadece ben",
+    "visibilityPublicHint": "Herkes görür ve cüz alabilir.",
+    "visibilityPrivateHint": "Sadece sen görürsün; kendi hatmini takip etmek için.",
     "private": " (Gizli)",
     "completed": "Tamamlandı",
     "locked": "Kilitli",
@@ -1626,6 +1631,7 @@
         "date": "8 Aralık 2026",
         "bullets": [
           "Ezan vakti ayarları sadeleşti: şehre dokununca şehir seçici açılıyor, seyahat modu baştan açık, kandil hatırlatmaları tek tuşta",
+          "Hatim oluştururken ilk seçim herkese açık mı sadece sen mi; topluluk kuralları yalnızca herkese açık hatimde soruluyor",
           "Yol haritasında GitHub'daki açık hata bildirimleri ve fikirler görünüyor; GitHub'da doğrudan konu da açabilirsin"
         ]
       },
