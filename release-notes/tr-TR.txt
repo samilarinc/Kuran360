@@ -1,4 +1,8 @@
-• Yeni meal ve tefsir: Hasan Elik ve Muhammed Coşkun'un Tevhit Mesajı. Meali Ayarlar'dan, tefsiri Tefsir'den seçebilirsiniz
-• Yol Haritası: uygulamanın önemli adımları ve planlar, Hakkında sayfasında
-• Hata bildirme ve öneri formu yenilendi
-• Karanlık modda kalıcı namaz vakti bildirimindeki yazılar parlak duvar kağıdında da okunuyor
+• Üç aylar: kandil geceleri, hatim planı, oruç takvimi, Ramazan'da iftar/sahur sayacı
+• Her kandile özel sayfa ve paylaşılabilir tebrik kartı
+• Fitre ve zekât hesaplayıcı
+• Şahsi hatim: sayfa sayfa oku, günlük hedefini gör
+• Hatimler ve ana menü yeni görünümde; kısayollar ve Kandil simgesi
+• Kaza takibi: her vakit, vitir ve oruç için
+• Video defteri: YouTube videoları ve playlist'leri için notlar, kaldığın yer, ilerleme
+• Serbest zikirmatik hedefsiz; okuma hızı ve kelime meali düzeltmeleri

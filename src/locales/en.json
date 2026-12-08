@@ -1653,7 +1653,8 @@
           "Personal hatim: read page by page and see how many pages a day you need",
           "The three months reading plan is now a personal hatim in Hatims; Continue reading opens the page view",
           "Sharing a kandil greeting card works in the browser again",
-          "Hatims redesigned: a personal hatim sits on a green card with its daily pages and juz-by-juz progress; shared hatims show which of the 30 juz are taken and read at a glance; picking an end day for a new personal hatim shows the pages a day it takes"
+          "Hatims redesigned: a personal hatim sits on a green card with its daily pages and juz-by-juz progress; shared hatims show which of the 30 juz are taken and read at a glance; picking an end day for a new personal hatim shows the pages a day it takes",
+          "Kandil app icon: a lamp hung from a crescent, in Settings > App icon"
         ]
       },
       {
@@ -2926,7 +2927,8 @@
       "paper": "Paper",
       "gold": "Gold",
       "hatem": "Star",
-      "mihrab": "Mihrab"
+      "mihrab": "Mihrab",
+      "kandil": "Kandil"
     }
   },
   "widgets": {
