@@ -26,11 +26,11 @@ const loadApi = () => {
 };
 
 /** A YouTube video through the IFrame Player API: reports its time and its end, and can seek */
-export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>(({ videoId, start = 0, onTime, onEnded, style }, ref) => {
+export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>(({ videoId, start = 0, onTime, onEnded, onError, style }, ref) => {
     const host = useRef<HTMLDivElement>(null);
     const player = useRef<any>(null);
-    const callbacks = useRef({ onTime, onEnded });
-    callbacks.current = { onTime, onEnded };
+    const callbacks = useRef({ onTime, onEnded, onError });
+    callbacks.current = { onTime, onEnded, onError };
 
     useImperativeHandle(ref, () => ({
         seekTo: (seconds: number) => {
@@ -55,6 +55,7 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
                     onStateChange: (event: any) => {
                         if (event.data === YT.PlayerState.ENDED) callbacks.current.onEnded?.();
                     },
+                    onError: (event: any) => callbacks.current.onError?.(Number(event.data)),
                 },
             });
             timer = setInterval(() => {

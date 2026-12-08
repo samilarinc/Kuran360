@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, Alert, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, Alert, Platform, ActivityIndicator, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Check, RefreshCw, SkipForward, Trash2, X } from 'lucide-react-native';
+import { Check, ExternalLink, RefreshCw, SkipForward, Trash2, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
@@ -33,6 +33,8 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
     const styles = useThemedStyles(createStyles);
     const { state, update } = useTalks();
     const player = useRef<YouTubePlayerHandle>(null);
+    // Videos the player refused (embedding turned off by the owner), found while playing a playlist
+    const [refused, setRefused] = useState<Set<string>>(() => new Set());
     const time = useRef(0);
     const savedAt = useRef(0);
     const [videoId, setVideoId] = useState<string | null>(null);
@@ -136,14 +138,34 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
                 onHomePress={() => navigation.navigate('Main')}
             />
             <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-                <YouTubePlayer
-                    ref={player}
-                    videoId={current.videoId}
-                    start={state.positions[current.videoId] ?? 0}
-                    onTime={onTime}
-                    onEnded={onEnded}
-                    style={styles.player}
-                />
+                {current.embeddable === false || refused.has(current.videoId) ? (
+                    // YouTube only plays it on its own site: open it there, from where it was left
+                    <View style={[styles.player, styles.blocked]}>
+                        {!!current.thumbnail && <Image source={{ uri: current.thumbnail }} style={styles.blockedImage} blurRadius={4} />}
+                        <View style={styles.blockedShade} />
+                        <Text style={styles.blockedText}>{t('talks.notEmbeddable')}</Text>
+                        <TouchableOpacity
+                            style={styles.blockedButton}
+                            onPress={() => Linking.openURL(`https://www.youtube.com/watch?v=${current.videoId}&t=${Math.floor(state.positions[current.videoId] ?? 0)}s`)}
+                            accessibilityRole="link"
+                        >
+                            <ExternalLink size={18} color={theme.featuredText} />
+                            <Text style={styles.blockedButtonText}>{t('talks.openOnYouTube')}</Text>
+                        </TouchableOpacity>
+                    </View>
+                ) : (
+                    <YouTubePlayer
+                        ref={player}
+                        videoId={current.videoId}
+                        start={state.positions[current.videoId] ?? 0}
+                        onTime={onTime}
+                        onEnded={onEnded}
+                        onError={code => {
+                            if (code === 101 || code === 150) setRefused(prev => new Set(prev).add(current.videoId));
+                        }}
+                        style={styles.player}
+                    />
+                )}
 
                 {/* The video playing */}
                 <View style={styles.nowPlaying}>

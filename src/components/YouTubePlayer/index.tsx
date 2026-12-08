@@ -19,7 +19,7 @@ function send(m){window.ReactNativeWebView.postMessage(JSON.stringify(m))}
 function onYouTubeIframeAPIReady(){
   player=new YT.Player('p',{videoId:${JSON.stringify(videoId)},
     playerVars:{start:${Math.floor(start)},playsinline:1,rel:0,origin:${JSON.stringify(ORIGIN)}},
-    events:{onStateChange:function(e){if(e.data===0)send({type:'ended'})}}});
+    events:{onStateChange:function(e){if(e.data===0)send({type:'ended'})},onError:function(e){send({type:'error',code:e.data})}}});
   setInterval(function(){if(player&&player.getPlayerState&&player.getPlayerState()===1)send({type:'time',t:player.getCurrentTime()})},1000);
 }
 </script></body></html>`;
@@ -28,7 +28,7 @@ function onYouTubeIframeAPIReady(){
 const HAS_WEBVIEW = !!UIManager.getViewManagerConfig?.('RNCWebView');
 
 /** A YouTube video through the IFrame Player API in a WebView: reports its time and its end, and can seek */
-export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>(({ videoId, start = 0, onTime, onEnded, style }, ref) => {
+export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>(({ videoId, start = 0, onTime, onEnded, onError, style }, ref) => {
     const webView = useRef<WebView>(null);
     // The start only matters when the video changes; later seeks go through the handle
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -66,6 +66,7 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
                         const message = JSON.parse(event.nativeEvent.data);
                         if (message.type === 'time') onTime?.(message.t);
                         if (message.type === 'ended') onEnded?.();
+                        if (message.type === 'error') onError?.(Number(message.code));
                     } catch { }
                 }}
             />

@@ -1632,6 +1632,7 @@
       {
         "date": "9 Aralık 2026",
         "bullets": [
+          "Sohbetler: başka uygulamalarda oynatılması kapalı videolar da eklenebiliyor ve kaldığın yerden YouTube'da açılıyor; bağlantıdaki başlangıç zamanı (ör. ?t=2127) artık dikkate alınıyor",
           "Kur'an'daki Dualar, Dua listesi ve tek tek dualar da kısayol olarak eklenebiliyor"
         ]
       },
@@ -3208,6 +3209,8 @@
     "footnote": "Sayıya dokunup elle yazabilirsiniz. Bildirimde \"Kılmadım\" dediğiniz namazlar buraya kendiliğinden eklenir."
   },
   "talks": {
+    "notEmbeddable": "Bu videoyu sahibi yalnızca YouTube'da izlenebilir yapmış.",
+    "openOnYouTube": "YouTube'da aç",
     "title": "Sohbetler",
     "linkLabel": "YouTube linki",
     "linkPlaceholder": "YouTube video veya playlist linki",

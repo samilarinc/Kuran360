@@ -2,16 +2,21 @@
 YouTube lookups for the Talks screen, served at kuran360.com/api/youtube/ (nginx proxies here).
 
   GET /api/youtube/playlist?id=PL...  -> {"id", "title", "items": [{"videoId", "title", "thumbnail", "seconds"}]}
-  GET /api/youtube/video?id=...       -> {"id", "title", "thumbnail"}
+  GET /api/youtube/video?id=...       -> {"id", "title", "thumbnail", "embeddable"}
+
+A video whose owner turned embedding off has no oEmbed answer (401); its title comes from the watch page instead,
+with "embeddable": false so the app offers it on YouTube rather than in its player.
 
 With YOUTUBE_API_KEY set, playlists come whole from the YouTube Data API (up to MAX_ITEMS videos, with
 durations). Without it, from the public RSS feed, which only lists the newest 15 videos.
 Python standard library only; answers are cached in memory for CACHE_SECONDS.
 """
+import html
 import json
 import os
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -26,8 +31,13 @@ ID_RE = re.compile(r"^[A-Za-z0-9_-]{6,64}$")
 _cache: dict[str, tuple[float, dict]] = {}
 
 
-def fetch(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "kuran360-youtube-proxy"})
+BROWSER_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+
+
+def fetch(url: str, browser: bool = False) -> bytes:
+    headers = {"User-Agent": BROWSER_UA, "Accept-Language": "tr,en;q=0.8", "Cookie": "CONSENT=YES+1"} if browser \
+        else {"User-Agent": "kuran360-youtube-proxy"}
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=10) as res:
         return res.read()
 
@@ -91,10 +101,25 @@ def playlist_from_rss(pid: str) -> dict:
     return {"id": pid, "title": root.findtext("a:title", default="", namespaces=ns), "items": items, "complete": False}
 
 
+def video_from_page(vid: str) -> dict:
+    page = fetch(f"https://www.youtube.com/watch?v={vid}", browser=True).decode("utf-8", "replace")
+    m = re.search(r'<meta name="title" content="([^"]*)"', page) or re.search(r'<meta property="og:title" content="([^"]*)"', page)
+    if not m or not m.group(1).strip():
+        raise LookupError("video not found")
+    embeddable = '"playableInEmbed":false' not in page
+    return {"id": vid, "title": html.unescape(m.group(1)).strip(), "thumbnail": thumb(vid), "embeddable": embeddable}
+
+
 def video(vid: str) -> dict:
     url = urllib.parse.quote(f"https://www.youtube.com/watch?v={vid}", safe="")
-    data = json.loads(fetch(f"https://www.youtube.com/oembed?format=json&url={url}"))
-    return {"id": vid, "title": data.get("title", ""), "thumbnail": thumb(vid)}
+    try:
+        data = json.loads(fetch(f"https://www.youtube.com/oembed?format=json&url={url}"))
+    except urllib.error.HTTPError as error:
+        # 401: embedding turned off by the owner; the video itself may still be public
+        if error.code in (401, 403):
+            return video_from_page(vid)
+        raise
+    return {"id": vid, "title": data.get("title", ""), "thumbnail": thumb(vid), "embeddable": True}
 
 
 def cached(key: str, make) -> dict:
@@ -133,7 +158,7 @@ class Handler(BaseHTTPRequestHandler):
         except LookupError:
             return self.send_json(404, {"error": "not found"})
         except Exception as error:  # YouTube down, quota, private playlist
-            if getattr(error, "code", None) in (401, 403, 404):
+            if getattr(error, "code", None) in (400, 401, 403, 404):
                 return self.send_json(404, {"error": "not found"})
             return self.send_json(502, {"error": "youtube unavailable"})
 
