@@ -206,10 +206,6 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                 targets: targetsRest,
             });
         };
-        if (Platform.OS === 'web') {
-            if ((globalThis as any).confirm?.(t('zikirmatik.deleteConfirm'))) remove();
-            return;
-        }
         Alert.alert(t('zikirmatik.deleteTitle'), t('zikirmatik.deleteConfirm'), [
             { text: t('common.cancel'), style: 'cancel' },
             { text: t('common.delete'), style: 'destructive', onPress: remove },

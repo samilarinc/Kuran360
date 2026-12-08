@@ -20,13 +20,13 @@ import {
     Info,
     ChevronRight,
     MonitorPlay,
+    Plus,
 } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useUserData } from '@/contexts/UserDataContext';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { getSurahNameByNumber } from '@/utils/surahName';
-import { Platform } from 'react-native';
 import { isDataUpdateAvailable } from '@/data/quranData';
 import { createStyles } from './MainScreen.styles';
 
@@ -65,15 +65,10 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
             if (!available || dataUpdatePromptShown) return;
             dataUpdatePromptShown = true;
             const startUpdate = () => onNavigate('DataManagement', { startDataUpdate: true });
-            if (Platform.OS === 'web') {
-                // Alert.alert does nothing on web
-                if ((globalThis as any).confirm?.(`${t('dataUpdatePrompt.title')}\n\n${t('dataUpdatePrompt.message')}`)) startUpdate();
-            } else {
-                Alert.alert(t('dataUpdatePrompt.title'), t('dataUpdatePrompt.message'), [
-                    { text: t('dataUpdatePrompt.later'), style: 'cancel' },
-                    { text: t('dataUpdatePrompt.update'), onPress: startUpdate },
-                ]);
-            }
+            Alert.alert(t('dataUpdatePrompt.title'), t('dataUpdatePrompt.message'), [
+                { text: t('dataUpdatePrompt.later'), style: 'cancel' },
+                { text: t('dataUpdatePrompt.update'), onPress: startUpdate },
+            ]);
         });
     }, [onNavigate, t]);
 
@@ -171,6 +166,13 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                 </TouchableOpacity>
 
                 {/* Shortcuts: pinned tools, or while none is pinned the most opened; any tool, submenus' included */}
+                {shortcuts.hidden ? null : shortcuts.shown.length === 0 ? (
+                    // Nothing pinned or used often yet: only a way to pin, without a section of its own
+                    <TouchableOpacity style={styles.shortcutsAdd} onPress={() => setShortcutsSheetOpen(true)} accessibilityRole="button">
+                        <Plus size={16} color={theme.iconPrimary} />
+                        <Text style={styles.shortcutsAddText}>{t('shortcuts.add')}</Text>
+                    </TouchableOpacity>
+                ) : (
                 <View style={common.mbLg}>
                     <View style={styles.shortcutsHeader}>
                         <Text style={common.groupLabel}>{shortcuts.auto ? t('shortcuts.autoTitle') : t('shortcuts.title')}</Text>
@@ -178,9 +180,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                             <Text style={styles.shortcutsEdit}>{t('shortcuts.edit')}</Text>
                         </TouchableOpacity>
                     </View>
-                    {shortcuts.shown.length === 0 ? (
-                        <Text style={styles.shortcutsHint}>{t('shortcuts.hint')}</Text>
-                    ) : (
+                    {(
                         <View style={styles.shortcutsGrid}>
                             {shortcuts.shown.map(id => {
                                 const tool = MENU_TOOLS[id];
@@ -204,6 +204,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                         </View>
                     )}
                 </View>
+                )}
 
                 {/* Tool sections as a two-column grid: every tool one tap away without a long list */}
                 {gridSections.map((section) => (

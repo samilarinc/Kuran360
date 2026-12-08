@@ -26,10 +26,16 @@ export const useMenuShortcuts = () => {
     /** False when the row is full and the tool was not pinned */
     const toggle = (id: MenuToolId) => {
         if (!isPinned(id) && isFull) return false;
-        updateSettings({ menuShortcuts: togglePinned(pinned, id) });
+        // Pinning something brings a hidden row back, so the pin is not lost from sight
+        updateSettings(isPinned(id)
+            ? { menuShortcuts: togglePinned(pinned, id) }
+            : { menuShortcuts: togglePinned(pinned, id), hideMenuShortcuts: false });
         return true;
     };
     const move = (id: MenuToolId, by: -1 | 1) => updateSettings({ menuShortcuts: movePinned(pinned, id, by) });
 
-    return { shown, auto, pinned, isPinned, isFull, toggle, move };
+    const hidden = !!settings.hideMenuShortcuts;
+    const setHidden = (value: boolean) => updateSettings({ hideMenuShortcuts: value });
+
+    return { shown, auto, pinned, isPinned, isFull, toggle, move, hidden, setHidden };
 };

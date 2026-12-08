@@ -24,6 +24,10 @@ import { BUNDLED_FONTS } from './src/constants/fonts';
 import { Platform } from 'react-native';
 import { configureAudioMode } from './src/services/audioMode';
 import { onAnyTouchEnd } from './src/utils/wordCard';
+import { DialogHost, installWebAlert } from './src/components/AppDialog';
+
+// Alert.alert does nothing on React Native Web: point it at the in-app dialog
+installWebAlert();
 
 const ROOT_STYLE = { flex: 1 };
 
@@ -204,6 +208,7 @@ const App: React.FC = () => {
                           <View style={ROOT_STYLE} onTouchEnd={onAnyTouchEnd}>
                             <AppNavigator isDataAvailable={isDataAvailable} />
                           </View>
+                          <DialogHost />
                         </DataAvailabilityProvider>
                       </BugReportProvider>
                     </RepeatSheetProvider>

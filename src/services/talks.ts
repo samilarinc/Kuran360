@@ -32,6 +32,8 @@ export interface TalkSeries {
     addedAt: number;
     /** The video last opened, to continue from */
     lastVideoId?: string;
+    /** When it was last opened: the most recent one heads the list as the place to continue */
+    openedAt?: number;
 }
 
 export interface TalkNote {
@@ -96,7 +98,8 @@ export const parseYouTubeLink = (text: string): ParsedLink | null => {
 };
 
 const getJson = async (url: string) => {
-    const res = await fetch(url);
+    // Always asks the server (it caches YouTube's answers itself): a refresh must not get the browser's old copy
+    const res = await fetch(url, { cache: 'no-store' });
     if (res.status === 404) throw new Error('notFound');
     if (!res.ok) throw new Error('unavailable');
     return res.json();
@@ -140,12 +143,39 @@ export const loadRemoteTalks = async (uid: string): Promise<TalksState | null> =
 
 export const saveRemoteTalks = (uid: string, state: TalksState) => setDoc(remoteRef(uid), state);
 
+/** Removes a series, with the notes, watched marks and positions of its videos that no other series holds */
+export const removeSeries = (state: TalksState, seriesId: string): TalksState => {
+    const series = state.series.filter(s => s.id !== seriesId);
+    const kept = new Set(series.flatMap(s => s.items.map(item => item.videoId)));
+    const prune = <T,>(record: Record<string, T>) =>
+        Object.fromEntries(Object.entries(record).filter(([videoId]) => kept.has(videoId))) as Record<string, T>;
+    return { ...state, series, watched: prune(state.watched), positions: prune(state.positions), notes: prune(state.notes) };
+};
+
 /** The first video of a series not watched yet, else its first */
 export const nextVideo = (series: TalkSeries, state: TalksState) =>
     series.items.find(item => !state.watched[item.videoId]) ?? series.items[0];
 
 export const watchedCount = (series: TalkSeries, state: TalksState) =>
     series.items.filter(item => state.watched[item.videoId]).length;
+
+/**
+ * How far a playlist got: its watched videos, and the share of its running time behind the user, where a video
+ * left halfway counts its place. With no durations known the share falls back to the watched count.
+ */
+export const seriesProgress = (series: TalkSeries, state: TalksState) => {
+    let total = 0;
+    let seen = 0;
+    for (const item of series.items) {
+        if (!(item.seconds > 0)) continue;
+        total += item.seconds;
+        seen += state.watched[item.videoId] ? item.seconds : Math.min(item.seconds, state.positions[item.videoId] ?? 0);
+    }
+    const done = watchedCount(series, state);
+    const count = series.items.length;
+    const share = total > 0 ? seen / total : count ? done / count : 0;
+    return { done, count, share, left: total > 0 ? total - seen : null };
+};
 
 /** "1:02:03" or "12:03" */
 export const formatClock = (seconds: number) => {

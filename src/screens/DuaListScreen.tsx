@@ -62,11 +62,6 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate }) => {
     };
 
     const handleDeleteDua = (id: string) => {
-        if (Platform.OS === 'web') {
-            const confirmed = (globalThis as any).confirm?.(t('duaListScreen.deleteConfirm'));
-            if (confirmed) deleteDua(id);
-            return;
-        }
         Alert.alert(
             t('duaListScreen.deleteTitle'),
             t('duaListScreen.deleteConfirm'),
@@ -106,11 +101,6 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate }) => {
     };
 
     const handleRejectRequest = (request: DuaRequest) => {
-        if (Platform.OS === 'web') {
-            const confirmed = (globalThis as any).confirm?.(t('duaListScreen.rejectConfirm'));
-            if (confirmed) rejectDuaRequest(request.id);
-            return;
-        }
         Alert.alert(
             t('duaListScreen.rejectTitle'),
             t('duaListScreen.rejectConfirm'),

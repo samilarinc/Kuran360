@@ -1,6 +1,10 @@
 import { StyleSheet } from 'react-native';
 import { Theme, SPACING, RADIUS, FONT_SIZES } from '@/theme';
+import { TRANSLATION_FONT_FAMILY } from '@/constants/fonts';
 import type { CommonStyles } from '@/contexts/ThemeContext';
+
+/** The notebook's margin, wide enough for 1:23:45 */
+const MARGIN_WIDTH = 64;
 
 export const createStyles = (theme: Theme, common: CommonStyles) =>
     StyleSheet.create({
@@ -15,8 +19,17 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         missing: {
             marginTop: SPACING.xl,
         },
+        // The binding around what plays: the main menu's featured green, so watching reads as the app's own page
+        cover: {
+            borderRadius: RADIUS.lg,
+            overflow: 'hidden',
+            backgroundColor: theme.featured,
+            borderWidth: 1,
+            borderColor: theme.featuredBorder,
+            marginBottom: SPACING.lg,
+        },
         player: {
-            borderRadius: RADIUS.md,
+            borderRadius: 0,
         },
         // In place of the player when YouTube won't play the video here
         blocked: {
@@ -59,20 +72,21 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             color: theme.featuredText,
         },
         nowPlaying: {
-            paddingTop: SPACING.md,
-            paddingBottom: SPACING.lg,
+            padding: SPACING.md,
+            paddingBottom: SPACING.md + 2,
             gap: SPACING.xs,
         },
         episode: {
             fontSize: FONT_SIZES.small,
             fontWeight: '600',
-            color: theme.primary,
+            fontVariant: ['tabular-nums'],
+            color: theme.featuredIcon,
         },
         videoTitle: {
             fontSize: FONT_SIZES.large,
             fontWeight: '700',
             lineHeight: 26,
-            color: theme.text,
+            color: theme.featuredText,
         },
         actions: {
             flexDirection: 'row',
@@ -86,66 +100,178 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             gap: 6,
             paddingHorizontal: SPACING.md,
             paddingVertical: SPACING.sm,
+            minHeight: 36,
             borderRadius: RADIUS.xl,
             borderWidth: 1,
-            borderColor: theme.border,
+            borderColor: theme.featuredMuted + '66',
         },
+        // Watched turns the chip to gilding on the green cover
         chipOn: {
-            backgroundColor: theme.featured,
-            borderColor: theme.featured,
+            backgroundColor: theme.featuredIcon,
+            borderColor: theme.featuredIcon,
         },
         chipText: {
             fontSize: FONT_SIZES.small,
             fontWeight: '600',
-            color: theme.text,
-        },
-        chipTextOn: {
             color: theme.featuredText,
         },
-        notes: {
-            padding: SPACING.md,
-            gap: SPACING.sm,
+        chipTextOn: {
+            color: theme.featured,
+        },
+        // ----- Notebook: a margin of moments, a gilded margin rule, ruled lines in the reading serif -----
+        notebook: {
             marginBottom: SPACING.lg,
         },
-        noteInputRow: {
+        line: {
             flexDirection: 'row',
+            alignItems: 'stretch',
+        },
+        margin: {
+            width: MARGIN_WIDTH,
+            paddingTop: SPACING.sm + 3,
+            paddingRight: SPACING.sm,
             alignItems: 'flex-end',
-            gap: SPACING.sm,
-        },
-        noteInput: {
-            flex: 1,
-            minHeight: 44,
-            maxHeight: 120,
-            marginBottom: 0,
-        },
-        noteAdd: {
-            justifyContent: 'center',
-            alignItems: 'center',
-        },
-        noteHint: {
-            fontSize: FONT_SIZES.small,
-            color: theme.textSecondary,
-        },
-        note: {
-            flexDirection: 'row',
-            alignItems: 'flex-start',
-            gap: SPACING.sm,
-            paddingTop: SPACING.sm,
-            borderTopWidth: StyleSheet.hairlineWidth,
-            borderTopColor: theme.border,
-        },
-        // The note's moment, gilded like the app's other markers; tapping it jumps there
-        stamp: {
-            paddingHorizontal: SPACING.sm,
-            paddingVertical: 2,
-            borderRadius: RADIUS.sm,
-            backgroundColor: theme.featuredIcon + '26',
         },
         stampText: {
             fontSize: FONT_SIZES.small,
-            fontWeight: '700',
+            fontWeight: '600',
             fontVariant: ['tabular-nums'],
+            // accent, not featuredIcon: the light gold is made for the green and fades on paper
+            color: theme.accent,
+        },
+        // The note the video has reached
+        stampActive: {
+            fontWeight: '800',
             color: theme.text,
+        },
+        // The moment a note written now would get, ticking with the video
+        stampNow: {
+            color: theme.textSecondary,
+        },
+        lineBody: {
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: SPACING.sm,
+            paddingLeft: SPACING.md,
+            paddingVertical: SPACING.sm,
+            borderLeftWidth: 1.5,
+            borderLeftColor: theme.accent + '99',
+            borderBottomWidth: StyleSheet.hairlineWidth,
+            borderBottomColor: theme.border,
+        },
+        // The margin rule thickens beside the note the video has reached; padding gives back the extra width
+        lineBodyActive: {
+            borderLeftWidth: 3,
+            borderLeftColor: theme.accent,
+            paddingLeft: SPACING.md - 1.5,
+        },
+        noteText: {
+            flex: 1,
+            fontFamily: TRANSLATION_FONT_FAMILY,
+            fontSize: 16,
+            lineHeight: 25,
+            color: theme.text,
+        },
+        noteDelete: {
+            paddingTop: 4,
+        },
+        composer: {
+            alignItems: 'center',
+            borderBottomWidth: 0,
+        },
+        noteInput: {
+            flex: 1,
+            minHeight: 40,
+            maxHeight: 140,
+            paddingVertical: SPACING.xs,
+            fontFamily: TRANSLATION_FONT_FAMILY,
+            fontSize: 16,
+            lineHeight: 24,
+            color: theme.text,
+        },
+        noteAdd: {
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: theme.featured,
+        },
+        // How far into a video it was left: a gilded strip along the bottom of its picture
+        strip: {
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 3,
+            borderBottomLeftRadius: RADIUS.sm,
+            borderBottomRightRadius: RADIUS.sm,
+            overflow: 'hidden',
+            backgroundColor: 'rgba(0,0,0,0.35)',
+        },
+        stripFill: {
+            height: '100%',
+            backgroundColor: theme.featuredIcon,
+        },
+        seriesName: {
+            fontSize: FONT_SIZES.small + 1,
+            lineHeight: 19,
+            color: theme.featuredMuted,
+        },
+        // The playlist's total progress, above its videos
+        progress: {
+            marginBottom: SPACING.md,
+        },
+        progressRow: {
+            flexDirection: 'row',
+            alignItems: 'baseline',
+            gap: SPACING.sm,
+            marginBottom: SPACING.sm,
+        },
+        progressPercent: {
+            fontSize: FONT_SIZES.large,
+            fontWeight: '700',
+            color: theme.accent,
+            fontVariant: ['tabular-nums'],
+        },
+        progressText: {
+            flex: 1,
+            fontSize: FONT_SIZES.small + 1,
+            color: theme.text,
+        },
+        progressLeft: {
+            fontSize: FONT_SIZES.small + 1,
+            color: theme.textSecondary,
+        },
+        progressBar: {
+            height: 6,
+            borderRadius: 3,
+            backgroundColor: theme.border,
+            overflow: 'hidden',
+        },
+        progressFill: {
+            height: '100%',
+            borderRadius: 3,
+            backgroundColor: theme.accent,
+        },
+        // One segment per video, its width its running time
+        segments: {
+            flexDirection: 'row',
+            gap: 2,
+            height: 8,
+        },
+        segment: {
+            flexBasis: 0,
+            minWidth: 2,
+            borderRadius: 2,
+            overflow: 'hidden',
+            backgroundColor: theme.border,
+        },
+        // The video playing, outlined so the bar also says where in the playlist you are
+        segmentPlaying: {
+            borderWidth: 1,
+            borderColor: theme.primary,
         },
         listHeader: {
             flexDirection: 'row',
@@ -173,6 +299,9 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         },
         itemPlaying: {
             backgroundColor: theme.primary + '14',
+            borderLeftWidth: 3,
+            borderLeftColor: theme.accent,
+            paddingLeft: SPACING.md - 3,
         },
         itemNumber: {
             width: 24,
@@ -215,18 +344,5 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         checkOn: {
             backgroundColor: theme.featured,
             borderColor: theme.featured,
-        },
-        removeRow: {
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: SPACING.xs,
-            marginTop: SPACING.xl,
-            padding: SPACING.sm,
-        },
-        removeText: {
-            fontSize: FONT_SIZES.small,
-            fontWeight: '600',
-            color: theme.error,
         },
     });

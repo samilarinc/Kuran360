@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, useWindowDimensions, Alert, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, useWindowDimensions, Alert } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useThemedStyles } from '@/contexts/ThemeContext';
@@ -47,15 +47,10 @@ export const MenuTileGrid: React.FC<MenuTileGridProps> = ({ items }) => {
         const pinned = shortcuts.isPinned(id);
         if (!pinned && shortcuts.isFull) {
             const message = t('shortcuts.full', { count: MAX_SHORTCUTS });
-            if (Platform.OS === 'web') (globalThis as any).alert?.(message);
-            else Alert.alert(item.title, message);
+            Alert.alert(item.title, message);
             return;
         }
         const action = pinned ? t('shortcuts.unpin') : t('shortcuts.pin');
-        if (Platform.OS === 'web') {
-            if ((globalThis as any).confirm?.(`${item.title}: ${action}?`)) shortcuts.toggle(id);
-            return;
-        }
         Alert.alert(item.title, pinned ? t('shortcuts.unpinMessage') : t('shortcuts.pinMessage'), [
             { text: t('shortcuts.cancel'), style: 'cancel' },
             { text: action, onPress: () => shortcuts.toggle(id) },

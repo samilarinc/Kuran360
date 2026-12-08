@@ -89,11 +89,19 @@ export const createStyles = (theme: Theme, _common: CommonStyles) => {
             textAlign: 'center',
             color: theme.text,
         },
-        shortcutsHint: {
-            fontSize: 14,
-            lineHeight: 20,
-            color: theme.textSecondary,
+        shortcutsAdd: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            alignSelf: 'flex-start',
+            gap: SPACING.xs,
+            marginBottom: SPACING.md,
             marginLeft: SPACING.xs,
+        },
+        // The Edit link's look without its margins, so it lines up with the + beside it
+        shortcutsAddText: {
+            fontSize: FONT_SIZES.small + 1,
+            fontWeight: '600',
+            color: theme.iconPrimary,
         },
         heroTitle: {
             fontSize: FONT_SIZES.large,
