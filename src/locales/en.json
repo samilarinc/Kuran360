@@ -1633,6 +1633,12 @@
     "updatesSectionTitle": "Release Notes",
     "updates": [
       {
+        "date": "December 9, 2026",
+        "bullets": [
+          "Duas from the Quran, the dua list and each dua can be pinned as shortcuts too"
+        ]
+      },
+      {
         "date": "December 8, 2026",
         "bullets": [
           "Shortcuts on the main menu: pin any tool, submenu ones included, by pressing and holding it or from Edit; until you do, the ones you open most show up",

@@ -19,6 +19,7 @@ import type { ActiveWord } from '@/hooks/useActiveWordIndex';
 import { useDhikrAudio } from '@/hooks/useDhikrAudio';
 import { formatVerseNumber } from '@/utils/numerals';
 import { createStyles } from './DuasScreen.styles';
+import { duaToolId } from '@/data/menuTools';
 
 // A word held long (crying, a pause) still sweeps in this time, then stays lit
 const MAX_WORD_MS = 3000;
@@ -74,7 +75,7 @@ export const DuasScreen: React.FC<DuasScreenProps> = ({ navigation, duaId }) => 
             onPress: () => navigation.navigate('DuaList'),
         },
         ...DUAS.map(item => ({
-            id: item.id,
+            id: duaToolId(item.id),
             title: t(`duas.items.${item.id}.title`),
             Icon: HandHeart,
             color: theme.accent,

@@ -189,7 +189,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                                     <TouchableOpacity
                                         key={id}
                                         style={styles.shortcut}
-                                        onPress={() => { recordToolUse(id); onNavigate(tool.screen as any); }}
+                                        onPress={() => { recordToolUse(id); onNavigate(tool.screen as any, tool.params); }}
                                         onLongPress={() => setShortcutsSheetOpen(true)}
                                         activeOpacity={0.7}
                                         accessibilityRole="button"
