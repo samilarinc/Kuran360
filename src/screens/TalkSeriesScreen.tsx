@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, Alert, Platform, ActivityIndicator, Linking } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, Alert, ActivityIndicator, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Check, ExternalLink, RefreshCw, SkipForward, Trash2, X } from 'lucide-react-native';
+import { Check, ExternalLink, Plus, RefreshCw, SkipForward, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
 import { YouTubePlayer, type YouTubePlayerHandle } from '@/components/YouTubePlayer';
 import { useTalks } from '@/hooks/useTalks';
-import { TalkNote, fetchSeries, formatClock, nextVideo } from '@/services/talks';
+import { TalkNote, fetchSeries, formatClock, nextVideo, seriesProgress } from '@/services/talks';
 import { createStyles } from './TalkSeriesScreen.styles';
 
 interface TalkSeriesScreenProps {
@@ -17,14 +17,9 @@ interface TalkSeriesScreenProps {
 
 // Where a video was left is saved at most this often while it plays
 const POSITION_EVERY_S = 10;
+// Past this many videos a segment per video gets too thin to read: the bar turns into one plain fill
+const MAX_SEGMENTS = 60;
 
-const confirm = (title: string, message: string, ok: string, cancel: string, onOk: () => void) => {
-    if (Platform.OS === 'web') {
-        if ((globalThis as any).confirm?.(`${title}\n\n${message}`)) onOk();
-        return;
-    }
-    Alert.alert(title, message, [{ text: cancel, style: 'cancel' }, { text: ok, style: 'destructive', onPress: onOk }]);
-};
 
 /** One series: the player, the notes of the video playing and the list of its videos with what was watched */
 export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, seriesId }) => {
@@ -39,14 +34,19 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
     const savedAt = useRef(0);
     const [videoId, setVideoId] = useState<string | null>(null);
     const [noteText, setNoteText] = useState('');
+    // Where the player is, for the notebook's next line; null until it plays (the saved place stands in)
+    const [now, setNow] = useState<number | null>(null);
     const [refreshing, setRefreshing] = useState(false);
 
     const series = state?.series.find(s => s.id === seriesId);
 
     // Open on the video last watched, else the first one not watched
     useEffect(() => {
-        if (series && state && !videoId) setVideoId(series.lastVideoId ?? nextVideo(series, state).videoId);
-    }, [series, state, videoId]);
+        if (series && state && !videoId) {
+            setVideoId(series.lastVideoId ?? nextVideo(series, state).videoId);
+            update(s => ({ ...s, series: s.series.map(x => (x.id === series.id ? { ...x, openedAt: Date.now() } : x)) }));
+        }
+    }, [series, state, videoId, update]);
 
     if (!state) return <View style={common.container} />;
     if (!series) {
@@ -66,8 +66,9 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
 
     const play = (id: string) => {
         time.current = state.positions[id] ?? 0;
+        setNow(null);
         setVideoId(id);
-        update(s => ({ ...s, series: s.series.map(x => (x.id === series.id ? { ...x, lastVideoId: id } : x)) }));
+        update(s => ({ ...s, series: s.series.map(x => (x.id === series.id ? { ...x, lastVideoId: id, openedAt: Date.now() } : x)) }));
     };
 
     const setWatched = (id: string, on: boolean) =>
@@ -80,6 +81,7 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
 
     const onTime = (seconds: number) => {
         time.current = seconds;
+        setNow(Math.floor(seconds));
         if (Math.abs(seconds - savedAt.current) < POSITION_EVERY_S) return;
         savedAt.current = seconds;
         update(s => ({ ...s, positions: { ...s.positions, [current.videoId]: Math.floor(seconds) } }));
@@ -103,6 +105,57 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
         setNoteText('');
     };
 
+    // The note at or just before the moment playing: the notebook marks it as the video moves
+    const noteTime = now ?? state.positions[current.videoId] ?? 0;
+    const activeNoteId = now === null ? null : [...notes].reverse().find(note => note.at <= now)?.id ?? null;
+
+    /** Share of a video watched so far, for the strip under its picture */
+    const leftShare = (videoId: string, seconds: number) => {
+        const at = state.positions[videoId];
+        return at && seconds > 0 && !state.watched[videoId] ? Math.min(1, at / seconds) : 0;
+    };
+
+    /** The whole playlist: share of its running time watched, videos done and the time still ahead */
+    const renderProgress = () => {
+        const progress = seriesProgress(series, state);
+        const percent = Math.round(progress.share * 100);
+        const hours = progress.left !== null ? Math.floor(progress.left / 3600) : 0;
+        const minutes = progress.left !== null ? Math.round((progress.left % 3600) / 60) : 0;
+        return (
+            <View style={styles.progress} accessible accessibilityLabel={t('talks.progressA11y', { percent, done: progress.done, count: progress.count })}>
+                <View style={styles.progressRow}>
+                    <Text style={styles.progressPercent}>{t('talks.progressPercent', { percent })}</Text>
+                    <Text style={styles.progressText}>{t('talks.progressDone', { done: progress.done, count: progress.count })}</Text>
+                    {progress.left !== null && progress.left > 0 && (
+                        <Text style={styles.progressLeft}>
+                            {hours > 0 ? t('talks.leftHours', { hours, minutes }) : t('talks.leftMinutes', { minutes: Math.max(1, minutes) })}
+                        </Text>
+                    )}
+                </View>
+                {series.items.length <= MAX_SEGMENTS ? (
+                    // The bar is the playlist: one segment per video, as wide as its running time
+                    <View style={styles.segments}>
+                        {series.items.map(item => {
+                            const fill = state.watched[item.videoId] ? 1 : leftShare(item.videoId, item.seconds);
+                            return (
+                                <View
+                                    key={item.videoId}
+                                    style={[styles.segment, { flexGrow: item.seconds > 0 ? item.seconds : 1 }, item.videoId === current.videoId && styles.segmentPlaying]}
+                                >
+                                    {fill > 0 && <View style={[styles.progressFill, { width: `${fill * 100}%` }]} />}
+                                </View>
+                            );
+                        })}
+                    </View>
+                ) : (
+                    <View style={styles.progressBar}>
+                        <View style={[styles.progressFill, { width: `${percent}%` }]} />
+                    </View>
+                )}
+            </View>
+        );
+    };
+
     const deleteNote = (id: string) =>
         update(s => ({ ...s, notes: { ...s.notes, [current.videoId]: (s.notes[current.videoId] ?? []).filter(n => n.id !== id) } }), true);
 
@@ -121,12 +174,6 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
         }
     };
 
-    const remove = () =>
-        confirm(t('talks.removeTitle'), t('talks.removeMessage'), t('talks.remove'), t('talks.cancel'), () => {
-            // Notes and watched marks stay: the same videos may come back in another series
-            update(s => ({ ...s, series: s.series.filter(x => x.id !== series.id) }), true);
-            navigation.navigate('Talks');
-        });
 
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
@@ -139,99 +186,110 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
                 onHomePress={() => navigation.navigate('Main')}
             />
             <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-                {current.embeddable === false || refused.has(current.videoId) ? (
-                    // YouTube only plays it on its own site: open it there, from where it was left
-                    <View style={[styles.player, styles.blocked]}>
-                        {!!current.thumbnail && <Image source={{ uri: current.thumbnail }} style={styles.blockedImage} blurRadius={4} />}
-                        <View style={styles.blockedShade} />
-                        <Text style={styles.blockedText}>{t('talks.notEmbeddable')}</Text>
-                        <TouchableOpacity
-                            style={styles.blockedButton}
-                            onPress={() => Linking.openURL(`https://www.youtube.com/watch?v=${current.videoId}&t=${Math.floor(state.positions[current.videoId] ?? 0)}s`)}
-                            accessibilityRole="link"
-                        >
-                            <ExternalLink size={18} color={theme.featuredText} />
-                            <Text style={styles.blockedButtonText}>{t('talks.openOnYouTube')}</Text>
-                        </TouchableOpacity>
-                    </View>
-                ) : (
-                    <YouTubePlayer
-                        ref={player}
-                        videoId={current.videoId}
-                        start={state.positions[current.videoId] ?? 0}
-                        onTime={onTime}
-                        onEnded={onEnded}
-                        onError={code => {
-                            if (code === 101 || code === 150) setRefused(prev => new Set(prev).add(current.videoId));
-                        }}
-                        style={styles.player}
-                    />
-                )}
-
-                {/* The video playing */}
-                <View style={styles.nowPlaying}>
-                    {isPlaylist && (
-                        <Text style={styles.episode} numberOfLines={2}>
-                            {series.title} · {t('talks.episode', { n: index + 1, total: series.items.length })}
-                        </Text>
-                    )}
-                    <Text style={styles.videoTitle}>{current.title}</Text>
-                    <View style={styles.actions}>
-                        <TouchableOpacity
-                            style={[styles.chip, watched && styles.chipOn]}
-                            onPress={() => setWatched(current.videoId, !watched)}
-                            accessibilityRole="checkbox"
-                            accessibilityState={{ checked: watched }}
-                        >
-                            <Check size={16} color={watched ? theme.featuredText : theme.text} />
-                            <Text style={[styles.chipText, watched && styles.chipTextOn]}>{t(watched ? 'talks.watched' : 'talks.markWatched')}</Text>
-                        </TouchableOpacity>
-                        {isPlaylist && index < series.items.length - 1 && (
-                            <TouchableOpacity style={styles.chip} onPress={() => play(series.items[index + 1].videoId)}>
-                                <SkipForward size={16} color={theme.text} />
-                                <Text style={styles.chipText}>{t('talks.next')}</Text>
+                {/* The cover: the player and what plays, bound in the app's ink green */}
+                <View style={styles.cover}>
+                    {current.embeddable === false || refused.has(current.videoId) ? (
+                        // YouTube only plays it on its own site: open it there, from where it was left
+                        <View style={[styles.player, styles.blocked]}>
+                            {!!current.thumbnail && <Image source={{ uri: current.thumbnail }} style={styles.blockedImage} blurRadius={4} />}
+                            <View style={styles.blockedShade} />
+                            <Text style={styles.blockedText}>{t('talks.notEmbeddable')}</Text>
+                            <TouchableOpacity
+                                style={styles.blockedButton}
+                                onPress={() => Linking.openURL(`https://www.youtube.com/watch?v=${current.videoId}&t=${Math.floor(state.positions[current.videoId] ?? 0)}s`)}
+                                accessibilityRole="link"
+                            >
+                                <ExternalLink size={18} color={theme.featuredText} />
+                                <Text style={styles.blockedButtonText}>{t('talks.openOnYouTube')}</Text>
                             </TouchableOpacity>
-                        )}
+                        </View>
+                    ) : (
+                        <YouTubePlayer
+                            ref={player}
+                            videoId={current.videoId}
+                            start={state.positions[current.videoId] ?? 0}
+                            onTime={onTime}
+                            onEnded={onEnded}
+                            onError={code => {
+                                if (code === 101 || code === 150) setRefused(prev => new Set(prev).add(current.videoId));
+                            }}
+                            style={styles.player}
+                        />
+                    )}
+
+                    {/* The video playing */}
+                    <View style={styles.nowPlaying}>
+                        {isPlaylist && <Text style={styles.seriesName} numberOfLines={2}>{series.title}</Text>}
+                        {isPlaylist && <Text style={styles.episode}>{t('talks.episode', { n: index + 1, total: series.items.length })}</Text>}
+                        <Text style={styles.videoTitle}>{current.title}</Text>
+                        <View style={styles.actions}>
+                            <TouchableOpacity
+                                style={[styles.chip, watched && styles.chipOn]}
+                                onPress={() => setWatched(current.videoId, !watched)}
+                                accessibilityRole="checkbox"
+                                accessibilityState={{ checked: watched }}
+                            >
+                                <Check size={16} color={watched ? theme.featured : theme.featuredText} />
+                                <Text style={[styles.chipText, watched && styles.chipTextOn]}>{t(watched ? 'talks.watched' : 'talks.markWatched')}</Text>
+                            </TouchableOpacity>
+                            {isPlaylist && index < series.items.length - 1 && (
+                                <TouchableOpacity style={styles.chip} onPress={() => play(series.items[index + 1].videoId)} accessibilityRole="button">
+                                    <SkipForward size={16} color={theme.featuredText} />
+                                    <Text style={styles.chipText}>{t('talks.next')}</Text>
+                                </TouchableOpacity>
+                            )}
+                        </View>
                     </View>
                 </View>
 
-                {/* Notes, each at the moment it was written */}
+                {/* Notes as a notebook page: the moment in the margin, the note on the line, the next line ready at the
+                    video's current moment */}
                 <Text style={common.groupLabel}>{t('talks.notes')}</Text>
-                <View style={[common.groupCard, styles.notes]}>
-                    <View style={styles.noteInputRow}>
-                        <TextInput
-                            style={[common.input, styles.noteInput]}
-                            value={noteText}
-                            onChangeText={setNoteText}
-                            placeholder={t('talks.notePlaceholder')}
-                            placeholderTextColor={theme.textSecondary}
-                            multiline
-                        />
-                        <TouchableOpacity
-                            style={[common.button, common.buttonPrimary, styles.noteAdd, !noteText.trim() && common.disabled]}
-                            onPress={addNote}
-                            disabled={!noteText.trim()}
-                        >
-                            <Text style={common.buttonTextPrimary}>{t('talks.addNote')}</Text>
-                        </TouchableOpacity>
-                    </View>
-                    <Text style={styles.noteHint}>{t('talks.noteHint')}</Text>
+                <View style={styles.notebook}>
                     {notes.map(note => (
-                        <View key={note.id} style={styles.note}>
+                        <View key={note.id} style={styles.line}>
                             <TouchableOpacity
-                                style={styles.stamp}
+                                style={styles.margin}
                                 onPress={() => player.current?.seekTo(note.at)}
                                 accessibilityRole="button"
                                 accessibilityLabel={t('talks.seekA11y', { time: formatClock(note.at) })}
                             >
-                                <Text style={styles.stampText}>{formatClock(note.at)}</Text>
+                                <Text style={[styles.stampText, note.id === activeNoteId && styles.stampActive]}>{formatClock(note.at)}</Text>
                             </TouchableOpacity>
-                            <Text style={[common.text, common.flex1]}>{note.text}</Text>
-                            <TouchableOpacity onPress={() => deleteNote(note.id)} accessibilityLabel={t('talks.deleteNote')} hitSlop={8}>
-                                <X size={16} color={theme.textSecondary} />
-                            </TouchableOpacity>
+                            <View style={[styles.lineBody, note.id === activeNoteId && styles.lineBodyActive]}>
+                                <Text style={styles.noteText}>{note.text}</Text>
+                                <TouchableOpacity onPress={() => deleteNote(note.id)} accessibilityLabel={t('talks.deleteNote')} hitSlop={8} style={styles.noteDelete}>
+                                    <X size={16} color={theme.textSecondary} />
+                                </TouchableOpacity>
+                            </View>
                         </View>
                     ))}
+                    <View style={styles.line}>
+                        <View style={styles.margin}>
+                            <Text style={[styles.stampText, styles.stampNow]} accessibilityLabel={t('talks.noteAtA11y', { time: formatClock(noteTime) })}>
+                                {formatClock(noteTime)}
+                            </Text>
+                        </View>
+                        <View style={[styles.lineBody, styles.composer]}>
+                            <TextInput
+                                style={styles.noteInput}
+                                value={noteText}
+                                onChangeText={setNoteText}
+                                placeholder={t('talks.notePlaceholder')}
+                                placeholderTextColor={theme.textSecondary}
+                                multiline
+                            />
+                            <TouchableOpacity
+                                style={[styles.noteAdd, !noteText.trim() && common.disabled]}
+                                onPress={addNote}
+                                disabled={!noteText.trim()}
+                                accessibilityRole="button"
+                                accessibilityLabel={t('talks.addNote')}
+                            >
+                                <Plus size={20} color={theme.featuredText} />
+                            </TouchableOpacity>
+                        </View>
+                    </View>
                 </View>
 
                 {/* The series' videos */}
@@ -244,6 +302,7 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
                             </TouchableOpacity>
                         </View>
                         {!series.complete && <Text style={styles.partial}>{t('talks.partial')}</Text>}
+                        {renderProgress()}
                         <View style={common.groupCard}>
                             {series.items.map((item, i) => {
                                 const done = !!state.watched[item.videoId];
@@ -255,7 +314,14 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
                                         onPress={() => play(item.videoId)}
                                     >
                                         <Text style={[styles.itemNumber, playing && styles.itemNumberPlaying]}>{i + 1}</Text>
-                                        <Image source={{ uri: item.thumbnail }} style={[styles.itemThumb, done && styles.itemThumbDone]} />
+                                        <View>
+                                            <Image source={{ uri: item.thumbnail }} style={[styles.itemThumb, done && styles.itemThumbDone]} />
+                                            {leftShare(item.videoId, item.seconds) > 0 && (
+                                                <View style={styles.strip}>
+                                                    <View style={[styles.stripFill, { width: `${leftShare(item.videoId, item.seconds) * 100}%` }]} />
+                                                </View>
+                                            )}
+                                        </View>
                                         <View style={common.flex1}>
                                             <Text style={[common.text, done && styles.itemTitleDone]} numberOfLines={2}>{item.title}</Text>
                                             {(item.seconds > 0 || state.positions[item.videoId]) && (
@@ -283,10 +349,6 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
                     </>
                 )}
 
-                <TouchableOpacity style={styles.removeRow} onPress={remove}>
-                    <Trash2 size={16} color={theme.error} />
-                    <Text style={styles.removeText}>{t(isPlaylist ? 'talks.removeSeries' : 'talks.removeVideo')}</Text>
-                </TouchableOpacity>
             </ScrollView>
         </SafeAreaView>
     );

@@ -33,10 +33,6 @@ const tafsirKey = DOWNLOAD_KEYS.tafsir;
 const modelKey = (id: VerseModelId) => DOWNLOAD_KEYS.model(id);
 
 const confirm = (title: string, message: string, confirmLabel: string, cancelLabel: string, onConfirm: () => void) => {
-    if (Platform.OS === 'web') {
-        if ((globalThis as any).confirm?.(message)) onConfirm();
-        return;
-    }
     Alert.alert(title, message, [
         { text: cancelLabel, style: 'cancel' },
         { text: confirmLabel, style: 'destructive', onPress: onConfirm },

@@ -82,10 +82,6 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
             return;
         }
         const accept = () => acceptCommunityRules().finally(createHatim);
-        if (Platform.OS === 'web') {
-            if ((globalThis as any).confirm?.(t('moderation.rulesMessage'))) accept();
-            return;
-        }
         Alert.alert(t('moderation.rulesTitle'), t('moderation.rulesMessage'), [
             { text: t('hatimDetailScreen.cancel'), style: 'cancel' },
             { text: t('moderation.rulesAccept'), onPress: accept },

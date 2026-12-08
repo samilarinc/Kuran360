@@ -2,7 +2,7 @@ import React from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronUp, Minus, Plus } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, EyeOff, Minus, Plus } from 'lucide-react-native';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { AVAILABLE_TOOLS, MENU_TOOLS, MenuToolId } from '@/data/menuTools';
 import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
@@ -20,7 +20,7 @@ export const ShortcutsSheet: React.FC<ShortcutsSheetProps> = ({ visible, onClose
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
     const insets = useSafeAreaInsets();
-    const { pinned, isFull, toggle, move } = useMenuShortcuts();
+    const { pinned, isFull, toggle, move, setHidden } = useMenuShortcuts();
     const others = AVAILABLE_TOOLS.filter(id => !pinned.includes(id));
 
     const renderRow = (id: MenuToolId, index: number, isPinnedRow: boolean) => {
@@ -90,6 +90,15 @@ export const ShortcutsSheet: React.FC<ShortcutsSheetProps> = ({ visible, onClose
                         <View style={common.groupCard}>
                             {others.map((id, index) => renderRow(id, index, false))}
                         </View>
+                        {/* Comes back from Settings, or by pinning a tool from a menu */}
+                        <TouchableOpacity
+                            style={styles.hide}
+                            onPress={() => { setHidden(true); onClose(); }}
+                            accessibilityRole="button"
+                        >
+                            <EyeOff size={16} color={theme.textSecondary} />
+                            <Text style={styles.hideText}>{t('shortcuts.hide')}</Text>
+                        </TouchableOpacity>
                     </ScrollView>
                 </View>
             </View>
@@ -130,6 +139,18 @@ const createStyles = (theme: Theme, _common: CommonStyles) => StyleSheet.create(
         height: 40,
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    hide: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: SPACING.sm,
+        minHeight: 48,
+        marginTop: SPACING.md,
+    },
+    hideText: {
+        fontSize: FONT_SIZES.medium,
+        color: theme.textSecondary,
     },
     empty: {
         fontSize: 14,

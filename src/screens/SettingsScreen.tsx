@@ -20,6 +20,7 @@ import {
     BookOpenText,
     Smartphone,
     Palette,
+    Zap,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -259,6 +260,15 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                     expanded={expandedSections.display}
                     onToggle={() => toggleSection('display')}
                 >
+                    <SettingItem
+                        title={t('settingsScreen.items.menuShortcutsTitle')}
+                        value={!settings.hideMenuShortcuts}
+                        onValueChange={(value) => updateSettings({ hideMenuShortcuts: !value })}
+                        icon={<Zap size={16} color={iconColor} />}
+                        iconColor={iconColor}
+                        theme={theme}
+                    />
+
                     <SettingItem
                         title={t('settingsScreen.items.transliterationTitle')}
                         value={settings.showTransliteration}

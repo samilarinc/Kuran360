@@ -1,15 +1,11 @@
 import { useState } from 'react';
-import { Alert, Platform } from 'react-native';
+import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useUserData } from '@/contexts/UserDataContext';
 import { getSurahNameByNumber } from '@/utils/surahName';
 
-/** Asks before something is lost; Alert.alert does nothing on web, so the browser's dialog is used there */
+/** Asks before something is lost */
 const confirmAction = (title: string, message: string, confirmLabel: string, cancelLabel: string, onConfirm: () => void) => {
-    if (Platform.OS === 'web') {
-        if ((globalThis as any).confirm?.(`${title}\n\n${message}`)) onConfirm();
-        return;
-    }
     Alert.alert(title, message, [
         { text: cancelLabel, style: 'cancel' },
         { text: confirmLabel, style: 'destructive', onPress: onConfirm },

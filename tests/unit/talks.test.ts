@@ -41,3 +41,42 @@ describe('formatClock', () => {
         expect(formatClock(3723)).toBe('1:02:03');
     });
 });
+
+describe('removeSeries', () => {
+    it('drops the notes, marks and positions of videos no other series holds', () => {
+        const { removeSeries, EMPTY_TALKS } = require('@/services/talks');
+        const item = (videoId: string) => ({ videoId, title: videoId, thumbnail: '', seconds: 0 });
+        const state = {
+            ...EMPTY_TALKS,
+            series: [
+                { id: 'PL1', kind: 'playlist', title: 'A', items: [item('aaaaaa'), item('shared')], complete: true, addedAt: 1 },
+                { id: 'v:shared', kind: 'video', title: 'B', items: [item('shared')], complete: true, addedAt: 2 },
+            ],
+            watched: { aaaaaa: 1, shared: 2 },
+            positions: { aaaaaa: 30, shared: 40 },
+            notes: { aaaaaa: [{ id: 'n1', text: 'x', at: 3, createdAt: 1 }], shared: [{ id: 'n2', text: 'y', at: 4, createdAt: 1 }] },
+        };
+        const next = removeSeries(state, 'PL1');
+        expect(next.series.map((s: any) => s.id)).toEqual(['v:shared']);
+        expect(next.watched).toEqual({ shared: 2 });
+        expect(next.positions).toEqual({ shared: 40 });
+        expect(Object.keys(next.notes)).toEqual(['shared']);
+    });
+});
+
+describe('seriesProgress', () => {
+    const { seriesProgress, EMPTY_TALKS } = require('@/services/talks');
+    const item = (videoId: string, seconds: number) => ({ videoId, title: videoId, thumbnail: '', seconds });
+
+    it('counts running time, a video left halfway by its place', () => {
+        const series = { id: 'PL1', kind: 'playlist', title: 'A', items: [item('a', 600), item('b', 600), item('c', 1200)], complete: true, addedAt: 1 };
+        const state = { ...EMPTY_TALKS, series: [series], watched: { a: 1 }, positions: { b: 300, c: 0 } };
+        expect(seriesProgress(series, state)).toEqual({ done: 1, count: 3, share: 900 / 2400, left: 1500 });
+    });
+
+    it('falls back to the watched count when no duration is known', () => {
+        const series = { id: 'PL2', kind: 'playlist', title: 'B', items: [item('a', 0), item('b', 0)], complete: true, addedAt: 1 };
+        const state = { ...EMPTY_TALKS, series: [series], watched: { b: 1 }, positions: {} };
+        expect(seriesProgress(series, state)).toEqual({ done: 1, count: 2, share: 0.5, left: null });
+    });
+});
