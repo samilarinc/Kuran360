@@ -1,3 +1,4 @@
-• Yeni meal: Muhammed Hüseyin (R.A.) Meali (Âyetlere Göre Genişletilmiş). Ayarlar'dan seçince yalnızca bu meal (yaklaşık 1,3 MB) indirilir
-• Elmalılı'nın Hak Dini Kur'an Dili tefsirinin sadeleştirilmemiş tam metni: Tefsir'den "tam metin"i seçin
-• Bundan sonraki küçük güncellemeler mağazayı beklemeden uygulamaya gelecek
+• Yeni meal ve tefsir: Hasan Elik ve Muhammed Coşkun'un Tevhit Mesajı. Meali Ayarlar'dan, tefsiri Tefsir'den seçebilirsiniz
+• Yol Haritası: uygulamanın önemli adımları ve planlar, Hakkında sayfasında
+• Hata bildirme ve öneri formu yenilendi
+• Karanlık modda kalıcı namaz vakti bildirimindeki yazılar parlak duvar kağıdında da okunuyor

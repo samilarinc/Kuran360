@@ -35,6 +35,15 @@ export const TRANSLATION_PACKS: TranslationPack[] = [
         bytes: 1263236,
         sha256: '01982ae05ac17a927ab93cd0f46f778e4252e68724ec1cf8c86ed5cc6277d494',
     },
+    {
+        // Built by scripts/build_elik.py, together with the elik-tr tafsir
+        id: 'elik',
+        name: 'Hasan Elik-Muhammed Coşkun Meali (Tevhit Mesajı)',
+        version: 1,
+        file: 'elik-tevhit-mesaji.json',
+        bytes: 1797265,
+        sha256: '014eaf6bb5e626f3fc8570f42f6c46fc4cef94f8fbe6c077dbc10c47c4028c3f',
+    },
 ];
 
 export type PackTexts = Record<string, string>;

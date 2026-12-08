@@ -1,5 +1,7 @@
 import 'dotenv/config';
-import { withGradleProperties, withAppBuildGradle, withAndroidManifest } from '@expo/config-plugins';
+import { withGradleProperties, withAppBuildGradle, withAndroidManifest, withDangerousMod } from '@expo/config-plugins';
+import fs from 'fs';
+import path from 'path';
 
 function withReleaseSigningConfig(config) {
     config = withGradleProperties(config, (c) => {
@@ -55,6 +57,26 @@ function withOptionalPortraitScreen(config) {
     });
 }
 
+// ONNX Runtime pods for the speech module on iOS: Microsoft's pods are gone (download.onnxruntime.ai serves no
+// archives any more), so the Podfile points at the copies in third_party/onnxruntime-ios (README.md there)
+function withOnnxRuntimePods(config) {
+    return withDangerousMod(config, ['ios', (c) => {
+        const podfile = path.join(c.modRequest.platformProjectRoot, 'Podfile');
+        let contents = fs.readFileSync(podfile, 'utf8');
+        if (!contents.includes("pod 'onnxruntime-c'")) {
+            const dir = '../third_party/onnxruntime-ios';
+            const pods = [
+                `  pod 'onnxruntime-c', :podspec => '${dir}/onnxruntime-c.podspec'`,
+                `  pod 'onnxruntime-objc', :path => '${dir}/onnxruntime-objc'`,
+            ].join('\n');
+            contents = contents.replace(/(\n\s*use_expo_modules!)/, `\n${pods}$1`);
+            if (!contents.includes("pod 'onnxruntime-c'")) throw new Error('withOnnxRuntimePods: use_expo_modules! not found in the Podfile');
+            fs.writeFileSync(podfile, contents);
+        }
+        return c;
+    }]);
+}
+
 // R8 shrinking and obfuscation for release builds: Google Play flags apps whose DEX code is barely optimized
 function withReleaseMinify(config) {
     return withGradleProperties(config, (c) => {
@@ -94,7 +116,7 @@ export default ({ config }) => ({
     name: IS_DEV_VARIANT ? "Kuran360 Dev" : "Kuran360",
     owner: "msarinc",
     slug: "kuran360",
-    version: "1.1.0",
+    version: "1.2.0",
     orientation: "portrait",
     // Over-the-air JS updates from our own server (scripts/publish_ota.mjs, docs/ota-updates.md). The fingerprint
     // runtime version changes with every native change, so an update only reaches binaries built from the same native code
@@ -206,6 +228,7 @@ export default ({ config }) => ({
         withReleaseSigningConfig,
         withReleaseMinify,
         withOptionalPortraitScreen,
+        withOnnxRuntimePods,
         // The icons picked in Settings > App icon (APP_ICONS in src/constants/appIcons.ts), drawn by scripts/build_app_icons.py
         ["expo-alternate-app-icons", ALTERNATE_APP_ICONS.map(([name, file, backgroundColor]) => ({
             name,

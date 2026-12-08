@@ -10,7 +10,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 
 export type TafsirSourceId =
     | 'muhtasar' | 'saadi' | 'kuranyolu' | 'elmalili' | 'elmalilitam' | 'bilmen' | 'tefhim'
-    | 'saadiArabic' | 'celaleyn' | 'ibnkesir' | 'taberi' | 'kurtubi';
+    | 'saadiArabic' | 'celaleyn' | 'ibnkesir' | 'taberi' | 'kurtubi' | 'elik';
 export type TafsirLanguage = 'tr' | 'en';
 
 export interface TafsirSource {
@@ -67,6 +67,13 @@ export const TAFSIR_SOURCES: TafsirSource[] = [
         id: 'tefhim',
         editions: { tr: 'tefhim-tr' },
         sizeMb: 7,
+        incomplete: true,
+    },
+    {
+        id: 'elik',
+        editions: { tr: 'elik-tr' },
+        sizeMb: 2,
+        sourceUrl: 'https://archive.org/details/indirildigi-donemin-isiginda-kuran-tefsiri-tevhit-mesaji-hasan-elik-muhammed-coskun',
         incomplete: true,
     },
 ];

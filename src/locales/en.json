@@ -1627,9 +1627,23 @@
     "updatesSectionTitle": "Release Notes",
     "updates": [
       {
+        "date": "December 8, 2026",
+        "bullets": [
+          "The roadmap shows the open bug reports and ideas from GitHub, and you can open an issue there directly"
+        ]
+      },
+      {
+        "date": "December 7, 2026",
+        "bullets": [
+          "Verse Shazam, the memorization check, dhikr counting by voice and topic search are back on iPhone"
+        ]
+      },
+      {
         "date": "December 6, 2026",
         "bullets": [
-          "Added the full, unsimplified text of Elmalılı's Hak Dini Kur'an Dili: pick “Hak Dini Kur'an Dili (Elmalılı, full text)” under Tafsir. The simplified one stays too"
+          "New translation and tafsir: Tevhit Mesajı by Hasan Elik and Muhammed Coşkun. Choosing the translation in Settings downloads just that translation (about 1.8 MB); read the tafsir by picking “Tevhit Mesajı (Hasan Elik)” in Tafsir",
+          "Added the full, unsimplified text of Elmalılı's Hak Dini Kur'an Dili: pick “Hak Dini Kur'an Dili (Elmalılı, full text)” under Tafsir. The simplified one stays too",
+          "In dark mode, the faint text on the ongoing prayer times notification (countdown, location, Hijri date) now stays readable over a bright wallpaper"
         ]
       },
       {
@@ -2340,6 +2354,11 @@
         "name": "Al-Jami' li-Ahkam al-Qur'an, al-Qurtubi (Arabic)",
         "description": "Al-Qurtubi's tafsir, focused on the legal rulings in the verses. Very detailed; Arabic original.",
         "credit": "Source: al-Jami' li-Ahkam al-Qur'an, al-Qurtubi · Quran.com / QUL"
+      },
+      "elik": {
+        "name": "Tevhit Mesajı (Hasan Elik)",
+        "description": "Hasan Elik and Muhammed Coşkun's tafsir, explaining the verses in the light of the time they were revealed. Surah introductions and the footnotes of each verse group; not every verse has commentary.",
+        "credit": "Source: Hasan Elik, Muhammed Coşkun, İndirildiği Dönemin Işığında Kur'an Tefsiri – Tevhit Mesajı, Fikir Yayınları"
       }
     },
     "incompleteNote": "Some verses have no commentary."
@@ -3117,6 +3136,18 @@
     "feedbackTitle": "Tell us the next step",
     "feedbackText": "Missing something, or have an idea? Write to us; the roadmap is shaped by the people who read it.",
     "feedbackButton": "Write to us",
+    "issuesTitle": "Under discussion",
+    "issuesNote": "Open bug reports and ideas on GitHub. Tap one to open the conversation there.",
+    "issuesEmpty": "No open reports on this topic.",
+    "issuesAll": "All issues on GitHub ({{count}} open)",
+    "issueLabel": "Open #{{number}} on GitHub: {{title}}",
+    "githubButton": "Open an issue on GitHub",
+    "githubHint": "With a GitHub account you can open the issue yourself and follow how it goes.",
+    "githubIssueIntro": "What happened, or what do you suggest? For a bug, the screen and the steps that led to it help a lot.",
+    "issueKind": {
+      "bug": "Bug",
+      "idea": "Idea"
+    },
     "area": {
       "quran": "Quran",
       "listening": "Listening",

@@ -55,13 +55,11 @@ certificate and profiles, as on the Mac. Swift compile errors show up in the bui
 home screen widgets are a WidgetKit extension in `targets/PrayerWidgets`, added by `@bacons/apple-targets`
 on prebuild. None of this could be compiled on Linux, so build and test it on the Mac first.
 
-`modules/quran-speech` is left out of iOS builds for now (`platforms: ["android"]` in its expo-module.config.json):
-its onnxruntime-objc / onnxruntime-c pods download from download.onnxruntime.ai, which since November 2026 answers
-with an azureedge.net certificate, so `pod install` fails. Without the native module `QuranSpeech` is null on iOS
-and the speech features (Verse Shazam, memorization check, dhikr counting by voice, topic search) stay hidden.
-To bring them back, add `"apple"` to `platforms` with `"apple": { "modules": ["QuranSpeechModule"] }` once
-`curl -sI https://download.onnxruntime.ai/pod-archive-onnxruntime-c-1.30.0.zip` works again, or point the pods at
-a self-hosted copy (the iOS xcframework is also in the Microsoft.ML.OnnxRuntime NuGet package).
+`modules/quran-speech` runs on iOS with ONNX Runtime 1.24.2 from `third_party/onnxruntime-ios` (see its README):
+Microsoft's pods are gone (download.onnxruntime.ai serves no archives since November 2026 and the microsoft/onnxruntime
+GitHub repos were removed). The Objective-C sources are vendored, and the C xcframework archive is hosted on
+kuran360.com/deps, so `curl -sI https://kuran360.com/deps/pod-archive-onnxruntime-c-1.24.2.zip` must answer 200
+before an iOS build. The Swift code has not been compiled against the pods yet, so expect fixes on the first build.
 
 Before the first build:
 
@@ -71,7 +69,7 @@ Before the first build:
    create a provisioning profile for the widget extension as well; if it doesn't, set
    `ios.appleTeamId` in app.config.js and run again.
 2. `npx expo prebuild -p ios --clean`, then check that `ios/` has a *PrayerWidgets* target, and that
-   `pod install` pulls `onnxruntime-objc` 1.30.0.
+   `pod install` pulls `onnxruntime-c` 1.24.2 from kuran360.com/deps and the vendored `onnxruntime-objc`.
 3. Build on a device from Xcode (`ios/Kuran360.xcworkspace`), so Swift compile errors show up with their
    location. Fix them, then use `npm run build:ipa`.
 

@@ -1,18 +1,20 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutAnimation, Linking, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Line } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import {
-    BookMarked, BookOpen, CalendarDays, ChevronDown, ChevronUp, Clock, HandHeart, Headphones, LucideIcon,
-    MessageSquarePlus, Palette, Server, Smartphone, User,
+    BookMarked, BookOpen, Bug, CalendarDays, ChevronDown, ChevronRight, ChevronUp, Clock, HandHeart, Headphones, Lightbulb,
+    LucideIcon, MessageCircle, MessageSquarePlus, Palette, Server, Smartphone, User,
 } from 'lucide-react-native';
+import { GitHubLogo } from '@/components/BrandLogos';
 import { AppHeader } from '@/components/AppHeader';
 import { RubElHizb } from '@/components/RubElHizb';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useBugReport } from '@/contexts/BugReportContext';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { MILESTONES, PHASES, PLANS, REPO_COMMIT_URL, RoadmapArea, RoadmapLang } from '@/data/roadmap';
+import { fetchRoadmapIssues, newIssueUrl, REPO_URL, RoadmapIssue } from '@/services/githubIssues';
 import { createStyles, STAR, TODAY_STAR } from './RoadmapScreen.styles';
 
 interface RoadmapScreenProps {
@@ -55,6 +57,9 @@ const AREA_ICON = Object.fromEntries(AREAS.map(({ area, icon }) => [area, icon])
 /** The share of the bar the plans ahead take, next to the road so far */
 const AHEAD_SHARE = 0.12;
 
+/** Open issues listed before the link to all of them */
+const ISSUES_SHOWN = 8;
+
 export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
     const { t, i18n } = useTranslation();
     const { theme, common } = useTheme();
@@ -72,6 +77,14 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
     const [open, setOpen] = useState<Set<number>>(() => new Set([current.number]));
     const scrollRef = useRef<ScrollView>(null);
     const phaseY = useRef<Record<number, number>>({});
+    // null: not loaded, or GitHub couldn't be reached and nothing is cached
+    const [issues, setIssues] = useState<RoadmapIssue[] | null>(null);
+
+    useEffect(() => {
+        let alive = true;
+        fetchRoadmapIssues().then((list) => { if (alive) setIssues(list); });
+        return () => { alive = false; };
+    }, []);
 
     const animate = () => {
         if (!reduceMotion) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -81,8 +94,9 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
         const c: Partial<Record<RoadmapArea, number>> = {};
         for (const m of MILESTONES) c[m.area] = (c[m.area] ?? 0) + 1;
         for (const p of PLANS) c[p.area] = (c[p.area] ?? 0) + 1;
+        for (const i of issues ?? []) if (i.area) c[i.area] = (c[i.area] ?? 0) + 1;
         return c;
-    }, []);
+    }, [issues]);
     const areas = AREAS.filter((a) => counts[a.area]);
 
     // Newest first: the running phase on top, and in each phase its latest step
@@ -95,6 +109,7 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
         [],
     );
     const plans = PLANS.filter((p) => !area || p.area === area);
+    const shownIssues = (issues ?? []).filter((i) => !area || i.area === area);
     const shownPhases = phases
         .map((phase) => ({ ...phase, shown: phase.milestones.filter((m) => !area || m.area === area) }))
         .filter((phase) => phase.shown.length > 0);
@@ -147,7 +162,7 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
 
     const filters = (
         <>
-            {renderFilter('all', t('roadmap.filterAll'), MILESTONES.length + PLANS.length, area === null, () => pickArea(null))}
+            {renderFilter('all', t('roadmap.filterAll'), MILESTONES.length + PLANS.length + (issues?.length ?? 0), area === null, () => pickArea(null))}
             {areas.map(({ area: a, icon }) =>
                 renderFilter(a, t(`roadmap.area.${a}`), counts[a] ?? 0, area === a, () => pickArea(area === a ? null : a), icon),
             )}
@@ -252,6 +267,61 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                     </View>
                 )}
 
+                {issues !== null && (area === null || shownIssues.length > 0) && (
+                    <>
+                        <Text style={styles.sectionLabel} accessibilityRole="header">{t('roadmap.issuesTitle')}</Text>
+                        <Text style={styles.sectionNote}>{t('roadmap.issuesNote')}</Text>
+                        <View style={[common.groupCard, styles.issues]}>
+                            {shownIssues.length === 0 && <Text style={styles.issuesEmpty}>{t('roadmap.issuesEmpty')}</Text>}
+                            {shownIssues.slice(0, ISSUES_SHOWN).map((issue, i) => {
+                                const KindIcon = issue.kind === 'bug' ? Bug : Lightbulb;
+                                const AreaIcon = issue.area ? AREA_ICON[issue.area] : null;
+                                return (
+                                    <Pressable
+                                        key={issue.number}
+                                        style={[styles.issueRow, i > 0 && styles.issueRowDivider]}
+                                        onPress={() => Linking.openURL(issue.url)}
+                                        accessibilityRole="link"
+                                        accessibilityLabel={t('roadmap.issueLabel', { number: issue.number, title: issue.title })}
+                                    >
+                                        <View style={styles.issueBody}>
+                                            <View style={styles.itemMeta}>
+                                                <View style={styles.itemArea}>
+                                                    <KindIcon size={13} color={theme.accent} />
+                                                    <Text style={styles.issueKind}>{t(`roadmap.issueKind.${issue.kind}`)}</Text>
+                                                </View>
+                                                {AreaIcon && issue.area && (
+                                                    <View style={styles.itemArea}>
+                                                        <AreaIcon size={13} color={theme.textSecondary} />
+                                                        <Text style={styles.itemAreaText}>{t(`roadmap.area.${issue.area}`)}</Text>
+                                                    </View>
+                                                )}
+                                                {issue.comments > 0 && (
+                                                    <View style={styles.itemArea}>
+                                                        <MessageCircle size={13} color={theme.textSecondary} />
+                                                        <Text style={styles.itemAreaText}>{issue.comments}</Text>
+                                                    </View>
+                                                )}
+                                                <Text style={styles.itemCommit}>#{issue.number}</Text>
+                                            </View>
+                                            <Text style={styles.issueTitle}>{issue.title}</Text>
+                                        </View>
+                                        <ChevronRight size={18} color={theme.textSecondary} />
+                                    </Pressable>
+                                );
+                            })}
+                            <Pressable
+                                style={[styles.issueRow, styles.issueRowDivider]}
+                                onPress={() => Linking.openURL(`${REPO_URL}/issues`)}
+                                accessibilityRole="link"
+                            >
+                                <GitHubLogo size={16} color={theme.iconPrimary} />
+                                <Text style={styles.issuesAll}>{t('roadmap.issuesAll', { count: issues.length })}</Text>
+                            </Pressable>
+                        </View>
+                    </>
+                )}
+
                 <Text style={styles.sectionLabel} accessibilityRole="header">{t('roadmap.pastTitle')}</Text>
                 <Text style={styles.sectionNote}>{t('roadmap.pastNote')}</Text>
 
@@ -337,10 +407,21 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                 <View style={styles.feedback}>
                     <Text style={styles.feedbackTitle} accessibilityRole="header">{t('roadmap.feedbackTitle')}</Text>
                     <Text style={styles.feedbackText}>{t('roadmap.feedbackText')}</Text>
-                    <Pressable style={styles.feedbackButton} onPress={openBugReport} accessibilityRole="button">
-                        <MessageSquarePlus size={18} color={theme.featuredIcon} />
-                        <Text style={styles.feedbackButtonText}>{t('roadmap.feedbackButton')}</Text>
-                    </Pressable>
+                    <View style={styles.feedbackButtons}>
+                        <Pressable style={styles.feedbackButton} onPress={openBugReport} accessibilityRole="button">
+                            <MessageSquarePlus size={18} color={theme.featuredIcon} />
+                            <Text style={styles.feedbackButtonText}>{t('roadmap.feedbackButton')}</Text>
+                        </Pressable>
+                        <Pressable
+                            style={[styles.feedbackButton, styles.feedbackButtonSecondary]}
+                            onPress={() => Linking.openURL(newIssueUrl('idea', t('roadmap.githubIssueIntro')))}
+                            accessibilityRole="link"
+                        >
+                            <GitHubLogo size={18} color={theme.iconPrimary} />
+                            <Text style={[styles.feedbackButtonText, styles.feedbackButtonSecondaryText]}>{t('roadmap.githubButton')}</Text>
+                        </Pressable>
+                    </View>
+                    <Text style={styles.feedbackHint}>{t('roadmap.githubHint')}</Text>
                 </View>
             </ScrollView>
         </SafeAreaView>

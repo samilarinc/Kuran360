@@ -17,11 +17,12 @@
   <color name="notification_accent">#FF7FB096</color>
   <color name="notification_text">#FFE6EAE5</color>
   <!-- Prayer names: lighter than before (#FF9AA69F), which looked dim on the dark shade -->
-  <color name="notification_text_secondary">#FFB7C1BB</color>
-  <color name="notification_countdown">#FF7FB096</color>
+  <color name="notification_text_secondary">#FFC4CDC7</color>
+  <!-- Lighter than the app's #7FB096: Samsung's translucent shade turns mid gray over a bright wallpaper, where that one vanished -->
+  <color name="notification_countdown">#FFA6DABD</color>
   <color name="notification_kerahat">#FFD9A441</color>
-  <!-- The location, the date and the prayers already past -->
-  <color name="notification_text_hint">#FF7F8B84</color>
+  <!-- The location, the date and the prayers already past; bright enough for the mid gray shade over a bright wallpaper (was #FF7F8B84) -->
+  <color name="notification_text_hint">#FFA5B0A9</color>
   <!-- Classic style: the wash inside the gilded frame -->
   <color name="notification_cell_current">#2ED2A857</color>
   <!-- Gold style: the text on the solid gilding -->
