@@ -1,4 +1,8 @@
-• New translation and tafsir: Tevhit Mesajı by Hasan Elik and Muhammed Coşkun. Pick the translation in Settings and the tafsir under Tafsir
-• Roadmap: the app's big steps and what's planned, on the About page
-• A renewed bug report and suggestion form
-• In dark mode, the text on the ongoing prayer times notification stays readable over a bright wallpaper
+• Three holy months: holy nights, khatm plan, fasting calendar, iftar/sahur countdown
+• A page and a shareable greeting card for each holy night
+• Fitra and zakat calculator
+• Personal hatim: read page by page and see your daily target
+• Hatims and main menu redesigned; shortcuts and a Kandil icon
+• Missed prayers tracker for each prayer, the witr and fasting
+• Video notebook: notes and progress for YouTube videos and playlists
+• Free dhikr has no target; reading speed and word card fixes
