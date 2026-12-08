@@ -1,0 +1,18 @@
+[Unit]
+Description=Kuran360 YouTube lookups (/api/youtube/)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/kuran360-youtube
+# YOUTUBE_API_KEY=... ; without it playlists come from the RSS feed (newest 15 videos)
+EnvironmentFile=-/home/ubuntu/kuran360-youtube/youtube.env
+Environment=PORT=8790 PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /home/ubuntu/kuran360-youtube/youtube_proxy.py
+Restart=always
+RestartSec=5
+MemoryMax=100M
+
+[Install]
+WantedBy=multi-user.target

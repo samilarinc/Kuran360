@@ -19,6 +19,7 @@ import {
     Settings,
     Info,
     ChevronRight,
+    MonitorPlay,
 } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -39,7 +40,7 @@ import { MenuTileGrid, type MenuTile } from '@/components/MenuTileGrid';
 let dataUpdatePromptShown = false;
 
 interface MainScreenProps {
-    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'PrayerMenu' | 'HijriCalendar' | 'PrayerTimes' | 'QuranPage' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks', params?: any) => void;
+    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'PrayerMenu' | 'HijriCalendar' | 'PrayerTimes' | 'QuranPage' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Talks', params?: any) => void;
 }
 
 export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
@@ -107,6 +108,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                 { id: 'prayers', title: t('mainScreen.menu.prayers'), Icon: HandHeart, color: theme.accent, onPress: () => onNavigate('PrayerMenu') },
                 { id: 'umrah', title: t('mainScreen.menu.umrah'), Icon: Compass, color: theme.accent, onPress: () => onNavigate('UmrahMenu') },
                 { id: 'hijri-calendar', title: t('mainScreen.menu.hijriCalendar'), Icon: Moon, color: theme.accent, onPress: () => onNavigate('HijriCalendar') },
+                { id: 'talks', title: t('talks.title'), Icon: MonitorPlay, color: theme.accent, onPress: () => onNavigate('Talks') },
             ],
         },
         {

@@ -1630,6 +1630,7 @@
       {
         "date": "8 Aralık 2026",
         "bullets": [
+          "Sohbetler: YouTube sohbet serilerini linkiyle ekleyin; izlediklerinizi işaretleyin, kaldığınız yerden devam edin, dakikasıyla not alın; hesabınızla eşitlenir",
           "Namaz menüsünde Kaza Takibi: her vakit, vitir ve oruç için kaza sayacı; kılınmayan bir dönemi süreden ya da tarihlerden ekleyebilirsiniz",
           "Ezan vakti ayarları sadeleşti: şehre dokununca şehir seçici açılıyor, seyahat modu baştan açık, kandil hatırlatmaları tek tuşta",
           "Hatim oluştururken ilk seçim herkese açık mı sadece sen mi; topluluk kuralları yalnızca herkese açık hatimde soruluyor",
@@ -3192,5 +3193,39 @@
     "makeUpA11y": "Bir {{name}} kazası kıldım",
     "addA11y": "Bir {{name}} kazası ekle",
     "footnote": "Sayıya dokunup elle yazabilirsiniz. Bildirimde \"Kılmadım\" dediğiniz namazlar buraya kendiliğinden eklenir."
+  },
+  "talks": {
+    "title": "Sohbetler",
+    "linkLabel": "YouTube linki",
+    "linkPlaceholder": "YouTube video veya playlist linki",
+    "add": "Ekle",
+    "errorLink": "Bu bir YouTube video ya da playlist linki değil.",
+    "errorNotFound": "YouTube'da bulunamadı; liste gizli ya da silinmiş olabilir.",
+    "errorUnavailable": "YouTube'a şu an ulaşılamıyor, birazdan tekrar deneyin.",
+    "emptyTitle": "Takip ettiğiniz sohbetler burada",
+    "emptyText": "Bir sohbet serisinin YouTube playlist linkini yapıştırın; bölümleri sırayla listeler, izlediklerinizi ve aldığınız notları saklar. Tek bir video da ekleyebilirsiniz.",
+    "progress": "{{done}} / {{total}} izlendi",
+    "singleVideo": "Video",
+    "watched": "İzlendi",
+    "markWatched": "İzledim",
+    "next": "Sonraki",
+    "episode": "{{n}}. bölüm / {{total}}",
+    "notes": "Notlar",
+    "notePlaceholder": "Not alın…",
+    "addNote": "Kaydet",
+    "noteHint": "Not, videonun o anki dakikasıyla kaydedilir; dakikaya dokununca oradan açılır.",
+    "seekA11y": "{{time}} anına git",
+    "deleteNote": "Notu sil",
+    "episodes": "Bölümler",
+    "refresh": "Listeyi yenile",
+    "partial": "YouTube şimdilik bu listenin yalnızca son 15 videosunu veriyor.",
+    "leftAt": "{{time}}'da kaldınız",
+    "missing": "Bu seri artık listenizde yok.",
+    "removeSeries": "Seriyi listeden kaldır",
+    "removeVideo": "Videoyu listeden kaldır",
+    "removeTitle": "Listeden kaldırılsın mı?",
+    "removeMessage": "Notlarınız ve izlendi işaretleriniz silinmez.",
+    "remove": "Kaldır",
+    "cancel": "Vazgeç"
   }
 }

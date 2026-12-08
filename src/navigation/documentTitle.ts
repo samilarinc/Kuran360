@@ -35,6 +35,8 @@ const TITLE_KEYS: Record<string, string> = {
     Memorization: 'memorization.title',
     Zikirmatik: 'zikirmatik.title',
     Kaza: 'kaza.title',
+    Talks: 'talks.title',
+    TalkSeries: 'talks.title',
     EsmaulHusna: 'esmaulHusna.title',
     Duas: 'duas.title',
     QuranDuas: 'quranDuas.title',
