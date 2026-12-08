@@ -1,45 +1,38 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import {
-    Sparkles,
-    Search,
-    AudioLines,
-    Landmark,
-    Brain,
     BookOpen,
-    BookOpenText,
-    BookCheck,
-    Bookmark,
-    Compass,
-    HandHeart,
-    Moon,
     User,
     Settings,
     Info,
     ChevronRight,
+    Plus,
 } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useUserData } from '@/contexts/UserDataContext';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { getSurahNameByNumber } from '@/utils/surahName';
-import { Platform } from 'react-native';
-import { QuranSpeech } from '../../modules/quran-speech';
 import { isDataUpdateAvailable } from '@/data/quranData';
 import { createStyles } from './MainScreen.styles';
 
-/** Speech recognition and topic search: in the browser, or natively where modules/quran-speech is built in (Android, iOS) */
-const hasSpeech = Platform.OS === 'web' || QuranSpeech !== null;
+const hasSpeech = HAS_SPEECH;
 import { MenuTileGrid, type MenuTile } from '@/components/MenuTileGrid';
+import { ShortcutsSheet } from '@/components/ShortcutsSheet';
+import { HAS_SPEECH, MENU_TOOLS } from '@/data/menuTools';
+import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
+import { recordToolUse } from '@/services/menuShortcuts';
+import { openHutbe } from '@/services/hutbe';
+import { ThreeMonthsCard } from '@/components/ThreeMonthsCard';
 
 
 /** The new data prompt is shown once per app launch, not every time the main screen opens */
 let dataUpdatePromptShown = false;
 
 interface MainScreenProps {
-    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'PrayerMenu' | 'HijriCalendar' | 'PrayerTimes' | 'QuranPage' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks', params?: any) => void;
+    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'PrayerTimes' | 'QuranPage' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Talks', params?: any) => void;
 }
 
 export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
@@ -52,6 +45,8 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
         ? `${getSurahNameByNumber(t, lastReadPosition.surahNumber)} ${lastReadPosition.verseNumber}`
         : '';
     const styles = useThemedStyles(createStyles);
+    const shortcuts = useMenuShortcuts();
+    const [shortcutsSheetOpen, setShortcutsSheetOpen] = useState(false);
 
     // A newer app version can bring newer data (translations, word meanings): offer to download it
     useEffect(() => {
@@ -60,17 +55,24 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
             if (!available || dataUpdatePromptShown) return;
             dataUpdatePromptShown = true;
             const startUpdate = () => onNavigate('DataManagement', { startDataUpdate: true });
-            if (Platform.OS === 'web') {
-                // Alert.alert does nothing on web
-                if ((globalThis as any).confirm?.(`${t('dataUpdatePrompt.title')}\n\n${t('dataUpdatePrompt.message')}`)) startUpdate();
-            } else {
-                Alert.alert(t('dataUpdatePrompt.title'), t('dataUpdatePrompt.message'), [
-                    { text: t('dataUpdatePrompt.later'), style: 'cancel' },
-                    { text: t('dataUpdatePrompt.update'), onPress: startUpdate },
-                ]);
-            }
+            Alert.alert(t('dataUpdatePrompt.title'), t('dataUpdatePrompt.message'), [
+                { text: t('dataUpdatePrompt.later'), style: 'cancel' },
+                { text: t('dataUpdatePrompt.update'), onPress: startUpdate },
+            ]);
         });
     }, [onNavigate, t]);
+
+    /** A tile from the shared tool list (data/menuTools), so menus and shortcuts can't drift apart */
+    const tile = (id: string, onPress?: () => void): MenuTile => {
+        const tool = MENU_TOOLS[id];
+        return {
+            id,
+            title: t(tool.titleKey),
+            Icon: tool.Icon,
+            color: tool.tone === 'quran' ? theme.iconPrimary : theme.accent,
+            onPress: onPress ?? (() => onNavigate(tool.screen as any, tool.params)),
+        };
+    };
 
     const sections: { title: string; items: MenuTile[] }[] = [
 
@@ -78,36 +80,30 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
             title: t('mainScreen.sections.quran'),
             items: [
                 // Speech recognition runs in the browser (WebGPU/WASM) or natively (modules/quran-speech) on Android and iOS
-                ...(hasSpeech
-                    ? [{
-                        id: 'verse-finder', title: t('mainScreen.menu.verseFinder'),
-                        Icon: AudioLines, color: theme.iconPrimary, featured: true, onPress: () => onNavigate('VerseFinder'),
-                    }]
-                    : []),
-                { id: 'random-verse', title: t('mainScreen.menu.randomVerse'), Icon: Sparkles, color: theme.iconPrimary, onPress: () => onNavigate('RandomVerse') },
-                // Topic search runs in the browser or natively (modules/quran-speech); without it the search button opens the classic search directly
-                { id: 'search', title: t('mainScreen.menu.search'), Icon: Search, color: theme.iconPrimary, onPress: () => onNavigate(hasSpeech ? 'SearchMenu' : 'Search') },
-                ...(hasSpeech
-                    ? [
-                        { id: 'memorization', title: t('mainScreen.menu.memorization'), Icon: Brain, color: theme.iconPrimary, onPress: () => onNavigate('Memorization') },
-                    ]
-                    : []),
-                { id: 'quran-page', title: t('mainScreen.menu.quranPage'), Icon: BookOpen, color: theme.iconPrimary, onPress: () => onNavigate('QuranPage') },
-                { id: 'tafsir', title: t('mainScreen.menu.tafsir'), Icon: BookOpenText, color: theme.iconPrimary, onPress: () => onNavigate('Tafsir') },
-                { id: 'hatim', title: t('mainScreen.menu.hatim'), Icon: BookCheck, color: theme.iconPrimary, onPress: () => onNavigate('Hatim') },
+                ...(hasSpeech ? [{ ...tile('verse-finder'), featured: true }] : []),
+                // Topic search and verse finding by voice sit in Search; without speech it opens the classic search directly
+                tile('search'),
+                tile('random-verse'),
+                ...(hasSpeech ? [tile('memorization')] : []),
+                tile('quran-page'),
+                tile('hatim'),
                 // Saved verses and their notes
-                { id: 'bookmarks', title: t('mainScreen.menu.bookmarks'), Icon: Bookmark, color: theme.iconPrimary, onPress: () => onNavigate('Bookmarks') },
+                tile('bookmarks'),
             ],
         },
         {
+            // Prayer and its times, and the pilgrimage
             title: t('mainScreen.sections.worship'),
-            items: [
-                // The most used prayer screen, also reachable inside "Prayers and duas"
-                { id: 'prayer-times', title: t('mainScreen.menu.prayerTimes'), Icon: Landmark, color: theme.accent, onPress: () => onNavigate('PrayerTimes') },
-                { id: 'prayers', title: t('mainScreen.menu.prayers'), Icon: HandHeart, color: theme.accent, onPress: () => onNavigate('PrayerMenu') },
-                { id: 'umrah', title: t('mainScreen.menu.umrah'), Icon: Compass, color: theme.accent, onPress: () => onNavigate('UmrahMenu') },
-                { id: 'hijri-calendar', title: t('mainScreen.menu.hijriCalendar'), Icon: Moon, color: theme.accent, onPress: () => onNavigate('HijriCalendar') },
-            ],
+            items: [tile('prayer-times'), tile('qibla'), tile('kaza'), tile('hijri-calendar'), tile('umrah'), tile('zakat')],
+        },
+        {
+            title: t('mainScreen.sections.duaZikir'),
+            items: [tile('duas'), tile('zikirmatik'), tile('esmaul-husna')],
+        },
+        {
+            // Reading and watching to learn
+            title: t('mainScreen.sections.learn'),
+            items: [tile('tafsir'), tile('talks'), tile('hutbe', () => openHutbe(() => onNavigate('Hutbe'), t))],
         },
         {
             title: t('mainScreen.sections.app'),
@@ -164,6 +160,50 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                     <ChevronRight size={22} color={theme.featuredIcon} strokeWidth={2.5} />
                 </TouchableOpacity>
 
+                {/* The three holy months, only in their season */}
+                <ThreeMonthsCard onPress={() => onNavigate('ThreeMonths')} />
+
+                {/* Shortcuts: pinned tools, or while none is pinned the most opened; any tool, submenus' included */}
+                {shortcuts.hidden ? null : shortcuts.shown.length === 0 ? (
+                    // Nothing pinned or used often yet: only a way to pin, without a section of its own
+                    <TouchableOpacity style={styles.shortcutsAdd} onPress={() => setShortcutsSheetOpen(true)} accessibilityRole="button">
+                        <Plus size={16} color={theme.iconPrimary} />
+                        <Text style={styles.shortcutsAddText}>{t('shortcuts.add')}</Text>
+                    </TouchableOpacity>
+                ) : (
+                <View style={common.mbLg}>
+                    <View style={styles.shortcutsHeader}>
+                        <Text style={common.groupLabel}>{shortcuts.auto ? t('shortcuts.autoTitle') : t('shortcuts.title')}</Text>
+                        <TouchableOpacity onPress={() => setShortcutsSheetOpen(true)} accessibilityRole="button" hitSlop={8}>
+                            <Text style={styles.shortcutsEdit}>{t('shortcuts.edit')}</Text>
+                        </TouchableOpacity>
+                    </View>
+                    {(
+                        <View style={styles.shortcutsGrid}>
+                            {shortcuts.shown.map(id => {
+                                const tool = MENU_TOOLS[id];
+                                const color = tool.tone === 'quran' ? theme.iconPrimary : theme.accent;
+                                return (
+                                    <TouchableOpacity
+                                        key={id}
+                                        style={styles.shortcut}
+                                        onPress={() => { recordToolUse(id); onNavigate(tool.screen as any, tool.params); }}
+                                        onLongPress={() => setShortcutsSheetOpen(true)}
+                                        activeOpacity={0.7}
+                                        accessibilityRole="button"
+                                    >
+                                        <View style={[styles.shortcutIcon, { backgroundColor: color + '1F' }]}>
+                                            <tool.Icon size={22} color={color} />
+                                        </View>
+                                        <Text style={styles.shortcutTitle} numberOfLines={2}>{t(tool.titleKey)}</Text>
+                                    </TouchableOpacity>
+                                );
+                            })}
+                        </View>
+                    )}
+                </View>
+                )}
+
                 {/* Tool sections as a two-column grid: every tool one tap away without a long list */}
                 {gridSections.map((section) => (
                     <View key={section.title} style={common.mbLg}>
@@ -199,6 +239,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                     </Text>
                 </View>
             </ScrollView>
+            <ShortcutsSheet visible={shortcutsSheetOpen} onClose={() => setShortcutsSheetOpen(false)} />
         </SafeAreaView>
     );
 };

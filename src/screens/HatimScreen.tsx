@@ -9,10 +9,14 @@ import { useAuth } from '@/contexts/AuthContext';
 import { HatimService } from '@/services/HatimService';
 import { Hatim } from '@/types';
 import { AppHeader } from '@/components/AppHeader';
-import { ProgressBar } from '@/components/ProgressBar';
+import { EyeOff, Plus } from 'lucide-react-native';
 import { Badge } from '@/components/Badge';
 import { LoadingView } from '@/components/LoadingView';
 import { acceptCommunityRules, getBlockedUsers, hasAcceptedCommunityRules } from '@/services/moderation';
+import { PersonalHatimCard } from '@/components/PersonalHatimCard';
+import { createPersonalHatim, usePersonalHatims } from '@/services/personalHatim';
+import { dateKey, planProgress } from '@/services/threeMonths';
+import { TOTAL_JUZ } from '@/data/pageMapping';
 import { createStyles } from './HatimScreen.styles';
 
 interface HatimScreenProps {
@@ -35,6 +39,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
     const [showTimePicker, setShowTimePicker] = useState(false);
     const [creating, setCreating] = useState(false);
     const [hasDeadline, setHasDeadline] = useState(false);
+    const personalHatims = usePersonalHatims();
 
     const fetchHatims = useCallback(async () => {
         try {
@@ -53,7 +58,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
         fetchHatims();
     }, [fetchHatims]);
 
-    const handleCreate = async () => {
+    const createHatim = async () => {
         if (!newTitle.trim() || !user) return;
         try {
             setCreating(true);
@@ -73,17 +78,27 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
         }
     };
 
-    // Public hatims are seen by everyone: the community rules are accepted once before the first one
-    const openCreateModal = async () => {
+    // Public hatims are seen by everyone: the community rules are accepted once before the first one.
+    // A private hatim is the user's own, so it is created without them.
+    const handleCreate = async () => {
+        if (!newTitle.trim()) return;
+        // A personal hatim is read page by page and stays on this device
+        if (isPrivate) {
+            await createPersonalHatim(newTitle, hasDeadline && newDeadline ? newDeadline : undefined);
+            setNewTitle('');
+            setNewDesc('');
+            setNewDeadline(null);
+            setIsPrivate(false);
+            setHasDeadline(false);
+            setModalVisible(false);
+            return;
+        }
+        if (!user) return;
         if (await hasAcceptedCommunityRules()) {
-            setModalVisible(true);
+            createHatim();
             return;
         }
-        const accept = () => acceptCommunityRules().finally(() => setModalVisible(true));
-        if (Platform.OS === 'web') {
-            if ((globalThis as any).confirm?.(t('moderation.rulesMessage'))) accept();
-            return;
-        }
+        const accept = () => acceptCommunityRules().finally(createHatim);
         Alert.alert(t('moderation.rulesTitle'), t('moderation.rulesMessage'), [
             { text: t('hatimDetailScreen.cancel'), style: 'cancel' },
             { text: t('moderation.rulesAccept'), onPress: accept },
@@ -98,7 +113,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
             currentDeadline.setMonth(selectedDate.getMonth());
             currentDeadline.setDate(selectedDate.getDate());
             setNewDeadline(new Date(currentDeadline));
-            if (Platform.OS !== 'ios') setShowTimePicker(true);
+            if (Platform.OS !== 'ios' && !isPrivate) setShowTimePicker(true);
         }
     };
 
@@ -112,38 +127,51 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
         }
     };
 
-    const renderHatimItem = ({ item }: { item: Hatim }) => {
+    // A shared hatim: its 30 juz as tiles, filled when read and tinted gold while someone has taken them
+    const renderHatimItem = ({ item, index }: { item: Hatim; index: number }) => {
         const completedParts = item.parts.filter(p => p.isCompleted).length;
-        const progress = (completedParts / 30) * 100;
+        const last = index === hatims.length - 1;
 
         return (
             <TouchableOpacity
-                style={styles.hatimCard}
+                style={[styles.groupRow, index === 0 ? styles.groupRowFirst : styles.groupRowDivider, last && styles.groupRowLast]}
                 onPress={() => navigation.navigate('HatimDetail', { hatimId: item.id })}
+                accessibilityRole="button"
             >
-                <View style={[common.rowBetween, common.mbXs]}>
-                    <Text style={styles.hatimTitle} numberOfLines={1}>
-                        {item.title}
-                        {item.isPrivate && <Text style={styles.privateLabel}>{t('hatimScreen.private')}</Text>}
-                    </Text>
+                <View style={common.rowBetween}>
+                    <View style={styles.groupTitleRow}>
+                        <Text style={styles.groupTitle} numberOfLines={1}>{item.title}</Text>
+                        {item.isPrivate && <EyeOff size={14} color={theme.textSecondary} accessibilityLabel={t('hatimScreen.private')} />}
+                    </View>
+                    <Text style={styles.groupCount}>{t('hatimScreen.juzProgress', { count: completedParts })}</Text>
+                </View>
+                <View style={[common.rowBetween, styles.groupMeta]}>
+                    <Text style={styles.groupCreator} numberOfLines={1}>{item.creatorName}</Text>
                     {item.isCompleted ? (
                         <Badge label={t('hatimScreen.completed')} color={theme.primary} size="small" />
                     ) : item.isLocked ? (
                         <Badge label={t('hatimScreen.locked')} color={theme.textSecondary} size="small" />
                     ) : null}
                 </View>
-                <Text style={styles.hatimCreator}>
-                    {t('hatimScreen.creator', { name: item.creatorName })}
-                </Text>
-                <View style={common.mtSm}>
-                    <ProgressBar progress={progress} style={common.mbXs} />
-                    <Text style={styles.progressText}>
-                        {t('hatimScreen.juzProgress', { count: completedParts })}
-                    </Text>
+                <View style={styles.tiles} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                    {Array.from({ length: TOTAL_JUZ }, (_, i) => {
+                        const part = item.parts.find(p => p.partNumber === i + 1);
+                        return (
+                            <View
+                                key={i}
+                                style={[styles.tile, part?.isCompleted ? styles.tileRead : part?.claimedById ? styles.tileTaken : null]}
+                            />
+                        );
+                    })}
                 </View>
             </TouchableOpacity>
         );
     };
+
+    // The pace a personal hatim's end day asks for, shown while picking it
+    const pitch = isPrivate && hasDeadline && newDeadline
+        ? planProgress({ startedAt: dateKey(new Date()) }, 0, newDeadline).pagesPerDay
+        : null;
 
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
@@ -163,14 +191,19 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                         data={hatims}
                         renderItem={renderHatimItem}
                         keyExtractor={item => item.id}
-                        contentContainerStyle={common.listContent}
-                        ListEmptyComponent={
+                        contentContainerStyle={[common.listContent, styles.listContent]}
+                        ListHeaderComponent={personalHatims.length > 0 ? (
+                            <View style={hatims.length > 0 && styles.personalBlock}>
+                                {personalHatims.map(h => <PersonalHatimCard key={h.id} hatim={h} navigation={navigation} />)}
+                            </View>
+                        ) : null}
+                        ListEmptyComponent={personalHatims.length > 0 ? null : (
                             <View style={common.emptyState}>
                                 <Text style={common.emptyStateText}>
                                     {t('hatimScreen.empty')}
                                 </Text>
                             </View>
-                        }
+                        )}
                     />
                 </View>
             )}
@@ -184,14 +217,33 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                 <View style={common.modalOverlay}>
                     <View style={common.modalContent}>
                         <Text style={common.modalTitle}>{t('hatimScreen.createTitle')}</Text>
+                        <View style={common.segmented} accessibilityRole="radiogroup" accessibilityLabel={t('hatimScreen.visibilityLabel')}>
+                            {[false, true].map(priv => {
+                                const active = isPrivate === priv;
+                                return (
+                                    <TouchableOpacity
+                                        key={String(priv)}
+                                        style={[common.segment, active && common.segmentActive]}
+                                        onPress={() => setIsPrivate(priv)}
+                                        accessibilityRole="radio"
+                                        accessibilityState={{ selected: active }}
+                                    >
+                                        <Text style={[common.segmentText, active && common.segmentTextActive]} numberOfLines={1}>
+                                            {t(priv ? 'hatimScreen.visibilityPrivate' : 'hatimScreen.visibilityPublic')}
+                                        </Text>
+                                        {active && <View style={common.segmentGilding} />}
+                                    </TouchableOpacity>
+                                );
+                            })}
+                        </View>
                         <TextInput
-                            style={common.input}
+                            style={[common.input, common.mtMd]}
                             placeholder={t('hatimScreen.titlePlaceholder')}
                             placeholderTextColor={theme.textSecondary}
                             value={newTitle}
                             onChangeText={setNewTitle}
                         />
-                        <TextInput
+                        {!isPrivate && <TextInput
                             style={[common.input, common.textArea]}
                             placeholder={t('hatimScreen.descriptionPlaceholder')}
                             placeholderTextColor={theme.textSecondary}
@@ -199,10 +251,10 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                             onChangeText={setNewDesc}
                             multiline
                             numberOfLines={3}
-                        />
+                        />}
 
                         <View style={common.toggleRow}>
-                            <Text style={[common.inputLabel, styles.inputLabelNoMargin]}>{t('hatimScreen.setDeadline')}</Text>
+                            <Text style={styles.toggleLabel}>{t('hatimScreen.setDeadline')}</Text>
                             <ModernSwitch
                                 value={hasDeadline}
                                 onValueChange={setHasDeadline}
@@ -210,19 +262,8 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                             />
                         </View>
 
-                        <View style={common.toggleRow}>
-                            <Text style={[common.inputLabel, styles.inputLabelNoMargin]}>{t('hatimScreen.privateHatim')}</Text>
-                            <ModernSwitch
-                                value={isPrivate}
-                                onValueChange={setIsPrivate}
-                                theme={theme}
-                            />
-                        </View>
-
                         {hasDeadline && (
                             <>
-                                <Text style={[common.inputLabel, styles.inputLabelNoMargin, common.mtSm]}>{t('hatimScreen.deadlineLabel')}</Text>
-
                                 {Platform.OS === 'web' ? (
                                     <View style={common.mbMd}>
                                         <input
@@ -240,7 +281,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                                             }}
                                             value={newDeadline ? newDeadline.toISOString().split('T')[0] : ''}
                                         />
-                                        <View style={common.row}>
+                                        {!isPrivate && <View style={common.row}>
                                             <select
                                                 style={styles.webSelect}
                                                 onChange={(e: any) => {
@@ -270,7 +311,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                                                     <option key={i} value={i}>{i.toString().padStart(2, '0')}</option>
                                                 ))}
                                             </select>
-                                        </View>
+                                        </View>}
                                     </View>
                                 ) : (
                                     <>
@@ -280,8 +321,10 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                                         >
                                             <Text style={{ color: newDeadline ? theme.text : theme.textSecondary }}>
                                                 {newDeadline
-                                                    ? newDeadline.toLocaleString(i18n.language === 'en' ? 'en-US' : 'tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
-                                                    : t('hatimScreen.selectDateTime')}
+                                                    ? newDeadline.toLocaleString(i18n.language === 'en' ? 'en-US' : 'tr-TR', isPrivate
+                                                        ? { day: 'numeric', month: 'long', year: 'numeric' }
+                                                        : { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
+                                                    : t(isPrivate ? 'hatimScreen.selectDate' : 'hatimScreen.selectDateTime')}
                                             </Text>
                                         </TouchableOpacity>
 
@@ -311,6 +354,9 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                                 )}
                             </>
                         )}
+                        {pitch !== null && (
+                            <Text style={styles.pitch}>{t('threeMonths.pitchPages', { count: pitch })}</Text>
+                        )}
                         <View style={common.modalButtonsRow}>
                             <TouchableOpacity
                                 style={[common.button, common.buttonMuted]}
@@ -319,9 +365,9 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                                 <Text style={common.text}>{t('hatimScreen.cancel')}</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
-                                style={[common.button, common.buttonPrimary]}
+                                style={[common.button, common.buttonPrimary, !newTitle.trim() && common.disabled]}
                                 onPress={handleCreate}
-                                disabled={creating}
+                                disabled={creating || !newTitle.trim()}
                             >
                                 {creating ? (
                                     <ActivityIndicator size="small" color={theme.headerText} />
@@ -335,9 +381,11 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
             </Modal>
             <TouchableOpacity
                 style={styles.fab}
-                onPress={openCreateModal}
+                onPress={() => setModalVisible(true)}
+                accessibilityRole="button"
             >
-                <Text style={styles.fabIcon}>+</Text>
+                <Plus size={20} color={theme.headerText} />
+                <Text style={styles.fabText}>{t('hatimScreen.newHatim')}</Text>
             </TouchableOpacity>
         </SafeAreaView>
     );

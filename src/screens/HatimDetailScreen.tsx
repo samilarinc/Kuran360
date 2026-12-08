@@ -116,11 +116,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
 
     const handlePartPress = (part: HatimPart) => {
         if (hatim?.isLocked) {
-            if (Platform.OS === 'web') {
-                (globalThis as any).alert?.(t('hatimDetailScreen.lockedMessage'));
-            } else {
-                Alert.alert(t('hatimDetailScreen.lockedTitle'), t('hatimDetailScreen.lockedMessage'));
-            }
+            Alert.alert(t('hatimDetailScreen.lockedTitle'), t('hatimDetailScreen.lockedMessage'));
             return;
         }
         setSelectedPart(part);
@@ -254,22 +250,6 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
     };
 
     const handleDeleteHatim = async () => {
-        if (Platform.OS === 'web') {
-            if ((globalThis as any).confirm?.(t('hatimDetailScreen.deleteMessage'))) {
-                try {
-                    setIsUpdating(true);
-                    await HatimService.deleteHatim(hatimId);
-                    setEditModalVisible(false);
-                    navigation.goBack();
-                } catch (error) {
-                    console.log(error);
-                    (globalThis as any).alert?.(t('hatimDetailScreen.deleteErrorMessage'));
-                    setIsUpdating(false);
-                }
-            }
-            return;
-        }
-
         Alert.alert(
             t('hatimDetailScreen.deleteTitle'),
             t('hatimDetailScreen.deleteMessage'),
@@ -313,10 +293,6 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
     };
 
     const openReportMenu = () => {
-        if (Platform.OS === 'web') {
-            if ((globalThis as any).confirm?.(t('moderation.reportConfirm'))) report();
-            return;
-        }
         Alert.alert(t('moderation.menuTitle'), t('moderation.menuMessage'), [
             { text: t('moderation.report'), onPress: report },
             { text: t('moderation.block', { name: hatim?.creatorName ?? '' }), style: 'destructive', onPress: block },

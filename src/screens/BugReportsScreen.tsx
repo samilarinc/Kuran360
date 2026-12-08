@@ -118,10 +118,6 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     };
 
     const handleDelete = (id: string) => {
-        if (Platform.OS === 'web') {
-            if ((globalThis as any).confirm?.(t('bugReportsScreen.deleteConfirm'))) removeReport(id);
-            return;
-        }
         Alert.alert(t('bugReportsScreen.deleteTitle'), t('bugReportsScreen.deleteConfirm'), [
             { text: t('bugReportsScreen.cancel'), style: 'cancel' },
             { text: t('bugReportsScreen.delete'), style: 'destructive', onPress: () => removeReport(id) },

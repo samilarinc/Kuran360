@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Lightbulb, Search } from 'lucide-react-native';
+import { Lightbulb, Search, AudioLines } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { MenuTileGrid, type MenuTile } from '@/components/MenuTileGrid';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -29,6 +29,14 @@ export const SearchMenuScreen: React.FC<SearchMenuScreenProps> = ({ navigation }
             Icon: Lightbulb,
             color: theme.iconPrimary,
             onPress: () => navigation.navigate('TopicSearch'),
+        },
+        // Finding a verse by voice is a search too; this menu only exists where speech recognition does
+        {
+            id: 'verse-finder',
+            title: t('mainScreen.menu.verseFinder'),
+            Icon: AudioLines,
+            color: theme.iconPrimary,
+            onPress: () => navigation.navigate('VerseFinder'),
         },
     ];
 

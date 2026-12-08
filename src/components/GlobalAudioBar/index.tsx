@@ -238,12 +238,12 @@ export const GlobalAudioBar: React.FC = () => {
                                         return (
                                             <TouchableOpacity
                                                 key={rate}
-                                                style={[common.segment, active && common.segmentActive]}
+                                                style={[common.segment, styles.rateSegment, active && common.segmentActive]}
                                                 onPress={() => handlePlaybackRateChange(rate)}
                                                 accessibilityRole="radio"
                                                 accessibilityState={{ selected: active }}
                                             >
-                                                <Text style={[common.segmentText, active && common.segmentTextActive]} numberOfLines={1}>{rate}x</Text>
+                                                <Text style={[common.segmentText, active && common.segmentTextActive]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{rate}x</Text>
                                                 {active && <View style={common.segmentGilding} />}
                                             </TouchableOpacity>
                                         );

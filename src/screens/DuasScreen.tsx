@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { LayoutChangeEvent, Linking, ScrollView, StyleProp, Text, TextStyle, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { BookOpenText, ExternalLink, HandHeart, ListChecks } from 'lucide-react-native';
+import { BookOpenText, ExternalLink, HandHeart, ListChecks, BookHeart } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
 import { FontSizeToggle } from '@msarinc/ui';
 import { AppHeader } from '@/components/AppHeader';
@@ -19,6 +19,7 @@ import type { ActiveWord } from '@/hooks/useActiveWordIndex';
 import { useDhikrAudio } from '@/hooks/useDhikrAudio';
 import { formatVerseNumber } from '@/utils/numerals';
 import { createStyles } from './DuasScreen.styles';
+import { duaToolId } from '@/data/menuTools';
 
 // A word held long (crying, a pause) still sweeps in this time, then stays lit
 const MAX_WORD_MS = 3000;
@@ -73,8 +74,16 @@ export const DuasScreen: React.FC<DuasScreenProps> = ({ navigation, duaId }) => 
             color: theme.accent,
             onPress: () => navigation.navigate('DuaList'),
         },
+        // Also under Umrah; here so all duas have one door
+        {
+            id: 'umrah-duas',
+            title: t('umrahMenuScreen.duasTitle'),
+            Icon: BookHeart,
+            color: theme.accent,
+            onPress: () => navigation.navigate('UmrahDuas'),
+        },
         ...DUAS.map(item => ({
-            id: item.id,
+            id: duaToolId(item.id),
             title: t(`duas.items.${item.id}.title`),
             Icon: HandHeart,
             color: theme.accent,

@@ -20,7 +20,11 @@ import { formatVerseNumber } from '@/utils/numerals';
 import { getWordSegments } from '@/utils/arabicText';
 import { TajweedVerseText } from '@/components/TajweedText';
 import { WordRootModal } from '@/components/WordRootModal';
+import { markPersonalHatimPage } from '@/services/personalHatim';
 import { createStyles } from './QuranPageScreen.styles';
+
+/** Time on a page after which it counts as read for a personal hatim (the last page has no next to turn to) */
+const HATIM_PAGE_READ_MS = 60_000;
 
 const MIN_FONT_SIZE = 18;
 const MAX_FONT_SIZE = 44;
@@ -40,6 +44,8 @@ interface QuranPageScreenProps {
   route: {
     params: {
       pageNumber?: number;
+      /** Reading for this personal hatim: pages read in order move it on */
+      hatimId?: string;
     };
   };
   navigation: any;
@@ -169,6 +175,18 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
       cancelled = true;
     };
   }, [pageNumber, updatePageUrl]);
+
+  // Reading for a personal hatim: a page counts once turned past, or after a minute on it
+  const hatimId = route.params.hatimId;
+  const previousPageRef = useRef(pageNumber);
+  useEffect(() => {
+    if (!hatimId) return;
+    const previous = previousPageRef.current;
+    previousPageRef.current = pageNumber;
+    if (pageNumber === previous + 1) markPersonalHatimPage(hatimId, previous);
+    const timer = setTimeout(() => markPersonalHatimPage(hatimId, pageNumber), HATIM_PAGE_READ_MS);
+    return () => clearTimeout(timer);
+  }, [hatimId, pageNumber]);
 
   const goToPage = (target: number) => {
     const clamped = Math.min(Math.max(target, 1), TOTAL_MUSHAF_PAGES);

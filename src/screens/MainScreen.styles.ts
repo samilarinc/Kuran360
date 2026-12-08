@@ -48,6 +48,61 @@ export const createStyles = (theme: Theme, _common: CommonStyles) => {
             alignItems: 'center',
             marginRight: SPACING.md,
         },
+        // Shortcuts: pinned or most-opened tools, four to a row as small icon tiles
+        shortcutsHeader: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+        },
+        shortcutsEdit: {
+            fontSize: FONT_SIZES.small + 1,
+            fontWeight: '600',
+            color: theme.iconPrimary,
+            paddingHorizontal: SPACING.xs,
+            paddingVertical: SPACING.xs,
+            marginBottom: SPACING.sm,
+        },
+        shortcutsGrid: {
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            marginHorizontal: -SPACING.xs,
+        },
+        shortcut: {
+            width: '25%',
+            alignItems: 'center',
+            gap: SPACING.xs,
+            paddingHorizontal: SPACING.xs,
+            paddingBottom: SPACING.sm,
+        },
+        shortcutIcon: {
+            width: 52,
+            height: 52,
+            borderRadius: RADIUS.md,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderWidth: StyleSheet.hairlineWidth,
+            borderColor: theme.border,
+        },
+        shortcutTitle: {
+            fontSize: FONT_SIZES.small,
+            lineHeight: 16,
+            textAlign: 'center',
+            color: theme.text,
+        },
+        shortcutsAdd: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            alignSelf: 'flex-start',
+            gap: SPACING.xs,
+            marginBottom: SPACING.md,
+            marginLeft: SPACING.xs,
+        },
+        // The Edit link's look without its margins, so it lines up with the + beside it
+        shortcutsAddText: {
+            fontSize: FONT_SIZES.small + 1,
+            fontWeight: '600',
+            color: theme.iconPrimary,
+        },
         heroTitle: {
             fontSize: FONT_SIZES.large,
             fontWeight: '600',

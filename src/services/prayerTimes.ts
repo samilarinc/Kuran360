@@ -254,10 +254,10 @@ export const detectPrayerLocation = async (silent = false): Promise<DetectResult
 
 // --- Travel mode: follow the device's location while the app is used ---
 
-export const isTravelModeOn = async () => (await AsyncStorage.getItem(TRAVEL_MODE_KEY)) === '1';
+/** On unless turned off: without location permission the check does nothing anyway */
+export const isTravelModeOn = async () => (await AsyncStorage.getItem(TRAVEL_MODE_KEY)) !== '0';
 
-export const setTravelMode = (on: boolean) =>
-    on ? AsyncStorage.setItem(TRAVEL_MODE_KEY, '1') : AsyncStorage.removeItem(TRAVEL_MODE_KEY);
+export const setTravelMode = (on: boolean) => AsyncStorage.setItem(TRAVEL_MODE_KEY, on ? '1' : '0');
 
 /**
  * With travel mode on, returns the location to switch to when the device is now somewhere else
@@ -381,7 +381,7 @@ const DEFAULT_NOTIFICATION_SETTINGS: PrayerNotificationSettings = {
     fasting: { ramadan: true, mode: false, sahurBefore: 45 },
     sounds: [],
     // On like the Cuma and Ramadan reminders: a handful of notifications a year; the less common blessed days are opt-in
-    specialDays: { enabled: true, categories: { kandil: true, bayram: true, blessed: false }, leadDays: 1 },
+    specialDays: { enabled: true, categories: { kandil: true, bayram: true, blessed: true }, leadDays: 1 },
     fullScreen: false,
     morningAlarm: { enabled: false, anchor: 'imsak', offset: 15, sound: ALARM_DEFAULT_SOUND, vibrate: true, snooze: 10 },
 };
@@ -397,6 +397,7 @@ export const getNotificationSettings = async (): Promise<PrayerNotificationSetti
     const ongoingStyle = ONGOING_NOTIFICATION_STYLES.includes(parsed.ongoingStyle as OngoingNotificationStyle)
         ? parsed.ongoingStyle!
         : collapsedTimes ? 'simpleTimes' : defaults.ongoingStyle;
+    const specialDaysOn = parsed.specialDays?.enabled ?? defaults.specialDays.enabled;
     return {
         ...defaults,
         ...rest,
@@ -409,7 +410,8 @@ export const getNotificationSettings = async (): Promise<PrayerNotificationSetti
         specialDays: {
             ...defaults.specialDays,
             ...parsed.specialDays,
-            categories: { ...defaults.specialDays.categories, ...parsed.specialDays?.categories },
+            // One switch covers every category; settings saved with separate switches follow it
+            categories: { kandil: specialDaysOn, bayram: specialDaysOn, blessed: specialDaysOn },
         },
     };
 };
@@ -586,6 +588,9 @@ export const getMissedPrayers = () =>
         const [date, index] = entry.split(':');
         return { date, index: Number(index) };
     });
+
+/** Takes a prayer off the notification kaza list, so it is no longer reminded */
+export const makeUpMissedPrayer = (date: string, index: number) => PrayerNotification?.makeUpPrayer(date, index);
 
 export const hasNotificationPermission = async () => {
     if (Platform.OS === 'ios') return (await PrayerNotification?.hasPermission?.()) ?? false;

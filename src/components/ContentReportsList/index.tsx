@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, Alert, Platform, StyleSheet } from 'react-native';
+import { View, Text, Alert, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
@@ -12,12 +12,8 @@ import { SPACING, Theme } from '@/theme';
 type Filter = ContentReportStatus | 'all';
 const FILTERS: Filter[] = ['new', 'resolved', 'all'];
 
-/** Asks before a destructive step: the browser's confirm on web, an alert elsewhere */
+/** Asks before a destructive step: an alert with cancel and confirm buttons */
 const confirmThen = (title: string, message: string, actionLabel: string, cancelLabel: string, onConfirm: () => void) => {
-    if (Platform.OS === 'web') {
-        if ((globalThis as any).confirm?.(message)) onConfirm();
-        return;
-    }
     Alert.alert(title, message, [
         { text: cancelLabel, style: 'cancel' },
         { text: actionLabel, style: 'destructive', onPress: onConfirm },

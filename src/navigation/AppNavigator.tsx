@@ -30,11 +30,17 @@ import { DuaRequestScreen } from '@/screens/DuaRequestScreen';
 import { HijriCalendarScreen } from '@/screens/HijriCalendarScreen';
 import { QuranPageScreen } from '@/screens/QuranPageScreen';
 import { VerseFinderScreen } from '@/screens/VerseFinderScreen';
-import { PrayerMenuScreen } from '@/screens/PrayerMenuScreen';
 import { SearchMenuScreen } from '@/screens/SearchMenuScreen';
 import { TopicSearchScreen } from '@/screens/TopicSearchScreen';
 import { MemorizationScreen } from '@/screens/MemorizationScreen';
 import { ZikirmatikScreen } from '@/screens/ZikirmatikScreen';
+import { KazaScreen } from '@/screens/KazaScreen';
+import { TalksScreen } from '@/screens/TalksScreen';
+import { TalkSeriesScreen } from '@/screens/TalkSeriesScreen';
+import { ThreeMonthsScreen } from '@/screens/ThreeMonthsScreen';
+import type { SpecialDayId } from '@/utils/hijriCalendar';
+import { KandilScreen } from '@/screens/KandilScreen';
+import { ZakatScreen } from '@/screens/ZakatScreen';
 import { EsmaulHusnaScreen } from '@/screens/EsmaulHusnaScreen';
 import { DuasScreen } from '@/screens/DuasScreen';
 import { QuranDuasScreen } from '@/screens/QuranDuasScreen';
@@ -75,7 +81,6 @@ export type RootStackParamList = {
   Settings: undefined;
   Search: undefined;
   SearchMenu: undefined;
-  PrayerMenu: undefined;
   TopicSearch: undefined;
   About: undefined;
   Profile: undefined;
@@ -97,10 +102,16 @@ export type RootStackParamList = {
   UmrahChecklist: undefined;
   DuaRequest: { userId: string };
   HijriCalendar: undefined;
-  QuranPage: { pageNumber?: number };
+  QuranPage: { pageNumber?: number; hatimId?: string };
   VerseFinder: undefined;
   Memorization: undefined;
   Zikirmatik: undefined;
+  Kaza: undefined;
+  Talks: undefined;
+  TalkSeries: { seriesId: string };
+  ThreeMonths: undefined;
+  Kandil: { kandilId: string };
+  Zakat: undefined;
   EsmaulHusna: undefined;
   Duas: { duaId?: string } | undefined;
   QuranDuas: undefined;
@@ -111,12 +122,14 @@ export type RootStackParamList = {
 };
 
 type NavigationHistoryItem = {
-  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'PrayerMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Roadmap';
+  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat';
   params?: {
     surah?: Surah;
     verseIndex?: number;
     threadId?: string;
     hatimId?: string;
+    seriesId?: string;
+    kandilId?: string;
     userId?: string;
     lastSelectedSurah?: Surah;
     verse?: any;
@@ -178,8 +191,6 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
         return '/search';
       case 'SearchMenu':
         return '/search-menu';
-      case 'PrayerMenu':
-        return '/prayer-menu';
       case 'TopicSearch':
         return '/topic-search';
       case 'SurahDetail':
@@ -234,6 +245,18 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
         return '/memorization';
       case 'Zikirmatik':
         return '/zikirmatik';
+      case 'Kaza':
+        return '/kaza';
+      case 'Talks':
+        return '/talks';
+      case 'TalkSeries':
+        return route.params?.seriesId ? `/talks/${encodeURIComponent(route.params.seriesId)}` : '/talks';
+      case 'ThreeMonths':
+        return '/uc-aylar';
+      case 'Kandil':
+        return route.params?.kandilId ? `/kandil/${route.params.kandilId}` : '/uc-aylar';
+      case 'Zakat':
+        return '/zekat';
       case 'EsmaulHusna':
         return '/esmaul-husna';
       case 'Duas':
@@ -272,8 +295,9 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
       return { screen: 'SearchMenu' };
     }
 
+    // The old "Prayers and duas" submenu: its tools are on the main menu now
     if (pathname === '/prayer-menu') {
-      return { screen: 'PrayerMenu' };
+      return { screen: 'Main' };
     }
 
     if (pathname === '/topic-search') {
@@ -378,6 +402,32 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
 
     if (pathname === '/roadmap') {
       return { screen: 'Roadmap' };
+    }
+
+    if (pathname === '/talks') {
+      return { screen: 'Talks' };
+    }
+
+    if (pathname === '/uc-aylar') {
+      return { screen: 'ThreeMonths' };
+    }
+
+    const kandilMatch = pathname.match(/^\/kandil\/(regaib|miraj|berat|qadr)$/);
+    if (kandilMatch) {
+      return { screen: 'Kandil', params: { kandilId: kandilMatch[1] } };
+    }
+
+    if (pathname === '/zekat') {
+      return { screen: 'Zakat' };
+    }
+
+    const talkMatch = pathname.match(/^\/talks\/(.+)$/);
+    if (talkMatch) {
+      return { screen: 'TalkSeries', params: { seriesId: decodeURIComponent(talkMatch[1]) } };
+    }
+
+    if (pathname === '/kaza') {
+      return { screen: 'Kaza' };
     }
 
     if (pathname === '/zikirmatik') {
@@ -557,7 +607,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
   }, [user, pendingRedirect, navigateToRoute]);
 
   const navigation = useMemo(() => ({
-    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'PrayerMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Roadmap', params?: any) => {
+    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat', params?: any) => {
       const route: NavigationHistoryItem = { screen, params };
 
       // Auth protection for Hatim screens
@@ -798,8 +848,6 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
               <HijriCalendarScreen navigation={navigation} />
             ) : currentRoute.screen === 'SearchMenu' ? (
               <SearchMenuScreen navigation={navigation} />
-            ) : currentRoute.screen === 'PrayerMenu' ? (
-              <PrayerMenuScreen navigation={navigation} />
             ) : currentRoute.screen === 'TopicSearch' ? (
               <TopicSearchScreen navigation={navigation} isDataAvailable={isDataAvailable} />
             ) : currentRoute.screen === 'VerseFinder' ? (
@@ -808,6 +856,18 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
               <MemorizationScreen navigation={navigation} isDataAvailable={isDataAvailable} />
             ) : currentRoute.screen === 'Zikirmatik' ? (
               <ZikirmatikScreen navigation={navigation} />
+            ) : currentRoute.screen === 'Kaza' ? (
+              <KazaScreen navigation={navigation} />
+            ) : currentRoute.screen === 'Talks' ? (
+              <TalksScreen navigation={navigation} />
+            ) : currentRoute.screen === 'ThreeMonths' ? (
+              <ThreeMonthsScreen navigation={navigation} />
+            ) : currentRoute.screen === 'Kandil' && currentRoute.params?.kandilId ? (
+              <KandilScreen key={currentRoute.params.kandilId} navigation={navigation} id={currentRoute.params.kandilId as SpecialDayId} />
+            ) : currentRoute.screen === 'Zakat' ? (
+              <ZakatScreen navigation={navigation} />
+            ) : currentRoute.screen === 'TalkSeries' && currentRoute.params?.seriesId ? (
+              <TalkSeriesScreen key={currentRoute.params.seriesId} navigation={navigation} seriesId={currentRoute.params.seriesId} />
             ) : currentRoute.screen === 'EsmaulHusna' ? (
               <EsmaulHusnaScreen navigation={navigation} />
             ) : currentRoute.screen === 'Duas' ? (
@@ -825,7 +885,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
             ) : currentRoute.screen === 'QuranPage' ? (
               <QuranPageScreen
                 navigation={navigation}
-                route={{ params: { pageNumber: currentRoute.params?.pageNumber } }}
+                route={{ params: { pageNumber: currentRoute.params?.pageNumber, hatimId: currentRoute.params?.hatimId } }}
                 updatePageUrl={updatePageUrl}
               />
             ) : (

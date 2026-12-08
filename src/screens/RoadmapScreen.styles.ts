@@ -328,6 +328,47 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         color: theme.iconPrimary,
     },
 
+    // ----- Open issues on GitHub -----
+    issues: {
+        marginBottom: SPACING.xl,
+    },
+    issueRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: SPACING.sm,
+        minHeight: 44,
+        paddingHorizontal: SPACING.md,
+        paddingVertical: SPACING.sm + 2,
+    },
+    issueRowDivider: {
+        borderTopWidth: 1,
+        borderTopColor: theme.border,
+    },
+    issueBody: {
+        flex: 1,
+    },
+    issueKind: {
+        fontSize: FONT_SIZES.small,
+        fontWeight: '600',
+        color: theme.accent,
+    },
+    issueTitle: {
+        fontSize: 15,
+        lineHeight: 21,
+        color: theme.text,
+        marginTop: 2,
+    },
+    issuesEmpty: {
+        fontSize: 14,
+        color: theme.textSecondary,
+        padding: SPACING.md,
+    },
+    issuesAll: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: theme.iconPrimary,
+    },
+
     // ----- Closing: ask for the next step -----
     feedback: {
         ...common.groupCard,
@@ -360,5 +401,24 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         fontSize: 15,
         fontWeight: '600',
         color: theme.featuredText,
+    },
+    feedbackButtons: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: SPACING.sm,
+    },
+    feedbackButtonSecondary: {
+        backgroundColor: 'transparent',
+        borderWidth: 1,
+        borderColor: theme.border,
+    },
+    feedbackButtonSecondaryText: {
+        color: theme.text,
+    },
+    feedbackHint: {
+        fontSize: FONT_SIZES.small,
+        lineHeight: 18,
+        color: theme.textSecondary,
+        marginTop: SPACING.sm,
     },
 });

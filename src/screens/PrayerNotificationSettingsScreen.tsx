@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AudioPlayer, createPlayer, onStatus, releasePlayer } from '@/services/audioPlayer';
 import { View, Text, ScrollView, TouchableOpacity, Alert, AppState, Platform } from 'react-native';
 import {
-    AlarmClock, Bell, BellOff, BellRing, CalendarClock, CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Landmark,
-    MapPin, Maximize2, Moon, MoonStar, Music, Plane, Play, Plus, Sparkles, Square, Star, Trash2, UtensilsCrossed, Vibrate,
+    AlarmClock, Bell, CalendarClock, BellOff, BellRing, CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Landmark,
+    MapPin, Maximize2, Moon, MoonStar, Music, Plane, Play, Plus, Square, Timer, Trash2, UtensilsCrossed, Vibrate,
     type LucideIcon,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +14,7 @@ import { AppButton } from '@/components/AppButton';
 import { SettingItem } from '@/components/SettingItem';
 import { RowIconButton } from '@/components/RowIconButton';
 import { CityPickerModal } from '@/components/CityPickerModal';
+import { PrayerLocationPicker } from '@/components/PrayerLocationPicker';
 import { OngoingStylePicker } from '@/components/OngoingStylePicker';
 import { PRAYER_ICONS } from '@/constants/prayerIcons';
 import { PrayerTime } from '@/types';
@@ -56,7 +57,7 @@ import {
 import { SPECIAL_DAY_LEAD_OPTIONS } from '@/utils/specialDayReminders';
 import { createStyles } from './PrayerNotificationSettingsScreen.styles';
 
-/** A row of choice pills; `format` labels each value */
+/** The values to choose from, as the app's full-width segmented control; `format` labels each one */
 const Pills = <T extends string | number>({ options, value, onChange, format }: {
     options: readonly T[];
     value: T;
@@ -64,20 +65,20 @@ const Pills = <T extends string | number>({ options, value, onChange, format }: 
     format: (value: T) => string;
 }) => {
     const { common } = useTheme();
-    const styles = useThemedStyles(createStyles);
     return (
-        <View style={styles.pills} accessibilityRole="radiogroup">
+        <View style={common.segmented} accessibilityRole="radiogroup">
             {options.map(option => {
                 const selected = option === value;
                 return (
                     <TouchableOpacity
                         key={String(option)}
-                        style={[styles.pill, selected && common.selected]}
+                        style={[common.segment, selected && common.segmentActive]}
                         onPress={() => onChange(option)}
                         accessibilityRole="radio"
                         accessibilityState={{ selected }}
                     >
-                        <Text style={[styles.pillText, selected && common.buttonTextPrimary]}>{format(option)}</Text>
+                        <Text style={[common.segmentText, selected && common.segmentTextActive]} numberOfLines={1}>{format(option)}</Text>
+                        {selected && <View style={common.segmentGilding} />}
                     </TouchableOpacity>
                 );
             })}
@@ -85,12 +86,19 @@ const Pills = <T extends string | number>({ options, value, onChange, format }: 
     );
 };
 
-/** Minutes or days to choose from under a switch row, with a short label above */
-const Choice: React.FC<{ label: string; note?: string; children: React.ReactNode }> = ({ label, note, children }) => {
+/** A timing setting: its icon, name and the chosen value spelled out, the values to pick from under it */
+const Choice: React.FC<{ icon: LucideIcon; label: string; value: string; note?: string; children: React.ReactNode }> = ({ icon: Icon, label, value, note, children }) => {
+    const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
     return (
         <View style={styles.choice}>
-            <Text style={styles.choiceLabel}>{label}</Text>
+            <View style={styles.choiceHeader}>
+                <View style={styles.iconWrap}>
+                    <Icon size={16} color={theme.iconPrimary} />
+                </View>
+                <Text style={[common.text, common.flex1]}>{label}</Text>
+                <Text style={styles.valueText}>{value}</Text>
+            </View>
             {children}
             {note && <Text style={styles.choiceNote}>{note}</Text>}
         </View>
@@ -148,7 +156,9 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
     const [exactAlarms, setExactAlarms] = useState(canScheduleExactAlarms);
     const [fullScreenAllowed, setFullScreenAllowed] = useState(canUseFullScreenIntent);
     const [permission, setPermission] = useState(true);
-    const [travelOn, setTravelOn] = useState(false);
+    const [travelOn, setTravelOn] = useState(true);
+    const [locationPicker, setLocationPicker] = useState(false);
+    const [ramadanNear, setRamadanNear] = useState(false);
     /** The prayer whose settings are open; one at a time */
     const [openPrayer, setOpenPrayer] = useState<number | null>(null);
     /** Prayer whose sound is being picked */
@@ -195,7 +205,15 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
     useEffect(() => {
         getNotificationSettings().then(setSettings);
         fetchPrayerTimes(location)
-            .then(times => setToday(findPrayerDay(times, new Date())))
+            .then(times => {
+                setToday(findPrayerDay(times, new Date()));
+                // Ramadan is today or starts within the next two days (the Hijri text is always Turkish)
+                setRamadanNear([0, 1, 2].some(offset => {
+                    const day = new Date();
+                    day.setDate(day.getDate() + offset);
+                    return findPrayerDay(times, day)?.hicri.includes('Ramazan');
+                }));
+            })
             .catch(() => { });
     }, [location]);
 
@@ -251,11 +269,6 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
     const updateSpecialDays = (change: Partial<PrayerNotificationSettings['specialDays']>) => {
         if (!settings) return;
         update({ ...settings, specialDays: { ...settings.specialDays, ...change } });
-    };
-
-    const updateSpecialDayCategory = (change: Partial<PrayerNotificationSettings['specialDays']['categories']>) => {
-        if (!settings) return;
-        updateSpecialDays({ categories: { ...settings.specialDays.categories, ...change } });
     };
 
     /** Turning travel mode on looks the location up right away (asking for permission) */
@@ -316,6 +329,8 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
     };
 
     const minutesOrOff = (minutes: number) => (minutes === 0 ? t('prayerNotifications.off') : String(minutes));
+    const beforeValue = (minutes: number) =>
+        minutes === 0 ? t('prayerNotifications.choice.off') : t('prayerNotifications.summary.before', { minutes });
 
     /** What is set for a prayer, in a few words under its name ("Vaktinde, 15 dk önce, Alarm 05:56"); null when nothing is */
     const prayerSummary = (index: number): string | null => {
@@ -368,7 +383,6 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
         <>
             <SettingItem
                 title={t('prayerNotifications.morningAlarm.title')}
-                description={t('prayerNotifications.morningAlarm.description')}
                 value={s.morningAlarm.enabled}
                 onValueChange={enabled => updateMorningAlarm({ enabled })}
                 icon={<AlarmClock size={16} color={iconColor} />}
@@ -427,7 +441,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                         iconColor={iconColor}
                         theme={theme}
                     />
-                    <Choice label={t('prayerNotifications.morningAlarm.snooze')}>
+                    <Choice icon={Timer} label={t('prayerNotifications.morningAlarm.snooze')} value={t('prayerNotifications.choice.minutes', { minutes: s.morningAlarm.snooze })}>
                         <Pills
                             options={MORNING_ALARM_SNOOZE_OPTIONS}
                             value={s.morningAlarm.snooze}
@@ -480,7 +494,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                             iconColor={iconColor}
                             theme={theme}
                         />
-                        <Choice label={t('prayerNotifications.before')}>
+                        <Choice icon={Timer} label={t('prayerNotifications.before')} value={beforeValue(alert.before)}>
                             <Pills
                                 options={ALERT_BEFORE_OPTIONS}
                                 value={alert.before}
@@ -506,7 +520,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                                     theme={theme}
                                 />
                                 {s.cuma.enabled && (
-                                    <Choice label={t('prayerNotifications.cumaBefore')}>
+                                    <Choice icon={Timer} label={t('prayerNotifications.cumaBefore')} value={beforeValue(s.cuma.before)}>
                                         <Pills
                                             options={CUMA_BEFORE_OPTIONS}
                                             value={s.cuma.before}
@@ -542,18 +556,20 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
             <ScrollView contentContainerStyle={styles.content}>
                 {/* Where the times come from */}
                 <View style={styles.group}>
-                    <View style={styles.locationRow}>
+                    <TouchableOpacity
+                        style={styles.locationRow}
+                        onPress={() => setLocationPicker(true)}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('prayerTimesScreen.selectLocation')}
+                    >
                         <View style={styles.iconWrap}>
                             <MapPin size={16} color={iconColor} />
                         </View>
-                        <View style={common.flex1}>
-                            <Text style={styles.locationName}>{formatLocationName(location)}</Text>
-                            <Text style={common.smallText}>{t('prayerNotifications.locationDescription')}</Text>
-                        </View>
-                    </View>
+                        <Text style={[styles.locationName, common.flex1]}>{formatLocationName(location)}</Text>
+                        <ChevronDown size={18} color={iconColor} />
+                    </TouchableOpacity>
                     <SettingItem
                         title={t('prayerTimesScreen.travelModeTitle')}
-                        description={t('prayerTimesScreen.travelModeDescription')}
                         value={travelOn}
                         onValueChange={toggleTravelMode}
                         icon={<Plane size={16} color={iconColor} />}
@@ -594,7 +610,6 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                         <View style={styles.group}>
                             <SettingItem
                                 title={t('prayerNotifications.kazaTitle')}
-                                description={t('prayerNotifications.kazaDescription')}
                                 warning={settings.kaza.enabled && missedSummary ? t('prayerNotifications.kazaPending', { list: missedSummary }) : undefined}
                                 value={settings.kaza.enabled}
                                 onValueChange={enabled => update({ ...settings, kaza: { enabled } })}
@@ -605,7 +620,6 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                             {IS_ANDROID && (
                                 <SettingItem
                                     title={t('prayerNotifications.fullScreenTitle')}
-                                    description={t('prayerNotifications.fullScreenDescription')}
                                     value={settings.fullScreen}
                                     onValueChange={fullScreen => update({ ...settings, fullScreen })}
                                     icon={<Maximize2 size={16} color={iconColor} />}
@@ -648,15 +662,14 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                             />
                             <SettingItem
                                 title={t('prayerNotifications.fastingModeTitle')}
-                                description={t('prayerNotifications.fastingModeDescription')}
                                 value={settings.fasting.mode}
                                 onValueChange={mode => update({ ...settings, fasting: { ...settings.fasting, mode } })}
                                 icon={<UtensilsCrossed size={16} color={iconColor} />}
                                 iconColor={iconColor}
                                 theme={theme}
                             />
-                            {(settings.fasting.ramadan || settings.fasting.mode) && (
-                                <Choice label={t('prayerNotifications.sahurBefore')}>
+                            {((settings.fasting.ramadan && ramadanNear) || settings.fasting.mode) && (
+                                <Choice icon={UtensilsCrossed} label={t('prayerNotifications.sahurBefore')} value={settings.fasting.sahurBefore ? t('prayerNotifications.choice.beforeImsak', { minutes: settings.fasting.sahurBefore }) : t('prayerNotifications.choice.off')}>
                                     <Pills
                                         options={SAHUR_BEFORE_OPTIONS}
                                         value={settings.fasting.sahurBefore}
@@ -671,43 +684,15 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                         <View style={styles.group}>
                             <SettingItem
                                 title={t('specialDays.settings.enabledTitle')}
-                                description={t('specialDays.settings.enabledDescription')}
                                 value={settings.specialDays.enabled}
-                                onValueChange={enabled => updateSpecialDays({ enabled })}
+                                onValueChange={enabled => updateSpecialDays({ enabled, categories: { kandil: enabled, bayram: enabled, blessed: enabled } })}
                                 icon={<MoonStar size={16} color={iconColor} />}
                                 iconColor={iconColor}
                                 theme={theme}
                             />
                             {settings.specialDays.enabled && (
                                 <>
-                                    <SettingItem
-                                        title={t('specialDays.settings.kandilTitle')}
-                                        description={t('specialDays.settings.kandilDescription')}
-                                        value={settings.specialDays.categories.kandil}
-                                        onValueChange={kandil => updateSpecialDayCategory({ kandil })}
-                                        icon={<Star size={16} color={iconColor} />}
-                                        iconColor={iconColor}
-                                        theme={theme}
-                                    />
-                                    <SettingItem
-                                        title={t('specialDays.settings.bayramTitle')}
-                                        description={t('specialDays.settings.bayramDescription')}
-                                        value={settings.specialDays.categories.bayram}
-                                        onValueChange={bayram => updateSpecialDayCategory({ bayram })}
-                                        icon={<Sparkles size={16} color={iconColor} />}
-                                        iconColor={iconColor}
-                                        theme={theme}
-                                    />
-                                    <SettingItem
-                                        title={t('specialDays.settings.blessedTitle')}
-                                        description={t('specialDays.settings.blessedDescription')}
-                                        value={settings.specialDays.categories.blessed}
-                                        onValueChange={blessed => updateSpecialDayCategory({ blessed })}
-                                        icon={<CalendarClock size={16} color={iconColor} />}
-                                        iconColor={iconColor}
-                                        theme={theme}
-                                    />
-                                    <Choice label={t('specialDays.settings.leadLabel')}>
+                                    <Choice icon={CalendarClock} label={t('specialDays.settings.leadLabel')} value={settings.specialDays.leadDays ? t('prayerNotifications.choice.daysBefore', { count: settings.specialDays.leadDays }) : t('prayerNotifications.choice.off')}>
                                         <Pills
                                             options={SPECIAL_DAY_LEAD_OPTIONS}
                                             value={settings.specialDays.leadDays}
@@ -748,12 +733,26 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                                 <Text style={[common.textAccent, common.flex1]}>{t('prayerNotifications.addSound')}</Text>
                             </TouchableOpacity>
                         </View>
-                        <Text style={styles.footnote}>
-                            {t(Platform.OS === 'ios' ? 'prayerNotifications.mySoundsNoteIos' : 'prayerNotifications.mySoundsNote')}
-                        </Text>
+                        {Platform.OS === 'ios' && (
+                            <Text style={styles.footnote}>{t('prayerNotifications.mySoundsNoteIos')}</Text>
+                        )}
                     </>
                 )}
             </ScrollView>
+
+            {locationPicker && (
+                <PrayerLocationPicker
+                    currentId={location.id}
+                    onSelect={(picked) => {
+                        updateSettings({ prayerLocation: { id: picked.id, cityName: picked.cityName, districtName: picked.districtName || null } });
+                        // A city picked by hand would be overridden by travel mode's next check
+                        setTravelMode(false);
+                        setTravelOn(false);
+                        setLocationPicker(false);
+                    }}
+                    onClose={() => setLocationPicker(false)}
+                />
+            )}
 
             {settings && soundPickerFor !== null && (
                 <CityPickerModal

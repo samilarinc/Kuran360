@@ -23,6 +23,13 @@ import { hasAnyData } from './src/data/quranData';
 import { BUNDLED_FONTS } from './src/constants/fonts';
 import { Platform } from 'react-native';
 import { configureAudioMode } from './src/services/audioMode';
+import { onAnyTouchEnd } from './src/utils/wordCard';
+import { DialogHost, installWebAlert } from './src/components/AppDialog';
+
+// Alert.alert does nothing on React Native Web: point it at the in-app dialog
+installWebAlert();
+
+const ROOT_STYLE = { flex: 1 };
 
 installLogBuffer();
 
@@ -197,7 +204,11 @@ const App: React.FC = () => {
                     <RepeatSheetProvider>
                       <BugReportProvider>
                         <DataAvailabilityProvider value={dataAvailability}>
-                          <AppNavigator isDataAvailable={isDataAvailable} />
+                          {/* Every touch ends here too: a tap outside an open word card closes it */}
+                          <View style={ROOT_STYLE} onTouchEnd={onAnyTouchEnd}>
+                            <AppNavigator isDataAvailable={isDataAvailable} />
+                          </View>
+                          <DialogHost />
                         </DataAvailabilityProvider>
                       </BugReportProvider>
                     </RepeatSheetProvider>

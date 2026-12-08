@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Image, ScrollView, TextInput, Alert, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, Image, ScrollView, TextInput, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useTranslation } from 'react-i18next';
@@ -79,10 +79,6 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     };
 
     const handleDeleteAccount = () => {
-        if (Platform.OS === 'web') {
-            if ((globalThis as any).confirm?.(t('profileScreen.deleteAccountConfirm'))) runDeleteAccount();
-            return;
-        }
         Alert.alert(t('profileScreen.deleteAccountTitle'), t('profileScreen.deleteAccountConfirm'), [
             { text: t('profileScreen.cancel'), style: 'cancel' },
             { text: t('profileScreen.deleteAccount'), style: 'destructive', onPress: runDeleteAccount },
