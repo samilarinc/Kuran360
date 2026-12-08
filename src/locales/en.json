@@ -277,8 +277,7 @@
     "useMyLocation": "Use my location",
     "loadErrorMessage": "Couldn't load the prayer times. Check your internet connection and try again.",
     "retry": "Try again",
-    "travelModeTitle": "Travel mode",
-    "travelModeDescription": "Times update automatically when your location changes."
+    "travelModeTitle": "Travel mode"
   },
   "qiblaScreen": {
     "north": "N",
@@ -1634,6 +1633,7 @@
       {
         "date": "December 8, 2026",
         "bullets": [
+          "Simpler prayer notification settings: tap the city to change it, travel mode on by default, special day reminders on one switch",
           "Creating a hatim starts with choosing everyone or only you; the community rules are asked only for a public one",
           "The roadmap shows the open bug reports and ideas from GitHub, and you can open an issue there directly"
         ]
@@ -2741,21 +2741,14 @@
     "settings": {
       "sectionTitle": "Holy nights and blessed days",
       "enabledTitle": "Holy night and blessed day reminders",
-      "enabledDescription": "Based on the Hijri calendar; holy nights are announced at maghrib, bayrams in the morning",
-      "kandilTitle": "Holy nights (kandil)",
-      "kandilDescription": "Regaib, Mi'raj, Berat, Mawlid and Laylat al-Qadr",
-      "bayramTitle": "Bayrams and their eves",
-      "bayramDescription": "Eid al-Fitr and Eid al-Adha and their eves",
-      "blessedTitle": "Other blessed days",
-      "blessedDescription": "Islamic New Year, Ashura and the start of Ramadan",
-      "leadLabel": "Also remind ahead (days before)"
+      "leadLabel": "Also remind ahead"
     }
   },
   "prayerNotifications": {
     "title": "Prayer Time Settings",
     "alertsTitle": "Prayer alerts",
     "atTime": "Notify when it begins",
-    "before": "Remind me before (minutes)",
+    "before": "Remind me before",
     "off": "None",
     "ongoingTitle": "Persistent notification",
     "ongoingDescription": "Time left until the next prayer stays in the notification shade.",
@@ -2802,14 +2795,12 @@
     "later": "Later",
     "errorMessage": "Couldn't load the prayer times, so the notifications weren't set. Check your internet connection and try again.",
     "cumaTitle": "Friday prayer reminder",
-    "cumaBefore": "Minutes before",
+    "cumaBefore": "Reminder time",
     "kazaTitle": "Missed prayer tracking",
-    "kazaDescription": "Adds \"Prayed\" / \"Not prayed\" buttons to alerts; missed prayers are reminded the next day.",
     "fastingTitle": "Fasting",
     "ramadanTitle": "Suhoor and iftar alerts in Ramadan",
-    "fastingModeTitle": "Fasting mode",
-    "fastingModeDescription": "Suhoor and iftar alerts every day, outside Ramadan too.",
-    "sahurBefore": "Suhoor reminder (minutes before Fajr)",
+    "fastingModeTitle": "Fasting mode outside Ramadan",
+    "sahurBefore": "Suhoor reminder",
     "sounds": {
       "default": "Default",
       "vibrate": "Vibrate",
@@ -2849,13 +2840,11 @@
     "playSound": "Play sound",
     "stopSound": "Stop",
     "fullScreenTitle": "Show full screen when a prayer time begins",
-    "fullScreenDescription": "The prayer alert opens full screen on the lock screen, with \"Prayed\" / \"Not prayed\" buttons when missed prayer tracking is on.",
     "fullScreenPermissionTitle": "Full-screen permission is off",
     "fullScreenPermissionMessage": "Turn on full-screen notifications so the morning alarm and the full-screen prayer alert can open on the lock screen.",
     "fullScreenPermissionButton": "Turn on",
     "morningAlarm": {
-      "title": "Morning alarm",
-      "description": "A real alarm for the Fajr prayer: it rings in silent mode too and keeps ringing until you dismiss or snooze it.",
+      "title": "Fajr wake-up alarm",
       "anchorImsak": "After Fajr begins",
       "anchorGunes": "Before sunrise",
       "offsetImsak": "Minutes after Fajr begins",
@@ -2864,10 +2853,9 @@
       "defaultSound": "Alarm sound",
       "pickSoundTitle": "Alarm sound",
       "vibrate": "Vibrate",
-      "snooze": "Snooze length (minutes)",
+      "snooze": "Snooze length",
       "soundTitle": "Alarm sound"
     },
-    "locationDescription": "Times and alerts follow this location.",
     "optionsTitle": "Alert options",
     "soundTitle": "Alert sound",
     "kazaPending": "Prayers to make up: {{list}}.",
@@ -2878,8 +2866,14 @@
       "cuma": "Friday {{minutes}} min before",
       "off": "No alerts"
     },
-    "mySoundsNote": "Sounds you add can be picked for each prayer and for the morning alarm.",
-    "mySoundsNoteIos": "Sounds you add can be picked for each prayer. iPhone plays only the first 30 seconds of a notification sound, so an added sound is saved with its first 30 seconds."
+    "mySoundsNoteIos": "iPhone plays only the first 30 seconds of a notification sound, so an added sound is saved with its first 30 seconds.",
+    "choice": {
+      "off": "Off",
+      "minutes": "{{minutes}} min",
+      "beforeImsak": "{{minutes}} min before Fajr",
+      "daysBefore_one": "{{count}} day before",
+      "daysBefore_other": "{{count}} days before"
+    }
   },
   "dataUpdatePrompt": {
     "title": "New data available",

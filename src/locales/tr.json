@@ -274,8 +274,7 @@
     "useMyLocation": "Konumumu kullan",
     "loadErrorMessage": "Vakitler yüklenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.",
     "retry": "Tekrar dene",
-    "travelModeTitle": "Seyahat modu",
-    "travelModeDescription": "Konumunuz değişince vakitler otomatik güncellenir."
+    "travelModeTitle": "Seyahat modu"
   },
   "qiblaScreen": {
     "north": "K",
@@ -1631,6 +1630,7 @@
       {
         "date": "8 Aralık 2026",
         "bullets": [
+          "Ezan vakti ayarları sadeleşti: şehre dokununca şehir seçici açılıyor, seyahat modu baştan açık, kandil hatırlatmaları tek tuşta",
           "Hatim oluştururken ilk seçim herkese açık mı sadece sen mi; topluluk kuralları yalnızca herkese açık hatimde soruluyor",
           "Yol haritasında GitHub'daki açık hata bildirimleri ve fikirler görünüyor; GitHub'da doğrudan konu da açabilirsin"
         ]
@@ -2739,21 +2739,14 @@
     "settings": {
       "sectionTitle": "Kandiller ve mübarek günler",
       "enabledTitle": "Kandil ve mübarek gün hatırlatmaları",
-      "enabledDescription": "Hicri takvime göre; kandil geceleri akşam namazı vaktinde, bayramlar sabah hatırlatılır",
-      "kandilTitle": "Kandil geceleri",
-      "kandilDescription": "Regaib, Miraç, Berat, Mevlid ve Kadir Gecesi",
-      "bayramTitle": "Bayramlar ve arefeler",
-      "bayramDescription": "Ramazan ve Kurban Bayramı ile arefeleri",
-      "blessedTitle": "Diğer mübarek günler",
-      "blessedDescription": "Hicri Yılbaşı, Aşure ve Ramazan'ın başı",
-      "leadLabel": "Önceden de hatırlat (kaç gün önce)"
+      "leadLabel": "Önceden de hatırlat"
     }
   },
   "prayerNotifications": {
     "title": "Ezan Vakti Ayarları",
     "alertsTitle": "Vakit bildirimleri",
     "atTime": "Vakit girince bildir",
-    "before": "Önceden hatırlat (dakika)",
+    "before": "Önceden hatırlat",
     "off": "Yok",
     "ongoingTitle": "Kalıcı bildirim",
     "ongoingDescription": "Sonraki vakte kalan süre bildirim panelinde hep görünür.",
@@ -2800,14 +2793,12 @@
     "later": "Sonra",
     "errorMessage": "Vakitler yüklenemedi, bildirimler ayarlanamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
     "cumaTitle": "Cuma namazı hatırlatması",
-    "cumaBefore": "Kaç dakika önce",
+    "cumaBefore": "Hatırlatma zamanı",
     "kazaTitle": "Kaza takibi",
-    "kazaDescription": "Bildirimlere \"Kıldım\" / \"Kılmadım\" butonları eklenir; kılınmayanlar ertesi gün hatırlatılır.",
     "fastingTitle": "Oruç",
     "ramadanTitle": "Ramazan'da sahur ve iftar bildirimleri",
-    "fastingModeTitle": "Oruç modu",
-    "fastingModeDescription": "Ramazan dışında da her gün sahur ve iftar bildirimi gelir.",
-    "sahurBefore": "Sahur hatırlatması (imsaktan kaç dakika önce)",
+    "fastingModeTitle": "Ramazan dışı oruç modu",
+    "sahurBefore": "Sahur hatırlatması",
     "sounds": {
       "default": "Varsayılan",
       "vibrate": "Titreşim",
@@ -2847,13 +2838,11 @@
     "playSound": "Sesi çal",
     "stopSound": "Durdur",
     "fullScreenTitle": "Vakit girince tam ekran göster",
-    "fullScreenDescription": "Vakit bildirimi kilit ekranında tam ekran açılır; kaza takibi açıksa \"Kıldım\" / \"Kılmadım\" düğmeleriyle.",
     "fullScreenPermissionTitle": "Tam ekran izni kapalı",
     "fullScreenPermissionMessage": "Sabah alarmının ve tam ekran vakit bildiriminin kilit ekranında açılabilmesi için tam ekran bildirim iznini açın.",
     "fullScreenPermissionButton": "İzni aç",
     "morningAlarm": {
-      "title": "Sabah alarmı",
-      "description": "Sabah namazı için gerçek bir alarm: sessiz modda da çalar, kapatana ya da erteleyene kadar sürer.",
+      "title": "Sabah namazı alarmı",
       "anchorImsak": "İmsak'tan sonra",
       "anchorGunes": "Güneş'ten önce",
       "offsetImsak": "İmsak'tan kaç dakika sonra",
@@ -2862,10 +2851,9 @@
       "defaultSound": "Alarm sesi",
       "pickSoundTitle": "Alarm sesi",
       "vibrate": "Titreşim",
-      "snooze": "Erteleme süresi (dakika)",
+      "snooze": "Erteleme süresi",
       "soundTitle": "Alarm sesi"
     },
-    "locationDescription": "Vakitler ve bildirimler bu konuma göre.",
     "optionsTitle": "Bildirim seçenekleri",
     "soundTitle": "Bildirim sesi",
     "kazaPending": "Takipteki kazalar: {{list}}.",
@@ -2876,8 +2864,13 @@
       "cuma": "Cuma {{minutes}} dk önce",
       "off": "Bildirim yok"
     },
-    "mySoundsNote": "Eklediğiniz sesleri her vakit için ve sabah alarmında seçebilirsiniz.",
-    "mySoundsNoteIos": "Eklediğiniz sesleri her vakit için seçebilirsiniz. iPhone bildirim seslerinin yalnızca ilk 30 saniyesini çalar; eklediğiniz ses bu yüzden ilk 30 saniyesiyle kaydedilir."
+    "mySoundsNoteIos": "iPhone bildirim seslerinin yalnızca ilk 30 saniyesini çalar; eklediğiniz ses bu yüzden ilk 30 saniyesiyle kaydedilir.",
+    "choice": {
+      "off": "Kapalı",
+      "minutes": "{{minutes}} dk",
+      "beforeImsak": "İmsaktan {{minutes}} dk önce",
+      "daysBefore": "{{count}} gün önce"
+    }
   },
   "dataUpdatePrompt": {
     "title": "Yeni veriler var",

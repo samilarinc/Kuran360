@@ -113,6 +113,11 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             ...common.smallText,
             marginBottom: SPACING.sm,
         },
+        choiceHeader: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginBottom: SPACING.sm + SPACING.xs,
+        },
         choiceNote: {
             ...common.smallText,
             color: theme.secondary,
@@ -150,25 +155,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             marginTop: -SPACING.sm,
             marginBottom: SPACING.lg,
             marginHorizontal: SPACING.xs,
-        },
-        pills: {
-            ...common.rowWrap,
-            gap: 6,
-        },
-        pill: {
-            minWidth: 40,
-            alignItems: 'center',
-            paddingHorizontal: SPACING.sm,
-            paddingVertical: 5,
-            borderRadius: RADIUS.xl,
-            borderWidth: 1,
-            borderColor: theme.border,
-            backgroundColor: theme.cardBackground,
-        },
-        pillText: {
-            fontSize: FONT_SIZES.small,
-            fontWeight: '500',
-            color: theme.text,
         },
     });
 };
