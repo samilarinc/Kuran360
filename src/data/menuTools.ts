@@ -4,8 +4,8 @@
  */
 import { Platform } from 'react-native';
 import {
-    AudioLines, BookCheck, BookHeart, Bookmark, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
-    HandHeart, Landmark, Lightbulb, ListChecks, LucideIcon, MonitorPlay, Moon, Navigation, Navigation2, Scroll, Search,
+    AudioLines, BookCheck, Coins, BookHeart, Bookmark, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
+    HandHeart, Landmark, Lightbulb, ListChecks, LucideIcon, MonitorPlay, Moon, MoonStar, Navigation, Navigation2, Scroll, Search,
     Sparkle, Sparkles,
 } from 'lucide-react-native';
 import { QuranSpeech } from '../../modules/quran-speech';
@@ -44,7 +44,6 @@ const TOOLS = {
     hatim: { titleKey: 'mainScreen.menu.hatim', Icon: BookCheck, tone: 'quran', screen: 'Hatim' },
     bookmarks: { titleKey: 'mainScreen.menu.bookmarks', Icon: Bookmark, tone: 'quran', screen: 'Bookmarks' },
     'prayer-times': { titleKey: 'mainScreen.menu.prayerTimes', Icon: Landmark, tone: 'worship', screen: 'PrayerTimes' },
-    prayers: { titleKey: 'mainScreen.menu.prayers', Icon: HandHeart, tone: 'worship', screen: 'PrayerMenu' },
     qibla: { titleKey: 'mainScreen.menu.qibla', Icon: Navigation2, tone: 'worship', screen: 'Qibla' },
     duas: { titleKey: 'duas.title', Icon: BookHeart, tone: 'worship', screen: 'Duas' },
     kaza: { titleKey: 'kaza.title', Icon: CalendarCheck, tone: 'worship', screen: 'Kaza' },
@@ -59,6 +58,8 @@ const TOOLS = {
     'dua-list': { titleKey: 'mainScreen.menu.duaList', Icon: ListChecks, tone: 'worship', screen: 'DuaList' },
     'hijri-calendar': { titleKey: 'mainScreen.menu.hijriCalendar', Icon: Moon, tone: 'worship', screen: 'HijriCalendar' },
     talks: { titleKey: 'talks.title', Icon: MonitorPlay, tone: 'worship', screen: 'Talks' },
+    'three-months': { titleKey: 'threeMonths.title', Icon: MoonStar, tone: 'worship', screen: 'ThreeMonths' },
+    zakat: { titleKey: 'zakat.title', Icon: Coins, tone: 'worship', screen: 'Zakat' },
 } satisfies Record<string, MenuTool>;
 
 /** The fixed tools, then each dua of the Duas screen (a new dua becomes a tool by itself) */

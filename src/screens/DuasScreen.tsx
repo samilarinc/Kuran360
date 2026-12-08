@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { LayoutChangeEvent, Linking, ScrollView, StyleProp, Text, TextStyle, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { BookOpenText, ExternalLink, HandHeart, ListChecks } from 'lucide-react-native';
+import { BookOpenText, ExternalLink, HandHeart, ListChecks, BookHeart } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
 import { FontSizeToggle } from '@msarinc/ui';
 import { AppHeader } from '@/components/AppHeader';
@@ -73,6 +73,14 @@ export const DuasScreen: React.FC<DuasScreenProps> = ({ navigation, duaId }) => 
             Icon: ListChecks,
             color: theme.accent,
             onPress: () => navigation.navigate('DuaList'),
+        },
+        // Also under Umrah; here so all duas have one door
+        {
+            id: 'umrah-duas',
+            title: t('umrahMenuScreen.duasTitle'),
+            Icon: BookHeart,
+            color: theme.accent,
+            onPress: () => navigation.navigate('UmrahDuas'),
         },
         ...DUAS.map(item => ({
             id: duaToolId(item.id),
