@@ -9,12 +9,11 @@ import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
 import { ProgressBar } from '@/components/ProgressBar';
-import { SearchInput } from '@/components/SearchInput';
+import { PrayerLocationPicker } from '@/components/PrayerLocationPicker';
 import { PRAYER_ICONS } from '@/constants/prayerIcons';
 import { PrayerTime } from '@/types';
 import {
     PRAYER_KEYS,
-    PRAYER_LOCATIONS,
     PrayerLocation,
     PrayerStatus,
     detectPrayerLocation,
@@ -25,6 +24,7 @@ import {
     formatPrayerDate,
     getPrayerStatus,
     isPrayerNotificationSupported,
+    setTravelMode,
 } from '@/services/prayerTimes';
 import { createStyles } from './PrayerTimesScreen.styles';
 
@@ -74,7 +74,6 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
     const [now, setNow] = useState(new Date());
     const [locating, setLocating] = useState(false);
     const [showLocationPicker, setShowLocationPicker] = useState(false);
-    const [searchQuery, setSearchQuery] = useState('');
 
     const location = findPrayerLocation(settings.prayerLocation?.id);
 
@@ -105,7 +104,6 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
             prayerLocation: { id: selected.id, cityName: selected.cityName, districtName: selected.districtName || null },
         });
         setShowLocationPicker(false);
-        setSearchQuery('');
     };
 
     const showLocationNotFound = () =>
@@ -129,15 +127,6 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
             setLocating(false);
         }
     };
-
-    const filteredLocations = useMemo(() => {
-        if (!searchQuery) return PRAYER_LOCATIONS.slice(0, 50);
-        const query = searchQuery.toLocaleLowerCase('tr');
-        return PRAYER_LOCATIONS.filter(l =>
-            l.cityName.toLocaleLowerCase('tr').includes(query) ||
-            (l.districtName && l.districtName.toLocaleLowerCase('tr').includes(query))
-        ).slice(0, 50);
-    }, [searchQuery]);
 
     if (!times && !loadFailed) {
         return <LoadingView />;
@@ -236,36 +225,15 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
             </ScrollView>
 
             {showLocationPicker && (
-                <View style={common.modalOverlay}>
-                    <View style={styles.modalContent}>
-                        <View style={[common.rowBetween, common.mbMd]}>
-                            <Text style={[common.modalTitle, common.mb0]}>{t('prayerTimesScreen.selectLocation')}</Text>
-                            <TouchableOpacity onPress={() => setShowLocationPicker(false)}>
-                                <Ionicons name="close" size={24} color={theme.text} />
-                            </TouchableOpacity>
-                        </View>
-                        <SearchInput
-                            style={[styles.searchContainer, { backgroundColor: theme.background }]}
-                            icon
-                            value={searchQuery}
-                            onChangeText={setSearchQuery}
-                            placeholder={t('prayerTimesScreen.searchPlaceholder')}
-                        />
-                        <ScrollView style={common.flex1}>
-                            {filteredLocations.map((loc) => (
-                                <TouchableOpacity
-                                    key={loc.id}
-                                    style={styles.locationItem}
-                                    onPress={() => selectLocation(loc)}
-                                >
-                                    <Text style={[common.text, loc.id === location.id && styles.currentText]}>
-                                        {loc.cityName}{loc.districtName ? ` - ${loc.districtName}` : ''}
-                                    </Text>
-                                </TouchableOpacity>
-                            ))}
-                        </ScrollView>
-                    </View>
-                </View>
+                <PrayerLocationPicker
+                    currentId={location.id}
+                    onSelect={(picked) => {
+                        selectLocation(picked);
+                        // A city picked by hand would be overridden by travel mode's next check
+                        setTravelMode(false);
+                    }}
+                    onClose={() => setShowLocationPicker(false)}
+                />
             )}
         </View>
     );

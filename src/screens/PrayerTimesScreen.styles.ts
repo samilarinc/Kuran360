@@ -125,24 +125,5 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         nowBadgeText: {
             color: theme.headerText,
         },
-        modalContent: {
-            ...common.modalContent,
-            backgroundColor: theme.cardBackground,
-            width: '90%',
-            maxHeight: '80%',
-            padding: 20,
-        },
-        searchContainer: {
-            borderRadius: RADIUS.sm,
-            paddingHorizontal: 12,
-            marginBottom: 16,
-            borderColor: theme.border,
-            width: '100%',
-        },
-        locationItem: {
-            paddingVertical: 12,
-            borderBottomWidth: 1,
-            borderBottomColor: theme.border,
-        },
     });
 };
