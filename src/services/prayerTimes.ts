@@ -589,6 +589,9 @@ export const getMissedPrayers = () =>
         return { date, index: Number(index) };
     });
 
+/** Takes a prayer off the notification kaza list, so it is no longer reminded */
+export const makeUpMissedPrayer = (date: string, index: number) => PrayerNotification?.makeUpPrayer(date, index);
+
 export const hasNotificationPermission = async () => {
     if (Platform.OS === 'ios') return (await PrayerNotification?.hasPermission?.()) ?? false;
     return Platform.OS !== 'android' || Platform.Version < 33 || PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);

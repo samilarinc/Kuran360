@@ -1633,6 +1633,7 @@
       {
         "date": "December 8, 2026",
         "bullets": [
+          "Missed Prayers in the prayer menu: a count for each prayer, the witr and fasting; add a missed period by its length or by dates",
           "Simpler prayer notification settings: tap the city to change it, travel mode on by default, special day reminders on one switch",
           "Creating a hatim starts with choosing everyone or only you; the community rules are asked only for a public one",
           "The roadmap shows the open bug reports and ideas from GitHub, and you can open an issue there directly"
@@ -3160,5 +3161,42 @@
       "account": "Account",
       "infra": "Infrastructure"
     }
+  },
+  "kaza": {
+    "title": "Missed Prayers",
+    "prayers": "Prayers",
+    "fasting": "Fasting",
+    "names": {
+      "sabah": "Fajr",
+      "ogle": "Dhuhr",
+      "ikindi": "Asr",
+      "aksam": "Maghrib",
+      "yatsi": "Isha",
+      "vitir": "Witr",
+      "oruc": "Fasting"
+    },
+    "prayersOwed_one": "prayer owed",
+    "prayersOwed_other": "prayers owed",
+    "fastsOwed_one": "fasting day owed",
+    "fastsOwed_other": "fasting days owed",
+    "addSpan": "Add a missed period",
+    "modeSpan": "By length",
+    "modeRange": "By dates",
+    "years": "Years",
+    "months": "Months",
+    "days": "Days",
+    "rangeStart": "From",
+    "rangeEnd": "To",
+    "addPreview_one": "{{days}} will be added to each prayer and the witr",
+    "addPreview_other": "{{days}} will be added to each prayer and the witr",
+    "addEmpty": "Enter a length or a date range",
+    "add": "Add",
+    "cancel": "Cancel",
+    "save": "Save",
+    "countLabel": "Number owed",
+    "editA11y": "{{name}}: {{count}}, tap to change",
+    "makeUpA11y": "Made up one {{name}}",
+    "addA11y": "Add one {{name}}",
+    "footnote": "Tap a number to type it. Prayers you answer \"Not prayed\" on a notification are added here on their own."
   }
 }

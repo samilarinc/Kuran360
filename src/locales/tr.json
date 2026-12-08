@@ -1630,6 +1630,7 @@
       {
         "date": "8 Aralık 2026",
         "bullets": [
+          "Namaz menüsünde Kaza Takibi: her vakit, vitir ve oruç için kaza sayacı; kılınmayan bir dönemi süreden ya da tarihlerden ekleyebilirsiniz",
           "Ezan vakti ayarları sadeleşti: şehre dokununca şehir seçici açılıyor, seyahat modu baştan açık, kandil hatırlatmaları tek tuşta",
           "Hatim oluştururken ilk seçim herkese açık mı sadece sen mi; topluluk kuralları yalnızca herkese açık hatimde soruluyor",
           "Yol haritasında GitHub'daki açık hata bildirimleri ve fikirler görünüyor; GitHub'da doğrudan konu da açabilirsin"
@@ -3157,5 +3158,39 @@
       "account": "Hesap",
       "infra": "Altyapı"
     }
+  },
+  "kaza": {
+    "title": "Kaza Takibi",
+    "prayers": "Namaz",
+    "fasting": "Oruç",
+    "names": {
+      "sabah": "Sabah",
+      "ogle": "Öğle",
+      "ikindi": "İkindi",
+      "aksam": "Akşam",
+      "yatsi": "Yatsı",
+      "vitir": "Vitir",
+      "oruc": "Oruç"
+    },
+    "prayersOwed": "vakit namaz",
+    "fastsOwed": "gün oruç",
+    "addSpan": "Kılınmayan dönem ekle",
+    "modeSpan": "Süreden",
+    "modeRange": "Tarih aralığından",
+    "years": "Yıl",
+    "months": "Ay",
+    "days": "Gün",
+    "rangeStart": "Başlangıç",
+    "rangeEnd": "Bitiş",
+    "addPreview": "Her vakte ve vitire {{days}} eklenecek",
+    "addEmpty": "Süre veya tarih aralığı girin",
+    "add": "Ekle",
+    "cancel": "Vazgeç",
+    "save": "Kaydet",
+    "countLabel": "Kaza sayısı",
+    "editA11y": "{{name}}: {{count}}, değiştirmek için dokunun",
+    "makeUpA11y": "Bir {{name}} kazası kıldım",
+    "addA11y": "Bir {{name}} kazası ekle",
+    "footnote": "Sayıya dokunup elle yazabilirsiniz. Bildirimde \"Kılmadım\" dediğiniz namazlar buraya kendiliğinden eklenir."
   }
 }
