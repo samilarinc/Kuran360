@@ -55,6 +55,25 @@ def star8(cx, cy, r, color, extra=''):
 def scaled(content, s, cx=512, cy=512):
     return f'<g transform="translate({cx},{cy}) scale({s}) translate({-cx},{-cy})">{content}</g>'
 
+def kandil(gold, flame, glass, glow):
+    """Kandil: a mosque lamp hung from a crescent, its flame lit in a warm glow."""
+    body = ('M372 392 L652 392 L604 470 C700 500 742 566 742 628 C742 708 640 766 512 786 '
+            'C384 766 282 708 282 628 C282 566 324 500 420 470 Z')
+    return (
+        '<defs><radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">'
+        f'<stop offset="0" stop-color="{glow}" stop-opacity="0.55"/><stop offset="0.55" stop-color="{glow}" stop-opacity="0.18"/>'
+        f'<stop offset="1" stop-color="{glow}" stop-opacity="0"/></radialGradient>'
+        '<mask id="moon"><rect width="1024" height="1024" fill="white"/><circle cx="540" cy="112" r="52" fill="black"/></mask></defs>'
+        '<circle cx="512" cy="610" r="360" fill="url(#glow)"/>'
+        f'<circle cx="512" cy="132" r="62" fill="{gold}" mask="url(#moon)"/>'
+        f'<line x1="512" y1="196" x2="512" y2="300" stroke="{gold}" stroke-width="16" stroke-linecap="round"/>'
+        f'<path d="M512 300 L392 392 M512 300 L632 392" stroke="{gold}" stroke-width="14" stroke-linecap="round" fill="none"/>'
+        f'<path d="{body}" fill="{glass}" stroke="{gold}" stroke-width="28" stroke-linejoin="round"/>'
+        f'<line x1="352" y1="392" x2="672" y2="392" stroke="{gold}" stroke-width="32" stroke-linecap="round"/>'
+        f'<path d="M512 520 C560 582 574 634 550 676 C538 696 526 702 512 702 C498 702 486 696 474 676 C450 634 464 582 512 520 Z" fill="{flame}"/>'
+        f'<path d="M512 786 L540 830 L512 874 L484 830 Z" fill="{gold}"/>'
+    )
+
 ICONS = {
     # name: (background, mark); the default is the original mark, drawn clean, in its colors
     'default': ('#10422C', book_mark('#7DB36F')),
@@ -66,6 +85,7 @@ ICONS = {
                 '<path d="M292 840 L292 500 Q292 340 512 200 Q732 340 732 500 L732 840" fill="none" stroke="#D2A857" stroke-width="32" stroke-linejoin="round" stroke-linecap="round"/>'
                 + star8(512, 372, 56, '#D2A857')
                 + scaled(pages('#E6EAE5') + stand('#E6EAE5'), 0.6, 512, 650)),
+    'kandil':  ('#101A30', kandil('#D2A857', '#FBE7B0', '#1B2A48', '#E8A93E')),
 }
 
 
@@ -84,7 +104,10 @@ def svg(content, bg=None):
 
 
 os.makedirs(OUT, exist_ok=True)
+import sys
 for name, (bg, mark) in ICONS.items():
+    if len(sys.argv) > 1 and name not in sys.argv[1:]:
+        continue
     render(svg(mark, bg), f'{OUT}/{name}.png', 1024)
     # iOS rejects icons with an alpha channel
     subprocess.run(['convert', f'{OUT}/{name}.png', '-background', bg, '-alpha', 'remove', '-alpha', 'off', f'{OUT}/{name}.png'], check=True)

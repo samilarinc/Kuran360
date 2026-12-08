@@ -109,6 +109,7 @@ const ALTERNATE_APP_ICONS = [
     ["Gold", "gold", "#C29A48"],
     ["Hatem", "hatem", "#1E4A38"],
     ["Mihrab", "mihrab", "#0E1512"],
+    ["Kandil", "kandil", "#101A30"],
 ];
 
 export default ({ config }) => ({

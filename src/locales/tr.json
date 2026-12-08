@@ -1650,7 +1650,8 @@
           "Şahsi hatim: sayfa sayfa oku, günde kaç sayfa okuman gerektiğini gör",
           "Üç aylar hatim planı artık şahsi hatim olarak Hatimler'de; okumaya devam et sayfa görünümünde açılır",
           "Kandil tebrik kartı paylaşımı tarayıcıda düzeldi",
-          "Hatimler yeni görünümde: şahsi hatim yeşil kartta günlük sayfa hedefi ve cüz cüz ilerlemeyle; toplu hatimlerde 30 cüzün hangisinin alındığı ve okunduğu tek bakışta; yeni şahsi hatimde bitiş günü seçerken günde kaç sayfa gerektiği"
+          "Hatimler yeni görünümde: şahsi hatim yeşil kartta günlük sayfa hedefi ve cüz cüz ilerlemeyle; toplu hatimlerde 30 cüzün hangisinin alındığı ve okunduğu tek bakışta; yeni şahsi hatimde bitiş günü seçerken günde kaç sayfa gerektiği",
+          "Kandil simgesi: hilalden asılı bir kandil, Ayarlar > Uygulama simgesi'nde"
         ]
       },
       {
@@ -2923,7 +2924,8 @@
       "paper": "Kağıt",
       "gold": "Altın",
       "hatem": "Hatem",
-      "mihrab": "Mihrap"
+      "mihrab": "Mihrap",
+      "kandil": "Kandil"
     }
   },
   "widgets": {

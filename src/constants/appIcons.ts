@@ -11,4 +11,5 @@ export const APP_ICONS: { key: string; name: string | null; thumb: ImageSourcePr
     { key: 'gold', name: 'Gold', thumb: require('../../assets/app-icons/gold-thumb.png') },
     { key: 'hatem', name: 'Hatem', thumb: require('../../assets/app-icons/hatem-thumb.png') },
     { key: 'mihrab', name: 'Mihrab', thumb: require('../../assets/app-icons/mihrab-thumb.png') },
+    { key: 'kandil', name: 'Kandil', thumb: require('../../assets/app-icons/kandil-thumb.png') },
 ];
