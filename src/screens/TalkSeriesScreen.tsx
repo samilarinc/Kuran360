@@ -131,7 +131,8 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
-                title={series.title}
+                // A long video or series name has no room in the header, on phones above all: it sits under the player
+                title={t('talks.title')}
                 showBackButton={true}
                 onBackPress={() => navigation.goBack()}
                 showHomeButton={true}
@@ -169,7 +170,11 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
 
                 {/* The video playing */}
                 <View style={styles.nowPlaying}>
-                    {isPlaylist && <Text style={styles.episode}>{t('talks.episode', { n: index + 1, total: series.items.length })}</Text>}
+                    {isPlaylist && (
+                        <Text style={styles.episode} numberOfLines={2}>
+                            {series.title} · {t('talks.episode', { n: index + 1, total: series.items.length })}
+                        </Text>
+                    )}
                     <Text style={styles.videoTitle}>{current.title}</Text>
                     <View style={styles.actions}>
                         <TouchableOpacity

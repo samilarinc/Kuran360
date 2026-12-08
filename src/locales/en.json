@@ -1635,6 +1635,7 @@
       {
         "date": "December 9, 2026",
         "bullets": [
+          "Talks is now the Video notebook, for any YouTube video or playlist; the video and series names sit under the player, so long names fit on phones",
           "Talks: videos that can't be played outside YouTube can be added too and open on YouTube where you left off; a link's start time (e.g. ?t=2127) is now used",
           "Duas from the Quran, the dua list and each dua can be pinned as shortcuts too"
         ]
@@ -3217,15 +3218,15 @@
   "talks": {
     "notEmbeddable": "Its owner lets this video play only on YouTube.",
     "openOnYouTube": "Open on YouTube",
-    "title": "Talks",
+    "title": "Video notebook",
     "linkLabel": "YouTube link",
     "linkPlaceholder": "YouTube video or playlist link",
     "add": "Add",
     "errorLink": "This isn't a YouTube video or playlist link.",
     "errorNotFound": "Not found on YouTube; the playlist may be private or deleted.",
     "errorUnavailable": "YouTube can't be reached right now, try again shortly.",
-    "emptyTitle": "The talks you follow live here",
-    "emptyText": "Paste the YouTube playlist link of a talk series: its episodes are listed in order, with what you watched and the notes you took. A single video works too.",
+    "emptyTitle": "The videos you follow live here",
+    "emptyText": "Paste the link of a YouTube video or playlist: a playlist's videos are listed in order, with what you watched, where you left off and the notes you took.",
     "progress": "{{done}} / {{total}} watched",
     "singleVideo": "Video",
     "watched": "Watched",
@@ -3242,8 +3243,8 @@
     "refresh": "Refresh the list",
     "partial": "For now YouTube only gives the newest 15 videos of this playlist.",
     "leftAt": "Left at {{time}}",
-    "missing": "This series is no longer in your list.",
-    "removeSeries": "Remove the series from your list",
+    "missing": "This video or playlist is no longer in your list.",
+    "removeSeries": "Remove from your list",
     "removeVideo": "Remove the video from your list",
     "removeTitle": "Remove from your list?",
     "removeMessage": "Your notes and watched marks are kept.",
