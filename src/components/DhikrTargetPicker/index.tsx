@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, TextInput, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SearchFilterPill } from '@/components/SearchFilterPill';
@@ -12,7 +12,11 @@ interface DhikrTargetPickerProps {
     onChange: (target: number) => void;
 }
 
-/** Target chips (33 / 99 / 100 / 500 / 1000) plus a field for any other number. */
+/**
+ * Target chips (33 / 99 / 100 / 500 / 1000) plus a field for any other number. The typed number is applied when
+ * the field is left (done key, tap elsewhere, panel closed), not digit by digit: typing 1000 past a count of 150
+ * would otherwise set 1 first and finish the dhikr.
+ */
 export const DhikrTargetPicker: React.FC<DhikrTargetPickerProps> = ({ value, onChange }) => {
     const { theme, common } = useTheme();
     const { t } = useTranslation();
@@ -27,11 +31,23 @@ export const DhikrTargetPicker: React.FC<DhikrTargetPickerProps> = ({ value, onC
         setCustomText(isPreset ? '' : String(value));
     }, [value]);
 
+    // The latest typed text and onChange, for the commit when the field goes away with the closing panel
+    const pending = useRef<string | null>(null);
+    const onChangeRef = useRef(onChange);
+    onChangeRef.current = onChange;
+
+    const commitCustom = () => {
+        const number = Number(pending.current);
+        pending.current = null;
+        if (number > 0) onChangeRef.current(Math.min(number, MAX_TARGET));
+    };
+
+    useEffect(() => () => commitCustom(), []);
+
     const handleCustomChange = (text: string) => {
         const digits = text.replace(/\D/g, '').slice(0, 5);
         setCustomText(digits);
-        const number = Number(digits);
-        if (number > 0) onChange(Math.min(number, MAX_TARGET));
+        pending.current = digits;
     };
 
     return (
@@ -43,6 +59,7 @@ export const DhikrTargetPicker: React.FC<DhikrTargetPickerProps> = ({ value, onC
                         label={String(option)}
                         selected={!customOpen && value === option}
                         onPress={() => {
+                            pending.current = null;
                             setCustomOpen(false);
                             onChange(option);
                         }}
@@ -59,6 +76,9 @@ export const DhikrTargetPicker: React.FC<DhikrTargetPickerProps> = ({ value, onC
                     style={[common.compactInput, styles.customInput]}
                     value={customText}
                     onChangeText={handleCustomChange}
+                    onBlur={commitCustom}
+                    onSubmitEditing={commitCustom}
+                    returnKeyType="done"
                     keyboardType="number-pad"
                     placeholder={t('zikirmatik.customTargetPlaceholder')}
                     placeholderTextColor={theme.textSecondary}

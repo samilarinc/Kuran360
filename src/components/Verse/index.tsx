@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -27,6 +27,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { formatVerseNumber } from '@/utils/numerals';
 import { formatRoot, getWordSegments } from '@/utils/arabicText';
+import { markWordCardTap, registerOpenWordCard, unregisterWordCard } from '@/utils/wordCard';
 import { createStyles } from './index.styles';
 import type { CommonStyles } from '@/theme/common.styles';
 
@@ -67,9 +68,19 @@ const InlineArabicWithHover: React.FC<{
   // Colored tajweed per word; a hovered word and the recited ones keep their highlight color instead
   const tajweedRuns = useTajweedRuns(verse, segments.map(segment => segment.arabic));
 
+  // Touch: an open card closes on a tap anywhere else, or when another verse opens one
+  const closeCard = useCallback(() => setHoveredIndex(null), []);
+  const cardOpen = !CAN_HOVER && hoveredIndex !== null;
+  useEffect(() => {
+    if (!cardOpen) return;
+    registerOpenWordCard(closeCard);
+    return () => unregisterWordCard(closeCard);
+  }, [cardOpen, closeCard]);
+
   // Hover: a click opens the root directly. Touch: the first tap shows the card, a second tap on the same word
   // opens the root (or closes the card when there is no root); the card's root chip also opens it.
   const handleWordPress = (segment: WordTranslation, idx: number) => {
+    markWordCardTap();
     const canOpenRoot = showRoots && !!segment.root;
     if (CAN_HOVER || hoveredIndex === idx) {
       if (canOpenRoot) onWordPress(segment);
@@ -125,7 +136,7 @@ const InlineArabicWithHover: React.FC<{
                     <View style={styles.hoverCard}>
                       <Text style={styles.hoverCardText}>{tr}</Text>
                       {showRoots && !!segment.root && (
-                        <TouchableOpacity style={styles.hoverCardRootChip} onPress={() => { onWordPress(segment); if (!CAN_HOVER) setHoveredIndex(null); }}>
+                        <TouchableOpacity style={styles.hoverCardRootChip} onPress={() => { markWordCardTap(); onWordPress(segment); if (!CAN_HOVER) setHoveredIndex(null); }}>
                           <ArabicText style={styles.hoverCardRoot}>{formatRoot(segment.root)}</ArabicText>
                         </TouchableOpacity>
                       )}
