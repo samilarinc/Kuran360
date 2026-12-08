@@ -1301,6 +1301,8 @@
     "restart": "Start over",
     "backToList": "Back to list",
     "target": "Target: {{count}}",
+    "noTarget": "No target",
+    "setTarget": "Set a target",
     "customTarget": "Custom",
     "customTargetPlaceholder": "Target count",
     "tapToCount": "Tap to count",
@@ -1633,6 +1635,7 @@
       {
         "date": "December 8, 2026",
         "bullets": [
+          "The free dhikr counter now opens with no target and counts without limit; you can still set one",
           "The 0.75x, 1.25x and 1.75x reading speeds are no longer cut off",
           "The word translation card closes when you tap anywhere else",
           "Typing a custom dhikr target no longer finishes the dhikr early; the target applies when you're done typing",

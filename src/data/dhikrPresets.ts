@@ -16,6 +16,8 @@ export interface DhikrStep {
     last?: { arabic?: string; transliteration?: string };
     /** Times to say it. Steps without a count are read once and moved past with "next". */
     count?: number;
+    /** Counted with no target: taps add up until reset (the free counter until a target is set). */
+    unlimited?: boolean;
     /** Opens this verse on request instead of printing it (e.g. Ayetü'l-Kürsî). */
     verse?: { surah: number; verseIndex: number };
 }
@@ -145,7 +147,7 @@ export const DEFAULT_TARGET = 33;
 export const TARGET_OPTIONS = [33, 99, 100, 500, 1000];
 
 export const DHIKR_PRESETS: DhikrPreset[] = [
-    { id: FREE_COUNTER_ID, steps: [{ id: FREE_COUNTER_ID, count: DEFAULT_TARGET }], adjustableTarget: true },
+    { id: FREE_COUNTER_ID, steps: [{ id: FREE_COUNTER_ID, unlimited: true }], adjustableTarget: true },
     {
         id: 'postPrayer',
         steps: [

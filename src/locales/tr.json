@@ -1298,6 +1298,8 @@
     "restart": "Baştan başla",
     "backToList": "Listeye dön",
     "target": "Hedef: {{count}}",
+    "noTarget": "Hedefsiz",
+    "setTarget": "Hedef koy",
     "customTarget": "Özel",
     "customTargetPlaceholder": "Hedef sayısı",
     "tapToCount": "Saymak için dokunun",
@@ -1630,6 +1632,7 @@
       {
         "date": "8 Aralık 2026",
         "bullets": [
+          "Serbest zikirmatik artık hedefsiz açılıyor ve sınırsız sayıyor; istersen hedef koyabilirsin",
           "Okuma hızı seçiminde 0.75x, 1.25x ve 1.75x artık kesilmeden görünüyor",
           "Kelime meali kartı ekranın başka bir yerine dokununca kapanıyor",
           "Zikirmatikte özel hedef yazarken zikir artık kendiliğinden tamamlanmıyor; hedef yazmayı bitirince uygulanıyor",
