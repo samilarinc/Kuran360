@@ -31,7 +31,19 @@ export const TalksScreen: React.FC<TalksScreenProps> = ({ navigation }) => {
         const parsed = parseYouTubeLink(link);
         if (!parsed) return setError(t('talks.errorLink'));
         const id = parsed.kind === 'playlist' ? parsed.id : `v:${parsed.id}`;
+        // A link with a time (youtu.be/...?t=2127) continues that video from there
+        const startAt = (current: typeof state) => {
+            const videoId = parsed.videoId;
+            if (!videoId) return current;
+            return {
+                ...current,
+                // A playlist link that names a video opens the series on it
+                series: current.series.map(s => (s.id === id && s.items.some(item => item.videoId === videoId) ? { ...s, lastVideoId: videoId } : s)),
+                positions: parsed.start ? { ...current.positions, [videoId]: parsed.start } : current.positions,
+            };
+        };
         if (state.series.some(series => series.id === id)) {
+            if (parsed.videoId) update(startAt, true);
             setLink('');
             setError(null);
             return open(id);
@@ -40,7 +52,7 @@ export const TalksScreen: React.FC<TalksScreenProps> = ({ navigation }) => {
         setError(null);
         try {
             const series = await fetchSeries(parsed);
-            update(current => ({ ...current, series: [series, ...current.series] }), true);
+            update(current => startAt({ ...current, series: [series, ...current.series] }), true);
             setLink('');
             open(series.id);
         } catch (e: any) {

@@ -17,6 +17,8 @@ export interface TalkItem {
     thumbnail: string;
     /** Length in seconds; 0 when YouTube didn't say */
     seconds: number;
+    /** false when the owner turned embedding off: it opens on YouTube instead of in the player */
+    embeddable?: boolean;
 }
 
 export interface TalkSeries {
@@ -52,7 +54,21 @@ export interface TalksState {
 
 export const EMPTY_TALKS: TalksState = { series: [], watched: {}, positions: {}, notes: {}, updatedAt: 0 };
 
-export type ParsedLink = { kind: 'playlist'; id: string } | { kind: 'video'; id: string };
+export type ParsedLink = ({ kind: 'playlist'; id: string } | { kind: 'video'; id: string }) & {
+    /** The video the link points at (a playlist link may name one too) and the second it starts at (t=2127, t=35m27s) */
+    videoId?: string;
+    start?: number;
+};
+
+/** YouTube's t / start parameter: plain seconds or 1h2m3s */
+const parseStart = (value: string | null): number | undefined => {
+    if (!value) return undefined;
+    if (/^\d+s?$/.test(value)) return parseInt(value, 10) || undefined;
+    const m = value.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);
+    if (!m) return undefined;
+    const seconds = (Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0)) * 60 + Number(m[3] ?? 0);
+    return seconds || undefined;
+};
 
 const ID = /^[A-Za-z0-9_-]{6,64}$/;
 
@@ -67,14 +83,16 @@ export const parseYouTubeLink = (text: string): ParsedLink | null => {
     }
     const host = url.hostname.replace(/^(www\.|m\.|music\.)/, '');
     if (!['youtube.com', 'youtu.be', 'youtube-nocookie.com'].includes(host)) return null;
-    const list = url.searchParams.get('list');
-    // A video opened from a playlist carries the list too: the series is what the user means
-    if (list && ID.test(list) && !list.startsWith('RD')) return { kind: 'playlist', id: list };
     const path = url.pathname.split('/').filter(Boolean);
-    const video = host === 'youtu.be'
+    const found = host === 'youtu.be'
         ? path[0]
         : url.searchParams.get('v') ?? (['shorts', 'embed', 'live', 'v'].includes(path[0]) ? path[1] : undefined);
-    return video && ID.test(video) ? { kind: 'video', id: video } : null;
+    const videoId = found && ID.test(found) ? found : undefined;
+    const start = videoId ? parseStart(url.searchParams.get('t') ?? url.searchParams.get('start')) : undefined;
+    const list = url.searchParams.get('list');
+    // A video opened from a playlist carries the list too: the series is what the user means
+    if (list && ID.test(list) && !list.startsWith('RD')) return { kind: 'playlist', id: list, videoId, start };
+    return videoId ? { kind: 'video', id: videoId, videoId, start } : null;
 };
 
 const getJson = async (url: string) => {
@@ -96,7 +114,7 @@ export const fetchSeries = async (link: ParsedLink): Promise<TalkSeries> => {
         id: `v:${link.id}`,
         kind: 'video',
         title: data.title,
-        items: [{ videoId: link.id, title: data.title, thumbnail: data.thumbnail, seconds: 0 }],
+        items: [{ videoId: link.id, title: data.title, thumbnail: data.thumbnail, seconds: 0, embeddable: data.embeddable !== false }],
         complete: true,
         addedAt: Date.now(),
     };

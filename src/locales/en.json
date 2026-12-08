@@ -1635,6 +1635,7 @@
       {
         "date": "December 9, 2026",
         "bullets": [
+          "Talks: videos that can't be played outside YouTube can be added too and open on YouTube where you left off; a link's start time (e.g. ?t=2127) is now used",
           "Duas from the Quran, the dua list and each dua can be pinned as shortcuts too"
         ]
       },
@@ -3214,6 +3215,8 @@
     "footnote": "Tap a number to type it. Prayers you answer \"Not prayed\" on a notification are added here on their own."
   },
   "talks": {
+    "notEmbeddable": "Its owner lets this video play only on YouTube.",
+    "openOnYouTube": "Open on YouTube",
     "title": "Talks",
     "linkLabel": "YouTube link",
     "linkPlaceholder": "YouTube video or playlist link",

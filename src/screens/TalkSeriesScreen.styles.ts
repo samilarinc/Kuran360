@@ -18,6 +18,46 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         player: {
             borderRadius: RADIUS.md,
         },
+        // In place of the player when YouTube won't play the video here
+        blocked: {
+            width: '100%',
+            aspectRatio: 16 / 9,
+            overflow: 'hidden',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: SPACING.md,
+            padding: SPACING.lg,
+            backgroundColor: '#000',
+        },
+        blockedImage: {
+            ...StyleSheet.absoluteFillObject,
+            opacity: 0.55,
+        },
+        blockedShade: {
+            ...StyleSheet.absoluteFillObject,
+            backgroundColor: 'rgba(0,0,0,0.45)',
+        },
+        blockedText: {
+            fontSize: FONT_SIZES.medium,
+            lineHeight: 22,
+            fontWeight: '600',
+            textAlign: 'center',
+            color: '#fff',
+        },
+        blockedButton: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: SPACING.sm,
+            minHeight: 44,
+            paddingHorizontal: SPACING.md,
+            borderRadius: RADIUS.md,
+            backgroundColor: theme.featured,
+        },
+        blockedButtonText: {
+            fontSize: 15,
+            fontWeight: '600',
+            color: theme.featuredText,
+        },
         nowPlaying: {
             paddingTop: SPACING.md,
             paddingBottom: SPACING.lg,
