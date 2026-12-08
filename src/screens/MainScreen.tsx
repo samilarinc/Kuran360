@@ -3,23 +3,11 @@ import { Alert, View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import {
-    Sparkles,
-    Search,
-    AudioLines,
-    Landmark,
-    Brain,
     BookOpen,
-    BookOpenText,
-    BookCheck,
-    Bookmark,
-    Compass,
-    HandHeart,
-    Moon,
     User,
     Settings,
     Info,
     ChevronRight,
-    MonitorPlay,
     Plus,
 } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
@@ -36,13 +24,15 @@ import { ShortcutsSheet } from '@/components/ShortcutsSheet';
 import { HAS_SPEECH, MENU_TOOLS } from '@/data/menuTools';
 import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
 import { recordToolUse } from '@/services/menuShortcuts';
+import { openHutbe } from '@/services/hutbe';
+import { ThreeMonthsCard } from '@/components/ThreeMonthsCard';
 
 
 /** The new data prompt is shown once per app launch, not every time the main screen opens */
 let dataUpdatePromptShown = false;
 
 interface MainScreenProps {
-    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'PrayerMenu' | 'HijriCalendar' | 'PrayerTimes' | 'QuranPage' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Talks', params?: any) => void;
+    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'PrayerTimes' | 'QuranPage' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Talks', params?: any) => void;
 }
 
 export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
@@ -72,43 +62,48 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
         });
     }, [onNavigate, t]);
 
+    /** A tile from the shared tool list (data/menuTools), so menus and shortcuts can't drift apart */
+    const tile = (id: string, onPress?: () => void): MenuTile => {
+        const tool = MENU_TOOLS[id];
+        return {
+            id,
+            title: t(tool.titleKey),
+            Icon: tool.Icon,
+            color: tool.tone === 'quran' ? theme.iconPrimary : theme.accent,
+            onPress: onPress ?? (() => onNavigate(tool.screen as any, tool.params)),
+        };
+    };
+
     const sections: { title: string; items: MenuTile[] }[] = [
 
         {
             title: t('mainScreen.sections.quran'),
             items: [
                 // Speech recognition runs in the browser (WebGPU/WASM) or natively (modules/quran-speech) on Android and iOS
-                ...(hasSpeech
-                    ? [{
-                        id: 'verse-finder', title: t('mainScreen.menu.verseFinder'),
-                        Icon: AudioLines, color: theme.iconPrimary, featured: true, onPress: () => onNavigate('VerseFinder'),
-                    }]
-                    : []),
-                { id: 'random-verse', title: t('mainScreen.menu.randomVerse'), Icon: Sparkles, color: theme.iconPrimary, onPress: () => onNavigate('RandomVerse') },
-                // Topic search runs in the browser or natively (modules/quran-speech); without it the search button opens the classic search directly
-                { id: 'search', title: t('mainScreen.menu.search'), Icon: Search, color: theme.iconPrimary, onPress: () => onNavigate(hasSpeech ? 'SearchMenu' : 'Search') },
-                ...(hasSpeech
-                    ? [
-                        { id: 'memorization', title: t('mainScreen.menu.memorization'), Icon: Brain, color: theme.iconPrimary, onPress: () => onNavigate('Memorization') },
-                    ]
-                    : []),
-                { id: 'quran-page', title: t('mainScreen.menu.quranPage'), Icon: BookOpen, color: theme.iconPrimary, onPress: () => onNavigate('QuranPage') },
-                { id: 'tafsir', title: t('mainScreen.menu.tafsir'), Icon: BookOpenText, color: theme.iconPrimary, onPress: () => onNavigate('Tafsir') },
-                { id: 'hatim', title: t('mainScreen.menu.hatim'), Icon: BookCheck, color: theme.iconPrimary, onPress: () => onNavigate('Hatim') },
+                ...(hasSpeech ? [{ ...tile('verse-finder'), featured: true }] : []),
+                // Topic search and verse finding by voice sit in Search; without speech it opens the classic search directly
+                tile('search'),
+                tile('random-verse'),
+                ...(hasSpeech ? [tile('memorization')] : []),
+                tile('quran-page'),
+                tile('hatim'),
                 // Saved verses and their notes
-                { id: 'bookmarks', title: t('mainScreen.menu.bookmarks'), Icon: Bookmark, color: theme.iconPrimary, onPress: () => onNavigate('Bookmarks') },
+                tile('bookmarks'),
             ],
         },
         {
+            // Prayer and its times, and the pilgrimage
             title: t('mainScreen.sections.worship'),
-            items: [
-                // The most used prayer screen, also reachable inside "Prayers and duas"
-                { id: 'prayer-times', title: t('mainScreen.menu.prayerTimes'), Icon: Landmark, color: theme.accent, onPress: () => onNavigate('PrayerTimes') },
-                { id: 'prayers', title: t('mainScreen.menu.prayers'), Icon: HandHeart, color: theme.accent, onPress: () => onNavigate('PrayerMenu') },
-                { id: 'umrah', title: t('mainScreen.menu.umrah'), Icon: Compass, color: theme.accent, onPress: () => onNavigate('UmrahMenu') },
-                { id: 'hijri-calendar', title: t('mainScreen.menu.hijriCalendar'), Icon: Moon, color: theme.accent, onPress: () => onNavigate('HijriCalendar') },
-                { id: 'talks', title: t('talks.title'), Icon: MonitorPlay, color: theme.accent, onPress: () => onNavigate('Talks') },
-            ],
+            items: [tile('prayer-times'), tile('qibla'), tile('kaza'), tile('hijri-calendar'), tile('umrah'), tile('zakat')],
+        },
+        {
+            title: t('mainScreen.sections.duaZikir'),
+            items: [tile('duas'), tile('zikirmatik'), tile('esmaul-husna')],
+        },
+        {
+            // Reading and watching to learn
+            title: t('mainScreen.sections.learn'),
+            items: [tile('tafsir'), tile('talks'), tile('hutbe', () => openHutbe(() => onNavigate('Hutbe'), t))],
         },
         {
             title: t('mainScreen.sections.app'),
@@ -164,6 +159,9 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                     </View>
                     <ChevronRight size={22} color={theme.featuredIcon} strokeWidth={2.5} />
                 </TouchableOpacity>
+
+                {/* The three holy months, only in their season */}
+                <ThreeMonthsCard onPress={() => onNavigate('ThreeMonths')} />
 
                 {/* Shortcuts: pinned tools, or while none is pinned the most opened; any tool, submenus' included */}
                 {shortcuts.hidden ? null : shortcuts.shown.length === 0 ? (

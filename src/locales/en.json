@@ -540,24 +540,22 @@
   "hatimScreen": {
     "visibilityLabel": "Who sees this hatim",
     "visibilityPublic": "Everyone",
-    "visibilityPrivate": "Only me",
-    "visibilityPublicHint": "Everyone can see it and take a juz.",
-    "visibilityPrivateHint": "Only you see it, to follow your own hatim.",
-    "private": " (Private)",
+    "visibilityPrivate": "Personal",
+    "private": "Private",
     "completed": "Completed",
     "locked": "Locked",
     "creator": "Created by: {{name}}",
     "juzProgress": "{{count}} / 30 Juz",
-    "empty": "No hatims yet. Be the first to create one!",
-    "createTitle": "Create a New Hatim",
-    "titlePlaceholder": "Hatim Title",
-    "descriptionPlaceholder": "Description (Optional)",
-    "setDeadline": "Set a Deadline",
-    "privateHatim": "Private Hatim",
-    "deadlineLabel": "Deadline",
-    "selectDateTime": "Select Date and Time",
+    "empty": "No hatims yet",
+    "createTitle": "New hatim",
+    "titlePlaceholder": "Hatim name",
+    "descriptionPlaceholder": "Description (optional)",
+    "setDeadline": "End date",
+    "selectDateTime": "Pick date and time",
     "cancel": "Cancel",
-    "create": "Create"
+    "create": "Create",
+    "selectDate": "Pick a date",
+    "newHatim": "New hatim"
   },
   "hutbeScreen": {
     "errorTitle": "Error",
@@ -747,7 +745,6 @@
     }
   },
   "prayerMenu": {
-    "title": "Prayers and Duas",
     "hutbeInfoTitle": "Info",
     "hutbeInfoMessage": "The latest sermon hasn't been uploaded yet.",
     "hutbeErrorTitle": "Error",
@@ -1552,7 +1549,6 @@
       "prayerTimes": "Prayer Times",
       "hutbe": "Friday Sermon",
       "duaList": "My Duas",
-      "prayers": "Prayers and Duas",
       "umrah": "Umrah",
       "zikirmatik": "Dhikr Counter",
       "hijriCalendar": "Hijri Calendar",
@@ -1562,6 +1558,8 @@
     "sections": {
       "quran": "Quran",
       "worship": "Worship",
+      "duaZikir": "Duas and Dhikr",
+      "learn": "Learn",
       "app": "App"
     },
     "footerQuote": "\"Read in the name of your Lord who created.\"",
@@ -1636,6 +1634,10 @@
       {
         "date": "December 9, 2026",
         "bullets": [
+          "The three holy months: a main menu card from Rajab to the Eid with the holy nights, a khatm plan by Laylat al-Qadr, a fasting calendar and an iftar/sahur countdown in Ramadan",
+          "A page for each holy night: its verses, the Laylat al-Qadr dua and a greeting card to share",
+          "A fitra and zakat calculator",
+          "The main menu is regrouped into Worship, Duas and Dhikr and Learn; the Prayers and duas submenu is gone, so everything is one tap closer",
           "Confirmations and alerts on the web open in the app's own window instead of the browser's box, and alerts that never showed on the web now appear",
           "The Video notebook tells playlists and single videos apart: a playlist's video count or a video's length on its picture; removing is under Edit in the list",
           "The Video notebook has a new look: the video you watch sits in a green cover, and a playlist's progress bar is split by its episodes' lengths",
@@ -1647,7 +1649,11 @@
           "Removing a video or playlist from the Video notebook now deletes its notes and marks too; a shorter note hint",
           "Talks is now the Video notebook, for any YouTube video or playlist; the video and series names sit under the player, so long names fit on phones",
           "Talks: videos that can't be played outside YouTube can be added too and open on YouTube where you left off; a link's start time (e.g. ?t=2127) is now used",
-          "Duas from the Quran, the dua list and each dua can be pinned as shortcuts too"
+          "Duas from the Quran, the dua list and each dua can be pinned as shortcuts too",
+          "Personal hatim: read page by page and see how many pages a day you need",
+          "The three months reading plan is now a personal hatim in Hatims; Continue reading opens the page view",
+          "Sharing a kandil greeting card works in the browser again",
+          "Hatims redesigned: a personal hatim sits on a green card with its daily pages and juz-by-juz progress; shared hatims show which of the 30 juz are taken and read at a glance; picking an end day for a new personal hatim shows the pages a day it takes"
         ]
       },
       {
@@ -3296,5 +3302,118 @@
     "moveUp": "Move {{title}} up",
     "moveDown": "Move {{title}} down",
     "hide": "Hide from the main menu"
+  },
+  "threeMonths": {
+    "title": "The three months",
+    "startsIn": "The three months begin in {{count}} days",
+    "startsTomorrow": "The three months begin tomorrow",
+    "monthDay": "Day {{day}} of {{month}}",
+    "span": "{{from}} – {{to}}",
+    "offSeason": "The three months haven't begun.",
+    "tonight": "Tonight: {{name}}",
+    "tomorrowNight": "Tomorrow night: {{name}}",
+    "nextIn": "{{name}}: {{count}} days to go",
+    "tonightShort": "Tonight",
+    "tomorrowNightShort": "Tomorrow night",
+    "daysAway": "{{count}} days",
+    "toIftar": "To iftar",
+    "toSahur": "To sahur",
+    "kandils": "Holy nights",
+    "evening": "Evening of {{date}}",
+    "planTitle": "Khatm",
+    "planStart": "Start",
+    "planPage": "Page {{page}} / {{total}}",
+    "planOnTrack": "On track",
+    "planBehind": "{{count}} pages behind",
+    "planDone": "Khatm complete",
+    "planToday": "Up to page {{page}} today",
+    "planContinue": "Continue reading",
+    "planEnd": "End the plan",
+    "fastsTitle": "Fasts",
+    "fastCount": "{{count}} days fasted this month",
+    "ramadanCount": "{{count}} days fasted, {{missed}} to make up",
+    "mark_fasted": "fasted",
+    "mark_missed": "missed",
+    "mark_none": "not marked",
+    "share": "Share",
+    "fastShare": "I fasted {{count}} days in the three holy months.",
+    "verses": "Verses of the night",
+    "verseRef": "Surah {{surah}}, verse {{verse}}",
+    "qadrDuaTitle": "The dua of Laylat al-Qadr",
+    "qadrDuaReading": "Allahumma innaka 'afuwwun tuhibbul-'afwa fa'fu 'anni",
+    "qadrDuaMeaning": "O Allah, You are Pardoning and love to pardon, so pardon me.",
+    "dhikr": "Dhikr counter",
+    "cardTitle": "Greeting card",
+    "cardShare": "Share the card",
+    "about": {
+      "regaib": "The first Friday night of Rajab, the first holy night of the three months: a start to preparing for the months ahead with prayer, repentance and worship.",
+      "miraj": "The night the Prophet was taken from al-Masjid al-Haram to al-Masjid al-Aqsa (Isra) and raised to the heavens (Mi'raj). The five daily prayers were made obligatory on this journey.",
+      "berat": "The fifteenth night of Sha'ban, kept alive with repentance and prayer in hope of forgiveness.",
+      "qadr": "The night the Quran began to be revealed. By Surah al-Qadr it is better than a thousand months; it is sought in the last ten days of Ramadan and kept on the 27th night."
+    },
+    "ramadanEnd": "End of Ramadan",
+    "pitchPages_one": "{{count}} page a day",
+    "pitchPages_other": "{{count}} pages a day",
+    "pitchUntil": "Khatm by {{date}}",
+    "planTarget": "{{name}}, {{date}}",
+    "wishes": {
+      "regaib": [
+        "A blessed Night of Raghaib, the first glad tiding of the three months.",
+        "May our Lord grant us a full share of this night's mercy.",
+        "May your heart be at peace and your prayers answered."
+      ],
+      "miraj": [
+        "A blessed Night of Mi'raj; may prayer be our ascension too.",
+        "May the heavens open tonight and your prayers rise high.",
+        "May our Lord lift our hearts closer to Him."
+      ],
+      "berat": [
+        "A blessed Night of Bara'ah; may we be among those forgiven.",
+        "On this night of open doors of pardon, may we be cleared of our sins.",
+        "Remember me in your prayers tonight."
+      ],
+      "qadr": [
+        "May this night, better than a thousand months, bless your whole life.",
+        "A blessed Laylat al-Qadr; may the light of the Quran guide our way.",
+        "O Allah, You are Pardoning and love to pardon, so pardon us."
+      ]
+    },
+    "cardOwn": "My own message",
+    "cardOwnPlaceholder": "Write your message",
+    "planHatim": {
+      "qadr": "Laylat al-Qadr hatim",
+      "ramadanEnd": "Ramadan hatim"
+    }
+  },
+  "zakat": {
+    "title": "Fitra and zakat",
+    "fitre": "Fitra",
+    "zakat": "Zakat",
+    "people": "People",
+    "fewer": "One fewer",
+    "more": "One more",
+    "fitreTotal": "Total fitra",
+    "fields": {
+      "cash": "Cash and bank",
+      "goldGrams": "Gold",
+      "goldPrice": "Price of a gram of gold",
+      "other": "Currency, receivables and trade goods",
+      "debts": "Debts"
+    },
+    "zakatDue": "Zakat due",
+    "belowNisab": "Below the nisab ({{nisab}})",
+    "fitrePerPerson": "Fitra per person",
+    "fitreNotYet": "Not announced",
+    "goldPriceLoading": "Loading…",
+    "rate": "Rate",
+    "ratePercent": "{{value}}%",
+    "rateDown": "Lower the rate",
+    "rateUp": "Raise the rate"
+  },
+  "personalHatim": {
+    "deleteTitle": "Delete hatim",
+    "delete": "Delete",
+    "pagesRead": "Pages read",
+    "ofPages": "/ {{total}} pages"
   }
 }
