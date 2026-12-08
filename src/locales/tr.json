@@ -1624,6 +1624,12 @@
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
       {
+        "date": "8 Aralık 2026",
+        "bullets": [
+          "Yol haritasında GitHub'daki açık hata bildirimleri ve fikirler görünüyor; GitHub'da doğrudan konu da açabilirsin"
+        ]
+      },
+      {
         "date": "7 Aralık 2026",
         "bullets": [
           "iPhone'da Ayet Shazam, ezber kontrolü, zikri sesle sayma ve konu arama geri geldi"
@@ -3128,6 +3134,18 @@
     "feedbackTitle": "Sıradaki adımı sen söyle",
     "feedbackText": "Eksik bulduğun bir şey ya da bir fikrin mi var? Yaz; yol haritası okuyanlarla şekilleniyor.",
     "feedbackButton": "Bize yaz",
+    "issuesTitle": "Şu an konuşulanlar",
+    "issuesNote": "GitHub'da açık olan hata bildirimleri ve fikirler. Dokununca konuşma GitHub'da açılır.",
+    "issuesEmpty": "Bu konuda açık bir bildirim yok.",
+    "issuesAll": "GitHub'daki tüm konular ({{count}} açık)",
+    "issueLabel": "#{{number}} GitHub'da aç: {{title}}",
+    "githubButton": "GitHub'da konu aç",
+    "githubHint": "GitHub hesabın varsa konuyu kendin açıp gelişmesini takip edebilirsin.",
+    "githubIssueIntro": "Ne oldu ya da ne öneriyorsun? Hata ise hangi ekranda, hangi adımlarla olduğunu yazarsan çok yardımcı olur.",
+    "issueKind": {
+      "bug": "Hata",
+      "idea": "Fikir"
+    },
     "area": {
       "quran": "Kur'an",
       "listening": "Dinleme",

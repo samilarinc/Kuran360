@@ -1627,6 +1627,12 @@
     "updatesSectionTitle": "Release Notes",
     "updates": [
       {
+        "date": "December 8, 2026",
+        "bullets": [
+          "The roadmap shows the open bug reports and ideas from GitHub, and you can open an issue there directly"
+        ]
+      },
+      {
         "date": "December 7, 2026",
         "bullets": [
           "Verse Shazam, the memorization check, dhikr counting by voice and topic search are back on iPhone"
@@ -3130,6 +3136,18 @@
     "feedbackTitle": "Tell us the next step",
     "feedbackText": "Missing something, or have an idea? Write to us; the roadmap is shaped by the people who read it.",
     "feedbackButton": "Write to us",
+    "issuesTitle": "Under discussion",
+    "issuesNote": "Open bug reports and ideas on GitHub. Tap one to open the conversation there.",
+    "issuesEmpty": "No open reports on this topic.",
+    "issuesAll": "All issues on GitHub ({{count}} open)",
+    "issueLabel": "Open #{{number}} on GitHub: {{title}}",
+    "githubButton": "Open an issue on GitHub",
+    "githubHint": "With a GitHub account you can open the issue yourself and follow how it goes.",
+    "githubIssueIntro": "What happened, or what do you suggest? For a bug, the screen and the steps that led to it help a lot.",
+    "issueKind": {
+      "bug": "Bug",
+      "idea": "Idea"
+    },
     "area": {
       "quran": "Quran",
       "listening": "Listening",
