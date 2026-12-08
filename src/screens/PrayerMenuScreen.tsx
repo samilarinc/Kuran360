@@ -2,7 +2,7 @@ import React from 'react';
 import { Alert, Platform, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { BookHeart, CircleDot, Landmark, Navigation2, Scroll, Sparkle } from 'lucide-react-native';
+import { BookHeart, CalendarCheck, CircleDot, Landmark, Navigation2, Scroll, Sparkle } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { MenuTileGrid, type MenuTile } from '@/components/MenuTileGrid';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -53,6 +53,13 @@ export const PrayerMenuScreen: React.FC<PrayerMenuScreenProps> = ({ navigation }
             Icon: BookHeart,
             color: theme.accent,
             onPress: () => navigation.navigate('Duas'),
+        },
+        {
+            id: 'kaza',
+            title: t('kaza.title'),
+            Icon: CalendarCheck,
+            color: theme.accent,
+            onPress: () => navigation.navigate('Kaza'),
         },
         {
             id: 'zikirmatik',

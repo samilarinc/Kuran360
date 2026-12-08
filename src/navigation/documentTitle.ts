@@ -34,6 +34,7 @@ const TITLE_KEYS: Record<string, string> = {
     VerseFinder: 'verseFinder.title',
     Memorization: 'memorization.title',
     Zikirmatik: 'zikirmatik.title',
+    Kaza: 'kaza.title',
     EsmaulHusna: 'esmaulHusna.title',
     Duas: 'duas.title',
     QuranDuas: 'quranDuas.title',
