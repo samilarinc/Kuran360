@@ -19,7 +19,6 @@ interface PaginatedVerseViewProps {
     verses: VerseType[];
     initialVerseIndex?: number;
     /** Passed to each Verse: show only the translations */
-    translationOnly?: boolean;
     onVerseChange?: (verseIndex: number) => void;
     navigation?: any;
 }
@@ -27,7 +26,6 @@ interface PaginatedVerseViewProps {
 export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(({
     verses,
     initialVerseIndex = 0,
-    translationOnly = false,
     onVerseChange,
     navigation,
 }) => {
@@ -396,7 +394,6 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
                                         surahVerseCount={verses.length}
                                         showBookmarkButton
                                         navigation={navigation}
-                                        translationOnly={translationOnly}
                                     />
                                 </ScrollView>
                             </View>

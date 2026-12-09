@@ -468,9 +468,14 @@
     "loadingVerses": "Loading verses...",
     "loadingNote": "(This only happens once)",
     "decreaseFontSize": "Decrease text size",
-    "increaseFontSize": "Increase text size",
-    "translationOnly": "Show only the translation",
-    "showArabic": "Show the Arabic text"
+    "increaseFontSize": "Increase text size"
+  },
+  "mealReader": {
+    "title": "Read Translation",
+    "byPage": "Page",
+    "bySurah": "Surah",
+    "byVerse": "By verse",
+    "flowing": "Flowing"
   },
   "quranPageScreen": {
     "playPage": "Listen to the page",
@@ -1499,7 +1504,6 @@
       "wordRootsTitle": "Word Roots",
       "wordRootsWarning": "Turn on one of the word translation views first.",
       "tajweedColorsTitle": "Colored Tajweed",
-      "translationOnlyTitle": "Translation Only",
       "paginatedViewTitle": "Paginated View",
       "arabicVerseNumbersTitle": "Arabic Verse Numbers"
     },
@@ -1542,6 +1546,7 @@
       "memorization": "Memorization Check",
       "tafsir": "Tafsir",
       "quranPage": "Page View",
+      "mealReader": "Read Translation",
       "settings": "Settings",
       "profile": "Profile",
       "hatim": "Hatims",
@@ -1634,6 +1639,9 @@
       {
         "date": "December 9, 2026",
         "bullets": [
+          "Read Translation in the Quran menu: read a translation on its own, page by page or surah by surah, by verse or as flowing text; it remembers where you left off",
+          "Removed the Translation Only mode, along with its book button in the surah top bar",
+          "On a hatim page, Edit and Report moved from the top bar to just below the hatim details",
           "The three holy months: a main menu card from Rajab to the Eid with the holy nights, a khatm plan by Laylat al-Qadr, a fasting calendar and an iftar/sahur countdown in Ramadan",
           "A page for each holy night: its verses, the Laylat al-Qadr dua and a greeting card to share",
           "A fitra and zakat calculator",
@@ -1654,7 +1662,8 @@
           "The three months reading plan is now a personal hatim in Hatims; Continue reading opens the page view",
           "Sharing a kandil greeting card works in the browser again",
           "Hatims redesigned: a personal hatim sits on a green card with its daily pages and juz-by-juz progress; shared hatims show which of the 30 juz are taken and read at a glance; picking an end day for a new personal hatim shows the pages a day it takes",
-          "Kandil app icon: a lamp hung from a crescent, in Settings > App icon"
+          "Kandil app icon: a lamp hung from a crescent, in Settings > App icon",
+          "Tafsir moved to the Quran section of the main menu"
         ]
       },
       {

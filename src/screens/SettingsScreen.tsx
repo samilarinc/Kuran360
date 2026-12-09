@@ -320,15 +320,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                     {settings.tajweedColors && <TajweedLegendRow iconColor={iconColor} />}
 
                     <SettingItem
-                        title={t('settingsScreen.items.translationOnlyTitle')}
-                        value={settings.translationOnlyMode}
-                        onValueChange={(value) => updateSettings({ translationOnlyMode: value })}
-                        icon={<BookOpenText size={16} color={iconColor} />}
-                        iconColor={iconColor}
-                        theme={theme}
-                    />
-
-                    <SettingItem
                         title={t('settingsScreen.items.paginatedViewTitle')}
                         value={settings.usePaginatedView}
                         onValueChange={(value) => updateSettings({ usePaginatedView: value })}
