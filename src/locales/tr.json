@@ -1647,6 +1647,7 @@
       {
         "date": "9 Aralık 2026",
         "bullets": [
+          "Siyer eklendi: Peygamberimizin hayatı Mekke'den Vedâ'ya zaman çizelgesi olarak, her olayın TDV İslâm Ansiklopedisi kaynağıyla. Hicri takvimde o güne denk gelen olaylar da görünüyor",
           "Güncellemeleri denetle artık Play Store'daki yeni sürümleri de görüyor; varsa dokununca mağaza açılıyor",
           "Yeni sürüm indiğinde ana menüde \"Güncelleme hazır\" şeridi çıkıyor; dokununca hemen geçiliyor. Ayarlar'da da Güncellemeleri denetle var",
           "Okuyucu seçici artık yalnızca ayet okunan ekranlarda üst barda",
@@ -3153,6 +3154,20 @@
       "71_26": "Uzun davetinin sonunda; anne-babası ve müminler için bağışlanma",
       "113_1": "Felak suresi: sabahın Rabbine sığınma",
       "114_1": "Nâs suresi: insanların Rabbine, vesveseciden sığınma"
+    }
+  },
+  "siyer": {
+    "title": "Siyer",
+    "approx": "y. {{year}}",
+    "hijriYear": "H. {{year}}",
+    "source": "TDV İslâm Ansiklopedisi",
+    "today": "Bugün siyerde",
+    "onThisDay": "Siyerde bu gün",
+    "periods": {
+      "beforeProphethood": "Peygamberlikten önce",
+      "mecca": "Mekke dönemi",
+      "hijra": "Hicret",
+      "medina": "Medine dönemi"
     }
   },
   "moderation": {
