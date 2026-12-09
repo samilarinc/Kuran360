@@ -218,6 +218,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
   return (
     <SafeAreaView edges={['left', 'right']} style={common.container}>
       <AppHeader
+        showReciter
         title={subtitle}
         showBackButton
         onBackPress={() => navigation.goBack()}

@@ -465,9 +465,15 @@
     "loadingVerses": "Ayetler yükleniyor...",
     "loadingNote": "(Bu işlem sadece bir kez yapılır)",
     "decreaseFontSize": "Yazıyı küçült",
-    "increaseFontSize": "Yazıyı büyüt",
-    "translationOnly": "Sadece meali göster",
-    "showArabic": "Arapça metni göster"
+    "increaseFontSize": "Yazıyı büyüt"
+  },
+  "mealReader": {
+    "title": "Meal Oku",
+    "settings": "Okuma ayarları",
+    "byPage": "Sayfa",
+    "bySurah": "Sure",
+    "byVerse": "Ayet ayet",
+    "flowing": "Akıcı"
   },
   "quranPageScreen": {
     "playPage": "Sayfayı dinle",
@@ -1496,7 +1502,6 @@
       "wordRootsTitle": "Kelime Kökleri",
       "wordRootsWarning": "Önce kelime çevirilerinden birini açın.",
       "tajweedColorsTitle": "Renkli Tecvit",
-      "translationOnlyTitle": "Sadece Meal",
       "paginatedViewTitle": "Sayfalı Görünüm",
       "arabicVerseNumbersTitle": "Arapça Durak Numaraları"
     },
@@ -1539,6 +1544,7 @@
       "memorization": "Ezber Kontrolü",
       "tafsir": "Tefsir",
       "quranPage": "Sayfa Görünümü",
+      "mealReader": "Meal Oku",
       "settings": "Ayarlar",
       "profile": "Profil",
       "hatim": "Hatimler",
@@ -1631,6 +1637,11 @@
       {
         "date": "9 Aralık 2026",
         "bullets": [
+          "Okuyucu seçici artık yalnızca ayet okunan ekranlarda üst barda",
+          "Meal Oku'da alt çubuk sadeleşti: meal, sayfa/sure ve dizilim ayar tuşundan açılan panelde",
+          "Kur'an menüsünde Meal Oku: seçtiğin meali tek başına, sayfa sayfa ya da sure sure oku; ayet ayet veya akıcı paragraf, kaldığın yer saklanıyor",
+          "Sadece Meal modu kaldırıldı; sure ekranının üst barındaki kitap düğmesi de gitti",
+          "Hatim sayfasında Düzenle ve Bildir üst bardan çıktı, hatim bilgilerinin altına taşındı",
           "Üç aylar: ana menüde Recep'ten Bayram'a kadar görünen kart; kandil geceleri, Kadir Gecesi'ne kadar hatim planı, oruç takvimi ve Ramazan'da iftar/sahur sayacı",
           "Her kandil için sayfa: gecenin ayetleri, Kadir Gecesi duası ve paylaşılabilir tebrik kartı",
           "Fitre ve zekât hesaplayıcı",
@@ -1651,7 +1662,8 @@
           "Üç aylar hatim planı artık şahsi hatim olarak Hatimler'de; okumaya devam et sayfa görünümünde açılır",
           "Kandil tebrik kartı paylaşımı tarayıcıda düzeldi",
           "Hatimler yeni görünümde: şahsi hatim yeşil kartta günlük sayfa hedefi ve cüz cüz ilerlemeyle; toplu hatimlerde 30 cüzün hangisinin alındığı ve okunduğu tek bakışta; yeni şahsi hatimde bitiş günü seçerken günde kaç sayfa gerektiği",
-          "Kandil simgesi: hilalden asılı bir kandil, Ayarlar > Uygulama simgesi'nde"
+          "Kandil simgesi: hilalden asılı bir kandil, Ayarlar > Uygulama simgesi'nde",
+          "Tefsir ana menüde Kur'an bölümüne taşındı"
         ]
       },
       {

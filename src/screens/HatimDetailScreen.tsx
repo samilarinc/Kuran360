@@ -346,28 +346,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
                 onBackPress={() => navigation.goBack()}
                 showHomeButton={true}
                 onHomePress={() => navigation.navigate('Main')}
-            >
-                {canManageHatim(hatim, user?.uid) && (
-                    <AppButton
-                        title={t('hatimDetailScreen.edit')}
-                        onPress={openEditModal}
-                        variant="translucent"
-                        shape="pill"
-                        size="small"
-                        style={{ marginLeft: SPACING.xs }}
-                    />
-                )}
-                {hatim.creatorId !== user?.uid && (
-                    <AppButton
-                        title={t('moderation.report')}
-                        onPress={openReportMenu}
-                        variant="translucent"
-                        shape="pill"
-                        size="small"
-                        style={{ marginLeft: SPACING.xs }}
-                    />
-                )}
-            </AppHeader>
+            />
 
             <ScrollView contentContainerStyle={{ padding: SPACING.lg }}>
                 <HatimStatsCard
@@ -377,6 +356,29 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
                     timeLeft={timeLeft}
                     formattedDeadline={hatim.deadline ? formatDate(hatim.deadline) : null}
                 />
+
+                {(canManageHatim(hatim, user?.uid) || hatim.creatorId !== user?.uid) && (
+                    <View style={[styles.actionButtonRow, { justifyContent: 'flex-end', marginBottom: SPACING.md }]}>
+                        {canManageHatim(hatim, user?.uid) && (
+                            <AppButton
+                                title={t('hatimDetailScreen.edit')}
+                                onPress={openEditModal}
+                                variant="outline"
+                                shape="pill"
+                                size="small"
+                            />
+                        )}
+                        {hatim.creatorId !== user?.uid && (
+                            <AppButton
+                                title={t('moderation.report')}
+                                onPress={openReportMenu}
+                                variant="ghost"
+                                shape="pill"
+                                size="small"
+                            />
+                        )}
+                    </View>
+                )}
 
                 <HatimPartsGrid
                     parts={hatim.parts}

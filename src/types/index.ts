@@ -64,7 +64,6 @@ export interface AppSettings {
   showWordRoots: boolean; // word roots: tinted word chips, root on the hover card, tap to open the root
   tajweedColors: boolean; // colored tajweed in the verse's Arabic text (services/tajweed.ts)
   usePaginatedView: boolean;
-  translationOnlyMode: boolean; // surah reading shows only the translations (no Arabic, transliteration or word boxes)
   theme: ThemePreference;
   audioTrackingEnabled: boolean;
   wordTrackingEnabled: boolean; // Highlight the word being recited (reciters with word timings only)
@@ -82,6 +81,13 @@ export interface AppSettings {
   quranPageFontSize: number; // Arabic text size (px) in the mushaf page view
   surahFontSize: number; // Arabic text size (px) in the surah (verse list) view
   quranPageTranslation: string; // translation shown below verses in the page view; '' = none, see WORD_BY_WORD_TRANSLATION_ID
+  // Meal Oku: reading one translation on its own, by mushaf page or by surah
+  mealReaderTranslation: string; // '' = the favorite translation
+  mealReaderMode: 'page' | 'surah';
+  mealReaderLayout: 'verses' | 'flow'; // each verse its own paragraph, or one flowing paragraph
+  mealReaderFontSize: number;
+  mealReaderPage: number; // where the reader was, per mode
+  mealReaderSurah: number;
   verseNumberStyle: 'latin' | 'arabic'; // digit style used for ayet numbers throughout the app
   tafsirSource: string; // TafsirSourceId (services/tafsir.ts) the verse's tafsir button opens
   // Prayer times

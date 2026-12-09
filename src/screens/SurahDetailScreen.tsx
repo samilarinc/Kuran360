@@ -5,8 +5,6 @@ import { FontSizeToggle } from '@msarinc/ui';
 import { Verse } from '@/components/Verse';
 import { PaginatedVerseView } from '@/components/PaginatedVerseView';
 import { AppHeader } from '@/components/AppHeader';
-import { HeaderIconButton } from '@/components/HeaderIconButton';
-import { BookOpenText } from 'lucide-react-native';
 import { LoadingView } from '@/components/LoadingView';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -280,7 +278,6 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
         surahVerseCount={surah.verses.length > 0 ? surah.verses.length : surah.verseCount}
         showBookmarkButton
         navigation={navigation}
-        translationOnly={settings.translationOnlyMode}
       />
     </View>
   );
@@ -301,20 +298,13 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
       ) : (
         <>
           <AppHeader
+            showReciter
             title={surah.arabicName}
             subtitle={`${getSurahName(t, surah)} • ${t('surahInfo.verseCount', { count: surah.verseCount })} • ${t(`surahInfo.${surah.revelationPlace}`)}`}
             showBackButton={true}
             onBackPress={() => navigation.goBack()}
             showHomeButton={true}
             onHomePress={() => navigation.navigate('Main')}
-            extraControls={
-              <HeaderIconButton
-                icon={BookOpenText}
-                active={settings.translationOnlyMode}
-                accessibilityLabel={t(settings.translationOnlyMode ? 'surahDetailScreen.showArabic' : 'surahDetailScreen.translationOnly')}
-                onPress={() => updateSettings({ translationOnlyMode: !settings.translationOnlyMode })}
-              />
-            }
             fontSizeToggle={
               <FontSizeToggle
                 onDecrease={decreaseFontSize}
@@ -334,7 +324,6 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
             <PaginatedVerseView
               verses={surah.verses}
               initialVerseIndex={currentPaginatedIndex}
-              translationOnly={settings.translationOnlyMode}
               onVerseChange={handleVerseChange}
               navigation={navigation}
             />
@@ -358,7 +347,6 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
                     surahVerseCount={surah.verses.length > 0 ? surah.verses.length : surah.verseCount}
                     showBookmarkButton
                     navigation={navigation}
-                    translationOnly={settings.translationOnlyMode}
                   />
                 </View>
               ))}
