@@ -476,6 +476,7 @@
     "checking": "Denetleniyor…",
     "downloading": "Güncelleme indiriliyor…",
     "upToDate": "Uygulama güncel",
+    "storeAvailable": "Mağazada yeni sürüm var, güncelle",
     "error": "Denetlenemedi, tekrar dene",
     "ready": "Güncelleme hazır",
     "restart": "Yeniden başlat"
@@ -1652,6 +1653,7 @@
         "date": "9 Aralık 2026",
         "bullets": [
           "Şadırvan Bul eklendi: yakındaki şadırvanları liste ya da haritada gör, temizlik ve abdest rahatlığına puan ver, yeni şadırvan ekleyip yakındaki camiye bağla",
+          "Güncellemeleri denetle artık Play Store'daki yeni sürümleri de görüyor; varsa dokununca mağaza açılıyor",
           "Yeni sürüm indiğinde ana menüde \"Güncelleme hazır\" şeridi çıkıyor; dokununca hemen geçiliyor. Ayarlar'da da Güncellemeleri denetle var",
           "Okuyucu seçici artık yalnızca ayet okunan ekranlarda üst barda",
           "Meal Oku'da alt çubuk sadeleşti: meal, sayfa/sure ve dizilim ayar tuşundan açılan panelde",

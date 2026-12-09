@@ -479,6 +479,7 @@
     "checking": "Checking…",
     "downloading": "Downloading the update…",
     "upToDate": "The app is up to date",
+    "storeAvailable": "New version in the store, update",
     "error": "Couldn't check, try again",
     "ready": "Update ready",
     "restart": "Restart"
@@ -1655,6 +1656,7 @@
         "date": "December 9, 2026",
         "bullets": [
           "New: Find Ablution Fountains: see nearby fountains as a list or on a map, rate cleanliness and ease of ablution, and add new ones linked to a nearby mosque",
+          "Check for updates now also sees new versions on Google Play; tap to open the store",
           "When a new version has downloaded, an \"Update ready\" strip shows on the main menu; tap it to switch right away. Settings also has Check for updates",
           "The reciter picker now shows in the top bar only on screens that recite verses",
           "Read Translation has a cleaner bottom bar: translation, page/surah and layout are in the settings panel",

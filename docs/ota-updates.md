@@ -65,3 +65,13 @@ curl -si https://kuran360.com/ota/manifest -H 'expo-platform: android' -H "expo-
 
 Publish again from the earlier commit (`git switch --detach <commit>` in a worktree, then the script). Phones move to
 whatever manifest is newest for their runtime version.
+
+## Store builds in "Check for updates"
+
+An update only reaches builds with the same runtime version, so a phone on an older native build needs the store.
+The settings' "Check for updates" reads `public/app-versions.json` from kuran360.com: per platform, the runtime
+versions released to the store, oldest first. When the phone's runtime is in the list but not last, the row says a new
+version is in the store and opens it. A runtime missing from the list is treated as newer and never asked to update.
+
+Once Play approves a new AAB whose runtime version changed, append its runtime (`npx expo-fingerprint fingerprint:generate`
+hash, or the folder name `scripts/publish_ota.mjs` uploads to) to `android.runtimes` and deploy the web site.

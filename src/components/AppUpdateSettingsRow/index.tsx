@@ -9,10 +9,14 @@ const STATUS_KEYS: Record<AppUpdateStatus, string> = {
     checking: 'appUpdate.checking',
     downloading: 'appUpdate.downloading',
     upToDate: 'appUpdate.upToDate',
+    storeAvailable: 'appUpdate.storeAvailable',
     error: 'appUpdate.error',
 };
 
-/** "Check for updates" in the settings: downloads a newer version and restarts into it; its title shows how it went */
+/**
+ * "Check for updates" in the settings: downloads a newer version and restarts into it, or points to the store when only
+ * a new store build would bring it; its title shows how it went
+ */
 export const AppUpdateSettingsRow: React.FC<{ color: string }> = ({ color }) =>
     APP_UPDATES_ENABLED ? <Row color={color} /> : null;
 
