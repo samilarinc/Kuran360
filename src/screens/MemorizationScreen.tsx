@@ -208,6 +208,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
 
     const header = (
         <AppHeader
+            showReciter
             title={t('memorization.title')}
             showBackButton={true}
             onBackPress={() => navigation.goBack()}

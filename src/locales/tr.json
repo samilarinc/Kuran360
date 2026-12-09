@@ -469,6 +469,7 @@
   },
   "mealReader": {
     "title": "Meal Oku",
+    "settings": "Okuma ayarları",
     "byPage": "Sayfa",
     "bySurah": "Sure",
     "byVerse": "Ayet ayet",
@@ -1636,6 +1637,8 @@
       {
         "date": "9 Aralık 2026",
         "bullets": [
+          "Okuyucu seçici artık yalnızca ayet okunan ekranlarda üst barda",
+          "Meal Oku'da alt çubuk sadeleşti: meal, sayfa/sure ve dizilim ayar tuşundan açılan panelde",
           "Kur'an menüsünde Meal Oku: seçtiğin meali tek başına, sayfa sayfa ya da sure sure oku; ayet ayet veya akıcı paragraf, kaldığın yer saklanıyor",
           "Sadece Meal modu kaldırıldı; sure ekranının üst barındaki kitap düğmesi de gitti",
           "Hatim sayfasında Düzenle ve Bildir üst bardan çıktı, hatim bilgilerinin altına taşındı",

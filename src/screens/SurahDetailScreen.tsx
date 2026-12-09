@@ -298,6 +298,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
       ) : (
         <>
           <AppHeader
+            showReciter
             title={surah.arabicName}
             subtitle={`${getSurahName(t, surah)} • ${t('surahInfo.verseCount', { count: surah.verseCount })} • ${t(`surahInfo.${surah.revelationPlace}`)}`}
             showBackButton={true}

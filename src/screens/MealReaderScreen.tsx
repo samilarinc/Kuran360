@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, Modal, Pressable, StyleSheet } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SlidersHorizontal } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { FontSizeToggle } from '@msarinc/ui';
 import { AppHeader } from '@/components/AppHeader';
@@ -14,6 +15,7 @@ import { loadSurah } from '@/data/quranData';
 import { getJuzForPage, getJuzStartPage, getVerseRangesForPage, TOTAL_JUZ, TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { formatVerseNumber } from '@/utils/numerals';
+import { SPACING } from '@/theme';
 import { createStyles as createPageStyles } from './QuranPageScreen.styles';
 import { createStyles } from './MealReaderScreen.styles';
 
@@ -58,6 +60,9 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
     const [loading, setLoading] = useState(true);
     const [pageInput, setPageInput] = useState(String(settings.mealReaderPage));
     const [pickerVisible, setPickerVisible] = useState(false);
+    const [settingsVisible, setSettingsVisible] = useState(false);
+    const closeSettings = () => setSettingsVisible(false);
+    const insets = useSafeAreaInsets();
 
     useEffect(() => {
         let cancelled = false;
@@ -134,7 +139,7 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
     const verseNumber = (verse: VerseType) => formatVerseNumber(verse.number, settings.verseNumberStyle);
 
     const segmented = <T extends string>(options: { value: T; label: string }[], value: T, onChange: (v: T) => void) => (
-        <View style={[common.segmented, common.flex1]} accessibilityRole="radiogroup">
+        <View style={common.segmented} accessibilityRole="radiogroup">
             {options.map(option => {
                 const selected = option.value === value;
                 return (
@@ -220,25 +225,34 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
                     <Text style={common.textStrong}>{t('quranPageScreen.previousPage')}</Text>
                 </TouchableOpacity>
 
-                {mode === 'page' ? (
-                    <TextInput
-                        style={pageStyles.pageInput}
-                        value={pageInput}
-                        onChangeText={setPageInput}
-                        onSubmitEditing={handlePageInputSubmit}
-                        onBlur={handlePageInputSubmit}
-                        keyboardType="number-pad"
-                        placeholder={`1-${TOTAL_MUSHAF_PAGES}`}
-                        placeholderTextColor={theme.textSecondary}
-                    />
-                ) : (
-                    <SelectBox
-                        style={styles.surahPicker}
-                        options={surahOptions}
-                        value={String(position)}
-                        onChange={surah => goTo(Number(surah))}
-                    />
-                )}
+                <View style={styles.pagerCenter}>
+                    {mode === 'page' ? (
+                        <TextInput
+                            style={pageStyles.pageInput}
+                            value={pageInput}
+                            onChangeText={setPageInput}
+                            onSubmitEditing={handlePageInputSubmit}
+                            onBlur={handlePageInputSubmit}
+                            keyboardType="number-pad"
+                            placeholder={`1-${TOTAL_MUSHAF_PAGES}`}
+                            placeholderTextColor={theme.textSecondary}
+                        />
+                    ) : (
+                        <SelectBox
+                            style={common.flex1}
+                            options={surahOptions}
+                            value={String(position)}
+                            onChange={surah => goTo(Number(surah))}
+                        />
+                    )}
+                    <TouchableOpacity
+                        style={styles.settingsButton}
+                        onPress={() => setSettingsVisible(true)}
+                        accessibilityLabel={t('mealReader.settings')}
+                    >
+                        <SlidersHorizontal size={18} color={theme.text} />
+                    </TouchableOpacity>
+                </View>
 
                 <TouchableOpacity
                     style={[pageStyles.pagerButton, position >= lastPosition && common.disabled]}
@@ -249,34 +263,50 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
                 </TouchableOpacity>
             </View>
 
-            <View style={pageStyles.mealBar}>
-                {segmented<Mode>(
-                    [{ value: 'page', label: t('mealReader.byPage') }, { value: 'surah', label: t('mealReader.bySurah') }],
-                    mode,
-                    value => updateSettings({ mealReaderMode: value }),
-                )}
-                {segmented<Layout>(
-                    [{ value: 'verses', label: t('mealReader.byVerse') }, { value: 'flow', label: t('mealReader.flowing') }],
-                    layout,
-                    value => updateSettings({ mealReaderLayout: value }),
-                )}
-            </View>
-
-            <View style={pageStyles.mealBar}>
-                {mode === 'page' && (
-                    <SelectBox
-                        style={pageStyles.juzPicker}
-                        options={juzOptions}
-                        value={String(getJuzForPage(position))}
-                        onChange={juz => goTo(getJuzStartPage(Number(juz)))}
-                    />
-                )}
-                <TouchableOpacity style={[pageStyles.mealButton, common.flex1]} onPress={() => setPickerVisible(true)}>
-                    <Text style={common.textStrong} numberOfLines={1}>
-                        {t('quranPageScreen.translationLabel', { translation })}
-                    </Text>
-                </TouchableOpacity>
-            </View>
+            <Modal visible={settingsVisible} animationType="slide" transparent onRequestClose={closeSettings}>
+                <View style={common.sheetOverlay}>
+                    <Pressable style={StyleSheet.absoluteFill} onPress={closeSettings} accessibilityLabel={t('audioBar.close')} />
+                    <View style={[common.sheetContainer, { paddingBottom: SPACING.sm + insets.bottom }]}>
+                        <View style={common.sheetHandle} />
+                        <View style={common.pickerHeader}>
+                            <Text style={common.pickerHeaderTitle}>{t('mealReader.settings')}</Text>
+                            <TouchableOpacity onPress={closeSettings} style={common.pickerCloseButton} accessibilityLabel={t('audioBar.close')}>
+                                <Text style={common.pickerCloseButtonText}>✕</Text>
+                            </TouchableOpacity>
+                        </View>
+                        <View style={styles.sheetBody}>
+                            <TouchableOpacity
+                                style={pageStyles.mealButton}
+                                onPress={() => {
+                                    closeSettings();
+                                    setPickerVisible(true);
+                                }}
+                            >
+                                <Text style={common.textStrong} numberOfLines={1}>
+                                    {t('quranPageScreen.translationLabel', { translation })}
+                                </Text>
+                            </TouchableOpacity>
+                            {segmented<Mode>(
+                                [{ value: 'page', label: t('mealReader.byPage') }, { value: 'surah', label: t('mealReader.bySurah') }],
+                                mode,
+                                value => updateSettings({ mealReaderMode: value }),
+                            )}
+                            {segmented<Layout>(
+                                [{ value: 'verses', label: t('mealReader.byVerse') }, { value: 'flow', label: t('mealReader.flowing') }],
+                                layout,
+                                value => updateSettings({ mealReaderLayout: value }),
+                            )}
+                            {mode === 'page' && (
+                                <SelectBox
+                                    options={juzOptions}
+                                    value={String(getJuzForPage(position))}
+                                    onChange={juz => goTo(getJuzStartPage(Number(juz)))}
+                                />
+                            )}
+                        </View>
+                    </View>
+                </View>
+            </Modal>
 
             <TranslationPickerModal
                 visible={pickerVisible}

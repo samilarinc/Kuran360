@@ -472,6 +472,7 @@
   },
   "mealReader": {
     "title": "Read Translation",
+    "settings": "Reading settings",
     "byPage": "Page",
     "bySurah": "Surah",
     "byVerse": "By verse",
@@ -1639,6 +1640,8 @@
       {
         "date": "December 9, 2026",
         "bullets": [
+          "The reciter picker now shows in the top bar only on screens that recite verses",
+          "Read Translation has a cleaner bottom bar: translation, page/surah and layout are in the settings panel",
           "Read Translation in the Quran menu: read a translation on its own, page by page or surah by surah, by verse or as flowing text; it remembers where you left off",
           "Removed the Translation Only mode, along with its book button in the surah top bar",
           "On a hatim page, Edit and Report moved from the top bar to just below the hatim details",

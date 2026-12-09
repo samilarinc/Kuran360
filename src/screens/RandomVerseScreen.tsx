@@ -166,6 +166,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
         return (
             <SafeAreaView edges={['left', 'right']} style={common.container}>
                 <AppHeader
+                    showReciter
                     title={t('screenTitles.randomVerse')}
                     showBackButton={true}
                     onBackPress={navigation.goBack}
@@ -210,6 +211,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
         <SafeAreaView edges={['left', 'right']} style={common.container}>
             {/* Header */}
             <AppHeader
+                showReciter
                 title={t('screenTitles.randomVerse')}
                 showBackButton={true}
                 onBackPress={navigation.goBack}

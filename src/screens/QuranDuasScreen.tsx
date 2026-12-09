@@ -120,6 +120,7 @@ export const QuranDuasScreen: React.FC<QuranDuasScreenProps> = ({ navigation, is
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
+                showReciter
                 title={t('quranDuas.title')}
                 showBackButton
                 onBackPress={() => navigation.goBack()}
