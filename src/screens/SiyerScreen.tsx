@@ -5,7 +5,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ChevronLeft, ChevronRight, ExternalLink, MapPin } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
-import { AppButton } from '@/components/AppButton';
 import { SiyerHorizontalTimeline } from '@/components/SiyerHorizontalTimeline';
 import { SiyerMarker } from '@/components/SiyerMarker';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
@@ -235,28 +234,28 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                     />
                     <ScrollView contentContainerStyle={[common.listContent, styles.content]}>
                         <Text style={styles.detailPeriod}>{t(`siyer.periods.${selected.period}`)}</Text>
-                        <Text style={styles.detailYear}>{yearLabel(selected)}</Text>
+                        <View style={common.rowBetween}>
+                            <Text style={styles.detailYear}>{yearLabel(selected)}</Text>
+                            <View style={[common.row, styles.stepper]}>
+                                {([[-1, ChevronLeft, 'previous'], [1, ChevronRight, 'next']] as const).map(([offset, Icon, label]) => {
+                                    const disabled = !SIYER_EVENTS[selectedIndex + offset];
+                                    return (
+                                        <TouchableOpacity
+                                            key={label}
+                                            style={[styles.stepButton, disabled && styles.stepButtonDisabled]}
+                                            onPress={() => step(offset)}
+                                            disabled={disabled}
+                                            accessibilityRole="button"
+                                            accessibilityLabel={t(`siyer.${label}`)}
+                                        >
+                                            <Icon size={22} color={theme.primary} />
+                                        </TouchableOpacity>
+                                    );
+                                })}
+                            </View>
+                        </View>
                         <Text style={styles.detailTitle}>{selected.title[lang]}</Text>
                         {eventDetails(selected, true)}
-                        <View style={[common.rowBetween, styles.stepper]}>
-                            <AppButton
-                                title={t('siyer.previous')}
-                                onPress={() => step(-1)}
-                                variant="outline"
-                                size="small"
-                                disabled={selectedIndex === 0}
-                                icon={<ChevronLeft size={16} color={theme.primary} />}
-                            />
-                            <AppButton
-                                title={t('siyer.next')}
-                                onPress={() => step(1)}
-                                variant="outline"
-                                size="small"
-                                disabled={selectedIndex === SIYER_EVENTS.length - 1}
-                                icon={<ChevronRight size={16} color={theme.primary} />}
-                                iconPosition="right"
-                            />
-                        </View>
                     </ScrollView>
                 </>
             ) : (
@@ -474,7 +473,21 @@ const createStyles = (theme: Theme, common: CommonStyles) =>
             color: theme.text,
             marginBottom: SPACING.sm,
         },
+        // Previous and next beside the year, round so they read as paging rather than actions
         stepper: {
-            marginTop: SPACING.lg,
+            gap: SPACING.sm,
+        },
+        stepButton: {
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            borderWidth: 1,
+            borderColor: theme.border,
+            backgroundColor: theme.cardBackground,
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+        stepButtonDisabled: {
+            opacity: 0.35,
         },
     });
