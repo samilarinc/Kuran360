@@ -1,20 +1,51 @@
 {
   "expo": {
     "name": "Kuran360 TV",
-    "slug": "kuran360-tv",
-    "version": "0.0.1",
+    "slug": "kuran360",
+    "version": "1.0.0",
     "orientation": "landscape",
     "userInterfaceStyle": "dark",
     "plugins": [
-      "@react-native-tvos/config-tv",
+      [
+        "@react-native-tvos/config-tv",
+        {
+          "androidTVRequired": true,
+          "androidTVBanner": "./assets/store/tv_banner.png",
+          "androidTVIcon": "./assets/store/tv_icon.png",
+          "appleTVImages": {
+            "iconLayers": {
+              "front": "./assets/store/layer-front-1280x768.png",
+              "back": "./assets/store/layer-back-1280x768.png"
+            },
+            "iconSmallLayers": {
+              "front": "./assets/store/layer-front-400x240.png",
+              "back": "./assets/store/layer-back-400x240.png"
+            },
+            "iconSmall2xLayers": {
+              "front": "./assets/store/layer-front-800x480.png",
+              "back": "./assets/store/layer-back-800x480.png"
+            },
+            "topShelf": "./assets/store/top-shelf-1920x720.png",
+            "topShelf2x": "./assets/store/top-shelf-3840x1440.png",
+            "topShelfWide": "./assets/store/top-shelf-2320x720.png",
+            "topShelfWide2x": "./assets/store/top-shelf-4640x1440.png"
+          }
+        }
+      ],
       "./plugins/withLargeHeap",
       "./plugins/withDream"
     ],
     "android": {
-      "package": "com.kuran360.tv"
+      "package": "com.kuran360"
     },
     "ios": {
-      "bundleIdentifier": "com.kuran360.tv"
+      "bundleIdentifier": "com.kuran360"
+    },
+    "owner": "msarinc",
+    "extra": {
+      "eas": {
+        "projectId": "8030feab-d680-42d0-b3be-b4b69a4af9c0"
+      }
     }
   }
 }
