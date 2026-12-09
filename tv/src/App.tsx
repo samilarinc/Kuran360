@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useFonts } from 'expo-font';
 import { BUNDLED_FONTS } from '../../src/constants/fonts';
 import '../../src/i18n';
-import { colors, s } from './theme';
+import { colors } from './theme';
 import { usePrayerData } from './hooks/usePrayerData';
 import { nextRamadanMeal } from './services/ramadan';
 import { PRAYER_KEYS, formatCountdown, getPrayerStatus } from '../../src/services/prayerTimes';

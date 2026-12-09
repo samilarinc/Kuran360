@@ -1,7 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { PrayerTime } from '../../../src/types';
 import {
   PRAYER_KEYS, PRAYER_LOCATIONS, PrayerLocation, findPrayerLocation, formatLocationName, formatPrayerDate, getPrayerStatus, formatCountdown,
 } from '../../../src/services/prayerTimes';
