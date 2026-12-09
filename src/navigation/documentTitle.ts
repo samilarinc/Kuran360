@@ -30,6 +30,7 @@ const TITLE_KEYS: Record<string, string> = {
     DuaRequest: 'screenTitles.duaRequest',
     HijriCalendar: 'hijriCalendar.title',
     QuranPage: 'mainScreen.menu.quranPage',
+    MealReader: 'mainScreen.menu.mealReader',
     VerseFinder: 'verseFinder.title',
     Memorization: 'memorization.title',
     Zikirmatik: 'zikirmatik.title',

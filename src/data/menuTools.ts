@@ -4,7 +4,7 @@
  */
 import { Platform } from 'react-native';
 import {
-    AudioLines, BookCheck, Coins, BookHeart, Bookmark, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
+    AudioLines, BookCheck, BookText, Coins, BookHeart, Bookmark, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
     HandHeart, Landmark, Lightbulb, ListChecks, LucideIcon, MonitorPlay, Moon, MoonStar, Navigation, Navigation2, Scroll, Search,
     Sparkle, Sparkles,
 } from 'lucide-react-native';
@@ -40,6 +40,7 @@ const TOOLS = {
     'topic-search': { titleKey: 'searchMenu.topicTitle', Icon: Lightbulb, tone: 'quran', screen: 'TopicSearch', speech: true },
     memorization: { titleKey: 'mainScreen.menu.memorization', Icon: Brain, tone: 'quran', screen: 'Memorization', speech: true },
     'quran-page': { titleKey: 'mainScreen.menu.quranPage', Icon: BookOpen, tone: 'quran', screen: 'QuranPage' },
+    'meal-reader': { titleKey: 'mainScreen.menu.mealReader', Icon: BookText, tone: 'quran', screen: 'MealReader' },
     tafsir: { titleKey: 'mainScreen.menu.tafsir', Icon: BookOpenText, tone: 'quran', screen: 'Tafsir' },
     hatim: { titleKey: 'mainScreen.menu.hatim', Icon: BookCheck, tone: 'quran', screen: 'Hatim' },
     bookmarks: { titleKey: 'mainScreen.menu.bookmarks', Icon: Bookmark, tone: 'quran', screen: 'Bookmarks' },

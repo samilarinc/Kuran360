@@ -37,7 +37,6 @@ interface AppHeaderProps {
     fontSizeToggle?: React.ReactNode;
     /** Screen-specific buttons placed after the font size toggle (e.g. HeaderIconButton) */
     extraControls?: React.ReactNode;
-    children?: React.ReactNode;
 }
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
@@ -50,7 +49,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     onHomePress,
     fontSizeToggle,
     extraControls,
-    children,
 }) => {
     const { theme } = useTheme();
     const { t, i18n } = useTranslation();
@@ -71,8 +69,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     // The side buttons are absolutely positioned, so the centered title reserves the wider side's width on both sides
     const navButtonCount = (showBackButton ? 1 : 0) + (showHomeButton ? 1 : 0);
     const leftInset = navButtonCount > 0 ? navButtonCount * HEADER_BUTTON_SIZE + (navButtonCount - 1) * HEADER_BUTTON_GAP + HEADER_BUTTON_GAP : 0;
-    // Folded into one menu button on narrow screens; otherwise font size (optional), reciter, language, theme, settings and bug report
-    const rightButtonCount = useMenu ? 1 : (fontSizeToggle ? 6 : 5);
+    // Folded into one menu button on narrow screens; otherwise font size and extra control (optional), reciter, language, theme, settings and bug report
+    const rightButtonCount = useMenu ? 1 : 5 + (fontSizeToggle ? 1 : 0) + (extraControls ? 1 : 0);
     const rightInset = rightButtonCount * (HEADER_BUTTON_SIZE + HEADER_BUTTON_GAP);
     const sideInset = Math.max(leftInset, rightInset);
 
@@ -127,7 +125,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                     </Text>
                 )}
                 {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
-                {children}
             </View>
 
             {/* Kept outside HeaderMenu so the modal receives touches even when the controls are folded into the menu */}

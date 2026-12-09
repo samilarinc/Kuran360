@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -11,8 +11,7 @@ import { Verse as VerseType, WordTranslation } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useVerseBookmark } from '@/hooks/useVerseBookmark';
-import { getFontOption, getArabicFontFamily, DEFAULT_SURAH_FONT_SIZE, withArabicMarkRoom } from '@/constants/fonts';
-import { FONT_SIZES } from '@/theme';
+import { getFontOption, getArabicFontFamily, withArabicMarkRoom } from '@/constants/fonts';
 import { useActiveWord } from '@/hooks/useActiveWordIndex';
 import { RecitedBackdrop, SpokenWordMarker, useHiddenWordStyle } from '../SpokenWordMarker';
 import { ArabicText } from '../ArabicText';
@@ -172,10 +171,9 @@ interface VerseProps {
   /** false hides the bookmark, translations and tafsir buttons; the play button stays */
   showActions?: boolean;
   /** Translation-only reading: just the translations, sized with the surah font size; no Arabic, transliteration, word boxes or memorization */
-  translationOnly?: boolean;
 }
 
-export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, surahVerseCount, showBookmarkButton = false, showMemorization = true, navigation, label, showActions = true, translationOnly = false }) => {
+export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, surahVerseCount, showBookmarkButton = false, showMemorization = true, navigation, label, showActions = true }) => {
   const { settings } = useSettings();
   const { theme, common } = useTheme();
   const { t } = useTranslation();
@@ -202,7 +200,7 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
       key: 'note', icon: NotebookPen, active: !!saved.note,
       label: t(saved.note ? 'noteSheet.editLabel' : 'noteSheet.addLabel'), onPress: saved.openNote,
     }] : []),
-    ...(showMemorization && !translationOnly ? [{
+    ...(showMemorization ? [{
       key: 'repeat', icon: Repeat, active: inRepeat,
       label: t('repeat.open'), onPress: () => openRepeatSheet(verse.surahNumber, verse.number, surahVerseCount),
     }] : []),
@@ -211,13 +209,6 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
       label: t('verseActions.allTranslations'), onPress: () => navigation.navigate('AllTranslations', { verse }),
     }] : []),
   ];
-
-  // With the Arabic hidden, the header's font size buttons size the translations instead
-  const translationOnlyTextSize = useMemo(() => {
-    if (!translationOnly) return null;
-    const fontSize = Math.round(FONT_SIZES.translation * settings.surahFontSize / DEFAULT_SURAH_FONT_SIZE);
-    return { fontSize, lineHeight: Math.round(fontSize * 1.45) };
-  }, [translationOnly, settings.surahFontSize]);
 
   const renderTranslations = () => {
     if (!verse.allTranslations) return null;
@@ -249,7 +240,6 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
           <Text style={[
             styles.translationText,
             isFavorite && styles.favoriteTranslationTextStyle,
-            translationOnlyTextSize
           ]}>
             {translationText}
           </Text>
@@ -341,7 +331,7 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
       </View>
 
       <View style={common.gapMd}>
-        {!translationOnly && <InlineArabicWithHover
+        {<InlineArabicWithHover
           verse={verse}
           inlineWordTranslations={settings.inlineWordTranslations}
           surahFontSize={settings.surahFontSize}
@@ -351,7 +341,7 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
           onWordPress={setSelectedWord}
         />}
 
-        {!translationOnly && settings.showTransliteration && verse.transliteration && (
+        {settings.showTransliteration && verse.transliteration && (
           <Text style={styles.transliterationText}>{verse.transliteration}</Text>
         )}
 
@@ -374,7 +364,7 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
           />
         )}
 
-        {!translationOnly && renderWordTranslations()}
+        {renderWordTranslations()}
         {/* Outside renderWordTranslations: the hover-translation line opens it too, with the word boxes off */}
         <WordRootModal word={selectedWord} onClose={() => setSelectedWord(null)} onSearchRoot={goToRoot} />
 
