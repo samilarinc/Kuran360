@@ -31,6 +31,8 @@ const TITLE_KEYS: Record<string, string> = {
     HijriCalendar: 'hijriCalendar.title',
     QuranPage: 'mainScreen.menu.quranPage',
     MealReader: 'mainScreen.menu.mealReader',
+    Sadirvan: 'mainScreen.menu.sadirvan',
+    SadirvanDetail: 'mainScreen.menu.sadirvan',
     VerseFinder: 'verseFinder.title',
     Memorization: 'memorization.title',
     Zikirmatik: 'zikirmatik.title',

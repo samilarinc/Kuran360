@@ -14,6 +14,8 @@ import { RandomVerseScreen } from '@/screens/RandomVerseScreen';
 import { AllTranslationsScreen } from '@/screens/AllTranslationsScreen';
 import { TafsirScreen } from '@/screens/TafsirScreen';
 import { MealReaderScreen } from '@/screens/MealReaderScreen';
+import { SadirvanScreen } from '@/screens/SadirvanScreen';
+import { SadirvanDetailScreen } from '@/screens/SadirvanDetailScreen';
 import { DataManagementScreen } from '@/screens/DataManagementScreen';
 import { DownloadPill } from '@/components/DownloadPill';
 import { HatimScreen } from '@/screens/HatimScreen';
@@ -91,6 +93,8 @@ export type RootStackParamList = {
   AllTranslations: { verse: any };
   Tafsir: { surahNumber?: number; verseNumber?: number };
   MealReader: undefined;
+  Sadirvan: undefined;
+  SadirvanDetail: { sadirvanId: string; rate?: boolean };
   Hatim: undefined;
   HatimDetail: { hatimId: string };
   PrayerTimes: undefined;
@@ -124,12 +128,14 @@ export type RootStackParamList = {
 };
 
 type NavigationHistoryItem = {
-  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat';
+  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail';
   params?: {
     surah?: Surah;
     verseIndex?: number;
     threadId?: string;
     hatimId?: string;
+    sadirvanId?: string;
+    rate?: boolean;
     seriesId?: string;
     kandilId?: string;
     userId?: string;
@@ -243,6 +249,10 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
         return `/page/${route.params?.pageNumber ?? 1}`;
       case 'MealReader':
         return '/meal';
+      case 'Sadirvan':
+        return '/sadirvan';
+      case 'SadirvanDetail':
+        return route.params?.sadirvanId ? `/sadirvan/${route.params.sadirvanId}` : '/sadirvan';
       case 'VerseFinder':
         return '/verse-finder';
       case 'Memorization':
@@ -465,6 +475,15 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
       return { screen: 'MealReader' };
     }
 
+    if (pathname === '/sadirvan') {
+      return { screen: 'Sadirvan' };
+    }
+
+    const sadirvanMatch = pathname.match(/^\/sadirvan\/(.+)$/);
+    if (sadirvanMatch) {
+      return { screen: 'SadirvanDetail', params: { sadirvanId: sadirvanMatch[1] } };
+    }
+
     const pageMatch = pathname.match(/^\/page\/(\d+)$/);
     if (pageMatch) {
       return { screen: 'QuranPage', params: { pageNumber: parseInt(pageMatch[1], 10) } };
@@ -615,7 +634,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
   }, [user, pendingRedirect, navigateToRoute]);
 
   const navigation = useMemo(() => ({
-    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat', params?: any) => {
+    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail', params?: any) => {
       const route: NavigationHistoryItem = { screen, params };
 
       // Auth protection for Hatim screens
@@ -892,6 +911,14 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
               <RoadmapScreen navigation={navigation} />
             ) : currentRoute.screen === 'MealReader' ? (
               <MealReaderScreen navigation={navigation} />
+            ) : currentRoute.screen === 'Sadirvan' ? (
+              <SadirvanScreen navigation={navigation} />
+            ) : currentRoute.screen === 'SadirvanDetail' && currentRoute.params?.sadirvanId ? (
+              <SadirvanDetailScreen
+                key={`sadirvan-${currentRoute.params.sadirvanId}`}
+                navigation={navigation}
+                route={{ params: { sadirvanId: currentRoute.params.sadirvanId, rate: currentRoute.params.rate } }}
+              />
             ) : currentRoute.screen === 'QuranPage' ? (
               <QuranPageScreen
                 navigation={navigation}

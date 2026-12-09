@@ -33,7 +33,7 @@ import { UpdateReadyBanner } from '@/components/UpdateReadyBanner';
 let dataUpdatePromptShown = false;
 
 interface MainScreenProps {
-    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'PrayerTimes' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Talks', params?: any) => void;
+    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'PrayerTimes' | 'QuranPage' | 'MealReader' | 'Sadirvan' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Talks', params?: any) => void;
 }
 
 export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
@@ -97,7 +97,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
         {
             // Prayer and its times, and the pilgrimage
             title: t('mainScreen.sections.worship'),
-            items: [tile('prayer-times'), tile('qibla'), tile('kaza'), tile('hijri-calendar'), tile('umrah'), tile('zakat')],
+            items: [tile('prayer-times'), tile('qibla'), tile('sadirvan'), tile('kaza'), tile('hijri-calendar'), tile('umrah'), tile('zakat')],
         },
         {
             title: t('mainScreen.sections.duaZikir'),
