@@ -1,0 +1,262 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { View, Text, ScrollView, Alert, Linking, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Landmark, Navigation } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
+import { AppHeader } from '@/components/AppHeader';
+import { AppButton } from '@/components/AppButton';
+import { LoadingView } from '@/components/LoadingView';
+import { LeafletMap } from '@/components/LeafletMap';
+import { SadirvanRateSheet } from '@/components/SadirvanRateSheet';
+import { StarRating } from '@/components/StarRating';
+import { useAuth } from '@/contexts/AuthContext';
+import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
+import { isAdminUid } from '@/constants/admin';
+import { blockUser, reportContent } from '@/services/moderation';
+import {
+    average, deleteSadirvan, directionsUrl, FEATURES, featureVerdict, fetchMyRating, fetchSadirvan, overallAverage, rateSadirvan,
+    Sadirvan, SadirvanRating, STAR_CRITERIA,
+} from '@/services/sadirvan';
+import { FONT_SIZES, SPACING, Theme } from '@/theme';
+
+interface SadirvanDetailScreenProps {
+    navigation: any;
+    route: { params: { sadirvanId: string; rate?: boolean } };
+}
+
+/** One şadırvan: where it is, its scores and features, and the user's own rating */
+export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navigation, route }) => {
+    const { sadirvanId, rate } = route.params;
+    const { t, i18n } = useTranslation();
+    const { theme, common } = useTheme();
+    const styles = useThemedStyles(createStyles);
+    const { user } = useAuth();
+    const locale = i18n.language === 'en' ? 'en-US' : 'tr-TR';
+
+    const [sadirvan, setSadirvan] = useState<Sadirvan | null>(null);
+    const [myRating, setMyRating] = useState<SadirvanRating | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [sheetVisible, setSheetVisible] = useState(false);
+    const [saving, setSaving] = useState(false);
+
+    const load = useCallback(async () => {
+        try {
+            const [found, mine] = await Promise.all([
+                fetchSadirvan(sadirvanId),
+                user ? fetchMyRating(sadirvanId, user.uid).catch(() => null) : Promise.resolve(null),
+            ]);
+            setSadirvan(found);
+            setMyRating(mine);
+            return found;
+        } catch (e) {
+            console.error('Error loading şadırvan:', e);
+            return null;
+        } finally {
+            setLoading(false);
+        }
+    }, [sadirvanId, user]);
+
+    useEffect(() => {
+        load().then(found => {
+            // Right after adding one, the rating sheet opens by itself
+            if (found && rate && user) setSheetVisible(true);
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [load]);
+
+    const format = (value: number) => value.toLocaleString(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+
+    const openRating = () => {
+        if (!user) {
+            Alert.alert(t('sadirvan.rate'), t('sadirvan.signInRequired'), [
+                { text: t('sadirvan.cancel'), style: 'cancel' },
+                { text: t('sadirvan.signIn'), onPress: () => navigation.navigate('Profile') },
+            ]);
+            return;
+        }
+        setSheetVisible(true);
+    };
+
+    const save = async (rating: SadirvanRating) => {
+        if (!user) return;
+        setSaving(true);
+        try {
+            await rateSadirvan(sadirvanId, user.uid, rating);
+            setSheetVisible(false);
+            await load();
+        } catch (e) {
+            console.error('Error rating şadırvan:', e);
+            Alert.alert(t('sadirvan.rate'), t('sadirvan.rateError'));
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const remove = () => {
+        Alert.alert(t('sadirvan.delete'), t('sadirvan.deleteConfirm'), [
+            { text: t('sadirvan.cancel'), style: 'cancel' },
+            {
+                text: t('sadirvan.delete'),
+                style: 'destructive',
+                onPress: async () => {
+                    try {
+                        await deleteSadirvan(sadirvanId);
+                        navigation.goBack();
+                    } catch (e) {
+                        console.error('Error deleting şadırvan:', e);
+                        Alert.alert(t('sadirvan.delete'), t('sadirvan.deleteError'));
+                    }
+                },
+            },
+        ]);
+    };
+
+    // Report the şadırvan or block whoever added it (App Store guideline 1.2)
+    const openReportMenu = () => {
+        if (!sadirvan) return;
+        const report = async () => {
+            try {
+                await reportContent({ type: 'sadirvan', id: sadirvan.id, ownerId: sadirvan.creatorId, title: sadirvan.name });
+                Alert.alert(t('moderation.reportedTitle'), t('moderation.reportedMessage'));
+            } catch (e) {
+                console.error('Error reporting şadırvan:', e);
+                Alert.alert(t('sadirvan.menuTitle'), t('moderation.reportError'));
+            }
+        };
+        const block = async () => {
+            await blockUser(sadirvan.creatorId);
+            navigation.goBack();
+        };
+        Alert.alert(t('sadirvan.menuTitle'), t('sadirvan.menuMessage'), [
+            { text: t('moderation.report'), onPress: report },
+            { text: t('sadirvan.blockCreator'), style: 'destructive', onPress: block },
+            { text: t('sadirvan.cancel'), style: 'cancel' },
+        ]);
+    };
+
+    const header = (
+        <AppHeader
+            title={sadirvan?.name ?? t('sadirvan.title')}
+            showBackButton
+            onBackPress={() => navigation.goBack()}
+            showHomeButton
+            onHomePress={() => navigation.navigate('Main')}
+        />
+    );
+
+    if (loading) {
+        return (
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
+                {header}
+                <LoadingView />
+            </SafeAreaView>
+        );
+    }
+
+    if (!sadirvan) {
+        return (
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
+                {header}
+                <View style={common.emptyState}>
+                    <Text style={common.emptyStateText}>{t('sadirvan.notFound')}</Text>
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    const { stats } = sadirvan;
+    const isCreator = user?.uid === sadirvan.creatorId;
+    const canDelete = isCreator || isAdminUid(user?.uid);
+
+    return (
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
+            {header}
+            <ScrollView contentContainerStyle={[common.listContent, styles.content]}>
+                <LeafletMap center={sadirvan} zoom={17} markers={[{ id: sadirvan.id, lat: sadirvan.lat, lng: sadirvan.lng, label: sadirvan.name }]} style={styles.map} />
+
+                <View style={common.sectionCardCompact}>
+                    <Text style={[common.title, common.mbXs]}>{sadirvan.name}</Text>
+                    {sadirvan.mosque && (
+                        <View style={[common.row, common.gapXs, common.mbSm]}>
+                            <Landmark size={14} color={theme.textSecondary} />
+                            <Text style={common.smallText}>{sadirvan.mosque.name}</Text>
+                        </View>
+                    )}
+                    {stats.count ? (
+                        <View style={[common.row, common.gapSm]}>
+                            <Text style={styles.score}>{format(overallAverage(stats))}</Text>
+                            <StarRating value={overallAverage(stats)} size={18} />
+                            <Text style={common.smallText}>{t('sadirvan.ratingCount', { count: stats.count })}</Text>
+                        </View>
+                    ) : (
+                        <Text style={common.smallText}>{t('sadirvan.noRatings')}</Text>
+                    )}
+                </View>
+
+                {stats.count > 0 && (
+                    <View style={common.sectionCardCompact}>
+                        {STAR_CRITERIA.map(criterion => (
+                            <View key={criterion} style={[common.rowBetween, styles.line]}>
+                                <Text style={common.text}>{t(`sadirvan.criteria.${criterion}`)}</Text>
+                                <View style={[common.row, common.gapSm]}>
+                                    <StarRating value={average(stats, criterion)} />
+                                    <Text style={common.smallText}>{format(average(stats, criterion))}</Text>
+                                </View>
+                            </View>
+                        ))}
+                        {FEATURES.map(feature => {
+                            const verdict = featureVerdict(stats, feature);
+                            return (
+                                <View key={feature} style={[common.rowBetween, styles.line]}>
+                                    <Text style={common.text}>{t(`sadirvan.features.${feature}`)}</Text>
+                                    <Text style={[common.textStrong, verdict === null && styles.unknown]}>
+                                        {verdict === null ? '—' : t(verdict ? 'sadirvan.yes' : 'sadirvan.no')}
+                                    </Text>
+                                </View>
+                            );
+                        })}
+                    </View>
+                )}
+
+                <View style={[common.rowWrap, styles.actions]}>
+                    <AppButton
+                        title={t('sadirvan.directions')}
+                        onPress={() => Linking.openURL(directionsUrl(sadirvan))}
+                        icon={<Navigation size={16} color={theme.headerText} />}
+                    />
+                    <AppButton title={t(myRating ? 'sadirvan.updateRating' : 'sadirvan.rate')} onPress={openRating} variant="outline" />
+                    {canDelete && <AppButton title={t('sadirvan.delete')} onPress={remove} variant="danger" size="small" />}
+                    {!isCreator && <AppButton title={t('moderation.report')} onPress={openReportMenu} variant="ghost" size="small" />}
+                </View>
+            </ScrollView>
+
+            <SadirvanRateSheet visible={sheetVisible} initial={myRating} saving={saving} onClose={() => setSheetVisible(false)} onSave={save} />
+        </SafeAreaView>
+    );
+};
+
+const createStyles = (theme: Theme, _common: CommonStyles) =>
+    StyleSheet.create({
+        content: {
+            gap: SPACING.md,
+        },
+        map: {
+            height: 200,
+            borderRadius: 12,
+        },
+        score: {
+            fontSize: FONT_SIZES.xlarge,
+            fontWeight: '700',
+            color: theme.text,
+        },
+        line: {
+            paddingVertical: SPACING.xs + 2,
+        },
+        unknown: {
+            color: theme.textSecondary,
+        },
+        actions: {
+            gap: SPACING.sm,
+            alignItems: 'center',
+        },
+    });

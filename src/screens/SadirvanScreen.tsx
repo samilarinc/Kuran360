@@ -1,0 +1,209 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { View, Text, FlatList, TouchableOpacity, Alert, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Droplets, Plus } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
+import { AppHeader } from '@/components/AppHeader';
+import { AppButton } from '@/components/AppButton';
+import { LoadingView } from '@/components/LoadingView';
+import { MenuListRow } from '@/components/MenuListRow';
+import { SadirvanAddModal } from '@/components/SadirvanAddModal';
+import { MAP_AVAILABLE, MapPoint, LeafletMap } from '@/components/LeafletMap';
+import { useAuth } from '@/contexts/AuthContext';
+import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
+import { acceptCommunityRules, getBlockedUsers, hasAcceptedCommunityRules } from '@/services/moderation';
+import { fetchNearby, formatDistance, getCurrentPoint, overallAverage, Sadirvan } from '@/services/sadirvan';
+import { SPACING, Theme } from '@/theme';
+
+type View_ = 'list' | 'map';
+
+interface SadirvanScreenProps {
+    navigation: any;
+}
+
+/** Şadırvans near the user, as a list or on a map, and adding a new one */
+export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) => {
+    const { t, i18n } = useTranslation();
+    const { theme, common } = useTheme();
+    const styles = useThemedStyles(createStyles);
+    const { user } = useAuth();
+    const locale = i18n.language === 'en' ? 'en-US' : 'tr-TR';
+
+    const [here, setHere] = useState<MapPoint | null>(null);
+    const [items, setItems] = useState<(Sadirvan & { distanceM: number })[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [denied, setDenied] = useState(false);
+    const [error, setError] = useState(false);
+    const [view, setView] = useState<View_>('list');
+    const [adding, setAdding] = useState(false);
+
+    const load = useCallback(async () => {
+        setLoading(true);
+        setDenied(false);
+        setError(false);
+        try {
+            const point = await getCurrentPoint();
+            if (!point) {
+                setDenied(true);
+                return;
+            }
+            setHere(point);
+            const [found, blocked] = await Promise.all([fetchNearby(point), getBlockedUsers()]);
+            setItems(found.filter(item => !blocked.includes(item.creatorId)));
+        } catch (e) {
+            console.error('Error loading şadırvans:', e);
+            setError(true);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        load();
+    }, [load]);
+
+    const openDetail = (id: string, rate = false) => navigation.navigate('SadirvanDetail', { sadirvanId: id, rate });
+
+    const startAdding = async () => {
+        if (!user) {
+            Alert.alert(t('sadirvan.add'), t('sadirvan.signInRequired'), [
+                { text: t('sadirvan.cancel'), style: 'cancel' },
+                { text: t('sadirvan.signIn'), onPress: () => navigation.navigate('Profile') },
+            ]);
+            return;
+        }
+        if (await hasAcceptedCommunityRules()) {
+            setAdding(true);
+            return;
+        }
+        Alert.alert(t('moderation.rulesTitle'), t('moderation.rulesMessage'), [
+            { text: t('sadirvan.cancel'), style: 'cancel' },
+            { text: t('moderation.rulesAccept'), onPress: () => acceptCommunityRules().finally(() => setAdding(true)) },
+        ]);
+    };
+
+    const markers = useMemo(() => items.map(item => ({ id: item.id, lat: item.lat, lng: item.lng, label: item.name })), [items]);
+
+    const subtitle = (item: Sadirvan & { distanceM: number }) => {
+        const distance = formatDistance(item.distanceM, locale);
+        if (!item.stats.count) return `${distance} · ${t('sadirvan.noRatings')}`;
+        return `${distance} · ★ ${overallAverage(item.stats).toLocaleString(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} (${item.stats.count})`;
+    };
+
+    const toolbar = (
+        <View style={[common.rowBetween, styles.toolbar]}>
+            {MAP_AVAILABLE ? (
+                <View style={[common.segmented, styles.toggle]} accessibilityRole="radiogroup">
+                    {(['list', 'map'] as View_[]).map(option => {
+                        const selected = view === option;
+                        return (
+                            <TouchableOpacity
+                                key={option}
+                                style={[common.segment, selected && common.segmentActive]}
+                                onPress={() => setView(option)}
+                                accessibilityRole="radio"
+                                accessibilityState={{ selected }}
+                            >
+                                <Text style={[common.segmentText, selected && common.segmentTextActive]}>{t(`sadirvan.${option}`)}</Text>
+                                {selected && <View style={common.segmentGilding} />}
+                            </TouchableOpacity>
+                        );
+                    })}
+                </View>
+            ) : <View />}
+            <AppButton title={t('sadirvan.add')} onPress={startAdding} size="small" icon={<Plus size={16} color={theme.headerText} />} disabled={!here} />
+        </View>
+    );
+
+    let body: React.ReactNode;
+    if (loading) {
+        body = <LoadingView />;
+    } else if (denied || error) {
+        body = (
+            <View style={common.emptyState}>
+                <Text style={[common.emptyStateText, common.mbMd]}>{t(denied ? 'sadirvan.locationDenied' : 'sadirvan.loadError')}</Text>
+                <AppButton title={t('sadirvan.retry')} onPress={load} variant="outline" />
+            </View>
+        );
+    } else if (view === 'map' && here) {
+        body = (
+            <LeafletMap
+                center={here}
+                zoom={14}
+                user={here}
+                markers={markers}
+                onMarkerPress={id => openDetail(id)}
+                style={common.flex1}
+            />
+        );
+    } else {
+        body = (
+            <FlatList
+                data={items}
+                keyExtractor={item => item.id}
+                contentContainerStyle={[common.listContent, styles.list]}
+                renderItem={({ item }) => (
+                    <MenuListRow
+                        variant="card"
+                        icon={<Droplets size={20} color={theme.primary} />}
+                        title={item.name}
+                        subtitle={subtitle(item)}
+                        caption={item.mosque?.name}
+                        onPress={() => openDetail(item.id)}
+                    />
+                )}
+                ListEmptyComponent={
+                    <View style={common.emptyState}>
+                        <Text style={common.emptyStateText}>{t('sadirvan.empty')}</Text>
+                    </View>
+                }
+            />
+        );
+    }
+
+    return (
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
+            <AppHeader
+                title={t('sadirvan.title')}
+                showBackButton
+                onBackPress={() => navigation.goBack()}
+                showHomeButton
+                onHomePress={() => navigation.navigate('Main')}
+            />
+            {!denied && !error && !loading && toolbar}
+            {body}
+            {user && here && (
+                <SadirvanAddModal
+                    visible={adding}
+                    uid={user.uid}
+                    start={here}
+                    onClose={() => setAdding(false)}
+                    onAdded={id => {
+                        setAdding(false);
+                        openDetail(id, true);
+                    }}
+                    onOpenExisting={id => {
+                        setAdding(false);
+                        openDetail(id);
+                    }}
+                />
+            )}
+        </SafeAreaView>
+    );
+};
+
+const createStyles = (_theme: Theme, _common: CommonStyles) =>
+    StyleSheet.create({
+        toolbar: {
+            paddingHorizontal: SPACING.lg,
+            paddingVertical: SPACING.sm,
+            gap: SPACING.md,
+        },
+        toggle: {
+            flex: 1,
+            maxWidth: 260,
+        },
+        list: {
+            gap: SPACING.sm,
+        },
+    });

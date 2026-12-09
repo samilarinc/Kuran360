@@ -3,7 +3,7 @@ import { addDoc, collection, deleteDoc, doc, getDocs, limit, orderBy, query, upd
 import { db, auth } from '@/services/firebase';
 
 /**
- * Moderation for content other users publish (public hatims), as App Store guideline 1.2 requires:
+ * Moderation for content other users publish (public hatims, şadırvans), as App Store guideline 1.2 requires:
  * accepting the community rules before publishing, reporting content and blocking its author.
  * Blocks are kept on the device; reports go to Firestore for the admin.
  */
@@ -12,14 +12,16 @@ const BLOCKED_USERS_KEY = 'moderation.blockedUsers';
 const RULES_ACCEPTED_KEY = 'moderation.communityRulesAccepted';
 const REPORTS_COLLECTION = 'contentReports';
 
-export type ReportTarget = { type: 'hatim'; id: string; ownerId: string; title: string };
+export type ReportType = 'hatim' | 'sadirvan';
+
+export type ReportTarget = { type: ReportType; id: string; ownerId: string; title: string };
 
 export type ContentReportStatus = 'new' | 'resolved';
 
 /** A report as stored in contentReports (read by the admin only) */
 export interface ContentReport {
     id: string;
-    type: 'hatim';
+    type: ReportType;
     targetId: string;
     ownerId: string;
     title: string;

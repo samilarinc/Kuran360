@@ -16,6 +16,9 @@ interface HijriInfoPanelProps {
     eventName?: string;
     /** One line under the special day's name, e.g. when its night begins */
     eventDetail?: string;
+    /** The Prophet's life events on this day; tapping one opens the Siyer timeline at it */
+    siyerEvents?: { id: string; label: string }[];
+    onOpenSiyer?: (eventId: string) => void;
     /** "Not ekle" or "2 not"; tapping it opens the day's notes */
     notesLabel: string;
     onOpenNotes: () => void;
@@ -25,7 +28,7 @@ interface HijriInfoPanelProps {
 }
 
 export const HijriInfoPanel: React.FC<HijriInfoPanelProps> = ({
-    P, width, dayLabel, weekdayLabel, monthLabel, phaseLabel, gregLabel, eventName, eventDetail, notesLabel, onOpenNotes,
+    P, width, dayLabel, weekdayLabel, monthLabel, phaseLabel, gregLabel, eventName, eventDetail, siyerEvents, onOpenSiyer, notesLabel, onOpenNotes,
     fDayNum, fSub, fSmall,
 }) => {
     const s = useMemo(() => createStyles(P), [P]);
@@ -53,6 +56,11 @@ export const HijriInfoPanel: React.FC<HijriInfoPanelProps> = ({
                         {eventDetail && <Text style={[s.evDetail, { fontSize: fSmall }]}>{eventDetail}</Text>}
                     </View>
                 )}
+                {siyerEvents?.map(event => (
+                    <TouchableOpacity key={event.id} style={s.notesRow} onPress={() => onOpenSiyer?.(event.id)} hitSlop={6} accessibilityRole="button">
+                        <Text style={[s.siyerText, { fontSize: fSmall }]} numberOfLines={2}>{event.label}</Text>
+                    </TouchableOpacity>
+                ))}
                 <TouchableOpacity style={s.notesRow} onPress={onOpenNotes} hitSlop={6} accessibilityRole="button">
                     <Text style={[s.notesText, { fontSize: fSmall }]}>{notesLabel}</Text>
                 </TouchableOpacity>
@@ -73,4 +81,5 @@ const createStyles = (P: HijriPalette) => StyleSheet.create({
     evDetail: { color: P.muted, textAlign: 'center', marginTop: 2, fontFamily: RING_FONT.latin },
     notesRow: { marginTop: SPACING.sm, paddingTop: SPACING.sm, borderTopWidth: 1, borderTopColor: P.line, alignItems: 'center' },
     notesText: { color: P.goldSoft, fontFamily: RING_FONT.latin },
+    siyerText: { color: P.gold, textAlign: 'center', fontFamily: RING_FONT.latin },
 });
