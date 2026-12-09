@@ -1,0 +1,23 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.kuran360'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.androidauto"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  // Same Media3 version as expo-audio, so the app has a single copy
+  def androidxMedia3Version = "1.8.0"
+  implementation "androidx.media3:media3-session:$androidxMedia3Version"
+  implementation "androidx.media3:media3-exoplayer:$androidxMedia3Version"
+  implementation "androidx.media3:media3-datasource-okhttp:$androidxMedia3Version"
+}
