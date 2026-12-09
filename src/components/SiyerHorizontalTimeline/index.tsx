@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, LayoutChangeEvent } from 'react-native';
 import { useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
-import { SIYER_PERIODS, SiyerEvent, SiyerPeriod } from '@/data/siyer';
+import { SiyerMarker } from '@/components/SiyerMarker';
+import { SIYER_PERIODS, SiyerEvent, SiyerPeriod, siyerPeriodSpan } from '@/data/siyer';
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
 
 interface SiyerHorizontalTimelineProps {
@@ -14,8 +15,11 @@ interface SiyerHorizontalTimelineProps {
 }
 
 /** Width of one event's column on the axis */
-const COLUMN = 128;
-const DOT = 14;
+const COLUMN = 112;
+const MARKER = 10;
+const MARKER_SELECTED = 15;
+/** Display serif for the years and period names; bundled in fixed weights, so never paired with fontWeight */
+const DISPLAY_BOLD = 'MarkaziText_700Bold';
 
 /**
  * The events side by side on a horizontal axis, grouped under their periods; the selected one stays in view.
@@ -35,61 +39,101 @@ export const SiyerHorizontalTimeline: React.FC<SiyerHorizontalTimelineProps> = (
     }, [selectedId, width, events]);
 
     return (
-        <ScrollView
-            ref={scroll}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
-            contentContainerStyle={styles.content}
-        >
-            {SIYER_PERIODS.map(period => {
-                const inPeriod = events.filter(event => event.period === period);
-                if (inPeriod.length === 0) return null;
-                return (
-                    <View key={period} style={styles.period}>
-                        <Text style={styles.periodLabel} numberOfLines={1}>{periodLabel(period)}</Text>
-                        <View style={styles.row}>
-                            {inPeriod.map(event => {
-                                const selected = event.id === selectedId;
-                                return (
-                                    <TouchableOpacity
-                                        key={event.id}
-                                        style={styles.column}
-                                        onPress={() => onSelect(event)}
-                                        accessibilityRole="button"
-                                        accessibilityState={{ selected }}
-                                    >
-                                        <Text style={[styles.year, selected && styles.yearSelected]} numberOfLines={1}>{yearLabel(event)}</Text>
-                                        <View style={styles.axis}>
-                                            <View style={styles.line} />
-                                            <View style={[styles.dot, selected && styles.dotSelected]} />
-                                        </View>
-                                        <Text style={[styles.title, selected && styles.titleSelected]} numberOfLines={3}>{title(event)}</Text>
-                                    </TouchableOpacity>
-                                );
-                            })}
+        <View style={styles.frame}>
+            <ScrollView
+                ref={scroll}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
+                contentContainerStyle={styles.content}
+            >
+                {SIYER_PERIODS.map(period => {
+                    const inPeriod = events.filter(event => event.period === period);
+                    if (inPeriod.length === 0) return null;
+                    const current = inPeriod.some(event => event.id === selectedId);
+                    return (
+                        <View key={period}>
+                            <View style={styles.period}>
+                                <Text style={[styles.periodLabel, current && styles.periodLabelCurrent]} numberOfLines={1}>
+                                    {periodLabel(period)}
+                                </Text>
+                                <Text style={styles.periodSpan} numberOfLines={1}>{siyerPeriodSpan(period)}</Text>
+                            </View>
+                            <View style={[styles.band, current && styles.bandCurrent]} />
+                            <View style={styles.row}>
+                                {inPeriod.map(event => {
+                                    const selected = event.id === selectedId;
+                                    return (
+                                        <TouchableOpacity
+                                            key={event.id}
+                                            style={styles.column}
+                                            onPress={() => onSelect(event)}
+                                            accessibilityRole="button"
+                                            accessibilityState={{ selected }}
+                                        >
+                                            <Text style={[styles.year, selected && styles.yearSelected]} numberOfLines={1}>
+                                                {yearLabel(event)}
+                                            </Text>
+                                            <View style={styles.axis}>
+                                                <View style={styles.line} />
+                                                <SiyerMarker size={selected ? MARKER_SELECTED : MARKER} filled={selected} />
+                                            </View>
+                                            <Text style={[styles.title, selected && styles.titleSelected]} numberOfLines={3}>
+                                                {title(event)}
+                                            </Text>
+                                        </TouchableOpacity>
+                                    );
+                                })}
+                            </View>
                         </View>
-                    </View>
-                );
-            })}
-        </ScrollView>
+                    );
+                })}
+            </ScrollView>
+        </View>
     );
 };
 
 const createStyles = (theme: Theme, common: CommonStyles) =>
     StyleSheet.create({
+        frame: {
+            marginTop: SPACING.sm,
+            borderBottomWidth: 1,
+            borderBottomColor: theme.border,
+        },
         content: {
             paddingHorizontal: SPACING.md,
-            paddingVertical: SPACING.sm,
+            paddingTop: SPACING.sm,
+            paddingBottom: SPACING.md,
         },
         period: {
-            borderLeftWidth: 1,
-            borderLeftColor: theme.border,
+            flexDirection: 'row',
+            alignItems: 'baseline',
+            gap: SPACING.sm,
+            paddingHorizontal: SPACING.sm,
         },
         periodLabel: {
-            ...common.sectionLabel,
-            paddingHorizontal: SPACING.sm,
-            marginBottom: SPACING.xs,
+            fontFamily: DISPLAY_BOLD,
+            fontSize: 20,
+            lineHeight: 24,
+            color: theme.textSecondary,
+        },
+        periodLabelCurrent: {
+            color: theme.text,
+        },
+        periodSpan: {
+            ...common.smallText,
+            color: theme.accent,
+        },
+        // The period's reach along the axis, a hairline that turns gilded under the current period
+        band: {
+            height: 2,
+            marginHorizontal: SPACING.xs,
+            marginTop: 2,
+            marginBottom: SPACING.sm,
+            backgroundColor: theme.border,
+        },
+        bandCurrent: {
+            backgroundColor: theme.accent,
         },
         row: {
             flexDirection: 'row',
@@ -100,17 +144,18 @@ const createStyles = (theme: Theme, common: CommonStyles) =>
             paddingHorizontal: SPACING.xs,
         },
         year: {
-            fontSize: FONT_SIZES.small + 1,
-            fontWeight: '700',
+            fontFamily: DISPLAY_BOLD,
+            fontSize: 18,
+            lineHeight: 22,
             color: theme.textSecondary,
-            marginBottom: SPACING.xs,
         },
         yearSelected: {
+            fontSize: 22,
             color: theme.accent,
         },
         axis: {
             width: '100%',
-            height: DOT + 4,
+            height: MARKER_SELECTED + 8,
             alignItems: 'center',
             justifyContent: 'center',
         },
@@ -118,20 +163,8 @@ const createStyles = (theme: Theme, common: CommonStyles) =>
             position: 'absolute',
             left: -SPACING.xs,
             right: -SPACING.xs,
-            height: 2,
-            backgroundColor: theme.border,
-        },
-        dot: {
-            width: DOT,
-            height: DOT,
-            borderRadius: DOT / 2,
-            borderWidth: 2,
-            borderColor: theme.accent,
-            backgroundColor: theme.background,
-        },
-        dotSelected: {
-            backgroundColor: theme.accent,
-            transform: [{ scale: 1.25 }],
+            height: 1,
+            backgroundColor: theme.accent + '66',
         },
         title: {
             ...common.smallText,

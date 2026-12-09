@@ -882,3 +882,13 @@ export const SIYER_EVENTS: SiyerEvent[] = [
 /** Events marked on this Hijri day */
 export const siyerEventsOn = (hijriMonth: number, hijriDay: number) =>
     SIYER_EVENTS.filter(event => event.hijriMonth === hijriMonth && event.hijriDay === hijriDay);
+
+/** The first and last Gregorian year a period's events cover, e.g. "610–622"; empty when none has a year. */
+export const siyerPeriodSpan = (period: SiyerPeriod) => {
+    const years = SIYER_EVENTS.filter(event => event.period === period && event.year)
+        .flatMap(event => event.year!.split('–').map(Number));
+    if (years.length === 0) return '';
+    const first = Math.min(...years);
+    const last = Math.max(...years);
+    return first === last ? `${first}` : `${first}–${last}`;
+};
