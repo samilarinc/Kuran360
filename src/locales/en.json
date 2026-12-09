@@ -1655,6 +1655,7 @@
       {
         "date": "December 9, 2026",
         "bullets": [
+          "Android Auto support: listen to the Quran from surah, juz, verse, recent and saved lists on the car screen; verse translations show in the lists and while playing, the reciter and speed are picked there, and voice commands open a surah",
           "A rose for the Seerah: a rose icon in the menu and a gilded rose at the head of the Seerah",
           "Seerah map view: events where they happened, journeys like the Hijra, Ta’if, the Mi‘raj and Tabuk drawn as routes; tap a place to step through its events",
           "Seerah horizontal view: previous/next sit beside the year, and on a computer the timeline drags with the mouse and scrolls with the wheel",
@@ -2965,6 +2966,30 @@
       "hatem": "Star",
       "mihrab": "Mihrab",
       "kandil": "Kandil"
+    }
+  },
+  "androidAuto": {
+    "recents": "Recently played",
+    "saved": "Saved",
+    "playAll": "Play from the start",
+    "prevSurah": "Previous surah",
+    "nextSurah": "Next surah",
+    "repeatVerse": "Repeat verse",
+    "resume": "Resume",
+    "surahs": "Surahs",
+    "juz": "Juz",
+    "juzN": "Juz {{n}}",
+    "settings": "Settings",
+    "reciter": "Reciter",
+    "speed": "Speed",
+    "playMode": "Playback",
+    "verseN": "Verse {{n}}",
+    "verseCount": "{{n}} verses",
+    "modes": {
+      "nextSurah": "Continue to next surah",
+      "loopSurah": "Repeat surah",
+      "loopVerse": "Repeat verse",
+      "stopAtEnd": "Stop at end of surah"
     }
   },
   "widgets": {

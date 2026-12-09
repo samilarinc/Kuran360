@@ -1652,6 +1652,7 @@
       {
         "date": "9 Aralık 2026",
         "bullets": [
+          "Android Auto desteği: arabanın ekranında sure, cüz, ayet, son dinlenen ve kaydedilen listelerinden Kur'an dinle; ayetlerin mealı listede ve çalarken görünür, kârî ve hız araçtan seçilir, sesli komutla sure açılır",
           "Siyer'e gül: menüde gül simgesi, siyerin başında tezhipli bir gül",
           "Siyer harita görünümü: olaylar yaşandıkları yerde, Hicret, Tâif, Mi‘rac ve Tebük gibi yolculuklar yol çizgisiyle; bir yere dokununca oradaki olaylar sırayla açılıyor",
           "Siyer yatay görünüm: önceki/sonraki tuşları yılın yanında, çizelge bilgisayarda fareyle sürüklenip tekerle kaydırılabiliyor",
@@ -2962,6 +2963,30 @@
       "hatem": "Hatem",
       "mihrab": "Mihrap",
       "kandil": "Kandil"
+    }
+  },
+  "androidAuto": {
+    "recents": "Son dinlenenler",
+    "saved": "Kaydedilenler",
+    "playAll": "Baştan çal",
+    "prevSurah": "Önceki sure",
+    "nextSurah": "Sonraki sure",
+    "repeatVerse": "Ayeti tekrarla",
+    "resume": "Devam et",
+    "surahs": "Sureler",
+    "juz": "Cüzler",
+    "juzN": "{{n}}. Cüz",
+    "settings": "Ayarlar",
+    "reciter": "Kârî",
+    "speed": "Hız",
+    "playMode": "Çalma",
+    "verseN": "{{n}}. ayet",
+    "verseCount": "{{n}} ayet",
+    "modes": {
+      "nextSurah": "Sonraki sureye geç",
+      "loopSurah": "Sureyi tekrarla",
+      "loopVerse": "Ayeti tekrarla",
+      "stopAtEnd": "Sure bitince dur"
     }
   },
   "widgets": {
