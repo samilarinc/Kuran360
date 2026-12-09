@@ -3,9 +3,9 @@ import { View, StyleSheet } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { mapPage } from './page';
 import { useMapSync } from './useMapSync';
-import type { MapCommand, SadirvanMapProps } from './types';
+import type { MapCommand, LeafletMapProps } from './types';
 
-export type { MapMarker, MapPoint } from './types';
+export type { MapFit, MapMarker, MapPoint } from './types';
 
 const DEFAULT_ZOOM = 15;
 
@@ -13,8 +13,8 @@ export const MAP_AVAILABLE = true;
 
 const FRAME_STYLE = { border: 0, width: '100%', height: '100%' };
 
-/** OpenStreetMap through Leaflet in an iframe: şadırvan markers, the user's dot, and a center pin to pick a point */
-export const SadirvanMap: React.FC<SadirvanMapProps> = props => {
+/** OpenStreetMap through Leaflet in an iframe: markers, the user's dot, a center pin to pick a point, and a dashed path */
+export const LeafletMap: React.FC<LeafletMapProps> = props => {
     const { theme } = useTheme();
     const frame = useRef<HTMLIFrameElement>(null);
     const post = (command: MapCommand) => (frame.current?.contentWindow as any)?.__receive?.(command);
@@ -24,16 +24,16 @@ export const SadirvanMap: React.FC<SadirvanMapProps> = props => {
 
     // Built once: later centers, markers and the user's dot go in through post()
     const html = useMemo(
-        () => mapPage(props.center, props.zoom ?? DEFAULT_ZOOM, !!props.picking, { primary: theme.primary, accent: theme.accent }),
+        () => mapPage(props.center, props.zoom ?? DEFAULT_ZOOM, !!props.picking, { primary: theme.primary, accent: theme.accent }, props.tint),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [props.picking, theme.primary, theme.accent],
+        [props.picking, theme.primary, theme.accent, props.tint],
     );
 
     useEffect(() => {
         const listener = (event: MessageEvent) => {
-            if (event.source !== frame.current?.contentWindow || typeof event.data?.sadirvanMap !== 'string') return;
+            if (event.source !== frame.current?.contentWindow || typeof event.data?.leafletMap !== 'string') return;
             try {
-                onEventRef.current(JSON.parse(event.data.sadirvanMap));
+                onEventRef.current(JSON.parse(event.data.leafletMap));
             } catch { }
         };
         window.addEventListener('message', listener);

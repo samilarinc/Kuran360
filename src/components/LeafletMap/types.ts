@@ -8,9 +8,22 @@ export interface MapPoint {
 export interface MapMarker extends MapPoint {
     id: string;
     label: string;
+    /** Drawn larger in gilding, with its label always shown */
+    selected?: boolean;
+    /** Drawn faded, behind the others */
+    dim?: boolean;
 }
 
-export interface SadirvanMapProps {
+/** Points the map should bring into view together, no closer than maxZoom */
+export interface MapFit {
+    points: MapPoint[];
+    maxZoom: number;
+}
+
+/** A wash over the tiles: aged paper, or darkened for the dark themes */
+export type MapTint = 'antique' | 'night';
+
+export interface LeafletMapProps {
     /** Where the map opens; later changes move it */
     center: MapPoint;
     zoom?: number;
@@ -21,6 +34,11 @@ export interface SadirvanMapProps {
     picking?: boolean;
     onPick?: (point: MapPoint) => void;
     onMarkerPress?: (id: string) => void;
+    /** A dashed line through these points, e.g. a journey */
+    path?: MapPoint[];
+    /** Later changes fly the map to these points */
+    fit?: MapFit;
+    tint?: MapTint;
     style?: StyleProp<ViewStyle>;
 }
 
@@ -34,4 +52,6 @@ export type MapEvent =
 export type MapCommand =
     | { type: 'markers'; markers: MapMarker[] }
     | { type: 'user'; point: MapPoint | null }
-    | { type: 'center'; point: MapPoint; zoom?: number };
+    | { type: 'center'; point: MapPoint; zoom?: number }
+    | { type: 'path'; points: MapPoint[] }
+    | { type: 'fit'; fit: MapFit };

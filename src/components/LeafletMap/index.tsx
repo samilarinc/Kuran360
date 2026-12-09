@@ -4,9 +4,9 @@ import { WebView } from 'react-native-webview';
 import { useTheme } from '@/contexts/ThemeContext';
 import { mapPage } from './page';
 import { useMapSync } from './useMapSync';
-import type { MapCommand, SadirvanMapProps } from './types';
+import type { MapCommand, LeafletMapProps } from './types';
 
-export type { MapMarker, MapPoint } from './types';
+export type { MapFit, MapMarker, MapPoint } from './types';
 
 // OpenStreetMap tiles want a referring site, so the page claims kuran360.com
 const ORIGIN = 'https://kuran360.com';
@@ -15,8 +15,8 @@ const DEFAULT_ZOOM = 15;
 /** An update reaching an app built without the WebView has no map; screens then fall back to the list */
 export const MAP_AVAILABLE = !!UIManager.getViewManagerConfig?.('RNCWebView');
 
-/** OpenStreetMap through Leaflet in a WebView: şadırvan markers, the user's dot, and a center pin to pick a point */
-export const SadirvanMap: React.FC<SadirvanMapProps> = props => {
+/** OpenStreetMap through Leaflet in a WebView: markers, the user's dot, a center pin to pick a point, and a dashed path */
+export const LeafletMap: React.FC<LeafletMapProps> = props => {
     const { theme } = useTheme();
     const webView = useRef<WebView>(null);
     const post = (command: MapCommand) =>
@@ -25,9 +25,9 @@ export const SadirvanMap: React.FC<SadirvanMapProps> = props => {
 
     // Built once: later centers, markers and the user's dot go in through post()
     const html = useMemo(
-        () => mapPage(props.center, props.zoom ?? DEFAULT_ZOOM, !!props.picking, { primary: theme.primary, accent: theme.accent }),
+        () => mapPage(props.center, props.zoom ?? DEFAULT_ZOOM, !!props.picking, { primary: theme.primary, accent: theme.accent }, props.tint),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [props.picking, theme.primary, theme.accent],
+        [props.picking, theme.primary, theme.accent, props.tint],
     );
 
     if (!MAP_AVAILABLE) return null;

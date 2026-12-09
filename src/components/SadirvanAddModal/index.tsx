@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/AppButton';
 import { AppHeader } from '@/components/AppHeader';
 import { RadioListRow } from '@/components/RadioListRow';
-import { MAP_AVAILABLE, MapPoint, SadirvanMap } from '@/components/SadirvanMap';
+import { MAP_AVAILABLE, MapPoint, LeafletMap } from '@/components/LeafletMap';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import {
     addSadirvan, distanceM, DUPLICATE_RADIUS_M, fetchNearby, fetchNearbyMosques, formatDistance, getCurrentPoint, LinkedMosque,
@@ -103,7 +103,7 @@ export const SadirvanAddModal: React.FC<SadirvanAddModalProps> = ({ visible, uid
                 <KeyboardAvoidingView style={common.flex1} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
                     {MAP_AVAILABLE && (
                         <View style={styles.mapArea}>
-                            <SadirvanMap center={center} zoom={18} picking onPick={setPoint} style={StyleSheet.absoluteFill} />
+                            <LeafletMap center={center} zoom={18} picking onPick={setPoint} style={StyleSheet.absoluteFill} />
                             <TouchableOpacity style={styles.locateButton} onPress={locate} accessibilityLabel={t('sadirvan.myLocation')}>
                                 <LocateFixed size={20} color={theme.primary} />
                             </TouchableOpacity>

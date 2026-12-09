@@ -1652,6 +1652,7 @@
       {
         "date": "9 Aralık 2026",
         "bullets": [
+          "Siyer harita görünümü: olaylar yaşandıkları yerde, Hicret, Tâif, Mi‘rac ve Tebük gibi yolculuklar yol çizgisiyle; bir yere dokununca oradaki olaylar sırayla açılıyor",
           "Siyer yatay görünüm: önceki/sonraki tuşları yılın yanında, çizelge bilgisayarda fareyle sürüklenip tekerle kaydırılabiliyor",
           "Siyer ekranı yenilendi: dönemler bölüm başlığıyla açılıyor, yıllar ve olaylar daha okunaklı, yatay görünümde seçili olay tam sayfa",
           "Siyer genişledi: öncesi (Kâbe, Kureyş, Câhiliye) ve sonrası (dört halife, Kerbelâ) eklendi; yatay zaman çizgisi görünümü ve Hicri takvimin halka görünümünde de siyer günleri var",
@@ -3185,7 +3186,8 @@
     "next": "Sonraki",
     "view": {
       "vertical": "Dikey",
-      "horizontal": "Yatay"
+      "horizontal": "Yatay",
+      "map": "Harita"
     }
   },
   "sadirvan": {
