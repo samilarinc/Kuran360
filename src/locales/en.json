@@ -770,6 +770,35 @@
     "hutbeErrorTitle": "Error",
     "hutbeErrorMessage": "Couldn't reach the sermon file. Please try again later."
   },
+  "tv": {
+    "menu": {
+      "randomVerse": "Random Verse",
+      "quran": "The Holy Quran",
+      "prayerTimes": "Prayer Times",
+      "esmaulHusna": "Beautiful Names of Allah",
+      "hijri": "Hijri Calendar"
+    },
+    "comingSoon": "Coming soon",
+    "alertsOn": "Alerts: On",
+    "alertsOff": "Alerts: Off",
+    "alertBody": "{{prayer}} time has come",
+    "newRandomVerse": "New Random Verse",
+    "screensaver": {
+      "button": "Screen Saver",
+      "title": "Set as the screen saver",
+      "steps": [
+      "Open Settings on the TV home screen",
+      "Go to Device Preferences > Screen saver",
+      "Under Screen saver, choose Kuran360",
+      "Set the start time under When to start"
+      ]
+    },
+    "untilIftar": "Time to iftar",
+    "untilSahur": "Time to suhoor",
+    "continueReading": "Continue reading",
+    "continueFrom": "{{surah}}, verse {{verse}}",
+    "verseCount": "{{count}} verses"
+  },
   "esmaulHusna": {
     "tabs": {
       "names": "Names",

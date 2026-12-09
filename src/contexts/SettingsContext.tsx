@@ -7,6 +7,7 @@ import { useAuth } from './AuthContext';
 import { AppSettings, SettingsContextType } from '@/types';
 import { DEFAULT_ARABIC_FONT_ID, DEFAULT_IMAGE_FONT_ID, DEFAULT_SURAH_FONT_SIZE } from '@/constants/fonts';
 import { DEFAULT_TAFSIR_SOURCE } from '@/services/tafsir';
+import { AVAILABLE_RECITERS } from '@/constants/reciters';
 
 const ASYNC_STORAGE_KEY = 'quran_app_settings';
 // Rapid changes (toggles, font size steps) are saved once, after they settle
@@ -121,55 +122,6 @@ const AVAILABLE_TRANSLATIONS = [
     'Özbekçe (Latin)',
     'Muhammed Hüseyin (R.A.) Meali (Âyetlere Göre Genişletilmiş)',
     'Hasan Elik-Muhammed Coşkun Meali (Tevhit Mesajı)',
-];
-
-// Available reciters
-const AVAILABLE_RECITERS = [
-    {
-        id: 'sudais',
-        name: 'Abdul Rahman Al-Sudais',
-        folder: 'sudais_all_verse'
-    },
-    {
-        id: 'abdulsamad',
-        name: 'Abdul Basit Abdul Samad',
-        folder: 'abdulsamad_all_verse'
-    },
-    {
-        id: 'nasser',
-        name: 'Nasser Alqatami',
-        folder: 'nasser_all_verse'
-    },
-    {
-        id: 'minshawi_murattal',
-        name: 'Muhammad Siddiq Al-Minshawi - Murattal',
-        folder: 'minshawy_murattal_all_verse'
-    },
-    // {
-    //     id: 'minshawi_mujawwad',
-    //     name: 'Muhammad Siddiq Al-Minshawi - Mujawwad',
-    //     folder: 'minshawy_mujawwad_all_verse'
-    // },
-    {
-        id: 'abubakr',
-        name: 'Abu Bakr Al-Shatri',
-        folder: 'abubakr_all_verse'
-    },
-    {
-        id: 'ghamidi',
-        name: 'Muhammad Al-Ghamidi',
-        folder: 'ghamidi_all_verse'
-    },
-    {
-        id: 'yasser',
-        name: 'Yasser Ad-Dussary',
-        folder: 'yasser_all_verse'
-    },
-    {
-        id: 'maher',
-        name: 'Maher Al-Muaiqly',
-        folder: 'maher_all_verse'
-    }
 ];
 
 // The prayer location belongs to this device (travel mode follows where the phone is), so it is kept in

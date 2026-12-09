@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Kuran360 TV",
+    "slug": "kuran360-tv",
+    "version": "0.0.1",
+    "orientation": "landscape",
+    "userInterfaceStyle": "dark",
+    "plugins": [
+      "@react-native-tvos/config-tv",
+      "./plugins/withLargeHeap",
+      "./plugins/withDream"
+    ],
+    "android": {
+      "package": "com.kuran360.tv"
+    },
+    "ios": {
+      "bundleIdentifier": "com.kuran360.tv"
+    }
+  }
+}

@@ -767,6 +767,35 @@
     "hutbeErrorTitle": "Hata",
     "hutbeErrorMessage": "Hutbe dosyasına ulaşılamadı. Lütfen daha sonra tekrar deneyin."
   },
+  "tv": {
+    "menu": {
+      "randomVerse": "Rastgele Ayet",
+      "quran": "Kur'an-ı Kerim",
+      "prayerTimes": "Ezan Vakitleri",
+      "esmaulHusna": "Esmaül Hüsna",
+      "hijri": "Hicri Takvim"
+    },
+    "comingSoon": "Yakında",
+    "alertsOn": "Bildirim: Açık",
+    "alertsOff": "Bildirim: Kapalı",
+    "alertBody": "{{prayer}} vakti girdi",
+    "newRandomVerse": "Yeni Rastgele Ayet",
+    "screensaver": {
+      "button": "Ekran Koruyucu",
+      "title": "Ekran koruyucu olarak ayarla",
+      "steps": [
+      "TV ana ekranında Ayarlar'ı aç",
+      "Cihaz Tercihleri > Ekran koruyucu bölümüne gir",
+      "Ekran koruyucu satırından Kuran360'ı seç",
+      "Başlama zamanından bekleme süresini ayarla"
+      ]
+    },
+    "untilIftar": "İftara kalan",
+    "untilSahur": "Sahura kalan",
+    "continueReading": "Kaldığın yerden devam",
+    "continueFrom": "{{surah}}, {{verse}}. ayet",
+    "verseCount": "{{count}} ayet"
+  },
   "esmaulHusna": {
     "tabs": {
       "names": "İsimler",

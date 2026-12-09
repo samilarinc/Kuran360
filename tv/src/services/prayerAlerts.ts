@@ -1,0 +1,52 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
+import type { PrayerTime } from '../../../src/types';
+import { PRAYER_KEYS, findPrayerDay } from '../../../src/services/prayerTimes';
+
+const STORAGE_KEY = 'tv_prayer_alerts';
+const CHANNEL_ID = 'prayer-times';
+/** How many days ahead are scheduled; the plan is renewed whenever the screen opens */
+const DAYS_AHEAD = 7;
+
+export const loadAlertsEnabled = async () => (await AsyncStorage.getItem(STORAGE_KEY)) === '1';
+export const saveAlertsEnabled = (on: boolean) => AsyncStorage.setItem(STORAGE_KEY, on ? '1' : '0');
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+});
+
+/** Asks for permission when needed; resolves to whether notifications may be shown */
+export async function ensureAlertPermission(): Promise<boolean> {
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+      name: 'Prayer times',
+      importance: Notifications.AndroidImportance.HIGH,
+    });
+  }
+  const current = await Notifications.getPermissionsAsync();
+  if (current.granted) return true;
+  return (await Notifications.requestPermissionsAsync()).granted;
+}
+
+export const cancelPrayerAlerts = () => Notifications.cancelAllScheduledNotificationsAsync();
+
+/** Replaces all scheduled notifications with the coming days' prayer times */
+export async function schedulePrayerAlerts(times: PrayerTime[], labelOf: (key: string) => string, place: string, body: (prayer: string) => string) {
+  await Notifications.cancelAllScheduledNotificationsAsync();
+  const now = new Date();
+  for (let d = 0; d < DAYS_AHEAD; d++) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d);
+    const entry = findPrayerDay(times, day);
+    if (!entry) continue;
+    for (const key of PRAYER_KEYS) {
+      const [h, m] = entry[key].split(':').map(Number);
+      const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m, 0, 0);
+      if (at <= now) continue;
+      await Notifications.scheduleNotificationAsync({
+        content: { title: labelOf(key), body: `${body(labelOf(key))} · ${place}` },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL_ID },
+      });
+    }
+  }
+}
