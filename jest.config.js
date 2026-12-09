@@ -3,5 +3,8 @@ module.exports = {
     testEnvironment: 'node',
     roots: ['<rootDir>/tests/unit'],
     transform: { '^.+\\.[jt]sx?$': 'babel-jest' },
-    moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
+    moduleNameMapper: {
+        '^@/(.*)$': '<rootDir>/src/$1',
+        '^react-native-svg$': '<rootDir>/tests/unit/stubs/reactNativeSvg.js',
+    },
 };
