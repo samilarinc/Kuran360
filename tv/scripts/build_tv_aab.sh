@@ -12,6 +12,9 @@ mkdir -p builds
 # The shared code imports the built msarinc-common packages, which are not in git
 (cd msarinc-common && npm run build)
 
+# Built from git, not from the working tree: the TV app imports ../src and ../msarinc-common, so EAS has to archive
+# the whole repository (EAS_NO_VCS would archive only tv/). Commit first; the built msarinc-common dist and
+# tv/assets/quran.db are gitignored, so they are force-added (remote_tv_aab.sh does this in its throwaway repo).
 cd tv
-EXPO_TV=1 EAS_NO_VCS=1 npx eas-cli build --platform android --profile production --local --non-interactive --output "$OUTPUT_PATH"
+EXPO_TV=1 npx eas-cli build --platform android --profile production --local --non-interactive --output "$OUTPUT_PATH"
 echo "AAB: $OUTPUT_PATH"

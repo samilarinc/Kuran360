@@ -29,6 +29,15 @@ trap 'rm -f .env; mv -f ~/.expo/state.json.bak ~/.expo/state.json' EXIT
 export npm_config_ignore_scripts=true
 (cd msarinc-common && npm ci --no-audit --no-fund)
 (cd tv && npm ci --no-audit --no-fund --legacy-peer-deps)
+(cd msarinc-common && npm run build)
+# A throwaway repository so EAS archives the whole tree (it has no .git here); gitignored build inputs are force-added
+rm -rf .git
+git init -q
+git config user.email build@localhost
+git config user.name build
+git add -A
+git add -f msarinc-common/packages/*/dist tv/assets/quran.db
+git commit -q -m "tv build"
 nice -n 19 ionice -c3 bash tv/scripts/build_tv_aab.sh
 REMOTE
 
