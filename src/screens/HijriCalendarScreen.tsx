@@ -118,6 +118,7 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
                     onSelectDay={selectDay}
                     onMonthChange={goMonth}
                     onGoToday={goToday}
+                    onOpenSiyer={eventId => navigation.navigate('Siyer', { eventId })}
                     onAddNote={addNote}
                     onDeleteNote={deleteNote}
                 />

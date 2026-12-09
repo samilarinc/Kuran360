@@ -1,19 +1,19 @@
 /**
- * The Prophet's life as a timeline: our own short texts, written for the app, each pointing to the TDV İslâm
+ * The Prophet's life as a timeline, with what led up to it and the era of the four caliphs after it: our own short texts, written for the app, each pointing to the TDV İslâm
  * Ansiklopedisi article that covers it. Dates follow the widely used reckoning; where the sources disagree the text
  * says so. A Hijri month and day is given only where it is well known and commonly marked, so the Hijri calendar can
  * show the event on that day.
  */
 
-export type SiyerPeriod = 'beforeProphethood' | 'mecca' | 'hijra' | 'medina';
+export type SiyerPeriod = 'origins' | 'beforeProphethood' | 'mecca' | 'hijra' | 'medina' | 'caliphs';
 
-export const SIYER_PERIODS: SiyerPeriod[] = ['beforeProphethood', 'mecca', 'hijra', 'medina'];
+export const SIYER_PERIODS: SiyerPeriod[] = ['origins', 'beforeProphethood', 'mecca', 'hijra', 'medina', 'caliphs'];
 
 export interface SiyerEvent {
     id: string;
     period: SiyerPeriod;
-    /** Gregorian year, or a span like "610–613" */
-    year: string;
+    /** Gregorian year, or a span like "610–613"; none for the ancient past */
+    year?: string;
     /** The year is approximate */
     approx?: boolean;
     /** Hijri year from the Hijra on (1 = the year of the Hijra) */
@@ -32,6 +32,82 @@ export const TDV_BASE_URL = 'https://islamansiklopedisi.org.tr/';
 export const tdvUrl = (event: SiyerEvent) => `${TDV_BASE_URL}${event.tdv ?? 'muhammed'}`;
 
 export const SIYER_EVENTS: SiyerEvent[] = [
+    // ── Before: Mecca and Quraysh ───────────────────────────────────────────────
+    {
+        id: 'kabe-insa',
+        period: 'origins',
+        place: { tr: 'Mekke', en: 'Mecca' },
+        title: { tr: 'Hz. İbrâhim, Hâcer ve İsmâil; Kâbe\'nin inşası', en: 'Abraham, Hagar and Ishmael; the building of the Kaaba' },
+        body: {
+            tr: 'Hz. İbrâhim, eşi Hâcer\'i ve oğlu İsmâil\'i Allah\'ın emriyle ıssız Mekke vadisine bıraktı. Su arayan Hâcer\'in Safâ ile Merve arasında koşması sa‘yin, bulunan Zemzem suyu da şehrin başlangıcı oldu. Hz. İbrâhim ile İsmâil daha sonra Kâbe\'yi birlikte inşa etti. Peygamberimizin soyu Hz. İsmâil\'e dayanır.',
+            en: 'By God\'s command Abraham left his wife Hagar and son Ishmael in the barren valley of Mecca. Hagar running between Safa and Marwa in search of water became the sa\'y of pilgrimage, and the spring of Zamzam the beginning of the town. Abraham and Ishmael later built the Kaaba together. The Prophet\'s lineage goes back to Ishmael.',
+        },
+        tdv: 'kabe',
+    },
+    {
+        id: 'kusay',
+        period: 'origins',
+        year: '450',
+        approx: true,
+        place: { tr: 'Mekke', en: 'Mecca' },
+        title: { tr: 'Kusay b. Kilâb ve Kureyş', en: 'Qusayy ibn Kilab and Quraysh' },
+        body: {
+            tr: 'Peygamberimizin dördüncü kuşaktan dedesi Kusay, dağınık Kureyş kollarını bir araya getirip Mekke\'nin yönetimini Huzâa kabilesinden aldı. Kâbe\'nin anahtarını, hacılara su ve yemek verme görevlerini ve şehrin meclisi Dârünnedve\'yi kurdu. Kureyş bu tarihten sonra Mekke\'nin efendisi oldu.',
+            en: 'Qusayy, the Prophet\'s ancestor four generations back, gathered the scattered clans of Quraysh and took Mecca\'s rule from the Khuza\'a tribe. He established the keys of the Kaaba, the duties of giving pilgrims water and food, and the town council, Dar al-Nadwa. From then on Quraysh were masters of Mecca.',
+        },
+        tdv: 'kusay-b-kilab',
+    },
+    {
+        id: 'hasim',
+        period: 'origins',
+        year: '500',
+        approx: true,
+        place: { tr: 'Mekke – Şam – Yemen', en: 'Mecca – Syria – Yemen' },
+        title: { tr: 'Hâşim ve iki kervan', en: 'Hashim and the two caravans' },
+        body: {
+            tr: 'Peygamberimizin büyük dedesi Hâşim, çevre ülkelerle antlaşmalar yaparak kışın Yemen\'e, yazın Şam\'a giden ticaret kervanlarını düzenledi. Kureyş sûresi bu "kış ve yaz yolculuğunu" hatırlatır. Hâşimoğulları adını ondan alır.',
+            en: 'Hashim, the Prophet\'s great-grandfather, made agreements with neighbouring lands and organised the trade caravans to Yemen in winter and Syria in summer. Surah Quraysh recalls this "journey of winter and summer". The Banu Hashim take their name from him.',
+        },
+        tdv: 'hasim-b-abdumenaf',
+    },
+    {
+        id: 'zemzem',
+        period: 'origins',
+        year: '540',
+        approx: true,
+        place: { tr: 'Mekke', en: 'Mecca' },
+        title: { tr: 'Abdülmuttalib Zemzem\'i yeniden açar', en: 'Abd al-Muttalib uncovers Zamzam' },
+        body: {
+            tr: 'Zemzem kuyusu yüzyıllar içinde kapanmış ve yeri unutulmuştu. Peygamberimizin dedesi Abdülmuttalib, gördüğü rüya üzerine kuyuyu yeniden kazıp ortaya çıkardı. Hacılara su verme görevi bundan sonra onun ailesinde kaldı.',
+            en: 'Over the centuries the well of Zamzam had been filled in and its place forgotten. After a dream, Abd al-Muttalib, the Prophet\'s grandfather, dug it out again. The duty of giving pilgrims water stayed with his family from then on.',
+        },
+        tdv: 'zemzem',
+    },
+    {
+        id: 'cahiliye',
+        period: 'origins',
+        year: '500–610',
+        place: { tr: 'Arap yarımadası', en: 'Arabia' },
+        title: { tr: 'Câhiliye Arabistanı', en: 'Arabia in the Jahiliyya' },
+        body: {
+            tr: 'Peygamberimizden önceki dönemde Kâbe\'nin çevresi putlarla doluydu; kabileler arası kan davaları, kız çocuklarının diri diri gömülmesi ve zayıfın ezilmesi yaygındı. Ukâz gibi panayırlarda şiir ve ticaret canlıydı. Putlara tapmayıp Hz. İbrâhim\'in tek Allah inancını arayan "hanîfler" de vardı.',
+            en: 'Before the Prophet the Kaaba was surrounded by idols; blood feuds between tribes, the burying alive of baby girls and the crushing of the weak were common. Poetry and trade flourished at fairs such as Ukaz. There were also the hanifs, who refused the idols and sought Abraham\'s faith in the One God.',
+        },
+        tdv: 'cahiliye',
+    },
+    {
+        id: 'abdullah',
+        period: 'origins',
+        year: '570',
+        place: { tr: 'Mekke – Medine', en: 'Mecca – Medina' },
+        title: { tr: 'Abdullah ile Âmine', en: 'Abdullah and Amina' },
+        body: {
+            tr: 'Abdülmuttalib\'in oğlu Abdullah, Benî Zühre\'den Vehb\'in kızı Âmine ile evlendi. Evliliklerinden kısa süre sonra ticaret için gittiği Şam dönüşünde Medine\'de hastalanıp vefat etti ve orada defnedildi. Oğlunu hiç göremedi.',
+            en: 'Abdullah, son of Abd al-Muttalib, married Amina, daughter of Wahb of the Banu Zuhra. Soon after the marriage, returning from a trading journey to Syria, he fell ill and died in Medina, where he was buried. He never saw his son.',
+        },
+        tdv: 'amine',
+    },
+
     // ── Before prophethood ──────────────────────────────────────────────────────
     {
         id: 'fil',
@@ -574,6 +650,232 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             en: 'Falling ill after the Farewell Pilgrimage, the Prophet had Abu Bakr lead the prayers in his last days. By the common account he died on Monday, 12 Rabi al-Awwal, at sixty-three, in Aisha\'s room, where he was buried.',
         },
         tdv: 'muhammed',
+    },
+
+    // ── After: the Rightly Guided Caliphs ───────────────────────────────────────
+    {
+        id: 'sakife',
+        period: 'caliphs',
+        year: '632',
+        hijriYear: 11,
+        place: { tr: 'Medine', en: 'Medina' },
+        title: { tr: 'Sakîfe ve Hz. Ebû Bekir\'in halifeliği', en: 'The Saqifa and Abu Bakr\'s caliphate' },
+        body: {
+            tr: 'Peygamberimizin vefatı üzerine ensâr Benî Sâide\'nin gölgeliğinde (Sakîfe) toplandı; muhâcirlerle yapılan tartışmanın sonunda Hz. Ebû Bekir halife seçildi. Ertesi gün mescidde genel biat yapıldı. Ümmet, Peygamberinden sonra ilk kez kendi yönetimini seçmişti.',
+            en: 'When the Prophet died, the Ansar gathered under the roof of the Banu Sa\'ida (the Saqifa); after a debate with the emigrants, Abu Bakr was chosen as caliph. The next day the people pledged allegiance in the mosque. For the first time the community chose its own leadership after its Prophet.',
+        },
+        tdv: 'sakifetu-beni-saide',
+    },
+    {
+        id: 'fatima',
+        period: 'caliphs',
+        year: '632',
+        hijriYear: 11,
+        place: { tr: 'Medine', en: 'Medina' },
+        title: { tr: 'Hz. Fâtıma\'nın vefatı', en: 'Fatima passes away' },
+        body: {
+            tr: 'Peygamberimizin kızı ve Hz. Ali\'nin eşi Hz. Fâtıma, babasının vefatından yaklaşık altı ay sonra genç yaşta vefat etti. Peygamberimiz ona hastalığında, ailesinden kendisine ilk kavuşacak kişinin o olacağını söylemişti.',
+            en: 'Fatima, the Prophet\'s daughter and Ali\'s wife, died young, about six months after her father. In his illness the Prophet had told her she would be the first of his family to join him.',
+        },
+        tdv: 'fatima',
+    },
+    {
+        id: 'ridde',
+        period: 'caliphs',
+        year: '632–633',
+        hijriYear: 11,
+        place: { tr: 'Arap yarımadası', en: 'Arabia' },
+        title: { tr: 'Ridde savaşları', en: 'The Ridda wars' },
+        body: {
+            tr: 'Vefatın ardından bazı kabileler zekâtı vermeyi reddetti, bazıları da Müseylimetü\'l-kezzâb gibi sahte peygamberlerin peşine düştü. Hz. Ebû Bekir kararlı davranarak ordular gönderdi; en çetin çarpışma Yemâme\'de oldu. Bir yıl içinde yarımadanın birliği yeniden sağlandı.',
+            en: 'After the Prophet\'s death some tribes refused to pay zakat and others followed false prophets such as Musaylima. Abu Bakr sent armies with resolve; the hardest battle was at Yamama. Within a year the unity of Arabia was restored.',
+        },
+        tdv: 'ridde',
+    },
+    {
+        id: 'cem',
+        period: 'caliphs',
+        year: '633',
+        hijriYear: 12,
+        place: { tr: 'Medine', en: 'Medina' },
+        title: { tr: 'Kur\'an\'ın tek mushafta toplanması', en: 'The Quran gathered into one volume' },
+        body: {
+            tr: 'Yemâme\'de pek çok hâfızın şehid düşmesi üzerine Hz. Ömer\'in önerisiyle Hz. Ebû Bekir, Kur\'an\'ın yazılı parçalarını bir araya getirme işini vahiy kâtibi Zeyd b. Sâbit\'e verdi. Her âyet hem yazılı hem ezber şahitlerle doğrulanarak tek bir mushafta toplandı.',
+            en: 'After many who knew the Quran by heart fell at Yamama, Abu Bakr, at Umar\'s urging, gave Zayd ibn Thabit, the scribe of revelation, the task of gathering the written pieces of the Quran. Every verse was confirmed by written and memorised witnesses and collected into one volume.',
+        },
+        tdv: 'mushaf',
+    },
+    {
+        id: 'omer-halife',
+        period: 'caliphs',
+        year: '634',
+        hijriYear: 13,
+        place: { tr: 'Medine', en: 'Medina' },
+        title: { tr: 'Hz. Ebû Bekir\'in vefatı, Hz. Ömer\'in halifeliği', en: 'Abu Bakr dies; Umar becomes caliph' },
+        body: {
+            tr: 'Yaklaşık iki yıl süren halifeliğinin sonunda Hz. Ebû Bekir, ileri gelenlere danışarak Hz. Ömer\'i yerine önerdi ve vefat etti; Peygamberimizin yanına defnedildi. Adaletiyle anılan Hz. Ömer döneminde devlet teşkilatı kuruldu ve fetihler genişledi.',
+            en: 'After a caliphate of about two years, Abu Bakr, having consulted the leading Companions, named Umar to succeed him and died; he was buried beside the Prophet. Under Umar, remembered for his justice, the institutions of the state were built and the conquests widened.',
+        },
+        tdv: 'ebu-bekir',
+    },
+    {
+        id: 'yermuk',
+        period: 'caliphs',
+        year: '636',
+        hijriYear: 15,
+        place: { tr: 'Yermük (Suriye)', en: 'Yarmuk (Syria)' },
+        title: { tr: 'Yermük Savaşı', en: 'The Battle of Yarmuk' },
+        body: {
+            tr: 'Hâlid b. Velîd ve Ebû Ubeyde komutasındaki ordu Yermük vadisinde büyük bir Bizans ordusunu yendi. Suriye ve Filistin bu zaferle Müslümanlara açıldı.',
+            en: 'An army under Khalid ibn al-Walid and Abu Ubayda defeated a large Byzantine force in the Yarmuk valley. Syria and Palestine were opened to the Muslims by this victory.',
+        },
+        tdv: 'yermuk-savasi',
+    },
+    {
+        id: 'kadisiye',
+        period: 'caliphs',
+        year: '636',
+        hijriYear: 15,
+        place: { tr: 'Kādisiye (Irak)', en: 'Qadisiyya (Iraq)' },
+        title: { tr: 'Kādisiye Savaşı', en: 'The Battle of Qadisiyya' },
+        body: {
+            tr: 'Sa‘d b. Ebû Vakkās komutasındaki ordu Irak\'ta Sâsânî İran ordusunu yendi. Ardından başkent Medâin alındı ve İran\'ın kapıları açıldı.',
+            en: 'An army under Sa\'d ibn Abi Waqqas defeated the Sasanian Persian army in Iraq. The capital, Ctesiphon, fell soon after and the way into Persia opened.',
+        },
+        tdv: 'kadisiye-savasi',
+    },
+    {
+        id: 'kudus',
+        period: 'caliphs',
+        year: '638',
+        hijriYear: 16,
+        place: { tr: 'Kudüs', en: 'Jerusalem' },
+        title: { tr: 'Kudüs\'ün teslim alınması', en: 'Jerusalem surrenders' },
+        body: {
+            tr: 'Kuşatılan Kudüs\'ün halkı şehri ancak halifeye teslim edeceklerini bildirdi. Hz. Ömer Medine\'den gelip şehri barışla teslim aldı ve Hristiyan halka canlarının, kiliselerinin ve inançlarının güvencede olduğunu bildiren bir eman verdi.',
+            en: 'Besieged, the people of Jerusalem said they would surrender only to the caliph. Umar came from Medina, took the city in peace, and gave its Christian people a covenant guaranteeing their lives, their churches and their faith.',
+        },
+        tdv: 'kudus',
+    },
+    {
+        id: 'hicri-takvim',
+        period: 'caliphs',
+        year: '638',
+        hijriYear: 17,
+        place: { tr: 'Medine', en: 'Medina' },
+        title: { tr: 'Hicrî takvimin başlatılması', en: 'The Hijri calendar begins' },
+        body: {
+            tr: 'Yazışmalarda tarih karışıklığı yaşanınca Hz. Ömer sahâbîlerle istişare etti. Hz. Ali\'nin önerisiyle hicret yılı takvimin başlangıcı kabul edildi; yıl Muharrem ayıyla başlatıldı. Bugün kullandığımız Hicrî takvim böyle doğdu.',
+            en: 'When dates in official letters caused confusion, Umar consulted the Companions. On Ali\'s suggestion the year of the Hijra was taken as the start of the calendar, with the year beginning in Muharram. This is the Hijri calendar still in use.',
+        },
+        tdv: 'takvim',
+    },
+    {
+        id: 'misir',
+        period: 'caliphs',
+        year: '641',
+        hijriYear: 20,
+        place: { tr: 'Mısır', en: 'Egypt' },
+        title: { tr: 'Mısır\'ın fethi', en: 'The conquest of Egypt' },
+        body: {
+            tr: 'Amr b. Âs komutasındaki ordu Bizans yönetimindeki Mısır\'ı aldı; İskenderiye antlaşmayla teslim oldu. Nil kıyısında kurulan Fustât, bölgenin yeni merkezi oldu.',
+            en: 'An army under Amr ibn al-As took Byzantine Egypt, and Alexandria surrendered by treaty. Fustat, founded on the Nile, became the new centre of the region.',
+        },
+        tdv: 'misir',
+    },
+    {
+        id: 'osman-halife',
+        period: 'caliphs',
+        year: '644',
+        hijriYear: 23,
+        place: { tr: 'Medine', en: 'Medina' },
+        title: { tr: 'Hz. Ömer\'in şehâdeti, Hz. Osman\'ın halifeliği', en: 'Umar is killed; Uthman becomes caliph' },
+        body: {
+            tr: 'Hz. Ömer sabah namazında Ebû Lü\'lü\'e adlı bir köle tarafından hançerlendi. Ölmeden önce halifeyi seçmek üzere altı kişilik bir şûra belirledi; şûra Hz. Osman\'ı seçti.',
+            en: 'Umar was stabbed during the dawn prayer by a slave named Abu Lu\'lu\'a. Before he died he named a council of six to choose the caliph, and the council chose Uthman.',
+        },
+        tdv: 'omer',
+    },
+    {
+        id: 'mushaf-istinsah',
+        period: 'caliphs',
+        year: '650',
+        approx: true,
+        hijriYear: 30,
+        place: { tr: 'Medine', en: 'Medina' },
+        title: { tr: 'Mushafların çoğaltılması', en: 'Copies of the Quran sent out' },
+        body: {
+            tr: 'Uzak bölgelerde Kur\'an okuyuşunda farklılıklar duyulunca Hz. Osman, Hz. Ebû Bekir döneminde toplanan mushafı esas alarak nüshalar çoğalttırdı ve bunları büyük şehirlere gönderdi. Bugün okunan Kur\'an bu nüshalara dayanır.',
+            en: 'When differences in reciting the Quran were heard in distant lands, Uthman had copies made from the volume gathered under Abu Bakr and sent them to the great cities. The Quran read today rests on these copies.',
+        },
+        tdv: 'mushaf',
+    },
+    {
+        id: 'ali-halife',
+        period: 'caliphs',
+        year: '656',
+        hijriYear: 35,
+        place: { tr: 'Medine', en: 'Medina' },
+        title: { tr: 'Hz. Osman\'ın şehâdeti, Hz. Ali\'nin halifeliği', en: 'Uthman is killed; Ali becomes caliph' },
+        body: {
+            tr: 'Valilere yönelik şikâyetlerle başlayan kargaşa büyüdü; isyancılar Medine\'de Hz. Osman\'ın evini kuşatıp onu Kur\'an okurken şehid etti. Ardından Hz. Ali halife seçildi. Bu olay, ümmet içindeki ilk büyük ayrılığın (fitne) başlangıcı oldu.',
+            en: 'Unrest that began with complaints against governors grew; rebels besieged Uthman\'s house in Medina and killed him as he read the Quran. Ali was then chosen as caliph. The killing began the first great division within the community, the Fitna.',
+        },
+        tdv: 'osman',
+    },
+    {
+        id: 'cemel',
+        period: 'caliphs',
+        year: '656',
+        hijriYear: 36,
+        place: { tr: 'Basra', en: 'Basra' },
+        title: { tr: 'Cemel Vak‘ası', en: 'The Battle of the Camel' },
+        body: {
+            tr: 'Hz. Osman\'ın katillerinden hemen hesap sorulmasını isteyen Hz. Âişe, Talha ve Zübeyr ile Hz. Ali\'nin ordusu Basra yakınında karşı karşıya geldi. Uzlaşma aranırken çatışma çıktı; savaş adını Hz. Âişe\'nin bindiği deveden alır. Sahâbîler arasındaki bu acı olay büyük bir pişmanlıkla anılmıştır.',
+            en: 'Aisha, Talha and Zubayr, who wanted Uthman\'s killers punished at once, met Ali\'s army near Basra. Fighting broke out while a settlement was being sought; the battle is named after the camel Aisha rode. This painful clash between Companions has been remembered with deep regret.',
+        },
+        tdv: 'cemel-vakasi',
+    },
+    {
+        id: 'siffin',
+        period: 'caliphs',
+        year: '657',
+        hijriYear: 37,
+        place: { tr: 'Sıffîn (Fırat kıyısı)', en: 'Siffin (on the Euphrates)' },
+        title: { tr: 'Sıffîn Savaşı ve tahkim', en: 'Siffin and the arbitration' },
+        body: {
+            tr: 'Şam valisi Muâviye, Hz. Osman\'ın kanının dökülmesini gerekçe göstererek Hz. Ali\'ye biat etmedi ve iki ordu Sıffîn\'de karşılaştı. Mushafların mızraklara takılmasıyla savaş durdu ve hakem yoluna gidildi. Tahkimi kabul etmeyen bir grup Hz. Ali\'den ayrıldı; bunlara Hâricîler denildi.',
+            en: 'Mu\'awiya, governor of Syria, refused allegiance to Ali over the blood of Uthman, and the two armies met at Siffin. The fighting stopped when copies of the Quran were raised on spears, and the matter went to arbitration. A group that rejected the arbitration broke from Ali; they were called the Kharijites.',
+        },
+        tdv: 'siffin-savasi',
+    },
+    {
+        id: 'hasan',
+        period: 'caliphs',
+        year: '661',
+        hijriYear: 40,
+        place: { tr: 'Kûfe', en: 'Kufa' },
+        title: { tr: 'Hz. Ali\'nin şehâdeti ve Hz. Hasan\'ın barışı', en: 'Ali is killed; Hasan makes peace' },
+        body: {
+            tr: 'Hz. Ali, Ramazan ayında Kûfe\'de sabah namazına giderken bir Hâricî tarafından yaralanıp şehid edildi. Yerine geçen oğlu Hz. Hasan, kan dökülmesini önlemek için birkaç ay sonra yönetimi Muâviye\'ye bıraktı. Böylece Hulefâ-yi Râşidîn dönemi sona erdi; Peygamberimizin "Bu oğlum iki büyük topluluğun arasını bulacak" sözü hatırlandı.',
+            en: 'In Ramadan, on his way to the dawn prayer in Kufa, Ali was struck down by a Kharijite and died. His son Hasan, who succeeded him, handed the rule to Mu\'awiya a few months later to stop the bloodshed. So ended the era of the Rightly Guided Caliphs, and people recalled the Prophet\'s words that this son of his would make peace between two great parties.',
+        },
+        tdv: 'hasan',
+    },
+    {
+        id: 'kerbela',
+        period: 'caliphs',
+        year: '680',
+        hijriYear: 61,
+        hijriMonth: 1,
+        hijriDay: 10,
+        place: { tr: 'Kerbelâ (Irak)', en: 'Karbala (Iraq)' },
+        title: { tr: 'Kerbelâ ve Hz. Hüseyin\'in şehâdeti', en: 'Karbala and the martyrdom of Husayn' },
+        body: {
+            tr: 'Muâviye\'nin ölümünden sonra oğlu Yezîd\'e biat etmeyen Peygamberimizin torunu Hz. Hüseyin, Kûfelilerin davetiyle yola çıktı. Kerbelâ\'da Yezîd\'in ordusu tarafından kuşatıldı ve 10 Muharrem\'de (Âşûrâ) ailesinden ve yakınlarından birçok kişiyle birlikte şehid edildi. Bu olay bütün Müslümanların hafızasında derin bir yara olarak kaldı.',
+            en: 'After Mu\'awiya\'s death, Husayn, the Prophet\'s grandson, refused allegiance to his son Yazid and set out at the invitation of the people of Kufa. At Karbala he was surrounded by Yazid\'s army and on 10 Muharram (Ashura) was killed with many of his family and companions. The event remains a deep wound in the memory of all Muslims.',
+        },
+        tdv: 'kerbela',
     },
 ];
 

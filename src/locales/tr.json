@@ -1652,6 +1652,7 @@
       {
         "date": "9 Aralık 2026",
         "bullets": [
+          "Siyer genişledi: öncesi (Kâbe, Kureyş, Câhiliye) ve sonrası (dört halife, Kerbelâ) eklendi; yatay zaman çizgisi görünümü ve Hicri takvimin halka görünümünde de siyer günleri var",
           "Siyer eklendi: Peygamberimizin hayatı Mekke'den Vedâ'ya zaman çizelgesi olarak, her olayın TDV İslâm Ansiklopedisi kaynağıyla. Hicri takvimde o güne denk gelen olaylar da görünüyor",
           "Şadırvan Bul eklendi: yakındaki şadırvanları liste ya da haritada gör, temizlik ve abdest rahatlığına puan ver, yeni şadırvan ekleyip yakındaki camiye bağla",
           "Güncellemeleri denetle artık Play Store'daki yeni sürümleri de görüyor; varsa dokununca mağaza açılıyor",
@@ -3170,10 +3171,19 @@
     "today": "Bugün siyerde",
     "onThisDay": "Siyerde bu gün",
     "periods": {
+      "origins": "Öncesi: Mekke ve Kureyş",
       "beforeProphethood": "Peygamberlikten önce",
       "mecca": "Mekke dönemi",
       "hijra": "Hicret",
-      "medina": "Medine dönemi"
+      "medina": "Medine dönemi",
+      "caliphs": "Sonrası: Dört Halife"
+    },
+    "ancient": "Kadim",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "view": {
+      "vertical": "Dikey",
+      "horizontal": "Yatay"
     }
   },
   "sadirvan": {

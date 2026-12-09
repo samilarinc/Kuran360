@@ -1655,6 +1655,7 @@
       {
         "date": "December 9, 2026",
         "bullets": [
+          "Seerah grew: what came before (the Kaaba, Quraysh, the Jahiliyya) and after (the four caliphs, Karbala); a horizontal timeline view, and Seerah days in the Hijri calendar's ring view too",
           "New: Seerah, the Prophet's life as a timeline from Mecca to the Farewell Pilgrimage, each event with its TDV Encyclopedia source. The Hijri calendar shows the events that fell on a day",
           "New: Find Ablution Fountains: see nearby fountains as a list or on a map, rate cleanliness and ease of ablution, and add new ones linked to a nearby mosque",
           "Check for updates now also sees new versions on Google Play; tap to open the store",
@@ -3173,10 +3174,19 @@
     "today": "Today in the Seerah",
     "onThisDay": "On this day in the Seerah",
     "periods": {
+      "origins": "Before: Mecca and Quraysh",
       "beforeProphethood": "Before prophethood",
       "mecca": "The Meccan years",
       "hijra": "The Hijra",
-      "medina": "The Medinan years"
+      "medina": "The Medinan years",
+      "caliphs": "After: the four caliphs"
+    },
+    "ancient": "Ancient",
+    "previous": "Previous",
+    "next": "Next",
+    "view": {
+      "vertical": "Vertical",
+      "horizontal": "Horizontal"
     }
   },
   "sadirvan": {

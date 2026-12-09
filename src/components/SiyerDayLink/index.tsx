@@ -26,7 +26,7 @@ export const SiyerDayLink: React.FC<SiyerDayLinkProps> = ({ hijriMonth, hijriDay
             {events.map(event => (
                 <TouchableOpacity key={event.id} style={styles.row} onPress={() => onOpen(event.id)} accessibilityRole="button">
                     <History size={16} color={theme.accent} />
-                    <Text style={[common.textStrong, common.flex1]}>{`${event.title[lang]} · ${event.year}`}</Text>
+                    <Text style={[common.textStrong, common.flex1]}>{`${event.title[lang]} · ${event.year ?? ''}`}</Text>
                     <ChevronRight size={16} color={theme.textSecondary} />
                 </TouchableOpacity>
             ))}

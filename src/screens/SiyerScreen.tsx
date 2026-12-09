@@ -1,9 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Linking, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ExternalLink, MapPin } from 'lucide-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ChevronLeft, ChevronRight, ExternalLink, MapPin } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
+import { AppButton } from '@/components/AppButton';
+import { SiyerHorizontalTimeline } from '@/components/SiyerHorizontalTimeline';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { SIYER_EVENTS, SIYER_PERIODS, SiyerEvent, siyerEventsOn, tdvUrl } from '@/data/siyer';
 import { getTodayH } from '@/utils/hijriCalendar';
@@ -16,8 +19,16 @@ interface SiyerScreenProps {
 
 const DOT = 12;
 const YEAR_COLUMN = 64;
+const VIEW_MODE_KEY = 'siyer.viewMode';
+/** Where the horizontal timeline starts when nothing else picks an event */
+const DEFAULT_EVENT = 'birth';
 
-/** The Prophet's life as a timeline, period by period; an event opens to its full text and its source */
+type ViewMode = 'vertical' | 'horizontal';
+
+/**
+ * The Prophet's life as a timeline, period by period, from what led up to it to the four caliphs after it: a vertical
+ * list whose events open in place, or a horizontal axis with the chosen event's text below it.
+ */
 export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) => {
     const { t, i18n } = useTranslation();
     const { theme, common } = useTheme();
@@ -35,6 +46,27 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
 
     const todayH = useMemo(() => getTodayH(), []);
     const today = useMemo(() => siyerEventsOn(todayH.m, todayH.d), [todayH]);
+
+    const [mode, setMode] = useState<ViewMode>('vertical');
+    const [selectedId, setSelectedId] = useState(target ?? today[0]?.id ?? DEFAULT_EVENT);
+    const selectedIndex = Math.max(0, SIYER_EVENTS.findIndex(event => event.id === selectedId));
+    const selected = SIYER_EVENTS[selectedIndex];
+
+    useEffect(() => {
+        AsyncStorage.getItem(VIEW_MODE_KEY).then(saved => {
+            if (saved === 'horizontal' || saved === 'vertical') setMode(saved);
+        }).catch(() => { });
+    }, []);
+
+    const changeMode = (next: ViewMode) => {
+        setMode(next);
+        AsyncStorage.setItem(VIEW_MODE_KEY, next).catch(() => { });
+    };
+
+    const step = (offset: number) => {
+        const next = SIYER_EVENTS[selectedIndex + offset];
+        if (next) setSelectedId(next.id);
+    };
 
     const toggle = (id: string) =>
         setOpen(prev => {
@@ -56,6 +88,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
     };
 
     const show = (event: SiyerEvent) => {
+        setSelectedId(event.id);
         setOpen(prev => new Set(prev).add(event.id));
         scrollToEvent(event, true);
     };
@@ -74,7 +107,10 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
         scrolled.current = false;
     }, [target]);
 
-    const yearLabel = (event: SiyerEvent) => (event.approx ? t('siyer.approx', { year: event.year }) : event.year);
+    const yearLabel = (event: SiyerEvent) => {
+        if (!event.year) return t('siyer.ancient');
+        return event.approx ? t('siyer.approx', { year: event.year }) : event.year;
+    };
     const hijriLabel = (event: SiyerEvent) => {
         const parts: string[] = [];
         if (event.hijriDay && event.hijriMonth) parts.push(`${event.hijriDay} ${months[event.hijriMonth - 1]}`);
@@ -83,9 +119,30 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
         return parts.join(' · ');
     };
 
+    // Title, place and Hijri date, the text (two lines while closed) and, open, the source link
+    const eventContent = (event: SiyerEvent, expanded: boolean) => {
+        const hijri = hijriLabel(event);
+        return (
+            <>
+                <Text style={styles.title}>{event.title[lang]}</Text>
+                <View style={[common.row, styles.meta]}>
+                    <MapPin size={12} color={theme.textSecondary} />
+                    <Text style={common.smallText}>{event.place[lang]}</Text>
+                    {!!hijri && <Text style={[common.smallText, styles.hijri]}>{hijri}</Text>}
+                </View>
+                <Text style={styles.body} numberOfLines={expanded ? undefined : 2}>{event.body[lang]}</Text>
+                {expanded && (
+                    <TouchableOpacity style={styles.source} onPress={() => Linking.openURL(tdvUrl(event))} accessibilityRole="link">
+                        <ExternalLink size={14} color={theme.primary} />
+                        <Text style={styles.sourceText}>{t('siyer.source')}</Text>
+                    </TouchableOpacity>
+                )}
+            </>
+        );
+    };
+
     const renderEvent = (event: SiyerEvent, index: number, last: boolean) => {
         const expanded = open.has(event.id);
-        const hijri = hijriLabel(event);
         return (
             <View
                 key={event.id}
@@ -106,19 +163,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                     accessibilityRole="button"
                     accessibilityState={{ expanded }}
                 >
-                    <Text style={styles.title}>{event.title[lang]}</Text>
-                    <View style={[common.row, styles.meta]}>
-                        <MapPin size={12} color={theme.textSecondary} />
-                        <Text style={common.smallText}>{event.place[lang]}</Text>
-                        {!!hijri && <Text style={[common.smallText, styles.hijri]}>{hijri}</Text>}
-                    </View>
-                    <Text style={styles.body} numberOfLines={expanded ? undefined : 2}>{event.body[lang]}</Text>
-                    {expanded && (
-                        <TouchableOpacity style={styles.source} onPress={() => Linking.openURL(tdvUrl(event))} accessibilityRole="link">
-                            <ExternalLink size={14} color={theme.primary} />
-                            <Text style={styles.sourceText}>{t('siyer.source')}</Text>
-                        </TouchableOpacity>
-                    )}
+                    {eventContent(event, expanded)}
                 </TouchableOpacity>
             </View>
         );
@@ -133,6 +178,63 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                 showHomeButton
                 onHomePress={() => navigation.navigate('Main')}
             />
+            <View style={styles.toolbar}>
+                <View style={common.segmented} accessibilityRole="radiogroup">
+                    {(['vertical', 'horizontal'] as ViewMode[]).map(option => {
+                        const active = mode === option;
+                        return (
+                            <TouchableOpacity
+                                key={option}
+                                style={[common.segment, active && common.segmentActive]}
+                                onPress={() => changeMode(option)}
+                                accessibilityRole="radio"
+                                accessibilityState={{ selected: active }}
+                            >
+                                <Text style={[common.segmentText, active && common.segmentTextActive]}>{t(`siyer.view.${option}`)}</Text>
+                                {active && <View style={common.segmentGilding} />}
+                            </TouchableOpacity>
+                        );
+                    })}
+                </View>
+            </View>
+
+            {mode === 'horizontal' ? (
+                <>
+                    <SiyerHorizontalTimeline
+                        events={SIYER_EVENTS}
+                        selectedId={selected.id}
+                        onSelect={event => setSelectedId(event.id)}
+                        yearLabel={yearLabel}
+                        periodLabel={period => t(`siyer.periods.${period}`)}
+                        title={event => event.title[lang]}
+                    />
+                    <ScrollView contentContainerStyle={[common.listContent, styles.content]}>
+                        <View style={common.sectionCardCompact}>
+                            <Text style={[styles.year, styles.detailYear]}>{yearLabel(selected)}</Text>
+                            {eventContent(selected, true)}
+                        </View>
+                        <View style={[common.rowBetween, styles.stepper]}>
+                            <AppButton
+                                title={t('siyer.previous')}
+                                onPress={() => step(-1)}
+                                variant="outline"
+                                size="small"
+                                disabled={selectedIndex === 0}
+                                icon={<ChevronLeft size={16} color={theme.primary} />}
+                            />
+                            <AppButton
+                                title={t('siyer.next')}
+                                onPress={() => step(1)}
+                                variant="outline"
+                                size="small"
+                                disabled={selectedIndex === SIYER_EVENTS.length - 1}
+                                icon={<ChevronRight size={16} color={theme.primary} />}
+                                iconPosition="right"
+                            />
+                        </View>
+                    </ScrollView>
+                </>
+            ) : (
             <ScrollView ref={scroll} contentContainerStyle={[common.listContent, styles.content]}>
                 {today.length > 0 && (
                     <View style={[common.sectionCardCompact, styles.today]}>
@@ -155,12 +257,27 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                     );
                 })}
             </ScrollView>
+            )}
         </SafeAreaView>
     );
 };
 
 const createStyles = (theme: Theme, common: CommonStyles) =>
     StyleSheet.create({
+        toolbar: {
+            paddingHorizontal: SPACING.lg,
+            paddingTop: SPACING.sm,
+            width: '100%',
+            maxWidth: 420,
+            alignSelf: 'center',
+        },
+        detailYear: {
+            textAlign: 'left',
+            marginBottom: SPACING.xs,
+        },
+        stepper: {
+            marginTop: SPACING.md,
+        },
         content: {
             maxWidth: 760,
             width: '100%',
