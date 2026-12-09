@@ -11,6 +11,7 @@ import { HijriInfoPanel } from '@/components/HijriInfoPanel';
 import { HijriTodayButton } from '@/components/HijriTodayButton';
 import { HijriNotesModal } from '@/components/HijriNotesModal';
 import { hijriNoteKey, NotesByDay } from '@/hooks/useHijriNotes';
+import { siyerEventsOn } from '@/data/siyer';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
 import {
     MONTHS_AR, addHM, g2jd, getSpecialDay, h2jd, hMonthLen, hijriToDate, jd2h, moonPhase, phaseKey, specialDaysBetween,
@@ -28,6 +29,8 @@ interface HijriRingViewProps {
     /** Called once the carousel has turned to the next (1) or previous (-1) month */
     onMonthChange: (offset: 1 | -1) => void;
     onGoToday: () => void;
+    /** Opens the Siyer timeline at an event that fell on the selected day */
+    onOpenSiyer?: (eventId: string) => void;
     onAddNote: (key: string, text: string) => void;
     onDeleteNote: (key: string, id: string) => void;
 }
@@ -43,7 +46,7 @@ const toDateJD = (date: Date) => g2jd(date.getFullYear(), date.getMonth() + 1, d
  * The ring turns so the selected day sits at the top; swiping turns the month like a carousel.
  */
 export const HijriRingView: React.FC<HijriRingViewProps> = ({
-    year, month, day, today, notes, onSelectDay, onMonthChange, onGoToday, onAddNote, onDeleteNote,
+    year, month, day, today, notes, onSelectDay, onMonthChange, onGoToday, onOpenSiyer, onAddNote, onDeleteNote,
 }) => {
     const { isDarkMode } = useTheme();
     const { t, i18n } = useTranslation();
@@ -319,6 +322,8 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
                 eventDetail={special?.night
                     ? t('hijriCalendar.nightStarts', { date: nightStart.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }) })
                     : undefined}
+                siyerEvents={siyerEventsOn(month, day).map(event => ({ id: event.id, label: `${event.title[i18n.language === 'en' ? 'en' : 'tr']} · ${event.year ?? ''}` }))}
+                onOpenSiyer={onOpenSiyer}
                 notesLabel={noteCount ? t('hijriCalendar.noteCount', { count: noteCount }) : t('hijriCalendar.addNote')}
                 onOpenNotes={() => setNotesOpen(true)}
                 fDayNum={fDayNum}
