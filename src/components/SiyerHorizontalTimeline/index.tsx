@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, LayoutChangeEvent } from 'react-native';
 import { useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { SiyerMarker } from '@/components/SiyerMarker';
+import { useWebDragScroll } from '@/hooks/useWebDragScroll';
 import { SIYER_PERIODS, SiyerEvent, SiyerPeriod, siyerPeriodSpan } from '@/data/siyer';
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
 
@@ -31,6 +32,7 @@ export const SiyerHorizontalTimeline: React.FC<SiyerHorizontalTimelineProps> = (
     const styles = useThemedStyles(createStyles);
     const scroll = useRef<ScrollView>(null);
     const [width, setWidth] = useState(0);
+    useWebDragScroll(scroll);
 
     useEffect(() => {
         const index = events.findIndex(event => event.id === selectedId);
