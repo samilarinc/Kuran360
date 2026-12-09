@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { SiyerHorizontalTimeline } from '@/components/SiyerHorizontalTimeline';
 import { SiyerMarker } from '@/components/SiyerMarker';
+import { RoseOrnament } from '@/components/Rose';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { LeafletMap, MAP_AVAILABLE, MapFit, MapMarker } from '@/components/LeafletMap';
 import {
@@ -317,6 +318,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                 </>
             ) : (
                 <ScrollView ref={scroll} contentContainerStyle={[common.listContent, styles.content]}>
+                    <RoseOrnament />
                     {today.length > 0 && (
                         <View style={styles.today}>
                             <Text style={styles.todayLabel}>{t('siyer.today')}</Text>
