@@ -470,6 +470,15 @@
     "decreaseFontSize": "Decrease text size",
     "increaseFontSize": "Increase text size"
   },
+  "appUpdate": {
+    "check": "Check for updates",
+    "checking": "Checking…",
+    "downloading": "Downloading the update…",
+    "upToDate": "The app is up to date",
+    "error": "Couldn't check, try again",
+    "ready": "Update ready",
+    "restart": "Restart"
+  },
   "mealReader": {
     "title": "Read Translation",
     "settings": "Reading settings",
@@ -1640,6 +1649,7 @@
       {
         "date": "December 9, 2026",
         "bullets": [
+          "When a new version has downloaded, an \"Update ready\" strip shows on the main menu; tap it to switch right away. Settings also has Check for updates",
           "The reciter picker now shows in the top bar only on screens that recite verses",
           "Read Translation has a cleaner bottom bar: translation, page/surah and layout are in the settings panel",
           "Read Translation in the Quran menu: read a translation on its own, page by page or surah by surah, by verse or as flowing text; it remembers where you left off",

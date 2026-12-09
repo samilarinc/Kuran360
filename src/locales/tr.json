@@ -467,6 +467,15 @@
     "decreaseFontSize": "Yazıyı küçült",
     "increaseFontSize": "Yazıyı büyüt"
   },
+  "appUpdate": {
+    "check": "Güncellemeleri denetle",
+    "checking": "Denetleniyor…",
+    "downloading": "Güncelleme indiriliyor…",
+    "upToDate": "Uygulama güncel",
+    "error": "Denetlenemedi, tekrar dene",
+    "ready": "Güncelleme hazır",
+    "restart": "Yeniden başlat"
+  },
   "mealReader": {
     "title": "Meal Oku",
     "settings": "Okuma ayarları",
@@ -1637,6 +1646,7 @@
       {
         "date": "9 Aralık 2026",
         "bullets": [
+          "Yeni sürüm indiğinde ana menüde \"Güncelleme hazır\" şeridi çıkıyor; dokununca hemen geçiliyor. Ayarlar'da da Güncellemeleri denetle var",
           "Okuyucu seçici artık yalnızca ayet okunan ekranlarda üst barda",
           "Meal Oku'da alt çubuk sadeleşti: meal, sayfa/sure ve dizilim ayar tuşundan açılan panelde",
           "Kur'an menüsünde Meal Oku: seçtiğin meali tek başına, sayfa sayfa ya da sure sure oku; ayet ayet veya akıcı paragraf, kaldığın yer saklanıyor",

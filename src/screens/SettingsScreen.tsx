@@ -40,6 +40,7 @@ import { ReciterSelector } from '@/components/ReciterSelector';
 import { QuickThemeSetting } from '@/components/QuickThemeSetting';
 import { CollapsibleSettingsSection } from '@/components/CollapsibleSettingsSection';
 import { SettingItem } from '@/components/SettingItem';
+import { AppUpdateSettingsRow } from '@/components/AppUpdateSettingsRow';
 import { ArabicFontPicker } from '@/components/ArabicFontPicker';
 import { TranslationsSection } from '@/components/TranslationsSection';
 import { SPACING } from '@/theme';
@@ -429,6 +430,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                     onToggle={() => navigation.navigate('DataManagement')}
                     link
                 />
+
+                <AppUpdateSettingsRow color={iconColor} />
             </ScrollView>
         </SafeAreaView>
     );

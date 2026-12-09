@@ -26,6 +26,7 @@ import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
 import { recordToolUse } from '@/services/menuShortcuts';
 import { openHutbe } from '@/services/hutbe';
 import { ThreeMonthsCard } from '@/components/ThreeMonthsCard';
+import { UpdateReadyBanner } from '@/components/UpdateReadyBanner';
 
 
 /** The new data prompt is shown once per app launch, not every time the main screen opens */
@@ -134,6 +135,8 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                 contentContainerStyle={styles.contentContainer}
                 showsVerticalScrollIndicator={false}
             >
+                <UpdateReadyBanner />
+
                 {/* Featured action: the surah list, with the last-read place under the title once there is one */}
                 <TouchableOpacity
                     style={styles.heroCard}
