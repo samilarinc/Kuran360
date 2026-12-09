@@ -33,7 +33,7 @@ import { UpdateReadyBanner } from '@/components/UpdateReadyBanner';
 let dataUpdatePromptShown = false;
 
 interface MainScreenProps {
-    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'PrayerTimes' | 'QuranPage' | 'MealReader' | 'Sadirvan' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Talks', params?: any) => void;
+    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'PrayerTimes' | 'QuranPage' | 'MealReader' | 'Sadirvan' | 'Siyer' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Talks', params?: any) => void;
 }
 
 export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
@@ -106,7 +106,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
         {
             // Reading and watching to learn
             title: t('mainScreen.sections.learn'),
-            items: [tile('talks'), tile('hutbe', () => openHutbe(() => onNavigate('Hutbe'), t))],
+            items: [tile('siyer'), tile('talks'), tile('hutbe', () => openHutbe(() => onNavigate('Hutbe'), t))],
         },
         {
             title: t('mainScreen.sections.app'),

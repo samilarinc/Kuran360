@@ -1655,6 +1655,7 @@
       {
         "date": "December 9, 2026",
         "bullets": [
+          "New: Seerah, the Prophet's life as a timeline from Mecca to the Farewell Pilgrimage, each event with its TDV Encyclopedia source. The Hijri calendar shows the events that fell on a day",
           "New: Find Ablution Fountains: see nearby fountains as a list or on a map, rate cleanliness and ease of ablution, and add new ones linked to a nearby mosque",
           "Check for updates now also sees new versions on Google Play; tap to open the store",
           "When a new version has downloaded, an \"Update ready\" strip shows on the main menu; tap it to switch right away. Settings also has Check for updates",
@@ -3162,6 +3163,20 @@
       "71_26": "At the end of his long call; forgiveness for his parents and the believers",
       "113_1": "Surat al-Falaq: refuge in the Lord of daybreak",
       "114_1": "Surat an-Nas: refuge in the Lord of mankind from the whisperer"
+    }
+  },
+  "siyer": {
+    "title": "Seerah",
+    "approx": "c. {{year}}",
+    "hijriYear": "{{year}} AH",
+    "source": "TDV Encyclopedia of Islam",
+    "today": "Today in the Seerah",
+    "onThisDay": "On this day in the Seerah",
+    "periods": {
+      "beforeProphethood": "Before prophethood",
+      "mecca": "The Meccan years",
+      "hijra": "The Hijra",
+      "medina": "The Medinan years"
     }
   },
   "sadirvan": {

@@ -13,6 +13,7 @@ import { HijriRingView } from '@/components/HijriRingView';
 import { HijriMonthGrid } from '@/components/HijriMonthGrid';
 import { HijriDayCard } from '@/components/HijriDayCard';
 import { HijriSpecialDaysList } from '@/components/HijriSpecialDaysList';
+import { SiyerDayLink } from '@/components/SiyerDayLink';
 import { useHijriNotes, hijriNoteKey } from '@/hooks/useHijriNotes';
 import { useSettings } from '@/contexts/SettingsContext';
 import { fetchPrayerTimes, findPrayerLocation } from '@/services/prayerTimes';
@@ -164,6 +165,8 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
                         onAddNote={text => addNote(noteKey, text)}
                         onDeleteNote={id => deleteNote(noteKey, id)}
                     />
+
+                    <SiyerDayLink hijriMonth={view.m} hijriDay={view.d} onOpen={eventId => navigation.navigate('Siyer', { eventId })} />
 
                     <HijriSpecialDaysList
                         year={view.y}
