@@ -38,7 +38,7 @@ git config user.name build
 git add -A
 git add -f msarinc-common/packages/*/dist tv/assets/quran.db
 git commit -q -m "tv build"
-nice -n 19 ionice -c3 bash tv/scripts/build_tv_aab.sh
+SKIP_COMMON_BUILD=1 nice -n 19 ionice -c3 bash tv/scripts/build_tv_aab.sh
 REMOTE
 
 echo ">> fetching the AAB"

@@ -10,7 +10,7 @@ OUTPUT_PATH="$PWD/builds/tv-release.aab"
 mkdir -p builds
 
 # The shared code imports the built msarinc-common packages, which are not in git
-(cd msarinc-common && npm run build)
+[ -n "${SKIP_COMMON_BUILD:-}" ] || (cd msarinc-common && npm run build)
 
 # Built from git, not from the working tree: the TV app imports ../src and ../msarinc-common, so EAS has to archive
 # the whole repository (EAS_NO_VCS would archive only tv/). Commit first; the built msarinc-common dist and
