@@ -1,0 +1,57 @@
+import { requireOptionalNativeModule } from 'expo';
+
+/** Per play mode: the label Android Auto shows */
+export type AutoPlayMode = 'nextSurah' | 'loopSurah' | 'stopAtEnd' | 'loopVerse';
+
+/** What the car's media browser shows and plays; sent whenever the settings or the language change. */
+export interface AutoState {
+    /** Translated names of the 114 surahs, in order */
+    surahs: string[];
+    reciters: { id: string; name: string; folder: string }[];
+    reciterId: string;
+    speed: number;
+    mode: AutoPlayMode;
+    /** Verses saved in the app, newest first: [surah, verse] */
+    bookmarks: [number, number][];
+    labels: {
+        resume: string;
+        recents: string;
+        saved: string;
+        /** Plays a surah from its first verse */
+        playAll: string;
+        prevSurah: string;
+        nextSurah: string;
+        repeatVerse: string;
+        surahs: string;
+        juz: string;
+        /** `%d` is the juz number */
+        juzN: string;
+        settings: string;
+        reciter: string;
+        speed: string;
+        playMode: string;
+        /** `%d` is the verse number */
+        verseN: string;
+        /** `%d` is the verse count */
+        verseCount: string;
+        modes: Record<AutoPlayMode, string>;
+    };
+}
+
+/** Settings changed from the car since the last call to takeCarChanges */
+export interface AutoCarChanges {
+    reciterId?: string;
+    speed?: number;
+    mode?: AutoPlayMode;
+}
+
+interface AndroidAutoModule {
+    setState(json: string): Promise<void>;
+    /** Stores the translation shown under the verse in the car: { "1": ["verse 1 text", ...], ... } */
+    setMeal(json: string): Promise<void>;
+    /** The changes made in the car's settings since the last call, as JSON (AutoCarChanges); empty object when none */
+    takeCarChanges(): string;
+}
+
+/** Android only; null elsewhere */
+export const AndroidAuto = requireOptionalNativeModule<AndroidAutoModule>('AndroidAuto');
