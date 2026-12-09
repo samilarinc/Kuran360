@@ -6,16 +6,16 @@ import { Rose } from './Rose';
 
 export { Rose, RoseIcon } from './Rose';
 
-const ORNAMENT = 64;
+const ORNAMENT = 128;
 
-/** A gilded rose with a green stem between two hairlines, opening the Seerah like an illumination at the head of a page */
+/** A gilded rose between two hairlines, opening the Seerah like an illumination at the head of a page */
 export const RoseOrnament: React.FC = () => {
     const { theme } = useTheme();
     const rule = [styles.rule, { backgroundColor: theme.accent + '66' }];
     return (
         <View style={styles.row} accessible={false}>
             <View style={rule} />
-            <Rose size={ORNAMENT} color={theme.accent} leafColor={theme.iconPrimary} />
+            <Rose size={ORNAMENT} color={theme.accent} />
             <View style={rule} />
         </View>
     );
