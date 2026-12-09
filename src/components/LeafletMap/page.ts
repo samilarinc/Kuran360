@@ -26,6 +26,8 @@ ${tint ? `.leaflet-tile-pane{filter:${TINTS[tint]}}` : ''}
 </head><body><div id="m"></div>${picking ? '<div class="pin"></div>' : ''}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+// Vector layers are only CSS-scaled while a fly is under way, so markers balloon and shrink back at the end: redraw them each frame instead
+L.SVG.include({_onZoom:function(){this._reset();}});
 function send(m){var s=JSON.stringify(m);if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(s);else window.parent.postMessage({leafletMap:s},'*');}
 var map=L.map('m',{zoomControl:false}).setView([${center.lat},${center.lng}],${zoom});
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
