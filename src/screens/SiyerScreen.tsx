@@ -8,7 +8,10 @@ import { AppHeader } from '@/components/AppHeader';
 import { SiyerHorizontalTimeline } from '@/components/SiyerHorizontalTimeline';
 import { SiyerMarker } from '@/components/SiyerMarker';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
-import { SIYER_EVENTS, SIYER_PERIODS, SiyerEvent, siyerEventsOn, siyerPeriodSpan, tdvUrl } from '@/data/siyer';
+import { LeafletMap, MAP_AVAILABLE, MapFit, MapMarker } from '@/components/LeafletMap';
+import {
+    SIYER_EVENTS, SIYER_PERIODS, SIYER_PLACES, SiyerEvent, SiyerPlaceId, siyerEventsOn, siyerPeriodSpan, tdvUrl,
+} from '@/data/siyer';
 import { getTodayH } from '@/utils/hijriCalendar';
 import { TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
@@ -29,15 +32,18 @@ const VIEW_MODE_KEY = 'siyer.viewMode';
 /** Where the horizontal timeline starts when nothing else picks an event */
 const DEFAULT_EVENT = 'birth';
 
-type ViewMode = 'vertical' | 'horizontal';
+type ViewMode = 'vertical' | 'horizontal' | 'map';
+/** The map needs the WebView, which an older app build reached by an update may lack */
+const VIEW_MODES: ViewMode[] = MAP_AVAILABLE ? ['vertical', 'horizontal', 'map'] : ['vertical', 'horizontal'];
 
 /**
  * The Prophet's life as a timeline, period by period, from what led up to it to the four caliphs after it: a vertical
- * chronicle whose events open in place, or a horizontal axis with the chosen event's text below it.
+ * chronicle whose events open in place, a horizontal axis, or a map of where it happened, the last two with the chosen
+ * event's text below them.
  */
 export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) => {
     const { t, i18n } = useTranslation();
-    const { theme, common } = useTheme();
+    const { theme, common, isDarkMode } = useTheme();
     const styles = useThemedStyles(createStyles);
     const lang: 'tr' | 'en' = i18n.language === 'en' ? 'en' : 'tr';
     const months = t('hijriCalendar.months', { returnObjects: true }) as string[];
@@ -58,9 +64,38 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
     const selectedIndex = Math.max(0, SIYER_EVENTS.findIndex(event => event.id === selectedId));
     const selected = SIYER_EVENTS[selectedIndex];
 
+    // One marker per place with events, the chosen event's place in gilding and other periods' places faded
+    const markers = useMemo<MapMarker[]>(() => {
+        const ids = [...new Set(SIYER_EVENTS.map(event => event.at))].filter(id => !SIYER_PLACES[id].area);
+        return ids.map(id => {
+            const place = SIYER_PLACES[id];
+            return {
+                id,
+                lat: place.lat,
+                lng: place.lng,
+                label: place.name[lang],
+                selected: id === selected.at,
+                dim: !SIYER_EVENTS.some(event => event.at === id && event.period === selected.period),
+            };
+        });
+    }, [selected.at, selected.period, lang]);
+    const path = useMemo(() => (selected.route ?? []).map(id => SIYER_PLACES[id]), [selected.route]);
+    const fit = useMemo<MapFit>(
+        () => (path.length > 1 ? { points: path, maxZoom: 10 } : { points: [SIYER_PLACES[selected.at]], maxZoom: SIYER_PLACES[selected.at].zoom }),
+        [path, selected.at],
+    );
+
+    // A marker opens its place's first event; pressed again it moves on to the place's next one
+    const pickPlace = (id: SiyerPlaceId) => {
+        const here = SIYER_EVENTS.filter(event => event.at === id);
+        if (here.length === 0) return;
+        const current = here.findIndex(event => event.id === selected.id);
+        setSelectedId(here[(current + 1) % here.length].id);
+    };
+
     useEffect(() => {
         AsyncStorage.getItem(VIEW_MODE_KEY).then(saved => {
-            if (saved === 'horizontal' || saved === 'vertical') setMode(saved);
+            if (VIEW_MODES.includes(saved as ViewMode)) setMode(saved as ViewMode);
         }).catch(() => { });
     }, []);
 
@@ -193,6 +228,35 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
         );
     };
 
+    // Horizontal and map modes: the chosen event set as a page under the timeline or the map
+    const detailPage = () => (
+        <ScrollView contentContainerStyle={[common.listContent, styles.content]}>
+            <Text style={styles.detailPeriod}>{t(`siyer.periods.${selected.period}`)}</Text>
+            <View style={common.rowBetween}>
+                <Text style={styles.detailYear}>{yearLabel(selected)}</Text>
+                <View style={[common.row, styles.stepper]}>
+                    {([[-1, ChevronLeft, 'previous'], [1, ChevronRight, 'next']] as const).map(([offset, Icon, label]) => {
+                        const disabled = !SIYER_EVENTS[selectedIndex + offset];
+                        return (
+                            <TouchableOpacity
+                                key={label}
+                                style={[styles.stepButton, disabled && styles.stepButtonDisabled]}
+                                onPress={() => step(offset)}
+                                disabled={disabled}
+                                accessibilityRole="button"
+                                accessibilityLabel={t(`siyer.${label}`)}
+                            >
+                                <Icon size={22} color={theme.primary} />
+                            </TouchableOpacity>
+                        );
+                    })}
+                </View>
+            </View>
+            <Text style={styles.detailTitle}>{selected.title[lang]}</Text>
+            {eventDetails(selected, true)}
+        </ScrollView>
+    );
+
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
@@ -204,7 +268,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
             />
             <View style={styles.toolbar}>
                 <View style={common.segmented} accessibilityRole="radiogroup">
-                    {(['vertical', 'horizontal'] as ViewMode[]).map(option => {
+                    {VIEW_MODES.map(option => {
                         const active = mode === option;
                         return (
                             <TouchableOpacity
@@ -222,7 +286,21 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                 </View>
             </View>
 
-            {mode === 'horizontal' ? (
+            {mode === 'map' ? (
+                <>
+                    <LeafletMap
+                        center={SIYER_PLACES[selected.at]}
+                        zoom={SIYER_PLACES[selected.at].zoom}
+                        markers={markers}
+                        path={path}
+                        fit={fit}
+                        tint={isDarkMode ? 'night' : 'antique'}
+                        onMarkerPress={id => pickPlace(id as SiyerPlaceId)}
+                        style={styles.map}
+                    />
+                    {detailPage()}
+                </>
+            ) : mode === 'horizontal' ? (
                 <>
                     <SiyerHorizontalTimeline
                         events={SIYER_EVENTS}
@@ -232,31 +310,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                         periodLabel={period => t(`siyer.periods.${period}`)}
                         title={event => event.title[lang]}
                     />
-                    <ScrollView contentContainerStyle={[common.listContent, styles.content]}>
-                        <Text style={styles.detailPeriod}>{t(`siyer.periods.${selected.period}`)}</Text>
-                        <View style={common.rowBetween}>
-                            <Text style={styles.detailYear}>{yearLabel(selected)}</Text>
-                            <View style={[common.row, styles.stepper]}>
-                                {([[-1, ChevronLeft, 'previous'], [1, ChevronRight, 'next']] as const).map(([offset, Icon, label]) => {
-                                    const disabled = !SIYER_EVENTS[selectedIndex + offset];
-                                    return (
-                                        <TouchableOpacity
-                                            key={label}
-                                            style={[styles.stepButton, disabled && styles.stepButtonDisabled]}
-                                            onPress={() => step(offset)}
-                                            disabled={disabled}
-                                            accessibilityRole="button"
-                                            accessibilityLabel={t(`siyer.${label}`)}
-                                        >
-                                            <Icon size={22} color={theme.primary} />
-                                        </TouchableOpacity>
-                                    );
-                                })}
-                            </View>
-                        </View>
-                        <Text style={styles.detailTitle}>{selected.title[lang]}</Text>
-                        {eventDetails(selected, true)}
-                    </ScrollView>
+                    {detailPage()}
                 </>
             ) : (
                 <ScrollView ref={scroll} contentContainerStyle={[common.listContent, styles.content]}>
@@ -472,6 +526,12 @@ const createStyles = (theme: Theme, common: CommonStyles) =>
             lineHeight: 34,
             color: theme.text,
             marginBottom: SPACING.sm,
+        },
+        map: {
+            height: '42%',
+            minHeight: 240,
+            borderBottomWidth: 1,
+            borderBottomColor: theme.border,
         },
         // Previous and next beside the year, round so they read as paging rather than actions
         stepper: {

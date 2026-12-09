@@ -22,11 +22,65 @@ export interface SiyerEvent {
     hijriMonth?: number;
     hijriDay?: number;
     place: { tr: string; en: string };
+    /** Where it is drawn on the map */
+    at: SiyerPlaceId;
+    /** A journey's stops in order, drawn as a line on the map */
+    route?: SiyerPlaceId[];
     title: { tr: string; en: string };
     body: { tr: string; en: string };
     /** Slug of the TDV İslâm Ansiklopedisi article; the article on the Prophet otherwise */
     tdv?: string;
 }
+
+/** Where an event happened, for the map: a point, how close the map comes when it shows it alone, and its name */
+export interface SiyerPlace {
+    lat: number;
+    lng: number;
+    zoom: number;
+    name: { tr: string; en: string };
+    /** A region rather than a spot: the map shows it but draws no marker */
+    area?: boolean;
+}
+
+const PLACES = {
+    mecca: { lat: 21.4225, lng: 39.8262, zoom: 12, name: { tr: 'Mekke', en: 'Mecca' } },
+    kaaba: { lat: 21.4225, lng: 39.8262, zoom: 15, name: { tr: 'Kâbe', en: 'The Kaaba' } },
+    hira: { lat: 21.4576, lng: 39.8613, zoom: 13, name: { tr: 'Hira mağarası', en: 'Cave of Hira' } },
+    arqam: { lat: 21.4232, lng: 39.8282, zoom: 15, name: { tr: 'Dârülerkam', en: 'House of al-Arqam' } },
+    safa: { lat: 21.4221, lng: 39.8274, zoom: 15, name: { tr: 'Safâ tepesi', en: 'Mount Safa' } },
+    shib: { lat: 21.4250, lng: 39.8312, zoom: 15, name: { tr: 'Şi‘b-i Ebû Tâlib', en: 'Shi‘b Abi Talib' } },
+    aqaba: { lat: 21.4207, lng: 39.8731, zoom: 13, name: { tr: 'Akabe (Mina)', en: 'Aqaba (Mina)' } },
+    sawr: { lat: 21.3775, lng: 39.8506, zoom: 12, name: { tr: 'Sevr mağarası', en: 'Cave of Thawr' } },
+    arafat: { lat: 21.3549, lng: 39.9842, zoom: 12, name: { tr: 'Arafat', en: 'Arafat' } },
+    medina: { lat: 24.4672, lng: 39.6111, zoom: 12, name: { tr: 'Medine', en: 'Medina' } },
+    quba: { lat: 24.4393, lng: 39.6172, zoom: 13, name: { tr: 'Kubâ', en: 'Quba' } },
+    uhud: { lat: 24.5035, lng: 39.6142, zoom: 13, name: { tr: 'Uhud dağı', en: 'Mount Uhud' } },
+    badr: { lat: 23.7781, lng: 38.7906, zoom: 10, name: { tr: 'Bedir', en: 'Badr' } },
+    hudaybiyya: { lat: 21.4440, lng: 39.6260, zoom: 10, name: { tr: 'Hudeybiye', en: 'Hudaybiyya' } },
+    khaybar: { lat: 25.6969, lng: 39.2920, zoom: 10, name: { tr: 'Hayber', en: 'Khaybar' } },
+    taif: { lat: 21.2703, lng: 40.4158, zoom: 10, name: { tr: 'Tâif', en: 'Ta’if' } },
+    hunayn: { lat: 21.5200, lng: 40.0500, zoom: 10, name: { tr: 'Huneyn vadisi', en: 'Valley of Hunayn' } },
+    baniSad: { lat: 21.0000, lng: 40.6000, zoom: 8, name: { tr: 'Benî Sa‘d yurdu', en: 'Land of the Banu Sa‘d' } },
+    abwa: { lat: 23.0700, lng: 38.9200, zoom: 9, name: { tr: 'Ebvâ', en: 'al-Abwa' } },
+    tabuk: { lat: 28.3835, lng: 36.5662, zoom: 9, name: { tr: 'Tebük', en: 'Tabuk' } },
+    mutah: { lat: 31.0880, lng: 35.6940, zoom: 9, name: { tr: 'Mûte', en: 'Mu’tah' } },
+    busra: { lat: 32.5180, lng: 36.4820, zoom: 9, name: { tr: 'Busrâ', en: 'Bosra' } },
+    damascus: { lat: 33.5130, lng: 36.2920, zoom: 9, name: { tr: 'Şam', en: 'Damascus' } },
+    yemen: { lat: 15.3690, lng: 44.1910, zoom: 7, name: { tr: 'Yemen', en: 'Yemen' } },
+    abyssinia: { lat: 14.1211, lng: 38.7239, zoom: 7, name: { tr: 'Habeşistan', en: 'Abyssinia' } },
+    jerusalem: { lat: 31.7780, lng: 35.2354, zoom: 12, name: { tr: 'Kudüs', en: 'Jerusalem' } },
+    yarmouk: { lat: 32.8000, lng: 35.9500, zoom: 9, name: { tr: 'Yermük', en: 'Yarmouk' } },
+    qadisiyya: { lat: 31.7500, lng: 44.4500, zoom: 9, name: { tr: 'Kādisiye', en: 'Qadisiyyah' } },
+    egypt: { lat: 30.0060, lng: 31.2330, zoom: 8, name: { tr: 'Mısır (Fustat)', en: 'Egypt (Fustat)' } },
+    basra: { lat: 30.5085, lng: 47.7804, zoom: 9, name: { tr: 'Basra', en: 'Basra' } },
+    siffin: { lat: 35.9500, lng: 38.9800, zoom: 9, name: { tr: 'Sıffîn', en: 'Siffin' } },
+    kufa: { lat: 32.0346, lng: 44.4017, zoom: 10, name: { tr: 'Kûfe', en: 'Kufa' } },
+    karbala: { lat: 32.6160, lng: 44.0244, zoom: 10, name: { tr: 'Kerbelâ', en: 'Karbala' } },
+    arabia: { lat: 23.5, lng: 44.5, zoom: 5, name: { tr: 'Arap yarımadası', en: 'The Arabian Peninsula' }, area: true },
+} satisfies Record<string, SiyerPlace>;
+
+export type SiyerPlaceId = keyof typeof PLACES;
+export const SIYER_PLACES: Record<SiyerPlaceId, SiyerPlace> = PLACES;
 
 export const TDV_BASE_URL = 'https://islamansiklopedisi.org.tr/';
 export const tdvUrl = (event: SiyerEvent) => `${TDV_BASE_URL}${event.tdv ?? 'muhammed'}`;
@@ -36,6 +90,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'kabe-insa',
         period: 'origins',
+        at: 'mecca',
         place: { tr: 'Mekke', en: 'Mecca' },
         title: { tr: 'Hz. İbrâhim, Hâcer ve İsmâil; Kâbe\'nin inşası', en: 'Abraham, Hagar and Ishmael; the building of the Kaaba' },
         body: {
@@ -47,6 +102,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'kusay',
         period: 'origins',
+        at: 'mecca',
         year: '450',
         approx: true,
         place: { tr: 'Mekke', en: 'Mecca' },
@@ -60,6 +116,8 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'hasim',
         period: 'origins',
+        at: 'mecca',
+        route: ['yemen', 'mecca', 'damascus'],
         year: '500',
         approx: true,
         place: { tr: 'Mekke – Şam – Yemen', en: 'Mecca – Syria – Yemen' },
@@ -73,6 +131,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'zemzem',
         period: 'origins',
+        at: 'mecca',
         year: '540',
         approx: true,
         place: { tr: 'Mekke', en: 'Mecca' },
@@ -86,6 +145,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'cahiliye',
         period: 'origins',
+        at: 'arabia',
         year: '500–610',
         place: { tr: 'Arap yarımadası', en: 'Arabia' },
         title: { tr: 'Câhiliye Arabistanı', en: 'Arabia in the Jahiliyya' },
@@ -98,6 +158,8 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'abdullah',
         period: 'origins',
+        at: 'medina',
+        route: ['mecca', 'medina'],
         year: '570',
         place: { tr: 'Mekke – Medine', en: 'Mecca – Medina' },
         title: { tr: 'Abdullah ile Âmine', en: 'Abdullah and Amina' },
@@ -112,6 +174,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'fil',
         period: 'beforeProphethood',
+        at: 'mecca',
         year: '570',
         place: { tr: 'Mekke', en: 'Mecca' },
         title: { tr: 'Fil Vak‘ası', en: 'The Year of the Elephant' },
@@ -124,6 +187,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'birth',
         period: 'beforeProphethood',
+        at: 'mecca',
         year: '571',
         hijriMonth: 3,
         hijriDay: 12,
@@ -138,6 +202,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'halime',
         period: 'beforeProphethood',
+        at: 'baniSad',
         year: '571–575',
         place: { tr: 'Benî Sa‘d yurdu', en: 'Lands of Banu Sa\'d' },
         title: { tr: 'Süt annesi Halîme\'nin yanında', en: 'With his foster mother Halima' },
@@ -150,6 +215,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'amine',
         period: 'beforeProphethood',
+        at: 'abwa',
         year: '577',
         place: { tr: 'Ebvâ', en: 'Abwa' },
         title: { tr: 'Annesi Âmine\'nin vefatı', en: 'His mother Amina dies' },
@@ -162,6 +228,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'ebu-talib',
         period: 'beforeProphethood',
+        at: 'mecca',
         year: '579',
         place: { tr: 'Mekke', en: 'Mecca' },
         title: { tr: 'Ebû Tâlib\'in himayesi', en: 'In Abu Talib\'s care' },
@@ -174,6 +241,8 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'bahira',
         period: 'beforeProphethood',
+        at: 'busra',
+        route: ['mecca', 'busra'],
         year: '583',
         approx: true,
         place: { tr: 'Busrâ (Şam yolu)', en: 'Bosra (road to Syria)' },
@@ -187,6 +256,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'hilfulfudul',
         period: 'beforeProphethood',
+        at: 'mecca',
         year: '590',
         approx: true,
         place: { tr: 'Mekke', en: 'Mecca' },
@@ -199,6 +269,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'hatice',
         period: 'beforeProphethood',
+        at: 'mecca',
         year: '595',
         place: { tr: 'Mekke', en: 'Mecca' },
         title: { tr: 'Hz. Hatice ile evliliği', en: 'Marriage to Khadija' },
@@ -211,6 +282,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'hacerulesved',
         period: 'beforeProphethood',
+        at: 'kaaba',
         year: '605',
         place: { tr: 'Kâbe', en: 'The Kaaba' },
         title: { tr: 'Kâbe\'nin tamiri ve Hacerülesved', en: 'Rebuilding the Kaaba and the Black Stone' },
@@ -225,6 +297,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'vahiy',
         period: 'mecca',
+        at: 'hira',
         year: '610',
         hijriMonth: 9,
         place: { tr: 'Hira mağarası', en: 'Cave of Hira' },
@@ -238,6 +311,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'gizli-davet',
         period: 'mecca',
+        at: 'arqam',
         year: '610–613',
         place: { tr: 'Dârülerkam', en: 'House of al-Arqam' },
         title: { tr: 'Gizli davet', en: 'The quiet call' },
@@ -250,6 +324,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'acik-davet',
         period: 'mecca',
+        at: 'safa',
         year: '613',
         place: { tr: 'Safâ tepesi', en: 'Mount Safa' },
         title: { tr: 'Açık davet', en: 'The open call' },
@@ -262,6 +337,8 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'habesistan',
         period: 'mecca',
+        at: 'abyssinia',
+        route: ['mecca', 'abyssinia'],
         year: '615',
         place: { tr: 'Habeşistan', en: 'Abyssinia' },
         title: { tr: 'Habeşistan\'a hicret', en: 'The migration to Abyssinia' },
@@ -274,6 +351,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'hamza-omer',
         period: 'mecca',
+        at: 'mecca',
         year: '616',
         place: { tr: 'Mekke', en: 'Mecca' },
         title: { tr: 'Hz. Hamza ile Hz. Ömer\'in Müslüman olması', en: 'Hamza and Umar become Muslims' },
@@ -286,6 +364,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'boykot',
         period: 'mecca',
+        at: 'shib',
         year: '616–619',
         place: { tr: 'Şi‘b-i Ebû Tâlib', en: 'The valley of Abu Talib' },
         title: { tr: 'Boykot yılları', en: 'The boycott' },
@@ -298,6 +377,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'huzun',
         period: 'mecca',
+        at: 'mecca',
         year: '619',
         place: { tr: 'Mekke', en: 'Mecca' },
         title: { tr: 'Hüzün yılı', en: 'The Year of Sorrow' },
@@ -310,6 +390,8 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'taif',
         period: 'mecca',
+        at: 'taif',
+        route: ['mecca', 'taif'],
         year: '619',
         place: { tr: 'Tâif', en: 'Ta\'if' },
         title: { tr: 'Tâif yolculuğu', en: 'The journey to Ta\'if' },
@@ -322,6 +404,8 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'mirac',
         period: 'mecca',
+        at: 'jerusalem',
+        route: ['mecca', 'jerusalem'],
         year: '621',
         approx: true,
         hijriMonth: 7,
@@ -337,6 +421,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'akabe-1',
         period: 'mecca',
+        at: 'aqaba',
         year: '621',
         hijriMonth: 12,
         place: { tr: 'Akabe (Mina)', en: 'Aqaba (Mina)' },
@@ -350,6 +435,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'akabe-2',
         period: 'mecca',
+        at: 'aqaba',
         year: '622',
         hijriMonth: 12,
         place: { tr: 'Akabe (Mina)', en: 'Aqaba (Mina)' },
@@ -365,6 +451,8 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'hicret',
         period: 'hijra',
+        at: 'sawr',
+        route: ['mecca', 'sawr', 'quba', 'medina'],
         year: '622',
         hijriYear: 1,
         place: { tr: 'Mekke – Sevr mağarası', en: 'Mecca – Cave of Thawr' },
@@ -378,6 +466,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'kuba',
         period: 'hijra',
+        at: 'quba',
         year: '622',
         hijriYear: 1,
         hijriMonth: 3,
@@ -393,6 +482,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'medine',
         period: 'hijra',
+        at: 'medina',
         year: '622',
         hijriYear: 1,
         place: { tr: 'Medine', en: 'Medina' },
@@ -406,6 +496,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'muahat',
         period: 'hijra',
+        at: 'medina',
         year: '622',
         hijriYear: 1,
         place: { tr: 'Medine', en: 'Medina' },
@@ -419,6 +510,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'medine-vesikasi',
         period: 'hijra',
+        at: 'medina',
         year: '622',
         hijriYear: 1,
         place: { tr: 'Medine', en: 'Medina' },
@@ -434,6 +526,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'kible',
         period: 'medina',
+        at: 'medina',
         year: '624',
         hijriYear: 2,
         place: { tr: 'Medine', en: 'Medina' },
@@ -447,6 +540,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'oruc',
         period: 'medina',
+        at: 'medina',
         year: '624',
         hijriYear: 2,
         hijriMonth: 8,
@@ -461,6 +555,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'bedir',
         period: 'medina',
+        at: 'badr',
         year: '624',
         hijriYear: 2,
         hijriMonth: 9,
@@ -476,6 +571,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'uhud',
         period: 'medina',
+        at: 'uhud',
         year: '625',
         hijriYear: 3,
         hijriMonth: 10,
@@ -490,6 +586,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'hendek',
         period: 'medina',
+        at: 'medina',
         year: '627',
         hijriYear: 5,
         place: { tr: 'Medine', en: 'Medina' },
@@ -503,6 +600,8 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'hudeybiye',
         period: 'medina',
+        at: 'hudaybiyya',
+        route: ['medina', 'hudaybiyya'],
         year: '628',
         hijriYear: 6,
         hijriMonth: 11,
@@ -517,6 +616,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'mektuplar',
         period: 'medina',
+        at: 'medina',
         year: '628',
         hijriYear: 7,
         place: { tr: 'Medine', en: 'Medina' },
@@ -530,6 +630,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'hayber',
         period: 'medina',
+        at: 'khaybar',
         year: '628',
         hijriYear: 7,
         place: { tr: 'Hayber', en: 'Khaybar' },
@@ -543,6 +644,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'umretul-kaza',
         period: 'medina',
+        at: 'mecca',
         year: '629',
         hijriYear: 7,
         hijriMonth: 11,
@@ -557,6 +659,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'mute',
         period: 'medina',
+        at: 'mutah',
         year: '629',
         hijriYear: 8,
         place: { tr: 'Mûte (Ürdün)', en: 'Mu\'ta (Jordan)' },
@@ -569,6 +672,8 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'fetih',
         period: 'medina',
+        at: 'mecca',
+        route: ['medina', 'mecca'],
         year: '630',
         hijriYear: 8,
         hijriMonth: 9,
@@ -584,6 +689,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'huneyn',
         period: 'medina',
+        at: 'hunayn',
         year: '630',
         hijriYear: 8,
         hijriMonth: 10,
@@ -598,6 +704,8 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'tebuk',
         period: 'medina',
+        at: 'tabuk',
+        route: ['medina', 'tabuk'],
         year: '630',
         hijriYear: 9,
         hijriMonth: 7,
@@ -612,6 +720,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'vufud',
         period: 'medina',
+        at: 'medina',
         year: '630–631',
         hijriYear: 9,
         place: { tr: 'Medine', en: 'Medina' },
@@ -624,6 +733,8 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'veda',
         period: 'medina',
+        at: 'arafat',
+        route: ['medina', 'mecca', 'arafat'],
         year: '632',
         hijriYear: 10,
         hijriMonth: 12,
@@ -639,6 +750,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'vefat',
         period: 'medina',
+        at: 'medina',
         year: '632',
         hijriYear: 11,
         hijriMonth: 3,
@@ -656,6 +768,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'sakife',
         period: 'caliphs',
+        at: 'medina',
         year: '632',
         hijriYear: 11,
         place: { tr: 'Medine', en: 'Medina' },
@@ -669,6 +782,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'fatima',
         period: 'caliphs',
+        at: 'medina',
         year: '632',
         hijriYear: 11,
         place: { tr: 'Medine', en: 'Medina' },
@@ -682,6 +796,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'ridde',
         period: 'caliphs',
+        at: 'arabia',
         year: '632–633',
         hijriYear: 11,
         place: { tr: 'Arap yarımadası', en: 'Arabia' },
@@ -695,6 +810,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'cem',
         period: 'caliphs',
+        at: 'medina',
         year: '633',
         hijriYear: 12,
         place: { tr: 'Medine', en: 'Medina' },
@@ -708,6 +824,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'omer-halife',
         period: 'caliphs',
+        at: 'medina',
         year: '634',
         hijriYear: 13,
         place: { tr: 'Medine', en: 'Medina' },
@@ -721,6 +838,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'yermuk',
         period: 'caliphs',
+        at: 'yarmouk',
         year: '636',
         hijriYear: 15,
         place: { tr: 'Yermük (Suriye)', en: 'Yarmuk (Syria)' },
@@ -734,6 +852,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'kadisiye',
         period: 'caliphs',
+        at: 'qadisiyya',
         year: '636',
         hijriYear: 15,
         place: { tr: 'Kādisiye (Irak)', en: 'Qadisiyya (Iraq)' },
@@ -747,6 +866,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'kudus',
         period: 'caliphs',
+        at: 'jerusalem',
         year: '638',
         hijriYear: 16,
         place: { tr: 'Kudüs', en: 'Jerusalem' },
@@ -760,6 +880,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'hicri-takvim',
         period: 'caliphs',
+        at: 'medina',
         year: '638',
         hijriYear: 17,
         place: { tr: 'Medine', en: 'Medina' },
@@ -773,6 +894,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'misir',
         period: 'caliphs',
+        at: 'egypt',
         year: '641',
         hijriYear: 20,
         place: { tr: 'Mısır', en: 'Egypt' },
@@ -786,6 +908,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'osman-halife',
         period: 'caliphs',
+        at: 'medina',
         year: '644',
         hijriYear: 23,
         place: { tr: 'Medine', en: 'Medina' },
@@ -799,6 +922,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'mushaf-istinsah',
         period: 'caliphs',
+        at: 'medina',
         year: '650',
         approx: true,
         hijriYear: 30,
@@ -813,6 +937,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'ali-halife',
         period: 'caliphs',
+        at: 'medina',
         year: '656',
         hijriYear: 35,
         place: { tr: 'Medine', en: 'Medina' },
@@ -826,6 +951,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'cemel',
         period: 'caliphs',
+        at: 'basra',
         year: '656',
         hijriYear: 36,
         place: { tr: 'Basra', en: 'Basra' },
@@ -839,6 +965,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'siffin',
         period: 'caliphs',
+        at: 'siffin',
         year: '657',
         hijriYear: 37,
         place: { tr: 'Sıffîn (Fırat kıyısı)', en: 'Siffin (on the Euphrates)' },
@@ -852,6 +979,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'hasan',
         period: 'caliphs',
+        at: 'kufa',
         year: '661',
         hijriYear: 40,
         place: { tr: 'Kûfe', en: 'Kufa' },
@@ -865,6 +993,8 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     {
         id: 'kerbela',
         period: 'caliphs',
+        at: 'karbala',
+        route: ['medina', 'mecca', 'karbala'],
         year: '680',
         hijriYear: 61,
         hijriMonth: 1,

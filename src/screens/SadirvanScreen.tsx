@@ -8,7 +8,7 @@ import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
 import { MenuListRow } from '@/components/MenuListRow';
 import { SadirvanAddModal } from '@/components/SadirvanAddModal';
-import { MAP_AVAILABLE, MapPoint, SadirvanMap } from '@/components/SadirvanMap';
+import { MAP_AVAILABLE, MapPoint, LeafletMap } from '@/components/LeafletMap';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { acceptCommunityRules, getBlockedUsers, hasAcceptedCommunityRules } from '@/services/moderation';
@@ -127,7 +127,7 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
         );
     } else if (view === 'map' && here) {
         body = (
-            <SadirvanMap
+            <LeafletMap
                 center={here}
                 zoom={14}
                 user={here}

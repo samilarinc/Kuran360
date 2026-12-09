@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
-import { SadirvanMap } from '@/components/SadirvanMap';
+import { LeafletMap } from '@/components/LeafletMap';
 import { SadirvanRateSheet } from '@/components/SadirvanRateSheet';
 import { StarRating } from '@/components/StarRating';
 import { useAuth } from '@/contexts/AuthContext';
@@ -172,7 +172,7 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
         <SafeAreaView edges={['left', 'right']} style={common.container}>
             {header}
             <ScrollView contentContainerStyle={[common.listContent, styles.content]}>
-                <SadirvanMap center={sadirvan} zoom={17} markers={[{ id: sadirvan.id, lat: sadirvan.lat, lng: sadirvan.lng, label: sadirvan.name }]} style={styles.map} />
+                <LeafletMap center={sadirvan} zoom={17} markers={[{ id: sadirvan.id, lat: sadirvan.lat, lng: sadirvan.lng, label: sadirvan.name }]} style={styles.map} />
 
                 <View style={common.sectionCardCompact}>
                     <Text style={[common.title, common.mbXs]}>{sadirvan.name}</Text>

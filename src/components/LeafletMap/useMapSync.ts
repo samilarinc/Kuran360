@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
-import type { MapCommand, MapEvent, SadirvanMapProps } from './types';
+import type { MapCommand, MapEvent, LeafletMapProps } from './types';
 
 /**
  * Keeps the page in the frame in step with the props: markers, the user's dot and the center are sent once the page
  * is ready and again whenever they change. Returns the handler for the page's messages.
  */
-export const useMapSync = (props: SadirvanMapProps, post: (command: MapCommand) => void) => {
-    const { center, zoom, markers, user, onPick, onMarkerPress } = props;
+export const useMapSync = (props: LeafletMapProps, post: (command: MapCommand) => void) => {
+    const { center, zoom, markers, user, onPick, onMarkerPress, path, fit } = props;
     const ready = useRef(false);
     const callbacks = useRef({ onPick, onMarkerPress });
     callbacks.current = { onPick, onMarkerPress };
@@ -16,7 +16,21 @@ export const useMapSync = (props: SadirvanMapProps, post: (command: MapCommand) 
     const sendAll = () => {
         post({ type: 'markers', markers: markers ?? [] });
         post({ type: 'user', point: user ?? null });
+        if (path) post({ type: 'path', points: path });
+        if (fit) post({ type: 'fit', fit });
     };
+    const pathKey = JSON.stringify(path ?? null);
+    const fitKey = JSON.stringify(fit ?? null);
+
+    useEffect(() => {
+        if (ready.current) post({ type: 'path', points: path ?? [] });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pathKey]);
+
+    useEffect(() => {
+        if (ready.current && fit) post({ type: 'fit', fit });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [fitKey]);
 
     useEffect(() => {
         if (ready.current) post({ type: 'markers', markers: markers ?? [] });
