@@ -85,6 +85,9 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
         [path, selected.at],
     );
 
+    // Where the map opens; later events fly there through fit, as a changing center would jump instead
+    const [mapStart] = useState(() => SIYER_PLACES[selected.at]);
+
     // A marker opens its place's first event; pressed again it moves on to the place's next one
     const pickPlace = (id: SiyerPlaceId) => {
         const here = SIYER_EVENTS.filter(event => event.at === id);
@@ -289,8 +292,8 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
             {mode === 'map' ? (
                 <>
                     <LeafletMap
-                        center={SIYER_PLACES[selected.at]}
-                        zoom={SIYER_PLACES[selected.at].zoom}
+                        center={mapStart}
+                        zoom={mapStart.zoom}
                         markers={markers}
                         path={path}
                         fit={fit}

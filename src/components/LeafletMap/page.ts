@@ -41,7 +41,7 @@ window.__receive=function(m){
   if(m.type==='path'){if(line){map.removeLayer(line);line=null;}
     if(m.points.length>1)line=L.polyline(m.points.map(function(p){return [p.lat,p.lng];}),{color:'${colors.accent}',weight:3,dashArray:'6 8',opacity:.9}).addTo(map);}
   if(m.type==='fit'){var b=L.latLngBounds(m.fit.points.map(function(p){return [p.lat,p.lng];}));
-    map.flyToBounds(b,{padding:[48,48],maxZoom:m.fit.maxZoom,duration:.8});}
+    map.flyToBounds(b,{padding:[48,48],maxZoom:m.fit.maxZoom,duration:1.4});}
   if(m.type==='user'){if(me){map.removeLayer(me);me=null;}
     if(m.point)me=L.circleMarker([m.point.lat,m.point.lng],{radius:7,color:'#fff',weight:2,fillColor:'#2F80ED',fillOpacity:1}).addTo(map);}
   if(m.type==='center'){map.setView([m.point.lat,m.point.lng],m.zoom||map.getZoom());}
