@@ -7,6 +7,7 @@ import { SearchFilterPill } from '@/components/SearchFilterPill';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { ContentReport, ContentReportStatus, fetchContentReports, setContentReportStatus, deleteContentReport } from '@/services/moderation';
 import { HatimService } from '@/services/HatimService';
+import { deleteSadirvan } from '@/services/sadirvan';
 import { SPACING, Theme } from '@/theme';
 
 type Filter = ContentReportStatus | 'all';
@@ -21,7 +22,7 @@ const confirmThen = (title: string, message: string, actionLabel: string, cancel
 };
 
 /**
- * Admin list of reported hatims (App Store guideline 1.2 promises a look within 24 hours): open the hatim, mark the
+ * Admin list of reported hatims and şadırvans (App Store guideline 1.2 promises a look within 24 hours): open the hatim, mark the
  * report reviewed, take the hatim down or delete the report.
  */
 export const ContentReportsList: React.FC<{ navigation: any; refreshKey: number }> = ({ navigation, refreshKey }) => {
@@ -75,7 +76,7 @@ export const ContentReportsList: React.FC<{ navigation: any; refreshKey: number 
             run(
                 report.id,
                 async () => {
-                    await HatimService.deleteHatim(report.targetId);
+                    await (report.type === 'sadirvan' ? deleteSadirvan(report.targetId) : HatimService.deleteHatim(report.targetId));
                     const related = reports.filter(r => r.targetId === report.targetId && r.status !== 'resolved');
                     await Promise.all(related.map(r => setContentReportStatus(r.id, 'resolved')));
                 },
@@ -122,6 +123,7 @@ export const ContentReportsList: React.FC<{ navigation: any; refreshKey: number 
                                     {t(`contentReports.status.${resolved ? 'resolved' : 'new'}`)}
                                 </Text>
                             </View>
+                            <Text style={common.smallText}>{t(`contentReports.type.${report.type === 'sadirvan' ? 'sadirvan' : 'hatim'}`)}</Text>
                             <Text style={[common.textStrong, common.mbXs]} selectable>{report.title}</Text>
                             <Text style={common.smallText} selectable>{t('contentReports.owner', { uid: report.ownerId })}</Text>
                             <Text style={[common.smallText, common.mbSm]} selectable>
@@ -130,7 +132,9 @@ export const ContentReportsList: React.FC<{ navigation: any; refreshKey: number 
                             <View style={[common.rowWrap, styles.actions]}>
                                 <AppButton
                                     title={t('contentReports.openHatim')}
-                                    onPress={() => navigation.navigate('HatimDetail', { hatimId: report.targetId })}
+                                    onPress={() => report.type === 'sadirvan'
+                                        ? navigation.navigate('SadirvanDetail', { sadirvanId: report.targetId })
+                                        : navigation.navigate('HatimDetail', { hatimId: report.targetId })}
                                     variant="outline"
                                     size="small"
                                 />
