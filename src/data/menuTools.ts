@@ -4,7 +4,7 @@
  */
 import { Platform } from 'react-native';
 import {
-    AudioLines, BookCheck, BookText, Coins, BookHeart, Bookmark, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
+    AudioLines, BookCheck, Droplets, BookText, Coins, BookHeart, Bookmark, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
     HandHeart, Landmark, Lightbulb, ListChecks, LucideIcon, MonitorPlay, Moon, MoonStar, Navigation, Navigation2, Scroll, Search,
     Sparkle, Sparkles,
 } from 'lucide-react-native';
@@ -46,6 +46,7 @@ const TOOLS = {
     bookmarks: { titleKey: 'mainScreen.menu.bookmarks', Icon: Bookmark, tone: 'quran', screen: 'Bookmarks' },
     'prayer-times': { titleKey: 'mainScreen.menu.prayerTimes', Icon: Landmark, tone: 'worship', screen: 'PrayerTimes' },
     qibla: { titleKey: 'mainScreen.menu.qibla', Icon: Navigation2, tone: 'worship', screen: 'Qibla' },
+    sadirvan: { titleKey: 'mainScreen.menu.sadirvan', Icon: Droplets, tone: 'worship', screen: 'Sadirvan' },
     duas: { titleKey: 'duas.title', Icon: BookHeart, tone: 'worship', screen: 'Duas' },
     kaza: { titleKey: 'kaza.title', Icon: CalendarCheck, tone: 'worship', screen: 'Kaza' },
     zikirmatik: { titleKey: 'mainScreen.menu.zikirmatik', Icon: CircleDot, tone: 'worship', screen: 'Zikirmatik' },

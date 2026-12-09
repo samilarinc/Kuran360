@@ -75,7 +75,7 @@ service cloud.firestore {
     // Fields match src/services/moderation.ts
     match /contentReports/{reportId} {
       allow create: if request.resource.data.keys().hasOnly(['type', 'targetId', 'ownerId', 'title', 'reporterId', 'status', 'createdAt'])
-        && request.resource.data.type == 'hatim'
+        && request.resource.data.type in ['hatim', 'sadirvan']
         && isShortString(request.resource.data.targetId, 100)
         && isStringUpTo(request.resource.data.ownerId, 100)
         && isStringUpTo(request.resource.data.title, 200)
@@ -104,6 +104,114 @@ service cloud.firestore {
     match /posts/{postId} {
       allow read: if true;
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+    }
+
+    // Şadırvans: anyone reads them, signed-in users add (rate limited) and rate them.
+    // Fields match src/services/sadirvan.ts
+    match /sadirvanQuota/{uid} {
+      // A rolling 24-hour window of at most 10 additions, at least a minute apart; written in the same batch as the şadırvan
+      function quotaStepOk() {
+        let q = request.resource.data;
+        return q.keys().hasOnly(['windowStart', 'adds', 'lastAt'])
+          && q.lastAt == request.time
+          && (resource == null
+            ? (q.windowStart == request.time && q.adds == 1)
+            : (request.time > resource.data.lastAt + duration.value(1, 'm')
+              && (request.time < resource.data.windowStart + duration.value(1, 'd')
+                ? (q.windowStart == resource.data.windowStart && q.adds == resource.data.adds + 1 && q.adds <= 10)
+                : (q.windowStart == request.time && q.adds == 1))));
+      }
+
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow create, update: if isSignedIn() && request.auth.uid == uid && quotaStepOk();
+    }
+
+    match /sadirvans/{sadirvanId} {
+      function quotaPath() {
+        return /databases/$(database)/documents/sadirvanQuota/$(request.auth.uid);
+      }
+
+      function ratingPath() {
+        return /databases/$(database)/documents/sadirvans/$(sadirvanId)/ratings/$(request.auth.uid);
+      }
+
+      function yesOf(r, k) {
+        return r.get(k, null) == true ? 1 : 0;
+      }
+
+      function noOf(r, k) {
+        return r.get(k, null) == false ? 1 : 0;
+      }
+
+      function featureMoved(s0, s1, before, after, k) {
+        return s1[k + 'Yes'] == s0[k + 'Yes'] + yesOf(after, k) - yesOf(before, k)
+          && s1[k + 'No'] == s0[k + 'No'] + noOf(after, k) - noOf(before, k);
+      }
+
+      // The sums move by exactly the difference between the caller's old rating and the one written in the same transaction
+      function statsFollowRating() {
+        let had = exists(ratingPath());
+        let before = had ? get(ratingPath()).data : {};
+        let after = getAfter(ratingPath()).data;
+        let s0 = resource.data.stats;
+        let s1 = request.resource.data.stats;
+        return s1.keys().hasOnly(['count', 'cleanlinessSum', 'comfortSum', 'hotWaterYes', 'hotWaterNo', 'womenYes', 'womenNo', 'indoorYes', 'indoorNo'])
+          && s1.count == s0.count + (had ? 0 : 1)
+          && s1.cleanlinessSum == s0.cleanlinessSum + after.cleanliness - before.get('cleanliness', 0)
+          && s1.comfortSum == s0.comfortSum + after.comfort - before.get('comfort', 0)
+          && featureMoved(s0, s1, before, after, 'hotWater')
+          && featureMoved(s0, s1, before, after, 'women')
+          && featureMoved(s0, s1, before, after, 'indoor');
+      }
+
+      function validMosque(m) {
+        return m == null || (m is map && m.keys().hasOnly(['name', 'osmId'])
+          && isShortString(m.name, 120) && isShortString(m.osmId, 40));
+      }
+
+      allow read: if true;
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['name', 'lat', 'lng', 'geohash', 'mosque', 'creatorId', 'createdAt', 'updatedAt', 'stats'])
+        && isShortString(request.resource.data.name, 80)
+        && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+        && request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
+        && isShortString(request.resource.data.geohash, 12)
+        && validMosque(request.resource.data.mosque)
+        && request.resource.data.creatorId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.stats == {'count': 0, 'cleanlinessSum': 0, 'comfortSum': 0, 'hotWaterYes': 0, 'hotWaterNo': 0, 'womenYes': 0, 'womenNo': 0, 'indoorYes': 0, 'indoorNo': 0}
+        && getAfter(quotaPath()).data.lastAt == request.time;
+      allow update: if isAdmin() || (isSignedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stats', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && statsFollowRating());
+      allow delete: if isSignedIn() && (resource.data.creatorId == request.auth.uid || isAdmin());
+
+      // One rating per user, changed at most every 10 seconds, always together with the şadırvan's sums
+      match /ratings/{uid} {
+        function sadirvanPath() {
+          return /databases/$(database)/documents/sadirvans/$(sadirvanId);
+        }
+
+        function validRating() {
+          let r = request.resource.data;
+          return r.keys().hasOnly(['cleanliness', 'comfort', 'hotWater', 'women', 'indoor', 'updatedAt'])
+            && r.cleanliness is int && r.cleanliness >= 1 && r.cleanliness <= 5
+            && r.comfort is int && r.comfort >= 1 && r.comfort <= 5
+            && (r.hotWater == null || r.hotWater is bool)
+            && (r.women == null || r.women is bool)
+            && (r.indoor == null || r.indoor is bool)
+            && r.updatedAt == request.time
+            && getAfter(sadirvanPath()).data.updatedAt == request.time;
+        }
+
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() && request.auth.uid == uid && validRating();
+        allow update: if isSignedIn() && request.auth.uid == uid && validRating()
+          && request.time > resource.data.updatedAt + duration.value(10, 's');
+        allow delete: if isSignedIn() && (isAdmin() || get(sadirvanPath()).data.creatorId == request.auth.uid);
+      }
     }
 
     // Hatims
