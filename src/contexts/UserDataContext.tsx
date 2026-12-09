@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { doc, getDoc, setDoc, updateDoc, arrayUnion } from 'firebase/firestore';
 import { db } from '@/services/firebase';
 import { useAuth } from './AuthContext';
-import { Bookmark, LastRead, UserData, DuaItem, DuaRequest } from '@/types';
+import { Bookmark, LastRead, QuranPagePosition, UserData, DuaItem, DuaRequest } from '@/types';
 import { collection, onSnapshot, query, where, orderBy, deleteDoc } from 'firebase/firestore';
 import {
     bookmarkKey, mergeBookmarks, VerseInfo, withBookmark, withNote, withoutBookmark, withRestoredBookmark,
@@ -26,6 +26,11 @@ type UserDataContextType = {
     updateBookmarkNote: (surahNumber: number, verseNumber: number, note: string, verse?: Pick<VerseInfo, 'surahName' | 'verseText'>) => Promise<void>;
     getBookmark: (surahNumber: number, verseNumber: number) => Bookmark | undefined;
     isBookmarked: (surahNumber: number, verseNumber: number) => boolean;
+    /** The mushaf page the reader was last on, synced with the account; null until known */
+    quranPage: number | null;
+    /** True once the saved page is known (device copy loaded, and the account's when signed in) */
+    quranPageReady: boolean;
+    saveQuranPage: (page: number) => void;
     addToLastRead: (surahNumber: number, verseNumber: number, surahName: string, verseText: string) => Promise<void>;
     // Dua methods
     addDua: (person: string, topic: string, isPersonal: boolean) => Promise<void>;
@@ -42,6 +47,7 @@ const EMPTY_USER_DATA: UserData = { bookmarks: [], lastRead: [], duaList: [] };
 
 const LAST_READ_STORAGE_KEY = 'quran_app_last_read';
 const BOOKMARKS_STORAGE_KEY = 'quran_app_bookmarks';
+const QURAN_PAGE_STORAGE_KEY = 'quranPageLastPage';
 const MAX_LAST_READ = 5;
 
 // Union of the lists: each verse keeps its newest timestamp, newest verses first, capped
@@ -102,6 +108,29 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
             .catch((error) => console.error('Error saving local last read:', error));
     }, [localLastRead, localLoaded]);
 
+    // The mushaf page last read: same scheme, the newer of the device and account copies wins
+    const [localPage, setLocalPage] = useState<QuranPagePosition | null>(null);
+    const [localPageLoaded, setLocalPageLoaded] = useState(false);
+
+    useEffect(() => {
+        AsyncStorage.getItem(QURAN_PAGE_STORAGE_KEY)
+            .then((raw) => {
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                // Older versions stored the bare page number
+                const position: QuranPagePosition = typeof parsed === 'number' ? { page: parsed, timestamp: 0 } : parsed;
+                setLocalPage((current) => ((current?.timestamp ?? -1) > position.timestamp ? current : position));
+            })
+            .catch((error) => console.error('Error reading local quran page:', error))
+            .finally(() => setLocalPageLoaded(true));
+    }, []);
+
+    useEffect(() => {
+        if (!localPageLoaded || !localPage) return;
+        AsyncStorage.setItem(QURAN_PAGE_STORAGE_KEY, JSON.stringify(localPage))
+            .catch((error) => console.error('Error saving local quran page:', error));
+    }, [localPage, localPageLoaded]);
+
     // Bookmarks (with their notes) work signed out too: kept on the device, and moved into the account on sign-in
     const [localBookmarks, setLocalBookmarks] = useState<Bookmark[]>([]);
     const [localBookmarksLoaded, setLocalBookmarksLoaded] = useState(false);
@@ -137,6 +166,7 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
                 queryClient.setQueryData(userDataKey, {
                     bookmarks: data.bookmarks || [],
                     lastRead: data.lastRead || [],
+                    quranPage: data.quranPage,
                     duaList: data.duaList || [],
                 });
                 setRemoteReadyUid(user.uid);
@@ -180,6 +210,23 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
                 .catch((error) => console.error('Error syncing last read:', error));
         }
     }, [lastRead, localLastRead, remoteLastRead, localLoaded, remoteReady, user?.uid]);
+
+    const remotePage = userData.quranPage ?? null;
+    const newestPage = (remotePage?.timestamp ?? -1) > (localPage?.timestamp ?? -1) ? remotePage : localPage;
+
+    useEffect(() => {
+        if (!localPageLoaded || !remoteReady || !user?.uid) return;
+        if (remotePage && remotePage.timestamp >= (localPage?.timestamp ?? 0)) {
+            if (remotePage.timestamp > (localPage?.timestamp ?? -1)) setLocalPage(remotePage);
+        } else if (localPage && localPage.timestamp > 0) {
+            setDoc(doc(db, 'users', user.uid, 'data', 'userData'), { quranPage: localPage }, { merge: true })
+                .catch((error) => console.error('Error syncing quran page:', error));
+        }
+    }, [localPage, remotePage, localPageLoaded, remoteReady, user?.uid]);
+
+    const saveQuranPage = useCallback((page: number) => {
+        setLocalPage((current) => (current?.page === page ? current : { page, timestamp: Date.now() }));
+    }, []);
 
     // Signed in: the account's bookmarks, plus any device ones not moved yet (they are on the next write).
     // Duplicates in stored data (one verse saved twice) are shown once.
@@ -368,6 +415,9 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         updateBookmarkNote,
         getBookmark,
         isBookmarked,
+        quranPage: newestPage?.page ?? null,
+        quranPageReady: localPageLoaded && (!user?.uid || remoteReady),
+        saveQuranPage,
         addToLastRead,
         addDua,
         updateDua,

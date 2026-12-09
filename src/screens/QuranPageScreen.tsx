@@ -1,3 +1,4 @@
+import { useUserData } from '@/contexts/UserDataContext';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -132,10 +133,23 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
   const selectedTranslationLabel = translationOptions.find(o => o.id === settings.quranPageTranslation)?.label
     ?? t('quranPageScreen.noTranslation');
 
+  // Opened without a page (from the menu): pick up where the reader left off, on this device or another
+  const { quranPage, quranPageReady, saveQuranPage } = useUserData();
+  const [pageRestored, setPageRestored] = useState(route.params.pageNumber !== undefined);
+  useEffect(() => {
+    if (pageRestored || !quranPageReady) return;
+    if (quranPage) setPageNumber(Math.min(Math.max(quranPage, 1), TOTAL_MUSHAF_PAGES));
+    setPageRestored(true);
+  }, [pageRestored, quranPageReady, quranPage]);
+
+  useEffect(() => {
+    if (pageRestored) saveQuranPage(pageNumber);
+  }, [pageNumber, pageRestored, saveQuranPage]);
+
   // Follow external navigation (back/forward) to a different page
   useEffect(() => {
-    const targetPage = route.params.pageNumber ?? 1;
-    if (targetPage !== pageNumber) {
+    const targetPage = route.params.pageNumber;
+    if (targetPage !== undefined && targetPage !== pageNumber) {
       setPageNumber(Math.min(Math.max(targetPage, 1), TOTAL_MUSHAF_PAGES));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -157,9 +157,15 @@ export interface DuaRequest {
   createdAt: number;
 }
 
+export interface QuranPagePosition {
+  page: number;
+  timestamp: number;
+}
+
 export interface UserData {
   bookmarks: Bookmark[];
   lastRead: LastRead[];
+  quranPage?: QuranPagePosition;
   duaList?: DuaItem[];
 }
 
