@@ -36,7 +36,10 @@
       "./plugins/withDream"
     ],
     "android": {
-      "package": "com.kuran360"
+      "package": "com.kuran360",
+      "blockedPermissions": [
+        "android.permission.ACTIVITY_RECOGNITION"
+      ]
     },
     "ios": {
       "bundleIdentifier": "com.kuran360"
