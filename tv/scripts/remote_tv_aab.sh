@@ -31,6 +31,8 @@ export npm_config_ignore_scripts=true
 (cd tv && npm ci --no-audit --no-fund --legacy-peer-deps)
 (cd msarinc-common && npm run build)
 # A throwaway repository so EAS archives the whole tree (it has no .git here); gitignored build inputs are force-added
+# The phone's .easignore leaves tv/ out of its builds; the TV build needs it
+sed -i '/^\/tv$/d' .easignore
 rm -rf .git
 git init -q
 git config user.email build@localhost
