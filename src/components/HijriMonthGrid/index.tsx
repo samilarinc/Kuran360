@@ -24,13 +24,15 @@ const MONDAY = new Date(2024, 0, 1);
 /** The Hijri month as a week grid, each day with the moon of that night and its Gregorian date */
 export const HijriMonthGrid: React.FC<HijriMonthGridProps> = ({ year, month, selectedDay, todayDay, hasNote, onSelect }) => {
     const { theme } = useTheme();
-    const { i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
     const styles = useThemedStyles(createStyles);
     const locale = dateLocale(i18n.language);
 
     const weekdays = useMemo(() => Array.from({ length: 7 }, (_, i) =>
         new Date(MONDAY.getFullYear(), 0, 1 + i).toLocaleDateString(locale, { weekday: 'short' }),
     ), [locale]);
+
+    const months = t('hijriCalendar.months', { returnObjects: true }) as string[];
 
     const cells = useMemo(() => {
         const len = hMonthLen(year, month);
@@ -76,7 +78,7 @@ export const HijriMonthGrid: React.FC<HijriMonthGridProps> = ({ year, month, sel
                                 onPress={() => onSelect(cell.day)}
                                 accessibilityRole="button"
                                 accessibilityState={{ selected: isSelected }}
-                                accessibilityLabel={cell.date.toLocaleDateString(locale, { day: 'numeric', month: 'long' })}
+                                accessibilityLabel={`${cell.day} ${months[month - 1]}, ${cell.date.toLocaleDateString(locale, { day: 'numeric', month: 'long' })}`}
                             >
                                 <MoonPhase
                                     phase={cell.phase}

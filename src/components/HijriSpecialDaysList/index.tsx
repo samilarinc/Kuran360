@@ -32,6 +32,7 @@ export const HijriSpecialDaysList: React.FC<HijriSpecialDaysListProps> = ({ year
                         key={def.id}
                         style={[styles.row, index === days.length - 1 && styles.rowLast, left < 0 && styles.past]}
                         onPress={() => onSelect(month, day)}
+                        accessibilityRole="button"
                     >
                         <View style={styles.dateCol}>
                             <Text style={styles.day}>{day}</Text>

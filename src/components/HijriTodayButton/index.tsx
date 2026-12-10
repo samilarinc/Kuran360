@@ -13,7 +13,7 @@ export const HijriTodayButton: React.FC<HijriTodayButtonProps> = ({ P, label, on
     const s = useMemo(() => createStyles(P), [P]);
 
     return (
-        <TouchableOpacity style={s.todayBtn} onPress={onPress} activeOpacity={0.8}>
+        <TouchableOpacity style={s.todayBtn} onPress={onPress} activeOpacity={0.8} accessibilityRole="button">
             <Text style={s.todayBtnTxt}>{label}</Text>
         </TouchableOpacity>
     );

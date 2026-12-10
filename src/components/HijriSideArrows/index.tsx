@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { HijriPalette } from '@/utils/hijriRing';
 
 const createStyles = (P: HijriPalette) => StyleSheet.create({
@@ -14,14 +15,15 @@ interface HijriSideArrowsProps {
 }
 
 export const HijriSideArrows: React.FC<HijriSideArrowsProps> = ({ P, onPrev, onNext }) => {
+    const { t } = useTranslation();
     const s = useMemo(() => createStyles(P), [P]);
 
     return (
         <>
-            <TouchableOpacity style={[s.sideArrow, { left: 0 }]} onPress={onPrev}>
+            <TouchableOpacity style={[s.sideArrow, { left: 0 }]} onPress={onPrev} accessibilityRole="button" accessibilityLabel={t('hijriCalendar.previousMonth')}>
                 <Text style={s.sideArrowText}>‹</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[s.sideArrow, { right: 0 }]} onPress={onNext}>
+            <TouchableOpacity style={[s.sideArrow, { right: 0 }]} onPress={onNext} accessibilityRole="button" accessibilityLabel={t('hijriCalendar.nextMonth')}>
                 <Text style={s.sideArrowText}>›</Text>
             </TouchableOpacity>
         </>

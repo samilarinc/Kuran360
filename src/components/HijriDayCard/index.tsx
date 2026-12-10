@@ -73,6 +73,7 @@ export const HijriDayCard: React.FC<HijriDayCardProps> = ({ year, month, day, sp
                         <TouchableOpacity
                             onPress={() => onDeleteNote(note.id)}
                             hitSlop={8}
+                            accessibilityRole="button"
                             accessibilityLabel={t('hijriCalendar.deleteNote')}
                         >
                             <X size={16} color={theme.textSecondary} />
