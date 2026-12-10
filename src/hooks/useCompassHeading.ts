@@ -17,6 +17,8 @@ export const useCompassHeading = () => {
     const [heading, setHeading] = useState<number | null>(null);
     const [status, setStatus] = useState<CompassStatus>('idle');
     const stopRef = useRef<(() => void) | null>(null);
+    // Bumped on every start and stop, so a subscription that arrives after a newer start or a stop is dropped
+    const generationRef = useRef(0);
     const smoothedRef = useRef<number | null>(null);
 
     const push = useCallback((raw: number) => {
@@ -29,14 +31,21 @@ export const useCompassHeading = () => {
     }, []);
 
     const stop = useCallback(() => {
+        generationRef.current += 1;
         stopRef.current?.();
         stopRef.current = null;
     }, []);
 
     const startNative = useCallback(async () => {
+        const generation = generationRef.current;
         const subscription = await Location.watchHeadingAsync(({ trueHeading, magHeading }) =>
             push(trueHeading >= 0 ? trueHeading : magHeading),
         );
+        // The screen closed (or the compass restarted) while the sensor was starting
+        if (generation !== generationRef.current) {
+            subscription.remove();
+            return;
+        }
         stopRef.current = () => subscription.remove();
         setStatus('active');
     }, [push]);
@@ -49,8 +58,10 @@ export const useCompassHeading = () => {
             return;
         }
 
+        const generation = generationRef.current;
         if (typeof OrientationEvent.requestPermission === 'function') {
             const result = await OrientationEvent.requestPermission();
+            if (generation !== generationRef.current) return;
             if (result !== 'granted') {
                 setStatus('denied');
                 return;

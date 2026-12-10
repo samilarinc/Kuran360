@@ -21,7 +21,8 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         },
         infoDetail: {
             fontSize: FONT_SIZES.medium,
-            color: 'rgba(255,255,255,0.9)',
+            color: theme.headerText,
+            opacity: 0.9,
         },
         nearNotice: {
             marginTop: 16,

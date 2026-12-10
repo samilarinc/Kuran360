@@ -109,7 +109,8 @@ export const QiblaScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                         ))}
                         <G transform={`rotate(${qiblaBearing} 50 50)`}>
                             <Line x1={50} y1={50} x2={50} y2={30} stroke={theme.primary} strokeWidth={2} strokeLinecap="round" />
-                            <Rect x={44} y={24} width={12} height={12} rx={1.5} fill="#1B1B1B" />
+                            {/* The Kaaba is black in every theme; the gilded outline keeps it visible on the dark dial */}
+                            <Rect x={44} y={24} width={12} height={12} rx={1.5} fill="#1B1B1B" stroke={theme.accent} strokeWidth={0.6} />
                             <Rect x={44} y={27.5} width={12} height={2.2} fill={theme.accent} />
                         </G>
                         <Circle cx={50} cy={50} r={2.5} fill={theme.primary} />
