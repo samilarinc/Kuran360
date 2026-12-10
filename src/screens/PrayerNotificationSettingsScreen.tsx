@@ -66,6 +66,7 @@ const Pills = <T extends string | number>({ options, value, onChange, format }: 
     format: (value: T) => string;
 }) => {
     const { common } = useTheme();
+    const styles = useThemedStyles(createStyles);
     return (
         <View style={common.segmented} accessibilityRole="radiogroup">
             {options.map(option => {
@@ -73,7 +74,7 @@ const Pills = <T extends string | number>({ options, value, onChange, format }: 
                 return (
                     <TouchableOpacity
                         key={String(option)}
-                        style={[common.segment, selected && common.segmentActive]}
+                        style={[common.segment, styles.pillSegment, selected && common.segmentActive]}
                         onPress={() => onChange(option)}
                         accessibilityRole="radio"
                         accessibilityState={{ selected }}

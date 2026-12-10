@@ -103,6 +103,10 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             borderLeftColor: theme.accent,
             ...separator,
         },
+        // Up to seven values share a row: a slimmer inset keeps "Yok" / "Off" whole on 360-wide phones
+        pillSegment: {
+            paddingHorizontal: 2,
+        },
         // Minutes and other choices under a switch row
         choice: {
             paddingHorizontal: SPACING.md,
