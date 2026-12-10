@@ -12,7 +12,7 @@ interface ScreenWrapperProps {
 
 /**
  * Android 15+ draws the app behind the status and navigation bars (edge-to-edge), so every screen
- * is inset here: the status bar area takes the header color, the navigation bar area the page's.
+ * is inset here: the status bar area takes the header color (StatusBarManager picks icon colors for it), the navigation bar area the page's.
  */
 export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({ children, overlay }) => {
     const { theme, common } = useTheme();
@@ -20,7 +20,7 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({ children, overlay 
 
     return (
         <View style={[common.flex1, { paddingBottom: insets.bottom, backgroundColor: theme.background }]}>
-            <View style={{ height: insets.top, backgroundColor: theme.primary }} />
+            <View style={{ height: insets.top, backgroundColor: theme.headerBackground }} />
             <View style={common.flex1}>
                 {children}
                 {overlay}
