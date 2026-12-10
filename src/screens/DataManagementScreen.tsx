@@ -137,8 +137,14 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
             t('dataManagement.delete'),
             t('dataManagement.cancel'),
             async () => {
-                await onDelete();
-                refresh();
+                // Re-check either way: a failed delete may still have removed part of the files
+                try {
+                    await onDelete();
+                } catch (e) {
+                    console.error('Error deleting download:', e);
+                } finally {
+                    refresh();
+                }
             },
         );
 
