@@ -59,10 +59,16 @@ export const QuranDuasScreen: React.FC<QuranDuasScreenProps> = ({ navigation, is
             return;
         }
         let cancelled = false;
+        // The data can arrive while the screen is open (download finished): show the loader again until it's read
+        setLoading(true);
         (async () => {
             const found: Record<string, VerseType[]> = {};
             for (const surahNumber of [...new Set(QURAN_DUAS.map(d => d.surah))]) {
-                const surah = await loadSurah(surahNumber);
+                // One unreadable surah must not leave the screen loading forever
+                const surah = await loadSurah(surahNumber).catch(error => {
+                    console.error('Error loading surah for Quran duas:', surahNumber, error);
+                    return null;
+                });
                 if (cancelled) return;
                 if (!surah) continue;
                 for (const dua of QURAN_DUAS.filter(d => d.surah === surahNumber)) {
