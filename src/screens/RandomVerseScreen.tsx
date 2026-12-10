@@ -11,11 +11,11 @@ import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
 import { ErrorView } from '@/components/ErrorView';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
+import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { getSurahName } from '@/utils/surahName';
 import { useGlobalAudio } from '@/contexts/AudioContext';
-import { useAuth } from '@/contexts/AuthContext';
 import { useDownloadData } from '@/hooks/useDownloadData';
-import { getRandomVerse } from '@/data/quranData';
+import { getRandomVerse, loadSurah } from '@/data/quranData';
 import { Surah, Verse as VerseType } from '@/types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createStyles } from './RandomVerseScreen.styles';
@@ -28,12 +28,30 @@ interface RandomVerseScreenProps {
     isDataAvailable: boolean;
 }
 
+// Only the verse's place is kept: the verse itself is read again, so it shows the current translations,
+// and a whole surah (all its translations) would not fit in one storage entry on Android
 interface CachedRandomVerse {
-    surah: Surah;
-    verse: VerseType;
-    verseIndex: number;
+    surahNumber: number;
+    verseNumber: number;
     timestamp: number;
 }
+
+/** The day's verse from storage, or null when there is none or it can't be read (older, oversized entries included) */
+const readCachedVerse = async (): Promise<{ surah: Surah; verse: VerseType; verseIndex: number } | null> => {
+    try {
+        const cached = await AsyncStorage.getItem(CACHE_KEY);
+        if (!cached) return null;
+        const entry = JSON.parse(cached) as Partial<CachedRandomVerse>;
+        if (!entry.surahNumber || !entry.verseNumber || !entry.timestamp) return null;
+        if (Date.now() - entry.timestamp >= CACHE_DURATION) return null;
+        const surah = await loadSurah(entry.surahNumber);
+        const verseIndex = surah ? surah.verses.findIndex(verse => verse.number === entry.verseNumber) : -1;
+        if (!surah || verseIndex === -1) return null;
+        return { surah, verse: surah.verses[verseIndex], verseIndex };
+    } catch {
+        return null;
+    }
+};
 
 const CACHE_KEY = 'randomVerse';
 const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
@@ -43,7 +61,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
     const { audioState, toggleVerse } = useGlobalAudio();
-    useAuth();
+    const { goToSurahVerse } = useNavigationHelpers();
 
     const [currentVerse, setCurrentVerse] = useState<{
         surah: Surah;
@@ -76,23 +94,11 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
 
         try {
             if (!forceNew) {
-                // Try to load from cache first
-                const cached = await AsyncStorage.getItem(CACHE_KEY);
+                // The same verse for 24 hours
+                const cached = await readCachedVerse();
                 if (cached) {
-                    const cachedVerse: CachedRandomVerse = JSON.parse(cached);
-                    const now = Date.now();
-
-                    // Check if cache is still valid (within 24 hours)
-                    if (now - cachedVerse.timestamp < CACHE_DURATION) {
-                        setCurrentVerse({
-                            surah: cachedVerse.surah,
-                            verse: cachedVerse.verse,
-                            verseIndex: cachedVerse.verseIndex,
-                        });
-                        setIsLoading(false);
-                        setIsLoadingNew(false);
-                        return;
-                    }
+                    setCurrentVerse(cached);
+                    return;
                 }
             }
 
@@ -103,7 +109,8 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
 
                 // Cache the new verse
                 const cacheData: CachedRandomVerse = {
-                    ...randomVerseData,
+                    surahNumber: randomVerseData.surah.number,
+                    verseNumber: randomVerseData.verse.number,
                     timestamp: Date.now(),
                 };
                 await AsyncStorage.setItem(CACHE_KEY, JSON.stringify(cacheData));
@@ -150,10 +157,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
 
     const handleGoToSurah = () => {
         if (currentVerse) {
-            navigation.navigate('SurahDetail', {
-                surah: currentVerse.surah,
-                verseIndex: currentVerse.verseIndex
-            });
+            goToSurahVerse(currentVerse.surah.number, currentVerse.verseIndex);
         }
     };
 
