@@ -226,8 +226,15 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
         }
     };
 
+    // A new event asked for while the screen is mounted (the first one is handled by the initial state and layout above)
+    const shownTarget = useRef(target);
     useEffect(() => {
         scrolled.current = false;
+        if (!target || target === shownTarget.current) return;
+        shownTarget.current = target;
+        const event = SIYER_EVENTS.find(e => e.id === target);
+        if (event) show(event);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [target]);
 
     const yearLabel = (event: SiyerEvent) => {

@@ -43,7 +43,7 @@ export interface SiyerPlace {
 }
 
 const PLACES = {
-    mecca: { lat: 21.4225, lng: 39.8262, zoom: 12, name: { tr: 'Mekke', en: 'Mecca' } },
+    mecca: { lat: 21.3891, lng: 39.8579, zoom: 12, name: { tr: 'Mekke', en: 'Mecca' } },
     kaaba: { lat: 21.4225, lng: 39.8262, zoom: 15, name: { tr: 'Kâbe', en: 'The Kaaba' } },
     hira: { lat: 21.4576, lng: 39.8613, zoom: 13, name: { tr: 'Hira mağarası', en: 'Cave of Hira' } },
     arqam: { lat: 21.4232, lng: 39.8282, zoom: 15, name: { tr: 'Dârülerkam', en: 'House of al-Arqam' } },
