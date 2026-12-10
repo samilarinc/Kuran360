@@ -75,6 +75,9 @@ const PLACES = {
     basra: { lat: 30.5085, lng: 47.7804, zoom: 9, name: { tr: 'Basra', en: 'Basra' } },
     siffin: { lat: 35.9500, lng: 38.9800, zoom: 9, name: { tr: 'Sıffîn', en: 'Siffin' } },
     kufa: { lat: 32.0346, lng: 44.4017, zoom: 10, name: { tr: 'Kûfe', en: 'Kufa' } },
+    nahavand: { lat: 34.1960, lng: 48.3700, zoom: 9, name: { tr: 'Nihâvend', en: 'Nahavand' } },
+    cyprus: { lat: 34.8853, lng: 33.6067, zoom: 10, name: { tr: 'Kıbrıs', en: 'Cyprus' } },
+    istanbul: { lat: 41.0479, lng: 28.9342, zoom: 11, name: { tr: 'İstanbul', en: 'Constantinople' } },
     karbala: { lat: 32.6160, lng: 44.0244, zoom: 10, name: { tr: 'Kerbelâ', en: 'Karbala' } },
     arabia: { lat: 23.5, lng: 44.5, zoom: 5, name: { tr: 'Arap yarımadası', en: 'The Arabian Peninsula' }, area: true },
 } satisfies Record<string, SiyerPlace>;
@@ -172,9 +175,24 @@ export const SIYER_EVENTS: SiyerEvent[] = [
 
     // ── Before prophethood ──────────────────────────────────────────────────────
     {
+        id: 'ebrehe',
+        period: 'origins',
+        at: 'yemen',
+        year: '570',
+        approx: true,
+        place: { tr: 'San‘a (Yemen)', en: 'Sana\'a (Yemen)' },
+        title: { tr: 'Ebrehe ve Kulleys kilisesi', en: 'Abraha and the church of al-Qalis' },
+        body: {
+            tr: 'Habeş asıllı Yemen valisi Ebrehe, San‘a\'da Kulleys adlı görkemli bir kilise yaptırdı ve Arapların haccını Kâbe\'den buraya çevirmek istedi. Araplar bu kiliseye itibar etmeyince Kâbe\'yi yıkmaya karar verdi. Bu karar Fil Vak‘ası\'na giden yolu açtı.',
+            en: 'Abraha, the Abyssinian governor of Yemen, built a splendid church called al-Qalis in Sana\'a and sought to turn the Arabs\' pilgrimage away from the Kaaba to it. When the Arabs paid it no heed, he resolved to destroy the Kaaba. That decision led to the Year of the Elephant.',
+        },
+        tdv: 'ebrehe',
+    },
+    {
         id: 'fil',
         period: 'beforeProphethood',
         at: 'mecca',
+        route: ['yemen', 'mecca'],
         year: '570',
         place: { tr: 'Mekke', en: 'Mecca' },
         title: { tr: 'Fil Vak‘ası', en: 'The Year of the Elephant' },
@@ -254,6 +272,20 @@ export const SIYER_EVENTS: SiyerEvent[] = [
         tdv: 'bahira',
     },
     {
+        id: 'ficar',
+        period: 'beforeProphethood',
+        at: 'mecca',
+        year: '585–590',
+        approx: true,
+        place: { tr: 'Ukâz ve Mekke çevresi', en: 'Ukaz and the country around Mecca' },
+        title: { tr: 'Ficâr savaşları', en: 'The Fijar wars' },
+        body: {
+            tr: 'Kureyş ve Kinâne ile Kays-Aylân kabileleri arasındaki çatışmalar haram aylarda çıktığı için bunlara Ficâr (haram çiğneme) savaşları denildi. Genç Muhammed amcalarının yanında bulundu ve onlara ok topladı. Bu kan davalarının bıraktığı huzursuzluk, ardından gelen Hılfu\'l-fudûl\'a zemin hazırladı.',
+            en: 'The clashes between Quraysh and Kinana and the Qays Aylan tribes broke out in the sacred months, so they were called the Fijar (sacrilege) wars. The young Muhammad was present beside his uncles and gathered arrows for them. The unrest these feuds left behind prepared the ground for the Hilf al-Fudul that followed.',
+        },
+        tdv: 'ficar',
+    },
+    {
         id: 'hilfulfudul',
         period: 'beforeProphethood',
         at: 'mecca',
@@ -294,6 +326,20 @@ export const SIYER_EVENTS: SiyerEvent[] = [
     },
 
     // ── Mecca: the call ─────────────────────────────────────────────────────────
+    {
+        id: 'inziva',
+        period: 'beforeProphethood',
+        at: 'hira',
+        year: '605–610',
+        approx: true,
+        place: { tr: 'Hira mağarası (Nur dağı)', en: 'Cave of Hira (Mount Nur)' },
+        title: { tr: 'Hira\'da inziva', en: 'Retreats to Hira' },
+        body: {
+            tr: 'Otuzlu yaşlarının sonlarına doğru Peygamberimiz yalnızlığı sever oldu. Her yıl, özellikle Ramazan ayında, Nur dağındaki Hira mağarasına çekilip günlerce ibadet ve tefekkürle meşgul oldu. Bu dönemde gördüğü rüyalar sabah aydınlığı gibi aynen çıkardı.',
+            en: 'Towards the end of his thirties the Prophet came to love solitude. Every year, especially in Ramadan, he withdrew to the cave of Hira on Mount Nur and spent days in worship and reflection. The dreams he saw in this time came true like the light of dawn.',
+        },
+        tdv: 'hira',
+    },
     {
         id: 'vahiy',
         period: 'mecca',
@@ -524,6 +570,20 @@ export const SIYER_EVENTS: SiyerEvent[] = [
 
     // ── Medina ──────────────────────────────────────────────────────────────────
     {
+        id: 'ezan',
+        period: 'hijra',
+        at: 'medina',
+        year: '622',
+        hijriYear: 1,
+        place: { tr: 'Medine', en: 'Medina' },
+        title: { tr: 'İlk ezan', en: 'The first call to prayer' },
+        body: {
+            tr: 'Mescid-i Nebevî yapıldıktan sonra Müslümanları namaza nasıl çağıracakları konuşuldu. Abdullah b. Zeyd\'in rüyasında öğrendiği ezan sözlerini Peygamberimiz onayladı ve gür sesli Bilâl-i Habeşî ilk ezanı okudu. Ezan o günden beri her namaz vaktinde okunur.',
+            en: 'Once the Prophet\'s Mosque was built, the Muslims discussed how to call people to prayer. The Prophet approved the words of the adhan that Abdullah ibn Zayd had learned in a dream, and Bilal, with his strong voice, gave the first call. The adhan has been called at every prayer time since.',
+        },
+        tdv: 'ezan',
+    },
+    {
         id: 'kible',
         period: 'medina',
         at: 'medina',
@@ -551,6 +611,20 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             en: 'In Sha\'ban of the second year after the Hijra, fasting in Ramadan was made obligatory; the same year the fitr charity was ordained and the first Eid al-Fitr was kept.',
         },
         tdv: 'oruc',
+    },
+    {
+        id: 'zekat',
+        period: 'medina',
+        at: 'medina',
+        year: '624',
+        hijriYear: 2,
+        place: { tr: 'Medine', en: 'Medina' },
+        title: { tr: 'Zekâtın ölçülerinin belirlenmesi', en: 'Zakat is set out' },
+        body: {
+            tr: 'Mekke\'de genel olarak emredilen zekâtın hangi mallardan ve ne ölçüde verileceği hicretin ikinci yılında belirlendi. Aynı yıl Ramazan bayramından önce fıtır sadakası verilmesi de başladı. Zenginin malında yoksulun hakkı olan zekât, İslâm\'ın beş temelinden biridir.',
+            en: 'Zakat, enjoined in general terms in Mecca, had its rates and the kinds of wealth it is due on set out in the second year after the Hijra. That same year the fitr charity, given before the Eid at the end of Ramadan, began. Zakat, the right of the poor in the wealth of the rich, is one of the five pillars of Islam.',
+        },
+        tdv: 'zekat',
     },
     {
         id: 'bedir',
@@ -702,6 +776,22 @@ export const SIYER_EVENTS: SiyerEvent[] = [
         tdv: 'huneyn-gazvesi',
     },
     {
+        id: 'taif-kusatma',
+        period: 'medina',
+        at: 'taif',
+        route: ['hunayn', 'taif'],
+        year: '630',
+        hijriYear: 8,
+        hijriMonth: 10,
+        place: { tr: 'Tâif', en: 'Ta’if' },
+        title: { tr: 'Tâif kuşatması', en: 'The siege of Ta’if' },
+        body: {
+            tr: 'Huneyn\'den çekilen Sakîf kabilesi Tâif\'in surlarına sığındı. Müslümanlar şehri birkaç hafta kuşattı; sonuç alınamayınca Peygamberimiz kuşatmayı kaldırdı ve Sakîf için hidayet duası etti. Sakîf bir yıl sonra Medine\'ye heyet gönderip Müslüman oldu.',
+            en: 'The Thaqif tribe, falling back from Hunayn, sheltered behind the walls of Ta\'if. The Muslims besieged the town for a few weeks; when it did not yield, the Prophet lifted the siege and prayed for Thaqif to be guided. A year later Thaqif sent a delegation to Medina and accepted Islam.',
+        },
+        tdv: 'taif',
+    },
+    {
         id: 'tebuk',
         period: 'medina',
         at: 'tabuk',
@@ -728,6 +818,50 @@ export const SIYER_EVENTS: SiyerEvent[] = [
         body: {
             tr: 'Mekke\'nin fethinden sonra Arap yarımadasının dört bir yanından kabile heyetleri Medine\'ye gelip İslâm\'ı kabul etti. Hicretin dokuzuncu yılı bu yüzden "Senetü\'l-vüfûd" (heyetler yılı) diye anılır.',
             en: 'After the conquest of Mecca, delegations from tribes across Arabia came to Medina and accepted Islam. The ninth year after the Hijra is therefore called the Year of Delegations.',
+        },
+    },
+    {
+        id: 'ebubekir-hac',
+        period: 'medina',
+        at: 'mecca',
+        route: ['medina', 'mecca'],
+        year: '631',
+        hijriYear: 9,
+        hijriMonth: 12,
+        place: { tr: 'Mekke', en: 'Mecca' },
+        title: { tr: 'Hz. Ebû Bekir\'in hac emîrliği', en: 'Abu Bakr leads the pilgrimage' },
+        body: {
+            tr: 'Hicretin dokuzuncu yılında Peygamberimiz hac emîri olarak Hz. Ebû Bekir\'i gönderdi. Bu hacda Hz. Ali, Tevbe sûresinin ilk âyetlerini okuyarak bundan sonra müşriklerin hac yapmayacağını ve kimsenin Kâbe\'yi çıplak tavaf etmeyeceğini ilan etti.',
+            en: 'In the ninth year after the Hijra the Prophet sent Abu Bakr to lead the pilgrimage. During this Hajj Ali recited the opening verses of Surah al-Tawba, announcing that from then on no idolater would make the pilgrimage and no one would circle the Kaaba naked.',
+        },
+        tdv: 'ebu-bekir',
+    },
+    {
+        id: 'muaz-yemen',
+        period: 'medina',
+        at: 'yemen',
+        route: ['medina', 'yemen'],
+        year: '631',
+        hijriYear: 10,
+        place: { tr: 'Medine – Yemen', en: 'Medina – Yemen' },
+        title: { tr: 'Muâz b. Cebel Yemen\'e gönderilir', en: 'Mu\'adh ibn Jabal is sent to Yemen' },
+        body: {
+            tr: 'Peygamberimiz Muâz b. Cebel ile Ebû Mûsâ el-Eş‘arî\'yi İslâm\'ı öğretmek ve işleri yürütmek üzere Yemen\'e gönderdi. Muâz, hükmü önce Kur\'an\'da, sonra sünnette arayacağını, bulamazsa kendi görüşüyle hükmedeceğini söyleyince Peygamberimiz bundan memnun oldu. Muâz onu bir daha göremedi.',
+            en: 'The Prophet sent Mu\'adh ibn Jabal and Abu Musa al-Ash\'ari to Yemen to teach Islam and manage its affairs. When Mu\'adh said he would seek a ruling first in the Quran, then in the Sunna, and failing that use his own judgement, the Prophet was pleased. Mu\'adh never saw him again.',
+        },
+        tdv: 'muaz-b-cebel',
+    },
+    {
+        id: 'ibrahim',
+        period: 'medina',
+        at: 'medina',
+        year: '632',
+        hijriYear: 10,
+        place: { tr: 'Medine', en: 'Medina' },
+        title: { tr: 'Oğlu İbrâhim\'in vefatı', en: 'The death of his son Ibrahim' },
+        body: {
+            tr: 'Peygamberimizin Mâriye\'den doğan oğlu İbrâhim, bir buçuk yaşına varmadan vefat etti. Aynı gün güneş tutulunca halk bunu onun ölümüne bağladı. Peygamberimiz ise güneşin ve ayın kimsenin ölümü ya da doğumu için tutulmadığını, bunların Allah\'ın âyetlerinden olduğunu söyledi.',
+            en: 'Ibrahim, the Prophet\'s son by Maria, died before he was a year and a half old. The sun was eclipsed that day and people took it as a sign of his death. The Prophet told them that the sun and moon are not eclipsed for anyone\'s death or birth, but are among the signs of God.',
         },
     },
     {
@@ -778,6 +912,21 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             en: 'When the Prophet died, the Ansar gathered under the roof of the Banu Sa\'ida (the Saqifa); after a debate with the emigrants, Abu Bakr was chosen as caliph. The next day the people pledged allegiance in the mosque. For the first time the community chose its own leadership after its Prophet.',
         },
         tdv: 'sakifetu-beni-saide',
+    },
+    {
+        id: 'usame',
+        period: 'caliphs',
+        at: 'mutah',
+        route: ['medina', 'mutah'],
+        year: '632',
+        hijriYear: 11,
+        place: { tr: 'Medine – Belkā (Ürdün)', en: 'Medina – al-Balqa (Jordan)' },
+        title: { tr: 'Üsâme ordusu', en: 'The army of Usama' },
+        body: {
+            tr: 'Peygamberimiz vefatından kısa süre önce genç Üsâme b. Zeyd\'i Suriye sınırına gidecek bir ordunun başına getirmişti. Ridde haberleri gelirken bazıları ordunun Medine\'de kalmasını istedi; Hz. Ebû Bekir ise Peygamberimizin kararını bozmayıp orduyu yola çıkardı. Ordu Belkā bölgesine kadar gidip başarıyla döndü.',
+            en: 'Shortly before his death the Prophet had put the young Usama ibn Zayd at the head of an army bound for the Syrian border. As news of the apostasy came in, some wanted the army kept in Medina; Abu Bakr would not undo the Prophet\'s decision and sent it on its way. The army reached the region of al-Balqa and returned successfully.',
+        },
+        tdv: 'usame-b-zeyd',
     },
     {
         id: 'fatima',
@@ -906,6 +1055,20 @@ export const SIYER_EVENTS: SiyerEvent[] = [
         tdv: 'misir',
     },
     {
+        id: 'nihavend',
+        period: 'caliphs',
+        at: 'nahavand',
+        year: '642',
+        hijriYear: 21,
+        place: { tr: 'Nihâvend (İran)', en: 'Nahavand (Iran)' },
+        title: { tr: 'Nihâvend Savaşı', en: 'The Battle of Nahavand' },
+        body: {
+            tr: 'Sâsânî hükümdarı Yezdicerd\'in topladığı son büyük ordu Nihâvend\'de yenildi. Bundan sonra İran\'da düzenli bir direniş kalmadığı için Müslümanlar bu zafere "Fethu\'l-fütûh" (fetihlerin fethi) dedi. Komutan Nu‘mân b. Mukarrin savaşta şehid oldu.',
+            en: 'The last great army gathered by the Sasanian king Yazdegerd was defeated at Nahavand. With no organised resistance left in Iran after it, the Muslims called the victory "the conquest of conquests". The commander, al-Nu\'man ibn Muqarrin, was killed in the battle.',
+        },
+        tdv: 'nihavend',
+    },
+    {
         id: 'osman-halife',
         period: 'caliphs',
         at: 'medina',
@@ -918,6 +1081,20 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             en: 'Umar was stabbed during the dawn prayer by a slave named Abu Lu\'lu\'a. Before he died he named a council of six to choose the caliph, and the council chose Uthman.',
         },
         tdv: 'omer',
+    },
+    {
+        id: 'kibris',
+        period: 'caliphs',
+        at: 'cyprus',
+        year: '649',
+        hijriYear: 28,
+        place: { tr: 'Kıbrıs (Larnaka)', en: 'Cyprus (Larnaca)' },
+        title: { tr: 'Kıbrıs seferi ve Ümmü Harâm', en: 'The Cyprus expedition and Umm Haram' },
+        body: {
+            tr: 'Hz. Osman döneminde Şam valisi Muâviye\'nin kurduğu donanma Kıbrıs\'a ilk deniz seferini yaptı. Sefere katılan sahâbî hanım Ümmü Harâm, adada bineğinden düşerek vefat etti ve Larnaka yakınına defnedildi. Kabri bugün Hala Sultan Tekkesi olarak ziyaret edilir.',
+            en: 'In Uthman\'s caliphate the fleet built by Mu\'awiya, governor of Syria, made the first sea expedition to Cyprus. Umm Haram, a woman Companion who sailed with it, fell from her mount on the island, died and was buried near Larnaca. Her tomb is visited today as the Hala Sultan Tekke.',
+        },
+        tdv: 'kibris',
     },
     {
         id: 'mushaf-istinsah',
@@ -989,6 +1166,21 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             en: 'In Ramadan, on his way to the dawn prayer in Kufa, Ali was struck down by a Kharijite and died. His son Hasan, who succeeded him, handed the rule to Mu\'awiya a few months later to stop the bloodshed. So ended the era of the Rightly Guided Caliphs, and people recalled the Prophet\'s words that this son of his would make peace between two great parties.',
         },
         tdv: 'hasan',
+    },
+    {
+        id: 'ebu-eyyub',
+        period: 'caliphs',
+        at: 'istanbul',
+        year: '672',
+        approx: true,
+        hijriYear: 52,
+        place: { tr: 'İstanbul', en: 'Constantinople (Istanbul)' },
+        title: { tr: 'Ebû Eyyûb el-Ensârî İstanbul önlerinde', en: 'Abu Ayyub al-Ansari before Constantinople' },
+        body: {
+            tr: 'Muâviye döneminde İstanbul\'u kuşatan orduya, hicrette Peygamberimizi evinde misafir eden yaşlı sahâbî Ebû Eyyûb el-Ensârî de katıldı. Kuşatma sırasında hastalanıp vefat etti ve vasiyeti üzerine surlara yakın bir yere defnedildi. Fetihten sonra kabri yeniden bulundu; bugünkü Eyüp Sultan semti adını ondan alır.',
+            en: 'In Mu\'awiya\'s time the aged Companion Abu Ayyub al-Ansari, who had hosted the Prophet in his home after the Hijra, joined the army besieging Constantinople. He fell ill during the siege, died and, as he had asked, was buried close to the walls. His tomb was found again after the Ottoman conquest; today\'s Eyüp district takes its name from him.',
+        },
+        tdv: 'ebu-eyyub-el-ensari',
     },
     {
         id: 'kerbela',
