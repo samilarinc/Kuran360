@@ -6,7 +6,7 @@ import { mapPage } from './page';
 import { useMapSync } from './useMapSync';
 import type { MapCommand, LeafletMapProps } from './types';
 
-export type { MapFit, MapMarker, MapPoint } from './types';
+export type { MapFit, MapMarker, MapPoint, MapTrail } from './types';
 
 // OpenStreetMap tiles want a referring site, so the page claims kuran360.com
 const ORIGIN = 'https://kuran360.com';

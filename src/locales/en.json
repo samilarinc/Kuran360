@@ -3275,6 +3275,11 @@
     "ancient": "Ancient",
     "previous": "Previous",
     "next": "Next",
+    "play": "Play the journey",
+    "pause": "Pause",
+    "speed": "Speed {{speed}}×",
+    "speedValue": "{{speed}}×",
+    "endJourney": "End the journey",
     "view": {
       "vertical": "Vertical",
       "horizontal": "Horizontal",

@@ -6,7 +6,7 @@ import type { MapCommand, MapEvent, LeafletMapProps } from './types';
  * is ready and again whenever they change. Returns the handler for the page's messages.
  */
 export const useMapSync = (props: LeafletMapProps, post: (command: MapCommand) => void) => {
-    const { center, zoom, markers, user, onPick, onMarkerPress, path, fit } = props;
+    const { center, zoom, markers, user, onPick, onMarkerPress, path, fit, trail } = props;
     const ready = useRef(false);
     const callbacks = useRef({ onPick, onMarkerPress });
     callbacks.current = { onPick, onMarkerPress };
@@ -16,11 +16,18 @@ export const useMapSync = (props: LeafletMapProps, post: (command: MapCommand) =
     const sendAll = () => {
         post({ type: 'markers', markers: markers ?? [] });
         post({ type: 'user', point: user ?? null });
+        if (trail) post({ type: 'trail', points: trail.points });
         if (path) post({ type: 'path', points: path });
         if (fit) post({ type: 'fit', fit });
     };
     const pathKey = JSON.stringify(path ?? null);
     const fitKey = JSON.stringify(fit ?? null);
+    const trailKey = JSON.stringify(trail?.points ?? null);
+
+    useEffect(() => {
+        if (ready.current) post({ type: 'trail', points: trail?.points ?? [], duration: trail?.duration });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [trailKey]);
 
     useEffect(() => {
         if (ready.current) post({ type: 'path', points: path ?? [] });

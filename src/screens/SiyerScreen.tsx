@@ -3,14 +3,14 @@ import { View, Text, TouchableOpacity, Linking, StyleSheet } from 'react-native'
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ChevronLeft, ChevronRight, ExternalLink, MapPin } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, ExternalLink, MapPin, Pause, Play, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { SiyerHorizontalTimeline } from '@/components/SiyerHorizontalTimeline';
 import { SiyerMarker } from '@/components/SiyerMarker';
 import { RoseOrnament } from '@/components/Rose';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
-import { LeafletMap, MAP_AVAILABLE, MapFit, MapMarker } from '@/components/LeafletMap';
+import { LeafletMap, MAP_AVAILABLE, MapFit, MapMarker, MapPoint, MapTrail } from '@/components/LeafletMap';
 import {
     SIYER_EVENTS, SIYER_PERIODS, SIYER_PLACES, SiyerEvent, SiyerPlaceId, siyerEventsOn, siyerPeriodSpan, tdvUrl,
 } from '@/data/siyer';
@@ -34,7 +34,18 @@ const VIEW_MODE_KEY = 'siyer.viewMode';
 /** Where the horizontal timeline starts when nothing else picks an event */
 const DEFAULT_EVENT = 'birth';
 
+/** The journey: how long each event stays at 1×, and the speeds it cycles through */
+const JOURNEY_STEP_MS = 4500;
+const JOURNEY_SPEEDS = [1, 2, 4] as const;
+/** How close the journey comes, so places a few streets apart don't zoom the map in and out */
+const JOURNEY_MAX_ZOOM = 10;
+
 type ViewMode = 'vertical' | 'horizontal' | 'map';
+/** A journey through the events on the map: where it started (the trail runs from there) and whether it is moving */
+interface Journey {
+    start: number;
+    playing: boolean;
+}
 /** The map needs the WebView, which an older app build reached by an update may lack */
 const VIEW_MODES: ViewMode[] = MAP_AVAILABLE ? ['vertical', 'horizontal', 'map'] : ['vertical', 'horizontal'];
 
@@ -82,10 +93,69 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
         });
     }, [selected.at, selected.period, lang]);
     const path = useMemo(() => (selected.route ?? []).map(id => SIYER_PLACES[id]), [selected.route]);
-    const fit = useMemo<MapFit>(
-        () => (path.length > 1 ? { points: path, maxZoom: 10 } : { points: [SIYER_PLACES[selected.at]], maxZoom: SIYER_PLACES[selected.at].zoom }),
-        [path, selected.at],
+
+    const [journey, setJourney] = useState<Journey | null>(null);
+    const [speedIndex, setSpeedIndex] = useState(0);
+    const speed = JOURNEY_SPEEDS[speedIndex];
+    const stepMs = JOURNEY_STEP_MS / speed;
+    // The flight and the trail's new leg take half a step, so the event rests in view for the other half
+    const flight = Math.min(1.4, stepMs / 2000);
+    const journeyStart = journey?.start;
+
+    // The places the journey has passed through, in order; regions have no point to draw through
+    const trailPoints = useMemo<MapPoint[] | null>(() => {
+        if (journeyStart === undefined) return null;
+        const points: MapPoint[] = [];
+        for (let i = journeyStart; i <= selectedIndex; i++) {
+            const place = SIYER_PLACES[SIYER_EVENTS[i].at];
+            const last = points[points.length - 1];
+            if (place.area || (last && last.lat === place.lat && last.lng === place.lng)) continue;
+            points.push({ lat: place.lat, lng: place.lng });
+        }
+        return points;
+    }, [journeyStart, selectedIndex]);
+    const trail = useMemo<MapTrail | undefined>(
+        () => (trailPoints ? { points: trailPoints, duration: flight } : undefined),
+        [trailPoints, flight],
     );
+
+    const fit = useMemo<MapFit>(() => {
+        const place = SIYER_PLACES[selected.at];
+        // On a journey the map frames the last leg (and the event's own route) rather than zooming in on each place
+        if (trailPoints && !place.area) {
+            const legs = [...trailPoints.slice(-2), ...path];
+            return { points: legs.length ? legs : [place], maxZoom: Math.min(place.zoom, JOURNEY_MAX_ZOOM), duration: flight };
+        }
+        if (path.length > 1) return { points: path, maxZoom: 10 };
+        return { points: [place], maxZoom: place.zoom, duration: trailPoints ? flight : undefined };
+    }, [path, selected.at, trailPoints, flight]);
+
+    // Playing, the journey moves on one event per step and stops at the last
+    useEffect(() => {
+        if (!journey?.playing) return;
+        const timer = setTimeout(() => {
+            const next = SIYER_EVENTS[selectedIndex + 1];
+            if (next) setSelectedId(next.id);
+            else setJourney(prev => prev && { ...prev, playing: false });
+        }, stepMs);
+        return () => clearTimeout(timer);
+    }, [journey?.playing, selectedIndex, stepMs]);
+
+    // Picking an event before the journey's start moves the start back, so the trail still leads to it
+    useEffect(() => {
+        if (journeyStart !== undefined && selectedIndex < journeyStart) setJourney(prev => prev && { ...prev, start: selectedIndex });
+    }, [journeyStart, selectedIndex]);
+
+    const togglePlay = () => {
+        if (journey?.playing) {
+            setJourney({ ...journey, playing: false });
+            return;
+        }
+        // From the last event the journey starts over from the first
+        const atEnd = selectedIndex === SIYER_EVENTS.length - 1;
+        if (atEnd) setSelectedId(SIYER_EVENTS[0].id);
+        setJourney({ start: atEnd ? 0 : journey?.start ?? selectedIndex, playing: true });
+    };
 
     // Where the map opens; later events fly there through fit, as a changing center would jump instead
     const [mapStart] = useState(() => SIYER_PLACES[selected.at]);
@@ -106,6 +176,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
 
     const changeMode = (next: ViewMode) => {
         setMode(next);
+        setJourney(null);
         AsyncStorage.setItem(VIEW_MODE_KEY, next).catch(() => { });
     };
 
@@ -293,16 +364,61 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
 
             {mode === 'map' ? (
                 <>
-                    <LeafletMap
-                        center={mapStart}
-                        zoom={mapStart.zoom}
-                        markers={markers}
-                        path={path}
-                        fit={fit}
-                        tint={isDarkMode ? 'night' : 'antique'}
-                        onMarkerPress={id => pickPlace(id as SiyerPlaceId)}
-                        style={styles.map}
-                    />
+                    <View style={styles.map}>
+                        <LeafletMap
+                            center={mapStart}
+                            zoom={mapStart.zoom}
+                            markers={markers}
+                            path={path}
+                            trail={trail}
+                            fit={fit}
+                            tint={isDarkMode ? 'night' : 'antique'}
+                            onMarkerPress={id => pickPlace(id as SiyerPlaceId)}
+                            style={StyleSheet.absoluteFill}
+                        />
+                        <View style={styles.player}>
+                            <TouchableOpacity
+                                style={styles.playButton}
+                                onPress={togglePlay}
+                                accessibilityRole="button"
+                                accessibilityLabel={t(journey?.playing ? 'siyer.pause' : 'siyer.play')}
+                            >
+                                {journey?.playing
+                                    ? <Pause size={20} color={theme.headerText} fill={theme.headerText} />
+                                    : <Play size={20} color={theme.headerText} fill={theme.headerText} />}
+                            </TouchableOpacity>
+                            {journey && (
+                                <>
+                                    <TouchableOpacity
+                                        style={styles.playerButton}
+                                        onPress={() => setSpeedIndex(i => (i + 1) % JOURNEY_SPEEDS.length)}
+                                        accessibilityRole="button"
+                                        accessibilityLabel={t('siyer.speed', { speed })}
+                                    >
+                                        <Text style={styles.speed}>{t('siyer.speedValue', { speed })}</Text>
+                                    </TouchableOpacity>
+                                    <TouchableOpacity
+                                        style={styles.playerButton}
+                                        onPress={() => setJourney(null)}
+                                        accessibilityRole="button"
+                                        accessibilityLabel={t('siyer.endJourney')}
+                                    >
+                                        <X size={20} color={theme.textSecondary} />
+                                    </TouchableOpacity>
+                                </>
+                            )}
+                        </View>
+                    </View>
+                    {journey && (
+                        <SiyerHorizontalTimeline
+                            events={SIYER_EVENTS}
+                            selectedId={selected.id}
+                            onSelect={event => setSelectedId(event.id)}
+                            yearLabel={yearLabel}
+                            periodLabel={period => t(`siyer.periods.${period}`)}
+                            title={event => event.title[lang]}
+                        />
+                    )}
                     {detailPage()}
                 </>
             ) : mode === 'horizontal' ? (
@@ -538,6 +654,41 @@ const createStyles = (theme: Theme, common: CommonStyles) =>
             minHeight: 240,
             borderBottomWidth: 1,
             borderBottomColor: theme.border,
+        },
+        // The journey's controls float on the map's lower corner: play in ink green, speed and end beside it while it runs
+        player: {
+            position: 'absolute',
+            left: SPACING.md,
+            bottom: SPACING.md,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: SPACING.xs,
+            padding: SPACING.xs,
+            borderRadius: RADIUS.pill,
+            borderWidth: 1,
+            borderColor: theme.border,
+            backgroundColor: theme.cardBackground,
+        },
+        playButton: {
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            backgroundColor: theme.primary,
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+        playerButton: {
+            minWidth: 44,
+            height: 44,
+            borderRadius: 22,
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+        speed: {
+            fontFamily: DISPLAY_BOLD,
+            fontSize: 20,
+            lineHeight: 24,
+            color: theme.accent,
         },
         // Previous and next beside the year, round so they read as paging rather than actions
         stepper: {

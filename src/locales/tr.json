@@ -3272,6 +3272,11 @@
     "ancient": "Kadim",
     "previous": "Önceki",
     "next": "Sonraki",
+    "play": "Yolculuğu oynat",
+    "pause": "Duraklat",
+    "speed": "Hız {{speed}}×",
+    "speedValue": "{{speed}}×",
+    "endJourney": "Yolculuğu bitir",
     "view": {
       "vertical": "Dikey",
       "horizontal": "Yatay",

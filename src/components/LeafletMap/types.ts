@@ -18,6 +18,14 @@ export interface MapMarker extends MapPoint {
 export interface MapFit {
     points: MapPoint[];
     maxZoom: number;
+    /** Seconds the flight takes; 1.4 when not given */
+    duration?: number;
+}
+
+/** A solid line through the places visited so far; a newly added last point is drawn growing out over duration seconds */
+export interface MapTrail {
+    points: MapPoint[];
+    duration?: number;
 }
 
 /** A wash over the tiles: aged paper, or darkened for the dark themes */
@@ -36,6 +44,8 @@ export interface LeafletMapProps {
     onMarkerPress?: (id: string) => void;
     /** A dashed line through these points, e.g. a journey */
     path?: MapPoint[];
+    /** A journey so far, drawn under the markers */
+    trail?: MapTrail;
     /** Later changes fly the map to these points */
     fit?: MapFit;
     tint?: MapTint;
@@ -54,4 +64,5 @@ export type MapCommand =
     | { type: 'user'; point: MapPoint | null }
     | { type: 'center'; point: MapPoint; zoom?: number }
     | { type: 'path'; points: MapPoint[] }
+    | { type: 'trail'; points: MapPoint[]; duration?: number }
     | { type: 'fit'; fit: MapFit };

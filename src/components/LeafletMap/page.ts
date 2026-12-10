@@ -49,7 +49,7 @@ L.SVG.include({_onZoom:function(){this._reset();}});
 function send(m){var s=JSON.stringify(m);if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(s);else window.parent.postMessage({leafletMap:s},'*');}
 var map=L.map('m',{zoomControl:false}).setView([${center.lat},${center.lng}],${zoom});
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
-var layer=L.layerGroup().addTo(map),me=null,line=null;
+var layer=L.layerGroup().addTo(map),me=null,line=null,trail=null,trailPts=[],grow=0;
 map.on('moveend',function(){var c=map.getCenter();send({type:'move',lat:c.lat,lng:c.lng});});
 window.__receive=function(m){
   if(m.type==='markers'){layer.clearLayers();
@@ -60,8 +60,20 @@ window.__receive=function(m){
       .on('click',function(){send({type:'marker',id:k.id});}).addTo(layer);});}
   if(m.type==='path'){if(line){map.removeLayer(line);line=null;}
     if(m.points.length>1)line=L.polyline(m.points.map(function(p){return [p.lat,p.lng];}),{color:'${colors.accent}',weight:3,dashArray:'6 8',opacity:.9}).addTo(map);}
+  if(m.type==='trail'){cancelAnimationFrame(grow);
+    var pts=m.points.map(function(p){return [p.lat,p.lng];}),n=pts.length;
+    // One point more than before, on the same way: draw the new leg growing out of the last place
+    var extends_=n===trailPts.length+1&&trailPts.every(function(p,i){return p[0]===pts[i][0]&&p[1]===pts[i][1];});
+    if(n<2){if(trail){map.removeLayer(trail);trail=null;}}
+    else{if(!trail){trail=L.polyline([],{color:'${colors.accent}',weight:3,opacity:.8,lineCap:'round',lineJoin:'round',interactive:false}).addTo(map);trail.bringToBack();}
+      if(extends_&&m.duration>0){var a=pts[n-2],z=pts[n-1],head=pts.slice(0,n-1),t0=0,d=m.duration*1000;
+        var step=function(now){if(!t0)t0=now;var k=Math.min(1,(now-t0)/d);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+          trail.setLatLngs(head.concat([[a[0]+(z[0]-a[0])*k,a[1]+(z[1]-a[1])*k]]));if(k<1)grow=requestAnimationFrame(step);};
+        grow=requestAnimationFrame(step);}
+      else trail.setLatLngs(pts);}
+    trailPts=pts;}
   if(m.type==='fit'){var b=L.latLngBounds(m.fit.points.map(function(p){return [p.lat,p.lng];}));
-    map.flyToBounds(b,{padding:[48,48],maxZoom:m.fit.maxZoom,duration:1.4});}
+    map.flyToBounds(b,{padding:[48,48],maxZoom:m.fit.maxZoom,duration:m.fit.duration||1.4});}
   if(m.type==='user'){if(me){map.removeLayer(me);me=null;}
     if(m.point)me=L.circleMarker([m.point.lat,m.point.lng],{radius:7,color:'#fff',weight:2,fillColor:'#2F80ED',fillOpacity:1}).addTo(map);}
   if(m.type==='center'){map.setView([m.point.lat,m.point.lng],m.zoom||map.getZoom());}
