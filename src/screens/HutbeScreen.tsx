@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, Platform, Dimensions, StyleSheet } from 'react-native';
+import { View, Text, Platform, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as WebBrowser from 'expo-web-browser';
@@ -8,7 +8,7 @@ import { AppHeader } from '@/components/AppHeader';
 import { useTheme, CommonStyles, useThemedStyles } from '@/contexts/ThemeContext';
 import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
-import { Theme } from '@/theme';
+import { SPACING, Theme } from '@/theme';
 
 export const HutbeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     const { theme, common } = useTheme();
@@ -74,13 +74,10 @@ export const HutbeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                 {exists === null ? (
                     <LoadingView />
                 ) : Platform.OS === 'web' ? (
+                    // Fills the space under the header, following window resizes (a height read once at render didn't)
                     <iframe
                         src={pdfUrl}
-                        style={{
-                            width: '100%',
-                            height: Dimensions.get('window').height - 100,
-                            border: 'none',
-                        }}
+                        style={{ flex: 1, width: '100%', border: 'none' }}
                         title={t('screenTitles.hutbe')}
                     />
                 ) : (
@@ -105,12 +102,12 @@ const createStyles = (_theme: Theme, common: CommonStyles) => {
             ...common.container,
             justifyContent: 'center',
             alignItems: 'center',
-            padding: 20,
+            padding: SPACING.lg,
         },
         mobileText: {
             ...common.text,
             textAlign: 'center',
-            marginVertical: 20,
+            marginVertical: SPACING.lg,
             fontSize: 18,
         },
     });
