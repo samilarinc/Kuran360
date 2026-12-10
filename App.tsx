@@ -98,12 +98,13 @@ const App: React.FC = () => {
             if (!doc.getElementById('app-scrollbar')) {
               const style = doc.createElement('style');
               style.id = 'app-scrollbar';
+              // !important: react-native-web hides the bar on lists with showsVerticalScrollIndicator={false}
               style.textContent = `
-                * { scrollbar-width: thin; scrollbar-color: rgba(140,140,140,0.5) transparent; }
-                ::-webkit-scrollbar { width: 8px; height: 8px; }
-                ::-webkit-scrollbar-track { background: transparent; }
-                ::-webkit-scrollbar-thumb { background: rgba(140,140,140,0.45); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
-                ::-webkit-scrollbar-thumb:hover { background: rgba(184,145,63,0.8); background-clip: content-box; }
+                * { scrollbar-width: thin !important; scrollbar-color: rgba(140,140,140,0.5) transparent !important; }
+                *::-webkit-scrollbar { display: block !important; width: 8px !important; height: 8px !important; }
+                *::-webkit-scrollbar-track { background: transparent !important; }
+                *::-webkit-scrollbar-thumb { background: rgba(140,140,140,0.45) !important; border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+                *::-webkit-scrollbar-thumb:hover { background: rgba(184,145,63,0.8) !important; background-clip: content-box; }
               `;
               doc.head && doc.head.appendChild(style);
             }
