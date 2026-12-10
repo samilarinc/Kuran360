@@ -47,21 +47,22 @@ export const SurahList: React.FC<SurahListProps> = ({ surahs, onSurahSelect, scr
   const flatListRef = useRef<FlatList>(null);
   const { theme, common } = useTheme();
 
+  // Scroll to the surah opened last once; filtering the list afterwards must not keep jumping back to it
+  const scrolledTo = useRef<number | null>(null);
   useEffect(() => {
-    if (scrollToSurah && flatListRef.current) {
-      // Find the index of the surah to scroll to
-      const index = surahs.findIndex(surah => surah.number === scrollToSurah.number);
-      if (index !== -1) {
-        // Use a timeout to ensure the FlatList is fully rendered
-        setTimeout(() => {
-          flatListRef.current?.scrollToIndex({
-            index,
-            animated: true,
-            viewPosition: 0.5, // Center the item in the view
-          });
-        }, 100);
-      }
-    }
+    if (!scrollToSurah || scrolledTo.current === scrollToSurah.number) return;
+    const index = surahs.findIndex(surah => surah.number === scrollToSurah.number);
+    if (index === -1) return;
+    // Use a timeout to ensure the FlatList is fully rendered
+    const timer = setTimeout(() => {
+      scrolledTo.current = scrollToSurah.number;
+      flatListRef.current?.scrollToIndex({
+        index,
+        animated: true,
+        viewPosition: 0.5, // Center the item in the view
+      });
+    }, 100);
+    return () => clearTimeout(timer);
   }, [scrollToSurah, surahs]);
 
   return (
@@ -74,6 +75,9 @@ export const SurahList: React.FC<SurahListProps> = ({ surahs, onSurahSelect, scr
       keyExtractor={(item) => item.number.toString()}
       contentContainerStyle={common.pMd}
       showsVerticalScrollIndicator={false}
+      // A tap on a surah opens it even while the search keyboard is up
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       // Disable virtualization since we only have 114 surahs - this ensures
       // all items are always rendered and scrollToIndex works reliably
       removeClippedSubviews={false}
