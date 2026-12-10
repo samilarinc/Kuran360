@@ -201,7 +201,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                         onContentSizeChange={(_w, h) => setContentHeight(h)}
                         alwaysBounceVertical={false}
                         overScrollMode="never"
-                        contentContainerStyle={[common.listContent, styles.listContent]}
+                        contentContainerStyle={[common.listContent, common.fabClearance]}
                         ListHeaderComponent={personalHatims.length > 0 ? (
                             <View style={hatims.length > 0 && styles.personalBlock}>
                                 {personalHatims.map(h => <PersonalHatimCard key={h.id} hatim={h} navigation={navigation} />)}
@@ -395,12 +395,12 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                 </KeyboardAvoidingView>
             </Modal>
             <TouchableOpacity
-                style={styles.fab}
+                style={common.fab}
                 onPress={() => setModalVisible(true)}
                 accessibilityRole="button"
             >
                 <Plus size={20} color={theme.headerText} />
-                <Text style={styles.fabText}>{t('hatimScreen.newHatim')}</Text>
+                <Text style={common.fabText}>{t('hatimScreen.newHatim')}</Text>
             </TouchableOpacity>
         </SafeAreaView>
     );

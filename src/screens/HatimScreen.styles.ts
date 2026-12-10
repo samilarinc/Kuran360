@@ -1,5 +1,4 @@
 import { StyleSheet } from 'react-native';
-import { SHADOW } from '@msarinc/ui';
 import { SPACING, Theme, FONT_SIZES, RADIUS } from '@/theme';
 import type { CommonStyles } from '@/contexts/ThemeContext';
 import { TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
@@ -7,31 +6,6 @@ import { TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
 export const createStyles = (theme: Theme, common: CommonStyles) => {
 
     return StyleSheet.create({
-        // Extended: says what it makes, and sits clear of the last row
-        fab: {
-            position: 'absolute',
-            right: SPACING.lg,
-            bottom: SPACING.lg,
-            height: 52,
-            paddingLeft: SPACING.md,
-            paddingRight: SPACING.lg,
-            gap: SPACING.sm,
-            flexDirection: 'row',
-            borderRadius: 26,
-            justifyContent: 'center',
-            alignItems: 'center',
-            ...SHADOW.md,
-            zIndex: 100,
-            backgroundColor: theme.primary,
-        },
-        fabText: {
-            fontSize: FONT_SIZES.medium,
-            fontWeight: '600',
-            color: theme.headerText,
-        },
-        listContent: {
-            paddingBottom: 96,
-        },
         personalBlock: {
             marginBottom: SPACING.md,
         },
