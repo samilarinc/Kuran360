@@ -102,6 +102,9 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
                 onPress: async () => {
                     try {
                         await deleteSadirvan(sadirvanId);
+                        // A page opened from a link has nothing to go back to on web; it then shows the deleted state
+                        setSadirvan(null);
+                        setMyRating(null);
                         navigation.goBack();
                     } catch (e) {
                         console.error('Error deleting şadırvan:', e);
