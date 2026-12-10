@@ -78,6 +78,10 @@ const getWindow = (): any => {
   return null;
 };
 
+// Marks the browser history entries this page load made: entries left by an earlier load (before a reload)
+// carry another id, and their navIndex points into a history this load doesn't have
+const WEB_SESSION = Math.random().toString(36).slice(2);
+
 export type RootStackParamList = {
   Main: undefined;
   Home: undefined;
@@ -549,7 +553,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
           const doc = (globalThis as any).document;
           if (doc) doc.title = 'Kuran360';
         } catch { }
-        windowObj.history.pushState({ navIndex }, 'Kuran360', url);
+        windowObj.history.pushState({ navIndex, session: WEB_SESSION }, 'Kuran360', url);
       }
     }
   }, [buildUrl]);
@@ -578,10 +582,23 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
       if (windowObj) {
         const handlePopState = (event: any) => {
           const targetIndex = event?.state?.navIndex;
-          if (typeof targetIndex === 'number' && targetIndex >= 0) {
+          if (typeof targetIndex !== 'number' || targetIndex < 0) return;
+          if (event.state.session === WEB_SESSION && targetIndex < historyRef.current.length) {
             currentIndexRef.current = targetIndex;
             setCurrentIndex(targetIndex);
+            return;
           }
+          // An entry from before a reload: open whatever its URL names, on top of the main menu,
+          // and claim the entry for this load so moving back and forth stays in step
+          const { pathname } = windowObj.location;
+          parseUrl(pathname).then(route => {
+            const history: NavigationHistoryItem[] = route && route.screen !== 'Main' ? [{ screen: 'Main' }, route] : [{ screen: 'Main' }];
+            const index = history.length - 1;
+            windowObj.history.replaceState({ navIndex: index, session: WEB_SESSION }, 'Kuran360', pathname);
+            setNavigationHistory(history);
+            currentIndexRef.current = index;
+            setCurrentIndex(index);
+          }).catch(() => { });
         };
 
         windowObj.addEventListener('popstate', handlePopState);
@@ -599,10 +616,10 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
               setCurrentIndex(1);
               currentIndexRef.current = 1;
               // Inject Main into browser history, then push the deep-linked route
-              windowObj.history.replaceState({ navIndex: 0 }, 'Kuran360', '/');
-              windowObj.history.pushState({ navIndex: 1 }, 'Kuran360', pathname);
+              windowObj.history.replaceState({ navIndex: 0, session: WEB_SESSION }, 'Kuran360', '/');
+              windowObj.history.pushState({ navIndex: 1, session: WEB_SESSION }, 'Kuran360', pathname);
             } else {
-              windowObj.history.replaceState({ navIndex: 0 }, 'Kuran360', pathname);
+              windowObj.history.replaceState({ navIndex: 0, session: WEB_SESSION }, 'Kuran360', pathname);
             }
           } catch (error) {
             console.error('Error parsing initial URL:', error);
@@ -707,7 +724,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
         const doc = (globalThis as any).document;
         if (doc) doc.title = 'Kuran360';
       } catch { }
-      windowObj.history.replaceState({ navIndex: currentIndexRef.current }, 'Kuran360', buildUrl(route));
+      windowObj.history.replaceState({ navIndex: currentIndexRef.current, session: WEB_SESSION }, 'Kuran360', buildUrl(route));
     }
   }, [buildUrl]);
 
