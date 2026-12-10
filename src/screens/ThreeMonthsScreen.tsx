@@ -37,7 +37,8 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
     // Out of season the screen still shows the coming one, so it opens from a shortcut or link any time
     const season = useMemo(() => seasonFor(today), [today]);
     const [state, setState] = useState<ThreeMonthsState | null>(null);
-    const currentMonth: SeasonMonth = season && season.phase === 'season' ? (season.month as SeasonMonth) : 7;
+    // Before the season Recep is ahead; on bayram the Ramazan just ended is the month to look back on
+    const currentMonth: SeasonMonth = !season ? 7 : season.phase === 'season' ? (season.month as SeasonMonth) : season.phase === 'bayram' ? 9 : 7;
     const [month, setMonth] = useState<SeasonMonth>(currentMonth);
     const [planTarget, setPlanTarget] = useState<PlanTarget>('qadr');
 
