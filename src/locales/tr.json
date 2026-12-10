@@ -213,6 +213,7 @@
     "deleteAccountReauthTitle": "Yeniden giriş gerekli",
     "deleteAccountReauthMessage": "Güvenlik için önce tekrar giriş yapman gerekiyor. Giriş yaptıktan sonra \"Hesabı Sil\"e yeniden dokun.",
     "deleteAccountErrorMessage": "Hesap silinirken bir hata oluştu. Lütfen tekrar dene.",
+    "editName": "Adı düzenle",
     "signInAgain": "Tekrar giriş yap"
   },
   "bookmarks": {

@@ -11,7 +11,7 @@ import { useUserData } from '@/contexts/UserDataContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { MenuListRow } from '@/components/MenuListRow';
 import { isAdminUid } from '@/constants/admin';
-import { Bookmark, Bug, CloudUpload } from 'lucide-react-native';
+import { Bookmark, Bug, CloudUpload, Pencil } from 'lucide-react-native';
 import { GoogleLogo } from '@/components/GoogleLogo';
 import { RADIUS, SPACING } from '@/theme';
 import { createStyles } from './ProfileScreen.styles';
@@ -59,6 +59,8 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
         }
     };
 
+    const signedInWithApple = !!user?.providerData.some(p => p.providerId === 'apple.com');
+
     const runDeleteAccount = async () => {
         setIsDeleting(true);
         try {
@@ -68,7 +70,8 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             } else if (result === 'reauth') {
                 Alert.alert(t('profileScreen.deleteAccountReauthTitle'), t('profileScreen.deleteAccountReauthMessage'), [
                     { text: t('profileScreen.cancel'), style: 'cancel' },
-                    { text: t('profileScreen.signInAgain'), onPress: signInWithGoogle },
+                    // Back through the provider the account signed in with
+                    { text: t('profileScreen.signInAgain'), onPress: signedInWithApple ? signInWithApple : signInWithGoogle },
                 ]);
             }
         } catch (error) {
@@ -128,7 +131,7 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                 onHomePress={() => navigation.navigate('Main')}
             />
 
-            <ScrollView style={common.listContent}>
+            <ScrollView style={common.flex1} contentContainerStyle={common.listContent}>
                 {user ? (
                     <>
                         <View style={common.sectionCard}>
@@ -181,8 +184,11 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                                             <TouchableOpacity
                                                 style={styles.editNameButton}
                                                 onPress={handleEditName}
+                                                accessibilityRole="button"
+                                                accessibilityLabel={t('profileScreen.editName')}
+                                                hitSlop={8}
                                             >
-                                                <Text>✏️</Text>
+                                                <Pencil size={16} color={theme.iconPrimary} />
                                             </TouchableOpacity>
                                         </View>
                                     )}
@@ -276,7 +282,7 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                         </View>
                     </View>
                 )}
-            </ScrollView >
-        </SafeAreaView >
+            </ScrollView>
+        </SafeAreaView>
     );
 };

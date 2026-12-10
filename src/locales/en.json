@@ -216,7 +216,8 @@
     "deleteAccountReauthTitle": "Sign in again",
     "deleteAccountReauthMessage": "For security, please sign in again first. After signing in, tap \"Delete Account\" again.",
     "deleteAccountErrorMessage": "Something went wrong while deleting your account. Please try again.",
-    "signInAgain": "Sign in again"
+    "signInAgain": "Sign in again",
+    "editName": "Edit name"
   },
   "bookmarks": {
     "reference": "{{surah}} · {{verse}}",
