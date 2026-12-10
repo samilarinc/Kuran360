@@ -71,10 +71,12 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
     const [cardWidth, setCardWidth] = useState(0);
     const output = KANDIL_CARD_SIZES[format];
     // The card's message: one of the night's ready wishes, or the user's own
-    const wishes = t(`threeMonths.wishes.${id}`, { returnObjects: true }) as string[];
-    const [wish, setWish] = useState<number | 'own'>(0);
+    // A night without ready wishes makes t() return its key as a string, which must not be indexed or mapped
+    const wishesRaw = t(`threeMonths.wishes.${id}`, { returnObjects: true });
+    const wishes: string[] = Array.isArray(wishesRaw) ? (wishesRaw as string[]) : [];
+    const [wish, setWish] = useState<number | 'own'>(wishes.length ? 0 : 'own');
     const [own, setOwn] = useState('');
-    const message = wish === 'own' ? own.trim() : wishes[wish];
+    const message = wish === 'own' ? own.trim() : (wishes[wish] ?? '');
     const def = SPECIAL_DAYS.find(d => d.id === id);
     const name = t(`specialDays.names.${id}`);
     const kandil = seasonFor()?.kandils.find(k => k.id === id);
@@ -106,7 +108,7 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
                 showHomeButton
                 onHomePress={() => navigation.navigate('Main')}
             />
-            <ScrollView contentContainerStyle={styles.content}>
+            <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
                 {/* The night: its evening, then what it is */}
                 <View style={styles.intro}>
                     {kandil && (
