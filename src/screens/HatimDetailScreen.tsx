@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { HatimService, canManageHatim } from '@/services/HatimService';
+import { HatimService, HatimError, canManageHatim } from '@/services/HatimService';
 import { Hatim, HatimPart } from '@/types';
 import { SPACING } from '@/theme';
 import { AppHeader } from '@/components/AppHeader';
@@ -25,7 +25,6 @@ interface HatimDetailScreenProps {
 export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation, route }) => {
     const { width } = useWindowDimensions();
     const { hatimId } = route.params;
-    const { theme } = useTheme();
     const { t, i18n } = useTranslation();
     const { user } = useAuth();
     const [hatim, setHatim] = useState<Hatim | null>(null);
@@ -46,6 +45,8 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
     const [editIsLocked, setEditIsLocked] = useState(false);
     const [timeLeft, setTimeLeft] = useState<string>('');
     const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    // The page count typed in the part dialog, waiting for its debounced save
+    const pendingSave = useRef<{ partNumber: number; pages: number } | null>(null);
     const styles = useTheme().common;
 
     // Responsive grid calculations
@@ -59,11 +60,13 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
     const numberFontSize = width < 450 ? 22 : 28;
     const claimantFontSize = width < 450 ? 12 : 14;
 
+    // Only the first load shows the spinner: a refresh after an action keeps the grid and its scroll place
     const fetchHatim = useCallback(async () => {
         try {
-            setLoading(true);
             const data = await HatimService.getHatimById(hatimId);
             setHatim(data);
+            // The open part dialog follows the fresh data (a page count reaching the end completes the part)
+            if (data) setSelectedPart(prev => (prev && data.parts.find(p => p.partNumber === prev.partNumber)) || prev);
         } catch (error) {
             console.error('Error fetching hatim detail:', error);
             Alert.alert(t('hatimDetailScreen.loadErrorTitle'), t('hatimDetailScreen.loadErrorMessage'));
@@ -108,12 +111,28 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
         return () => clearInterval(timer);
     }, [calculateTimeLeft]);
 
-    // Cleanup timeout on unmount
-    useEffect(() => {
-        return () => {
-            if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-        };
-    }, []);
+    /** Writes the page count still waiting for its debounced save, right away */
+    const flushPendingSave = useCallback(async () => {
+        if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+        saveTimeoutRef.current = null;
+        const pending = pendingSave.current;
+        pendingSave.current = null;
+        if (!pending || !user) return false;
+        try {
+            await HatimService.updatePartProgress(hatimId, pending.partNumber, user.uid, pending.pages);
+        } catch (error) {
+            console.error('Error saving progress:', error);
+        }
+        return true;
+    }, [hatimId, user]);
+
+    // Leaving the screen within the debounce still saves the pages typed
+    const flushRef = useRef(flushPendingSave);
+    flushRef.current = flushPendingSave;
+    useEffect(() => () => { flushRef.current(); }, []);
+
+    const errorText = (error: unknown) =>
+        error instanceof HatimError ? t(error.message) : t('hatimDetailScreen.updateErrorMessage');
 
     const handlePartPress = (part: HatimPart) => {
         if (hatim?.isLocked) {
@@ -129,11 +148,12 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
         if (!user || !hatim || !selectedPart) return;
         try {
             setActionLoading(selectedPart.partNumber);
+            await flushPendingSave();
             await HatimService.claimPart(hatimId, selectedPart.partNumber, user.uid, user.displayName || t('profileScreen.defaultUserName'));
             setPartModalVisible(false);
             await fetchHatim();
-        } catch (error: any) {
-            Alert.alert(t('hatimDetailScreen.loadErrorTitle'), t(error.message));
+        } catch (error) {
+            Alert.alert(t('hatimDetailScreen.loadErrorTitle'), errorText(error));
         } finally {
             setActionLoading(null);
         }
@@ -143,11 +163,12 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
         if (!user || !hatim || !selectedPart) return;
         try {
             setActionLoading(selectedPart.partNumber);
+            await flushPendingSave();
             await HatimService.unclaimPart(hatimId, selectedPart.partNumber, user.uid);
             setPartModalVisible(false);
             await fetchHatim();
-        } catch (error: any) {
-            Alert.alert(t('hatimDetailScreen.loadErrorTitle'), t(error.message));
+        } catch (error) {
+            Alert.alert(t('hatimDetailScreen.loadErrorTitle'), errorText(error));
         } finally {
             setActionLoading(null);
         }
@@ -159,6 +180,8 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
             setActionLoading(selectedPart.partNumber);
             const newCompleted = !selectedPart.isCompleted;
             const totalPages = selectedPart.totalPages || 20;
+            // A page count still waiting would land after this and undo it
+            await flushPendingSave();
 
             await HatimService.togglePartCompletion(hatimId, selectedPart.partNumber, user.uid, newCompleted);
 
@@ -168,8 +191,8 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
 
             setPartModalVisible(false);
             await fetchHatim();
-        } catch (error: any) {
-            Alert.alert(t('hatimDetailScreen.loadErrorTitle'), t(error.message));
+        } catch (error) {
+            Alert.alert(t('hatimDetailScreen.loadErrorTitle'), errorText(error));
         } finally {
             setActionLoading(null);
         }
@@ -182,19 +205,18 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
 
         setLocalPages(validatedPages);
 
+        // Another part's count still waiting is saved now, not dropped
+        if (pendingSave.current && pendingSave.current.partNumber !== selectedPart.partNumber) flushPendingSave();
         if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+        pendingSave.current = { partNumber: selectedPart.partNumber, pages: validatedPages };
         saveTimeoutRef.current = setTimeout(async () => {
-            try {
-                await HatimService.updatePartProgress(hatimId, selectedPart.partNumber, user.uid, validatedPages);
-
-                const updatedHatim = await HatimService.getHatimById(hatimId);
-                if (updatedHatim) {
-                    setHatim(updatedHatim);
-                }
-            } catch (error: any) {
-                console.error('Error saving progress:', error);
-            }
+            if (await flushPendingSave()) fetchHatim();
         }, 2000);
+    };
+
+    const closePartModal = async () => {
+        setPartModalVisible(false);
+        if (await flushPendingSave()) fetchHatim();
     };
 
     const openEditModal = () => {
@@ -304,6 +326,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
     if (loading) {
         return (
             <SafeAreaView edges={['left', 'right']} style={styles.container}>
+                <AppHeader title={t('screenTitles.hatim')} showBackButton={true} onBackPress={() => navigation.goBack()} />
                 <LoadingView />
             </SafeAreaView>
         );
@@ -312,8 +335,9 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
     if (!hatim) {
         return (
             <SafeAreaView edges={['left', 'right']} style={styles.container}>
+                <AppHeader title={t('screenTitles.hatim')} showBackButton={true} onBackPress={() => navigation.goBack()} />
                 <View style={styles.centerFill}>
-                    <Text style={{ color: theme.text }}>{t('hatimDetailScreen.notFound')}</Text>
+                    <Text style={styles.text}>{t('hatimDetailScreen.notFound')}</Text>
                     <AppButton
                         title={t('hatimDetailScreen.goBack')}
                         onPress={() => navigation.goBack()}
@@ -403,7 +427,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
                 currentUserDisplayName={user?.displayName}
                 actionLoading={actionLoading}
                 localPages={localPages}
-                onClose={() => setPartModalVisible(false)}
+                onClose={closePartModal}
                 onUpdatePages={handleUpdatePages}
                 onToggleCompletion={handleToggleCompletion}
                 onClaim={handleClaim}
