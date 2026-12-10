@@ -18,7 +18,7 @@ import {
     average, deleteSadirvan, directionsUrl, FEATURES, featureVerdict, fetchMyRating, fetchSadirvan, overallAverage, rateSadirvan,
     Sadirvan, SadirvanRating, STAR_CRITERIA,
 } from '@/services/sadirvan';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 
 interface SadirvanDetailScreenProps {
     navigation: any;
@@ -246,7 +246,7 @@ const createStyles = (theme: Theme, _common: CommonStyles) =>
         },
         map: {
             height: 200,
-            borderRadius: 12,
+            borderRadius: RADIUS.md,
         },
         score: {
             fontSize: FONT_SIZES.xlarge,
