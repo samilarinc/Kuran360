@@ -396,7 +396,111 @@
   "umrahDuasScreen": {
     "arabicLabel": "Arapça:",
     "transliterationLabel": "Okunuşu:",
-    "meaningLabel": "Anlamı:"
+    "meaningLabel": "Anlamı:",
+    "categories": {
+      "ihram": "İhram",
+      "tawaf": "Tavaf",
+      "say": "Sa'y",
+      "harem": "Mescid-i Haram",
+      "dua-makam": "Makam-ı İbrahim",
+      "zemzem": "Zemzem",
+      "multezem": "Mültezem",
+      "genel": "Genel Dualar"
+    },
+    "duas": {
+      "ihram-1": {
+        "title": "Telbiye Duası (Tam Hali)",
+        "meaning": "Buyruğuna amadeyim Allah'ım, buyruğuna amadeyim. Buyruğuna amadeyim, senin hiçbir ortağın yoktur, buyruğuna amadeyim. Şüphesiz hamd sana, nimet sana, mülk sanadır. Senin hiçbir ortağın yoktur."
+      },
+      "ihram-2": {
+        "title": "İhrama Girerken Niyet",
+        "meaning": "Allah'ım! Ben umre yapmak istiyorum, onu bana kolaylaştır ve benden kabul buyur."
+      },
+      "ihram-3": {
+        "title": "İhramdan Çıkarken",
+        "meaning": "İbadetimi tamamlamamı nasip eden Allah'a hamd olsun."
+      },
+      "tawaf-1": {
+        "title": "Tavafa Başlarken",
+        "meaning": "Allah'ın adıyla, Allah en büyüktür. Allah'ım! Sana iman ederek, kitabını tasdik ederek, ahdine vefa göstererek ve Peygamberin Muhammed'in (s.a.v) sünnetine uyarak (tavaf ediyorum)."
+      },
+      "tawaf-2": {
+        "title": "Hacer-i Esved'i Selamlarken",
+        "meaning": "Allah'ın adıyla, Allah en büyüktür."
+      },
+      "tawaf-3": {
+        "title": "Rükn-ü Yemani ile Hacer-i Esved Arası",
+        "meaning": "Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver. Bizi ateş azabından koru."
+      },
+      "tawaf-4": {
+        "title": "Tavaf Sırasında Okunabilecek Dua",
+        "meaning": "Allah'ı tesbih ederim, Allah'a hamd ederim, Allah'tan başka ilah yoktur, Allah en büyüktür, güç ve kuvvet ancak Allah'tandır."
+      },
+      "tawaf-5": {
+        "title": "Tavafı Tamamlarken",
+        "meaning": "Allah'ım! Benden kabul et ve beni itaatine yardımcı ol."
+      },
+      "say-1": {
+        "title": "Sa'ya Başlarken (Safa'ya Çıkarken)",
+        "meaning": "Şüphesiz Safa ile Merve, Allah'ın (dininin) nişanelerindendir. Kim Beytullah'ı hacceder veya umre yaparsa, onların etrafında sa'y etmesinde bir sakınca yoktur."
+      },
+      "say-2": {
+        "title": "Safa ve Merve Üzerinde (3 kez)",
+        "meaning": "Allah en büyüktür, Allah en büyüktür, Allah en büyüktür. Hamd Allah'a mahsustur. Allah'tan başka ilah yoktur. O tektir, ortağı yoktur. Mülk O'nundur, hamd O'na mahsustur. O diriltir ve öldürür. O her şeye kadirdir."
+      },
+      "say-3": {
+        "title": "Sa'y Sırasında",
+        "meaning": "Rabbim! Mağfiret et, merhamet et. Şüphesiz sen en aziz, en kerimsin."
+      },
+      "say-4": {
+        "title": "Yeşil Direkler Arasında",
+        "meaning": "Rabbim! Mağfiret et, merhamet et ve bildiğin günahlarımı affet. Şüphesiz sen en aziz, en kerimsin."
+      },
+      "harem-1": {
+        "title": "Mescid-i Haram'a Girerken",
+        "meaning": "Azamet sahibi Allah'a, O'nun kerim yüzüne ve kadim sultanlığına, kovulmuş şeytandan sığınırım. Allah'ın adıyla, salat ve selam Resulullah'a olsun. Allah'ım! Rahmet kapılarını bana aç."
+      },
+      "harem-2": {
+        "title": "Kabe'yi İlk Görünce",
+        "meaning": "Allah'ım! Bu evi şeref, büyüklük, ikram ve heybet bakımından arttır. Onu haccedip veya umre yaparak şereflendiren ve ikram edenleri de şeref, ikram, azamet ve iyilik bakımından arttır."
+      },
+      "harem-3": {
+        "title": "Mescid-i Haram'dan Çıkarken",
+        "meaning": "Allah'ın adıyla, salat ve selam Resulullah'a olsun. Allah'ım! Senden fazlını istiyorum."
+      },
+      "makam-1": {
+        "title": "Makam-ı İbrahim'de Namaz Sonrası",
+        "meaning": "Rabbim! Beni ve soyumdan gelenleri namaz kılanlardan eyle. Rabbimiz, duamı kabul et. Rabbimiz! Hesabın görüleceği gün beni, ana-babamı ve müminleri bağışla."
+      },
+      "zemzem-1": {
+        "title": "Zemzem İçerken",
+        "meaning": "Allah'ım! Senden faydalı ilim, bol rızık ve her türlü hastalıktan şifa istiyorum."
+      },
+      "multezem-1": {
+        "title": "Mültezem'de",
+        "meaning": "Allah'ım! Ben senin kulunum, kulunun ve câriyenin oğluyum. Beni yarattıklarından emrine verdiğin (binek)in üzerine bindirdin ve memleketlerinde yürüttün. Sonunda nimetinle beni evine ulaştırdın."
+      },
+      "genel-1": {
+        "title": "Tevbe ve Mağfiret Duası",
+        "meaning": "Rabbimiz! Biz kendimize zulmettik. Eğer bizi bağışlamaz ve bize acımazsan mutlaka ziyan edenlerden oluruz."
+      },
+      "genel-2": {
+        "title": "Kabul Duası",
+        "meaning": "Rabbimiz! Bizden kabul buyur. Şüphesiz sen işitensin, bilensin."
+      },
+      "genel-3": {
+        "title": "Hidayet Duası",
+        "meaning": "Rabbimiz! Bizi hidayete erdirdikten sonra kalplerimizi eğriltme. Bize katından rahmet bağışla. Şüphesiz sen çok bağışlayansın."
+      },
+      "genel-4": {
+        "title": "Ebeveyn İçin Dua",
+        "meaning": "Rabbim! Onlar beni küçükken nasıl terbiye ettilerse, sen de onlara öyle merhamet et."
+      },
+      "genel-5": {
+        "title": "İman Üzere Ölme Duası",
+        "meaning": "Rabbimiz! Üzerimize sabır yağdır ve canımızı müslüman olarak al."
+      }
+    }
   },
   "umrahChecklistScreen": {
     "items": {

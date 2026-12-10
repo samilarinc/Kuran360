@@ -399,7 +399,111 @@
   "umrahDuasScreen": {
     "arabicLabel": "Arabic:",
     "transliterationLabel": "Transliteration:",
-    "meaningLabel": "Meaning:"
+    "meaningLabel": "Meaning:",
+    "categories": {
+      "ihram": "Ihram",
+      "tawaf": "Tawaf",
+      "say": "Sa'y",
+      "harem": "Masjid al-Haram",
+      "dua-makam": "Maqam Ibrahim",
+      "zemzem": "Zamzam",
+      "multezem": "Multazam",
+      "genel": "General duas"
+    },
+    "duas": {
+      "ihram-1": {
+        "title": "Talbiyah (full)",
+        "meaning": "Here I am, O Allah, here I am. Here I am, You have no partner, here I am. Surely all praise, grace and dominion are Yours. You have no partner."
+      },
+      "ihram-2": {
+        "title": "Intention when entering ihram",
+        "meaning": "O Allah! I intend to perform umrah, so make it easy for me and accept it from me."
+      },
+      "ihram-3": {
+        "title": "When leaving ihram",
+        "meaning": "Praise be to Allah, who granted me to complete my worship."
+      },
+      "tawaf-1": {
+        "title": "Starting the tawaf",
+        "meaning": "In the name of Allah, Allah is the Greatest. O Allah! (I perform tawaf) believing in You, affirming Your Book, keeping my covenant with You and following the sunnah of Your Prophet Muhammad (peace be upon him)."
+      },
+      "tawaf-2": {
+        "title": "Saluting the Black Stone",
+        "meaning": "In the name of Allah, Allah is the Greatest."
+      },
+      "tawaf-3": {
+        "title": "Between the Yemeni Corner and the Black Stone",
+        "meaning": "Our Lord! Give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire."
+      },
+      "tawaf-4": {
+        "title": "A dua to recite during tawaf",
+        "meaning": "Glory be to Allah, praise be to Allah, there is no god but Allah, Allah is the Greatest, and there is no power or strength except with Allah."
+      },
+      "tawaf-5": {
+        "title": "Completing the tawaf",
+        "meaning": "O Allah! Accept it from me and help me to obey You."
+      },
+      "say-1": {
+        "title": "Starting the sa'y (going up Safa)",
+        "meaning": "Indeed, Safa and Marwa are among the symbols of Allah. So whoever makes hajj to the House or performs umrah, there is no blame on him for walking between them."
+      },
+      "say-2": {
+        "title": "On Safa and Marwa (3 times)",
+        "meaning": "Allah is the Greatest, Allah is the Greatest, Allah is the Greatest. Praise belongs to Allah. There is no god but Allah, alone, without partner. His is the dominion and His is the praise. He gives life and causes death, and He has power over all things."
+      },
+      "say-3": {
+        "title": "During the sa'y",
+        "meaning": "My Lord! Forgive and have mercy. Surely You are the Most Mighty, the Most Generous."
+      },
+      "say-4": {
+        "title": "Between the green pillars",
+        "meaning": "My Lord! Forgive and have mercy, and pardon the sins You know of. Surely You are the Most Mighty, the Most Generous."
+      },
+      "harem-1": {
+        "title": "Entering Masjid al-Haram",
+        "meaning": "I seek refuge in Allah the Almighty, in His noble Face and His eternal authority, from the accursed devil. In the name of Allah, and blessings and peace be upon the Messenger of Allah. O Allah! Open the doors of Your mercy for me."
+      },
+      "harem-2": {
+        "title": "On first seeing the Kaaba",
+        "meaning": "O Allah! Increase this House in honor, greatness, dignity and awe. And increase those who honor and revere it, by making hajj or umrah to it, in honor, dignity, greatness and goodness."
+      },
+      "harem-3": {
+        "title": "Leaving Masjid al-Haram",
+        "meaning": "In the name of Allah, and blessings and peace be upon the Messenger of Allah. O Allah! I ask You of Your bounty."
+      },
+      "makam-1": {
+        "title": "After the prayer at Maqam Ibrahim",
+        "meaning": "My Lord! Make me and my descendants among those who establish prayer. Our Lord, accept my dua. Our Lord! Forgive me, my parents and the believers on the Day the reckoning is established."
+      },
+      "zemzem-1": {
+        "title": "Drinking Zamzam",
+        "meaning": "O Allah! I ask You for beneficial knowledge, abundant provision and healing from every illness."
+      },
+      "multezem-1": {
+        "title": "At the Multazam",
+        "meaning": "O Allah! I am Your servant, the son of Your servant and Your maidservant. You carried me on what You made subservient to me among Your creation and had me travel through Your lands, until by Your grace You brought me to Your House."
+      },
+      "genel-1": {
+        "title": "Dua of repentance and forgiveness",
+        "meaning": "Our Lord! We have wronged ourselves. If You do not forgive us and have mercy on us, we will surely be among the losers."
+      },
+      "genel-2": {
+        "title": "Dua for acceptance",
+        "meaning": "Our Lord! Accept from us. Surely You are the All-Hearing, the All-Knowing."
+      },
+      "genel-3": {
+        "title": "Dua for guidance",
+        "meaning": "Our Lord! Do not let our hearts deviate after You have guided us, and grant us mercy from Yourself. Surely You are the Bestower."
+      },
+      "genel-4": {
+        "title": "Dua for parents",
+        "meaning": "My Lord! Have mercy on them as they raised me when I was small."
+      },
+      "genel-5": {
+        "title": "Dua to die in faith",
+        "meaning": "Our Lord! Pour patience upon us and take our souls as Muslims."
+      }
+    }
   },
   "umrahChecklistScreen": {
     "items": {
