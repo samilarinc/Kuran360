@@ -112,6 +112,7 @@ export class ShareService {
                 size: options?.size || getDefaultImageSize(),
                 arabicFontCss: options?.arabicFontCss,
                 fontScale: options?.fontScale,
+                backdrop: options?.backdrop,
             };
             const imageUrl = await VerseImageGenerator.generateVerseImage(verseData, imageOptions);
             if (!imageUrl) {
@@ -136,6 +137,7 @@ export class ShareService {
                 size: options?.size || getDefaultImageSize(),
                 arabicFontCss: options?.arabicFontCss,
                 fontScale: options?.fontScale,
+                backdrop: options?.backdrop,
             };
             const imageUrl = await VerseImageGenerator.generateVerseImage(verseData, imageOptions);
 

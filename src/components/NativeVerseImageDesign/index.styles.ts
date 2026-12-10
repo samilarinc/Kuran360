@@ -67,4 +67,47 @@ export const createStyles = (_theme: Theme) => StyleSheet.create({
     footerText: {
         fontWeight: '500',
     },
+    // Story (9:16): everything placed from computeStoryLayout
+    story: {
+        overflow: 'hidden',
+    },
+    storyFrame: {
+        margin: 20,
+    },
+    storyMark: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        alignItems: 'center',
+    },
+    storyMarkLabel: {
+        letterSpacing: 0.5,
+    },
+    storyContent: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    storyTranslation: {
+        textAlign: 'center',
+        fontStyle: 'italic',
+    },
+    storyReference: {
+        textAlign: 'center',
+    },
+    ornament: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    ornamentRule: {
+        height: 1.5,
+    },
+    // Night, dawn and the lattice: a soft shadow keeps the light text clear of stars and gold light
+    onDarkShadow: {
+        textShadowColor: 'rgba(0,0,0,0.5)',
+        textShadowRadius: 10,
+        textShadowOffset: { width: 0, height: 1 },
+    },
 });

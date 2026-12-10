@@ -246,6 +246,8 @@ export interface ImageGenerationOptions {
   size?: ImageSize;
   arabicFontCss?: string;
   fontScale?: number;
+  /** Background drawing (see utils/shareBackdrops); plain when omitted */
+  backdrop?: import('@/utils/shareBackdrops').ShareBackdropId;
 }
 
 export interface HatimPart {

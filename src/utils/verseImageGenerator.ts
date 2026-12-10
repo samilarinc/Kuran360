@@ -1,9 +1,15 @@
 import { Platform } from 'react-native';
 import { VerseShareData, ImageSize, ImageGenerationOptions } from '@/types';
 import { getDefaultImageSize } from './imageSizes';
-import { DEFAULT_IMAGE_FONT_ID, getArabicFontFamily, getFontOption } from '@/constants/fonts';
+import { DEFAULT_IMAGE_FONT_ID, getArabicFontFamily, getFontOption, TRANSLATION_FONT_FAMILY, TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
 import { getVerseLabel } from './verseRange';
 import { LIGHT_COLORS, DARK_COLORS } from '@/theme';
+import { buildBackdrop, drawShapes, isTallFormat, markShapes, ShareBackdropId, starPath } from './shareBackdrops';
+import { computeStoryLayout, StoryText } from './storyLayout';
+
+/** Lora is bundled with the app (expo-font registers it under these names on the web too) */
+const TRANSLATION_CSS = `"${TRANSLATION_FONT_FAMILY}", Georgia, serif`;
+const TRANSLATION_SEMIBOLD_CSS = `"${TRANSLATION_FONT_FAMILY_SEMIBOLD}", Georgia, serif`;
 
 const DEFAULT_ARABIC_FONT_CSS = getArabicFontFamily(getFontOption(DEFAULT_IMAGE_FONT_ID));
 
@@ -57,8 +63,25 @@ export interface VerseImagePalette {
   footerText: string;
 }
 
-/** The share image's colors, taken from the app's themes so the image looks like the app: ink green and gilding on paper, or on the binding green-black. */
-export const getShareImagePalette = (mode: ThemeMode): VerseImagePalette => {
+/**
+ * The share image's colors, taken from the app's themes so the image looks like the app: ink green and gilding on paper,
+ * or on the binding green-black. The night, dawn and pattern backgrounds are always dark, so their text is always light.
+ */
+export const getShareImagePalette = (mode: ThemeMode, backdrop: ShareBackdropId = 'plain'): VerseImagePalette => {
+  if (backdrop !== 'plain') {
+    return {
+      background: DARK_COLORS.background,
+      text: DARK_COLORS.featuredText,
+      translation: DARK_COLORS.featuredMuted,
+      accent: DARK_COLORS.accent,
+      gilding: DARK_COLORS.accent,
+      border: DARK_COLORS.featuredBorder,
+      gradientTop: 'rgba(0,0,0,0)',
+      gradientMid: 'rgba(0,0,0,0)',
+      gradientBottom: 'rgba(0,0,0,0)',
+      footerText: DARK_COLORS.accent,
+    };
+  }
   if (mode === 'dark') {
     return {
       background: DARK_COLORS.background,
@@ -116,16 +139,24 @@ export class VerseImageGenerator {
       }
 
       console.log('Ayet resmi çiziliyor...');
-      const palette = getShareImagePalette(options?.themeMode || 'light');
+      const themeMode = options?.themeMode || 'light';
+      const backdrop = options?.backdrop ?? 'plain';
+      const palette = getShareImagePalette(themeMode, backdrop);
       const arabicFontCss = options?.arabicFontCss ?? DEFAULT_ARABIC_FONT_CSS;
       const fontScale = options?.fontScale ?? 1.0;
 
-      // Ensure the selected font is loaded before drawing on canvas
+      // Ensure the selected fonts are loaded before drawing on canvas
       if (typeof document !== 'undefined' && document.fonts?.ready) {
+        await Promise.all([`20px ${TRANSLATION_CSS}`, `italic 20px ${TRANSLATION_CSS}`, `20px ${TRANSLATION_SEMIBOLD_CSS}`, `20px ${arabicFontCss}`]
+          .map(font => document.fonts.load?.(font).catch(() => undefined)));
         await document.fonts.ready;
       }
 
-      await this.drawVerseImage(ctx, verseData, palette, imageSize, arabicFontCss, fontScale);
+      if (isTallFormat(imageSize.width, imageSize.height)) {
+        this.drawStoryImage(ctx, verseData, palette, imageSize, arabicFontCss, fontScale, backdrop, themeMode);
+      } else {
+        await this.drawVerseImage(ctx, verseData, palette, imageSize, arabicFontCss, fontScale, backdrop, themeMode);
+      }
 
       console.log('Canvas blob\'a dönüştürülüyor...');
       // Canvas'ı blob'a dönüştür
@@ -176,14 +207,23 @@ export class VerseImageGenerator {
   /**
    * Canvas'a ayet resmini çizer
    */
-  private static async drawVerseImage(ctx: CanvasRenderingContext2D, verseData: VerseShareData, palette: VerseImagePalette, imageSize: ImageSize, arabicFontCss: string = DEFAULT_ARABIC_FONT_CSS, fontScale: number = 1.0): Promise<void> {
+  private static async drawVerseImage(ctx: CanvasRenderingContext2D, verseData: VerseShareData, palette: VerseImagePalette, imageSize: ImageSize, arabicFontCss: string = DEFAULT_ARABIC_FONT_CSS, fontScale: number = 1.0, backdrop: ShareBackdropId = 'plain', themeMode: ThemeMode = 'light'): Promise<void> {
     const { arabicText, translation } = verseData;
 
-    this.drawBackground(ctx, palette, imageSize);
+    // Plain keeps the original paper look; the others are painted from the shared backdrop drawing
+    const scene = buildBackdrop(backdrop, imageSize.width, imageSize.height, themeMode);
+    if (backdrop === 'plain') {
+      this.drawBackground(ctx, palette, imageSize);
+    } else {
+      drawShapes(ctx, scene.shapes);
+      this.setTextShadow(ctx, imageSize);
+    }
 
     const padding = this.calculatePadding(imageSize);
+    // Keep the text above the mosque's domes
+    const bottomReserve = imageSize.height - scene.textBottom;
     let fontSizes = this.calculateFontSizes(ctx, arabicText, translation, imageSize, fontScale);
-    let layout = this.calculateLayout(ctx, arabicText, translation, fontSizes, imageSize, padding, arabicFontCss);
+    let layout = this.calculateLayout(ctx, arabicText, translation, fontSizes, imageSize, padding, arabicFontCss, bottomReserve);
 
     // Long texts (e.g. multi-verse ranges): shrink both fonts until the block fits
     while (!layout.fits && fontSizes.arabic > 12) {
@@ -191,7 +231,7 @@ export class VerseImageGenerator {
         arabic: Math.max(12, Math.floor(fontSizes.arabic * 0.9)),
         translation: Math.max(8, Math.floor(fontSizes.translation * 0.9)),
       };
-      layout = this.calculateLayout(ctx, arabicText, translation, fontSizes, imageSize, padding, arabicFontCss);
+      layout = this.calculateLayout(ctx, arabicText, translation, fontSizes, imageSize, padding, arabicFontCss, bottomReserve);
     }
 
     this.drawTitle(ctx, getVerseLabel(verseData), layout.titleY, palette, imageSize, fontScale);
@@ -202,8 +242,89 @@ export class VerseImageGenerator {
 
     this.drawFooter(ctx, palette, imageSize, fontScale);
 
-    // Dekoratif çerçeve
-    this.drawBorder(ctx, palette, imageSize);
+    // Dekoratif çerçeve (the pattern backdrop draws its own; night and dawn go edge to edge)
+    if (backdrop === 'plain') this.drawBorder(ctx, palette, imageSize);
+  }
+
+  /** A soft dark shadow under the text, so it stays legible over stars, gold light and the lattice */
+  private static setTextShadow(ctx: any, imageSize: ImageSize): void {
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = Math.round(14 * imageSize.width / 1080);
+    ctx.shadowOffsetY = Math.round(2 * imageSize.width / 1080);
+  }
+
+  /**
+   * The 9:16 story: the app's mark and address at the top, then the verse, a gilded star between rules, the
+   * translation and the reference, centred in the space the story app's own bars leave free.
+   */
+  private static drawStoryImage(ctx: any, verseData: VerseShareData, palette: VerseImagePalette, imageSize: ImageSize, arabicFontCss: string, fontScale: number, backdrop: ShareBackdropId, themeMode: ThemeMode): void {
+    const { width, height } = imageSize;
+    const scene = buildBackdrop(backdrop, width, height, themeMode);
+    if (backdrop === 'plain') {
+      this.drawBackground(ctx, palette, imageSize);
+      this.drawBorder(ctx, palette, imageSize);
+    } else {
+      drawShapes(ctx, scene.shapes);
+    }
+
+    const text: StoryText = {
+      arabic: verseData.arabicText,
+      translation: `\u201C${verseData.translation}\u201D`,
+      reference: getVerseLabel(verseData),
+    };
+    const layout = computeStoryLayout(text, width, height, scene.textBottom, fontScale, (kind, size, maxWidth) => {
+      if (kind === 'arabic') {
+        ctx.font = `${size}px ${arabicFontCss}`;
+        ctx.direction = 'rtl';
+        return this.wrapText(ctx, text.arabic, maxWidth, true);
+      }
+      ctx.font = `italic ${size}px ${TRANSLATION_CSS}`;
+      ctx.direction = 'ltr';
+      return this.wrapText(ctx, text.translation, maxWidth);
+    });
+
+    // Mark and address
+    drawShapes(ctx, markShapes(palette.gilding, width / 2 - layout.mark.size / 2, layout.mark.top, layout.mark.size));
+    if (backdrop !== 'plain') this.setTextShadow(ctx, imageSize);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.direction = 'ltr';
+    ctx.fillStyle = palette.footerText;
+    ctx.font = `${layout.mark.labelSize}px ${TRANSLATION_SEMIBOLD_CSS}`;
+    ctx.fillText('kuran360.com', width / 2, layout.mark.labelY);
+
+    // Arabic
+    ctx.fillStyle = palette.text;
+    ctx.font = `${layout.arabic.size}px ${arabicFontCss}`;
+    ctx.direction = 'rtl';
+    layout.arabic.lines.forEach((line, i) => ctx.fillText(line, width / 2, layout.arabic.top + layout.arabic.lineHeight * (i + 0.5)));
+
+    // Ornament: a gilded star between two rules
+    const o = layout.ornament;
+    ctx.shadowColor = 'rgba(0,0,0,0)';
+    ctx.strokeStyle = palette.gilding;
+    ctx.lineWidth = Math.max(1, o.size / 10);
+    ctx.beginPath();
+    ctx.moveTo(width / 2 - o.size * 1.6 - o.rule, o.y);
+    ctx.lineTo(width / 2 - o.size * 1.6, o.y);
+    ctx.moveTo(width / 2 + o.size * 1.6, o.y);
+    ctx.lineTo(width / 2 + o.size * 1.6 + o.rule, o.y);
+    ctx.stroke();
+    drawShapes(ctx, [{ d: starPath(width / 2, o.y, o.size), fill: palette.gilding }]);
+    if (backdrop !== 'plain') this.setTextShadow(ctx, imageSize);
+
+    // Translation
+    ctx.direction = 'ltr';
+    ctx.fillStyle = palette.translation;
+    ctx.font = `italic ${layout.translation.size}px ${TRANSLATION_CSS}`;
+    layout.translation.lines.forEach((line, i) => ctx.fillText(line, width / 2, layout.translation.top + layout.translation.lineHeight * (i + 0.5)));
+
+    // Reference
+    ctx.fillStyle = palette.accent;
+    ctx.font = `${layout.reference.size}px ${TRANSLATION_SEMIBOLD_CSS}`;
+    ctx.fillText(text.reference, width / 2, layout.reference.y);
+    ctx.shadowColor = 'rgba(0,0,0,0)';
+    ctx.textBaseline = 'alphabetic';
   }
 
   /**
@@ -288,7 +409,7 @@ export class VerseImageGenerator {
   /**
    * Layout pozisyonlarını hesaplar - doğru font ile hesaplama
    */
-  private static calculateLayout(ctx: CanvasRenderingContext2D, arabicText: string, translation: string, fontSizes: { arabic: number; translation: number }, imageSize: ImageSize, padding: number, arabicFontCss: string = DEFAULT_ARABIC_FONT_CSS): {
+  private static calculateLayout(ctx: CanvasRenderingContext2D, arabicText: string, translation: string, fontSizes: { arabic: number; translation: number }, imageSize: ImageSize, padding: number, arabicFontCss: string = DEFAULT_ARABIC_FONT_CSS, bottomReserve: number = 0): {
     titleY: number;
     arabicY: number;
     translationY: number;
@@ -298,7 +419,7 @@ export class VerseImageGenerator {
     translationLineHeight: number;
     fits: boolean;
   } {
-    const footerHeight = Math.round(70 * (imageSize.height / 600)); // footer + alt boşluk
+    const footerHeight = Math.max(Math.round(70 * (imageSize.height / 600)), bottomReserve); // footer + alt boşluk
     const minGapBetweenTexts = Math.round(30 * (imageSize.height / 600)); // Arapça-çeviri arası
     const titleYFixed = Math.round(50 * (imageSize.height / 600)); // BAŞLIK ÜSTTE SABİT
     const gapTitleArabic = Math.round(35 * (imageSize.height / 600)); // başlık-ayet arası (biraz daha nefes)
