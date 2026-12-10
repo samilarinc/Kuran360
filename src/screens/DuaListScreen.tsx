@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Alert, Platform, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Alert, Platform, Share, StyleSheet } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTranslation } from 'react-i18next';
-import { Link2, Inbox, HandHeart } from 'lucide-react-native';
+import { Link2, Inbox, HandHeart, Users, Plus, Minus, X } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { ChecklistItem } from '@/components/ChecklistItem';
@@ -78,23 +78,45 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
         );
     };
 
-    const copyRequestLink = () => {
+    const showLink = (link: string) => Alert.alert(
+        t('duaListScreen.shareLinkTitle'),
+        t('duaListScreen.shareLinkMessage', { link }),
+        [{ text: t('duaListScreen.ok') }]
+    );
+
+    const copyRequestLink = async () => {
         if (!user) {
             Alert.alert(t('duaListScreen.errorTitle'), t('duaListScreen.signInToShare'));
             return;
         }
         const link = `https://kuran360.com/dua-request/${user.uid}`;
 
-        if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
-            navigator.clipboard.writeText(link);
-            Alert.alert(t('duaListScreen.linkCopiedTitle'), t('duaListScreen.linkCopiedMessage'));
-        } else {
-            Alert.alert(
-                t('duaListScreen.shareLinkTitle'),
-                t('duaListScreen.shareLinkMessage', { link }),
-                [{ text: t('duaListScreen.ok') }]
-            );
+        if (Platform.OS === 'web') {
+            try {
+                await navigator.clipboard.writeText(link);
+                Alert.alert(t('duaListScreen.linkCopiedTitle'), t('duaListScreen.linkCopiedMessage'));
+            } catch {
+                // No clipboard (insecure context, permission denied): show the link to copy by hand
+                showLink(link);
+            }
+            return;
         }
+        // The text in a native alert can't be selected, so hand the link to the share sheet (which can copy it)
+        try {
+            await Share.share({ message: link, title: t('duaListScreen.shareLinkTitle') });
+        } catch {
+            showLink(link);
+        }
+    };
+
+    // The two forms share the topic draft, so only one is open at a time
+    const togglePersonalForm = () => {
+        setShowPersonalForm(open => !open);
+        setShowOthersForm(false);
+    };
+    const toggleOthersForm = () => {
+        setShowOthersForm(open => !open);
+        setShowPersonalForm(false);
     };
 
 
@@ -131,7 +153,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                 showHomeButton={true}
                 onHomePress={() => navigation.navigate('Main')}
             />
-            <ScrollView style={common.content}>
+            <ScrollView style={common.content} keyboardShouldPersistTaps="handled">
                 {/* Compact Request Link Section */}
                 <View style={[common.sectionCardCompact, common.rowBetween, common.mbLg]}>
                     <View style={[common.rowFill, common.gapSm]}>
@@ -139,7 +161,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                         <Text style={common.textStrong}>{t('duaListScreen.shareBoxText')}</Text>
                     </View>
                     <AppButton
-                        title={t('duaListScreen.copy')}
+                        title={Platform.OS === 'web' ? t('duaListScreen.copy') : t('common.share')}
                         onPress={copyRequestLink}
                         variant="primary"
                         size="small"
@@ -177,7 +199,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                                         style={common.flex1}
                                     />
                                     <AppButton
-                                        title={t('duaListScreen.giveUp')}
+                                        title={t('duaListScreen.reject')}
                                         onPress={() => handleRejectRequest(request)}
                                         variant="outline"
                                         size="small"
@@ -201,11 +223,14 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                         </View>
                         <TouchableOpacity
                             style={styles.addButton}
-                            onPress={() => setShowPersonalForm(!showPersonalForm)}
+                            onPress={togglePersonalForm}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('duaListScreen.add')}
+                            accessibilityState={{ expanded: showPersonalForm }}
                         >
-                            <Text style={styles.addButtonText}>
-                                {showPersonalForm ? '−' : '+'}
-                            </Text>
+                            {showPersonalForm
+                                ? <Minus size={20} color={theme.headerText} />
+                                : <Plus size={20} color={theme.headerText} />}
                         </TouchableOpacity>
                     </View>
 
@@ -217,6 +242,8 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                                 placeholderTextColor={theme.textSecondary}
                                 value={newTopic}
                                 onChangeText={setNewTopic}
+                                returnKeyType="done"
+                                onSubmitEditing={() => handleAddDua(true)}
                             />
                             <AppButton
                                 title={t('duaListScreen.add')}
@@ -241,8 +268,11 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                                     <TouchableOpacity
                                         onPress={() => handleDeleteDua(dua.id)}
                                         style={styles.deleteButton}
+                                        accessibilityRole="button"
+                                        accessibilityLabel={t('duaListScreen.delete')}
+                                        hitSlop={8}
                                     >
-                                        <Text style={common.subtitle}>×</Text>
+                                        <X size={18} color={theme.textSecondary} />
                                     </TouchableOpacity>
                                 }
                             >
@@ -260,16 +290,22 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                 {/* Others Duas Section */}
                 <View style={common.mbXl}>
                     <View style={[common.rowBetween, common.mbMd]}>
-                        <Text style={[common.title, common.mbSm]}>
-                            {t('duaListScreen.othersTitle')}
-                        </Text>
+                        <View style={common.rowGap}>
+                            <Users size={18} color={theme.text} />
+                            <Text style={[common.title, common.mb0]}>
+                                {t('duaListScreen.othersTitle')}
+                            </Text>
+                        </View>
                         <TouchableOpacity
                             style={styles.addButton}
-                            onPress={() => setShowOthersForm(!showOthersForm)}
+                            onPress={toggleOthersForm}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('duaListScreen.add')}
+                            accessibilityState={{ expanded: showOthersForm }}
                         >
-                            <Text style={styles.addButtonText}>
-                                {showOthersForm ? '−' : '+'}
-                            </Text>
+                            {showOthersForm
+                                ? <Minus size={20} color={theme.headerText} />
+                                : <Plus size={20} color={theme.headerText} />}
                         </TouchableOpacity>
                     </View>
 
@@ -288,6 +324,8 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                                 placeholderTextColor={theme.textSecondary}
                                 value={newTopic}
                                 onChangeText={setNewTopic}
+                                returnKeyType="done"
+                                onSubmitEditing={() => handleAddDua(false)}
                             />
                             <AppButton
                                 title={t('duaListScreen.add')}
@@ -312,8 +350,11 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                                     <TouchableOpacity
                                         onPress={() => handleDeleteDua(dua.id)}
                                         style={styles.deleteButton}
+                                        accessibilityRole="button"
+                                        accessibilityLabel={t('duaListScreen.delete')}
+                                        hitSlop={8}
                                     >
-                                        <Text style={common.subtitle}>×</Text>
+                                        <X size={18} color={theme.textSecondary} />
                                     </TouchableOpacity>
                                 }
                             >
@@ -347,11 +388,6 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             justifyContent: 'center',
             alignItems: 'center',
             backgroundColor: theme.primary,
-        },
-        addButtonText: {
-            color: theme.headerText,
-            fontSize: FONT_SIZES.xlarge,
-            fontWeight: 'bold',
         },
         input: {
             ...common.input,
