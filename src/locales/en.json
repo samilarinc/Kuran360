@@ -3528,6 +3528,7 @@
     "planToday": "Up to page {{page}} today",
     "planContinue": "Continue reading",
     "planEnd": "End the plan",
+    "askFasts": "Daily fasting question",
     "fastsTitle": "Fasts",
     "fastCount": "{{count}} days fasted this month",
     "ramadanCount": "{{count}} days fasted, {{missed}} to make up",

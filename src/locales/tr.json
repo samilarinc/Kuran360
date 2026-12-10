@@ -3520,6 +3520,7 @@
     "planToday": "Bugün {{page}}. sayfaya kadar",
     "planContinue": "Okumaya devam et",
     "planEnd": "Planı bitir",
+    "askFasts": "Her akşam oruç sorusu",
     "fastsTitle": "Oruçlar",
     "fastCount": "Bu ay {{count}} gün oruç",
     "ramadanCount": "{{count}} gün tutuldu, {{missed}} gün kazaya kaldı",

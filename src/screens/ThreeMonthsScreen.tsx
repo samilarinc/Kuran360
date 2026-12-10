@@ -3,9 +3,10 @@ import { View, Text, TouchableOpacity, Share } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, Check, ChevronRight, Coins, Share2, X } from 'lucide-react-native';
+import { BellRing, BookOpen, Check, ChevronRight, Coins, Share2, X } from 'lucide-react-native';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
+import { SettingItem } from '@/components/SettingItem';
 import { TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
 import {
     createPersonalHatim, deletePersonalHatim, personalHatimNextPage, usePersonalHatims,
@@ -14,6 +15,7 @@ import {
     countFasts, dateKey, dayDiff, FastMark, loadThreeMonths, monthDays, nextFastMark, planDeadline, planProgress, PlanTarget,
     saveThreeMonths, seasonFor, SEASON_MONTHS, SeasonMonth, syncKazaFast, ThreeMonthsState,
 } from '@/services/threeMonths';
+import { importFastAnswers, subscribeFastLog } from '@/services/fastLog';
 import { createStyles } from './ThreeMonthsScreen.styles';
 
 /** The season's months in Arabic, set in gold on the hero */
@@ -39,7 +41,18 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
     const [month, setMonth] = useState<SeasonMonth>(currentMonth);
     const [planTarget, setPlanTarget] = useState<PlanTarget>('qadr');
 
-    useEffect(() => { loadThreeMonths().then(setState); }, []);
+    // The fasting log is shared: the daily question (main menu, iftar notification) writes to it as well
+    useEffect(() => {
+        // Answers given on the iftar notification first join the log
+        const load = () => { importFastAnswers().catch(() => { }).then(loadThreeMonths).then(setState); };
+        load();
+        const unsubscribe = subscribeFastLog(setState);
+        const unfocus = navigation.addListener('focus', load);
+        return () => {
+            unsubscribe();
+            unfocus();
+        };
+    }, [navigation]);
 
     const update = (next: ThreeMonthsState) => {
         setState(next);
@@ -295,6 +308,18 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
 
                 {/* Fasts: Recep and Şaban voluntary, Ramazan's owed ones going to the kaza tracker */}
                 <Text style={common.groupLabel}>{t('threeMonths.fastsTitle')}</Text>
+                {/* The daily fasting question through the season; its answers mark this calendar */}
+                <View style={[common.groupCard, common.mbMd]}>
+                    <SettingItem
+                        title={t('threeMonths.askFasts')}
+                        value={!!state?.askFasts}
+                        onValueChange={askFasts => state && update({ ...state, askFasts })}
+                        icon={<BellRing size={16} color={theme.iconPrimary} />}
+                        iconColor={theme.iconPrimary}
+                        theme={theme}
+                        disabled={!state}
+                    />
+                </View>
                 <View style={[common.segmented, common.mbMd]} accessibilityRole="radiogroup">
                     {SEASON_MONTHS.map(m => {
                         const selected = m === month;

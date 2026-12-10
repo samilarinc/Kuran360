@@ -19,6 +19,7 @@ import {
     saveKazaCounts,
     withPrayerDays,
 } from '@/services/kazaTracker';
+import { importFastAnswers } from '@/services/fastLog';
 import { createStyles } from './KazaScreen.styles';
 
 interface KazaScreenProps {
@@ -61,7 +62,8 @@ export const KazaScreen: React.FC<KazaScreenProps> = ({ navigation }) => {
     const [datePicker, setDatePicker] = useState<'start' | 'end' | null>(null);
 
     useEffect(() => {
-        loadKaza().then(setCounts);
+        // A Ramazan day answered "Tutmadım" on the iftar notification counts as owed once it joins the fasting log
+        importFastAnswers().catch(() => { }).then(loadKaza).then(setCounts);
     }, []);
 
     if (!counts) return <View style={common.container} />;
