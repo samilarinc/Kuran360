@@ -57,7 +57,7 @@ const CACHE_KEY = 'randomVerse';
 const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 
 export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation, isDataAvailable }) => {
-    const { common } = useTheme();
+    const { theme, common } = useTheme();
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
     const { audioState, toggleVerse } = useGlobalAudio();
@@ -167,17 +167,22 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
         }
     };
 
+    // Every state keeps the header, so there is always a way back (loading and error states included)
+    const header = (
+        <AppHeader
+            showReciter
+            title={t('screenTitles.randomVerse')}
+            showBackButton={true}
+            onBackPress={navigation.goBack}
+            showHomeButton={true}
+            onHomePress={() => navigation.navigate('Main')}
+        />
+    );
+
     if (!isDataAvailable) {
         return (
             <SafeAreaView edges={['left', 'right']} style={common.container}>
-                <AppHeader
-                    showReciter
-                    title={t('screenTitles.randomVerse')}
-                    showBackButton={true}
-                    onBackPress={navigation.goBack}
-                    showHomeButton={true}
-                    onHomePress={() => navigation.navigate('Main')}
-                />
+                {header}
                 <DownloadRequired
                     title={t('homeScreen.downloadTitle')}
                     description={t('homeScreen.downloadDescription')}
@@ -195,6 +200,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
     if (isLoading) {
         return (
             <SafeAreaView edges={['left', 'right']} style={common.container}>
+                {header}
                 <LoadingView text={t('randomVerseScreen.loading')} />
             </SafeAreaView>
         );
@@ -203,10 +209,15 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
     if (!currentVerse) {
         return (
             <SafeAreaView edges={['left', 'right']} style={common.container}>
+                {header}
                 <ErrorView
                     text={t('randomVerseScreen.loadError')}
                     retryText={t('randomVerseScreen.retry')}
-                    onRetry={() => loadRandomVerse(true)}
+                    onRetry={() => {
+                        // Show the loading state while retrying, not the unchanged error
+                        setIsLoading(true);
+                        loadRandomVerse(true);
+                    }}
                 />
             </SafeAreaView>
         );
@@ -214,15 +225,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
 
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
-            {/* Header */}
-            <AppHeader
-                showReciter
-                title={t('screenTitles.randomVerse')}
-                showBackButton={true}
-                onBackPress={navigation.goBack}
-                showHomeButton={true}
-                onHomePress={() => navigation.navigate('Main')}
-            />
+            {header}
 
             <Animated.View style={[common.flex1, { transform: [{ translateX }] }]}>
                 <ScrollView
@@ -249,7 +252,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
             <View style={styles.bottomActions}>
                 <AppButton
                     title={t('randomVerseScreen.newVerseButton')}
-                    icon={<Shuffle size={18} color="#fff" />}
+                    icon={<Shuffle size={18} color={theme.headerText} />}
                     onPress={handleNewRandomVerse}
                     size="large"
                     loading={isLoadingNew}
