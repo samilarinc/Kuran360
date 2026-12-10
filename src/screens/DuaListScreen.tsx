@@ -19,9 +19,10 @@ declare const navigator: any;
 
 interface DuaListScreenProps {
     onNavigate: () => void;
+    navigation: any;
 }
 
-export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate }) => {
+export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, navigation }) => {
     const { theme, common } = useTheme();
     const { t } = useTranslation();
     const { user } = useAuth();
@@ -128,7 +129,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate }) => {
                 showBackButton={true}
                 onBackPress={onNavigate}
                 showHomeButton={true}
-                onHomePress={onNavigate}
+                onHomePress={() => navigation.navigate('Main')}
             />
             <ScrollView style={common.content}>
                 {/* Compact Request Link Section */}

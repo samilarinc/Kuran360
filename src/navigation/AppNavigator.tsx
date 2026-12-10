@@ -882,9 +882,9 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
             ) : currentRoute.screen === 'UmrahProgress' ? (
               <UmrahProgressScreen onNavigate={() => navigation.goBack()} navigation={navigation} />
             ) : currentRoute.screen === 'DuaList' ? (
-              <DuaListScreen onNavigate={() => navigation.goBack()} />
+              <DuaListScreen onNavigate={() => navigation.goBack()} navigation={navigation} />
             ) : currentRoute.screen === 'UmrahDuas' ? (
-              <UmrahDuasScreen onNavigate={() => navigation.goBack()} />
+              <UmrahDuasScreen onNavigate={() => navigation.goBack()} navigation={navigation} />
             ) : currentRoute.screen === 'UmrahChecklist' ? (
               <UmrahChecklistScreen onNavigate={() => navigation.goBack()} navigation={navigation} />
             ) : currentRoute.screen === 'DuaRequest' && currentRoute.params?.userId ? (

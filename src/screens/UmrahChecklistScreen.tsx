@@ -64,7 +64,7 @@ interface UmrahChecklistScreenProps {
     navigation: any;
 }
 
-export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNavigate }) => {
+export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNavigate, navigation }) => {
     const { theme, common } = useTheme();
     const { t } = useTranslation();
     const [trip, setTrip] = useState<UmrahTripData>(EMPTY_TRIP);
@@ -194,7 +194,7 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
                 showBackButton={true}
                 onBackPress={onNavigate}
                 showHomeButton={true}
-                onHomePress={onNavigate}
+                onHomePress={() => navigation.navigate('Main')}
             />
 
             <ScrollView style={common.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">

@@ -11,6 +11,7 @@ import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 
 interface UmrahDuasScreenProps {
     onNavigate: () => void;
+    navigation: any;
 }
 
 /** Titles and meanings live in the locale files: umrahDuasScreen.categories.<id> and umrahDuasScreen.duas.<id> */
@@ -182,7 +183,7 @@ const UMRAH_DUAS: DuaCategory[] = [
     },
 ];
 
-export const UmrahDuasScreen: React.FC<UmrahDuasScreenProps> = ({ onNavigate }) => {
+export const UmrahDuasScreen: React.FC<UmrahDuasScreenProps> = ({ onNavigate, navigation }) => {
     const { theme, common } = useTheme();
     const { t } = useTranslation();
     const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
@@ -205,7 +206,7 @@ export const UmrahDuasScreen: React.FC<UmrahDuasScreenProps> = ({ onNavigate }) 
                 showBackButton={true}
                 onBackPress={onNavigate}
                 showHomeButton={true}
-                onHomePress={onNavigate}
+                onHomePress={() => navigation.navigate('Main')}
             />
             <ScrollView style={common.content}>
                 {UMRAH_DUAS.map(category => (
