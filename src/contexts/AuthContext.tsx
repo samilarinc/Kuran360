@@ -268,15 +268,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             }
         } else if (Platform.OS === 'web') {
             await reauthenticateWithPopup(current, googleProvider);
-        } else {
-            // Native Google sign-in comes back through a redirect, so ask for a fresh sign-in when the last one is old
-            const lastSignIn = Date.parse(current.metadata.lastSignInTime ?? '');
-            if (!(Date.now() - lastSignIn < 4 * 60 * 1000)) return 'reauth';
         }
+        // Native Google sign-in comes back through a redirect, so it cannot be re-run inline. Check the server-side
+        // auth time of a fresh token before touching any data: once the data is gone deleteUser must not be refused.
+        const { claims } = await current.getIdTokenResult(true);
+        const authTime = Number(claims.auth_time) * 1000;
+        if (!(Date.now() - authTime < 4 * 60 * 1000)) return 'reauth';
         await deleteUserData(current.uid);
         try {
             await deleteUser(current);
         } catch (error: any) {
+            // Only a clock-skew edge case now; the data is gone, so a fresh sign-in and retry finishes the deletion
             if (error?.code === 'auth/requires-recent-login') return 'reauth';
             throw error;
         }
