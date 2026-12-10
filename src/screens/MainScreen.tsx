@@ -18,8 +18,6 @@ import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { isDataUpdateAvailable } from '@/data/quranData';
 import { createStyles } from './MainScreen.styles';
-
-const hasSpeech = HAS_SPEECH;
 import { MenuTileGrid, type MenuTile } from '@/components/MenuTileGrid';
 import { ShortcutsSheet } from '@/components/ShortcutsSheet';
 import { HAS_SPEECH, MENU_TOOLS } from '@/data/menuTools';
@@ -30,6 +28,7 @@ import { ThreeMonthsCard } from '@/components/ThreeMonthsCard';
 import { FastQuestionCard } from '@/components/FastQuestionCard';
 import { UpdateReadyBanner } from '@/components/UpdateReadyBanner';
 
+const hasSpeech = HAS_SPEECH;
 
 /** The new data prompt is shown once per app launch, not every time the main screen opens */
 let dataUpdatePromptShown = false;
@@ -144,6 +143,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                     style={styles.heroCard}
                     onPress={() => onNavigate('Home')}
                     activeOpacity={0.85}
+                    accessibilityRole="button"
                 >
                     <View style={styles.heroIconWrap}>
                         <BookOpen size={24} color={theme.featuredIcon} />
