@@ -74,6 +74,7 @@ export const PartActionModal: React.FC<PartActionModalProps> = ({
                                         <AppButton
                                             title="-"
                                             onPress={() => onUpdatePages(localPages - 1)}
+                                            accessibilityLabel={t('hatimDetailScreen.onePageLess')}
                                             variant="secondary"
                                             shape="circle"
                                             size="small"
@@ -85,6 +86,8 @@ export const PartActionModal: React.FC<PartActionModalProps> = ({
                                             style={styles.progressInput}
                                             value={String(localPages)}
                                             keyboardType="number-pad"
+                                            selectTextOnFocus
+                                            accessibilityLabel={t('hatimDetailScreen.pagesReadLabel')}
                                             onChangeText={(val) => {
                                                 const n = parseInt(val, 10);
                                                 if (!isNaN(n)) onUpdatePages(n);
@@ -95,6 +98,7 @@ export const PartActionModal: React.FC<PartActionModalProps> = ({
                                         <AppButton
                                             title="+"
                                             onPress={() => onUpdatePages(localPages + 1)}
+                                            accessibilityLabel={t('hatimDetailScreen.onePageMore')}
                                             variant="secondary"
                                             shape="circle"
                                             size="small"

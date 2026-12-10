@@ -661,7 +661,11 @@
     "lockHatim": "Lock Hatim (Read-Only)",
     "deadlineLabel": "Deadline",
     "selectDateTime": "Select Date and Time",
-    "update": "Update"
+    "update": "Update",
+    "partA11y": "Juz {{number}}, {{state}}",
+    "pagesReadLabel": "Pages read",
+    "onePageLess": "One page less",
+    "onePageMore": "One page more"
   },
   "hatimScreen": {
     "visibilityLabel": "Who sees this hatim",

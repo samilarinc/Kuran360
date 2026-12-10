@@ -42,6 +42,8 @@ export const HatimPartsGrid: React.FC<HatimPartsGridProps> = ({
                     // Someone else's part sits on the grey text color, so its writing takes the page color to stay readable in every theme
                     const takenByOther = !!part.claimedById && !part.isCompleted && part.claimedById !== currentUserId;
                     const onColor = takenByOther ? theme.background : theme.headerText;
+                    const claimant = part.claimedById === currentUserId ? (currentUserDisplayName || t('hatimDetailScreen.me')) : (part.claimedByName || t('hatimDetailScreen.available'));
+                    const state = part.isCompleted ? `${claimant}, ${t('hatimDetailScreen.statusCompleted')}` : claimant;
                     return (
                     <TouchableOpacity
                         key={part.partNumber}
@@ -60,6 +62,8 @@ export const HatimPartsGrid: React.FC<HatimPartsGridProps> = ({
                         ]}
                         onPress={() => onPartPress(part)}
                         disabled={actionLoading === part.partNumber}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('hatimDetailScreen.partA11y', { number: part.partNumber, state })}
                     >
                         {actionLoading === part.partNumber ? (
                             <ActivityIndicator size="small" color={onColor} />
@@ -69,7 +73,7 @@ export const HatimPartsGrid: React.FC<HatimPartsGridProps> = ({
                                     {part.partNumber}
                                 </Text>
                                 <Text style={[styles.partClaimant, { color: part.claimedById ? onColor + 'CC' : theme.textSecondary, fontSize: claimantFontSize }]} numberOfLines={1}>
-                                    {part.claimedById === currentUserId ? (currentUserDisplayName || t('hatimDetailScreen.me')) : (part.claimedByName || t('hatimDetailScreen.available'))}
+                                    {claimant}
                                 </Text>
                                 {part.claimedById && !part.isCompleted && (
                                     <ProgressBar
