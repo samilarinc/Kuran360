@@ -54,10 +54,10 @@ export const AVAILABLE_RECITERS: Reciter[] = [
 /**
  * Reciter of new installs (an existing user's saved choice is kept).
  * Word-by-word highlighting only works for reciters with a public/wordTimings/<id>.json file (built by
- * scripts/build_word_timings.py); today that is only 'sudais'. Switch the default to an EveryAyah reciter only
- * after its timings are built and deployed, or new installs lose word highlighting.
+ * scripts/build_word_timings.py); today that is 'sudais' and 'ea_alafasy'. Only switch the default to a reciter
+ * whose timings are built and deployed, or new installs lose word highlighting.
  */
-export const DEFAULT_RECITER_ID = 'sudais';
+export const DEFAULT_RECITER_ID = 'ea_alafasy';
 
 /** The same voice served from kuran360.com, for players that can only reach kuran360.com (older Android Auto builds) */
 export const KURAN360_COUNTERPART: Record<string, string> = {
