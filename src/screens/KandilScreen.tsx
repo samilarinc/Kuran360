@@ -32,8 +32,11 @@ const wishSize = (length: number) => {
     return { fontSize, lineHeight: Math.round(fontSize * 1.5) };
 };
 
-/** The dua the Prophet taught for the Kadir night (Tirmizî, Daavât 84) */
-const QADR_DUA_ARABIC = 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي';
+/** The duas shown on a night: the Kadir night dua (Tirmizî, Daavât 84) and the one the Prophet made when Recep began (Ahmed b. Hanbel, Müsned, I, 259) */
+const DUAS: Partial<Record<SpecialDayId, { arabic: string; prefix: string }>> = {
+    regaib: { arabic: 'اللَّهُمَّ بَارِكْ لَنَا فِي رَجَبٍ وَشَعْبَانَ وَبَلِّغْنَا رَمَضَانَ', prefix: 'threeMonthsDua' },
+    qadr: { arabic: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي', prefix: 'qadrDua' },
+};
 
 const ARABIC_FONT = ARABIC_FONT_OPTIONS.find(f => f.id === 'amiri')!.boldFamily;
 
@@ -139,13 +142,13 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
                     </>
                 )}
 
-                {id === 'qadr' && (
+                {DUAS[id] && (
                     <>
-                        <Text style={common.groupLabel}>{t('threeMonths.qadrDuaTitle')}</Text>
+                        <Text style={common.groupLabel}>{t(`threeMonths.${DUAS[id]!.prefix}Title`)}</Text>
                         <View style={[styles.dua, common.mbLg]}>
-                            <Text style={styles.duaArabic}>{QADR_DUA_ARABIC}</Text>
-                            <Text style={styles.duaReading}>{t('threeMonths.qadrDuaReading')}</Text>
-                            <Text style={styles.duaMeaning}>{t('threeMonths.qadrDuaMeaning')}</Text>
+                            <Text style={styles.duaArabic}>{DUAS[id]!.arabic}</Text>
+                            <Text style={styles.duaReading}>{t(`threeMonths.${DUAS[id]!.prefix}Reading`)}</Text>
+                            <Text style={styles.duaMeaning}>{t(`threeMonths.${DUAS[id]!.prefix}Meaning`)}</Text>
                         </View>
                     </>
                 )}

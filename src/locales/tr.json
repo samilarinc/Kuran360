@@ -1681,6 +1681,7 @@
       {
         "date": "10 Aralık 2026",
         "bullets": [
+          "Regaib Kandili sayfasında Peygamberimizin üç aylar duası",
           "Hatim sayfasında en altta gereksiz boşluk kalmıyor; hatim sayfaları artık tam kare",
           "Hata bildirimi paneli telefon tuşlarına binmiyor, yazarken zıplamıyor",
           "Kandil kartı uzun mesajlarda da sığıyor",
@@ -3512,6 +3513,9 @@
     "qadrDuaTitle": "Kadir Gecesi duası",
     "qadrDuaReading": "Allâhümme inneke afüvvün tühibbü'l-afve fa'fü annî",
     "qadrDuaMeaning": "Allah'ım, sen affedicisin, affetmeyi seversin; beni affet.",
+    "threeMonthsDuaTitle": "Üç aylar duası",
+    "threeMonthsDuaReading": "Allâhümme bârik lenâ fî Receb ve Şa'bân ve belliğnâ Ramazân",
+    "threeMonthsDuaMeaning": "Allah'ım, Receb ve Şaban ayını bizim için bereketli kıl ve bizi Ramazan'a ulaştır.",
     "dhikr": "Zikirmatik",
     "cardTitle": "Tebrik kartı",
     "cardShare": "Kartı paylaş",

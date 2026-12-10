@@ -1684,6 +1684,7 @@
       {
         "date": "December 10, 2026",
         "bullets": [
+          "The Regaib Kandili page has the Prophet's dua for the three holy months",
           "The Hatim page no longer has extra empty space at the bottom; juz tiles are now perfectly square",
           "The bug report panel no longer overlaps the phone buttons or jumps while typing",
           "The kandil card fits long messages too",
@@ -3520,6 +3521,9 @@
     "qadrDuaTitle": "The dua of Laylat al-Qadr",
     "qadrDuaReading": "Allahumma innaka 'afuwwun tuhibbul-'afwa fa'fu 'anni",
     "qadrDuaMeaning": "O Allah, You are Pardoning and love to pardon, so pardon me.",
+    "threeMonthsDuaTitle": "The dua of the three holy months",
+    "threeMonthsDuaReading": "Allahumma barik lana fi Rajab wa Sha'ban wa ballighna Ramadan",
+    "threeMonthsDuaMeaning": "O Allah, bless us in Rajab and Sha'ban, and let us reach Ramadan.",
     "dhikr": "Dhikr counter",
     "cardTitle": "Greeting card",
     "cardShare": "Share the card",
