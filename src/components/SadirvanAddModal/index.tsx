@@ -41,9 +41,13 @@ export const SadirvanAddModal: React.FC<SadirvanAddModalProps> = ({ visible, uid
     const [center, setCenter] = useState<MapPoint>(start);
     const [point, setPoint] = useState<MapPoint>(start);
     const [name, setName] = useState('');
-    const [nameTouched, setNameTouched] = useState(false);
+    // Typed by the user: picking a mosque no longer fills the name in
+    const nameTouched = useRef(false);
     const [mosques, setMosques] = useState<NearbyMosque[]>([]);
     const [mosque, setMosque] = useState<LinkedMosque | null>(null);
+    // For the lookup callback, which outlives the render it started in
+    const mosqueRef = useRef<LinkedMosque | null>(null);
+    mosqueRef.current = mosque;
     const [existing, setExisting] = useState<Sadirvan[]>([]);
     const [saving, setSaving] = useState(false);
     const lookedUp = useRef<MapPoint | null>(null);
@@ -53,7 +57,7 @@ export const SadirvanAddModal: React.FC<SadirvanAddModalProps> = ({ visible, uid
         setCenter(start);
         setPoint(start);
         setName('');
-        setNameTouched(false);
+        nameTouched.current = false;
         setMosque(null);
         setMosques([]);
         setExisting([]);
@@ -77,15 +81,25 @@ export const SadirvanAddModal: React.FC<SadirvanAddModalProps> = ({ visible, uid
         const timer = setTimeout(() => {
             lookedUp.current = point;
             fetchNearby(point, DUPLICATE_RADIUS_M).then(setExisting).catch(() => setExisting([]));
-            fetchNearbyMosques(point).then(setMosques).catch(() => setMosques([]));
+            fetchNearbyMosques(point)
+                .then(found => {
+                    setMosques(found);
+                    // The pin moved away from the linked mosque: unlink it (and drop the name it filled in)
+                    const linked = mosqueRef.current;
+                    if (linked && !found.some(m => m.osmId === linked.osmId)) pickMosque(null);
+                })
+                .catch(() => setMosques([]));
         }, LOOKUP_DELAY_MS);
         return () => clearTimeout(timer);
+        // pickMosque reads refs, setters and t, so an earlier render's copy is as good as the latest
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [visible, point]);
 
-    const pickMosque = (picked: LinkedMosque | null) => {
+    function pickMosque(picked: LinkedMosque | null) {
+        mosqueRef.current = picked;
         setMosque(picked);
-        if (!nameTouched) setName(picked ? t('sadirvan.defaultName', { mosque: picked.name }) : '');
-    };
+        if (!nameTouched.current) setName(picked ? t('sadirvan.defaultName', { mosque: picked.name }) : '');
+    }
 
     const locate = async () => {
         const here = await getCurrentPoint(true).catch(() => null);
@@ -175,7 +189,7 @@ export const SadirvanAddModal: React.FC<SadirvanAddModalProps> = ({ visible, uid
                             value={name}
                             onChangeText={value => {
                                 setName(value);
-                                setNameTouched(true);
+                                nameTouched.current = true;
                             }}
                             maxLength={MAX_NAME_LENGTH}
                             placeholder={t('sadirvan.namePlaceholder')}
