@@ -16,7 +16,12 @@ export const ChecklistItem: React.FC<ChecklistItemProps> = ({ checked, onToggle,
 
     return (
         <View style={[common.listItem, style]}>
-            <TouchableOpacity style={[common.rowFill, common.gapMd]} onPress={onToggle}>
+            <TouchableOpacity
+                style={[common.rowFill, common.gapMd]}
+                onPress={onToggle}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked }}
+            >
                 <View style={[common.checkbox, checked && common.selected]}>
                     {checked && <Text style={common.checkmark}>✓</Text>}
                 </View>
