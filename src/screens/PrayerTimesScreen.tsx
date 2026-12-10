@@ -19,14 +19,17 @@ import {
     PrayerStatus,
     detectPrayerLocation,
     fetchPrayerTimes,
+    findPrayerDay,
     findPrayerLocation,
     formatCountdown,
     formatLocationName,
     formatPrayerDate,
+    getNotificationSettings,
     getPrayerStatus,
     isPrayerNotificationSupported,
     setTravelMode,
 } from '@/services/prayerTimes';
+import { fastingCountdownKind, isFastingDay } from '@/utils/fasting';
 import { createStyles } from './PrayerTimesScreen.styles';
 
 
@@ -34,7 +37,7 @@ import { createStyles } from './PrayerTimesScreen.styles';
 const toHHMM = (date: Date) => `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 
 /** Ticks every second on its own so the rest of the screen doesn't re-render with it. */
-const Countdown: React.FC<{ status: PrayerStatus }> = ({ status }) => {
+const Countdown: React.FC<{ status: PrayerStatus; label: string }> = ({ status, label }) => {
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
     const [now, setNow] = useState(Date.now());
@@ -52,9 +55,7 @@ const Countdown: React.FC<{ status: PrayerStatus }> = ({ status }) => {
 
     return (
         <View style={styles.countdownBlock}>
-            <Text style={styles.countdownLabel}>
-                {t('prayerTimesScreen.timeRemaining', { label: t(`prayerTimesScreen.prayers.${nextKey}`) })}
-            </Text>
+            <Text style={styles.countdownLabel}>{label}</Text>
             <Text style={styles.countdown}>{formatCountdown(end - now)}</Text>
             <ProgressBar progress={progress} height={6} trackColor="rgba(255,255,255,0.25)" fillColor="#FFF" style={styles.heroProgress} />
             <View style={styles.heroProgressLabels}>
@@ -75,6 +76,8 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
     const [now, setNow] = useState(new Date());
     const [locating, setLocating] = useState(false);
     const [showLocationPicker, setShowLocationPicker] = useState(false);
+    // Fasting mode lives in the notification settings, which may change while this screen is open below them
+    const [fastingMode, setFastingMode] = useState(false);
 
     const location = findPrayerLocation(settings.prayerLocation?.id);
 
@@ -98,7 +101,21 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
         return () => clearInterval(timer);
     }, []);
 
+    useEffect(() => {
+        const load = () => getNotificationSettings().then(saved => setFastingMode(saved.fasting.mode)).catch(() => { });
+        load();
+        return navigation.addListener('focus', load);
+    }, [navigation]);
+
     const status = useMemo(() => (times ? getPrayerStatus(times, now) : null), [times, now]);
+    // On a fasting day the countdown to imsak and akşam reads sahur and iftar (the day counted down to decides)
+    const fastingKind = status && times
+        ? fastingCountdownKind(status.nextIndex, isFastingDay(findPrayerDay(times, status.nextAt)?.hicri, fastingMode))
+        : null;
+    const countdownLabel = !status ? ''
+        : fastingKind === 'iftar' ? t('prayerTimesScreen.untilIftar')
+            : fastingKind === 'sahur' ? t('prayerTimesScreen.untilSahur')
+                : t('prayerTimesScreen.timeRemaining', { label: t(`prayerTimesScreen.prayers.${PRAYER_KEYS[status.nextIndex]}`) });
 
     const selectLocation = (selected: PrayerLocation) => {
         updateSettings({
@@ -183,7 +200,7 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
                     <Text style={styles.dateText}>{formatPrayerDate(now, i18n.language)}</Text>
                     {today && <Text style={styles.hicriText}>{today.hicri}</Text>}
 
-                    {status && <Countdown status={status} />}
+                    {status && <Countdown status={status} label={countdownLabel} />}
                 </View>
 
                 {loadFailed && !times && (

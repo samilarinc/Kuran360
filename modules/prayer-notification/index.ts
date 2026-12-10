@@ -14,6 +14,11 @@ export interface PrayerNotificationConfig {
     /** Short labels before the ongoing notification's countdown, imsak first ("Öğlene"); the widgets keep `untilFormat` */
     untilShort: string[];
     /**
+     * On fasting days (Ramadan, or every day in fasting mode) the countdown to imsak and akşam is labelled as sahur and
+     * iftar instead: the full title in place of `untilFormat` and the short label in place of `untilShort`
+     */
+    fastingUntil?: { sahur: string; iftar: string; sahurShort: string; iftarShort: string };
+    /**
      * Per prayer, imsak first: alert when its time begins, and/or `before` minutes earlier (0 = no),
      * with `sound`: 'default', 'vibrate', 'silent' or a file name from importSound. Cuma, sahur and
      * iftar alerts use öğle's, imsak's and akşam's sound.
@@ -58,8 +63,8 @@ export interface PrayerNotificationConfig {
         /** Closes the full-screen alert and stops the morning alarm */
         dismiss: string;
     };
-    /** Upcoming days; `times` are the six "HH:mm" times, `info` the Hijri date under them */
-    days: { date: string; times: string[]; info: string; ramadan: boolean }[];
+    /** Upcoming days; `times` are the six "HH:mm" times, `info` the Hijri date under them; `fasting`: Ramadan, or fasting mode on */
+    days: { date: string; times: string[]; info: string; ramadan: boolean; fasting?: boolean }[];
 }
 
 interface PrayerNotificationModule {
@@ -90,7 +95,7 @@ interface PrayerNotificationModule {
 }
 
 /** What the home screen widgets need: the times part of PrayerNotificationConfig. */
-export type PrayerWidgetData = Pick<PrayerNotificationConfig, 'location' | 'labels' | 'untilFormat' | 'days'>;
+export type PrayerWidgetData = Pick<PrayerNotificationConfig, 'location' | 'labels' | 'untilFormat' | 'days' | 'fastingUntil'>;
 
 /** What the verse widgets show: a pool they go through (a new verse each prayer time or tap), or one fixed verse. */
 export interface PrayerWidgetVerses {

@@ -52,7 +52,8 @@ enum PrayerLiveActivity {
     func time(_ index: Int, _ at: Int64) -> PrayerActivityTime {
       let c = PrayerTime.calendar.dateComponents([.hour, .minute], from: PrayerTime.date(at))
       return PrayerActivityTime(
-        label: config.labels[index], time: String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0), at: PrayerTime.date(at))
+        label: config.labels[index], time: String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0), at: PrayerTime.date(at),
+        title: prayerFastingUntil(config, nextIndex: index, nextAt: at, short: false))
     }
     return PrayerActivityAttributes.ContentState(
       location: config.location,

@@ -224,7 +224,7 @@ object PrayerWidgets {
         setViewVisibility(R.id.widget_label, View.VISIBLE)
         setViewVisibility(R.id.widget_countdown, View.VISIBLE)
         setViewVisibility(R.id.widget_empty, View.GONE)
-        setTextViewText(R.id.widget_label, times.config.labels[times.state.nextIndex])
+        setTextViewText(R.id.widget_label, PrayerNotifier.fastingUntil(times.config, times.state, true) ?: times.config.labels[times.state.nextIndex])
         startCountdown(this, R.id.widget_countdown, times.state.nextAt, now)
       }
       setOnClickPendingIntent(R.id.widget_root, openAppIntent(context, "prayer-times"))
@@ -242,7 +242,7 @@ object PrayerWidgets {
     views.setViewVisibility(R.id.widget_times_empty, if (times == null) View.VISIBLE else View.GONE)
     if (times == null) return
     val (config, state) = times.config to times.state
-    views.setTextViewText(R.id.widget_next_label, config.untilFormat.replace("%s", config.labels[state.nextIndex]))
+    views.setTextViewText(R.id.widget_next_label, PrayerNotifier.untilTitle(config, state))
     startCountdown(views, R.id.widget_times_countdown, state.nextAt, now)
     views.setTextViewTextSize(R.id.widget_next_label, TypedValue.COMPLEX_UNIT_DIP, TIMES_LABEL_SIZE * minOf(scale, TIMES_LABEL_MAX_SCALE))
     views.setTextViewTextSize(R.id.widget_times_countdown, TypedValue.COMPLEX_UNIT_DIP, TIMES_COUNTDOWN_SIZE * scale)

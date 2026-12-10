@@ -66,8 +66,14 @@ private val CELL_IDS = intArrayOf(R.id.prayer_cell_0, R.id.prayer_cell_1, R.id.p
 private val LABEL_IDS = intArrayOf(R.id.prayer_label_0, R.id.prayer_label_1, R.id.prayer_label_2, R.id.prayer_label_3, R.id.prayer_label_4, R.id.prayer_label_5)
 private val TIME_IDS = intArrayOf(R.id.prayer_time_0, R.id.prayer_time_1, R.id.prayer_time_2, R.id.prayer_time_3, R.id.prayer_time_4, R.id.prayer_time_5)
 
-/** One day of the config: "yyyy-MM-dd", six "HH:mm" times, the date line shown under them and whether it is in Ramadan. */
-internal class Day(val date: String, val times: List<String>, val info: String, val ramadan: Boolean)
+/**
+ * One day of the config: "yyyy-MM-dd", six "HH:mm" times, the date line shown under them, whether it is in Ramadan
+ * and whether it is a fasting day (Ramadan, or fasting mode on).
+ */
+internal class Day(val date: String, val times: List<String>, val info: String, val ramadan: Boolean, val fasting: Boolean = false)
+
+/** The countdown's titles on fasting days: to imsak as sahur, to akşam as iftar; full and short ("İftara kalan", "İftara"). */
+internal class FastingUntil(val sahur: String, val iftar: String, val sahurShort: String, val iftarShort: String)
 
 /** A kandil or blessed-day reminder, due at epoch millis `at`, with its translated title and text. */
 internal class Reminder(val at: Long, val title: String, val text: String)
@@ -143,6 +149,8 @@ internal class Config(
   val ongoingStyle: OngoingStyle,
   /** Short labels before the countdown, imsak first ("Öğlene"); empty in a config saved before they existed */
   val untilShort: List<String>,
+  /** Sahur and iftar titles for the countdown on fasting days; null in a config saved before they existed */
+  val fastingUntil: FastingUntil?,
   /** Per prayer: alert when its time begins */
   val alertAt: BooleanArray,
   /** Per prayer: also alert this many minutes before (0 = no) */
@@ -328,7 +336,7 @@ object PrayerNotifier {
       val d = daysArr.getJSONObject(i)
       val times = d.getJSONArray("times").let { arr -> List(arr.length()) { arr.getString(it) } }
       require(times.size == PRAYER_COUNT) { "Expected $PRAYER_COUNT times" }
-      val day = Day(d.getString("date"), times, d.optString("info"), d.optBoolean("ramadan"))
+      val day = Day(d.getString("date"), times, d.optString("info"), d.optBoolean("ramadan"), d.optBoolean("fasting"))
       days[day.date] = day
     }
     val alerts = obj.optJSONArray("alerts")
@@ -351,6 +359,9 @@ object PrayerNotifier {
       ongoing = obj.optBoolean("ongoing", true),
       ongoingStyle = OngoingStyle.parse(obj.optString("ongoingStyle"), obj.optBoolean("collapsedTimes")),
       untilShort = obj.optJSONArray("untilShort")?.let { arr -> List(arr.length()) { arr.getString(it) } }.orEmpty(),
+      fastingUntil = obj.optJSONObject("fastingUntil")?.let {
+        FastingUntil(it.optString("sahur"), it.optString("iftar"), it.optString("sahurShort"), it.optString("iftarShort"))
+      },
       alertAt = BooleanArray(PRAYER_COUNT) { alerts?.optJSONObject(it)?.optBoolean("atTime") ?: false },
       alertBefore = IntArray(PRAYER_COUNT) { alerts?.optJSONObject(it)?.optInt("before") ?: 0 },
       alertSound = List(PRAYER_COUNT) { alerts?.optJSONObject(it)?.optString("sound").orEmpty().ifEmpty { "default" } },
@@ -453,6 +464,26 @@ object PrayerNotifier {
     return State(today, currentDate, currentIndex, nextIndex, nextAt, inKerahat, refreshAt)
   }
 
+  /**
+   * On a fasting day the countdown to imsak is the time left for sahur and the one to akşam the time to iftar:
+   * their title (`short`: the short label), or null when the countdown runs to another prayer or the day isn't one.
+   * The day is the one the countdown runs to, so after yatsı tomorrow's imsak decides.
+   */
+  internal fun fastingUntil(config: Config, state: State, short: Boolean): String? {
+    val labels = config.fastingUntil ?: return null
+    if (config.days[dateKey(startOfDay(state.nextAt))]?.fasting != true) return null
+    val label = when (state.nextIndex) {
+      IMSAK -> if (short) labels.sahurShort else labels.sahur
+      AKSAM -> if (short) labels.iftarShort else labels.iftar
+      else -> null
+    }
+    return label?.takeIf { it.isNotBlank() }
+  }
+
+  /** The countdown's title: "Akşam vaktine kalan", or "İftara kalan" on a fasting day */
+  internal fun untilTitle(config: Config, state: State) =
+    fastingUntil(config, state, false) ?: config.untilFormat.replace("%s", config.labels[state.nextIndex])
+
   // --- Kaza tracking ---
 
   private fun prayerKey(date: String, index: Int) = "$date:$index"
@@ -552,7 +583,7 @@ object PrayerNotifier {
 
   /** "İkindiye", the countdown, the kerahat note and the location (the one-line layout has no location) */
   private fun bindHeader(context: Context, views: RemoteViews, config: Config, state: State, now: Long) {
-    val label = config.untilShort.getOrNull(state.nextIndex) ?: config.untilFormat.replace("%s", config.labels[state.nextIndex])
+    val label = fastingUntil(config, state, true) ?: config.untilShort.getOrNull(state.nextIndex) ?: untilTitle(config, state)
     views.setTextViewText(R.id.prayer_next_label, label)
     views.setChronometer(R.id.prayer_countdown, SystemClock.elapsedRealtime() + (state.nextAt - now), null, true)
     views.setChronometerCountDown(R.id.prayer_countdown, true)
@@ -616,7 +647,7 @@ object PrayerNotifier {
     builder
       .setSmallIcon(R.drawable.ic_stat_prayer)
       .setColor(context.getColor(R.color.notification_accent))
-      .setContentTitle(config.untilFormat.replace("%s", config.labels[state.nextIndex]))
+      .setContentTitle(untilTitle(config, state))
       .setContentText(config.location)
       .setStyle(Notification.DecoratedCustomViewStyle())
       .setCustomContentView(collapsed)

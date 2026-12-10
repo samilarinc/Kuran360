@@ -25,4 +25,6 @@ struct PrayerActivityTime: Codable, Hashable {
   /// "HH:mm"
   var time: String
   var at: Date
+  /// The title above its countdown when it isn't `untilFormat` with the name: "İftara kalan" on a fasting day
+  var title: String? = nil
 }

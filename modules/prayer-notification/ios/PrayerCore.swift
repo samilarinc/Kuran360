@@ -32,12 +32,22 @@ enum PrayerCoreError: Error {
   case invalid(String)
 }
 
-/// One day of the config: "yyyy-MM-dd", six "HH:mm" times, the date line shown under them and whether it is in Ramadan.
+/// One day of the config: "yyyy-MM-dd", six "HH:mm" times, the date line shown under them, whether it is in Ramadan
+/// and whether it is a fasting day (Ramadan, or fasting mode on).
 struct PrayerDay {
   let date: String
   let times: [String]
   let info: String
   let ramadan: Bool
+  var fasting: Bool = false
+}
+
+/// The countdown's titles on fasting days: to imsak as sahur, to akşam as iftar; full and short ("İftara kalan", "İftara").
+struct PrayerFastingUntil {
+  let sahur: String
+  let iftar: String
+  let sahurShort: String
+  let iftarShort: String
 }
 
 /// A kandil or blessed-day reminder, due at epoch millis `at`, with its translated title and text.
@@ -67,6 +77,8 @@ struct PrayerConfig {
   let location: String
   let labels: [String]
   let untilFormat: String
+  /// Sahur and iftar titles for the countdown on fasting days; nil in a config saved before they existed
+  var fastingUntil: PrayerFastingUntil? = nil
   let ongoing: Bool
   /// Per prayer: alert when its time begins
   let alertAt: [Bool]
@@ -145,7 +157,7 @@ func parsePrayerConfig(_ json: String) throws -> PrayerConfig {
     guard let date = d["date"] as? String, let times = stringArray(d["times"]), times.count == PRAYER_COUNT else {
       throw PrayerCoreError.invalid("Expected \(PRAYER_COUNT) times")
     }
-    days[date] = PrayerDay(date: date, times: times, info: optString(d, "info"), ramadan: optBool(d, "ramadan"))
+    days[date] = PrayerDay(date: date, times: times, info: optString(d, "info"), ramadan: optBool(d, "ramadan"), fasting: optBool(d, "fasting"))
   }
   guard let location = obj["location"] as? String, let untilFormat = obj["untilFormat"] as? String else {
     throw PrayerCoreError.invalid("No location")
@@ -157,6 +169,10 @@ func parsePrayerConfig(_ json: String) throws -> PrayerConfig {
   let cuma = obj["cuma"] as? [String: Any]
   let kaza = obj["kaza"] as? [String: Any]
   let fasting = obj["fasting"] as? [String: Any]
+  let fastingUntil = (obj["fastingUntil"] as? [String: Any]).map {
+    PrayerFastingUntil(
+      sahur: optString($0, "sahur"), iftar: optString($0, "iftar"), sahurShort: optString($0, "sahurShort"), iftarShort: optString($0, "iftarShort"))
+  }
   let kerahat = obj["kerahat"] as? [String: Any]
   let reminders = ((obj["reminders"] as? [[String: Any]]) ?? []).compactMap { r -> PrayerReminder? in
     guard let at = r["at"] as? NSNumber, let title = r["title"] as? String else { return nil }
@@ -166,6 +182,7 @@ func parsePrayerConfig(_ json: String) throws -> PrayerConfig {
     location: location,
     labels: labels,
     untilFormat: untilFormat,
+    fastingUntil: fastingUntil,
     ongoing: optBool(obj, "ongoing", true),
     alertAt: (0..<PRAYER_COUNT).map { optBool(alert($0), "atTime") },
     alertBefore: (0..<PRAYER_COUNT).map { optInt(alert($0), "before") },
@@ -251,6 +268,27 @@ private func kerahatWindows(_ config: PrayerConfig, _ dayStart: Date, _ day: Pra
 }
 
 /// The countdown state at `now` (epoch millis); nil when there are no times for today (or tomorrow, after yatsı).
+/// On a fasting day the countdown to imsak is the time left for sahur and the one to akşam the time to iftar: their
+/// title (`short`: the short label), or nil when the countdown runs to another prayer or the day isn't one. The day
+/// is the one the countdown runs to, so after yatsı tomorrow's imsak decides.
+func prayerFastingUntil(_ config: PrayerConfig, nextIndex: Int, nextAt: Int64, short: Bool) -> String? {
+  guard let labels = config.fastingUntil,
+        config.days[PrayerTime.dateKey(PrayerTime.startOfDay(nextAt))]?.fasting == true else { return nil }
+  let label: String
+  switch nextIndex {
+  case PRAYER_IMSAK: label = short ? labels.sahurShort : labels.sahur
+  case PRAYER_AKSAM: label = short ? labels.iftarShort : labels.iftar
+  default: return nil
+  }
+  return label.trimmingCharacters(in: .whitespaces).isEmpty ? nil : label
+}
+
+/// The countdown's title: "Akşam vaktine kalan", or "İftara kalan" on a fasting day
+func prayerUntilTitle(_ config: PrayerConfig, nextIndex: Int, nextAt: Int64) -> String {
+  prayerFastingUntil(config, nextIndex: nextIndex, nextAt: nextAt, short: false)
+    ?? config.untilFormat.replacingOccurrences(of: "%s", with: config.labels[nextIndex])
+}
+
 func computePrayerState(_ config: PrayerConfig, _ now: Int64) -> PrayerState? {
   let todayStart = PrayerTime.startOfDay(now)
   let tomorrowStart = PrayerTime.startOfDay(now, 1)

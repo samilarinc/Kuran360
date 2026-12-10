@@ -12,7 +12,7 @@ private extension ActivityViewContext where Attributes == PrayerActivityAttribut
   /// The prayer counted down to now
   var target: PrayerActivityTime { isStale ? state.after : state.next }
 
-  var title: String { state.untilFormat.replacingOccurrences(of: "%s", with: target.label) }
+  var title: String { target.title ?? state.untilFormat.replacingOccurrences(of: "%s", with: target.label) }
 }
 
 /// Counts down to `target`; timer texts tick on their own, without updates from the app.

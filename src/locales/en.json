@@ -274,6 +274,8 @@
       "yatsi": "Isha"
     },
     "timeRemaining": "Time until {{label}}",
+    "untilIftar": "Time until iftar",
+    "untilSahur": "Time until suhoor",
     "selectLocation": "Select Location",
     "searchPlaceholder": "Search city or district...",
     "now": "Now",
@@ -2912,6 +2914,10 @@
       "ikindi": "Asr in",
       "aksam": "Maghrib in",
       "yatsi": "Isha in"
+    },
+    "untilShortFasting": {
+      "sahur": "Suhoor in",
+      "iftar": "Iftar in"
     },
     "appOnly": "Notifications are only available in the Android and iPhone apps.",
     "permissionTitle": "Notification permission needed",

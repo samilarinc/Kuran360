@@ -9,6 +9,7 @@ import locations from '@/data/locations.json';
 import { getDistanceKm } from '@/utils/qibla';
 import { PlannedReminder, SpecialDayReminderSettings, planSpecialDayReminders } from '@/utils/specialDayReminders';
 import { learnMonthStarts } from '@/utils/hijriCalendar';
+import { isFastingDay, isRamadanDay } from '@/utils/fasting';
 import { PrayerNotification, PrayerNotificationConfig, PrayerWidgetData } from '../../modules/prayer-notification';
 
 /** Prayer times data: one JSON file per location (Diyanet times), downloaded from kuran360.com and cached. */
@@ -435,8 +436,11 @@ export const formatLocationName = (location: { cityName: string; districtName?: 
 const isoDate = (date: Date) =>
     `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
-/** The times part of the native config, from yesterday on: what both the notifications and the widgets need. */
-const buildTimesData = (location: PrayerLocation, times: PrayerTime[], t: TFunction): PrayerWidgetData => {
+/**
+ * The times part of the native config, from yesterday on: what both the notifications and the widgets need.
+ * In fasting mode every day is a fasting day, whose countdown to imsak and akşam reads sahur and iftar.
+ */
+const buildTimesData = (location: PrayerLocation, times: PrayerTime[], t: TFunction, fastingMode: boolean): PrayerWidgetData => {
     const year = dataYear(times);
     const todayIndex = dayOfYear(new Date());
     const days = times
@@ -448,14 +452,20 @@ const buildTimesData = (location: PrayerLocation, times: PrayerTime[], t: TFunct
                 times: PRAYER_KEYS.map(key => day[key]),
                 // Only the Hijri date: the phone already shows the Gregorian one
                 info: day.hicri,
-                // The Hijri date text is always Turkish ("12 Ramazan 1448")
-                ramadan: day.hicri.includes('Ramazan'),
+                ramadan: isRamadanDay(day.hicri),
+                fasting: isFastingDay(day.hicri, fastingMode),
             };
         });
     return {
         location: formatLocationName(location),
         labels: PRAYER_KEYS.map(key => t(`prayerTimesScreen.prayers.${key}`)),
         untilFormat: t('prayerNotifications.ongoingUntil', { label: '%s' }),
+        fastingUntil: {
+            sahur: t('prayerTimesScreen.untilSahur'),
+            iftar: t('prayerTimesScreen.untilIftar'),
+            sahurShort: t('prayerNotifications.untilShortFasting.sahur'),
+            iftarShort: t('prayerNotifications.untilShortFasting.iftar'),
+        },
         days,
     };
 };
@@ -540,7 +550,7 @@ export const syncPrayerNotifications = async (location: PrayerLocation, t: TFunc
     if (!PrayerNotification) return;
     const settings = await getNotificationSettings();
     const times = await fetchPrayerTimes(location);
-    const timesData = buildTimesData(location, times, t);
+    const timesData = buildTimesData(location, times, t, settings.fasting.mode);
     await PrayerNotification.setWidgetData(JSON.stringify(timesData));
     if (!hasAnyNotification(settings)) {
         await PrayerNotification.stop();

@@ -268,7 +268,8 @@ private struct CountdownView: View {
       let size = min(geo.size.height, geo.size.width * 0.6)
       VStack(spacing: size * 0.04) {
         if let times = entry.times {
-          Text(times.config.labels[times.state.nextIndex])
+          Text(prayerFastingUntil(times.config, nextIndex: times.state.nextIndex, nextAt: times.state.nextAt, short: true)
+            ?? times.config.labels[times.state.nextIndex])
             .font(.system(size: size * 0.16))
             .foregroundStyle(colors.secondary)
             .lineLimit(1)
@@ -342,7 +343,7 @@ private struct TimesPart: View {
   private func header(_ times: WidgetTimes, _ scale: CGFloat) -> some View {
     let config = times.config
     return HStack(alignment: .firstTextBaseline) {
-      Text(config.untilFormat.replacingOccurrences(of: "%s", with: config.labels[times.state.nextIndex]))
+      Text(prayerUntilTitle(config, nextIndex: times.state.nextIndex, nextAt: times.state.nextAt))
         .font(.system(size: 13 * min(scale, TIMES_LABEL_MAX_SCALE)))
         .foregroundStyle(colors.secondary)
         .lineLimit(1)
