@@ -59,6 +59,7 @@ export const SettingItem: React.FC<SettingItemProps> = ({
                 onValueChange={onValueChange}
                 disabled={disabled}
                 theme={theme}
+                accessibilityLabel={title}
             />
         </View>
     );

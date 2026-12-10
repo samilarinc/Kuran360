@@ -9,13 +9,16 @@ interface ModernSwitchProps {
     onValueChange: (value: boolean) => void;
     disabled?: boolean;
     theme: Theme;
+    /** What the switch turns on, for screen readers (the row's title) */
+    accessibilityLabel?: string;
 }
 
 export const ModernSwitch: React.FC<ModernSwitchProps> = ({
     value,
     onValueChange,
     disabled = false,
-    theme
+    theme,
+    accessibilityLabel,
 }) => {
     const styles = useThemedStyles(createStyles);
     const [animatedValue] = useState(new Animated.Value(value ? 1 : 0));
@@ -38,7 +41,8 @@ export const ModernSwitch: React.FC<ModernSwitchProps> = ({
         inputRange: [0, 1],
         outputRange: [
             disabled ? 'rgba(128, 128, 128, 0.25)' : 'rgba(128, 128, 128, 0.5)',
-            disabled ? 'rgba(86, 163, 90, 0.38)' : theme.primary
+            // The disabled look comes from modernSwitchDisabled's opacity
+            theme.primary
         ],
     });
 
@@ -63,6 +67,7 @@ export const ModernSwitch: React.FC<ModernSwitchProps> = ({
                 }}
                 thumbColor={value ? '#FFFFFF' : theme.text}
                 disabled={disabled}
+                accessibilityLabel={accessibilityLabel}
                 style={styles.webSwitch}
             />
         );
@@ -74,6 +79,9 @@ export const ModernSwitch: React.FC<ModernSwitchProps> = ({
             onPress={handlePress}
             disabled={disabled}
             style={styles.modernSwitchContainer}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: value, disabled }}
+            accessibilityLabel={accessibilityLabel}
         >
             <Animated.View
                 style={[
