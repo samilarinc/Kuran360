@@ -19,6 +19,8 @@ export const useCompassHeading = () => {
     const stopRef = useRef<(() => void) | null>(null);
     // Bumped on every start and stop, so a subscription that arrives after a newer start or a stop is dropped
     const generationRef = useRef(0);
+    // Set once the screen unmounts, so a start that comes in late (after a slow GPS fix) does nothing
+    const unmountedRef = useRef(false);
     const smoothedRef = useRef<number | null>(null);
 
     const push = useCallback((raw: number) => {
@@ -42,7 +44,7 @@ export const useCompassHeading = () => {
             push(trueHeading >= 0 ? trueHeading : magHeading),
         );
         // The screen closed (or the compass restarted) while the sensor was starting
-        if (generation !== generationRef.current) {
+        if (unmountedRef.current || generation !== generationRef.current) {
             subscription.remove();
             return;
         }
@@ -61,7 +63,7 @@ export const useCompassHeading = () => {
         const generation = generationRef.current;
         if (typeof OrientationEvent.requestPermission === 'function') {
             const result = await OrientationEvent.requestPermission();
-            if (generation !== generationRef.current) return;
+            if (unmountedRef.current || generation !== generationRef.current) return;
             if (result !== 'granted') {
                 setStatus('denied');
                 return;
@@ -98,6 +100,7 @@ export const useCompassHeading = () => {
     }, [push]);
 
     const start = useCallback(async () => {
+        if (unmountedRef.current) return;
         stop();
         smoothedRef.current = null;
         setHeading(null);
@@ -110,11 +113,17 @@ export const useCompassHeading = () => {
             }
         } catch (error) {
             console.error('Error starting compass:', error);
-            setStatus('unsupported');
+            if (!unmountedRef.current) setStatus('unsupported');
         }
     }, [stop, startWeb, startNative]);
 
-    useEffect(() => stop, [stop]);
+    useEffect(() => {
+        unmountedRef.current = false;
+        return () => {
+            unmountedRef.current = true;
+            stop();
+        };
+    }, [stop]);
 
     return { heading, status, start, stop };
 };
