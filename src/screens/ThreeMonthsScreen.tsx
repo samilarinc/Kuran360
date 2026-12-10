@@ -44,6 +44,14 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
             unfocus();
         };
     }, [navigation]);
+    // A screen kept open and awake (no focus or app state change) still moves on at midnight
+    const todayKey = today.toDateString();
+    useEffect(() => {
+        const next = new Date();
+        const untilMidnight = new Date(next.getFullYear(), next.getMonth(), next.getDate() + 1).getTime() - next.getTime();
+        const timer = setTimeout(() => setToday(new Date()), untilMidnight + 1000);
+        return () => clearTimeout(timer);
+    }, [todayKey]);
     // Out of season the screen still shows the coming one, so it opens from a shortcut or link any time
     const season = useMemo(() => seasonFor(today), [today]);
     const [state, setState] = useState<ThreeMonthsState | null>(null);
