@@ -302,6 +302,33 @@ export const createCommonStyles = (theme: Theme) => {
             marginTop: SPACING.sm,
             backgroundColor: theme.border,
         },
+
+        // Extended floating action button: a screen's main "add" action, bottom right over its list or map.
+        // Lists under it need common.fabClearance so their last row can scroll out from under it.
+        fab: {
+            position: 'absolute',
+            right: SPACING.lg,
+            bottom: SPACING.lg,
+            height: 52,
+            paddingLeft: SPACING.md,
+            paddingRight: SPACING.lg,
+            gap: SPACING.sm,
+            flexDirection: 'row',
+            borderRadius: 26,
+            justifyContent: 'center',
+            alignItems: 'center',
+            ...SHADOW.md,
+            zIndex: 100,
+            backgroundColor: theme.primary,
+        },
+        fabText: {
+            fontSize: FONT_SIZES.medium,
+            fontWeight: '600',
+            color: theme.headerText,
+        },
+        fabClearance: {
+            paddingBottom: 96,
+        },
     });
 };
 

@@ -91,30 +91,28 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
         return `${distance} · ★ ${overallAverage(item.stats).toLocaleString(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} (${item.stats.count})`;
     };
 
-    const toolbar = (
-        <View style={[common.rowBetween, styles.toolbar]}>
-            {MAP_AVAILABLE ? (
-                <View style={[common.segmented, styles.toggle]} accessibilityRole="radiogroup">
-                    {(['list', 'map'] as View_[]).map(option => {
-                        const selected = view === option;
-                        return (
-                            <TouchableOpacity
-                                key={option}
-                                style={[common.segment, selected && common.segmentActive]}
-                                onPress={() => setView(option)}
-                                accessibilityRole="radio"
-                                accessibilityState={{ selected }}
-                            >
-                                <Text style={[common.segmentText, selected && common.segmentTextActive]}>{t(`sadirvan.${option}`)}</Text>
-                                {selected && <View style={common.segmentGilding} />}
-                            </TouchableOpacity>
-                        );
-                    })}
-                </View>
-            ) : <View />}
-            <AppButton title={t('sadirvan.add')} onPress={startAdding} size="small" icon={<Plus size={16} color={theme.headerText} />} disabled={!here} />
+    // Only the list / map switch; adding is the floating button
+    const toolbar = MAP_AVAILABLE && (
+        <View style={[common.segmented, styles.toolbar]} accessibilityRole="radiogroup">
+            {(['list', 'map'] as View_[]).map(option => {
+                const selected = view === option;
+                return (
+                    <TouchableOpacity
+                        key={option}
+                        style={[common.segment, selected && common.segmentActive]}
+                        onPress={() => setView(option)}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected }}
+                    >
+                        <Text style={[common.segmentText, selected && common.segmentTextActive]}>{t(`sadirvan.${option}`)}</Text>
+                        {selected && <View style={common.segmentGilding} />}
+                    </TouchableOpacity>
+                );
+            })}
         </View>
     );
+
+    const ready = !denied && !error && !loading;
 
     let body: React.ReactNode;
     if (loading) {
@@ -142,7 +140,7 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
             <FlatList
                 data={items}
                 keyExtractor={item => item.id}
-                contentContainerStyle={[common.listContent, styles.list]}
+                contentContainerStyle={[common.listContent, common.fabClearance, styles.list]}
                 renderItem={({ item }) => (
                     <MenuListRow
                         variant="card"
@@ -171,8 +169,19 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
                 showHomeButton
                 onHomePress={() => navigation.navigate('Main')}
             />
-            {!denied && !error && !loading && toolbar}
+            {ready && toolbar}
             {body}
+            {ready && here && (
+                <TouchableOpacity
+                    style={[common.fab, view === 'map' && styles.fabOverMap]}
+                    onPress={startAdding}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('sadirvan.add')}
+                >
+                    <Plus size={20} color={theme.headerText} />
+                    <Text style={common.fabText}>{t('sadirvan.add')}</Text>
+                </TouchableOpacity>
+            )}
             {user && here && (
                 <SadirvanAddModal
                     visible={adding}
@@ -196,13 +205,13 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
 const createStyles = (_theme: Theme, _common: CommonStyles) =>
     StyleSheet.create({
         toolbar: {
-            paddingHorizontal: SPACING.lg,
-            paddingVertical: SPACING.sm,
-            gap: SPACING.md,
+            marginHorizontal: SPACING.lg,
+            marginVertical: SPACING.sm,
+            alignSelf: 'stretch',
         },
-        toggle: {
-            flex: 1,
-            maxWidth: 260,
+        // Clear of the map's attribution line in the bottom corner
+        fabOverMap: {
+            bottom: SPACING.xl,
         },
         list: {
             gap: SPACING.sm,
