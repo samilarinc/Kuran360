@@ -271,6 +271,8 @@ const PlaqueViewer: React.FC<PlaqueViewerProps> = ({ items, initialIndex, onClos
     const [pageHeight, setPageHeight] = useState(0);
     const [index, setIndex] = useState(initialIndex);
     const listRef = useRef<FlatList<Plaque>>(null);
+    const indexRef = useRef(index);
+    indexRef.current = index;
     const appear = useRef(new Animated.Value(0)).current;
     const useNativeDriver = Platform.OS !== 'web';
 
@@ -287,6 +289,11 @@ const PlaqueViewer: React.FC<PlaqueViewerProps> = ({ items, initialIndex, onClos
         setIndex(clamped);
         listRef.current?.scrollToIndex({ index: clamped, animated: true });
     }, [items.length]);
+
+    // Pages are as wide as the viewer: after a rotation or a browser resize, keep the same plaque in view
+    useEffect(() => {
+        if (width > 0) listRef.current?.scrollToOffset({ offset: indexRef.current * width, animated: false });
+    }, [width]);
 
     // Android back closes the plaque instead of leaving the screen
     useEffect(() => {
