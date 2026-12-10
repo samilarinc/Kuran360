@@ -140,6 +140,7 @@ type NavigationHistoryItem = {
   params?: {
     surah?: Surah;
     verseIndex?: number;
+    reopened?: number;
     threadId?: string;
     hatimId?: string;
     eventId?: string;
@@ -810,8 +811,15 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
     goToSurahVerse: async (surahNumber: number, verseIndex: number, replace = false) => {
       const surah = await loadSurah(surahNumber);
       if (surah) {
-        const route: NavigationHistoryItem = { screen: 'SurahDetail', params: { surah, verseIndex } };
-        navigateToRoute(route, !replace);
+        // The surah is already open: reopen it at the verse in place instead of stacking a duplicate entry.
+        // The counter changes the screen's key (see below), so it remounts and scrolls to the verse.
+        const open = historyRef.current[currentIndexRef.current];
+        const alreadyOpen = open?.screen === 'SurahDetail' && open.params?.surah?.number === surah.number;
+        const route: NavigationHistoryItem = {
+          screen: 'SurahDetail',
+          params: { surah, verseIndex, ...(alreadyOpen && { reopened: (open.params?.reopened ?? 0) + 1 }) },
+        };
+        navigateToRoute(route, !replace && !alreadyOpen);
       }
     },
     goToRoot: (root: string) => {
@@ -884,8 +892,9 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
             ) : currentRoute.screen === 'SurahDetail' && currentRoute.params?.surah ? (
               <SurahDetailScreen
                 // A new instance per history entry, so a link to another verse (widget, search) scrolls to it even when a surah is already open.
+                // The reopened counter: the same surah asked for again (audio bar) opens at its verse without a new entry.
                 // The surah number too: following the recitation into the next surah replaces the entry, and must open it from its top.
-                key={`surah-${currentIndex}-${currentRoute.params.surah.number}`}
+                key={`surah-${currentIndex}-${currentRoute.params.surah.number}-${currentRoute.params.reopened ?? 0}`}
                 navigation={navigation}
                 route={{ params: { surah: currentRoute.params.surah, verseIndex: currentRoute.params.verseIndex } }}
                 updateVerseUrl={updateVerseUrl}
