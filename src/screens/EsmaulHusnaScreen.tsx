@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useToday } from '@/hooks/useToday';
 import { Animated, BackHandler, NativeScrollEvent, NativeSyntheticEvent, Platform, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { FlatList, ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -34,8 +35,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const LONG_ARABIC = 14;
 
 /** The same name all day, a different one each day, cycling through the 99. */
-const nameOfDayIndex = () => {
-    const now = new Date();
+const nameOfDayIndex = (now: Date) => {
     const localDays = Math.floor((now.getTime() - now.getTimezoneOffset() * 60 * 1000) / DAY_MS);
     return localDays % DIVINE_NAMES.length;
 };
@@ -57,11 +57,12 @@ export const EsmaulHusnaScreen: React.FC<EsmaulHusnaScreenProps> = ({ navigation
     const styles = useThemedStyles(createStyles);
     const { t, i18n } = useTranslation();
     const { goToSurahVerse } = useNavigationHelpers();
+    const today = useToday();
     const [tab, setTab] = useState<Tab>('names');
     const [query, setQuery] = useState('');
     const [viewer, setViewer] = useState<{ items: Plaque[]; index: number } | null>(null);
     const { columns, tileWidth } = useGridColumns();
-    const dayIndex = useMemo(nameOfDayIndex, []);
+    const dayIndex = useMemo(() => nameOfDayIndex(today), [today]);
 
     const nameOf = (item: DivineName) => t(`esmaulHusna.names.${item.number}.name`);
     const meaningOf = (item: DivineName) => t(`esmaulHusna.names.${item.number}.meaning`);

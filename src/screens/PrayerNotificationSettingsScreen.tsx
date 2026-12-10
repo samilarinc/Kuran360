@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useToday } from '@/hooks/useToday';
 import { AudioPlayer, createPlayer, onStatus, releasePlayer } from '@/services/audioPlayer';
 import { View, Text, TouchableOpacity, Alert, AppState, Platform } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
@@ -166,7 +167,9 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
     /** Prayer whose sound is being picked */
     const [soundPickerFor, setSoundPickerFor] = useState<number | null>(null);
     const [alarmSoundPicker, setAlarmSoundPicker] = useState(false);
-    const [missed] = useState(getMissedPrayers);
+    const [missed, setMissed] = useState(getMissedPrayers);
+    const day = useToday();
+    useEffect(() => { setMissed(getMissedPrayers()); }, [day]);
     /** Sound from "Seslerim" being previewed */
     const [playing, setPlaying] = useState<string | null>(null);
     const previewRef = useRef<AudioPlayer | null>(null);
@@ -208,16 +211,16 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
         getNotificationSettings().then(setSettings);
         fetchPrayerTimes(location)
             .then(times => {
-                setToday(findPrayerDay(times, new Date()));
+                setToday(findPrayerDay(times, day));
                 // Ramadan is today or starts within the next two days (the Hijri text is always Turkish)
                 setRamadanNear([0, 1, 2].some(offset => {
-                    const day = new Date();
-                    day.setDate(day.getDate() + offset);
-                    return findPrayerDay(times, day)?.hicri.includes('Ramazan');
+                    const date = new Date(day);
+                    date.setDate(date.getDate() + offset);
+                    return findPrayerDay(times, date)?.hicri.includes('Ramazan');
                 }));
             })
             .catch(() => { });
-    }, [location]);
+    }, [location, day]);
 
     // Permissions are granted in the system settings; check again on return
     useEffect(() => {
@@ -225,6 +228,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
             if (state !== 'active') return;
             setExactAlarms(canScheduleExactAlarms());
             setFullScreenAllowed(canUseFullScreenIntent());
+            setMissed(getMissedPrayers());
             hasNotificationPermission().then(setPermission);
         });
         return () => subscription.remove();

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, PanResponder, StyleSheet } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -16,6 +16,7 @@ import { HijriDayCard } from '@/components/HijriDayCard';
 import { HijriSpecialDaysList } from '@/components/HijriSpecialDaysList';
 import { SiyerDayLink } from '@/components/SiyerDayLink';
 import { useHijriNotes, hijriNoteKey } from '@/hooks/useHijriNotes';
+import { useToday } from '@/hooks/useToday';
 import { useSettings } from '@/contexts/SettingsContext';
 import { fetchPrayerTimes, findPrayerLocation } from '@/services/prayerTimes';
 import { MONTHS_AR, addHM, getSpecialDay, getTodayH, hMonthLen, hijriToDate } from '@/utils/hijriCalendar';
@@ -48,7 +49,9 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
         }).catch(() => { });
     }, [locationId]);
     const [todayH, setTodayH] = useState(getTodayH);
-    const today = useMemo(() => new Date(), []);
+    const today = useToday();
+    // A new day moves today's Hijri date too
+    useEffect(() => { setTodayH(getTodayH()); }, [today]);
 
     const [mode, setMode] = useState<ViewMode>('ring');
     useEffect(() => {
