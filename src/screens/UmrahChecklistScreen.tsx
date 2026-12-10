@@ -97,9 +97,10 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
         })();
     }, []);
 
-    const update = (patch: Partial<UmrahTripData>) => {
+    // A patch, or a function of the current trip so quick successive edits build on each other
+    const update = (patch: Partial<UmrahTripData> | ((prev: UmrahTripData) => Partial<UmrahTripData>)) => {
         setTrip((prev) => {
-            const next = { ...prev, ...patch };
+            const next = { ...prev, ...(typeof patch === 'function' ? patch(prev) : patch) };
             AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch((error) =>
                 console.error('Error saving checklist data:', error),
             );
@@ -129,27 +130,24 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
         openLink(buildBookingUrl(city, checkin, checkout), 'Booking.com');
 
     const toggleItem = (key: string) =>
-        setTrip((prev) => {
-            const next = { ...prev, checklist: { ...prev.checklist, [key]: !prev.checklist[key] } };
-            AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
-            return next;
-        });
+        update((prev) => ({ checklist: { ...prev.checklist, [key]: !prev.checklist[key] } }));
 
     const addCustom = (text: string) =>
-        update({ customItems: [...trip.customItems, { id: Date.now().toString(36), text }] });
+        update((prev) => ({ customItems: [...prev.customItems, { id: Date.now().toString(36), text }] }));
 
-    const removeCustom = (id: string) => {
-        const checklist = { ...trip.checklist };
-        delete checklist[customKey(id)];
-        update({ customItems: trip.customItems.filter((c) => c.id !== id), checklist });
-    };
+    const removeCustom = (id: string) =>
+        update((prev) => {
+            const checklist = { ...prev.checklist };
+            delete checklist[customKey(id)];
+            return { customItems: prev.customItems.filter((c) => c.id !== id), checklist };
+        });
 
     const linkIcon = <ExternalLink size={12} color={theme.iconPrimary} />;
 
     const renderLinks = (key: string) => {
         switch (key) {
             case 'visaObtained':
-                return <ChecklistLink label={t('umrahChecklistScreen.eVisaLabel')} icon={linkIcon} onPress={() => openLink(SAUDI_EVISA_URL, 'E-Vize')} />;
+                return <ChecklistLink label={t('umrahChecklistScreen.eVisaLabel')} icon={linkIcon} onPress={() => openLink(SAUDI_EVISA_URL, t('umrahChecklistScreen.eVisaLabel'))} />;
             case 'trainTicketPurchased':
                 return (
                     <ChecklistLink
