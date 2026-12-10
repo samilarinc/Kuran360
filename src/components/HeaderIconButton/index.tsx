@@ -25,6 +25,7 @@ export const HeaderIconButton: React.FC<HeaderIconButtonProps> = ({ icon: Icon, 
 
     return (
         <TouchableOpacity
+            accessibilityRole="button"
             accessibilityLabel={accessibilityLabel}
             accessibilityState={active === undefined ? undefined : { selected: active }}
             onPress={onPress}

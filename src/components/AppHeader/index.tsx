@@ -127,12 +127,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             )}
 
             <View style={[styles.contentContainer, { marginHorizontal: sideInset }]}>
-                {title && (
+                {!!title && (
                     <Text style={styles.title} numberOfLines={2}>
                         {title}
                     </Text>
                 )}
-                {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+                {!!subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
             </View>
 
             {/* Kept outside HeaderMenu so the modal receives touches even when the controls are folded into the menu */}
