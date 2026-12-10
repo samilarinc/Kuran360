@@ -1,9 +1,8 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SurahList } from '@/components/SurahList';
 import { AppHeader } from '@/components/AppHeader';
 import { DownloadRequired } from '@/components/DownloadRequired';
-import { LoadingView } from '@/components/LoadingView';
 import { SearchInput } from '@/components/SearchInput';
 import { quranData } from '@/data/quranData';
 import { Surah } from '@/types';
@@ -27,8 +26,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 }) => {
   const { common } = useTheme();
   const { t } = useTranslation();
-  const [surahs, setSurahs] = useState<Surah[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Surah metadata is bundled with the app, so the list is there from the first frame
+  const surahs = quranData.surahs;
   const {
     downloading,
     downloadProgress,
@@ -53,21 +52,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     );
   }, [surahs, searchQuery, t]);
 
-  useEffect(() => {
-    const loadData = () => {
-      try {
-        // Load basic surah metadata (without verses)
-        setSurahs(quranData.surahs);
-      } catch (error) {
-        console.error('Error loading Quran data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadData();
-  }, []);
-
   const handleSurahSelect = (surah: Surah) => {
     if (onSurahSelect) {
       onSurahSelect(surah);
@@ -76,21 +60,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     }
   };
 
-  if (loading) {
-    return (
-      <SafeAreaView edges={['left', 'right']} style={common.container}>
-        <AppHeader
-          title={t('homeScreen.arabicTitle')}
-          showBackButton={true}
-          onBackPress={() => navigation.navigate('Main')}
-          showHomeButton={true}
-          onHomePress={() => navigation.navigate('Main')}
-        />
-        <LoadingView text={t('homeScreen.loading')} />
-      </SafeAreaView>
-    );
-  }
-
   // Show download screen if data is not available
   if (!isDataAvailable) {
     return (
@@ -98,7 +67,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <AppHeader
           title={t('homeScreen.arabicTitle')}
           showBackButton={true}
-          onBackPress={() => navigation.navigate('Main')}
+          onBackPress={() => navigation.goBack()}
           showHomeButton={true}
           onHomePress={() => navigation.navigate('Main')}
         />
@@ -121,7 +90,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <AppHeader
         title={t('homeScreen.arabicTitle')}
         showBackButton={true}
-        onBackPress={() => navigation.navigate('Main')}
+        onBackPress={() => navigation.goBack()}
         showHomeButton={true}
         onHomePress={() => navigation.navigate('Main')}
       />
