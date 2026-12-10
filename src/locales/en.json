@@ -3570,6 +3570,8 @@
     },
     "cardOwn": "My own message",
     "cardOwnPlaceholder": "Write your message",
+    "cardSquare": "Square",
+    "cardStory": "Story",
     "planHatim": {
       "qadr": "Laylat al-Qadr hatim",
       "ramadanEnd": "Ramadan hatim"

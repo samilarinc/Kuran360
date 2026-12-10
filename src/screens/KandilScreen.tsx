@@ -10,6 +10,9 @@ import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { AppHeader } from '@/components/AppHeader';
 import { ARABIC_FONT_OPTIONS, TRANSLATION_FONT_FAMILY } from '@/constants/fonts';
+import { KandilCard, KandilCardFormat, KANDIL_CARD_SIZES } from '@/components/KandilCard';
+import { ShareBackdropPicker } from '@/components/ShareBackdropPicker';
+import { ShareBackdropId } from '@/utils/shareBackdrops';
 import { SPECIAL_DAYS, SpecialDayId } from '@/utils/hijriCalendar';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { seasonFor } from '@/services/threeMonths';
@@ -24,12 +27,6 @@ interface KandilScreenProps {
 const VERSES: Partial<Record<SpecialDayId, [number, number][]>> = {
     miraj: [[17, 1], [53, 13]],
     qadr: [[97, 1], [44, 3]],
-};
-
-/** Longer messages get a smaller font so the card never overflows */
-const wishSize = (length: number) => {
-    const fontSize = length <= 50 ? 19 : length <= 90 ? 16 : length <= 130 ? 14 : 12;
-    return { fontSize, lineHeight: Math.round(fontSize * 1.5) };
 };
 
 /** The duas shown on a night: the Kadir night dua (Tirmizî, Daavât 84) and the one the Prophet made when Recep began (Ahmed b. Hanbel, Müsned, I, 259) */
@@ -68,6 +65,11 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
     const { goToSurahVerse } = useNavigationHelpers();
     const cardRef = useRef<View>(null);
     const [sharing, setSharing] = useState(false);
+    // The card goes out as a post (square) or a 9:16 story, on one of the share backgrounds
+    const [format, setFormat] = useState<KandilCardFormat>('square');
+    const [backdrop, setBackdrop] = useState<ShareBackdropId>('night');
+    const [cardWidth, setCardWidth] = useState(0);
+    const output = KANDIL_CARD_SIZES[format];
     // The card's message: one of the night's ready wishes, or the user's own
     const wishes = t(`threeMonths.wishes.${id}`, { returnObjects: true }) as string[];
     const [wish, setWish] = useState<number | 'own'>(0);
@@ -83,9 +85,10 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
         setSharing(true);
         try {
             // react-native-web has no findNodeHandle, so the browser draws the card's own DOM node
+            // Drawn at the shared picture's own size (1080 wide), whatever size the card has on screen
             const uri = Platform.OS === 'web'
-                ? (await (await import('html2canvas')).default(cardRef.current as unknown as HTMLElement, { backgroundColor: null, scale: 2 })).toDataURL('image/png')
-                : await captureRef(cardRef, { format: 'png', quality: 1, result: 'tmpfile' });
+                ? (await (await import('html2canvas')).default(cardRef.current as unknown as HTMLElement, { backgroundColor: null, scale: output.width / cardWidth })).toDataURL('image/png')
+                : await captureRef(cardRef, { format: 'png', quality: 1, result: 'tmpfile', width: output.width, height: output.height });
             await shareImage(uri, `${id}.png`);
         } catch (error: any) {
             if (error?.name !== 'AbortError') Alert.alert(t('common.error'), t('share.failed'));
@@ -163,16 +166,54 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
 
                 {/* The greeting card: what is shown is what gets sent */}
                 <Text style={styles.sectionTitle}>{t('threeMonths.cardTitle')}</Text>
-                <View ref={cardRef} collapsable={false} style={styles.cardShot}>
-                    <View style={styles.card}>
-                        <View style={styles.cardFrame}>
-                            {def && <Text style={styles.cardArabic}>{def.ar}</Text>}
-                            <View style={styles.cardRule} />
-                            <Text style={styles.cardName}>{name}</Text>
-                            {!!message && <Text style={[styles.cardWish, wishSize(message.length)]}>{message}</Text>}
-                            <Text style={styles.cardFoot}>kuran360.com</Text>
+                <View
+                    style={[styles.cardShot, format === 'story' && styles.cardShotStory]}
+                    onLayout={e => setCardWidth(Math.round(e.nativeEvent.layout.width))}
+                >
+                    {cardWidth > 0 && (
+                        <View style={styles.cardClip}>
+                            <KandilCard
+                                ref={cardRef}
+                                format={format}
+                                backdrop={backdrop}
+                                arabic={def?.ar}
+                                name={name}
+                                message={message}
+                                width={cardWidth}
+                            />
                         </View>
-                    </View>
+                    )}
+                </View>
+
+                {/* Post or story, and the background */}
+                <View style={[common.segmented, common.mbSm]} accessibilityRole="tablist">
+                    {(['square', 'story'] as const).map(key => {
+                        const active = format === key;
+                        return (
+                            <TouchableOpacity
+                                key={key}
+                                style={[common.segment, active && common.segmentActive]}
+                                onPress={() => setFormat(key)}
+                                activeOpacity={0.8}
+                                accessibilityRole="tab"
+                                accessibilityState={{ selected: active }}
+                            >
+                                <Text style={[common.segmentText, active && common.segmentTextActive]}>
+                                    {t(key === 'square' ? 'threeMonths.cardSquare' : 'threeMonths.cardStory')}
+                                </Text>
+                                {active && <View style={common.segmentGilding} />}
+                            </TouchableOpacity>
+                        );
+                    })}
+                </View>
+                <View style={common.mbMd}>
+                    <ShareBackdropPicker
+                        selected={backdrop}
+                        onSelect={setBackdrop}
+                        width={output.width}
+                        height={output.height}
+                        mode="dark"
+                    />
                 </View>
 
                 {/* Which message goes on it */}
@@ -306,66 +347,19 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
         textAlign: 'center',
         color: theme.text,
     },
-    // The card keeps the same colors in either theme, so the sent picture always looks the same
+    // The card is drawn by KandilCard at the width this box gets
     cardShot: {
         alignSelf: 'center',
         width: '100%',
         maxWidth: 420,
         marginBottom: SPACING.md,
     },
-    card: {
-        aspectRatio: 1,
-        padding: 14,
+    cardShotStory: {
+        maxWidth: 300,
+    },
+    cardClip: {
         borderRadius: RADIUS.lg,
-        backgroundColor: '#1E4A38',
-    },
-    cardFrame: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: SPACING.lg,
-        borderRadius: RADIUS.md,
-        borderWidth: 1.5,
-        borderColor: '#E3C27E',
-    },
-    cardArabic: {
-        fontFamily: ARABIC_FONT,
-        fontSize: 40,
-        lineHeight: 76,
-        textAlign: 'center',
-        color: '#E3C27E',
-    },
-    cardRule: {
-        width: 48,
-        height: 2,
-        marginVertical: SPACING.md,
-        borderRadius: 1,
-        backgroundColor: '#E3C27E',
-    },
-    cardName: {
-        fontFamily: TRANSLATION_FONT_FAMILY,
-        fontSize: 28,
-        lineHeight: 36,
-        textAlign: 'center',
-        color: '#F4F1E6',
-    },
-    cardWish: {
-        marginTop: SPACING.md,
-        paddingHorizontal: SPACING.sm,
-        fontFamily: TRANSLATION_FONT_FAMILY,
-        fontSize: 19,
-        lineHeight: 29,
-        fontStyle: 'italic',
-        textAlign: 'center',
-        color: '#F4F1E6',
-    },
-    cardFoot: {
-        position: 'absolute',
-        bottom: SPACING.md,
-        fontSize: 13,
-        fontWeight: '600',
-        letterSpacing: 1,
-        color: '#E3C27E',
+        overflow: 'hidden',
     },
     sectionTitle: {
         fontFamily: TRANSLATION_FONT_FAMILY,
