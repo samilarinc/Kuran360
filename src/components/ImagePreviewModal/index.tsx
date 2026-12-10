@@ -7,6 +7,7 @@ import { Sun, Moon, RefreshCw, Download, Copy, ExternalLink, BookOpen, Share2 } 
 import { NativeVerseImageDesign } from '../NativeVerseImageDesign';
 import { PlatformIcon } from '../PlatformIcon';
 import { ImageSizePicker } from '../ImageSizePicker';
+import { ShareBackdropPicker } from '../ShareBackdropPicker';
 import { VerseVideoActions } from '../VerseVideoActions';
 
 // Web globals
@@ -20,6 +21,7 @@ import { ShareService } from '@/utils/shareUtils';
 import { getDefaultImageSize } from '@/utils/imageSizes';
 import { useSettings } from '@/contexts/SettingsContext';
 import { getVerseLabel } from '@/utils/verseRange';
+import { isTallFormat, ShareBackdropId } from '@/utils/shareBackdrops';
 import { ARABIC_FONT_OPTIONS, DEFAULT_IMAGE_FONT_ID, getFontOption, getArabicFontFamily } from '@/constants/fonts';
 import { createStyles } from './index.styles';
 
@@ -51,6 +53,7 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
     const [mode, setMode] = React.useState<'light' | 'dark'>(initialThemeMode);
     const [selectedSize, setSelectedSize] = React.useState<ImageSize>(initialSize ?? getDefaultImageSize());
     const [isGenerating, setIsGenerating] = React.useState(false);
+    const [backdrop, setBackdrop] = React.useState<ShareBackdropId>('plain');
     const viewShotRef = React.useRef<any>(null);
     const selectedFont = getFontOption(selectedFontId);
     // A new image from ShareModal: reset controls to the options it was generated with
@@ -61,12 +64,14 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
         if (initialSize) setSelectedSize(initialSize);
         setSelectedFontId(settings.imageArabicFont ?? DEFAULT_IMAGE_FONT_ID);
         setFontScale(1.0);
+        setBackdrop('plain');
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [imageUrl]);
 
-    const regenerateImage = async (themeMode: 'light' | 'dark', size: ImageSize, fontId?: string, scale?: number) => {
+    const regenerateImage = async (themeMode: 'light' | 'dark', size: ImageSize, fontId?: string, scale?: number, nextBackdrop?: ShareBackdropId) => {
         const useFontId = fontId ?? selectedFontId;
         const useScale = scale ?? fontScale;
+        const useBackdrop = nextBackdrop ?? backdrop;
         const fontOption = getFontOption(useFontId);
         // Bundled via expo-font and loaded before the app renders (see App.tsx), so it's
         // already available here - no runtime font loading needed.
@@ -80,16 +85,19 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
                     size,
                     arabicFontCss: fontCss,
                     fontScale: useScale,
+                    backdrop: useBackdrop,
                 });
                 if (img) {
                     setCurrentImage(img);
                     setMode(themeMode);
                     setSelectedSize(size);
+                    setBackdrop(useBackdrop);
                 }
             } else {
                 // Wait for state updates to reflect in NativeVerseImageDesign
                 setMode(themeMode);
                 setSelectedSize(size);
+                setBackdrop(useBackdrop);
 
                 // Wait a bit for the hidden view to re-render with new props
                 setTimeout(async () => {
@@ -202,7 +210,7 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
                             <View style={styles.imageContainer}>
                                 <Image
                                     source={{ uri: currentImage }}
-                                    style={styles.image}
+                                    style={[styles.image, isTallFormat(selectedSize.width, selectedSize.height) && styles.imageTall]}
                                     resizeMode="contain"
                                 />
                             </View>
@@ -249,7 +257,7 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
                             {/* Font Scale */}
                             <View style={styles.controlSection}>
                                 <Text style={[common.textStrong, common.mbSm]}>
-                                    Yazı Boyutu ({Math.round(fontScale * 100)}%)
+                                    {t('share.fontSize', { percent: Math.round(fontScale * 100) })}
                                 </Text>
                                 <View style={[common.rowGap, common.center]}>
                                     <TouchableOpacity
@@ -287,50 +295,65 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
                                 </View>
                             </View>
 
-                            {/* Theme Selection */}
+                            {/* Background */}
                             <View style={styles.controlSection}>
-                                <Text style={[common.textStrong, common.mbSm]}>
-                                    {t('share.themeSelection')}
-                                </Text>
-                                <View style={[common.rowGap, common.center]}>
-                                    <TouchableOpacity
-                                        style={[
-                                            styles.controlButton,
-                                            mode === 'light' && common.buttonPrimary
-                                        ]}
-                                        onPress={() => regenerateImage('light', selectedSize)}
-                                        disabled={isGenerating}
-                                    >
-                                        <View>
-                                            <Sun size={16} color={mode === 'light' ? theme.headerText : theme.text} />
-                                        </View>
-                                        <Text style={[
-                                            common.actionButtonText,
-                                            mode === 'light' && common.buttonTextPrimary
-                                        ]}>
-                                            Light
-                                        </Text>
-                                    </TouchableOpacity>
-                                    <TouchableOpacity
-                                        style={[
-                                            styles.controlButton,
-                                            mode === 'dark' && common.buttonPrimary
-                                        ]}
-                                        onPress={() => regenerateImage('dark', selectedSize)}
-                                        disabled={isGenerating}
-                                    >
-                                        <View>
-                                            <Moon size={16} color={mode === 'dark' ? theme.headerText : theme.text} />
-                                        </View>
-                                        <Text style={[
-                                            common.actionButtonText,
-                                            mode === 'dark' && common.buttonTextPrimary
-                                        ]}>
-                                            Dark
-                                        </Text>
-                                    </TouchableOpacity>
-                                </View>
+                                <Text style={[common.textStrong, common.mbSm]}>{t('share.background')}</Text>
+                                <ShareBackdropPicker
+                                    selected={backdrop}
+                                    onSelect={(id) => regenerateImage(mode, selectedSize, undefined, undefined, id)}
+                                    width={selectedSize.width}
+                                    height={selectedSize.height}
+                                    mode={mode}
+                                    disabled={isGenerating}
+                                />
                             </View>
+
+                            {/* Theme Selection: the paper or binding page; the other backgrounds are always dark */}
+                            {backdrop === 'plain' && (
+                                <View style={styles.controlSection}>
+                                    <Text style={[common.textStrong, common.mbSm]}>
+                                        {t('share.themeSelection')}
+                                    </Text>
+                                    <View style={[common.rowGap, common.center]}>
+                                        <TouchableOpacity
+                                            style={[
+                                                styles.controlButton,
+                                                mode === 'light' && common.buttonPrimary
+                                            ]}
+                                            onPress={() => regenerateImage('light', selectedSize)}
+                                            disabled={isGenerating}
+                                        >
+                                            <View>
+                                                <Sun size={16} color={mode === 'light' ? theme.headerText : theme.text} />
+                                            </View>
+                                            <Text style={[
+                                                common.actionButtonText,
+                                                mode === 'light' && common.buttonTextPrimary
+                                            ]}>
+                                                {t('themeToggle.light')}
+                                            </Text>
+                                        </TouchableOpacity>
+                                        <TouchableOpacity
+                                            style={[
+                                                styles.controlButton,
+                                                mode === 'dark' && common.buttonPrimary
+                                            ]}
+                                            onPress={() => regenerateImage('dark', selectedSize)}
+                                            disabled={isGenerating}
+                                        >
+                                            <View>
+                                                <Moon size={16} color={mode === 'dark' ? theme.headerText : theme.text} />
+                                            </View>
+                                            <Text style={[
+                                                common.actionButtonText,
+                                                mode === 'dark' && common.buttonTextPrimary
+                                            ]}>
+                                                {t('themeToggle.dark')}
+                                            </Text>
+                                        </TouchableOpacity>
+                                    </View>
+                                </View>
+                            )}
 
                             {/* Size Selection */}
                             <View style={styles.controlSection}>
@@ -451,6 +474,7 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
                             size={selectedSize}
                             arabicFontFamily={getArabicFontFamily(selectedFont)}
                             fontScale={fontScale}
+                            backdrop={backdrop}
                         />
                     </ViewShot>
                 </View>

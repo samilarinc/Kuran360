@@ -1659,7 +1659,15 @@
     "openLinkToShare": "Paylaşmak için aşağıdaki linki açın",
     "linkCopied": "Link kopyalandı!",
     "appNotFound": "Uygulama Bulunamadı",
-    "appNotFoundMessage": "{{platform}} uygulaması bulunamadı. Genel paylaşım seçeneklerini kullanmak ister misiniz?"
+    "appNotFoundMessage": "{{platform}} uygulaması bulunamadı. Genel paylaşım seçeneklerini kullanmak ister misiniz?",
+    "fontSize": "Yazı Boyutu (%{{percent}})",
+    "background": "Arka Plan",
+    "backdrops": {
+      "plain": "Sade",
+      "night": "Gece",
+      "dawn": "Seher",
+      "pattern": "Desen"
+    }
   },
   "about": {
     "role": "Tasarımcı",

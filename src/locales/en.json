@@ -1662,7 +1662,15 @@
     "openLinkToShare": "Open the link below to share",
     "linkCopied": "Link copied!",
     "appNotFound": "App Not Found",
-    "appNotFoundMessage": "The {{platform}} app was not found. Would you like to use the general share options?"
+    "appNotFoundMessage": "The {{platform}} app was not found. Would you like to use the general share options?",
+    "fontSize": "Text Size ({{percent}}%)",
+    "background": "Background",
+    "backdrops": {
+      "plain": "Plain",
+      "night": "Night",
+      "dawn": "Dawn",
+      "pattern": "Pattern"
+    }
   },
   "about": {
     "role": "Designer",

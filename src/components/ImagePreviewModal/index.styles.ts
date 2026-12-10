@@ -32,6 +32,10 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         height: 300,
         borderRadius: RADIUS.sm,
     },
+    // A 9:16 story needs more height to be readable in the preview
+    imageTall: {
+        height: 440,
+    },
     controlSection: {
         paddingHorizontal: SPACING.lg,
         marginBottom: SPACING.md,
