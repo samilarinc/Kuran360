@@ -202,12 +202,15 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
     };
 
     const selectDefaultTranslations = () => {
+        const defaults = [
+            'Kur\'an Yolu (Diyanet İşleri)',
+            'Elmalılı Meali (Orijinal)',
+            'Ali Bulaç Meali'
+        ];
         updateSettings({
-            selectedTranslations: [
-                'Kur\'an Yolu (Diyanet İşleri)',
-                'Elmalılı Meali (Orijinal)',
-                'Ali Bulaç Meali'
-            ]
+            selectedTranslations: defaults,
+            // The favorite has to stay one of the selected translations
+            ...(defaults.includes(settings.favoriteTranslation) ? {} : { favoriteTranslation: defaults[0] }),
         });
     };
 
