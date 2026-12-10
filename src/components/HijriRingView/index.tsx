@@ -13,6 +13,7 @@ import { HijriNotesModal } from '@/components/HijriNotesModal';
 import { hijriNoteKey, NotesByDay } from '@/hooks/useHijriNotes';
 import { siyerEventsOn } from '@/data/siyer';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
+import { SPACING } from '@/theme';
 import {
     MONTHS_AR, addHM, g2jd, getSpecialDay, h2jd, hMonthLen, hijriToDate, jd2h, moonPhase, phaseKey, specialDaysBetween,
 } from '@/utils/hijriCalendar';
@@ -92,7 +93,8 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
     const moonR = 14.5 * vmin;
     const glyphR = 2.15 * vmin;
     const outerR = ringR + glyphR + 6;
-    const panelW = Math.min(Math.max(width * 0.32, 170), 250);
+    // The month (top left) and the day (top right) panels share the width with a gap, even on 360-wide phones
+    const panelW = Math.min(Math.max(width * 0.32, 170), 250, (width - SPACING.md * 3) / 2);
     const fTitle = Math.max(22, Math.min(36, 3.8 * vmin));
     const fSub = Math.max(13, Math.min(17, 1.8 * vmin));
     const fSmall = Math.max(10, Math.min(13, 1.4 * vmin));

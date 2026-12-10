@@ -20,6 +20,7 @@ import { useSettings } from '@/contexts/SettingsContext';
 import { fetchPrayerTimes, findPrayerLocation } from '@/services/prayerTimes';
 import { MONTHS_AR, addHM, getSpecialDay, getTodayH, hMonthLen, hijriToDate } from '@/utils/hijriCalendar';
 import { dateLocale } from '@/utils/hijriFormat';
+import { EMERALD, LAPIS } from '@/utils/hijriRing';
 
 type ViewMode = 'ring' | 'grid';
 const VIEW_MODE_KEY = 'hijri-cal-view';
@@ -28,9 +29,11 @@ const VIEW_MODE_KEY = 'hijri-cal-view';
 const SWIPE_DISTANCE = 50;
 
 export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
-    const { theme } = useTheme();
+    const { theme, isDarkMode } = useTheme();
     const { t, i18n } = useTranslation();
     const styles = useThemedStyles(createStyles);
+    // The ring view's own night palette, which the floating button takes on over it
+    const ringPalette = isDarkMode ? EMERALD : LAPIS;
     const locale = dateLocale(i18n.language);
     const { settings } = useSettings();
     const { notes, addNote, deleteNote } = useHijriNotes();
@@ -179,12 +182,12 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
             )}
 
             <TouchableOpacity
-                style={[styles.modeButton, mode === 'ring' && styles.modeButtonOnRing]}
+                style={[styles.modeButton, mode === 'ring' && { backgroundColor: ringPalette.panel, borderColor: ringPalette.panelBorder }]}
                 onPress={toggleMode}
                 accessibilityRole="button"
                 accessibilityLabel={t(mode === 'ring' ? 'hijriCalendar.showGrid' : 'hijriCalendar.showRing')}
             >
-                <ToggleIcon size={22} color={mode === 'ring' ? '#E6C570' : theme.featuredIcon} />
+                <ToggleIcon size={22} color={mode === 'ring' ? ringPalette.gold : theme.featuredIcon} />
             </TouchableOpacity>
         </View>
     );
@@ -237,10 +240,5 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
         borderWidth: 1,
         borderColor: theme.featuredBorder,
         zIndex: 20,
-    },
-    // On the night sky it matches the ring's own glass panels
-    modeButtonOnRing: {
-        backgroundColor: 'rgba(6,23,15,0.74)',
-        borderColor: 'rgba(216,178,76,0.36)',
     },
 });
