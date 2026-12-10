@@ -1,53 +1,71 @@
+/** Where a reciter's per-verse files are served from */
+export type ReciterSource = 'everyayah' | 'kuran360';
+
+/** Order of the source groups in the reciter pickers */
+export const RECITER_SOURCES: ReciterSource[] = ['everyayah', 'kuran360'];
+
 export interface Reciter {
     id: string;
     name: string;
+    /**
+     * Folder of the per-verse files (<SSSAAA>.mp3): a folder on kuran360.com, or the absolute base URL
+     * of a folder on another host (EveryAyah). getVerseAudioUrl handles both.
+     */
     folder: string;
+    source: ReciterSource;
 }
 
+const EVERYAYAH_BASE_URL = 'https://everyayah.com/data';
+
+const everyAyah = (id: string, name: string, folder: string): Reciter => ({
+    id,
+    name,
+    folder: `${EVERYAYAH_BASE_URL}/${folder}`,
+    source: 'everyayah',
+});
+
+const kuran360 = (id: string, name: string, folder: string): Reciter => ({ id, name, folder, source: 'kuran360' });
+
 export const AVAILABLE_RECITERS: Reciter[] = [
-    {
-        id: 'sudais',
-        name: 'Abdul Rahman Al-Sudais',
-        folder: 'sudais_all_verse'
-    },
-    {
-        id: 'abdulsamad',
-        name: 'Abdul Basit Abdul Samad',
-        folder: 'abdulsamad_all_verse'
-    },
-    {
-        id: 'nasser',
-        name: 'Nasser Alqatami',
-        folder: 'nasser_all_verse'
-    },
-    {
-        id: 'minshawi_murattal',
-        name: 'Muhammad Siddiq Al-Minshawi - Murattal',
-        folder: 'minshawy_murattal_all_verse'
-    },
-    // {
-    //     id: 'minshawi_mujawwad',
-    //     name: 'Muhammad Siddiq Al-Minshawi - Mujawwad',
-    //     folder: 'minshawy_mujawwad_all_verse'
-    // },
-    {
-        id: 'abubakr',
-        name: 'Abu Bakr Al-Shatri',
-        folder: 'abubakr_all_verse'
-    },
-    {
-        id: 'ghamidi',
-        name: 'Muhammad Al-Ghamidi',
-        folder: 'ghamidi_all_verse'
-    },
-    {
-        id: 'yasser',
-        name: 'Yasser Ad-Dussary',
-        folder: 'yasser_all_verse'
-    },
-    {
-        id: 'maher',
-        name: 'Maher Al-Muaiqly',
-        folder: 'maher_all_verse'
-    }
+    // everyayah.com recordings, streamed from their CDN (CORS open, so web fetches work too)
+    everyAyah('ea_alafasy', 'Mishary Rashid Alafasy', 'Alafasy_128kbps'),
+    everyAyah('ea_husary', 'Mahmoud Khalil Al-Husary', 'Husary_128kbps'),
+    everyAyah('ea_abdulbasit', 'Abdul Basit Abdul Samad', 'Abdul_Basit_Murattal_192kbps'),
+    everyAyah('ea_minshawi', 'Muhammad Siddiq Al-Minshawi', 'Minshawy_Murattal_128kbps'),
+    everyAyah('ea_shuraim', 'Saud Ash-Shuraim', 'Saood_ash-Shuraym_128kbps'),
+    everyAyah('ea_sudais', 'Abdul Rahman Al-Sudais', 'Abdurrahmaan_As-Sudais_192kbps'),
+    everyAyah('ea_ghamdi', 'Saad Al-Ghamdi', 'Ghamadi_40kbps'),
+    everyAyah('ea_ayyub', 'Muhammad Ayyub', 'Muhammad_Ayyoub_128kbps'),
+    everyAyah('ea_maher', 'Maher Al-Muaiqly', 'MaherAlMuaiqly128kbps'),
+    everyAyah('ea_yasser', 'Yasser Ad-Dussary', 'Yasser_Ad-Dussary_128kbps'),
+
+    // Served from kuran360.com
+    kuran360('sudais', 'Abdul Rahman Al-Sudais', 'sudais_all_verse'),
+    kuran360('abdulsamad', 'Abdul Basit Abdul Samad', 'abdulsamad_all_verse'),
+    kuran360('nasser', 'Nasser Alqatami', 'nasser_all_verse'),
+    kuran360('minshawi_murattal', 'Muhammad Siddiq Al-Minshawi - Murattal', 'minshawy_murattal_all_verse'),
+    // kuran360('minshawi_mujawwad', 'Muhammad Siddiq Al-Minshawi - Mujawwad', 'minshawy_mujawwad_all_verse'),
+    kuran360('abubakr', 'Abu Bakr Al-Shatri', 'abubakr_all_verse'),
+    kuran360('ghamidi', 'Muhammad Al-Ghamidi', 'ghamidi_all_verse'),
+    kuran360('yasser', 'Yasser Ad-Dussary', 'yasser_all_verse'),
+    kuran360('maher', 'Maher Al-Muaiqly', 'maher_all_verse'),
 ];
+
+/** Reciter of new installs (an existing user's saved choice is kept) */
+export const DEFAULT_RECITER_ID = 'ea_alafasy';
+
+/** The same voice served from kuran360.com, for players that can only reach kuran360.com (older Android Auto builds) */
+export const KURAN360_COUNTERPART: Record<string, string> = {
+    ea_abdulbasit: 'abdulsamad',
+    ea_minshawi: 'minshawi_murattal',
+    ea_sudais: 'sudais',
+    ea_maher: 'maher',
+    ea_yasser: 'yasser',
+};
+
+export const getReciter = (id: string): Reciter =>
+    AVAILABLE_RECITERS.find(r => r.id === id) ?? AVAILABLE_RECITERS.find(r => r.id === DEFAULT_RECITER_ID)!;
+
+/** Name with its source, for flat lists where both sources' recordings of one voice sit side by side (TV, Android Auto) */
+export const getReciterListName = (reciter: Reciter): string =>
+    reciter.source === 'everyayah' ? `${reciter.name} (EveryAyah)` : reciter.name;

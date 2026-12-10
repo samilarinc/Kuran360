@@ -10,9 +10,15 @@ const getAudioBaseUrl = (): string => {
     return win?.location ? `${win.location.protocol}//${win.location.host}` : 'http://localhost:8081';
 };
 
-/** e.g. https://kuran360.com/sudais_all_verse/002255.mp3 */
+/** A reciter folder given as an absolute URL lives on another host (EveryAyah) */
+const isExternalFolder = (reciterFolder: string): boolean => /^https?:\/\//.test(reciterFolder);
+
+/**
+ * e.g. https://kuran360.com/sudais_all_verse/002255.mp3, or for an absolute folder URL
+ * https://everyayah.com/data/Alafasy_128kbps/002255.mp3
+ */
 export const getVerseAudioUrl = (surahNumber: number, verseNumber: number, reciterFolder: string = DEFAULT_RECITER_FOLDER): string =>
-    `${getAudioBaseUrl()}/${reciterFolder}/${AUDIO_FILE_FORMAT(surahNumber, verseNumber)}`;
+    `${isExternalFolder(reciterFolder) ? reciterFolder : `${getAudioBaseUrl()}/${reciterFolder}`}/${AUDIO_FILE_FORMAT(surahNumber, verseNumber)}`;
 
 /**
  * Word timing files (public/wordTimings/<reciterId>.json, see scripts/build_word_timings.py).

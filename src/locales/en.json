@@ -2525,7 +2525,11 @@
   },
   "reciterSelector": {
     "title": "Reciter",
-    "preview": "Play preview"
+    "preview": "Play preview",
+    "sources": {
+      "everyayah": "EveryAyah reciters",
+      "kuran360": "Kuran360 reciters"
+    }
   },
   "download": {
     "button": "Download Translation Data",

@@ -1,5 +1,6 @@
 import type { ThemePreference } from '@msarinc/theme-core';
 import type { LucideIcon } from 'lucide-react-native';
+import type { Reciter } from '../constants/reciters';
 
 // A renderable icon: either a lucide icon component, or a real brand logo
 // rendered via @expo/vector-icons' FontAwesome6 brands style (e.g. 'whatsapp', 'x-twitter').
@@ -210,7 +211,7 @@ export interface SettingsContextType {
   settings: AppSettings;
   updateSettings: (newSettings: Partial<AppSettings>) => void;
   availableTranslations: string[];
-  availableReciters: { id: string; name: string; folder: string }[];
+  availableReciters: Reciter[];
 }
 
 export interface ShareOptions {

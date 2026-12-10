@@ -3,6 +3,7 @@ import { ActivityIndicator, BackHandler, FlatList, ScrollView, StyleSheet, Text,
 import { useTranslation } from 'react-i18next';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react-native';
 import { getArabicFontFamily } from '../../../src/constants/fonts';
+import { getReciterListName } from '../../../src/constants/reciters';
 import { loadSurah } from '../../../src/data/quranData';
 import type { Surah } from '../../../src/types';
 import { colors, fontSize, s } from '../theme';
@@ -146,7 +147,7 @@ export default function SurahReaderScreen({ surahNumber, initialVerse = 1, onBac
           <Text style={styles.actionText}>{t('goToVerse.title')}</Text>
         </Focusable>
         <Focusable style={styles.action} onPress={() => setPicker('reciter')}>
-          <Text style={styles.actionText}>{reciter.name}</Text>
+          <Text style={styles.actionText}>{getReciterListName(reciter)}</Text>
         </Focusable>
         <Focusable style={styles.action} onPress={() => setPicker('font')}>
           <Text style={styles.actionText}>{t('settingsScreen.sections.fontsTitle')}</Text>
@@ -233,7 +234,7 @@ export default function SurahReaderScreen({ surahNumber, initialVerse = 1, onBac
               focusedStyle={styles.noZoom}
               hasTVPreferredFocus={r.id === reciter.id}
               onPress={() => { selectReciter(r.id); setPicker(null); }}>
-              <Text style={[styles.reciterText, r.id === reciter.id && styles.reciterActive]}>{r.name}</Text>
+              <Text style={[styles.reciterText, r.id === reciter.id && styles.reciterActive]}>{getReciterListName(r)}</Text>
             </Focusable>
           )}
         />

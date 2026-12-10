@@ -2523,7 +2523,11 @@
   },
   "reciterSelector": {
     "title": "Okuyucu Seçimi",
-    "preview": "Önizleme dinle"
+    "preview": "Önizleme dinle",
+    "sources": {
+      "everyayah": "EveryAyah okuyucuları",
+      "kuran360": "Kuran360 okuyucuları"
+    }
   },
   "download": {
     "button": "Meal Verilerini İndir",
