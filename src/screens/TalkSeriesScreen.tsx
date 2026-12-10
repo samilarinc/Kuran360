@@ -67,6 +67,8 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
 
     const play = (id: string) => {
         time.current = state.positions[id] ?? 0;
+        // The save throttle counts from where this video starts, not from where the last one was
+        savedAt.current = time.current;
         setNow(null);
         setVideoId(id);
         update(s => ({ ...s, series: s.series.map(x => (x.id === series.id ? { ...x, lastVideoId: id, openedAt: Date.now() } : x)) }));
@@ -325,7 +327,8 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
                                         </View>
                                         <View style={common.flex1}>
                                             <Text style={[common.text, done && styles.itemTitleDone]} numberOfLines={2}>{item.title}</Text>
-                                            {(item.seconds > 0 || state.positions[item.videoId]) && (
+                                            {/* Boolean, not the position itself: a saved 0 would render as a bare text node and crash on native */}
+                                            {(item.seconds > 0 || !!state.positions[item.videoId]) && (
                                                 <Text style={styles.itemMeta}>
                                                     {state.positions[item.videoId] && !done
                                                         ? t('talks.leftAt', { time: formatClock(state.positions[item.videoId]) })
