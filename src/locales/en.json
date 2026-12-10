@@ -2506,7 +2506,9 @@
     "downloadTitle": "Quran data required",
     "downloadDescription": "You need to download the Quran text first to list the verses that use this root.",
     "summary": "Appears in {{verses}} verses, {{words}} words",
-    "showMore": "Show {{count}} more verses"
+    "showMore": "Show {{count}} more verses",
+    "loadError": "Couldn't read the verses.",
+    "retry": "Try again"
   },
   "verse": {
     "wordTranslations": "Word translations:",

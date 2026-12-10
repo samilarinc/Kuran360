@@ -10,6 +10,7 @@ import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
+import { ErrorView } from '@/components/ErrorView';
 import { DownloadRequired } from '@/components/DownloadRequired';
 import { SearchResult, SearchResultItem } from '@/components/SearchResultItem';
 import { quranData, loadSurah } from '@/data/quranData';
@@ -34,6 +35,9 @@ export const RootVersesScreen: React.FC<RootVersesScreenProps> = ({ navigation, 
     const [results, setResults] = useState<SearchResult[]>([]);
     const [wordCount, setWordCount] = useState(0);
     const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
+    // Bumped by "try again" to read the verses anew
+    const [attempt, setAttempt] = useState(0);
     const [visibleCount, setVisibleCount] = useScreenState('visibleCount', PAGE_SIZE);
     const download = useDownloadData({ isDataAvailable });
     // Back from a verse: keep the "show more" pages that were open
@@ -47,6 +51,7 @@ export const RootVersesScreen: React.FC<RootVersesScreenProps> = ({ navigation, 
         }
         let cancelled = false;
         setLoading(true);
+        setFailed(false);
         if (keepVisibleCount.current) keepVisibleCount.current = false;
         else setVisibleCount(PAGE_SIZE);
 
@@ -73,12 +78,19 @@ export const RootVersesScreen: React.FC<RootVersesScreenProps> = ({ navigation, 
             }
             setResults(found);
             setWordCount(words);
-            setLoading(false);
         };
-        findVerses();
+        // A surah that can't be read (storage error) ends in an error with a retry instead of an endless spinner
+        findVerses()
+            .catch(error => {
+                console.error('Error finding root verses:', error);
+                if (!cancelled) setFailed(true);
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false);
+            });
 
         return () => { cancelled = true; };
-    }, [root, isDataAvailable, settings.favoriteTranslation, setVisibleCount]);
+    }, [root, isDataAvailable, settings.favoriteTranslation, setVisibleCount, attempt]);
 
     const visibleResults = useMemo(() => results.slice(0, visibleCount), [results, visibleCount]);
 
@@ -105,6 +117,8 @@ export const RootVersesScreen: React.FC<RootVersesScreenProps> = ({ navigation, 
                 />
             ) : loading ? (
                 <LoadingView text={t('rootVerses.loading')} />
+            ) : failed ? (
+                <ErrorView text={t('rootVerses.loadError')} retryText={t('rootVerses.retry')} onRetry={() => setAttempt(n => n + 1)} />
             ) : (
                 <ScrollView
                     {...scroll}

@@ -2504,7 +2504,9 @@
     "downloadTitle": "Kur'an verisi gerekli",
     "downloadDescription": "Bu kökün geçtiği ayetleri listeleyebilmek için önce Kur'an metnini indirmeniz gerekiyor.",
     "summary": "{{verses}} ayette, {{words}} kelimede geçiyor",
-    "showMore": "{{count}} ayet daha göster"
+    "showMore": "{{count}} ayet daha göster",
+    "loadError": "Ayetler okunamadı.",
+    "retry": "Tekrar dene"
   },
   "verse": {
     "wordTranslations": "Kelime Çevirileri:",
