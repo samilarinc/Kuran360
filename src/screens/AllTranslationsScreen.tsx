@@ -29,7 +29,7 @@ interface AllTranslationsScreenProps {
 
 export const AllTranslationsScreen: React.FC<AllTranslationsScreenProps> = ({ navigation, route }) => {
     const { verse } = route.params;
-    const { theme, common } = useTheme();
+    const { common } = useTheme();
     const { t } = useTranslation();
     const { settings } = useSettings();
     const [shareModalVisible, setShareModalVisible] = useState(false);
@@ -100,7 +100,7 @@ export const AllTranslationsScreen: React.FC<AllTranslationsScreenProps> = ({ na
                 onHomePress={() => navigation.navigate('Main')}
             />
 
-            <ScrollView style={common.flex1} showsVerticalScrollIndicator={false}>
+            <ScrollView style={common.flex1} contentContainerStyle={common.pbXl} showsVerticalScrollIndicator={false}>
                 {/* Ayet Header */}
                 <View style={styles.verseHeader}>
                     <ArabicText style={styles.arabicText}>
@@ -140,8 +140,7 @@ export const AllTranslationsScreen: React.FC<AllTranslationsScreenProps> = ({ na
                                         onPress={() => handleShare(translationName)}
                                         variant="secondary"
                                         size="small"
-                                        textStyle={{ color: theme.headerText }}
-                                        style={{ marginLeft: SPACING.sm }}
+                                        style={styles.shareButton}
                                     />
                                 </View>
                                 <Text style={[
@@ -208,6 +207,9 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
         ...common.mealText,
     },
     favoriteTranslationText: {},
+    shareButton: {
+        marginLeft: SPACING.sm,
+    },
     emptyStateText: {
         ...common.emptyStateText,
         fontStyle: 'normal',
