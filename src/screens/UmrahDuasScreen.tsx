@@ -3,7 +3,9 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
+import { ArabicText } from '@/components/ArabicText';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 
@@ -181,7 +183,7 @@ const UMRAH_DUAS: DuaCategory[] = [
 ];
 
 export const UmrahDuasScreen: React.FC<UmrahDuasScreenProps> = ({ onNavigate }) => {
-    const { common } = useTheme();
+    const { theme, common } = useTheme();
     const { t } = useTranslation();
     const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
     const [expandedDua, setExpandedDua] = useState<string | null>(null);
@@ -211,8 +213,10 @@ export const UmrahDuasScreen: React.FC<UmrahDuasScreenProps> = ({ onNavigate }) 
                         <TouchableOpacity
                             style={[common.sectionCardCompact, common.rowBetween]}
                             onPress={() => toggleCategory(category.id)}
+                            accessibilityRole="button"
+                            accessibilityState={{ expanded: expandedCategory === category.id }}
                         >
-                            <View style={common.row}>
+                            <View style={[common.row, common.flex1]}>
                                 <Text style={styles.categoryTitle}>
                                     {t(`umrahDuasScreen.categories.${category.id}`)}
                                 </Text>
@@ -220,9 +224,9 @@ export const UmrahDuasScreen: React.FC<UmrahDuasScreenProps> = ({ onNavigate }) 
                                     ({category.duas.length})
                                 </Text>
                             </View>
-                            <Text style={common.subtitle}>
-                                {expandedCategory === category.id ? '▼' : '▶'}
-                            </Text>
+                            {expandedCategory === category.id
+                                ? <ChevronDown size={20} color={theme.textSecondary} />
+                                : <ChevronRight size={20} color={theme.textSecondary} />}
                         </TouchableOpacity>
 
                         {expandedCategory === category.id && (
@@ -230,15 +234,17 @@ export const UmrahDuasScreen: React.FC<UmrahDuasScreenProps> = ({ onNavigate }) 
                                 {category.duas.map(dua => (
                                     <View key={dua.id} style={styles.duaItem}>
                                         <TouchableOpacity
-                                            style={[common.rowBetween, common.pMd]}
+                                            style={[common.rowBetween, common.pMd, common.gapSm]}
                                             onPress={() => toggleDua(dua.id)}
+                                            accessibilityRole="button"
+                                            accessibilityState={{ expanded: expandedDua === dua.id }}
                                         >
                                             <Text style={[common.textAccent, common.flex1]}>
                                                 {t(`umrahDuasScreen.duas.${dua.id}.title`)}
                                             </Text>
-                                            <Text style={common.subtitle}>
-                                                {expandedDua === dua.id ? '▲' : '▼'}
-                                            </Text>
+                                            {expandedDua === dua.id
+                                                ? <ChevronUp size={18} color={theme.textSecondary} />
+                                                : <ChevronDown size={18} color={theme.textSecondary} />}
                                         </TouchableOpacity>
 
                                         {expandedDua === dua.id && (
@@ -247,9 +253,9 @@ export const UmrahDuasScreen: React.FC<UmrahDuasScreenProps> = ({ onNavigate }) 
                                                     <Text style={[common.sectionLabel, common.mbXs]}>
                                                         {t('umrahDuasScreen.arabicLabel')}
                                                     </Text>
-                                                    <Text style={styles.arabicText}>
+                                                    <ArabicText style={styles.arabicText}>
                                                         {dua.arabic}
-                                                    </Text>
+                                                    </ArabicText>
                                                 </View>
 
                                                 <View style={common.mbMd}>
@@ -287,6 +293,7 @@ const createStyles = (theme: Theme) => {
     categoryTitle: {
         fontSize: FONT_SIZES.large,
         fontWeight: 'bold',
+        flexShrink: 1,
         marginRight: SPACING.xs,
         color: theme.text,
     },
@@ -304,10 +311,12 @@ const createStyles = (theme: Theme) => {
         padding: SPACING.md,
         paddingTop: 0,
     },
+    // In the user's Arabic font; tall line height so the harakat are not clipped
     arabicText: {
         fontSize: FONT_SIZES.xlarge,
+        lineHeight: FONT_SIZES.xlarge * 1.9,
         textAlign: 'right',
-        lineHeight: 36,
+        writingDirection: 'rtl',
         color: theme.text,
     },
     transliterationText: {
