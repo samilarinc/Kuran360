@@ -299,6 +299,7 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
             <TouchableOpacity
               style={styles.iconButton}
               onPress={() => navigation.navigate('Tafsir', { surahNumber: verse.surahNumber, verseNumber: verse.number })}
+              accessibilityRole="button"
               accessibilityLabel={t('tafsir.open')}
             >
               <BookOpenText size={17} color={theme.iconPrimary} />
@@ -320,6 +321,8 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
               isPlaying && styles.playButtonActive
             ]}
             onPress={() => onPlayPress(verse)}
+            accessibilityRole="button"
+            accessibilityLabel={t(isPlaying ? 'audioBar.stop' : 'audioBar.play')}
           >
             {isPlaying ? (
               <Square size={20} color={theme.headerText} fill={theme.headerText} />

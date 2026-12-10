@@ -120,7 +120,11 @@ export const TafsirScreen: React.FC<TafsirScreenProps> = ({ navigation, surahNum
 
     const empty = <Text style={[common.smallText, common.pMd]}>{t('tafsir.surahEmpty')}</Text>;
     const credit = (
-        <Text style={[common.smallText, styles.credit]} onPress={source.sourceUrl ? () => Linking.openURL(source.sourceUrl!) : undefined}>
+        <Text
+            style={[common.smallText, styles.credit]}
+            onPress={source.sourceUrl ? () => Linking.openURL(source.sourceUrl!) : undefined}
+            accessibilityRole={source.sourceUrl ? 'link' : undefined}
+        >
             {t(`tafsir.sources.${source.id}.credit`)}
         </Text>
     );
