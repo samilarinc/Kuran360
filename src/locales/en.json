@@ -2825,7 +2825,8 @@
       "verse": "Verse {{verse}}",
       "hints": "Hints: {{count}}",
       "totalHints": "Hints used: {{count}}",
-      "notRead": "Not read"
+      "notRead": "Not read",
+      "score": "{{percent}}%"
     }
   },
   "downloadPill": {

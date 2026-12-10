@@ -2823,7 +2823,8 @@
       "verse": "{{verse}}. ayet",
       "hints": "{{count}} ipucu",
       "totalHints": "Toplam {{count}} ipucu kullanıldı",
-      "notRead": "Okunmadı"
+      "notRead": "Okunmadı",
+      "score": "%{{percent}}"
     }
   },
   "downloadPill": {

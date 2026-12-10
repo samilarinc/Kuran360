@@ -59,7 +59,7 @@ export const MemorizationSummary: React.FC<MemorizationSummaryProps> = ({
         <>
             <View style={[common.sectionCard, styles.scoreCard]}>
                 <Text style={common.sectionLabel}>{title}</Text>
-                <Text style={styles.score}>%{Math.round(accuracy * 100)}</Text>
+                <Text style={styles.score}>{t('memorization.summaryView.score', { percent: Math.round(accuracy * 100) })}</Text>
                 <Text style={common.subtitle}>{t('memorization.summaryView.averageAccuracy')}</Text>
                 <View style={styles.statsRow}>
                     {stats.map(stat => (

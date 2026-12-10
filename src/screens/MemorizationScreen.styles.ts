@@ -52,6 +52,8 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         // Listen and show/hide above the verse, apart from the text below
         verseActions: {
             ...common.rowBetween,
+            // Listen, hint and show don't fit one line on a narrow phone
+            flexWrap: 'wrap',
             marginBottom: SPACING.md,
         },
         verseArabic: {
