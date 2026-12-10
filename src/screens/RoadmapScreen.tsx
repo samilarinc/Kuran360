@@ -78,6 +78,7 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
     const [open, setOpen] = useState<Set<number>>(() => new Set([current.number]));
     const scrollRef = useRef<ScrollView>(null);
     const phaseY = useRef<Record<number, number>>({});
+    const pendingJump = useRef<number | null>(null);
     // null: not loaded, or GitHub couldn't be reached and nothing is cached
     const [issues, setIssues] = useState<RoadmapIssue[] | null>(null);
 
@@ -136,14 +137,20 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
         });
     };
 
+    const scrollToPhase = (number: number) => {
+        const y = phaseY.current[number];
+        if (y !== undefined) scrollRef.current?.scrollTo({ y: Math.max(0, y - 8), animated: !reduceMotion });
+    };
+
     const jumpTo = (number: number) => {
-        setArea(null);
+        if (area !== null) {
+            // Clearing the topic filter brings back the phases above, so the stored position is stale:
+            // scroll once the phase is laid out again
+            pendingJump.current = number;
+            setArea(null);
+        }
         setOpen((prev) => new Set(prev).add(number));
-        // After the opened phase is laid out
-        requestAnimationFrame(() => {
-            const y = phaseY.current[number];
-            if (y !== undefined) scrollRef.current?.scrollTo({ y: Math.max(0, y - 8), animated: !reduceMotion });
-        });
+        if (area === null) requestAnimationFrame(() => scrollToPhase(number));
     };
 
     const renderFilter = (key: string, label: string, count: number, active: boolean, onPress: () => void, Icon?: LucideIcon) => (
@@ -334,7 +341,13 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                         <View
                             key={phase.number}
                             style={styles.phase}
-                            onLayout={(e) => { phaseY.current[phase.number] = e.nativeEvent.layout.y; }}
+                            onLayout={(e) => {
+                                phaseY.current[phase.number] = e.nativeEvent.layout.y;
+                                if (pendingJump.current === phase.number) {
+                                    pendingJump.current = null;
+                                    scrollToPhase(phase.number);
+                                }
+                            }}
                         >
                             <View style={styles.cartouche}>
                                 <View style={styles.cartoucheInner}>
