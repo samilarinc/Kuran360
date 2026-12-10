@@ -31,6 +31,7 @@ TANZIL_URL = 'https://api.alquran.cloud/v1/quran/quran-uthmani'
 # app reciter id -> quran-align file (the recording must be the one served from <reciter folder>)
 RECITERS = {
     'sudais': 'Abdurrahmaan_As-Sudais_192kbps',
+    'ea_alafasy': 'Alafasy_128kbps',
 }
 
 BISMILLAH = 'بسمالله الرحمن الرحيم'
