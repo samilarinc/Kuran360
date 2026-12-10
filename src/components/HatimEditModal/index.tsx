@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Modal, TextInput, TouchableOpacity, Platform, StyleSheet } from 'react-native';
+import { View, Text, Modal, TextInput, TouchableOpacity, Platform, StyleSheet, KeyboardAvoidingView } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
 import { useTheme, CommonStyles, useThemedStyles } from '@/contexts/ThemeContext';
@@ -76,180 +77,183 @@ export const HatimEditModal: React.FC<HatimEditModalProps> = ({
 
     return (
         <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
-            <View style={common.modalOverlay}>
-                <View style={common.modalContent}>
-                    <Text style={common.modalTitle}>{t('hatimDetailScreen.editTitle')}</Text>
+            {/* Three switches, the deadline and the keyboard don't fit a small phone: the form scrolls */}
+            <KeyboardAvoidingView style={common.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+                <View style={[common.modalContent, styles.modalCard]}>
+                    <ScrollView keyboardShouldPersistTaps="handled" bounces={false}>
+                        <Text style={common.modalTitle}>{t('hatimDetailScreen.editTitle')}</Text>
 
-                    <TextInput
-                        style={common.input}
-                        placeholder={t('hatimDetailScreen.titlePlaceholder')}
-                        placeholderTextColor={theme.textSecondary}
-                        value={title}
-                        onChangeText={onChangeTitle}
-                    />
-
-                    <TextInput
-                        style={[common.input, common.textArea]}
-                        placeholder={t('hatimDetailScreen.descriptionPlaceholder')}
-                        placeholderTextColor={theme.textSecondary}
-                        value={description}
-                        onChangeText={onChangeDescription}
-                        multiline
-                        numberOfLines={3}
-                    />
-
-                    <View style={common.toggleRow}>
-                        <Text style={[styles.inputLabel, styles.inputLabelNoMarginTop]}>{t('hatimDetailScreen.setDeadline')}</Text>
-                        <ModernSwitch
-                            value={hasDeadline}
-                            onValueChange={onToggleHasDeadline}
-                            theme={theme}
-                        />
-                    </View>
-
-                    <View style={common.toggleRow}>
-                        <Text style={[styles.inputLabel, styles.inputLabelNoMarginTop]}>{t('hatimDetailScreen.privateHatim')}</Text>
-                        <ModernSwitch
-                            value={isPrivate}
-                            onValueChange={onTogglePrivate}
-                            theme={theme}
-                        />
-                    </View>
-
-                    <View style={common.toggleRow}>
-                        <Text style={[styles.inputLabel, styles.inputLabelNoMarginTop]}>{t('hatimDetailScreen.lockHatim')}</Text>
-                        <ModernSwitch
-                            value={isLocked}
-                            onValueChange={onToggleLocked}
-                            theme={theme}
-                        />
-                    </View>
-
-                    {hasDeadline && (
-                        <>
-                            <Text style={styles.inputLabel}>{t('hatimDetailScreen.deadlineLabel')}</Text>
-
-                            {Platform.OS === 'web' ? (
-                                <View style={common.mbMd}>
-                                    <input
-                                        type="date"
-                                        style={webDateStyle}
-                                        onChange={(e: any) => {
-                                            const val = e.target.value;
-                                            if (!val) return;
-                                            const [y, m, d] = val.split('-').map(Number);
-                                            const current = deadline || new Date();
-                                            current.setFullYear(y);
-                                            current.setMonth(m - 1);
-                                            current.setDate(d);
-                                            onChangeDeadline(new Date(current));
-                                        }}
-                                        // The local day: toISOString's UTC date is a day early around midnight in Türkiye
-                                        value={deadline ? dateKey(deadline) : ''}
-                                        min={dateKey(new Date())}
-                                    />
-                                    <View style={common.row}>
-                                        <select
-                                            style={webSelectStyle}
-                                            onChange={(e: any) => {
-                                                const h = parseInt(e.target.value, 10);
-                                                const current = deadline || new Date();
-                                                current.setHours(h);
-                                                onChangeDeadline(new Date(current));
-                                            }}
-                                            value={deadline ? deadline.getHours() : 0}
-                                        >
-                                            {Array.from({ length: 24 }, (_, i) => (
-                                                <option key={i} value={i}>{i.toString().padStart(2, '0')}</option>
-                                            ))}
-                                        </select>
-                                        <Text style={common.timeSeparator}>:</Text>
-                                        <select
-                                            style={webSelectStyle}
-                                            onChange={(e: any) => {
-                                                const m = parseInt(e.target.value, 10);
-                                                const current = deadline || new Date();
-                                                current.setMinutes(m);
-                                                onChangeDeadline(new Date(current));
-                                            }}
-                                            value={deadline ? deadline.getMinutes() : 0}
-                                        >
-                                            {Array.from({ length: 60 }, (_, i) => (
-                                                <option key={i} value={i}>{i.toString().padStart(2, '0')}</option>
-                                            ))}
-                                        </select>
-                                    </View>
-                                </View>
-                            ) : (
-                                <>
-                                    <TouchableOpacity
-                                        style={styles.editInputStyle}
-                                        onPress={onRequestDatePicker}
-                                    >
-                                        <Text style={deadline ? common.text : common.subtitle}>
-                                            {deadline
-                                                ? deadline.toLocaleString(i18n.language === 'en' ? 'en-US' : 'tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
-                                                : t('hatimDetailScreen.selectDateTime')}
-                                        </Text>
-                                    </TouchableOpacity>
-
-                                    {showDatePicker && (
-                                        <DateTimePicker
-                                            value={deadline || new Date()}
-                                            mode="date"
-                                            display={Platform.OS === 'android' ? 'spinner' : 'default'}
-                                            onChange={onDateChange}
-                                            minimumDate={new Date()}
-                                            is24Hour={true}
-                                            locale={i18n.language === 'en' ? 'en-US' : 'tr-TR'}
-                                        />
-                                    )}
-
-                                    {showTimePicker && (
-                                        <DateTimePicker
-                                            value={deadline || new Date()}
-                                            mode="time"
-                                            display={Platform.OS === 'android' ? 'spinner' : 'default'}
-                                            onChange={onTimeChange}
-                                            is24Hour={true}
-                                            locale={i18n.language === 'en' ? 'en-US' : 'tr-TR'}
-                                        />
-                                    )}
-                                </>
-                            )}
-                        </>
-                    )}
-
-                    <View style={styles.modalButtons}>
-                        <AppButton
-                            title={t('hatimDetailScreen.delete')}
-                            onPress={onDelete}
-                            disabled={isUpdating}
-                            variant="outline"
-                            style={[common.button, { borderColor: theme.error, backgroundColor: theme.error + '15' }]}
-                            textStyle={{ color: theme.error }}
+                        <TextInput
+                            style={common.input}
+                            placeholder={t('hatimDetailScreen.titlePlaceholder')}
+                            placeholderTextColor={theme.textSecondary}
+                            value={title}
+                            onChangeText={onChangeTitle}
                         />
 
-                        <View style={common.row}>
-                            <AppButton
-                                title={t('hatimDetailScreen.cancel')}
-                                onPress={onClose}
-                                variant="secondary"
-                                style={[common.button, { marginRight: SPACING.md, backgroundColor: theme.border }]}
-                                textStyle={{ color: theme.text }}
-                            />
-                            <AppButton
-                                title={t('hatimDetailScreen.update')}
-                                onPress={onUpdate}
-                                loading={isUpdating}
-                                disabled={isUpdating}
-                                variant="primary"
-                                style={common.button}
+                        <TextInput
+                            style={[common.input, common.textArea]}
+                            placeholder={t('hatimDetailScreen.descriptionPlaceholder')}
+                            placeholderTextColor={theme.textSecondary}
+                            value={description}
+                            onChangeText={onChangeDescription}
+                            multiline
+                            numberOfLines={3}
+                        />
+
+                        <View style={common.toggleRow}>
+                            <Text style={[styles.inputLabel, styles.inputLabelNoMarginTop]}>{t('hatimDetailScreen.setDeadline')}</Text>
+                            <ModernSwitch
+                                value={hasDeadline}
+                                onValueChange={onToggleHasDeadline}
+                                theme={theme}
                             />
                         </View>
-                    </View>
+
+                        <View style={common.toggleRow}>
+                            <Text style={[styles.inputLabel, styles.inputLabelNoMarginTop]}>{t('hatimDetailScreen.privateHatim')}</Text>
+                            <ModernSwitch
+                                value={isPrivate}
+                                onValueChange={onTogglePrivate}
+                                theme={theme}
+                            />
+                        </View>
+
+                        <View style={common.toggleRow}>
+                            <Text style={[styles.inputLabel, styles.inputLabelNoMarginTop]}>{t('hatimDetailScreen.lockHatim')}</Text>
+                            <ModernSwitch
+                                value={isLocked}
+                                onValueChange={onToggleLocked}
+                                theme={theme}
+                            />
+                        </View>
+
+                        {hasDeadline && (
+                            <>
+                                <Text style={styles.inputLabel}>{t('hatimDetailScreen.deadlineLabel')}</Text>
+
+                                {Platform.OS === 'web' ? (
+                                    <View style={common.mbMd}>
+                                        <input
+                                            type="date"
+                                            style={webDateStyle}
+                                            onChange={(e: any) => {
+                                                const val = e.target.value;
+                                                if (!val) return;
+                                                const [y, m, d] = val.split('-').map(Number);
+                                                const current = deadline || new Date();
+                                                current.setFullYear(y);
+                                                current.setMonth(m - 1);
+                                                current.setDate(d);
+                                                onChangeDeadline(new Date(current));
+                                            }}
+                                            // The local day: toISOString's UTC date is a day early around midnight in Türkiye
+                                            value={deadline ? dateKey(deadline) : ''}
+                                            min={dateKey(new Date())}
+                                        />
+                                        <View style={common.row}>
+                                            <select
+                                                style={webSelectStyle}
+                                                onChange={(e: any) => {
+                                                    const h = parseInt(e.target.value, 10);
+                                                    const current = deadline || new Date();
+                                                    current.setHours(h);
+                                                    onChangeDeadline(new Date(current));
+                                                }}
+                                                value={deadline ? deadline.getHours() : 0}
+                                            >
+                                                {Array.from({ length: 24 }, (_, i) => (
+                                                    <option key={i} value={i}>{i.toString().padStart(2, '0')}</option>
+                                                ))}
+                                            </select>
+                                            <Text style={common.timeSeparator}>:</Text>
+                                            <select
+                                                style={webSelectStyle}
+                                                onChange={(e: any) => {
+                                                    const m = parseInt(e.target.value, 10);
+                                                    const current = deadline || new Date();
+                                                    current.setMinutes(m);
+                                                    onChangeDeadline(new Date(current));
+                                                }}
+                                                value={deadline ? deadline.getMinutes() : 0}
+                                            >
+                                                {Array.from({ length: 60 }, (_, i) => (
+                                                    <option key={i} value={i}>{i.toString().padStart(2, '0')}</option>
+                                                ))}
+                                            </select>
+                                        </View>
+                                    </View>
+                                ) : (
+                                    <>
+                                        <TouchableOpacity
+                                            style={styles.editInputStyle}
+                                            onPress={onRequestDatePicker}
+                                        >
+                                            <Text style={deadline ? common.text : common.subtitle}>
+                                                {deadline
+                                                    ? deadline.toLocaleString(i18n.language === 'en' ? 'en-US' : 'tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
+                                                    : t('hatimDetailScreen.selectDateTime')}
+                                            </Text>
+                                        </TouchableOpacity>
+
+                                        {showDatePicker && (
+                                            <DateTimePicker
+                                                value={deadline || new Date()}
+                                                mode="date"
+                                                display={Platform.OS === 'android' ? 'spinner' : 'default'}
+                                                onChange={onDateChange}
+                                                minimumDate={new Date()}
+                                                is24Hour={true}
+                                                locale={i18n.language === 'en' ? 'en-US' : 'tr-TR'}
+                                            />
+                                        )}
+
+                                        {showTimePicker && (
+                                            <DateTimePicker
+                                                value={deadline || new Date()}
+                                                mode="time"
+                                                display={Platform.OS === 'android' ? 'spinner' : 'default'}
+                                                onChange={onTimeChange}
+                                                is24Hour={true}
+                                                locale={i18n.language === 'en' ? 'en-US' : 'tr-TR'}
+                                            />
+                                        )}
+                                    </>
+                                )}
+                            </>
+                        )}
+
+                        <View style={styles.modalButtons}>
+                            <AppButton
+                                title={t('hatimDetailScreen.delete')}
+                                onPress={onDelete}
+                                disabled={isUpdating}
+                                variant="outline"
+                                style={[common.button, { borderColor: theme.error, backgroundColor: theme.error + '15' }]}
+                                textStyle={{ color: theme.error }}
+                            />
+
+                            <View style={[common.row, common.gapMd, styles.modalActions]}>
+                                <AppButton
+                                    title={t('hatimDetailScreen.cancel')}
+                                    onPress={onClose}
+                                    variant="secondary"
+                                    style={[common.button, { backgroundColor: theme.border }]}
+                                    textStyle={{ color: theme.text }}
+                                />
+                                <AppButton
+                                    title={t('hatimDetailScreen.update')}
+                                    onPress={onUpdate}
+                                    loading={isUpdating}
+                                    disabled={isUpdating}
+                                    variant="primary"
+                                    style={common.button}
+                                />
+                            </View>
+                        </View>
+                    </ScrollView>
                 </View>
-            </View>
+            </KeyboardAvoidingView>
         </Modal>
     );
 };
@@ -269,10 +273,19 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             minHeight: 50,
             justifyContent: 'center',
         },
+        // Delete apart on the left; on a narrow phone Cancel/Update wrap under it, right-aligned
         modalButtons: {
             flexDirection: 'row',
+            flexWrap: 'wrap',
             justifyContent: 'space-between',
+            gap: SPACING.md,
             marginTop: SPACING.lg,
+        },
+        modalActions: {
+            marginLeft: 'auto',
+        },
+        modalCard: {
+            maxHeight: '100%',
         },
     });
 };

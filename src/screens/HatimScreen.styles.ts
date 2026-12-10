@@ -146,6 +146,10 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             fontSize: '16px',
             appearance: 'auto',
         } as any,
+        // Never taller than the overlay: the form scrolls inside it
+        modalCard: {
+            maxHeight: '100%',
+        },
         dateTimeButton: {
             justifyContent: 'center',
         },

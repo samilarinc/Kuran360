@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, TextInput, Modal, Platform, Alert } from 'react-native';
-import { FlatList } from '@/components/Scrollable';
+import { View, Text, TouchableOpacity, ActivityIndicator, TextInput, Modal, Platform, Alert, KeyboardAvoidingView } from 'react-native';
+import { FlatList, ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
@@ -223,172 +223,175 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                 animationType="fade"
                 onRequestClose={() => setModalVisible(false)}
             >
-                <View style={common.modalOverlay}>
-                    <View style={common.modalContent}>
-                        <Text style={common.modalTitle}>{t('hatimScreen.createTitle')}</Text>
-                        <View style={common.segmented} accessibilityRole="radiogroup" accessibilityLabel={t('hatimScreen.visibilityLabel')}>
-                            {[false, true].map(priv => {
-                                const active = isPrivate === priv;
-                                return (
-                                    <TouchableOpacity
-                                        key={String(priv)}
-                                        style={[common.segment, active && common.segmentActive]}
-                                        onPress={() => setIsPrivate(priv)}
-                                        accessibilityRole="radio"
-                                        accessibilityState={{ selected: active }}
-                                    >
-                                        <Text style={[common.segmentText, active && common.segmentTextActive]} numberOfLines={1}>
-                                            {t(priv ? 'hatimScreen.visibilityPrivate' : 'hatimScreen.visibilityPublic')}
-                                        </Text>
-                                        {active && <View style={common.segmentGilding} />}
-                                    </TouchableOpacity>
-                                );
-                            })}
-                        </View>
-                        <TextInput
-                            style={[common.input, common.mtMd]}
-                            placeholder={t('hatimScreen.titlePlaceholder')}
-                            placeholderTextColor={theme.textSecondary}
-                            value={newTitle}
-                            onChangeText={setNewTitle}
-                        />
-                        {!isPrivate && <TextInput
-                            style={[common.input, common.textArea]}
-                            placeholder={t('hatimScreen.descriptionPlaceholder')}
-                            placeholderTextColor={theme.textSecondary}
-                            value={newDesc}
-                            onChangeText={setNewDesc}
-                            multiline
-                            numberOfLines={3}
-                        />}
-
-                        <View style={common.toggleRow}>
-                            <Text style={styles.toggleLabel}>{t('hatimScreen.setDeadline')}</Text>
-                            <ModernSwitch
-                                value={hasDeadline}
-                                onValueChange={setHasDeadline}
-                                theme={theme}
-                            />
-                        </View>
-
-                        {hasDeadline && (
-                            <>
-                                {Platform.OS === 'web' ? (
-                                    <View style={common.mbMd}>
-                                        <input
-                                            type="date"
-                                            style={styles.webDateInput}
-                                            onChange={(e: any) => {
-                                                const val = e.target.value;
-                                                if (!val) return;
-                                                const [y, m, d] = val.split('-').map(Number);
-                                                const current = newDeadline || new Date();
-                                                current.setFullYear(y);
-                                                current.setMonth(m - 1);
-                                                current.setDate(d);
-                                                setNewDeadline(new Date(current));
-                                            }}
-                                            // The local day: toISOString's UTC date is a day early around midnight in Türkiye
-                                            value={newDeadline ? dateKey(newDeadline) : ''}
-                                            min={dateKey(new Date())}
-                                        />
-                                        {!isPrivate && <View style={common.row}>
-                                            <select
-                                                style={styles.webSelect}
-                                                onChange={(e: any) => {
-                                                    const h = parseInt(e.target.value, 10);
-                                                    const current = newDeadline || new Date();
-                                                    current.setHours(h);
-                                                    setNewDeadline(new Date(current));
-                                                }}
-                                                value={newDeadline ? newDeadline.getHours() : 0}
-                                            >
-                                                {Array.from({ length: 24 }, (_, i) => (
-                                                    <option key={i} value={i}>{i.toString().padStart(2, '0')}</option>
-                                                ))}
-                                            </select>
-                                            <Text style={common.timeSeparator}>:</Text>
-                                            <select
-                                                style={styles.webSelect}
-                                                onChange={(e: any) => {
-                                                    const m = parseInt(e.target.value, 10);
-                                                    const current = newDeadline || new Date();
-                                                    current.setMinutes(m);
-                                                    setNewDeadline(new Date(current));
-                                                }}
-                                                value={newDeadline ? newDeadline.getMinutes() : 0}
-                                            >
-                                                {Array.from({ length: 60 }, (_, i) => (
-                                                    <option key={i} value={i}>{i.toString().padStart(2, '0')}</option>
-                                                ))}
-                                            </select>
-                                        </View>}
-                                    </View>
-                                ) : (
-                                    <>
+                {/* On small phones the form (with the iOS pickers or the keyboard up) is taller than the screen: it scrolls */}
+                <KeyboardAvoidingView style={common.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+                    <View style={[common.modalContent, styles.modalCard]}>
+                        <ScrollView keyboardShouldPersistTaps="handled" bounces={false}>
+                            <Text style={common.modalTitle}>{t('hatimScreen.createTitle')}</Text>
+                            <View style={common.segmented} accessibilityRole="radiogroup" accessibilityLabel={t('hatimScreen.visibilityLabel')}>
+                                {[false, true].map(priv => {
+                                    const active = isPrivate === priv;
+                                    return (
                                         <TouchableOpacity
-                                            style={[common.input, styles.dateTimeButton]}
-                                            onPress={() => setShowDatePicker(true)}
+                                            key={String(priv)}
+                                            style={[common.segment, active && common.segmentActive]}
+                                            onPress={() => setIsPrivate(priv)}
+                                            accessibilityRole="radio"
+                                            accessibilityState={{ selected: active }}
                                         >
-                                            <Text style={{ color: newDeadline ? theme.text : theme.textSecondary }}>
-                                                {newDeadline
-                                                    ? newDeadline.toLocaleString(i18n.language === 'en' ? 'en-US' : 'tr-TR', isPrivate
-                                                        ? { day: 'numeric', month: 'long', year: 'numeric' }
-                                                        : { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
-                                                    : t(isPrivate ? 'hatimScreen.selectDate' : 'hatimScreen.selectDateTime')}
+                                            <Text style={[common.segmentText, active && common.segmentTextActive]} numberOfLines={1}>
+                                                {t(priv ? 'hatimScreen.visibilityPrivate' : 'hatimScreen.visibilityPublic')}
                                             </Text>
+                                            {active && <View style={common.segmentGilding} />}
                                         </TouchableOpacity>
+                                    );
+                                })}
+                            </View>
+                            <TextInput
+                                style={[common.input, common.mtMd]}
+                                placeholder={t('hatimScreen.titlePlaceholder')}
+                                placeholderTextColor={theme.textSecondary}
+                                value={newTitle}
+                                onChangeText={setNewTitle}
+                            />
+                            {!isPrivate && <TextInput
+                                style={[common.input, common.textArea]}
+                                placeholder={t('hatimScreen.descriptionPlaceholder')}
+                                placeholderTextColor={theme.textSecondary}
+                                value={newDesc}
+                                onChangeText={setNewDesc}
+                                multiline
+                                numberOfLines={3}
+                            />}
 
-                                        {showDatePicker && (
-                                            <DateTimePicker
-                                                value={newDeadline || new Date()}
-                                                mode="date"
-                                                display={Platform.OS === 'android' ? 'spinner' : 'default'}
-                                                onChange={onDateChange}
-                                                minimumDate={new Date()}
-                                                is24Hour={true}
-                                                locale={i18n.language === 'en' ? 'en-US' : 'tr-TR'}
-                                            />
-                                        )}
+                            <View style={common.toggleRow}>
+                                <Text style={styles.toggleLabel}>{t('hatimScreen.setDeadline')}</Text>
+                                <ModernSwitch
+                                    value={hasDeadline}
+                                    onValueChange={setHasDeadline}
+                                    theme={theme}
+                                />
+                            </View>
 
-                                        {showTimePicker && (
-                                            <DateTimePicker
-                                                value={newDeadline || new Date()}
-                                                mode="time"
-                                                display={Platform.OS === 'android' ? 'spinner' : 'default'}
-                                                onChange={onTimeChange}
-                                                is24Hour={true}
-                                                locale={i18n.language === 'en' ? 'en-US' : 'tr-TR'}
+                            {hasDeadline && (
+                                <>
+                                    {Platform.OS === 'web' ? (
+                                        <View style={common.mbMd}>
+                                            <input
+                                                type="date"
+                                                style={styles.webDateInput}
+                                                onChange={(e: any) => {
+                                                    const val = e.target.value;
+                                                    if (!val) return;
+                                                    const [y, m, d] = val.split('-').map(Number);
+                                                    const current = newDeadline || new Date();
+                                                    current.setFullYear(y);
+                                                    current.setMonth(m - 1);
+                                                    current.setDate(d);
+                                                    setNewDeadline(new Date(current));
+                                                }}
+                                                // The local day: toISOString's UTC date is a day early around midnight in Türkiye
+                                                value={newDeadline ? dateKey(newDeadline) : ''}
+                                                min={dateKey(new Date())}
                                             />
-                                        )}
-                                    </>
-                                )}
-                            </>
-                        )}
-                        {pitch !== null && (
-                            <Text style={styles.pitch}>{t('threeMonths.pitchPages', { count: pitch })}</Text>
-                        )}
-                        <View style={common.modalButtonsRow}>
-                            <TouchableOpacity
-                                style={[common.button, common.buttonMuted]}
-                                onPress={() => setModalVisible(false)}
-                            >
-                                <Text style={common.text}>{t('hatimScreen.cancel')}</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                style={[common.button, common.buttonPrimary, !newTitle.trim() && common.disabled]}
-                                onPress={handleCreate}
-                                disabled={creating || !newTitle.trim()}
-                            >
-                                {creating ? (
-                                    <ActivityIndicator size="small" color={theme.headerText} />
-                                ) : (
-                                    <Text style={common.buttonTextPrimary}>{t('hatimScreen.create')}</Text>
-                                )}
-                            </TouchableOpacity>
-                        </View>
+                                            {!isPrivate && <View style={common.row}>
+                                                <select
+                                                    style={styles.webSelect}
+                                                    onChange={(e: any) => {
+                                                        const h = parseInt(e.target.value, 10);
+                                                        const current = newDeadline || new Date();
+                                                        current.setHours(h);
+                                                        setNewDeadline(new Date(current));
+                                                    }}
+                                                    value={newDeadline ? newDeadline.getHours() : 0}
+                                                >
+                                                    {Array.from({ length: 24 }, (_, i) => (
+                                                        <option key={i} value={i}>{i.toString().padStart(2, '0')}</option>
+                                                    ))}
+                                                </select>
+                                                <Text style={common.timeSeparator}>:</Text>
+                                                <select
+                                                    style={styles.webSelect}
+                                                    onChange={(e: any) => {
+                                                        const m = parseInt(e.target.value, 10);
+                                                        const current = newDeadline || new Date();
+                                                        current.setMinutes(m);
+                                                        setNewDeadline(new Date(current));
+                                                    }}
+                                                    value={newDeadline ? newDeadline.getMinutes() : 0}
+                                                >
+                                                    {Array.from({ length: 60 }, (_, i) => (
+                                                        <option key={i} value={i}>{i.toString().padStart(2, '0')}</option>
+                                                    ))}
+                                                </select>
+                                            </View>}
+                                        </View>
+                                    ) : (
+                                        <>
+                                            <TouchableOpacity
+                                                style={[common.input, styles.dateTimeButton]}
+                                                onPress={() => setShowDatePicker(true)}
+                                            >
+                                                <Text style={{ color: newDeadline ? theme.text : theme.textSecondary }}>
+                                                    {newDeadline
+                                                        ? newDeadline.toLocaleString(i18n.language === 'en' ? 'en-US' : 'tr-TR', isPrivate
+                                                            ? { day: 'numeric', month: 'long', year: 'numeric' }
+                                                            : { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
+                                                        : t(isPrivate ? 'hatimScreen.selectDate' : 'hatimScreen.selectDateTime')}
+                                                </Text>
+                                            </TouchableOpacity>
+
+                                            {showDatePicker && (
+                                                <DateTimePicker
+                                                    value={newDeadline || new Date()}
+                                                    mode="date"
+                                                    display={Platform.OS === 'android' ? 'spinner' : 'default'}
+                                                    onChange={onDateChange}
+                                                    minimumDate={new Date()}
+                                                    is24Hour={true}
+                                                    locale={i18n.language === 'en' ? 'en-US' : 'tr-TR'}
+                                                />
+                                            )}
+
+                                            {showTimePicker && (
+                                                <DateTimePicker
+                                                    value={newDeadline || new Date()}
+                                                    mode="time"
+                                                    display={Platform.OS === 'android' ? 'spinner' : 'default'}
+                                                    onChange={onTimeChange}
+                                                    is24Hour={true}
+                                                    locale={i18n.language === 'en' ? 'en-US' : 'tr-TR'}
+                                                />
+                                            )}
+                                        </>
+                                    )}
+                                </>
+                            )}
+                            {pitch !== null && (
+                                <Text style={styles.pitch}>{t('threeMonths.pitchPages', { count: pitch })}</Text>
+                            )}
+                            <View style={common.modalButtonsRow}>
+                                <TouchableOpacity
+                                    style={[common.button, common.buttonMuted]}
+                                    onPress={() => setModalVisible(false)}
+                                >
+                                    <Text style={common.text}>{t('hatimScreen.cancel')}</Text>
+                                </TouchableOpacity>
+                                <TouchableOpacity
+                                    style={[common.button, common.buttonPrimary, !newTitle.trim() && common.disabled]}
+                                    onPress={handleCreate}
+                                    disabled={creating || !newTitle.trim()}
+                                >
+                                    {creating ? (
+                                        <ActivityIndicator size="small" color={theme.headerText} />
+                                    ) : (
+                                        <Text style={common.buttonTextPrimary}>{t('hatimScreen.create')}</Text>
+                                    )}
+                                </TouchableOpacity>
+                            </View>
+                        </ScrollView>
                     </View>
-                </View>
+                </KeyboardAvoidingView>
             </Modal>
             <TouchableOpacity
                 style={styles.fab}
