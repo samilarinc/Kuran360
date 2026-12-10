@@ -1806,6 +1806,19 @@
     "updatesSectionTitle": "Release Notes",
     "updates": [
       {
+        "date": "December 11, 2026",
+        "bullets": [
+          "Verse and kandil cards are shared in story format with background options",
+          "EveryAyah reciters added",
+          "İftar and Sahur countdown labels on the prayer page",
+          "Fixed the evening fasting question",
+          "Three months fasting is now linked to the fasting log",
+          "Şadırvan add screen: keyboard and layout fixes, floating add button",
+          "Siyer: dark map tiles, more events and journey playback",
+          "Scrolling, layout and small bugs fixed across many screens"
+        ]
+      },
+      {
         "date": "December 10, 2026",
         "bullets": [
           "The Regaib Kandili page has the Prophet's dua for the three holy months",

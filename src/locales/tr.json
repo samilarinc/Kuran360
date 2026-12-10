@@ -1802,6 +1802,19 @@
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
       {
+        "date": "11 Aralık 2026",
+        "bullets": [
+          "Âyet ve kandil kartları hikâye boyutunda, arka plan seçenekleriyle paylaşılıyor",
+          "EveryAyah okuyucuları eklendi",
+          "Ezan sayfasında İftar ve Sahur geri sayım etiketleri",
+          "Akşam oruç sorusu düzeltildi",
+          "Üç aylar orucu artık oruç kaydıyla bağlantılı",
+          "Şadırvan ekleme ekranı: klavye ve yerleşim düzeltildi, yüzen ekle butonu",
+          "Siyer: koyu harita katmanı, daha çok olay ve yolculuk oynatma",
+          "Birçok ekranda kaydırma, yerleşim ve küçük hatalar düzeltildi"
+        ]
+      },
+      {
         "date": "10 Aralık 2026",
         "bullets": [
           "Regaib Kandili sayfasında Peygamberimizin üç aylar duası",
