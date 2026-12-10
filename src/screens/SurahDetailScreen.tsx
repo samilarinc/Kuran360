@@ -61,10 +61,9 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
   const lastAudioSurahRef = useRef(audioState.currentVerse?.surahNumber);
 
   useEffect(() => {
+    let cancelled = false;
     const loadSurahData = async () => {
       try {
-        // Only show loader if we actually fetch verses from disk
-
         // Auto-disable audio tracking when navigating to a different surah
         if (settings.audioTrackingEnabled && audioState.currentVerse &&
           audioState.currentVerse.surahNumber !== basicSurah.number) {
@@ -75,6 +74,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
         if (basicSurah.verses.length === 0) {
           setLoading(true);
           const loadedSurah = await loadSurah(basicSurah.number);
+          if (cancelled) return;
           if (loadedSurah) {
             setSurah(loadedSurah);
             // Set verses for autoplay functionality
@@ -83,7 +83,6 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
               setVersesForAutoplay(loadedSurah.verses);
             }
           }
-          setLoading(false);
         } else {
           setSurah(basicSurah);
           // Set verses for autoplay functionality
@@ -93,12 +92,18 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
         }
       } catch (error) {
         console.error('Error loading surah verses:', error);
+      } finally {
+        // A failed load must not leave the screen on the loader forever
+        if (!cancelled) setLoading(false);
       }
     };
 
     loadSurahData();
     // Reset the persisted index when the surah changes
     setCurrentPaginatedIndex(route.params.verseIndex ?? 0);
+    return () => {
+      cancelled = true;
+    };
     // We only want to react to surah changes (by number). Avoid function-identity churn.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [basicSurah.number]);

@@ -853,8 +853,9 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
               />
             ) : currentRoute.screen === 'SurahDetail' && currentRoute.params?.surah ? (
               <SurahDetailScreen
-                // A new instance per history entry, so a link to another verse (widget, search) scrolls to it even when a surah is already open
-                key={`surah-${currentIndex}`}
+                // A new instance per history entry, so a link to another verse (widget, search) scrolls to it even when a surah is already open.
+                // The surah number too: following the recitation into the next surah replaces the entry, and must open it from its top.
+                key={`surah-${currentIndex}-${currentRoute.params.surah.number}`}
                 navigation={navigation}
                 route={{ params: { surah: currentRoute.params.surah, verseIndex: currentRoute.params.verseIndex } }}
                 updateVerseUrl={updateVerseUrl}
