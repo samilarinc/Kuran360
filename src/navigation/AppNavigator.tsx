@@ -79,8 +79,10 @@ const getWindow = (): any => {
 };
 
 // Marks the browser history entries this page load made: entries left by an earlier load (before a reload)
-// carry another id, and their navIndex points into a history this load doesn't have
-const WEB_SESSION = Math.random().toString(36).slice(2);
+// carry another id, and their navIndex points into a history this load doesn't have. Rotated whenever the
+// in-app history is rebuilt from a URL, so entries made against the old history count as foreign too
+const newWebSession = () => Math.random().toString(36).slice(2);
+let webSession = newWebSession();
 
 export type RootStackParamList = {
   Main: undefined;
@@ -553,7 +555,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
           const doc = (globalThis as any).document;
           if (doc) doc.title = 'Kuran360';
         } catch { }
-        windowObj.history.pushState({ navIndex, session: WEB_SESSION }, 'Kuran360', url);
+        windowObj.history.pushState({ navIndex, session: webSession }, 'Kuran360', url);
       }
     }
   }, [buildUrl]);
@@ -580,10 +582,13 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
     if (Platform.OS === 'web') {
       const windowObj = getWindow();
       if (windowObj) {
+        // Bumped on every popstate so a slow parseUrl from an earlier press can't override a later one
+        let popSeq = 0;
         const handlePopState = (event: any) => {
+          const seq = ++popSeq;
           const targetIndex = event?.state?.navIndex;
           if (typeof targetIndex !== 'number' || targetIndex < 0) return;
-          if (event.state.session === WEB_SESSION && targetIndex < historyRef.current.length) {
+          if (event.state.session === webSession && targetIndex < historyRef.current.length) {
             currentIndexRef.current = targetIndex;
             setCurrentIndex(targetIndex);
             return;
@@ -592,9 +597,12 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
           // and claim the entry for this load so moving back and forth stays in step
           const { pathname } = windowObj.location;
           parseUrl(pathname).then(route => {
+            if (seq !== popSeq) return;
             const history: NavigationHistoryItem[] = route && route.screen !== 'Main' ? [{ screen: 'Main' }, route] : [{ screen: 'Main' }];
             const index = history.length - 1;
-            windowObj.history.replaceState({ navIndex: index, session: WEB_SESSION }, 'Kuran360', pathname);
+            // Every other entry still points into the history being replaced here
+            webSession = newWebSession();
+            windowObj.history.replaceState({ navIndex: index, session: webSession }, 'Kuran360', pathname);
             setNavigationHistory(history);
             currentIndexRef.current = index;
             setCurrentIndex(index);
@@ -616,10 +624,10 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
               setCurrentIndex(1);
               currentIndexRef.current = 1;
               // Inject Main into browser history, then push the deep-linked route
-              windowObj.history.replaceState({ navIndex: 0, session: WEB_SESSION }, 'Kuran360', '/');
-              windowObj.history.pushState({ navIndex: 1, session: WEB_SESSION }, 'Kuran360', pathname);
+              windowObj.history.replaceState({ navIndex: 0, session: webSession }, 'Kuran360', '/');
+              windowObj.history.pushState({ navIndex: 1, session: webSession }, 'Kuran360', pathname);
             } else {
-              windowObj.history.replaceState({ navIndex: 0, session: WEB_SESSION }, 'Kuran360', pathname);
+              windowObj.history.replaceState({ navIndex: 0, session: webSession }, 'Kuran360', pathname);
             }
           } catch (error) {
             console.error('Error parsing initial URL:', error);
@@ -724,7 +732,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
         const doc = (globalThis as any).document;
         if (doc) doc.title = 'Kuran360';
       } catch { }
-      windowObj.history.replaceState({ navIndex: currentIndexRef.current, session: WEB_SESSION }, 'Kuran360', buildUrl(route));
+      windowObj.history.replaceState({ navIndex: currentIndexRef.current, session: webSession }, 'Kuran360', buildUrl(route));
     }
   }, [buildUrl]);
 
