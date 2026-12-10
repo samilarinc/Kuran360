@@ -366,15 +366,17 @@
     "mentionLabel": "Ayet Bağlantısı (Sure:Ayet)",
     "mentionPlaceholder": "örn. 2:255",
     "createThread": "Konu Oluştur",
-    "signInToPost": "Girmek için oturum açın.",
+    "signInToPost": "Konu açmak için oturum açın.",
     "noThreads": "Henüz konu yok.",
-    "replies": "{{count}} yanıt"
+    "replies": "{{count}} yanıt",
+    "sendFailed": "Gönderilemedi. Biraz bekleyip yeniden deneyin."
   },
   "forumThreadScreen": {
     "replyPlaceholder": "Yanıtınız...",
     "send": "Gönder",
     "noReplies": "Henüz yanıt yok.",
-    "signInToReply": "Girmek için oturum açın."
+    "signInToReply": "Yanıtlamak için oturum açın.",
+    "threadMissing": "Bu konu bulunamadı."
   },
   "umrahMenuScreen": {
     "checklistTitle": "Hazırlık Listesi",

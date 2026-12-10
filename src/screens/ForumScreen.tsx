@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, Alert } from 'react-native';
 import { FlatList } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -10,28 +10,80 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { VerseMention } from '@/types';
 
+/** A "surah:verse" reference, or null when the text isn't one */
+const parseMention = (text: string): VerseMention | null => {
+  const match = text.trim().match(/^(\d+):(\d+)$/);
+  return match ? { surahNumber: parseInt(match[1], 10), verseNumber: parseInt(match[2], 10) } : null;
+};
+
 export const ForumScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const { data: threads = [] } = useThreads();
   const createThread = useCreateThread();
   const { user } = useAuth();
-  const { theme } = useTheme();
+  const { theme, common: styles } = useTheme();
   const { t } = useTranslation();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
-  const [mentions, setMentions] = useState<VerseMention[]>([]);
+  const [mention, setMention] = useState('');
+
+  const canPost = !!title.trim() && !!body.trim() && !createThread.isPending;
 
   const onCreate = async () => {
-    if (!user) return;
-    if (!title.trim() || !body.trim()) return;
-    const id = await createThread.mutateAsync({ title, body, mentions });
-    if (id) {
+    if (!user || !canPost) return;
+    const parsed = parseMention(mention);
+    try {
+      const id = await createThread.mutateAsync({ title, body, mentions: parsed ? [parsed] : [] });
+      if (!id) throw new Error('rate limited');
       setTitle('');
       setBody('');
-      setMentions([]);
+      setMention('');
+    } catch (e) {
+      console.error('Error creating forum thread:', e);
+      Alert.alert(t('forumScreen.sendFailed'));
     }
   };
 
-  const styles = useTheme().common;
+  // The form scrolls with the list, so a short screen can still reach both
+  const composer = user ? (
+    <View style={styles.sectionCardCompact}>
+      <Text style={styles.inputLabel}>{t('forumScreen.titleLabel')}</Text>
+      <TextInput
+        style={styles.compactInput}
+        value={title}
+        onChangeText={setTitle}
+        placeholder={t('forumScreen.titlePlaceholder')}
+        placeholderTextColor={theme.textSecondary}
+      />
+      <Text style={styles.inputLabel}>{t('forumScreen.bodyLabel')}</Text>
+      <TextInput
+        style={[styles.compactInput, styles.textArea]}
+        value={body}
+        onChangeText={setBody}
+        placeholder={t('forumScreen.bodyPlaceholder')}
+        placeholderTextColor={theme.textSecondary}
+        multiline
+      />
+      <Text style={styles.inputLabel}>{t('forumScreen.mentionLabel')}</Text>
+      <TextInput
+        style={styles.compactInput}
+        value={mention}
+        onChangeText={setMention}
+        placeholder={t('forumScreen.mentionPlaceholder')}
+        placeholderTextColor={theme.textSecondary}
+        keyboardType="numbers-and-punctuation"
+      />
+      <AppButton
+        title={t('forumScreen.createThread')}
+        onPress={onCreate}
+        variant="primary"
+        disabled={!canPost}
+        loading={createThread.isPending}
+      />
+    </View>
+  ) : (
+    <Text style={styles.note}>{t('forumScreen.signInToPost')}</Text>
+  );
+
   return (
     <SafeAreaView edges={['left', 'right']} style={styles.container}>
       <AppHeader
@@ -39,34 +91,19 @@ export const ForumScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
         showHomeButton={true}
         onHomePress={() => navigation.navigate('Main')}
       />
-      {user ? (
-        <View style={styles.sectionCardCompact}>
-          <Text style={{ color: theme.textSecondary }}>{t('forumScreen.titleLabel')}</Text>
-          <TextInput style={styles.compactInput} value={title} onChangeText={setTitle} placeholder={t('forumScreen.titlePlaceholder')} />
-          <Text style={{ color: theme.textSecondary }}>{t('forumScreen.bodyLabel')}</Text>
-          <TextInput style={[styles.compactInput, styles.textArea]} value={body} onChangeText={setBody} placeholder={t('forumScreen.bodyPlaceholder')} multiline />
-          {/* Minimal mentions input: allow single mention for now via simple pattern S:V */}
-          <Text style={{ color: theme.textSecondary }}>{t('forumScreen.mentionLabel')}</Text>
-          <TextInput style={styles.compactInput} placeholder={t('forumScreen.mentionPlaceholder')} onSubmitEditing={(e) => {
-            const v = e.nativeEvent.text.trim();
-            const match = v.match(/^(\d+):(\d+)$/);
-            if (match) {
-              setMentions([{ surahNumber: parseInt(match[1], 10), verseNumber: parseInt(match[2], 10) }]);
-            }
-          }} />
-          <AppButton title={t('forumScreen.createThread')} onPress={onCreate} variant="primary" />
-        </View>
-      ) : (
-        <Text style={styles.note}>{t('forumScreen.signInToPost')}</Text>
-      )}
-
       <FlatList
         data={threads}
         keyExtractor={(item) => item.id}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={composer}
         renderItem={({ item }) => (
-          <TouchableOpacity style={styles.sectionCardCompact} onPress={() => navigation.navigate('ForumThread', { threadId: item.id })}>
+          <TouchableOpacity
+            style={styles.sectionCardCompact}
+            onPress={() => navigation.navigate('ForumThread', { threadId: item.id })}
+            accessibilityRole="button"
+          >
             <Text style={styles.textStrong}>{item.title}</Text>
-            <Text style={styles.smallText}>{t('forumScreen.replies', { count: item.replyCount })}</Text>
+            <Text style={styles.smallText}>{t('forumScreen.replies', { count: item.replyCount ?? 0 })}</Text>
           </TouchableOpacity>
         )}
         ListEmptyComponent={<Text style={styles.note}>{t('forumScreen.noThreads')}</Text>}

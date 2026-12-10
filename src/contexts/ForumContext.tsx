@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { addDoc, collection, doc, getDocs, limit, orderBy, query, updateDoc, where } from 'firebase/firestore';
+import { addDoc, collection, doc, getDoc, getDocs, increment, limit, orderBy, query, updateDoc, where } from 'firebase/firestore';
 import { db } from '@/services/firebase';
 import { useAuth } from './AuthContext';
 import { Post, Thread, VerseMention } from '@/types';
@@ -54,6 +54,20 @@ export const useThreads = (pageSize: number = 20) => {
     queryKey: ['forum', 'threads', pageSize],
     queryFn: () => fetchThreads(pageSize),
     placeholderData: (prev) => prev ?? [],
+  });
+};
+
+const fetchThread = async (threadId: string): Promise<Thread | null> => {
+  const snap = await getDoc(doc(db, 'threads', threadId));
+  return snap.exists() ? ({ id: snap.id, ...(snap.data() as any) } as Thread) : null;
+};
+
+/** One thread, for its page (also opened straight from a /forum/... link, where the list isn't loaded) */
+export const useThread = (threadId: string | undefined) => {
+  return useQuery({
+    queryKey: ['forum', 'thread', threadId],
+    queryFn: () => fetchThread(threadId as string),
+    enabled: !!threadId,
   });
 };
 
@@ -116,7 +130,7 @@ export const useCreatePost = () => {
       };
       const ref = await addDoc(collection(db, 'posts'), payload);
       const threadRef = doc(db, 'threads', threadId);
-      await updateDoc(threadRef, { updatedAt: Date.now() });
+      await updateDoc(threadRef, { updatedAt: Date.now(), replyCount: increment(1) });
       markNow();
       return ref.id;
     },
@@ -124,6 +138,7 @@ export const useCreatePost = () => {
       if (id) {
         queryClient.invalidateQueries({ queryKey: ['forum', 'posts', variables.threadId] });
         queryClient.invalidateQueries({ queryKey: ['forum', 'threads'] });
+        queryClient.invalidateQueries({ queryKey: ['forum', 'thread', variables.threadId] });
       }
     },
   });

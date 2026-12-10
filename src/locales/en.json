@@ -371,13 +371,16 @@
     "createThread": "Create Thread",
     "signInToPost": "Sign in to post.",
     "noThreads": "No threads yet.",
-    "replies": "{{count}} replies"
+    "replies_one": "{{count}} reply",
+    "replies_other": "{{count}} replies",
+    "sendFailed": "Couldn't send. Wait a moment and try again."
   },
   "forumThreadScreen": {
     "replyPlaceholder": "Reply...",
     "send": "Send",
     "noReplies": "No replies yet.",
-    "signInToReply": "Sign in to reply."
+    "signInToReply": "Sign in to reply.",
+    "threadMissing": "This thread was not found."
   },
   "umrahMenuScreen": {
     "checklistTitle": "Checklist",
