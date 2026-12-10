@@ -85,9 +85,9 @@ export const IMAGE_SIZES: ImageSize[] = [
 ];
 
 export const getImageSizeById = (id: string): ImageSize => {
-    return IMAGE_SIZES.find(size => size.id === id) || IMAGE_SIZES[6]; // Default to classic
+    return IMAGE_SIZES.find(size => size.id === id) || IMAGE_SIZES[6]; // Default to standard_hd (1280x720)
 };
 
 export const getDefaultImageSize = (): ImageSize => {
-    return IMAGE_SIZES[6]; // Classic 800x600
+    return IMAGE_SIZES[6]; // standard_hd, 1280x720
 };
