@@ -662,6 +662,9 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
       if (Platform.OS === 'web') {
         if (currentIndex > 0) {
           getWindow()?.history.back(); // triggers popstate → setCurrentIndex
+        } else if (historyRef.current[0]?.screen !== 'Main') {
+          // Opened straight from a link: there is no page to go back to, so back leads to the main menu
+          navigateToRoute({ screen: 'Main' }, true);
         }
         return;
       }
