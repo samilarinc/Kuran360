@@ -39,6 +39,8 @@ interface AppHeaderProps {
     extraControls?: React.ReactNode;
     /** The reciter picker, for screens that recite verses */
     showReciter?: boolean;
+    /** False inside full-screen modals: the settings button would navigate behind the modal */
+    showControls?: boolean;
 }
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
@@ -52,6 +54,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     fontSizeToggle,
     extraControls,
     showReciter = false,
+    showControls = true,
 }) => {
     const { theme } = useTheme();
     const { t, i18n } = useTranslation();
@@ -73,7 +76,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     const navButtonCount = (showBackButton ? 1 : 0) + (showHomeButton ? 1 : 0);
     const leftInset = navButtonCount > 0 ? navButtonCount * HEADER_BUTTON_SIZE + (navButtonCount - 1) * HEADER_BUTTON_GAP + HEADER_BUTTON_GAP : 0;
     // Folded into one menu button on narrow screens; otherwise font size, extra control and reciter (optional), language, theme, settings and bug report
-    const rightButtonCount = useMenu ? 1 : 4 + (fontSizeToggle ? 1 : 0) + (extraControls ? 1 : 0) + (showReciter ? 1 : 0);
+    const rightButtonCount = !showControls ? 0 : useMenu ? 1 : 4 + (fontSizeToggle ? 1 : 0) + (extraControls ? 1 : 0) + (showReciter ? 1 : 0);
     const rightInset = rightButtonCount * (HEADER_BUTTON_SIZE + HEADER_BUTTON_GAP);
     const sideInset = Math.max(leftInset, rightInset);
 
@@ -115,11 +118,13 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             )}
 
             {/* Right Buttons */}
-            <View style={styles.rightButtons}>
-                {useMenu ? (
-                    <HeaderMenu accessibilityLabel={t('header.menu')}>{controls}</HeaderMenu>
-                ) : controls}
-            </View>
+            {showControls && (
+                <View style={styles.rightButtons}>
+                    {useMenu ? (
+                        <HeaderMenu accessibilityLabel={t('header.menu')}>{controls}</HeaderMenu>
+                    ) : controls}
+                </View>
+            )}
 
             <View style={[styles.contentContainer, { marginHorizontal: sideInset }]}>
                 {title && (

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TextInput, Modal, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, TextInput, Modal, TouchableOpacity, StyleSheet, Alert, Keyboard, KeyboardAvoidingView, Platform } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LocateFixed } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/AppButton';
@@ -34,8 +34,10 @@ export const SadirvanAddModal: React.FC<SadirvanAddModalProps> = ({ visible, uid
     const { t, i18n } = useTranslation();
     const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
+    const insets = useSafeAreaInsets();
     const locale = i18n.language === 'en' ? 'en-US' : 'tr-TR';
 
+    const [keyboardShown, setKeyboardShown] = useState(false);
     const [center, setCenter] = useState<MapPoint>(start);
     const [point, setPoint] = useState<MapPoint>(start);
     const [name, setName] = useState('');
@@ -57,6 +59,16 @@ export const SadirvanAddModal: React.FC<SadirvanAddModalProps> = ({ visible, uid
         setExisting([]);
         lookedUp.current = null;
     }, [visible, start]);
+
+    // The keyboard covers the navigation bar, so the bottom bar drops its inset while it is open
+    useEffect(() => {
+        const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', () => setKeyboardShown(true));
+        const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setKeyboardShown(false));
+        return () => {
+            show.remove();
+            hide.remove();
+        };
+    }, []);
 
     // Mosques and already added şadırvans around the pin, once it settles
     useEffect(() => {
@@ -97,53 +109,69 @@ export const SadirvanAddModal: React.FC<SadirvanAddModalProps> = ({ visible, uid
         }
     };
 
+    const canSave = !!name.trim() && !saving;
+
+    // Edge-to-edge (Android always, iOS full screen): the modal draws under the system bars, so it pads itself
+    // like ScreenWrapper does for screens. Android no longer resizes the window for the keyboard, so the
+    // keyboard avoiding view pads on both platforms.
     return (
-        <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-            <SafeAreaView edges={['left', 'right', 'bottom']} style={common.container}>
-                <AppHeader title={t('sadirvan.add')} showBackButton onBackPress={onClose} />
-                <KeyboardAvoidingView style={common.flex1} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-                    {MAP_AVAILABLE && (
-                        <View style={styles.mapArea}>
-                            <LeafletMap center={center} zoom={18} picking onPick={setPoint} style={StyleSheet.absoluteFill} />
-                            <TouchableOpacity style={styles.locateButton} onPress={locate} accessibilityLabel={t('sadirvan.myLocation')}>
-                                <LocateFixed size={20} color={theme.primary} />
-                            </TouchableOpacity>
-                        </View>
-                    )}
-                    <ScrollView style={styles.form} contentContainerStyle={styles.formContent} keyboardShouldPersistTaps="handled">
-                        {existing.length > 0 && (
-                            <View style={[common.sectionCardCompact, common.mbMd]}>
-                                <Text style={[common.sectionLabel, common.mbXs]}>{t('sadirvan.existingNearby')}</Text>
-                                {existing.map(item => (
-                                    <TouchableOpacity key={item.id} onPress={() => onOpenExisting(item.id)} style={styles.existingRow} accessibilityRole="button">
-                                        <Text style={common.textStrong}>{item.name}</Text>
-                                        <Text style={common.smallText}>{formatDistance(distanceM(point, item), locale)}</Text>
-                                    </TouchableOpacity>
-                                ))}
+        <Modal visible={visible} animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+            <View style={[common.container, { paddingLeft: insets.left, paddingRight: insets.right }]}>
+                <View style={[styles.statusBar, { height: insets.top }]} />
+                <AppHeader title={t('sadirvan.add')} showBackButton onBackPress={onClose} showControls={false} />
+                <KeyboardAvoidingView style={common.flex1} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
+                    <View style={common.flex1}>
+                        {MAP_AVAILABLE && (
+                            <View style={styles.mapArea}>
+                                <LeafletMap center={center} zoom={18} picking onPick={setPoint} style={StyleSheet.absoluteFill} />
+                                <TouchableOpacity style={styles.locateButton} onPress={locate} accessibilityLabel={t('sadirvan.myLocation')}>
+                                    <LocateFixed size={20} color={theme.primary} />
+                                </TouchableOpacity>
                             </View>
                         )}
+                        {(existing.length > 0 || mosques.length > 0) && (
+                            <ScrollView
+                                style={MAP_AVAILABLE ? styles.form : common.flex1}
+                                contentContainerStyle={styles.formContent}
+                                keyboardShouldPersistTaps="handled"
+                            >
+                                {existing.length > 0 && (
+                                    <View style={common.sectionCardCompact}>
+                                        <Text style={[common.sectionLabel, common.mbXs]}>{t('sadirvan.existingNearby')}</Text>
+                                        {existing.map(item => (
+                                            <TouchableOpacity key={item.id} onPress={() => onOpenExisting(item.id)} style={styles.existingRow} accessibilityRole="button">
+                                                <Text style={[common.textStrong, common.flex1]} numberOfLines={1}>{item.name}</Text>
+                                                <Text style={common.smallText}>{formatDistance(distanceM(point, item), locale)}</Text>
+                                            </TouchableOpacity>
+                                        ))}
+                                    </View>
+                                )}
 
-                        {mosques.length > 0 && (
-                            <View style={common.mbMd}>
-                                <Text style={[common.sectionLabel, common.mbXs]}>{t('sadirvan.nearbyMosques')}</Text>
-                                <View style={common.groupCard}>
-                                    <RadioListRow title={t('sadirvan.noMosque')} selected={!mosque} onPress={() => pickMosque(null)} />
-                                    {mosques.map(m => (
-                                        <RadioListRow
-                                            key={m.osmId}
-                                            title={m.name}
-                                            note={formatDistance(m.distanceM, locale)}
-                                            selected={mosque?.osmId === m.osmId}
-                                            onPress={() => pickMosque({ name: m.name, osmId: m.osmId })}
-                                        />
-                                    ))}
-                                </View>
-                            </View>
+                                {mosques.length > 0 && (
+                                    <View>
+                                        <Text style={[common.sectionLabel, common.mbXs]}>{t('sadirvan.nearbyMosques')}</Text>
+                                        <View style={common.groupCard}>
+                                            <RadioListRow title={t('sadirvan.noMosque')} selected={!mosque} onPress={() => pickMosque(null)} />
+                                            {mosques.map(m => (
+                                                <RadioListRow
+                                                    key={m.osmId}
+                                                    title={m.name}
+                                                    note={formatDistance(m.distanceM, locale)}
+                                                    selected={mosque?.osmId === m.osmId}
+                                                    onPress={() => pickMosque({ name: m.name, osmId: m.osmId })}
+                                                />
+                                            ))}
+                                        </View>
+                                    </View>
+                                )}
+                            </ScrollView>
                         )}
+                    </View>
 
-                        <Text style={[common.sectionLabel, common.mbXs]}>{t('sadirvan.name')}</Text>
+                    {/* The name and save stay pinned above the keyboard, so what is typed is always in view */}
+                    <View style={[styles.bar, { paddingBottom: SPACING.md + (keyboardShown ? 0 : insets.bottom) }]}>
                         <TextInput
-                            style={[common.input, common.mbMd]}
+                            style={[common.input, styles.nameInput]}
                             value={name}
                             onChangeText={value => {
                                 setName(value);
@@ -152,20 +180,27 @@ export const SadirvanAddModal: React.FC<SadirvanAddModalProps> = ({ visible, uid
                             maxLength={MAX_NAME_LENGTH}
                             placeholder={t('sadirvan.namePlaceholder')}
                             placeholderTextColor={theme.textSecondary}
+                            selectionColor={theme.primary}
+                            accessibilityLabel={t('sadirvan.name')}
+                            returnKeyType="done"
+                            onSubmitEditing={() => canSave && save()}
                         />
-                        <AppButton title={t('sadirvan.save')} onPress={save} disabled={!name.trim() || saving} loading={saving} />
-                    </ScrollView>
+                        <AppButton title={t('sadirvan.save')} onPress={save} disabled={!canSave} loading={saving} />
+                    </View>
                 </KeyboardAvoidingView>
-            </SafeAreaView>
+            </View>
         </Modal>
     );
 };
 
 const createStyles = (theme: Theme, common: CommonStyles) =>
     StyleSheet.create({
+        statusBar: {
+            backgroundColor: theme.primary,
+        },
         mapArea: {
             flex: 1,
-            minHeight: 240,
+            minHeight: 120,
         },
         locateButton: {
             position: 'absolute',
@@ -182,14 +217,29 @@ const createStyles = (theme: Theme, common: CommonStyles) =>
         },
         form: {
             flexGrow: 0,
-            maxHeight: '55%',
+            maxHeight: '40%',
         },
         formContent: {
             padding: SPACING.lg,
+            gap: SPACING.md,
         },
         existingRow: {
             ...common.rowBetween,
+            gap: SPACING.sm,
             paddingVertical: SPACING.sm,
             borderRadius: RADIUS.sm,
+        },
+        bar: {
+            ...common.row,
+            gap: SPACING.sm,
+            paddingHorizontal: SPACING.lg,
+            paddingTop: SPACING.md,
+            backgroundColor: theme.cardBackground,
+            borderTopWidth: StyleSheet.hairlineWidth,
+            borderTopColor: theme.border,
+        },
+        nameInput: {
+            flex: 1,
+            marginBottom: 0,
         },
     });
