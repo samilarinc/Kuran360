@@ -331,7 +331,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
                     disabled={currentVerseIndex === 0 || isAnimating}
                 >
                     <Text style={[styles.navButtonText, (currentVerseIndex === 0 || isAnimating) && styles.navButtonTextDisabled]}>
-                        ← Önceki
+                        {t('pagedView.previous')}
                     </Text>
                 </TouchableOpacity>
 
@@ -340,9 +340,10 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
                         style={styles.verseNumberButton}
                         onPress={() => setIsGoToVerseModalVisible(true)}
                         activeOpacity={0.8}
+                        accessibilityRole="button"
                     >
                         <Text style={styles.verseNumberButtonText}>
-                            Ayet {formatVerseNumber(currentVerse.number, settings.verseNumberStyle)}
+                            {t('pagedView.verse', { number: formatVerseNumber(currentVerse.number, settings.verseNumberStyle) })}
                             <Text style={styles.verseTotal}> / {formatVerseNumber(verses.length, settings.verseNumberStyle)}</Text>
                         </Text>
                     </TouchableOpacity>
@@ -354,7 +355,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
                     disabled={currentVerseIndex === verses.length - 1 || isAnimating}
                 >
                     <Text style={[styles.navButtonText, (currentVerseIndex === verses.length - 1 || isAnimating) && styles.navButtonTextDisabled]}>
-                        Sonraki →
+                        {t('pagedView.next')}
                     </Text>
                 </TouchableOpacity>
             </View>
@@ -423,6 +424,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
                                     ]}
                                     onPress={() => goToVerse(index, true, true)}
                                     disabled={isAnimating}
+                                    accessibilityLabel={t('pagedView.verse', { number: index + 1 })}
                                 />
                             ));
                         }
@@ -451,6 +453,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
                                     style={[styles.dot, currentVerseIndex === 0 && styles.activeDot]}
                                     onPress={() => goToVerse(0, true, true)}
                                     disabled={isAnimating}
+                                    accessibilityLabel={t('pagedView.verse', { number: 1 })}
                                 />
                             );
                             if (startIndex > 1) {
@@ -471,6 +474,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
                                     ]}
                                     onPress={() => goToVerse(i, true, true)}
                                     disabled={isAnimating}
+                                    accessibilityLabel={t('pagedView.verse', { number: i + 1 })}
                                 />
                             );
                         }
@@ -488,6 +492,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
                                     style={[styles.dot, totalVerses - 1 === currentVerseIndex && styles.activeDot]}
                                     onPress={() => goToVerse(totalVerses - 1, true, true)}
                                     disabled={isAnimating}
+                                    accessibilityLabel={t('pagedView.verse', { number: totalVerses })}
                                 />
                             );
                         }

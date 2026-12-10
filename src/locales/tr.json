@@ -2524,7 +2524,10 @@
   "pagedView": {
     "notFound": "Ayet bulunamadı",
     "first": "İlk ayet",
-    "last": "Son ayet"
+    "last": "Son ayet",
+    "previous": "‹ Önceki",
+    "next": "Sonraki ›",
+    "verse": "Ayet {{number}}"
   },
   "reciterSelector": {
     "title": "Okuyucu Seçimi",

@@ -2526,7 +2526,10 @@
   "pagedView": {
     "notFound": "Verse not found",
     "first": "First verse",
-    "last": "Last verse"
+    "last": "Last verse",
+    "previous": "‹ Previous",
+    "next": "Next ›",
+    "verse": "Verse {{number}}"
   },
   "reciterSelector": {
     "title": "Reciter",
