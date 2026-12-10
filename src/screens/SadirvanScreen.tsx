@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import { FlatList } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -62,6 +62,26 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
     useEffect(() => {
         load();
     }, [load]);
+
+    // Coming back from the detail page (deleted, added or rated): refetch quietly, keeping the list on screen
+    const loaded = useRef(false);
+    useEffect(() => {
+        if (!loading && !denied && !error) loaded.current = true;
+    }, [loading, denied, error]);
+    useEffect(() => {
+        return navigation.addListener('focus', async () => {
+            if (!loaded.current) return;
+            try {
+                const point = await getCurrentPoint();
+                if (!point) return;
+                const [found, blocked] = await Promise.all([fetchNearby(point), getBlockedUsers()]);
+                setHere(point);
+                setItems(found.filter(item => !blocked.includes(item.creatorId)));
+            } catch (e) {
+                console.error('Error refreshing şadırvans:', e);
+            }
+        });
+    }, [navigation]);
 
     const openDetail = (id: string, rate = false) => navigation.navigate('SadirvanDetail', { sadirvanId: id, rate });
 
