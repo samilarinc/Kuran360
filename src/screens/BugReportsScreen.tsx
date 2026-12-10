@@ -26,7 +26,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     const { t, i18n } = useTranslation();
     const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
-    const { user } = useAuth();
+    const { user, loading: authLoading } = useAuth();
     const { openBugReport, submittedCount } = useBugReport();
     const isAdmin = isAdminUid(user?.uid);
     const uid = user?.uid;
@@ -254,7 +254,8 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                 onHomePress={() => navigation.navigate('Main')}
             />
 
-            {loading ? (
+            {/* Wait for the saved sign-in too, so a signed-in user doesn't see the sign-in prompt flash first */}
+            {loading || authLoading ? (
                 <LoadingView />
             ) : !uid ? (
                 <View style={common.emptyState}>
@@ -263,7 +264,9 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                 </View>
             ) : (
                 <ScrollView
-                    style={common.content}
+                    style={common.flex1}
+                    contentContainerStyle={styles.content}
+                    keyboardShouldPersistTaps="handled"
                     refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={theme.primary} />}
                 >
                     {isAdmin && (
@@ -342,6 +345,10 @@ const DetailRow: React.FC<{ label: string; value: string; mono?: boolean }> = ({
 };
 
 const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
+    content: {
+        padding: SPACING.md,
+        paddingBottom: SPACING.xl,
+    },
     noteBox: {
         marginTop: SPACING.sm,
         padding: SPACING.sm,
