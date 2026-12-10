@@ -54,7 +54,7 @@ export const UmrahMenuScreen: React.FC<UmrahMenuScreenProps> = ({ navigation }) 
                 showHomeButton={true}
                 onHomePress={() => navigation.navigate('Main')}
             />
-            <ScrollView style={styles.content}>
+            <ScrollView style={common.flex1} contentContainerStyle={common.listContent}>
                 <View style={styles.header}>
                     <Text style={styles.headerTitle}>
                         {t('umrahMenuScreen.header')}
@@ -70,10 +70,6 @@ export const UmrahMenuScreen: React.FC<UmrahMenuScreenProps> = ({ navigation }) 
 
 const createStyles = (theme: Theme) => {
     return StyleSheet.create({
-    content: {
-        flex: 1,
-        padding: SPACING.lg,
-    },
     header: {
         marginBottom: SPACING.xl,
         alignItems: 'center',
@@ -83,6 +79,7 @@ const createStyles = (theme: Theme) => {
         fontWeight: 'bold',
         marginBottom: SPACING.xs,
         color: theme.text,
+        textAlign: 'center',
     },
     });
 };
