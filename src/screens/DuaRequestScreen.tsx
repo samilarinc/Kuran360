@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert, StyleSheet } from 'react-native';
+import { View, Text, TextInput, Alert, StyleSheet } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -10,10 +10,11 @@ import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext
 import { doc, getDoc, collection, addDoc } from 'firebase/firestore';
 import { db } from '@/services/firebase';
 
+import { FONT_SIZES, SPACING, Theme } from '@/theme';
+
 // Same limits as the duaRequests rule in firestore.rules
 const MAX_NAME_LENGTH = 100;
 const MAX_TOPIC_LENGTH = 1000;
-import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 
 interface DuaRequestScreenProps {
     navigation: any;
@@ -78,6 +79,10 @@ export const DuaRequestScreen: React.FC<DuaRequestScreenProps> = ({ navigation, 
 
     const styles = useThemedStyles(createStyles);
 
+    // Turkish puts the name first ("X isimli kullanıcıya..."), English in the middle and ends with a bare "."
+    const sendingToPrefix = t('duaRequestScreen.sendingToPrefix');
+    const sendingToSuffix = t('duaRequestScreen.sendingToSuffix');
+
     if (loading) {
         return (
             <SafeAreaView edges={['left', 'right']} style={common.container}>
@@ -115,11 +120,12 @@ export const DuaRequestScreen: React.FC<DuaRequestScreenProps> = ({ navigation, 
                 showHomeButton={true}
                 onHomePress={() => navigation.navigate('Main')}
             />
-            <ScrollView style={common.content}>
+            <ScrollView style={common.content} keyboardShouldPersistTaps="handled">
                 <View style={styles.card}>
                     <Text style={styles.infoText}>
-                        {t('duaRequestScreen.sendingToPrefix') ? `${t('duaRequestScreen.sendingToPrefix')} ` : ''}
-                        <Text style={common.textAccent}>{targetUserName}</Text> {t('duaRequestScreen.sendingToSuffix')}
+                        {sendingToPrefix ? `${sendingToPrefix} ` : ''}
+                        <Text style={common.textAccent}>{targetUserName}</Text>
+                        {/^[.,!?;:]/.test(sendingToSuffix) ? sendingToSuffix : ` ${sendingToSuffix}`}
                     </Text>
 
                     <View style={common.mbLg}>
@@ -148,17 +154,15 @@ export const DuaRequestScreen: React.FC<DuaRequestScreenProps> = ({ navigation, 
                         />
                     </View>
 
-                    <TouchableOpacity
-                        style={[styles.submitButton, isSubmitting && common.disabled]}
+                    <AppButton
+                        title={t('duaRequestScreen.submit')}
                         onPress={handleSubmit}
+                        variant="primary"
+                        size="large"
+                        loading={isSubmitting}
                         disabled={isSubmitting}
-                    >
-                        {isSubmitting ? (
-                            <ActivityIndicator color={theme.headerText} />
-                        ) : (
-                            <Text style={[common.textStrong, common.buttonTextPrimary]}>{t('duaRequestScreen.submit')}</Text>
-                        )}
-                    </TouchableOpacity>
+                        style={styles.submitButton}
+                    />
                 </View>
 
                 <Text style={styles.footerText}>
@@ -194,11 +198,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             textAlignVertical: 'top',
         },
         submitButton: {
-            borderRadius: RADIUS.md,
-            padding: SPACING.lg,
-            alignItems: 'center',
             marginTop: SPACING.md,
-            backgroundColor: theme.primary,
         },
         footerText: {
             ...common.footerText,
