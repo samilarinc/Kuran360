@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/AppButton';
@@ -24,6 +24,7 @@ export const SadirvanRateSheet: React.FC<SadirvanRateSheetProps> = ({ visible, i
     const { t } = useTranslation();
     const { common } = useTheme();
     const insets = useSafeAreaInsets();
+    const { height } = useWindowDimensions();
     const [rating, setRating] = useState<SadirvanRating>(initial ?? EMPTY);
 
     useEffect(() => {
@@ -72,7 +73,7 @@ export const SadirvanRateSheet: React.FC<SadirvanRateSheetProps> = ({ visible, i
                             <Text style={common.pickerCloseButtonText}>✕</Text>
                         </TouchableOpacity>
                     </View>
-                    <View style={styles.body}>
+                    <ScrollView style={{ maxHeight: height * 0.7 - insets.bottom }} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
                         {STAR_CRITERIA.map(criterion => (
                             <View key={criterion} style={[styles.row, common.rowBetween]}>
                                 <Text style={common.textStrong}>{t(`sadirvan.criteria.${criterion}`)}</Text>
@@ -86,7 +87,7 @@ export const SadirvanRateSheet: React.FC<SadirvanRateSheetProps> = ({ visible, i
                         ))}
                         {FEATURES.map(featureRow)}
                         <AppButton title={t('sadirvan.save')} onPress={() => onSave(rating)} disabled={!complete || saving} loading={saving} />
-                    </View>
+                    </ScrollView>
                 </View>
             </View>
         </Modal>
