@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, Share } from 'react-native';
+import { AppState, View, Text, TouchableOpacity, Share } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -33,7 +33,17 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
     const personalHatims = usePersonalHatims();
     const locale = i18n.language === 'en' ? 'en-US' : 'tr-TR';
 
-    const today = useMemo(() => new Date(), []);
+    // Taken again on return to the screen or the app, so a screen left open past midnight (sahur) moves to the new day
+    const [today, setToday] = useState(() => new Date());
+    useEffect(() => {
+        const renew = () => setToday(current => (current.toDateString() === new Date().toDateString() ? current : new Date()));
+        const appState = AppState.addEventListener('change', next => { if (next === 'active') renew(); });
+        const unfocus = navigation.addListener('focus', renew);
+        return () => {
+            appState.remove();
+            unfocus();
+        };
+    }, [navigation]);
     // Out of season the screen still shows the coming one, so it opens from a shortcut or link any time
     const season = useMemo(() => seasonFor(today), [today]);
     const [state, setState] = useState<ThreeMonthsState | null>(null);
