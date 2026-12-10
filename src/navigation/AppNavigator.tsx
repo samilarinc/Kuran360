@@ -722,13 +722,18 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
     replaceRouteUrl({ screen: 'SurahDetail', params: { surah, verseIndex } });
   }, [replaceRouteUrl]);
 
-  // Turning a mushaf page
+  // Turning a mushaf page. Kept in the history entry too (like the verse above), so coming back from a word root
+  // reopens the page being read rather than the one the screen was opened at.
   const updatePageUrl = useCallback((pageNumber: number) => {
+    const entry = historyRef.current[currentIndexRef.current];
+    if (entry?.screen === 'QuranPage') entry.params = { ...entry.params, pageNumber };
     replaceRouteUrl({ screen: 'QuranPage', params: { pageNumber } });
   }, [replaceRouteUrl]);
 
-  // Picking another surah on the tafsir screen
+  // Picking another surah on the tafsir screen; kept in the history entry so coming back from a verse reopens it
   const updateTafsirUrl = useCallback((surahNumber: number) => {
+    const entry = historyRef.current[currentIndexRef.current];
+    if (entry?.screen === 'Tafsir') entry.params = { surahNumber };
     replaceRouteUrl({ screen: 'Tafsir', params: { surahNumber } });
   }, [replaceRouteUrl]);
 
