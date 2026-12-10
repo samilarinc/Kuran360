@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 import { SHADOW } from '@msarinc/ui';
@@ -20,7 +19,6 @@ interface UndoSnackbarProps {
  */
 export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({ message, actionLabel, onAction, onTimeout, durationMs = 5000 }) => {
     const styles = useThemedStyles(createStyles);
-    const insets = useSafeAreaInsets();
     const opacity = useRef(new Animated.Value(0)).current;
     const onTimeoutRef = useRef(onTimeout);
     onTimeoutRef.current = onTimeout;
@@ -32,7 +30,7 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({ message, actionLabel
     }, [opacity, durationMs]);
 
     return (
-        <Animated.View style={[styles.wrap, { bottom: SPACING.lg + insets.bottom, opacity }]} pointerEvents="box-none">
+        <Animated.View style={[styles.wrap, { opacity }]} pointerEvents="box-none">
             <View style={styles.bar} accessibilityLiveRegion="polite">
                 <Text style={styles.message} numberOfLines={1}>{message}</Text>
                 <TouchableOpacity onPress={onAction} hitSlop={8} accessibilityRole="button">
@@ -45,8 +43,10 @@ export const UndoSnackbar: React.FC<UndoSnackbarProps> = ({ message, actionLabel
 
 const createStyles = (theme: Theme) => StyleSheet.create({
     // Ink green with a gilded action, like the active segment of the segmented control
+    // Screens sit inside ScreenWrapper, which already keeps them clear of the navigation bar
     wrap: {
         position: 'absolute',
+        bottom: SPACING.lg,
         left: SPACING.md,
         right: SPACING.md,
         alignItems: 'center',
