@@ -49,7 +49,18 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
         }
     }, [series, state, videoId, update]);
 
-    if (!state) return <View style={common.container} />;
+    const header = (
+        <AppHeader
+            // A long video or series name has no room in the header, on phones above all: it sits under the player
+            title={t('talks.title')}
+            showBackButton={true}
+            onBackPress={() => navigation.goBack()}
+            showHomeButton={true}
+            onHomePress={() => navigation.navigate('Main')}
+        />
+    );
+
+    if (!state) return <SafeAreaView edges={['left', 'right']} style={common.container}>{header}</SafeAreaView>;
     if (!series) {
         return (
             <SafeAreaView edges={['left', 'right']} style={common.container}>
@@ -180,15 +191,8 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
 
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
-            <AppHeader
-                // A long video or series name has no room in the header, on phones above all: it sits under the player
-                title={t('talks.title')}
-                showBackButton={true}
-                onBackPress={() => navigation.goBack()}
-                showHomeButton={true}
-                onHomePress={() => navigation.navigate('Main')}
-            />
-            <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            {header}
+            <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
                 {/* The cover: the player and what plays, bound in the app's ink green */}
                 <View style={styles.cover}>
                     {current.embeddable === false || refused.has(current.videoId) ? (
@@ -300,7 +304,7 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
                     <>
                         <View style={styles.listHeader}>
                             <Text style={[common.groupLabel, common.flex1]}>{t('talks.episodes')}</Text>
-                            <TouchableOpacity onPress={refresh} disabled={refreshing} style={styles.refresh} accessibilityLabel={t('talks.refresh')}>
+                            <TouchableOpacity onPress={refresh} disabled={refreshing} style={styles.refresh} accessibilityRole="button" accessibilityLabel={t('talks.refresh')}>
                                 {refreshing ? <ActivityIndicator size="small" color={theme.primary} /> : <RefreshCw size={16} color={theme.primary} />}
                             </TouchableOpacity>
                         </View>
@@ -315,6 +319,8 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
                                         key={item.videoId}
                                         style={[styles.item, i < series.items.length - 1 && styles.itemDivider, playing && styles.itemPlaying]}
                                         onPress={() => play(item.videoId)}
+                                        accessibilityRole="button"
+                                        accessibilityState={{ selected: playing }}
                                     >
                                         <Text style={[styles.itemNumber, playing && styles.itemNumberPlaying]}>{i + 1}</Text>
                                         <View>
@@ -341,7 +347,7 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
                                             style={[styles.check, done && styles.checkOn]}
                                             accessibilityRole="checkbox"
                                             accessibilityState={{ checked: done }}
-                                            accessibilityLabel={t('talks.markWatched')}
+                                            accessibilityLabel={`${item.title}: ${t('talks.markWatched')}`}
                                             hitSlop={8}
                                         >
                                             {done && <Check size={14} color={theme.featuredText} />}
