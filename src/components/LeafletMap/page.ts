@@ -5,18 +5,36 @@ const TINTS: Record<MapTint, string> = {
     night: 'invert(1) hue-rotate(180deg) brightness(.8) saturate(.45)',
 };
 
+/** The theme colors the page is drawn in */
+export interface MapColors {
+    primary: string;
+    accent: string;
+    /** Behind the tiles, so tiles still loading show the page color rather than white squares */
+    background: string;
+    /** Labels and the attribution: the card surface, its text and border */
+    surface: string;
+    text: string;
+    border: string;
+}
+
 /** Leaflet with OpenStreetMap tiles, driven through window.__receive and answering through send() */
 export const mapPage = (
     center: MapPoint,
     zoom: number,
     picking: boolean,
-    colors: { primary: string; accent: string },
+    colors: MapColors,
     tint?: MapTint,
 ) => `<!DOCTYPE html><html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-html,body,#m{margin:0;height:100%;width:100%}
+html,body,#m{margin:0;height:100%;width:100%;background:${colors.background}}
+.leaflet-container{background:${colors.background}}
+.leaflet-tile{background:${colors.background}}
+.leaflet-tooltip{background:${colors.surface};color:${colors.text};border-color:${colors.border}}
+.leaflet-tooltip-top:before{border-top-color:${colors.border}}
+.leaflet-container .leaflet-control-attribution{background:${colors.surface}cc;color:${colors.text}}
+.leaflet-container .leaflet-control-attribution a{color:${colors.primary}}
 ${tint ? `.leaflet-tile-pane{filter:${TINTS[tint]}}` : ''}
 .leaflet-tooltip.sel{font-weight:700;border-color:${colors.accent}}
 .pin{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-30px 0 0 -11px;z-index:1000;pointer-events:none}
