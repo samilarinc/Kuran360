@@ -64,6 +64,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
     const target = route?.params?.eventId;
     const [open, setOpen] = useState<Set<string>>(() => new Set(target ? [target] : []));
     const scroll = useRef<ScrollView>(null);
+    const detailScroll = useRef<ScrollView>(null);
     // Each event's place in its period's block, and where each period's block starts in the scroll content
     const eventTops = useRef<Record<string, number>>({});
     const sectionTops = useRef<Record<string, number>>({});
@@ -156,6 +157,11 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
         if (atEnd) setSelectedId(SIYER_EVENTS[0].id);
         setJourney({ start: atEnd ? 0 : journey?.start ?? selectedIndex, playing: true });
     };
+
+    // Each event's page opens at its top, not where the previous one was left scrolled
+    useEffect(() => {
+        detailScroll.current?.scrollTo({ y: 0, animated: false });
+    }, [selectedId]);
 
     // Where the map opens; later events fly there through fit, as a changing center would jump instead
     const [mapStart] = useState(() => SIYER_PLACES[selected.at]);
@@ -306,7 +312,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
 
     // Horizontal and map modes: the chosen event set as a page under the timeline or the map
     const detailPage = () => (
-        <ScrollView contentContainerStyle={[common.listContent, styles.content]}>
+        <ScrollView ref={detailScroll} contentContainerStyle={[common.listContent, styles.content]}>
             <Text style={styles.detailPeriod}>{t(`siyer.periods.${selected.period}`)}</Text>
             <View style={common.rowBetween}>
                 <Text style={styles.detailYear}>{yearLabel(selected)}</Text>
