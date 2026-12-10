@@ -214,11 +214,9 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
         }
 
         setIsSearching(true);
+        // Reading every surah takes a while: a search overtaken by a newer query or filter drops its results
+        let cancelled = false;
         const timeoutId = setTimeout(async () => {
-            if (!searchQuery.trim() || searchQuery.length < 2) {
-                setSearchResults([]);
-                return;
-            }
 
             // Save to search history
             await saveSearchToHistory(searchQuery);
@@ -236,6 +234,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
                 for (const surahData of surahs) {
                     if (!surahData) continue;
                     const surah = await loadSurah(surahData.number);
+                    if (cancelled) return;
                     if (!surah) continue;
 
                     for (const verse of surah.verses) {
@@ -311,14 +310,18 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
 
                 setSearchResults(results);
             } catch (error) {
+                if (cancelled) return;
                 console.error('Search error:', error);
                 Alert.alert(t('searchScreen.searchErrorTitle'), t('searchScreen.searchErrorMessage'));
             } finally {
-                setIsSearching(false);
+                if (!cancelled) setIsSearching(false);
             }
         }, 1000);
 
-        return () => clearTimeout(timeoutId);
+        return () => {
+            cancelled = true;
+            clearTimeout(timeoutId);
+        };
         // saveSearchToHistory is intentionally excluded: its identity changes with searchHistory,
         // and including it would re-trigger this search effect right after it saves a history entry.
         // eslint-disable-next-line react-hooks/exhaustive-deps
