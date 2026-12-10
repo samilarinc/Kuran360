@@ -682,7 +682,8 @@
     "cancel": "İptal",
     "create": "Oluştur",
     "selectDate": "Tarih seç",
-    "newHatim": "Yeni hatim"
+    "newHatim": "Yeni hatim",
+    "createError": "Hatim oluşturulamadı. Bağlantınızı kontrol edip tekrar deneyin."
   },
   "hutbeScreen": {
     "errorTitle": "Hata",

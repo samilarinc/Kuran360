@@ -685,7 +685,8 @@
     "cancel": "Cancel",
     "create": "Create",
     "selectDate": "Pick a date",
-    "newHatim": "New hatim"
+    "newHatim": "New hatim",
+    "createError": "Couldn't create the hatim. Check your connection and try again."
   },
   "hutbeScreen": {
     "errorTitle": "Error",

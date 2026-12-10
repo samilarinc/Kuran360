@@ -77,6 +77,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
             fetchHatims();
         } catch (error) {
             console.error('Error creating hatim:', error);
+            Alert.alert(t('hatimDetailScreen.loadErrorTitle'), t('hatimScreen.createError'));
         } finally {
             setCreating(false);
         }
