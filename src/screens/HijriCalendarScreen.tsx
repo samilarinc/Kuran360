@@ -127,7 +127,7 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
                     onDeleteNote={deleteNote}
                 />
             ) : (
-                <ScrollView contentContainerStyle={styles.content}>
+                <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
                     <View style={styles.monthBar}>
                         <TouchableOpacity style={styles.arrow} onPress={() => goMonth(-1)} accessibilityLabel={t('hijriCalendar.previousMonth')}>
                             <ChevronLeft size={24} color={theme.iconPrimary} />

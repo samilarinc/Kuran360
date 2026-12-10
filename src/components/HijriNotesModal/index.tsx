@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, Text, TouchableOpacity, TextInput, Modal, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, Modal, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { FONT_SIZES, SPACING } from '@/theme';
 import { HijriNoteEntry } from '@/utils/hijriCalendar';
@@ -47,7 +47,7 @@ export const HijriNotesModal: React.FC<HijriNotesModalProps> = ({
 
     return (
         <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-            <View style={s.overlay}>
+            <KeyboardAvoidingView style={s.overlay} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
                 <View style={[s.modalCard, { maxHeight: height * 0.85 }]}>
                     <View style={s.modalHeader}>
                         <HijriDayInfoRow
@@ -64,7 +64,7 @@ export const HijriNotesModal: React.FC<HijriNotesModalProps> = ({
                             gregLabel={gregLabel}
                             gregFontSize={FONT_SIZES.small - 1}
                         />
-                        <TouchableOpacity style={s.closeBtn} onPress={onClose}>
+                        <TouchableOpacity style={s.closeBtn} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('common.close')}>
                             <Text style={s.closeTxt}>×</Text>
                         </TouchableOpacity>
                     </View>
@@ -84,7 +84,7 @@ export const HijriNotesModal: React.FC<HijriNotesModalProps> = ({
                         {(draftFocused || draft.length > 0) && (
                             <View style={s.newNoteFooter}>
                                 <Text style={s.savedHint}>{t('hijriCalendar.savedOnDevice')}</Text>
-                                <TouchableOpacity style={s.addBtn} onPress={add}>
+                                <TouchableOpacity style={s.addBtn} onPress={add} accessibilityRole="button">
                                     <Text style={s.addBtnTxt}>{`+ ${t('hijriCalendar.add')}`}</Text>
                                 </TouchableOpacity>
                             </View>
@@ -102,7 +102,7 @@ export const HijriNotesModal: React.FC<HijriNotesModalProps> = ({
                             {[...notes].reverse().map(note => (
                                 <View key={note.id} style={s.stickyNote}>
                                     <Text style={s.stickyTxt} selectable>{note.text}</Text>
-                                    <TouchableOpacity style={s.stickyDel} onPress={() => onDeleteNote(note.id)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                                    <TouchableOpacity style={s.stickyDel} onPress={() => onDeleteNote(note.id)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityRole="button" accessibilityLabel={t('hijriCalendar.deleteNote')}>
                                         <Text style={s.stickyDelTxt}>×</Text>
                                     </TouchableOpacity>
                                 </View>
@@ -110,7 +110,7 @@ export const HijriNotesModal: React.FC<HijriNotesModalProps> = ({
                         </ScrollView>
                     )}
                 </View>
-            </View>
+            </KeyboardAvoidingView>
         </Modal>
     );
 };
