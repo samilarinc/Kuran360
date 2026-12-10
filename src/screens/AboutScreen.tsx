@@ -48,11 +48,11 @@ const AboutScreenContent: React.FC<AboutScreenProps> = ({ navigation }) => {
                 role: t('about.role'),
                 support: { icon: Droplet, label: t('about.buyMeZamzam'), url: 'https://buymeacoffee.com/msarinc' },
                 contacts: [
-                    { icon: Mail, label: 'Email', url: 'mailto:msamilarinc@gmail.com' },
+                    { icon: Mail, label: t('about.email'), url: 'mailto:msamilarinc@gmail.com' },
                     { icon: GitHubLogo, label: 'GitHub', url: 'https://github.com/samilarinc' },
                     { icon: CodeXml, label: t('about.sourceCode'), url: 'https://github.com/samilarinc/Kuran360' },
                     { icon: LinkedInLogo, label: 'LinkedIn', url: 'https://www.linkedin.com/in/samil-arinc/' },
-                    { icon: Globe, label: 'Website', url: 'https://www.msarinc.com.tr' },
+                    { icon: Globe, label: t('about.website'), url: 'https://www.msarinc.com.tr' },
                 ],
                 appLinks: {
                     title: t('about.appLinksTitle'),
