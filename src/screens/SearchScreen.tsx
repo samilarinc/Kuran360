@@ -422,7 +422,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
                         setSelectedSurah(null);
                     }}
                     onToggleSpecificSurah={() => {
-                        setSurahFilter(selectedSurah || 1);
+                        if (selectedSurah) setSurahFilter(selectedSurah);
                         setShowSpecificSurah(!showSpecificSurah);
                     }}
                     onSelectSurah={(surahNumber) => {
