@@ -129,7 +129,7 @@ export const GlobalAudioBar: React.FC = () => {
                         <Repeat size={14} color={theme.featuredIcon} />
                         <Text style={styles.repeatText} numberOfLines={1}>{repeatStatus}</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.repeatClose} onPress={cancelRepeat} accessibilityLabel={t('repeat.stopSession')}>
+                    <TouchableOpacity style={styles.repeatClose} onPress={cancelRepeat} accessibilityRole="button" accessibilityLabel={t('repeat.stopSession')}>
                         <X size={16} color={theme.headerText} />
                     </TouchableOpacity>
                 </View>
@@ -157,6 +157,7 @@ export const GlobalAudioBar: React.FC = () => {
                         onPress={handleCyclePlayMode}
                         // Long press: repeat settings for the playing verse
                         onLongPress={() => openRepeatSheet(verse.surahNumber, verse.number)}
+                        accessibilityRole="button"
                         accessibilityLabel={`${t('audioBar.modeLabel')}: ${t(`audioBar.modes.${currentMode.key}`)}`}
                         accessibilityHint={t('repeat.longPressHint')}
                     >
@@ -196,18 +197,20 @@ export const GlobalAudioBar: React.FC = () => {
                     <TouchableOpacity
                         style={styles.rateButton}
                         onPress={() => setRateSheetVisible(true)}
+                        accessibilityRole="button"
                         accessibilityLabel={t('audioBar.speed', { rate: settings.playbackRate })}
                     >
                         <Text style={styles.rateText}>{settings.playbackRate}x</Text>
                     </TouchableOpacity>
 
-                    <TouchableOpacity style={styles.iconButton} onPress={stop} accessibilityLabel={t('audioBar.stop')}>
+                    <TouchableOpacity style={styles.iconButton} onPress={stop} accessibilityRole="button" accessibilityLabel={t('audioBar.stop')}>
                         <Square size={ICON_SIZE - 2} color={theme.headerText} fill={theme.headerText} />
                     </TouchableOpacity>
 
                     <TouchableOpacity
                         style={styles.playButton}
                         onPress={togglePlayPause}
+                        accessibilityRole="button"
                         accessibilityLabel={t(audioState.isPlaying ? 'audioBar.pause' : 'audioBar.play')}
                     >
                         {audioState.isLoading ? (
@@ -227,7 +230,7 @@ export const GlobalAudioBar: React.FC = () => {
                             <View style={common.sheetHandle} />
                             <View style={[common.pickerHeader, styles.rateSheetHeader]}>
                                 <Text style={common.pickerHeaderTitle}>{t('audioBar.speedTitle')}</Text>
-                                <TouchableOpacity onPress={() => setRateSheetVisible(false)} style={common.pickerCloseButton} accessibilityLabel={t('audioBar.close')}>
+                                <TouchableOpacity onPress={() => setRateSheetVisible(false)} style={common.pickerCloseButton} accessibilityRole="button" accessibilityLabel={t('audioBar.close')}>
                                     <Text style={common.pickerCloseButtonText}>✕</Text>
                                 </TouchableOpacity>
                             </View>
