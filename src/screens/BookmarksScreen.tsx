@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollView } from '@/components/Scrollable';
 import { useTranslation } from 'react-i18next';
 import { Bookmark as BookmarkIcon, NotebookPen, Trash2 } from 'lucide-react-native';
@@ -125,7 +126,7 @@ export const BookmarksScreen: React.FC<{ navigation: any }> = ({ navigation }) =
     };
 
     return (
-        <SafeAreaView style={common.container}>
+        <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
                 title={t('screenTitles.bookmarks')}
                 showBackButton
