@@ -108,6 +108,14 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
     }, [navigation]);
 
     const status = useMemo(() => (times ? getPrayerStatus(times, now) : null), [times, now]);
+
+    // Moves on the moment the next prayer time comes, instead of up to 15 s later with the countdown stuck at zero
+    const nextAtMs = status?.nextAt.getTime();
+    useEffect(() => {
+        if (nextAtMs === undefined) return;
+        const timer = setTimeout(() => setNow(new Date()), Math.max(0, nextAtMs - Date.now()) + 250);
+        return () => clearTimeout(timer);
+    }, [nextAtMs]);
     // On a fasting day the countdown to imsak and akşam reads sahur and iftar (the day counted down to decides)
     const fastingKind = status && times
         ? fastingCountdownKind(status.nextIndex, isFastingDay(findPrayerDay(times, status.nextAt)?.hicri, fastingMode))
