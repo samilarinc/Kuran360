@@ -167,16 +167,21 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
       const ranges = getVerseRangesForPage(pageNumber);
       const loadedSegments: PageSegment[] = [];
 
-      for (const [surahNumber, fromVerse, toVerse] of ranges) {
-        const surah = await loadSurah(surahNumber);
-        if (!surah) continue;
-        const verses = surah.verses.filter(v => v.number >= fromVerse && v.number <= toVerse);
-        loadedSegments.push({
-          surahNumber,
-          surahArabicName: surah.arabicName,
-          isSurahStart: fromVerse === 1,
-          verses,
-        });
+      try {
+        for (const [surahNumber, fromVerse, toVerse] of ranges) {
+          const surah = await loadSurah(surahNumber);
+          if (!surah) continue;
+          const verses = surah.verses.filter(v => v.number >= fromVerse && v.number <= toVerse);
+          loadedSegments.push({
+            surahNumber,
+            surahArabicName: surah.arabicName,
+            isSurahStart: fromVerse === 1,
+            verses,
+          });
+        }
+      } catch (error) {
+        // Missing or broken data: show what loaded instead of the loader forever
+        console.error('Error loading page verses:', error);
       }
 
       if (!cancelled) {

@@ -73,14 +73,19 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
                 ? getVerseRangesForPage(position)
                 : [[position, 1, Number.MAX_SAFE_INTEGER]];
             const loaded: Segment[] = [];
-            for (const [surahNumber, fromVerse, toVerse] of ranges) {
-                const surah = await loadSurah(surahNumber);
-                if (!surah) continue;
-                loaded.push({
-                    surahNumber,
-                    isSurahStart: fromVerse === 1,
-                    verses: surah.verses.filter(v => v.number >= fromVerse && v.number <= toVerse),
-                });
+            try {
+                for (const [surahNumber, fromVerse, toVerse] of ranges) {
+                    const surah = await loadSurah(surahNumber);
+                    if (!surah) continue;
+                    loaded.push({
+                        surahNumber,
+                        isSurahStart: fromVerse === 1,
+                        verses: surah.verses.filter(v => v.number >= fromVerse && v.number <= toVerse),
+                    });
+                }
+            } catch (error) {
+                // Missing or broken data: show what loaded instead of the loader forever
+                console.error('Error loading translation reader verses:', error);
             }
             if (!cancelled) {
                 setSegments(loaded);
