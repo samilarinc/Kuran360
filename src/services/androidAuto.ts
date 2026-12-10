@@ -5,6 +5,7 @@ import { CURRENT_VERSION, getSurahsList } from '@/data/quranData';
 import { loadInstalledPacks, withPackTranslations } from '@/services/translationPacks';
 import { sqliteHelper } from '@/services/sqliteService';
 import { getSurahNameByNumber } from '@/utils/surahName';
+import { KURAN360_COUNTERPART, Reciter, getReciterListName } from '@/constants/reciters';
 import { AndroidAuto, AutoCarChanges, AutoPlayMode, AutoState } from '../../modules/android-auto';
 
 /**
@@ -17,7 +18,7 @@ export const isAndroidAutoAvailable = Platform.OS === 'android' && !!AndroidAuto
 const MEAL_KEY = 'androidAutoMeal';
 
 export interface AndroidAutoSettings {
-    reciters: { id: string; name: string; folder: string }[];
+    reciters: Reciter[];
     reciterId: string;
     speed: number;
     mode: AutoPlayMode;
@@ -25,12 +26,23 @@ export interface AndroidAutoSettings {
     bookmarks: { surahNumber: number; verseNumber: number }[];
 }
 
+/**
+ * The reciters the car can play. Builds from before EveryAyah only reach kuran360.com, so there the EveryAyah
+ * reciters are left out and a chosen one plays as the same voice from kuran360.com (or the car's first reciter).
+ */
+const carReciters = (reciters: Reciter[], reciterId: string): { reciters: AutoState['reciters']; reciterId: string } => {
+    const playable = AndroidAuto?.supportsReciterUrls?.() ? reciters : reciters.filter(reciter => reciter.source === 'kuran360');
+    return {
+        reciters: playable.map(reciter => ({ id: reciter.id, name: getReciterListName(reciter), folder: reciter.folder })),
+        reciterId: playable.some(reciter => reciter.id === reciterId) ? reciterId : KURAN360_COUNTERPART[reciterId] ?? reciterId,
+    };
+};
+
 export const syncAndroidAutoState = async (settings: AndroidAutoSettings, t: TFunction): Promise<void> => {
     if (!AndroidAuto) return;
     const state: AutoState = {
         surahs: getSurahsList().map(surah => getSurahNameByNumber(t, surah.number)),
-        reciters: settings.reciters,
-        reciterId: settings.reciterId,
+        ...carReciters(settings.reciters, settings.reciterId),
         speed: settings.speed,
         mode: settings.mode,
         bookmarks: settings.bookmarks.map(bookmark => [bookmark.surahNumber, bookmark.verseNumber] as [number, number]),

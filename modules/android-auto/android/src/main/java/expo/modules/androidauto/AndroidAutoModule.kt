@@ -24,5 +24,10 @@ class AndroidAutoModule : Module() {
     Function("takeCarChanges") {
       AutoStore.takeCarChanges(context)
     }
+
+    // Reciter folders may be absolute URLs (EveryAyah); builds without this function only reach kuran360.com
+    Function("supportsReciterUrls") {
+      true
+    }
   }
 }

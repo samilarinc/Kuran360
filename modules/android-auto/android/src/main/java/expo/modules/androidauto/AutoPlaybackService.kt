@@ -110,8 +110,11 @@ class AutoPlaybackService : MediaLibraryService() {
     player.play()
   }
 
-  private fun verseUrl(folder: String, surah: Int, verse: Int) =
-    "https://kuran360.com/$folder/${surah.toString().padStart(3, '0')}${verse.toString().padStart(3, '0')}.mp3"
+  /** A folder on kuran360.com, or the absolute base URL of a folder on another host (EveryAyah) */
+  private fun verseUrl(folder: String, surah: Int, verse: Int): String {
+    val base = if (folder.startsWith("http://") || folder.startsWith("https://")) folder else "https://kuran360.com/$folder"
+    return "$base/${surah.toString().padStart(3, '0')}${verse.toString().padStart(3, '0')}.mp3"
+  }
 
   private fun snippet(text: String?, length: Int = MEAL_SNIPPET_LENGTH): String? = when {
     text == null -> null

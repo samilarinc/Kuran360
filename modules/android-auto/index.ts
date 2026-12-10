@@ -51,6 +51,8 @@ interface AndroidAutoModule {
     setMeal(json: string): Promise<void>;
     /** The changes made in the car's settings since the last call, as JSON (AutoCarChanges); empty object when none */
     takeCarChanges(): string;
+    /** True when reciter folders may be absolute URLs; missing on builds that only play from kuran360.com */
+    supportsReciterUrls?(): boolean;
 }
 
 /** Android only; null elsewhere */
