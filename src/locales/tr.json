@@ -736,6 +736,7 @@
     },
     "resultsCount": "{{count}} sonuç bulundu",
     "resultsMinChars": "Aramak için en az 2 karakter girin",
+    "showMore": "{{count}} sonuç daha göster",
     "resultVerse": "{{surahName}} - Ayet {{verseNumber}}",
     "matchField": {
       "arabic": "Arapça",

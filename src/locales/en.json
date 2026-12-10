@@ -739,6 +739,7 @@
     },
     "resultsCount": "{{count}} results found",
     "resultsMinChars": "Enter at least 2 characters to search",
+    "showMore": "Show {{count}} more results",
     "resultVerse": "{{surahName}} - Verse {{verseNumber}}",
     "matchField": {
       "arabic": "Arabic",
