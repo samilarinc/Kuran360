@@ -7,7 +7,7 @@ import { useAuth } from './AuthContext';
 import { AppSettings, SettingsContextType } from '@/types';
 import { DEFAULT_ARABIC_FONT_ID, DEFAULT_IMAGE_FONT_ID, DEFAULT_SURAH_FONT_SIZE } from '@/constants/fonts';
 import { DEFAULT_TAFSIR_SOURCE } from '@/services/tafsir';
-import { AVAILABLE_RECITERS } from '@/constants/reciters';
+import { AVAILABLE_RECITERS, DEFAULT_RECITER_ID } from '@/constants/reciters';
 
 const ASYNC_STORAGE_KEY = 'quran_app_settings';
 // Rapid changes (toggles, font size steps) are saved once, after they settle
@@ -30,7 +30,8 @@ const DEFAULT_SETTINGS: AppSettings = {
     theme: 'system',
     audioTrackingEnabled: true,
     wordTrackingEnabled: true,
-    selectedReciter: 'sudais',
+    // Settings are saved whole, so anyone who has saved settings keeps their reciter; only new installs get this
+    selectedReciter: DEFAULT_RECITER_ID,
     playbackRate: 1.0,
     audioPlayMode: 'stopAtEnd',
     repeatPerVerse: 3,
