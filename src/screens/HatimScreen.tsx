@@ -288,7 +288,9 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                                                 current.setDate(d);
                                                 setNewDeadline(new Date(current));
                                             }}
-                                            value={newDeadline ? newDeadline.toISOString().split('T')[0] : ''}
+                                            // The local day: toISOString's UTC date is a day early around midnight in Türkiye
+                                            value={newDeadline ? dateKey(newDeadline) : ''}
+                                            min={dateKey(new Date())}
                                         />
                                         {!isPrivate && <View style={common.row}>
                                             <select

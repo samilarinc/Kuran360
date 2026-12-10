@@ -6,6 +6,7 @@ import { useTheme, CommonStyles, useThemedStyles } from '@/contexts/ThemeContext
 import { ModernSwitch } from '@/components/ModernSwitch';
 import { SPACING, RADIUS, Theme } from '@/theme';
 import { AppButton } from '@/components/AppButton';
+import { dateKey } from '@/services/threeMonths';
 
 interface HatimEditModalProps {
     visible: boolean;
@@ -143,7 +144,9 @@ export const HatimEditModal: React.FC<HatimEditModalProps> = ({
                                             current.setDate(d);
                                             onChangeDeadline(new Date(current));
                                         }}
-                                        value={deadline ? deadline.toISOString().split('T')[0] : ''}
+                                        // The local day: toISOString's UTC date is a day early around midnight in Türkiye
+                                        value={deadline ? dateKey(deadline) : ''}
+                                        min={dateKey(new Date())}
                                     />
                                     <View style={common.row}>
                                         <select
