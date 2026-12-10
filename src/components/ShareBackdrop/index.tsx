@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { buildBackdrop, markShapes, MARK_ASPECT, shapesToSvg, ShareBackdropId } from '@/utils/shareBackdrops';
@@ -15,12 +15,21 @@ interface ShareBackdropProps {
     mode?: 'light' | 'dark';
 }
 
+// Gradient ids must not clash between drawings on the same web page
+let nextId = 0;
+const useDrawingId = () => {
+    const id = useRef('');
+    if (!id.current) id.current = `bd${++nextId}`;
+    return id.current;
+};
+
 /** A share picture's background (night sky, dawn, star lattice or the plain page) filling its parent */
 export const ShareBackdrop: React.FC<ShareBackdropProps> = ({ id, width, height, displayWidth, displayHeight, mode = 'light' }) => {
+    const drawingId = useDrawingId();
     const xml = useMemo(() => {
         const backdrop = buildBackdrop(id, Math.round(width), Math.round(height), mode);
-        return shapesToSvg(backdrop.width, backdrop.height, backdrop.shapes);
-    }, [id, width, height, mode]);
+        return shapesToSvg(backdrop.width, backdrop.height, backdrop.shapes, drawingId);
+    }, [id, width, height, mode, drawingId]);
     return (
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
             <SvgXml xml={xml} width={displayWidth ?? width} height={displayHeight ?? height} />

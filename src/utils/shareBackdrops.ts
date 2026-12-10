@@ -346,14 +346,17 @@ export const markShapes = (color: string, x: number, y: number, size: number): B
 /** The mark is about as tall as it is wide (590 / 626) */
 export const MARK_ASPECT = 590 / 626;
 
-/** SVG markup of the shapes, for react-native-svg's SvgXml (and the browser, which renders it as DOM) */
-export const shapesToSvg = (width: number, height: number, shapes: BackdropShape[]): string => {
+/**
+ * SVG markup of the shapes, for react-native-svg's SvgXml (and the browser, which renders it as DOM). On the web
+ * every SVG on the page shares one id space, so each drawing gets its own idPrefix for its gradients.
+ */
+export const shapesToSvg = (width: number, height: number, shapes: BackdropShape[], idPrefix = 'bd'): string => {
     const defs: string[] = [];
     const paint = (p: BackdropPaint | undefined, i: number): string => {
         if (!p) return 'none';
         if (typeof p === 'string') return p;
         const stops = p.stops.map(s => `<stop offset="${s.offset}" stop-color="${s.color}" stop-opacity="${s.opacity ?? 1}"/>`).join('');
-        const id = `g${i}`;
+        const id = `${idPrefix}g${i}`;
         defs.push(p.kind === 'linear'
             ? `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${round(p.x1)}" y1="${round(p.y1)}" x2="${round(p.x2)}" y2="${round(p.y2)}">${stops}</linearGradient>`
             : `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${round(p.cx)}" cy="${round(p.cy)}" r="${round(p.r)}">${stops}</radialGradient>`);
