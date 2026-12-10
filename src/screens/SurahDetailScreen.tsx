@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { View, FlatList, ScrollView, Platform } from 'react-native';
+import { View, Platform } from 'react-native';
+import { FlatList, ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FontSizeToggle } from '@msarinc/ui';
 import { Verse } from '@/components/Verse';

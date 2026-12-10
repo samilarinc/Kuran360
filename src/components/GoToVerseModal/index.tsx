@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, Text, Modal, TouchableOpacity, ScrollView, TextInput, StyleSheet } from 'react-native';
+import { View, Text, Modal, TouchableOpacity, TextInput, StyleSheet } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Verse as VerseType } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';

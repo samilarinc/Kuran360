@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, FlatList, ScrollView, ActivityIndicator, TouchableOpacity, Linking, Platform, StyleSheet } from 'react-native';
+import { View, Text, ActivityIndicator, TouchableOpacity, Linking, Platform, StyleSheet } from 'react-native';
+import { FlatList, ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';

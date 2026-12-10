@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { ImageSize } from '@/types';
 import { IMAGE_SIZES } from '@/utils/imageSizes';

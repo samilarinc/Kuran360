@@ -93,6 +93,22 @@ const App: React.FC = () => {
           };
           ensureFavicon();
 
+          // Slim rounded scrollbar in a neutral tone that suits both themes; gilded on hover
+          try {
+            if (!doc.getElementById('app-scrollbar')) {
+              const style = doc.createElement('style');
+              style.id = 'app-scrollbar';
+              style.textContent = `
+                * { scrollbar-width: thin; scrollbar-color: rgba(140,140,140,0.5) transparent; }
+                ::-webkit-scrollbar { width: 8px; height: 8px; }
+                ::-webkit-scrollbar-track { background: transparent; }
+                ::-webkit-scrollbar-thumb { background: rgba(140,140,140,0.45); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+                ::-webkit-scrollbar-thumb:hover { background: rgba(184,145,63,0.8); background-clip: content-box; }
+              `;
+              doc.head && doc.head.appendChild(style);
+            }
+          } catch { }
+
           // Add PWA manifest
           try {
             const manifestLinkId = 'pwa-manifest';

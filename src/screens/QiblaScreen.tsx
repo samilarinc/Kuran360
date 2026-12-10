@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { View, Text, ScrollView, Platform, useWindowDimensions } from 'react-native';
+import { View, Text, Platform, useWindowDimensions } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import * as Location from 'expo-location';
 import Svg, { Circle, Line, Rect, Polygon, G, Text as SvgText } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';

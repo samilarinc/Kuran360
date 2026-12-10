@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, Alert, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, StyleSheet } from 'react-native';
+import { FlatList } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Droplets, Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';

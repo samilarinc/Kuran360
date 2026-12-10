@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, Modal, TouchableOpacity, StyleSheet } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -29,7 +30,9 @@ export const PrayerLocationPicker: React.FC<PrayerLocationPickerProps> = ({ curr
         ).slice(0, 50);
     }, [query]);
 
+    // A Modal, not an inline overlay: common.modalOverlay only covers the screen on the web
     return (
+        <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
         <View style={common.modalOverlay}>
             <View style={[common.modalContent, styles.content]}>
                 <View style={[common.rowBetween, common.mbMd]}>
@@ -45,7 +48,7 @@ export const PrayerLocationPicker: React.FC<PrayerLocationPickerProps> = ({ curr
                     onChangeText={setQuery}
                     placeholder={t('prayerTimesScreen.searchPlaceholder')}
                 />
-                <ScrollView style={common.flex1}>
+                <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
                     {locations.map((loc) => (
                         <TouchableOpacity key={loc.id} style={styles.item} onPress={() => onSelect(loc)}>
                             <Text style={[common.text, loc.id === currentId && styles.current]}>
@@ -56,6 +59,7 @@ export const PrayerLocationPicker: React.FC<PrayerLocationPickerProps> = ({ curr
                 </ScrollView>
             </View>
         </View>
+        </Modal>
     );
 };
 
@@ -65,6 +69,11 @@ const createStyles = (theme: Theme) => StyleSheet.create({
         width: '90%',
         maxHeight: '80%',
         padding: 20,
+    },
+    // Not flex: 1 — inside a box sized only by maxHeight the list would collapse to nothing
+    list: {
+        flexGrow: 0,
+        flexShrink: 1,
     },
     search: {
         borderRadius: RADIUS.sm,

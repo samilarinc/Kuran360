@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, ScrollView, Alert, Platform, StyleSheet } from 'react-native';
+import { View, Text, Alert, Platform, StyleSheet } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';

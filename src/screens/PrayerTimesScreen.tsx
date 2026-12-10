@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { Ionicons } from '@expo/vector-icons';
 import { LocateFixed, MapPin, Settings } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';

@@ -53,7 +53,9 @@ export const HatimPartsGrid: React.FC<HatimPartsGridProps> = ({
                                     : part.claimedById
                                         ? (part.claimedById === currentUserId ? theme.accent : theme.textSecondary)
                                         : theme.cardBackground,
+                                // An explicit square: aspectRatio inside a wrapping row makes Yoga reserve more height than the tiles take
                                 width: partItemWidth,
+                                height: partItemWidth,
                             }
                         ]}
                         onPress={() => onPartPress(part)}
@@ -102,7 +104,6 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
         },
         partItem: {
             ...common.card,
-            aspectRatio: 1,
             borderRadius: RADIUS.md,
             borderWidth: 1,
             justifyContent: 'center',

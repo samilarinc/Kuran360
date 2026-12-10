@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { LayoutChangeEvent, Linking, ScrollView, StyleProp, Text, TextStyle, TouchableOpacity, View } from 'react-native';
+import { LayoutChangeEvent, Linking, StyleProp, Text, TextStyle, TouchableOpacity, View } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { BookOpenText, ExternalLink, HandHeart, ListChecks, BookHeart } from 'lucide-react-native';

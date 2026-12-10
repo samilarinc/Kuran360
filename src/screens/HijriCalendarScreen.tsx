@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, PanResponder, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, PanResponder, StyleSheet } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, ChevronLeft, ChevronRight, Orbit } from 'lucide-react-native';

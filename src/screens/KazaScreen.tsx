@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Modal, TextInput, Platform, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Modal, TextInput, Platform, StyleSheet } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Minus, Moon, Plus, UtensilsCrossed, type LucideIcon } from 'lucide-react-native';

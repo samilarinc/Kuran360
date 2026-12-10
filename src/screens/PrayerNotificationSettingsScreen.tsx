@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AudioPlayer, createPlayer, onStatus, releasePlayer } from '@/services/audioPlayer';
-import { View, Text, ScrollView, TouchableOpacity, Alert, AppState, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, AppState, Platform } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import {
     AlarmClock, Bell, CalendarClock, BellOff, BellRing, CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Landmark,
     MapPin, Maximize2, Moon, MoonStar, Music, Plane, Play, Plus, Square, Timer, Trash2, UtensilsCrossed, Vibrate,

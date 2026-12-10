@@ -1679,6 +1679,17 @@
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
       {
+        "date": "10 Aralık 2026",
+        "bullets": [
+          "Hatim sayfasında en altta gereksiz boşluk kalmıyor; hatim sayfaları artık tam kare",
+          "Hata bildirimi paneli telefon tuşlarına binmiyor, yazarken zıplamıyor",
+          "Kandil kartı uzun mesajlarda da sığıyor",
+          "Ezan vakti şehir seçici yeniden çalışıyor",
+          "Sayfalarda ince, zarif bir kaydırma çubuğu: kaydırırken belirir, durunca kaybolur",
+          "Ana menünün altı gezinme çubuğunun altında kalmıyor"
+        ]
+      },
+      {
         "date": "9 Aralık 2026",
         "bullets": [
           "Sayfa görünümü, en son kaldığın sayfadan açılır; hesabınla telefon ve web arasında eşleşir",
@@ -3404,7 +3415,7 @@
     "noteAtA11y": "Yeni not {{time}} anına kaydedilir",
     "notEmbeddable": "Bu videoyu sahibi yalnızca YouTube'da izlenebilir yapmış.",
     "openOnYouTube": "YouTube'da aç",
-    "title": "Video defteri",
+    "title": "Video Defteri",
     "linkLabel": "YouTube linki",
     "linkPlaceholder": "YouTube video veya playlist linki",
     "add": "Ekle",

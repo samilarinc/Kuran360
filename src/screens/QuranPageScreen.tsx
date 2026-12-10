@@ -1,6 +1,7 @@
 import { useUserData } from '@/contexts/UserDataContext';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Pause, Play } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';

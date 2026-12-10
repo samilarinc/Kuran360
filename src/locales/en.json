@@ -1682,6 +1682,17 @@
     "updatesSectionTitle": "Release Notes",
     "updates": [
       {
+        "date": "December 10, 2026",
+        "bullets": [
+          "The Hatim page no longer has extra empty space at the bottom; juz tiles are now perfectly square",
+          "The bug report panel no longer overlaps the phone buttons or jumps while typing",
+          "The kandil card fits long messages too",
+          "The prayer time city picker works again",
+          "A slim, elegant scrollbar on pages: it appears while scrolling and fades out",
+          "The bottom of the main menu no longer hides under the navigation bar"
+        ]
+      },
+      {
         "date": "December 9, 2026",
         "bullets": [
           "Page view opens on the page you last read, synced across your phone and web through your account",

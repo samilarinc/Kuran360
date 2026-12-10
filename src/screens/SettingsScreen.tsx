@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ScrollView, Alert, Platform } from 'react-native';
+import { Alert, Platform } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
     Volume2,

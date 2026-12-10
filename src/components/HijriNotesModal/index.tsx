@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, Text, TouchableOpacity, TextInput, Modal, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, Modal, StyleSheet } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { FONT_SIZES, SPACING } from '@/theme';
 import { HijriNoteEntry } from '@/utils/hijriCalendar';
 import { HijriPalette, RING_FONT } from '@/utils/hijriRing';

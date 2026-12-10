@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { SafeAreaView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { useTranslation } from 'react-i18next';
 import { Bookmark as BookmarkIcon, NotebookPen, Trash2 } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';

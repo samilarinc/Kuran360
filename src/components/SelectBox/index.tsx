@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, Pressable, Modal, ScrollView, StyleProp, ViewStyle, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, Text, TouchableOpacity, Pressable, Modal, StyleProp, ViewStyle, StyleSheet, useWindowDimensions } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { Check, ChevronDown } from 'lucide-react-native';
 import { SHADOW } from '@msarinc/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

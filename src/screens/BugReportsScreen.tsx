@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, RefreshControl, Alert, Platform, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, RefreshControl, Alert, Platform, StyleSheet } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react-native';

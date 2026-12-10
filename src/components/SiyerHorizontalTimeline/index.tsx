@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, LayoutChangeEvent } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, LayoutChangeEvent } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { SiyerMarker } from '@/components/SiyerMarker';
 import { useWebDragScroll } from '@/hooks/useWebDragScroll';

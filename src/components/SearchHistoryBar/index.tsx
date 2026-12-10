@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { useTranslation } from 'react-i18next';
 import { useThemedStyles, useTheme } from '@/contexts/ThemeContext';
 import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';

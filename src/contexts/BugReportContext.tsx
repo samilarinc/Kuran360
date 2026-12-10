@@ -1,4 +1,5 @@
 import { Vibration } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useCallback, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BugReportProvider as SharedBugReportProvider, BugReportSubmission, useBugReport } from '@msarinc/ui';
@@ -27,6 +28,7 @@ export const BugReportProvider: React.FC<{ children: ReactNode }> = ({ children 
     const { t, i18n } = useTranslation();
     const { user, userProfile } = useAuth();
     const { settings } = useSettings();
+    const insets = useSafeAreaInsets();
 
     const onSubmit = useCallback(
         ({ message, name, email, screen }: BugReportSubmission) =>
@@ -45,6 +47,7 @@ export const BugReportProvider: React.FC<{ children: ReactNode }> = ({ children 
     return (
         <SharedBugReportProvider
             onSubmit={onSubmit}
+            bottomInset={insets.bottom + 16}
             initialName={user ? userProfile?.displayName || user.displayName || undefined : undefined}
             initialEmail={user?.email || undefined}
             labels={{

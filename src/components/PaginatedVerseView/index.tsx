@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, Text, Dimensions, TouchableOpacity, ScrollView, PanResponder, GestureResponderEvent, PanResponderGestureState, Animated } from 'react-native';
+import { View, Text, Dimensions, TouchableOpacity, PanResponder, GestureResponderEvent, PanResponderGestureState, Animated } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Verse } from '../Verse';
 import { GoToVerseModal } from '../GoToVerseModal';

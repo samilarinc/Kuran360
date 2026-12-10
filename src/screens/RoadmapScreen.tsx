@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { LayoutAnimation, Linking, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { LayoutAnimation, Linking, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Line } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';

@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, ScrollView, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { useThemedStyles, useTheme } from '@/contexts/ThemeContext';
 import { SPACING, Theme, RADIUS } from '@/theme';
 

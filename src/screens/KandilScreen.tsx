@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Platform, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, Platform, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { captureRef } from 'react-native-view-shot';
@@ -23,6 +24,12 @@ interface KandilScreenProps {
 const VERSES: Partial<Record<SpecialDayId, [number, number][]>> = {
     miraj: [[17, 1], [53, 13]],
     qadr: [[97, 1], [44, 3]],
+};
+
+/** Longer messages get a smaller font so the card never overflows */
+const wishSize = (length: number) => {
+    const fontSize = length <= 50 ? 19 : length <= 90 ? 16 : length <= 130 ? 14 : 12;
+    return { fontSize, lineHeight: Math.round(fontSize * 1.5) };
 };
 
 /** The dua the Prophet taught for the Kadir night (Tirmizî, Daavât 84) */
@@ -159,7 +166,7 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
                             {def && <Text style={styles.cardArabic}>{def.ar}</Text>}
                             <View style={styles.cardRule} />
                             <Text style={styles.cardName}>{name}</Text>
-                            {!!message && <Text style={styles.cardWish}>{message}</Text>}
+                            {!!message && <Text style={[styles.cardWish, wishSize(message.length)]}>{message}</Text>}
                             <Text style={styles.cardFoot}>kuran360.com</Text>
                         </View>
                     </View>

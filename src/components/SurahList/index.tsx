@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from 'react';
-import { FlatList, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { FlatList } from '@/components/Scrollable';
 import { SHADOW } from '@msarinc/ui';
 import { useTranslation } from 'react-i18next';
 import { Surah } from '@/types';

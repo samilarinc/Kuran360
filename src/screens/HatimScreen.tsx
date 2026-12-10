@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, TextInput, Modal, Platform, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, TextInput, Modal, Platform, Alert } from 'react-native';
+import { FlatList } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
@@ -40,6 +41,9 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
     const [creating, setCreating] = useState(false);
     const [hasDeadline, setHasDeadline] = useState(false);
     const personalHatims = usePersonalHatims();
+    // The list only scrolls when its content is taller than the screen: no empty scrolling or bounce
+    const [listHeight, setListHeight] = useState(0);
+    const [contentHeight, setContentHeight] = useState(0);
 
     const fetchHatims = useCallback(async () => {
         try {
@@ -191,6 +195,11 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                         data={hatims}
                         renderItem={renderHatimItem}
                         keyExtractor={item => item.id}
+                        scrollEnabled={contentHeight > listHeight}
+                        onLayout={e => setListHeight(e.nativeEvent.layout.height)}
+                        onContentSizeChange={(_w, h) => setContentHeight(h)}
+                        alwaysBounceVertical={false}
+                        overScrollMode="never"
                         contentContainerStyle={[common.listContent, styles.listContent]}
                         ListHeaderComponent={personalHatims.length > 0 ? (
                             <View style={hatims.length > 0 && styles.personalBlock}>
