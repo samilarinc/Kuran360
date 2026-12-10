@@ -50,6 +50,14 @@ public class PrayerNotificationModule: Module {
       PrayerNotifier.shared.missedPrayers()
     }
 
+    Function("getFastAnswers") { () -> [String] in
+      PrayerNotifier.shared.pendingFastAnswers()
+    }
+
+    Function("clearFastAnswers") { (entries: [String]) in
+      PrayerNotifier.shared.clearFastAnswers(entries)
+    }
+
     Function("makeUpPrayer") { (date: String, index: Int) in
       PrayerNotifier.shared.makeUp(date, index)
       PrayerNotifier.shared.refresh()

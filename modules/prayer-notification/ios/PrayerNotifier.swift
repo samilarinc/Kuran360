@@ -6,6 +6,8 @@ private let KEY_CONFIG = "prayer_notification.config"
 private let KEY_ANSWERED = "prayer_notification.answered"
 /// Prayers answered with "Kılmadım" and not made up yet: the kaza list
 private let KEY_MISSED = "prayer_notification.missed"
+/// The fasting question on the iftar alert, answered and not yet taken by the app: "yyyy-MM-dd:1" fasted, ":0" not
+private let KEY_FAST_ANSWERS = "prayer_notification.fastAnswers"
 /// Answers older than this are dropped; the questions are only asked for today and the night before.
 private let ANSWERED_KEEP_DAYS = 7
 
@@ -13,6 +15,9 @@ private let ANSWERED_KEEP_DAYS = 7
 let PRAYER_ID_PREFIX = "kuran360.prayer."
 private let QUESTION_CATEGORY = "kuran360.prayer.question"
 private let KAZA_CATEGORY = "kuran360.prayer.kaza"
+private let FAST_CATEGORY = "kuran360.prayer.fast"
+private let ACTION_FASTED = "kuran360.prayer.fasted"
+private let ACTION_NOT_FASTED = "kuran360.prayer.notFasted"
 private let ACTION_PRAYED = "kuran360.prayer.prayed"
 private let ACTION_MISSED = "kuran360.prayer.missed"
 private let ACTION_MADE_UP = "kuran360.prayer.madeUp"
@@ -129,8 +134,18 @@ final class PrayerNotifier {
       intentIdentifiers: [],
       options: []
     )
-    let others = await center.notificationCategories().filter { $0.identifier != QUESTION_CATEGORY && $0.identifier != KAZA_CATEGORY }
-    center.setNotificationCategories(others.union([question, kaza]))
+    let fast = UNNotificationCategory(
+      identifier: FAST_CATEGORY,
+      actions: [
+        UNNotificationAction(identifier: ACTION_FASTED, title: config.texts.fasted, options: []),
+        UNNotificationAction(identifier: ACTION_NOT_FASTED, title: config.texts.notFasted, options: []),
+      ],
+      intentIdentifiers: [],
+      options: []
+    )
+    let ours = [QUESTION_CATEGORY, KAZA_CATEGORY, FAST_CATEGORY]
+    let others = await center.notificationCategories().filter { !ours.contains($0.identifier) }
+    center.setNotificationCategories(others.union([question, kaza, fast]))
   }
 
   /// Güneş isn't a prayer, so it is never asked about
@@ -226,6 +241,9 @@ final class PrayerNotifier {
       content.userInfo = [INFO_DATE: alert.date, INFO_INDEX: alert.index]
       if alert.kind == .kazaCheck {
         content.categoryIdentifier = KAZA_CATEGORY
+      } else if alert.kind == .iftar && !texts.fasted.isEmpty && !isFastAnswered(alert.date) {
+        // Did you fast today? Asked once a day, at iftar (configs from before the question have no button texts)
+        content.categoryIdentifier = FAST_CATEGORY
       } else if alert.kind == .prayer && alert.minutesBefore == 0 && tracksKaza(config, alert.index) && !isAnswered(alert.date, alert.index) {
         content.categoryIdentifier = QUESTION_CATEGORY
       }
@@ -265,6 +283,24 @@ final class PrayerNotifier {
     defaults.set(Array(missed), forKey: KEY_MISSED)
   }
 
+  // MARK: - Fasting question
+
+  private func isFastAnswered(_ date: String) -> Bool { marks(KEY_FAST_ANSWERS).contains { $0.hasPrefix("\(date):") } }
+
+  /// Answers to the fasting question the app hasn't taken into its fasting log yet, as "yyyy-MM-dd:1" (fasted) or ":0"
+  func pendingFastAnswers() -> [String] { marks(KEY_FAST_ANSWERS).sorted() }
+
+  /// Forgets answers the app has taken
+  func clearFastAnswers(_ entries: [String]) {
+    defaults.set(marks(KEY_FAST_ANSWERS).filter { !entries.contains($0) }, forKey: KEY_FAST_ANSWERS)
+  }
+
+  private func answerFast(_ date: String, fasted: Bool) {
+    var answers = marks(KEY_FAST_ANSWERS).filter { !$0.hasPrefix("\(date):") }
+    answers.append("\(date):\(fasted ? 1 : 0)")
+    defaults.set(answers, forKey: KEY_FAST_ANSWERS)
+  }
+
   /// Whether a notification response belongs to this module.
   static func isOurs(_ request: UNNotificationRequest) -> Bool { request.identifier.hasPrefix(PRAYER_ID_PREFIX) }
 
@@ -277,6 +313,8 @@ final class PrayerNotifier {
     case ACTION_PRAYED: answer(date, index, prayed: true)
     case ACTION_MISSED: answer(date, index, prayed: false)
     case ACTION_MADE_UP: makeUp(date, index)
+    case ACTION_FASTED: answerFast(date, fasted: true)
+    case ACTION_NOT_FASTED: answerFast(date, fasted: false)
     default: return
     }
     UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [response.notification.request.identifier])

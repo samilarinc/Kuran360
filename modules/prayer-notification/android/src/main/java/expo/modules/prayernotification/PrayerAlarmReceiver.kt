@@ -26,6 +26,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
       ACTION_DISMISSED -> PrayerNotifier.onDismissed(context)
       ACTION_ALERT -> PrayerNotifier.onAlert(context, intent)
       ACTION_PRAYED, ACTION_MISSED, ACTION_MADE_UP -> PrayerNotifier.onAnswer(context, intent)
+      ACTION_FASTED, ACTION_NOT_FASTED -> PrayerNotifier.onFastAnswer(context, intent)
       ACTION_MORNING_ALARM -> PrayerMorningAlarm.onAlarm(context, intent)
       ACTION_ALARM_SNOOZE -> PrayerMorningAlarm.snooze(context)
       ACTION_ALARM_DISMISS -> PrayerMorningAlarm.dismiss(context)

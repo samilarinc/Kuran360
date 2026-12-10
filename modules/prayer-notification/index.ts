@@ -53,6 +53,9 @@ export interface PrayerNotificationConfig {
         prayed: string;
         notPrayed: string;
         madeUp: string;
+        /** The fasting question's buttons on the iftar alert */
+        fasted: string;
+        notFasted: string;
         kerahat: string;
         /** Prayer names in kaza texts ("Sabah" instead of "İmsak") */
         kazaLabels: string[];
@@ -82,6 +85,10 @@ interface PrayerNotificationModule {
     /** The kaza list: prayers answered "Kılmadım" and not made up, as "yyyy-MM-dd:index" */
     getMissedPrayers(): string[];
     makeUpPrayer(date: string, index: number): void;
+    /** Answers to the fasting question on the iftar alert, not taken by the app yet: "yyyy-MM-dd:1" fasted, "yyyy-MM-dd:0" not */
+    getFastAnswers?(): string[];
+    /** Forgets answers the app has taken into its fasting log */
+    clearFastAnswers?(entries: string[]): void;
     canScheduleExactAlarms(): boolean;
     openExactAlarmSettings(): void;
     /** Android only: whether full-screen notifications may be shown (Android 14+ lets the user turn them off) */

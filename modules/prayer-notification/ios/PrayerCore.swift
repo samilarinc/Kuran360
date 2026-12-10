@@ -68,6 +68,9 @@ struct PrayerTexts {
   let prayed: String
   let notPrayed: String
   let madeUp: String
+  /// The fasting question's buttons on the iftar alert ("Tuttum" / "Tutmadım")
+  var fasted: String = ""
+  var notFasted: String = ""
   let kerahat: String
   /// Prayer names in kaza texts ("Sabah" instead of "İmsak")
   let kazaLabels: [String]
@@ -206,6 +209,8 @@ func parsePrayerConfig(_ json: String) throws -> PrayerConfig {
       prayed: optString(texts, "prayed", "OK"),
       notPrayed: optString(texts, "notPrayed", "No"),
       madeUp: optString(texts, "madeUp", "OK"),
+      fasted: optString(texts, "fasted"),
+      notFasted: optString(texts, "notFasted"),
       kerahat: optString(texts, "kerahat"),
       kazaLabels: kazaLabels?.count == PRAYER_COUNT ? kazaLabels! : labels
     ),

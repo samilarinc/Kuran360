@@ -27,6 +27,7 @@ import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
 import { recordToolUse } from '@/services/menuShortcuts';
 import { openHutbe } from '@/services/hutbe';
 import { ThreeMonthsCard } from '@/components/ThreeMonthsCard';
+import { FastQuestionCard } from '@/components/FastQuestionCard';
 import { UpdateReadyBanner } from '@/components/UpdateReadyBanner';
 
 
@@ -168,6 +169,9 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
 
                 {/* The three holy months, only in their season */}
                 <ThreeMonthsCard onPress={() => onNavigate('ThreeMonths')} />
+
+                {/* After iftar on a fasting day: did you fast? */}
+                <FastQuestionCard />
 
                 {/* Shortcuts: pinned tools, or while none is pinned the most opened; any tool, submenus' included */}
                 {shortcuts.hidden ? null : shortcuts.shown.length === 0 ? (

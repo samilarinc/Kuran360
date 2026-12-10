@@ -2954,6 +2954,8 @@
       "kerahat": "Makruh time",
       "notPrayed": "Not prayed",
       "madeUp": "Made up",
+      "fasted": "Fasted",
+      "notFasted": "Didn't fast",
       "alarmTitle": "Fajr prayer",
       "snooze": "Snooze ({{minutes}} min)",
       "dismiss": "Dismiss"
@@ -3617,5 +3619,9 @@
     "delete": "Delete",
     "pagesRead": "Pages read",
     "ofPages": "/ {{total}} pages"
+  },
+  "fastQuestion": {
+    "today": "Did you fast today?",
+    "yesterday": "Did you fast yesterday?"
   }
 }

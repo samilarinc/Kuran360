@@ -533,6 +533,8 @@ const buildNotificationConfig = (
             prayed: label('prayed'),
             notPrayed: label('notPrayed'),
             madeUp: label('madeUp'),
+            fasted: label('fasted'),
+            notFasted: label('notFasted'),
             kerahat: label('kerahat'),
             kazaLabels: PRAYER_KEYS.map(key => t(`prayerNotifications.kazaLabels.${key}`)),
             alarmTitle: label('alarmTitle'),
@@ -598,6 +600,15 @@ export const getMissedPrayers = () =>
         const [date, index] = entry.split(':');
         return { date, index: Number(index) };
     });
+
+/** Answers to the fasting question on the iftar alert not taken into the fasting log yet (optional: older native builds lack it) */
+export const getFastAnswers = () =>
+    (PrayerNotification?.getFastAnswers?.() ?? []).map(entry => {
+        const [date, fasted] = entry.split(':');
+        return { entry, date, fasted: fasted === '1' };
+    });
+
+export const clearFastAnswers = (entries: string[]) => PrayerNotification?.clearFastAnswers?.(entries);
 
 /** Takes a prayer off the notification kaza list, so it is no longer reminded */
 export const makeUpMissedPrayer = (date: string, index: number) => PrayerNotification?.makeUpPrayer(date, index);

@@ -74,6 +74,15 @@ class PrayerNotificationModule : Module() {
       PrayerNotifier.makeUp(context, date, index)
     }
 
+    /** Answers to the fasting question on the iftar alert, not yet taken into the app's fasting log */
+    Function("getFastAnswers") {
+      PrayerNotifier.pendingFastAnswers(context)
+    }
+
+    Function("clearFastAnswers") { entries: List<String> ->
+      PrayerNotifier.clearFastAnswers(context, entries)
+    }
+
     Function("canScheduleExactAlarms") {
       PrayerNotifier.canScheduleExactAlarms(context)
     }

@@ -2952,6 +2952,8 @@
       "kerahat": "Kerahat vakti",
       "notPrayed": "Kılmadım",
       "madeUp": "Kaza kıldım",
+      "fasted": "Tuttum",
+      "notFasted": "Tutmadım",
       "alarmTitle": "Sabah namazı",
       "snooze": "Ertele ({{minutes}} dk)",
       "dismiss": "Kapat"
@@ -3609,5 +3611,9 @@
     "delete": "Sil",
     "pagesRead": "Okunan sayfa",
     "ofPages": "/ {{total}} sayfa"
+  },
+  "fastQuestion": {
+    "today": "Bugün oruç tuttun mu?",
+    "yesterday": "Dün oruç tuttun mu?"
   }
 }

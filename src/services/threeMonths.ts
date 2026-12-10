@@ -157,11 +157,19 @@ export function planProgress(plan: ReadingPlan, currentPage: number, deadline: D
 
 export type FastMark = 'fasted' | 'missed';
 
+/**
+ * Kept under the three months' key, but it is the app's one fasting log: the season calendar, the daily
+ * fasting question (in-app and on the iftar notification) and the kaza tracker's owed fasts all go through `fasts`.
+ */
 export interface ThreeMonthsState {
     /** Marked fasts by Gregorian day (YYYY-MM-DD) */
     fasts: Record<string, FastMark>;
     /** Reading plans by Hijri year */
     plans: Record<string, ReadingPlan>;
+    /** Ask every evening whether the day was fasted, through Recep, Şaban and Ramazan */
+    askFasts?: boolean;
+    /** Days the fasting question was answered (YYYY-MM-DD), kept for a while: a voluntary day answered "no" has no mark */
+    answered?: string[];
 }
 
 const KEY = 'threeMonths.v1';
@@ -195,6 +203,59 @@ export const syncKazaFast = async (before: FastMark | undefined, after: FastMark
     const counts = await loadKaza();
     await saveKazaCounts({ ...counts, oruc: Math.max(0, counts.oruc + change) });
 };
+
+/** How long answered days are remembered; the question only looks back one day */
+const ANSWERED_KEEP_DAYS = 14;
+
+/**
+ * The fasting question's answer for `day`: fasted marks it, not fasted marks a Ramazan day missed (owed, so a kaza
+ * fast) and clears a voluntary day. Returns the new state and the marks before and after, for syncKazaFast.
+ */
+export const answerFast = (state: ThreeMonthsState, day: Date, fasted: boolean, now = new Date()) => {
+    const key = dateKey(day);
+    const before = state.fasts[key];
+    const after: FastMark | undefined = fasted ? 'fasted' : isRamadanDate(day) ? 'missed' : undefined;
+    const fasts = { ...state.fasts };
+    if (after) fasts[key] = after;
+    else delete fasts[key];
+    const oldest = dateKey(shiftDays(now, -ANSWERED_KEEP_DAYS));
+    const answered = [...(state.answered ?? []).filter(d => d >= oldest && d !== key), key];
+    return { state: { ...state, fasts, answered }, before, after };
+};
+
+export const isRamadanDate = (day: Date) => hijriOf(day)[1] === 9;
+
+export interface FastQuestionPrefs {
+    /** Fasting mode (outside Ramadan): every day is a fasting day */
+    fastingMode: boolean;
+    /** The Ramadan sahur and iftar alerts are on */
+    ramadanAlerts: boolean;
+}
+
+/** Whether the fasting question is asked about `day`: in fasting mode, in Ramadan with its alerts, and in the season while the calendar asks */
+export const asksAboutFast = (day: Date, state: ThreeMonthsState, prefs: FastQuestionPrefs) => {
+    if (prefs.fastingMode) return true;
+    const month = hijriOf(day)[1];
+    if (month === 9 && prefs.ramadanAlerts) return true;
+    return !!state.askFasts && month >= 7 && month <= 9;
+};
+
+/**
+ * The day the fasting question is about at `now`, or null: today once its iftar (`aksam`, "HH:mm") has come,
+ * before that yesterday; only a fasting day not answered or marked yet. Without today's times only yesterday is asked.
+ */
+export function fastQuestionDay(now: Date, aksam: string | undefined, state: ThreeMonthsState, prefs: FastQuestionPrefs): Date | null {
+    const today = startOfDay(now);
+    let iftarCome = false;
+    if (aksam) {
+        const [h, m] = aksam.split(':').map(Number);
+        iftarCome = now >= new Date(today.getFullYear(), today.getMonth(), today.getDate(), h, m);
+    }
+    const day = iftarCome ? today : shiftDays(today, -1);
+    const key = dateKey(day);
+    if (state.fasts[key] || state.answered?.includes(key)) return null;
+    return asksAboutFast(day, state, prefs) ? day : null;
+}
 
 export const countFasts = (fasts: Record<string, FastMark>, days: Date[], mark: FastMark = 'fasted') =>
     days.filter(day => fasts[dateKey(day)] === mark).length;

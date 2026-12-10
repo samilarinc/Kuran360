@@ -30,6 +30,8 @@ private const val KEY_CONFIG = "config"
 private const val KEY_ANSWERED = "answered"
 /** Prayers answered with "Kılmadım" and not made up yet: the kaza list */
 private const val KEY_MISSED = "missed"
+/** The fasting question on the iftar alert, answered and not yet taken by the app: "yyyy-MM-dd:1" fasted, ":0" not */
+private const val KEY_FAST_ANSWERS = "fast_answers"
 private const val CHANNEL_ID = "prayer_times_ongoing"
 /** Alert channels are per sound ("prayer_alerts_<sound>"), since a channel's sound can't change after it is created */
 private const val ALERT_CHANNEL_PREFIX = "prayer_alerts_"
@@ -39,6 +41,8 @@ const val ACTION_ALERT = "expo.modules.prayernotification.ALERT"
 const val ACTION_PRAYED = "expo.modules.prayernotification.PRAYED"
 const val ACTION_MISSED = "expo.modules.prayernotification.MISSED"
 const val ACTION_MADE_UP = "expo.modules.prayernotification.MADE_UP"
+const val ACTION_FASTED = "expo.modules.prayernotification.FASTED"
+const val ACTION_NOT_FASTED = "expo.modules.prayernotification.NOT_FASTED"
 /** Sent (to this app only) when an alert is answered or closed, so its full-screen PrayerAlertActivity closes too */
 internal const val ACTION_ALERT_CLOSED = "expo.modules.prayernotification.ALERT_CLOSED"
 const val NOTIFICATION_ID = 36001
@@ -89,6 +93,9 @@ internal class Texts(
   val prayed: String,
   val notPrayed: String,
   val madeUp: String,
+  /** The fasting question's buttons on the iftar alert ("Tuttum" / "Tutmadım") */
+  val fasted: String,
+  val notFasted: String,
   val kerahat: String,
   /** Prayer names in kaza texts ("Sabah" instead of "İmsak") */
   val kazaLabels: List<String>,
@@ -384,6 +391,8 @@ object PrayerNotifier {
         prayed = texts.optString("prayed", "OK"),
         notPrayed = texts.optString("notPrayed", "No"),
         madeUp = texts.optString("madeUp", "OK"),
+        fasted = texts.optString("fasted"),
+        notFasted = texts.optString("notFasted"),
         kerahat = texts.optString("kerahat"),
         kazaLabels = if (kazaLabels?.size == PRAYER_COUNT) kazaLabels else labels,
         alarmTitle = texts.optString("alarmTitle", labels[IMSAK]),
@@ -536,6 +545,30 @@ object PrayerNotifier {
     context.sendBroadcast(Intent(ACTION_ALERT_CLOSED).setPackage(context.packageName).putExtra(EXTRA_NOTIFICATION, notificationId))
   }
 
+  // --- Fasting question ---
+
+  private fun fastAnswers(context: Context) = marks(context, KEY_FAST_ANSWERS)
+
+  private fun isFastAnswered(context: Context, date: String) = fastAnswers(context).any { it.substringBefore(':') == date }
+
+  /** Answers to the fasting question the app hasn't taken into its fasting log yet, as "yyyy-MM-dd:1" (fasted) or ":0" */
+  fun pendingFastAnswers(context: Context): List<String> = fastAnswers(context).sorted()
+
+  /** Forgets answers the app has taken */
+  fun clearFastAnswers(context: Context, entries: List<String>) {
+    prefs(context).edit().putStringSet(KEY_FAST_ANSWERS, fastAnswers(context) - entries.toSet()).apply()
+  }
+
+  /** "Tuttum" / "Tutmadım" on the iftar alert: records the answer (one per day) and closes the alert */
+  fun onFastAnswer(context: Context, intent: Intent) {
+    val date = intent.getStringExtra(EXTRA_DATE) ?: return
+    val answers = fastAnswers(context).filter { it.substringBefore(':') != date }.toMutableSet()
+    answers.add("$date:${if (intent.action == ACTION_FASTED) 1 else 0}")
+    prefs(context).edit().putStringSet(KEY_FAST_ANSWERS, answers).apply()
+    val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION, 0)
+    if (notificationId != 0) closeAlert(context, notificationId)
+  }
+
   /** The intent of a "Kıldım" / "Kılmadım" / "Kaza kıldım" answer, for onAnswer: sent by the notification buttons and PrayerAlertActivity alike. */
   internal fun answerIntent(context: Context, action: String, date: String, index: Int, notificationId: Int): Intent =
     Intent(context, PrayerAlarmReceiver::class.java)
@@ -547,7 +580,7 @@ object PrayerNotifier {
   private fun answerAction(context: Context, action: String, title: String, date: String, index: Int, notificationId: Int): Notification.Action {
     val intent = answerIntent(context, action, date, index, notificationId)
     // A distinct request code per notification and button, or the PendingIntents would share their extras
-    val requestCode = 1000 + notificationId * 4 + listOf(ACTION_PRAYED, ACTION_MISSED, ACTION_MADE_UP).indexOf(action)
+    val requestCode = 1000 + notificationId * 8 + listOf(ACTION_PRAYED, ACTION_MISSED, ACTION_MADE_UP, ACTION_FASTED, ACTION_NOT_FASTED).indexOf(action)
     val pending = PendingIntent.getBroadcast(context, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     @Suppress("DEPRECATION")
     return Notification.Action.Builder(null, title, pending).build()
@@ -787,6 +820,11 @@ object PrayerNotifier {
     val atTime = alert.kind == AlertKind.PRAYER && alert.minutesBefore == 0
     when {
       alert.kind == AlertKind.KAZA_CHECK -> builder.addAction(answerAction(context, ACTION_MADE_UP, texts.madeUp, alert.date, alert.index, notificationId))
+      // Did you fast today? Asked once a day, at iftar (configs from before the question have no button texts)
+      alert.kind == AlertKind.IFTAR && texts.fasted.isNotEmpty() && !isFastAnswered(context, alert.date) -> {
+        builder.addAction(answerAction(context, ACTION_FASTED, texts.fasted, alert.date, alert.index, notificationId))
+        builder.addAction(answerAction(context, ACTION_NOT_FASTED, texts.notFasted, alert.date, alert.index, notificationId))
+      }
       atTime -> addQuestion(context, builder, config, alert.date, alert.index, notificationId)
     }
     if (atTime && config.fullScreen) {
