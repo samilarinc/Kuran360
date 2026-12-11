@@ -51,6 +51,8 @@ const SHEET_HALF = 1;
 const SHEET_FULL = 2;
 /** The share of the map area the half-open sheet takes, and the strip of map the fully open one leaves */
 const SHEET_HALF_SHARE = 0.62;
+/** Playing a journey, the sheet takes more, as the text is read while the map moves on its own */
+const SHEET_HALF_SHARE_JOURNEY = 0.7;
 const SHEET_FULL_GAP = 64;
 /** The sheet's handle above its header: sheetHandle's margin and height plus the space under it */
 const SHEET_HANDLE = SPACING.sm + 4 + SPACING.xs;
@@ -126,11 +128,12 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
     const [area, setArea] = useState(0);
     const [sheetHeader, setSheetHeader] = useState(96);
     const [sheetIndex, setSheetIndex] = useState(SHEET_HALF);
+    const playing = !!journey;
     const sheetHeights = useMemo(() => {
         const peek = SHEET_HANDLE + sheetHeader;
         const full = Math.max(peek, area - SHEET_FULL_GAP);
-        return [peek, Math.min(full, Math.max(peek + 120, Math.round(area * SHEET_HALF_SHARE))), full];
-    }, [area, sheetHeader]);
+        return [peek, Math.min(full, Math.max(peek + 120, Math.round(area * (playing ? SHEET_HALF_SHARE_JOURNEY : SHEET_HALF_SHARE)))), full];
+    }, [area, sheetHeader, playing]);
 
     // The places the journey has passed through, in order; regions have no point to draw through
     const trailPoints = useMemo<MapPoint[] | null>(() => {
@@ -181,8 +184,8 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
             setJourney({ ...journey, playing: false });
             return;
         }
-        // While it plays the map comes first; the sheet keeps just the current event's year and title
-        setSheetIndex(SHEET_PEEK);
+        // The sheet stays half open while it plays, so the text can be read as the events change
+        setSheetIndex(SHEET_HALF);
         // From the last event the journey starts over from the first
         const atEnd = selectedIndex === SIYER_EVENTS.length - 1;
         if (atEnd) setSelectedId(SIYER_EVENTS[0].id);
@@ -521,7 +524,13 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                         above={sheetIndex === SHEET_FULL && !journey ? undefined : player}
                         header={(
                             <View onLayout={e => setSheetHeader(Math.ceil(e.nativeEvent.layout.height))} style={styles.sheetHeader}>
-                                {journey && timeline('strip')}
+                                {journey && (
+                                    <View style={styles.progress}>
+                                        <View style={styles.progressTrack}>
+                                            <View style={[styles.progressFill, { width: `${(selectedIndex / Math.max(1, SIYER_EVENTS.length - 1)) * 100}%` }]} />
+                                        </View>
+                                    </View>
+                                )}
                                 <View style={styles.sheetHeading}>{detailHeader(true)}</View>
                             </View>
                         )}
@@ -549,7 +558,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                 showHomeButton
                 onHomePress={() => navigation.navigate('Main')}
             />
-            <View style={styles.toolbar}>
+            {!(journey?.playing && !wide) && <View style={styles.toolbar}>
                 <View style={common.segmented} accessibilityRole="radiogroup">
                     {VIEW_MODES.map(option => {
                         const active = mode === option;
@@ -567,7 +576,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                         );
                     })}
                 </View>
-            </View>
+            </View>}
 
             {mode === 'map' ? (
                 wide ? wideMap() : phoneMap()
@@ -821,6 +830,22 @@ const createStyles = (theme: Theme, common: CommonStyles) =>
         },
         sheetHeader: {
             paddingBottom: SPACING.sm,
+        },
+        // The journey's progress on a phone: a thin track, the gilded part is how far it has come
+        progress: {
+            height: SPACING.md,
+            justifyContent: 'center',
+            paddingHorizontal: SPACING.lg,
+        },
+        progressTrack: {
+            height: 3,
+            borderRadius: 2,
+            backgroundColor: theme.border,
+            overflow: 'hidden',
+        },
+        progressFill: {
+            height: 3,
+            backgroundColor: theme.accent,
         },
         sheetHeading: {
             paddingHorizontal: SPACING.lg,
