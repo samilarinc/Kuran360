@@ -231,6 +231,8 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
                 onBackPress={() => navigation.goBack()}
                 showHomeButton
                 onHomePress={() => navigation.navigate('Main')}
+                // The ring's night sky runs up under the header; the grid keeps the normal one
+                {...(mode === 'ring' ? { backgroundColor: ringPalette.bg, foregroundColor: ringPalette.text, statusBarStyle: 'light-content' as const } : {})}
             />
 
             <Animated.View style={[styles.viewArea, { opacity: viewFade }]}>

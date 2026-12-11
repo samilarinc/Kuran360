@@ -1,8 +1,9 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlobalAudioBar } from '../GlobalAudioBar';
 import { useTheme } from '@/contexts/ThemeContext';
+import { StatusAreaProvider } from '@/contexts/StatusAreaContext';
 
 interface ScreenWrapperProps {
     children: ReactNode;
@@ -17,12 +18,14 @@ interface ScreenWrapperProps {
 export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({ children, overlay }) => {
     const { theme, common } = useTheme();
     const insets = useSafeAreaInsets();
+    // A screen's header can blend with its own background (AppHeader backgroundColor)
+    const [headerColor, setHeaderColor] = useState<string | null>(null);
 
     return (
         <View style={[common.flex1, { paddingBottom: insets.bottom, backgroundColor: theme.background }]}>
-            <View style={{ height: insets.top, backgroundColor: theme.headerBackground }} />
+            <View style={{ height: insets.top, backgroundColor: headerColor ?? theme.headerBackground }} />
             <View style={common.flex1}>
-                {children}
+                <StatusAreaProvider setColor={setHeaderColor}>{children}</StatusAreaProvider>
                 {overlay}
             </View>
             <GlobalAudioBar />

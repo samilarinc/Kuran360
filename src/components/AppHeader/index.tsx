@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, StatusBar, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ThemeToggle, LanguageSelector, HeaderNavButtons, FontSizeToggle, HeaderMenu } from '@msarinc/ui';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -10,6 +10,7 @@ import { HeaderIconButton } from '@/components/HeaderIconButton';
 import { useBugReport } from '@/contexts/BugReportContext';
 import { Bug, Settings } from 'lucide-react-native';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
+import { useStatusAreaColor } from '@/contexts/StatusAreaContext';
 
 const LANGUAGES = [
     { code: 'tr', label: 'Türkçe' },
@@ -41,6 +42,12 @@ interface AppHeaderProps {
     showReciter?: boolean;
     /** False inside full-screen modals: the settings button would navigate behind the modal */
     showControls?: boolean;
+    /** Blends the header with a screen's own background; the status bar area takes it too */
+    backgroundColor?: string;
+    /** Title and subtitle color on a custom background */
+    foregroundColor?: string;
+    /** Status bar icon style on a custom background */
+    statusBarStyle?: 'light-content' | 'dark-content';
 }
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
@@ -55,10 +62,14 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     extraControls,
     showReciter = false,
     showControls = true,
+    backgroundColor,
+    foregroundColor,
+    statusBarStyle,
 }) => {
     const { theme } = useTheme();
     const { t, i18n } = useTranslation();
-    const styles = useMemo(() => createStyles(theme, large, !!subtitle), [theme, large, subtitle]);
+    const styles = useMemo(() => createStyles(theme, large, !!subtitle, backgroundColor, foregroundColor), [theme, large, subtitle, backgroundColor, foregroundColor]);
+    useStatusAreaColor(backgroundColor);
     const themeToggleLabels = {
         system: t('themeToggle.system'),
         light: t('themeToggle.light'),
@@ -101,6 +112,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
     return (
         <View style={styles.header}>
+            {!!backgroundColor && !!statusBarStyle && <StatusBar barStyle={statusBarStyle} backgroundColor={backgroundColor} />}
             {/* Left Buttons: Back & Home */}
             {(showBackButton || showHomeButton) && (
                 <View style={styles.leftButton}>
@@ -141,10 +153,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     );
 };
 
-const createStyles = (theme: Theme, large: boolean, hasSubtitle: boolean) => StyleSheet.create({
+const createStyles = (theme: Theme, large: boolean, hasSubtitle: boolean, backgroundColor?: string, foregroundColor?: string) => StyleSheet.create({
     header: {
-        backgroundColor: theme.headerBackground,
-        borderBottomWidth: StyleSheet.hairlineWidth,
+        backgroundColor: backgroundColor ?? theme.headerBackground,
+        borderBottomWidth: backgroundColor ? 0 : StyleSheet.hairlineWidth,
         borderBottomColor: theme.border,
         paddingVertical: large ? SPACING.md : SPACING.xs,
         paddingHorizontal: SPACING.md,
@@ -157,13 +169,13 @@ const createStyles = (theme: Theme, large: boolean, hasSubtitle: boolean) => Sty
         fontSize: large ? FONT_SIZES.xxlarge - 4 : FONT_SIZES.large - 2,
         lineHeight: large ? FONT_SIZES.xxlarge + 4 : FONT_SIZES.large + 2,
         fontWeight: '600',
-        color: theme.headerForeground,
+        color: foregroundColor ?? theme.headerForeground,
         marginBottom: hasSubtitle ? 2 : 0,
         textAlign: 'center',
     },
     subtitle: {
         fontSize: FONT_SIZES.small,
-        color: theme.textSecondary,
+        color: foregroundColor ?? theme.textSecondary,
         textAlign: 'center',
     },
     leftButton: {
