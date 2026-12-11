@@ -27,6 +27,9 @@ interface HijriInfoPanelProps {
     fSmall: number;
 }
 
+/** Grows the rows' touch area to about 44pt without making the panel taller */
+const ROW_HIT_SLOP = { top: 12, bottom: 12, left: 8, right: 8 };
+
 export const HijriInfoPanel: React.FC<HijriInfoPanelProps> = ({
     P, width, dayLabel, weekdayLabel, monthLabel, phaseLabel, gregLabel, eventName, eventDetail, siyerEvents, onOpenSiyer, notesLabel, onOpenNotes,
     fDayNum, fSub, fSmall,
@@ -57,11 +60,11 @@ export const HijriInfoPanel: React.FC<HijriInfoPanelProps> = ({
                     </View>
                 )}
                 {siyerEvents?.map(event => (
-                    <TouchableOpacity key={event.id} style={s.notesRow} onPress={() => onOpenSiyer?.(event.id)} hitSlop={6} accessibilityRole="button">
+                    <TouchableOpacity key={event.id} style={s.notesRow} onPress={() => onOpenSiyer?.(event.id)} hitSlop={ROW_HIT_SLOP} accessibilityRole="button">
                         <Text style={[s.siyerText, { fontSize: fSmall }]} numberOfLines={2}>{event.label}</Text>
                     </TouchableOpacity>
                 ))}
-                <TouchableOpacity style={s.notesRow} onPress={onOpenNotes} hitSlop={6} accessibilityRole="button">
+                <TouchableOpacity style={s.notesRow} onPress={onOpenNotes} hitSlop={ROW_HIT_SLOP} accessibilityRole="button">
                     <Text style={[s.notesText, { fontSize: fSmall }]}>{notesLabel}</Text>
                 </TouchableOpacity>
             </View>

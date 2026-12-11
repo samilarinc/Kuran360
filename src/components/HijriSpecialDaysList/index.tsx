@@ -32,19 +32,20 @@ export const HijriSpecialDaysList: React.FC<HijriSpecialDaysListProps> = ({ year
             {days.map(({ def, month, day, date, startDate }, index) => {
                 // A night counts from its evening, as on the ring
                 const left = daysBetween(today, def.night ? startDate : date);
+                const past = left < 0;
                 return (
                     <TouchableOpacity
                         key={def.id}
-                        style={[styles.row, index === days.length - 1 && styles.rowLast, left < 0 && styles.past]}
+                        style={[styles.row, index === days.length - 1 && styles.rowLast]}
                         onPress={() => onSelect(month, day)}
                         accessibilityRole="button"
                     >
                         <View style={styles.dateCol}>
-                            <Text style={styles.day}>{day}</Text>
+                            <Text style={[styles.day, past && styles.dayPast]}>{day}</Text>
                             <Text style={styles.month} numberOfLines={1}>{months[month - 1]}</Text>
                         </View>
                         <View style={styles.body}>
-                            <Text style={styles.name}>{t(`specialDays.names.${def.id}`)}</Text>
+                            <Text style={[styles.name, past && styles.namePast]}>{t(`specialDays.names.${def.id}`)}</Text>
                             <Text style={styles.greg}>
                                 {date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                             </Text>
@@ -83,7 +84,9 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
         borderBottomColor: theme.border,
     },
     rowLast: { borderBottomWidth: 0 },
-    past: { opacity: 0.45 },
+    // Past days stay readable: secondary text and a half-tone numeral instead of fading the whole row
+    dayPast: { color: theme.accent + '80' },
+    namePast: { color: theme.textSecondary },
     dateCol: { width: 64, alignItems: 'center' },
     day: {
         fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,

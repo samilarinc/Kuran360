@@ -14,6 +14,8 @@ interface HijriDayGlyphProps {
     centerBright: boolean;
     hasEvent: boolean;
     hasNote: boolean;
+    /** What a screen reader says for the day: both dates, today, the special day and the notes */
+    a11yLabel: string;
     /** Turns the glyph back against the ring's rotation so the moon and number stay upright */
     counterRotate: Animated.AnimatedInterpolation<string>;
     /** 0..1 loop that makes the halo breathe (the special day of tonight or today) */
@@ -25,7 +27,7 @@ interface HijriDayGlyphProps {
 
 /** One night of the month on the ring: a small moon in that night's phase with the day number */
 export const HijriDayGlyph: React.FC<HijriDayGlyphProps> = ({
-    P, d, gx, gy, r, shadowX, isSel, isToday, centerBright, hasEvent, hasNote, counterRotate, pulse,
+    P, d, gx, gy, r, shadowX, isSel, isToday, centerBright, hasEvent, hasNote, a11yLabel, counterRotate, pulse,
     onPress, onLongPress, onPressOut,
 }) => {
     const web = Platform.OS === 'web';
@@ -62,6 +64,9 @@ export const HijriDayGlyph: React.FC<HijriDayGlyphProps> = ({
                     onLongPress={onLongPress}
                     onPressOut={onPressOut}
                     delayLongPress={350}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSel }}
+                    accessibilityLabel={a11yLabel}
                     hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
                     style={[
                         {
@@ -88,7 +93,8 @@ export const HijriDayGlyph: React.FC<HijriDayGlyphProps> = ({
                         position: 'absolute',
                         fontSize: Math.max(7, r * (d >= 10 ? 0.56 : 0.72)),
                         lineHeight: Math.max(8, r * (d >= 10 ? 0.62 : 0.78)),
-                        color: lit ? P.gold : centerBright ? P.moonDark : P.moonIvory,
+                        // Gold on the ivory disc is too faint to read; a lit day keeps its gold border and glow instead
+                        color: centerBright ? P.moonDark : lit ? P.gold : P.moonIvory,
                         fontFamily: lit ? RING_FONT.naskhBold : RING_FONT.naskh,
                         textAlign: 'center',
                         ...(web && lit ? ({ textShadow: `0 0 6px rgba(${P.glowRGB},1), 0 0 3px rgba(0,0,0,0.8)` } as any) : {}),

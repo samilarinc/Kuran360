@@ -16,7 +16,7 @@ interface HijriMonthGridProps {
     todayDay?: number;
     /** Changes when Diyanet's month starts are learned, so the grid redraws on them */
     calendarVersion: number;
-    hasNote: (day: number) => boolean;
+    noteCountOf: (day: number) => number;
     onSelect: (day: number) => void;
 }
 
@@ -24,7 +24,7 @@ interface HijriMonthGridProps {
 const MONDAY = new Date(2024, 0, 1);
 
 /** The Hijri month as a week grid, each day with the moon of that night and its Gregorian date */
-export const HijriMonthGrid: React.FC<HijriMonthGridProps> = ({ year, month, selectedDay, todayDay, calendarVersion, hasNote, onSelect }) => {
+export const HijriMonthGrid: React.FC<HijriMonthGridProps> = ({ year, month, selectedDay, todayDay, calendarVersion, noteCountOf, onSelect }) => {
     const { theme } = useTheme();
     const { t, i18n } = useTranslation();
     const styles = useThemedStyles(createStyles);
@@ -50,7 +50,7 @@ export const HijriMonthGrid: React.FC<HijriMonthGridProps> = ({ year, month, sel
                     ? date.toLocaleDateString(locale, { day: 'numeric', month: 'short' })
                     : String(date.getDate()),
                 phase: moonPhase(h2jd(year, month, day)),
-                special: !!getSpecialDay(year, month, day),
+                special: getSpecialDay(year, month, day),
             };
         });
         return [...Array<null>(lead).fill(null), ...days];
@@ -69,6 +69,7 @@ export const HijriMonthGrid: React.FC<HijriMonthGridProps> = ({ year, month, sel
                     if (!cell) return <View key={`lead-${i}`} style={styles.cell} />;
                     const isToday = cell.day === todayDay;
                     const isSelected = cell.day === selectedDay;
+                    const noteCount = noteCountOf(cell.day);
                     return (
                         <View key={cell.day} style={styles.cell}>
                             <TouchableOpacity
@@ -81,7 +82,12 @@ export const HijriMonthGrid: React.FC<HijriMonthGridProps> = ({ year, month, sel
                                 onPress={() => onSelect(cell.day)}
                                 accessibilityRole="button"
                                 accessibilityState={{ selected: isSelected }}
-                                accessibilityLabel={`${cell.day} ${months[month - 1]}, ${cell.date.toLocaleDateString(locale, { day: 'numeric', month: 'long' })}`}
+                                accessibilityLabel={[
+                                    `${cell.day} ${months[month - 1]} ${year}, ${cell.date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`,
+                                    isToday ? t('hijriCalendar.today') : undefined,
+                                    cell.special ? t(`specialDays.names.${cell.special.id}`) : undefined,
+                                    noteCount ? t('hijriCalendar.noteCount', { count: noteCount }) : undefined,
+                                ].filter(Boolean).join(', ')}
                             >
                                 <MoonPhase
                                     phase={cell.phase}
@@ -91,7 +97,7 @@ export const HijriMonthGrid: React.FC<HijriMonthGridProps> = ({ year, month, sel
                                 />
                                 <Text style={[styles.hijriDay, isToday && styles.todayText]}>{cell.day}</Text>
                                 <Text style={[styles.gregDay, isToday && styles.todayMuted]} numberOfLines={1}>{cell.gregLabel}</Text>
-                                {hasNote(cell.day) && <View style={[styles.noteDot, isToday && styles.noteDotToday]} />}
+                                {noteCount > 0 && <View style={[styles.noteDot, isToday && styles.noteDotToday]} />}
                             </TouchableOpacity>
                         </View>
                     );

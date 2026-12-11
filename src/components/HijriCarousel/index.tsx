@@ -38,6 +38,8 @@ interface HijriCarouselProps {
     isDayToday: (d: number) => boolean;
     hasEvent: (d: number) => boolean;
     hasNote: (d: number) => boolean;
+    /** Screen reader label of a day */
+    dayA11yLabel: (d: number) => string;
     onDayPress: (d: number) => void;
     onDayLongPress: (d: number) => void;
     onDayPressOut: () => void;
@@ -55,7 +57,7 @@ const ringPoint = (c: number, radius: number, angle: number) => ({ x: c + radius
 
 export const HijriCarousel: React.FC<HijriCarouselProps> = ({
     P, dragP, daysAnim, cx, cy, outerR, moonR, glyphR, vmin, days, selPh, sidePhase,
-    selDay, isDayToday, hasEvent, hasNote, onDayPress, onDayLongPress, onDayPressOut,
+    selDay, isDayToday, hasEvent, hasNote, dayA11yLabel, onDayPress, onDayLongPress, onDayPressOut,
     rotation, arc, pulseDay, pulse, ringR,
 }) => {
     const ringRotate = rotation.interpolate({ inputRange: [-360, 360], outputRange: ['-360deg', '360deg'] });
@@ -143,6 +145,7 @@ export const HijriCarousel: React.FC<HijriCarouselProps> = ({
                                             centerBright={illum >= 0.5}
                                             hasEvent={dayHasEvent}
                                             hasNote={hasNote(d)}
+                                            a11yLabel={dayA11yLabel(d)}
                                             counterRotate={counterRotate}
                                             pulse={d === pulseDay ? pulse : undefined}
                                             onPress={() => onDayPress(d)}

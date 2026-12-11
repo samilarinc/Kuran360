@@ -169,7 +169,7 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
                             month={view.m}
                             selectedDay={view.d}
                             todayDay={isCurrentMonth ? todayH.d : undefined}
-                            hasNote={d => !!notes[hijriNoteKey(view.y, view.m, d)]?.length}
+                            noteCountOf={d => notes[hijriNoteKey(view.y, view.m, d)]?.length ?? 0}
                             onSelect={selectDay}
                         />
                     </View>

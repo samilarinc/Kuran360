@@ -205,6 +205,17 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
     const noteCount = notes[noteKey]?.length ?? 0;
     const nightStart = new Date(selDate.getFullYear(), selDate.getMonth(), selDate.getDate() - 1);
 
+    const dayA11yLabel = (d: number) => {
+        const daySpecial = getSpecialDay(year, month, d);
+        const count = notes[hijriNoteKey(year, month, d)]?.length ?? 0;
+        return [
+            `${d} ${monthNames[month - 1]} ${year}, ${hijriToDate(year, month, d).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`,
+            isCurrentMonth && d === today.d ? t('hijriCalendar.today') : undefined,
+            daySpecial ? t(`specialDays.names.${daySpecial.id}`) : undefined,
+            count ? t('hijriCalendar.noteCount', { count }) : undefined,
+        ].filter(Boolean).join(', ');
+    };
+
     const peek = peekDay !== null ? (() => {
         const date = hijriToDate(year, month, peekDay);
         const peekSpecial = getSpecialDay(year, month, peekDay);
@@ -296,7 +307,7 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
             <HijriStarsBackground P={P} width={width} height={height} starAnims={starAnims} />
 
             {banner && (
-                <View pointerEvents="none" style={[s.banner, { top: cy - outerR - glyphR * 6 - fSub * 1.6 }]}>
+                <View pointerEvents="none" accessibilityLiveRegion="polite" style={[s.banner, { top: cy - outerR - glyphR * 6 - fSub * 1.6 }]}>
                     <Text style={[s.bannerText, { fontSize: fSub + 1 }]}>{banner}</Text>
                 </View>
             )}
@@ -322,6 +333,7 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
                 isDayToday={d => isCurrentMonth && d === today.d}
                 hasEvent={d => !!getSpecialDay(year, month, d)}
                 hasNote={d => !!notes[hijriNoteKey(year, month, d)]?.length}
+                dayA11yLabel={dayA11yLabel}
                 rotation={rotation}
                 arc={arc}
                 pulseDay={pulseDay}
@@ -331,7 +343,7 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
                 onDayPressOut={() => setPeekDay(null)}
             />
 
-            <HijriSideArrows P={P} onPrev={() => turn(-1)} onNext={() => turn(1)} />
+            <HijriSideArrows P={P} cy={cy} ringR={ringR} onPrev={() => turn(-1)} onNext={() => turn(1)} />
 
             <HijriHeaderPanel
                 P={P}
