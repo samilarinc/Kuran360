@@ -224,7 +224,8 @@ export class ShareService {
             // Web Share API desteklenmiyorsa platform seçimi sun
             this.showPlatformOptions(imageUrl, url, verseData);
 
-        } catch (error) {
+        } catch (error: any) {
+            if (error?.name === 'AbortError') return; // user dismissed the share sheet
             console.error('Web resim paylaşım hatası:', error);
             this.showPlatformOptions(imageUrl, url, verseData);
         }
@@ -317,18 +318,23 @@ export class ShareService {
 
             if (Platform.OS === 'web') {
                 // Web'de Twitter'a resim paylaşımı için özel yaklaşım
-                if (typeof navigator !== 'undefined' && navigator.share) {
+                let shared = false;
+                if (typeof navigator !== 'undefined' && navigator.share && navigator.canShare) {
                     // Web Share API ile resim paylaşımı dene
                     const response = await fetch(imageUrl);
                     const blob = await response.blob();
                     const file = new File([blob], 'verse.png', { type: 'image/png' });
 
-                    await navigator.share({
-                        files: [file],
-                        title: 'Kuran360',
-                        text: messageTemplate
-                    });
-                } else {
+                    if (navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            files: [file],
+                            title: 'Kuran360',
+                            text: messageTemplate
+                        });
+                        shared = true;
+                    }
+                }
+                if (!shared) {
                     // Fallback: Twitter intent URL'i
                     const text = encodeURIComponent(messageTemplate);
                     const twitterUrl = `https://twitter.com/intent/tweet?text=${text}`;
@@ -350,7 +356,8 @@ export class ShareService {
                     });
                 }
             }
-        } catch (error) {
+        } catch (error: any) {
+            if (error?.name === 'AbortError') return; // user dismissed the share sheet
             console.error('Twitter paylaşım hatası:', error);
             Alert.alert(i18n.t('common.error'), i18n.t('share.platformFailed', { platform: 'Twitter' }));
         }
