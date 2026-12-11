@@ -45,8 +45,7 @@ const JOURNEY_MAX_ZOOM = 10;
 
 /** From this width the map and the reading pane sit side by side; below it the text rides in a sheet over the map */
 const WIDE_FROM = 900;
-/** The phone sheet's resting heights: its header alone, most of the screen for reading, or nearly all of it */
-const SHEET_PEEK = 0;
+/** The phone sheet's resting heights (index 0 is its header alone): most of the screen for reading, or nearly all of it */
 const SHEET_HALF = 1;
 const SHEET_FULL = 2;
 /** The share of the map area the half-open sheet takes, and the strip of map the fully open one leaves */
