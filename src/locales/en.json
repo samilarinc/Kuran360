@@ -1815,6 +1815,9 @@
           "Three months fasting is now linked to the fasting log",
           "Şadırvan add screen: keyboard and layout fixes, floating add button",
           "Siyer: dark map tiles, more events and journey playback",
+          "EveryAyah Alafasy is the default reciter on new installs, with word highlighting",
+          "Deleting an account now asks for a recent sign-in first",
+          "Screens left open past midnight now refresh to the new day",
           "Scrolling, layout and small bugs fixed across many screens"
         ]
       },
