@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, Alert, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, Linking, Platform, StyleSheet } from 'react-native';
+import * as Location from 'expo-location';
 import { FlatList } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Droplets, Plus } from 'lucide-react-native';
@@ -34,6 +35,8 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
     const [items, setItems] = useState<(Sadirvan & { distanceM: number })[]>([]);
     const [loading, setLoading] = useState(true);
     const [denied, setDenied] = useState(false);
+    // Permission refused for good: asking again does nothing, only the system settings can grant it
+    const [blocked, setBlocked] = useState(false);
     const [error, setError] = useState(false);
     const [view, setView] = useState<View_>('list');
     const [adding, setAdding] = useState(false);
@@ -45,6 +48,8 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
         try {
             const point = await getCurrentPoint();
             if (!point) {
+                const permission = await Location.getForegroundPermissionsAsync().catch(() => null);
+                setBlocked(Platform.OS !== 'web' && permission?.canAskAgain === false);
                 setDenied(true);
                 return;
             }
@@ -141,7 +146,11 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
         body = (
             <View style={common.emptyState}>
                 <Text style={[common.emptyStateText, common.mbMd]}>{t(denied ? 'sadirvan.locationDenied' : 'sadirvan.loadError')}</Text>
-                <AppButton title={t('sadirvan.retry')} onPress={load} variant="outline" />
+                <AppButton
+                    title={t(denied && blocked ? 'sadirvan.openSettings' : 'sadirvan.retry')}
+                    onPress={denied && blocked ? () => Linking.openSettings() : load}
+                    variant="outline"
+                />
             </View>
         );
     } else if (view === 'map' && here) {

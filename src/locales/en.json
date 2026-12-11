@@ -3436,6 +3436,7 @@
     "locationDenied": "Location permission not granted",
     "loadError": "Couldn't load the fountains",
     "retry": "Try again",
+    "openSettings": "Open settings",
     "noRatings": "No ratings yet",
     "ratingCount_one": "{{count}} rating",
     "ratingCount": "{{count}} ratings",

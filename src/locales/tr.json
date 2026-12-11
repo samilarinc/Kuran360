@@ -3432,6 +3432,7 @@
     "locationDenied": "Konum izni verilmedi",
     "loadError": "Şadırvanlar yüklenemedi",
     "retry": "Tekrar dene",
+    "openSettings": "Ayarları aç",
     "noRatings": "Henüz puan yok",
     "ratingCount": "{{count}} değerlendirme",
     "criteria": {
