@@ -150,6 +150,16 @@ service cloud.firestore {
           && s1[k + 'No'] == s0[k + 'No'] + noOf(after, k) - noOf(before, k);
       }
 
+      // Towel sums came later (2026-12-11): absent on older documents and from older app versions, read as 0.
+      // Both keys are present or neither.
+      function towelOf(s) {
+        return {'towelYes': s.get('towelYes', 0), 'towelNo': s.get('towelNo', 0)};
+      }
+
+      function towelKeysPaired(s) {
+        return ('towelYes' in s) == ('towelNo' in s);
+      }
+
       // The sums move by exactly the difference between the caller's old rating and the one written in the same transaction
       function statsFollowRating() {
         let had = exists(ratingPath());
@@ -157,13 +167,15 @@ service cloud.firestore {
         let after = getAfter(ratingPath()).data;
         let s0 = resource.data.stats;
         let s1 = request.resource.data.stats;
-        return s1.keys().hasOnly(['count', 'cleanlinessSum', 'comfortSum', 'hotWaterYes', 'hotWaterNo', 'womenYes', 'womenNo', 'indoorYes', 'indoorNo'])
+        return s1.keys().hasOnly(['count', 'cleanlinessSum', 'comfortSum', 'hotWaterYes', 'hotWaterNo', 'womenYes', 'womenNo', 'indoorYes', 'indoorNo', 'towelYes', 'towelNo'])
+          && towelKeysPaired(s1)
           && s1.count == s0.count + (had ? 0 : 1)
           && s1.cleanlinessSum == s0.cleanlinessSum + after.cleanliness - before.get('cleanliness', 0)
           && s1.comfortSum == s0.comfortSum + after.comfort - before.get('comfort', 0)
           && featureMoved(s0, s1, before, after, 'hotWater')
           && featureMoved(s0, s1, before, after, 'women')
-          && featureMoved(s0, s1, before, after, 'indoor');
+          && featureMoved(s0, s1, before, after, 'indoor')
+          && featureMoved(towelOf(s0), towelOf(s1), before, after, 'towel');
       }
 
       function validMosque(m) {
@@ -182,7 +194,8 @@ service cloud.firestore {
         && request.resource.data.creatorId == request.auth.uid
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
-        && request.resource.data.stats == {'count': 0, 'cleanlinessSum': 0, 'comfortSum': 0, 'hotWaterYes': 0, 'hotWaterNo': 0, 'womenYes': 0, 'womenNo': 0, 'indoorYes': 0, 'indoorNo': 0}
+        && (request.resource.data.stats == {'count': 0, 'cleanlinessSum': 0, 'comfortSum': 0, 'hotWaterYes': 0, 'hotWaterNo': 0, 'womenYes': 0, 'womenNo': 0, 'indoorYes': 0, 'indoorNo': 0}
+          || request.resource.data.stats == {'count': 0, 'cleanlinessSum': 0, 'comfortSum': 0, 'hotWaterYes': 0, 'hotWaterNo': 0, 'womenYes': 0, 'womenNo': 0, 'indoorYes': 0, 'indoorNo': 0, 'towelYes': 0, 'towelNo': 0})
         && getAfter(quotaPath()).data.lastAt == request.time
         // One quota step covers exactly one şadırvan: the step records which one
         && getAfter(quotaPath()).data.get('lastId', sadirvanId) == sadirvanId;
@@ -200,12 +213,14 @@ service cloud.firestore {
 
         function validRating() {
           let r = request.resource.data;
-          return r.keys().hasOnly(['cleanliness', 'comfort', 'hotWater', 'women', 'indoor', 'updatedAt'])
+          return r.keys().hasOnly(['cleanliness', 'comfort', 'hotWater', 'women', 'indoor', 'towel', 'updatedAt'])
             && r.cleanliness is int && r.cleanliness >= 1 && r.cleanliness <= 5
             && r.comfort is int && r.comfort >= 1 && r.comfort <= 5
             && (r.hotWater == null || r.hotWater is bool)
             && (r.women == null || r.women is bool)
             && (r.indoor == null || r.indoor is bool)
+            // Optional: older app versions don't send it, newer ones omit it when unanswered
+            && r.get('towel', false) is bool
             && r.updatedAt == request.time
             && getAfter(sadirvanPath()).data.updatedAt == request.time;
         }

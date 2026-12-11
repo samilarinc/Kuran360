@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, StyleProp, ViewStyle } from 'react-native';
-import { House, Landmark, ThermometerSun, Venus } from 'lucide-react-native';
+import { Hand, House, Landmark, ThermometerSun, Venus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { RatingChip } from '@/components/RatingChip';
@@ -12,6 +12,7 @@ const FEATURE_ICONS: Record<Feature, typeof House> = {
     hotWater: ThermometerSun,
     women: Venus,
     indoor: House,
+    towel: Hand,
 };
 
 interface SadirvanListRowProps {

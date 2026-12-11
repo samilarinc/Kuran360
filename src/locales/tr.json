@@ -3551,7 +3551,8 @@
     "features": {
       "hotWater": "Sıcak su",
       "women": "Kadınlar bölümü",
-      "indoor": "Kapalı alan"
+      "indoor": "Kapalı alan",
+      "towel": "Peçete/havlu"
     },
     "yes": "Var",
     "no": "Yok",

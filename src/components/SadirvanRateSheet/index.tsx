@@ -17,7 +17,7 @@ interface SadirvanRateSheetProps {
     onSave: (rating: SadirvanRating) => void;
 }
 
-const EMPTY: SadirvanRating = { cleanliness: 0, comfort: 0, hotWater: null, women: null, indoor: null };
+const EMPTY: SadirvanRating = { cleanliness: 0, comfort: 0, hotWater: null, women: null, indoor: null, towel: null };
 
 /** Stars for each criterion and yes / no / don't know for each feature */
 export const SadirvanRateSheet: React.FC<SadirvanRateSheetProps> = ({ visible, initial, saving, onClose, onSave }) => {

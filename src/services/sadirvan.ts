@@ -5,6 +5,9 @@ import {
 import * as Location from 'expo-location';
 import { distanceBetween, geohashForLocation, geohashQueryBounds } from 'geofire-common';
 import { db } from '@/services/firebase';
+import { initialStats, nextStats, normalizeStats, ratingDocument, SadirvanRating, SadirvanStats } from '@/utils/sadirvanStats';
+
+export * from '@/utils/sadirvanStats';
 
 /**
  * Şadırvans (ablution fountains) added and rated by users. A rating is one document per user under the şadırvan,
@@ -16,11 +19,6 @@ import { db } from '@/services/firebase';
 const COLLECTION = 'sadirvans';
 const QUOTA_COLLECTION = 'sadirvanQuota';
 
-export const STAR_CRITERIA = ['cleanliness', 'comfort'] as const;
-export const FEATURES = ['hotWater', 'women', 'indoor'] as const;
-export type StarCriterion = typeof STAR_CRITERIA[number];
-export type Feature = typeof FEATURES[number];
-
 export const MAX_NAME_LENGTH = 80;
 /** Nearby şadırvans are listed within this radius */
 export const NEARBY_RADIUS_M = 10_000;
@@ -30,18 +28,6 @@ export const DUPLICATE_RADIUS_M = 40;
 const MOSQUE_RADIUS_M = 300;
 /** Matches sadirvanQuota in firestore.rules: additions per rolling day, at least a minute apart */
 const MAX_ADDS_PER_DAY = 10;
-
-export interface SadirvanStats {
-    count: number;
-    cleanlinessSum: number;
-    comfortSum: number;
-    hotWaterYes: number;
-    hotWaterNo: number;
-    womenYes: number;
-    womenNo: number;
-    indoorYes: number;
-    indoorNo: number;
-}
 
 export interface LinkedMosque {
     name: string;
@@ -59,23 +45,11 @@ export interface Sadirvan {
     stats: SadirvanStats;
 }
 
-export interface SadirvanRating {
-    cleanliness: number;
-    comfort: number;
-    hotWater: boolean | null;
-    women: boolean | null;
-    indoor: boolean | null;
-}
-
 export interface NearbyMosque extends LinkedMosque {
     lat: number;
     lng: number;
     distanceM: number;
 }
-
-export const EMPTY_STATS: SadirvanStats = {
-    count: 0, cleanlinessSum: 0, comfortSum: 0, hotWaterYes: 0, hotWaterNo: 0, womenYes: 0, womenNo: 0, indoorYes: 0, indoorNo: 0,
-};
 
 const toSadirvan = (id: string, data: any): Sadirvan => ({
     id,
@@ -85,7 +59,7 @@ const toSadirvan = (id: string, data: any): Sadirvan => ({
     mosque: data.mosque ?? null,
     creatorId: data.creatorId,
     createdAt: data.createdAt instanceof Timestamp ? data.createdAt.toMillis() : 0,
-    stats: { ...EMPTY_STATS, ...data.stats },
+    stats: normalizeStats(data.stats),
 });
 
 /**
@@ -103,20 +77,6 @@ export const getCurrentPoint = async (precise = false): Promise<{ lat: number; l
 /** Distance in meters */
 export const distanceM = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) =>
     distanceBetween([a.lat, a.lng], [b.lat, b.lng]) * 1000;
-
-/** Average of a star criterion, 0 when nobody rated */
-export const average = (stats: SadirvanStats, criterion: StarCriterion) =>
-    stats.count ? stats[`${criterion}Sum`] / stats.count : 0;
-
-export const overallAverage = (stats: SadirvanStats) =>
-    STAR_CRITERIA.reduce((sum, c) => sum + average(stats, c), 0) / STAR_CRITERIA.length;
-
-/** What most raters said about a feature; null while nobody answered or the answers tie */
-export const featureVerdict = (stats: SadirvanStats, feature: Feature): boolean | null => {
-    const yes = stats[`${feature}Yes`];
-    const no = stats[`${feature}No`];
-    return yes === no ? null : yes > no;
-};
 
 /** Şadırvans within radiusM of the point, nearest first */
 export const fetchNearby = async (center: { lat: number; lng: number }, radiusM = NEARBY_RADIUS_M): Promise<(Sadirvan & { distanceM: number })[]> => {
@@ -147,7 +107,10 @@ export const fetchMyRating = async (id: string, uid: string): Promise<SadirvanRa
     const snapshot = await getDoc(doc(db, COLLECTION, id, 'ratings', uid));
     if (!snapshot.exists()) return null;
     const data = snapshot.data();
-    return { cleanliness: data.cleanliness, comfort: data.comfort, hotWater: data.hotWater ?? null, women: data.women ?? null, indoor: data.indoor ?? null };
+    return {
+        cleanliness: data.cleanliness, comfort: data.comfort, hotWater: data.hotWater ?? null, women: data.women ?? null, indoor: data.indoor ?? null,
+        towel: data.towel ?? null,
+    };
 };
 
 /**
@@ -178,14 +141,11 @@ export const addSadirvan = async (uid: string, name: string, point: { lat: numbe
         creatorId: uid,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
-        stats: EMPTY_STATS,
+        stats: initialStats(),
     });
     await batch.commit();
     return ref.id;
 };
-
-const yes = (value: boolean | null | undefined) => (value === true ? 1 : 0);
-const no = (value: boolean | null | undefined) => (value === false ? 1 : 0);
 
 /** Saves the user's rating and moves the şadırvan's sums by the difference from their previous one */
 export const rateSadirvan = (id: string, uid: string, rating: SadirvanRating) =>
@@ -194,21 +154,10 @@ export const rateSadirvan = (id: string, uid: string, rating: SadirvanRating) =>
         const ratingRef = doc(db, COLLECTION, id, 'ratings', uid);
         const [sadirvan, previous] = await Promise.all([transaction.get(ref), transaction.get(ratingRef)]);
         if (!sadirvan.exists()) throw new Error('not-found');
-        const stats: SadirvanStats = { ...EMPTY_STATS, ...sadirvan.data().stats };
         const old = previous.exists() ? previous.data() : null;
+        const next = nextStats(sadirvan.data().stats, old, rating);
 
-        const next: SadirvanStats = {
-            ...stats,
-            count: stats.count + (old ? 0 : 1),
-            cleanlinessSum: stats.cleanlinessSum + rating.cleanliness - (old?.cleanliness ?? 0),
-            comfortSum: stats.comfortSum + rating.comfort - (old?.comfort ?? 0),
-        };
-        for (const feature of FEATURES) {
-            next[`${feature}Yes`] = stats[`${feature}Yes`] + yes(rating[feature]) - yes(old?.[feature]);
-            next[`${feature}No`] = stats[`${feature}No`] + no(rating[feature]) - no(old?.[feature]);
-        }
-
-        transaction.set(ratingRef, { ...rating, updatedAt: serverTimestamp() });
+        transaction.set(ratingRef, { ...ratingDocument(rating), updatedAt: serverTimestamp() });
         transaction.update(ref, { stats: next, updatedAt: serverTimestamp() });
     });
 

@@ -3556,7 +3556,8 @@
     "features": {
       "hotWater": "Hot water",
       "women": "Women's section",
-      "indoor": "Indoor"
+      "indoor": "Indoor",
+      "towel": "Paper towels"
     },
     "yes": "Yes",
     "no": "No",
