@@ -388,7 +388,15 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
     const acceptDuaRequest = async (request: DuaRequest) => {
         if (!user?.uid) return;
         try {
-            await addDua(request.requesterName, request.topic, false);
+            // Call the mutation directly so a failed save throws and the request is kept
+            await addDuaMutation.mutateAsync({
+                id: Date.now().toString(),
+                person: request.requesterName,
+                topic: request.topic,
+                isChecked: false,
+                isPersonal: false,
+                createdAt: Date.now(),
+            });
             await rejectDuaRequestMutation.mutateAsync(request.id);
         } catch (error) {
             console.error('Error accepting dua request:', error);
