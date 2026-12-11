@@ -21,6 +21,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     ],
     favoriteTranslation: 'Kur\'an Yolu (Diyanet İşleri)',
     autoplayEnabled: true,
+    autoPipEnabled: true,
     showTransliteration: true,
     showWordTranslations: true,
     inlineWordTranslations: false,

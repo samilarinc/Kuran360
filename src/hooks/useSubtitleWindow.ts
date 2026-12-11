@@ -7,6 +7,13 @@ export interface SubtitleWindowParams {
     title: string;
     translation: string;
     theme: Theme;
+    isPlaying: boolean;
+    /** settings.autoPipEnabled: Chrome may open the window on a tab switch while audio plays */
+    autoOpen: boolean;
+    /** The audio bar's own actions, for the window's control row */
+    onPlayPause: () => void;
+    onStop: () => void;
+    onSkip: (command: 'previous' | 'next') => void;
 }
 
 export interface SubtitleWindowState {

@@ -95,6 +95,8 @@
     "play": "Play",
     "pause": "Pause",
     "stop": "Stop",
+    "previous": "Previous",
+    "next": "Next",
     "speedTitle": "Playback Speed",
     "close": "Close",
     "speed": "Playback speed: {{rate}}x",
@@ -1685,6 +1687,7 @@
         "page": "Continuous page",
         "verse": "Verse by verse"
       },
+      "autoPipTitle": "Subtitle window on tab switch",
       "wordTrackingTitle": "Word Tracking",
       "wordTrackingWarning": "Only works with the Sudais recitation.",
       "menuShortcutsTitle": "Shortcuts on the main menu",

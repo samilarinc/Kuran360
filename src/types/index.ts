@@ -64,6 +64,8 @@ export interface AppSettings {
   hideMenuShortcuts?: boolean;
   favoriteTranslation: string; // Favori meal
   autoplayEnabled: boolean;
+  /** Web: the subtitle window opens by itself when the tab is left while audio plays (Chrome's automatic PiP) */
+  autoPipEnabled: boolean;
   showTransliteration: boolean;
   showWordTranslations: boolean;
   inlineWordTranslations: boolean;

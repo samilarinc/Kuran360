@@ -95,6 +95,8 @@
     "play": "Oynat",
     "pause": "Duraklat",
     "stop": "Durdur",
+    "previous": "Önceki",
+    "next": "Sonraki",
     "speedTitle": "Okuma Hızı",
     "close": "Kapat",
     "speed": "Okuma hızı: {{rate}}x",
@@ -1681,6 +1683,7 @@
         "page": "Kesintisiz sayfa",
         "verse": "Ayet ayet"
       },
+      "autoPipTitle": "Sekme değişince altyazı penceresi",
       "wordTrackingTitle": "Kelime Takibi",
       "wordTrackingWarning": "Yalnızca Sudais kıraatinde çalışır.",
       "menuShortcutsTitle": "Ana menüde kısayollar",

@@ -1520,6 +1520,9 @@ export const useAudioPlayer = () => {
     }
   };
 
+  // The media notification's previous/next, for other controls (the subtitle window) to reuse
+  const skip = useCallback((command: LockScreenCommand) => lockCommandRef.current(command), []);
+
   return {
     audioState,
     playVerse: playVerseFromUser,
@@ -1530,6 +1533,7 @@ export const useAudioPlayer = () => {
     resume,
     stop,
     togglePlayPause,
+    skip,
     toggleVerse,
     changePlaybackRate,
     setVersesForAutoplay,

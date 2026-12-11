@@ -22,6 +22,7 @@ import {
     Smartphone,
     Palette,
     Zap,
+    PictureInPicture2,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -55,6 +56,9 @@ import { PageAudioModeSetting } from '@/components/PageAudioModeSetting';
 interface SettingsScreenProps {
     navigation: any;
 }
+
+// Chrome's automatic PiP opens the subtitle window, so its switch only shows where Document PiP exists
+const hasDocumentPip = Platform.OS === 'web' && typeof window !== 'undefined' && 'documentPictureInPicture' in window;
 
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
     const { settings, updateSettings, availableTranslations } = useSettings();
@@ -257,6 +261,16 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                         iconColor={iconColor}
                         theme={theme}
                     />
+                    {hasDocumentPip && (
+                        <SettingItem
+                            title={t('settingsScreen.items.autoPipTitle')}
+                            value={settings.autoPipEnabled}
+                            onValueChange={(value) => updateSettings({ autoPipEnabled: value })}
+                            icon={<PictureInPicture2 size={17} color={iconColor} />}
+                            iconColor={iconColor}
+                            theme={theme}
+                        />
+                    )}
                     <ReciterSelector />
                 </CollapsibleSettingsSection>
 

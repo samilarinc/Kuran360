@@ -1,6 +1,7 @@
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useAudioPlayer } from '@/hooks/useAudioPlayer';
 import { Verse as VerseType, AudioState } from '@/types';
+import type { LockScreenCommand } from '@/services/audioPlayer';
 import type { RepeatPlan, RepeatSession } from '@/utils/repeatSequence';
 
 interface AudioContextType {
@@ -16,6 +17,8 @@ interface AudioContextType {
     resume: () => Promise<void>;
     stop: () => Promise<void>;
     togglePlayPause: () => Promise<void>;
+    /** Previous/next as on the media notification: verse (or page) before or after, restart when well into it */
+    skip: (command: LockScreenCommand) => void;
     toggleVerse: (verse: VerseType) => Promise<void>;
     changePlaybackRate: (rate: number) => Promise<void>;
     setVersesForAutoplay: (verses: VerseType[]) => void;

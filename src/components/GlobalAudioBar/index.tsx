@@ -48,7 +48,7 @@ const ICON_SIZE = 18;
 const TWO_ROW_BREAKPOINT = 360;
 
 export const GlobalAudioBar: React.FC = () => {
-    const { audioState, togglePlayPause, stop, changePlaybackRate, repeatSession, cancelRepeat } = useGlobalAudio();
+    const { audioState, togglePlayPause, stop, skip, changePlaybackRate, repeatSession, cancelRepeat } = useGlobalAudio();
     const { openRepeatSheet } = useRepeatSheet();
     const { settings, updateSettings } = useSettings();
     const { theme, common } = useTheme();
@@ -123,7 +123,15 @@ export const GlobalAudioBar: React.FC = () => {
         return page.verseKnown ? `${pageTitle} · ${verseTitle}` : pageTitle;
     }, [verse, page, t]);
     const translation = verse ? verse.allTranslations?.[settings.favoriteTranslation] || verse.translation || '' : '';
-    const subtitles = useSubtitleWindow({ verse, title, translation, theme });
+    const subtitles = useSubtitleWindow({
+        verse, title, translation, theme,
+        // Loading the next verse counts as playing, so the window's play/pause doesn't flicker between verses
+        isPlaying: audioState.isPlaying || audioState.isLoading,
+        autoOpen: settings.autoPipEnabled,
+        onPlayPause: togglePlayPause,
+        onStop: stop,
+        onSkip: skip,
+    });
     const handleSubtitlesToggle = useCallback(() => {
         if (!subtitles.isOpen) showHint(t('audioBar.subtitlesOn'));
         subtitles.toggle();

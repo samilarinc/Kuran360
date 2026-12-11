@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { TRANSLATION_FONT_FAMILY } from '@/constants/fonts';
 import type { Theme } from '@/theme';
 import type { SubtitleWindowParams, SubtitleWindowState } from './useSubtitleWindow';
@@ -8,6 +9,8 @@ import type { SubtitleWindowParams, SubtitleWindowState } from './useSubtitleWin
  * translation of the verse being recited, so it can be followed from another tab or app.
  * Only Chromium desktop browsers (Chrome/Edge 116+) have Document PiP; elsewhere the hook reports
  * unsupported and the translation goes to the browser's media controls instead (see audioPlayer.web.ts).
+ * The window carries a small control row wired to the audio bar's actions. Stopping from there ends playback, and
+ * with it the subtitle: the window closes as it does when the audio bar stops. Closing the window leaves audio alone.
  */
 
 const WINDOW_WIDTH = 440;
@@ -20,6 +23,19 @@ type DocumentPip = {
 
 const getDocumentPip = (): DocumentPip | undefined =>
     typeof window !== 'undefined' ? (window as any).documentPictureInPicture : undefined;
+
+// lucide icons (skip-back, play, pause, square, skip-forward), drawn as the audio bar draws them
+const svg = (body: string, filled = false) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="${filled ? 'currentColor' : 'none'}" `
+    + `stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const ICONS = {
+    previous: svg('<polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/>'),
+    play: svg('<polygon points="6 3 20 12 6 21 6 3"/>', true),
+    pause: svg('<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>', true),
+    stop: svg('<rect width="18" height="18" x="3" y="3" rx="2"/>', true),
+    next: svg('<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/>'),
+};
+type ControlKey = 'previous' | 'playPause' | 'next' | 'stop';
 
 // The app's web fonts are @font-face rules added by expo-font; the PiP window is a separate document
 const collectFontFaces = () => {
@@ -46,10 +62,22 @@ body {
     display: flex; flex-direction: column;
     box-sizing: border-box; padding: 12px 16px 14px;
 }
+.head { display: flex; align-items: center; gap: 8px; flex: none; }
 .title {
     font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
-    color: ${theme.accent}; font-weight: 600; flex: none;
+    color: ${theme.accent}; font-weight: 600;
+    flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.controls { display: flex; align-items: center; gap: 2px; flex: none; margin-right: -6px; }
+.controls button {
+    display: grid; place-items: center; width: 26px; height: 26px; padding: 0;
+    border: 0; border-radius: 6px; background: transparent; cursor: pointer;
+    color: ${theme.textSecondary};
+}
+.controls button:hover { color: ${theme.text}; background: ${theme.border}; }
+.controls button:focus-visible { outline: 2px solid ${theme.accent}; outline-offset: 1px; }
+.controls button.playPause { color: ${theme.iconPrimary}; }
+.controls .gap { width: 6px; }
 .rule { height: 1px; width: 36px; background: ${theme.accent}; margin: 6px 0 10px; flex: none; }
 .text {
     flex: 1; overflow-y: auto; line-height: 1.45;
@@ -57,14 +85,59 @@ body {
 }
 `;
 
-export const useSubtitleWindow = ({ verse, title, translation, theme }: SubtitleWindowParams): SubtitleWindowState => {
+export const useSubtitleWindow = ({
+    verse, title, translation, theme, isPlaying, autoOpen, onPlayPause, onStop, onSkip,
+}: SubtitleWindowParams): SubtitleWindowState => {
+    const { t } = useTranslation();
     const supported = !!getDocumentPip();
     const pipWindowRef = useRef<Window | null>(null);
     const [isOpen, setIsOpen] = useState(false);
 
-    // Latest content, so a window opened later (or by the browser on a tab switch) starts up to date
-    const contentRef = useRef({ title, translation, theme });
-    contentRef.current = { title, translation, theme };
+    // Latest content and actions, so a window opened later (or by the browser on a tab switch) starts up to date
+    // and its buttons always call the current functions
+    const contentRef = useRef({ title, translation, theme, isPlaying, onPlayPause, onStop, onSkip, t });
+    contentRef.current = { title, translation, theme, isPlaying, onPlayPause, onStop, onSkip, t };
+
+    const renderControls = useCallback(() => {
+        const doc = pipWindowRef.current?.document;
+        if (!doc) return;
+        const { isPlaying: playing, t: translate } = contentRef.current;
+        const labels: Record<ControlKey, string> = {
+            previous: translate('audioBar.previous'),
+            playPause: translate(playing ? 'audioBar.pause' : 'audioBar.play'),
+            next: translate('audioBar.next'),
+            stop: translate('audioBar.stop'),
+        };
+        (Object.keys(labels) as ControlKey[]).forEach(key => {
+            const button = doc.querySelector(`button.${key}`);
+            if (!button) return;
+            button.setAttribute('aria-label', labels[key]);
+            button.setAttribute('title', labels[key]);
+        });
+        const playPause = doc.querySelector('button.playPause');
+        if (playPause) playPause.innerHTML = playing ? ICONS.pause : ICONS.play;
+    }, []);
+
+    const buildControls = useCallback((doc: Document) => {
+        const row = doc.querySelector('.controls');
+        if (!row) return;
+        const actions: [ControlKey, () => void][] = [
+            ['previous', () => contentRef.current.onSkip('previous')],
+            ['playPause', () => contentRef.current.onPlayPause()],
+            ['next', () => contentRef.current.onSkip('next')],
+            ['stop', () => contentRef.current.onStop()],
+        ];
+        actions.forEach(([key, action]) => {
+            // Stop sits a little apart from the transport buttons, as in the audio bar
+            if (key === 'stop') row.appendChild(doc.createElement('span')).className = 'gap';
+            const button = doc.createElement('button');
+            button.type = 'button';
+            button.className = key;
+            if (key !== 'playPause') button.innerHTML = ICONS[key];
+            button.addEventListener('click', action);
+            row.appendChild(button);
+        });
+    }, []);
 
     const render = useCallback(() => {
         const pipWindow = pipWindowRef.current;
@@ -98,7 +171,9 @@ export const useSubtitleWindow = ({ verse, title, translation, theme }: Subtitle
             const doc = pipWindow.document;
             doc.documentElement.lang = document.documentElement.lang;
             doc.head.appendChild(doc.createElement('style'));
-            doc.body.innerHTML = '<div class="title"></div><div class="rule"></div><div class="text"></div>';
+            doc.body.innerHTML = '<div class="head"><div class="title"></div><div class="controls" role="toolbar"></div></div>'
+                + '<div class="rule"></div><div class="text"></div>';
+            buildControls(doc);
             pipWindowRef.current = pipWindow;
             setIsOpen(true);
             pipWindow.addEventListener('pagehide', () => {
@@ -107,10 +182,11 @@ export const useSubtitleWindow = ({ verse, title, translation, theme }: Subtitle
             });
             applyTheme();
             render();
+            renderControls();
         } catch {
             // Refused (no user gesture, or another PiP window): the button stays available
         }
-    }, [applyTheme, render]);
+    }, [applyTheme, render, renderControls, buildControls]);
 
     const close = useCallback(() => {
         pipWindowRef.current?.close();
@@ -125,12 +201,16 @@ export const useSubtitleWindow = ({ verse, title, translation, theme }: Subtitle
 
     useEffect(() => { render(); }, [title, translation, render]);
     useEffect(() => { applyTheme(); }, [theme, applyTheme]);
+    useEffect(() => { renderControls(); }, [isPlaying, t, renderControls]);
 
-    // Chrome can open the window by itself when the user switches tabs while audio plays
+    // Chrome (134+, desktop) can open the window by itself when the user switches tabs while audio plays. Whether
+    // it does is Chrome's call: audible playback in the top frame, the site's "Automatic picture-in-picture"
+    // setting, and media engagement until the user allows the site. The handler is only offered while playing,
+    // and not at all when the user turned the setting off (the manual button still opens the window).
     const hasVerse = !!verse;
     useEffect(() => {
         const session = typeof navigator !== 'undefined' ? navigator.mediaSession : undefined;
-        if (!supported || !hasVerse || !session) return;
+        if (!supported || !autoOpen || !isPlaying || !session) return;
         try {
             session.setActionHandler('enterpictureinpicture' as MediaSessionAction, () => { open(); });
         } catch {
@@ -139,7 +219,7 @@ export const useSubtitleWindow = ({ verse, title, translation, theme }: Subtitle
         return () => {
             try { session.setActionHandler('enterpictureinpicture' as MediaSessionAction, null); } catch { }
         };
-    }, [supported, hasVerse, open]);
+    }, [supported, autoOpen, isPlaying, open]);
 
     // Audio stopped: nothing left to subtitle
     useEffect(() => {
