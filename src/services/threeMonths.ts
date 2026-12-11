@@ -186,6 +186,9 @@ export const loadThreeMonths = async (): Promise<ThreeMonthsState> => {
 
 export const saveThreeMonths = (state: ThreeMonthsState) => AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => { });
 
+/** Like saveThreeMonths, but a failed write rejects, for callers that must not go on after it */
+export const saveThreeMonthsOrThrow = (state: ThreeMonthsState) => AsyncStorage.setItem(KEY, JSON.stringify(state));
+
 /**
  * The next mark of a day when tapped: a Ramazan day goes none → fasted → missed → none (a missed one is owed, so it
  * also counts as a kaza fast), a Recep or Şaban day (voluntary) only none ↔ fasted.

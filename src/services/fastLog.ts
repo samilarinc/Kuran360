@@ -6,9 +6,11 @@
 import {
     answerFast,
     fastQuestionDay,
+    FastMark,
     FastQuestionPrefs,
     loadThreeMonths,
     saveThreeMonths,
+    saveThreeMonthsOrThrow,
     syncKazaFast,
     ThreeMonthsState,
 } from '@/services/threeMonths';
@@ -55,14 +57,17 @@ export const importFastAnswers = () => serial(async () => {
     const answers = getFastAnswers();
     if (!answers.length) return;
     let state = await loadThreeMonths();
+    const changes: { before: FastMark | undefined; after: FastMark | undefined }[] = [];
     for (const answer of answers) {
         const [y, m, d] = answer.date.split('-').map(Number);
         if (!y || !m || !d) continue;
         const result = answerFast(state, new Date(y, m - 1, d), answer.fasted);
         state = result.state;
-        await syncKazaFast(result.before, result.after);
+        changes.push({ before: result.before, after: result.after });
     }
-    await saveThreeMonths(state);
+    // Log first (a failed write leaves the answers pending), then the owed fasts, then the native answers
+    await saveThreeMonthsOrThrow(state);
+    for (const change of changes) await syncKazaFast(change.before, change.after);
     clearFastAnswers(answers.map(answer => answer.entry));
     publish(state);
 });
