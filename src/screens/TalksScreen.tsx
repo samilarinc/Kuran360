@@ -9,6 +9,7 @@ import { AppHeader } from '@/components/AppHeader';
 import { useTalks } from '@/hooks/useTalks';
 import { TalkSeries, TalksState, fetchSeries, formatClock, nextVideo, parseYouTubeLink, removeSeries, seriesProgress, watchedCount } from '@/services/talks';
 import { createStyles } from './TalksScreen.styles';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 interface TalksScreenProps {
     navigation: any;
@@ -190,6 +191,7 @@ export const TalksScreen: React.FC<TalksScreenProps> = ({ navigation }) => {
                 <TouchableOpacity
                     style={[styles.resume, wide && styles.resumeWide]}
                     onPress={() => open(recent.id)}
+                    {...screenLinkProps}
                     onLongPress={() => setEditing(true)}
                     activeOpacity={0.85}
                     accessibilityRole="button"
@@ -231,7 +233,7 @@ export const TalksScreen: React.FC<TalksScreenProps> = ({ navigation }) => {
                             <Row
                                 key={series.id}
                                 style={[styles.row, styles.rowDivider]}
-                                {...(editing ? {} : { onPress: () => open(series.id), onLongPress: () => setEditing(true), accessibilityRole: 'button' as const })}
+                                {...(editing ? {} : { onPress: () => open(series.id), onLongPress: () => setEditing(true), accessibilityRole: 'button' as const, ...screenLinkProps })}
                             >
                                 {renderThumb(resumeVideo(series, s).thumbnail, seriesShare(series, s), styles.thumb, series)}
                                 <View style={styles.rowBody}>

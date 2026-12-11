@@ -10,6 +10,7 @@ import { getSpacedArabicText, getWordSegments } from '@/utils/arabicText';
 import { formatVerseNumber, VerseNumberStyle } from '@/utils/numerals';
 import { Verse, Surah } from '@/types';
 import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 export interface SearchResult {
     verse: Verse;
@@ -54,7 +55,7 @@ export const SearchResultItem: React.FC<SearchResultItemProps> = ({ result, vers
     };
 
     return (
-        <TouchableOpacity style={styles.resultItem} onPress={onPress}>
+        <TouchableOpacity style={styles.resultItem} onPress={onPress} {...screenLinkProps}>
             <View style={styles.resultHeader}>
                 <View style={[common.row, common.gapSm]}>
                     <Text style={styles.resultSurahInfo}>

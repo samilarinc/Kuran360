@@ -14,6 +14,7 @@ import { ArabicText } from '@/components/ArabicText';
 import { getSurahsList } from '@/data/quranData';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { SPACING, FONT_SIZES, Theme } from '@/theme';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 interface TafsirScreenProps {
     navigation: any;
@@ -102,6 +103,7 @@ export const TafsirScreen: React.FC<TafsirScreenProps> = ({ navigation, surahNum
             <TouchableOpacity
                 style={[common.row, styles.blockVerses]}
                 onPress={() => goToSurahVerse(surahNumber, item.from - 1)}
+                {...screenLinkProps}
                 accessibilityRole="link"
                 activeOpacity={0.6}
             >

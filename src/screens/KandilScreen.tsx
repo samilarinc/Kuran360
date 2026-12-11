@@ -17,6 +17,7 @@ import { SPECIAL_DAYS, SpecialDayId } from '@/utils/hijriCalendar';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { nextKandil, seasonFor } from '@/services/threeMonths';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 interface KandilScreenProps {
     navigation: any;
@@ -135,6 +136,7 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
                                     key={`${surah}:${verse}`}
                                     style={[styles.row, i > 0 && styles.rowDivider]}
                                     onPress={() => goToSurahVerse(surah, verse - 1)}
+                                    {...screenLinkProps}
                                     accessibilityRole="button"
                                 >
                                     <BookOpenText size={20} color={theme.iconPrimary} />
@@ -160,7 +162,7 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
                 )}
 
                 <View style={[common.groupCard, common.mbLg]}>
-                    <TouchableOpacity style={styles.row} onPress={() => navigation.navigate('Zikirmatik')} accessibilityRole="button">
+                    <TouchableOpacity style={styles.row} onPress={() => navigation.navigate('Zikirmatik')} accessibilityRole="button" {...screenLinkProps}>
                         <CircleDot size={20} color={theme.accent} />
                         <Text style={[common.textStrong, common.flex1]}>{t('threeMonths.dhikr')}</Text>
                         <ChevronRight size={18} color={theme.textSecondary} />

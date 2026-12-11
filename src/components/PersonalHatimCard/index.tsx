@@ -9,6 +9,7 @@ import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 import {
     deletePersonalHatim, PersonalHatim, personalHatimDeadline, personalHatimNextPage, personalHatimProgress, setPersonalHatimRead,
 } from '@/services/personalHatim';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 interface PersonalHatimCardProps {
     hatim: PersonalHatim;
@@ -115,6 +116,7 @@ export const PersonalHatimCard: React.FC<PersonalHatimCardProps> = ({ hatim, nav
                     style={[common.button, styles.continue]}
                     onPress={() => navigation.navigate('QuranPage', { pageNumber: personalHatimNextPage(hatim), hatimId: hatim.id })}
                     accessibilityRole="button"
+                    {...screenLinkProps}
                 >
                     <BookOpen size={16} color={theme.featured} />
                     <Text style={styles.continueText}>{t('threeMonths.planContinue')}</Text>

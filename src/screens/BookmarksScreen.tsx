@@ -18,6 +18,7 @@ import { Bookmark } from '@/types';
 import { BookmarkSort, filterBookmarks, groupBySurah, sortBookmarks } from '@/utils/bookmarks';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { createStyles } from './BookmarksScreen.styles';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 const SORTS: { id: BookmarkSort; labelKey: string }[] = [
     { id: 'mushaf', labelKey: 'bookmarks.sortMushaf' },
@@ -70,6 +71,7 @@ export const BookmarksScreen: React.FC<{ navigation: any }> = ({ navigation }) =
                 <TouchableOpacity
                     style={styles.rowMain}
                     onPress={() => goToSurahVerse(bookmark.surahNumber, bookmark.verseNumber - 1)}
+                    {...screenLinkProps}
                     activeOpacity={0.6}
                     accessibilityRole="button"
                     accessibilityLabel={reference}

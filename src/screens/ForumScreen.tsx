@@ -9,6 +9,7 @@ import { useThreads, useCreateThread } from '@/contexts/ForumContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { VerseMention } from '@/types';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 /** A "surah:verse" reference, or null when the text isn't one */
 const parseMention = (text: string): VerseMention | null => {
@@ -100,6 +101,7 @@ export const ForumScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
           <TouchableOpacity
             style={styles.sectionCardCompact}
             onPress={() => navigation.navigate('ForumThread', { threadId: item.id })}
+            {...screenLinkProps}
             accessibilityRole="button"
           >
             <Text style={styles.textStrong}>{item.title}</Text>

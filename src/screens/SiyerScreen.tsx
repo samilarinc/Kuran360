@@ -21,6 +21,7 @@ import { getTodayH } from '@/utils/hijriCalendar';
 import { TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 import { SHADOW } from '@msarinc/ui';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 interface SiyerScreenProps {
     navigation: any;
@@ -315,6 +316,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                                 key={`${verse.surah}:${verse.verse}`}
                                 style={styles.link}
                                 onPress={() => goToSurahVerse(verse.surah, verse.verse - 1)}
+                                {...screenLinkProps}
                                 accessibilityRole="link"
                                 accessibilityLabel={t('siyer.openVerse', { verse: verseLabel(verse) })}
                             >

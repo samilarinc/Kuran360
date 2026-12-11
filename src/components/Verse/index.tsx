@@ -28,6 +28,7 @@ import { formatRoot, getWordSegments } from '@/utils/arabicText';
 import { markWordCardTap, registerOpenWordCard, unregisterWordCard } from '@/utils/wordCard';
 import { createStyles } from './index.styles';
 import type { CommonStyles } from '@/theme/common.styles';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 
 // Mouse/trackpad that can hover. Touch screens (phones on web, native) open the card with a tap instead.
@@ -294,6 +295,7 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
               onPress={() => navigation.navigate('Tafsir', { surahNumber: verse.surahNumber, verseNumber: verse.number })}
               accessibilityRole="button"
               accessibilityLabel={t('tafsir.open')}
+              {...screenLinkProps}
             >
               <BookOpenText size={17} color={theme.iconPrimary} />
             </TouchableOpacity>

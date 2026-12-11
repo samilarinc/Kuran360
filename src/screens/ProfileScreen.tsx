@@ -15,6 +15,7 @@ import { Bookmark, Bug, CloudUpload, Pencil } from 'lucide-react-native';
 import { GoogleLogo } from '@/components/GoogleLogo';
 import { RADIUS, SPACING } from '@/theme';
 import { createStyles } from './ProfileScreen.styles';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     const {
@@ -106,6 +107,7 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
         <TouchableOpacity
             style={[common.listItem, common.gapSm]}
             onPress={() => handleLastReadPress(item)}
+            {...screenLinkProps}
         >
             <View style={common.flex1}>
                 <Text style={[common.textStrong, common.mbXs]}>

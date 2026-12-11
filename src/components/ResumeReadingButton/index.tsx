@@ -7,6 +7,7 @@ import { useUserData } from '@/contexts/UserDataContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { createStyles } from './index.styles';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 const ICON_SIZE = 18;
 
@@ -27,6 +28,7 @@ export const ResumeReadingButton: React.FC = () => {
         <TouchableOpacity
             style={styles.button}
             onPress={() => goToSurahVerse(position.surahNumber, position.verseNumber - 1)}
+            {...screenLinkProps}
             activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel={t('resumeReading.accessibilityLabel', { place: label })}

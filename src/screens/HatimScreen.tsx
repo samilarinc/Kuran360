@@ -19,6 +19,7 @@ import { createPersonalHatim, usePersonalHatims } from '@/services/personalHatim
 import { dateKey, planProgress } from '@/services/threeMonths';
 import { TOTAL_JUZ } from '@/data/pageMapping';
 import { createStyles } from './HatimScreen.styles';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 interface HatimScreenProps {
     navigation: any;
@@ -141,6 +142,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
             <TouchableOpacity
                 style={[styles.groupRow, index === 0 ? styles.groupRowFirst : styles.groupRowDivider, last && styles.groupRowLast]}
                 onPress={() => navigation.navigate('HatimDetail', { hatimId: item.id })}
+                {...screenLinkProps}
                 accessibilityRole="button"
             >
                 <View style={common.rowBetween}>
