@@ -1220,6 +1220,7 @@ export const useAudioPlayer = () => {
       if (startMs > 0) await seekTo(startMs);
       if (myToken !== playTokenRef.current) {
         releasePlayer(player);
+        releasePrevious();
         return;
       }
       player.play();
