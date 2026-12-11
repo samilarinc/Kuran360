@@ -43,6 +43,18 @@ class PrayerForegroundService : Service() {
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     val notification = PrayerNotifier.currentNotification(this)
     if (notification == null) {
+      // startForegroundService() requires startForeground() within seconds, even when stopping right away
+      try {
+        val placeholder = PrayerNotifier.placeholderNotification(this)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+          startForeground(NOTIFICATION_ID, placeholder, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+          startForeground(NOTIFICATION_ID, placeholder)
+        }
+        stopForeground(STOP_FOREGROUND_REMOVE)
+      } catch (e: Exception) {
+        Log.w("PrayerForegroundService", "Couldn't start in the foreground to stop", e)
+      }
       stopSelf()
       return START_NOT_STICKY
     }

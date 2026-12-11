@@ -274,6 +274,18 @@ object PrayerNotifier {
   fun currentNotification(context: Context): Notification? =
     loadConfig(context)?.takeIf { it.ongoing }?.let { currentNotification(context, it) }
 
+  /** A bare notification that only satisfies startForeground() when the service has nothing to show and stops right after. */
+  fun placeholderNotification(context: Context): Notification {
+    ensureOngoingChannel(context)
+    @Suppress("DEPRECATION")
+    val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, CHANNEL_ID) else Notification.Builder(context)
+    return builder
+      .setSmallIcon(R.drawable.ic_stat_prayer)
+      .setContentTitle(context.getString(R.string.prayer_notification_channel))
+      .setOngoing(true)
+      .build()
+  }
+
   private fun currentNotification(context: Context, config: Config): Notification? {
     val now = System.currentTimeMillis()
     val state = computeState(config, now) ?: return null
