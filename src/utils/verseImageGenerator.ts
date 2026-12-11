@@ -187,12 +187,15 @@ export class VerseImageGenerator {
     canvas.height = imageSize.height;
 
     // Canvas'ı yüksek çözünürlükte render et
-    const dpr = window.devicePixelRatio || 1;
+    // Cap the ratio so large sizes stay under Safari's canvas limit (~16.7M px)
+    const MAX_CANVAS_PIXELS = 16_000_000;
+    const areaCap = Math.sqrt(MAX_CANVAS_PIXELS / (imageSize.width * imageSize.height));
+    const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, areaCap));
     const displayWidth = canvas.width;
     const displayHeight = canvas.height;
 
-    canvas.width = displayWidth * dpr;
-    canvas.height = displayHeight * dpr;
+    canvas.width = Math.floor(displayWidth * dpr);
+    canvas.height = Math.floor(displayHeight * dpr);
     canvas.style.width = displayWidth + 'px';
     canvas.style.height = displayHeight + 'px';
 
