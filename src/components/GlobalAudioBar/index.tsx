@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, Modal, Pressable, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, Modal, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SPACING } from '@/theme';
 import { useTranslation } from 'react-i18next';
@@ -36,6 +36,8 @@ const getPlayMode = ({ autoplayEnabled, audioPlayMode }: AppSettings): PlayMode 
 const PLAYBACK_RATES = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 const HINT_DURATION_MS = 2000;
 const ICON_SIZE = 18;
+// Below this window width the controls move under the title: beside them it keeps only a few dozen px
+const TWO_ROW_BREAKPOINT = 360;
 
 export const GlobalAudioBar: React.FC = () => {
     const { audioState, togglePlayPause, stop, changePlaybackRate, repeatSession, cancelRepeat } = useGlobalAudio();
@@ -69,6 +71,7 @@ export const GlobalAudioBar: React.FC = () => {
 
     const [rateSheetVisible, setRateSheetVisible] = useState(false);
     const insets = useSafeAreaInsets();
+    const twoRows = useWindowDimensions().width < TWO_ROW_BREAKPOINT;
     const handlePlaybackRateChange = useCallback(async (rate: number) => {
         setRateSheetVisible(false);
         updateSettings({ playbackRate: rate });
@@ -134,9 +137,9 @@ export const GlobalAudioBar: React.FC = () => {
                     </TouchableOpacity>
                 </View>
             )}
-            <View style={styles.audioBar}>
+            <View style={[styles.audioBar, twoRows && styles.audioBarTwoRows]}>
                 <TouchableOpacity
-                    style={styles.info}
+                    style={[styles.info, twoRows && styles.infoTwoRows]}
                     onPress={handleGoToVerse}
                     accessibilityRole="button"
                     accessibilityLabel={t('audioBar.goToVerse', { title })}
@@ -151,7 +154,7 @@ export const GlobalAudioBar: React.FC = () => {
                     )}
                 </TouchableOpacity>
 
-                <View style={styles.controls}>
+                <View style={[styles.controls, twoRows && styles.controlsTwoRows]}>
                     <TouchableOpacity
                         style={styles.iconButton}
                         onPress={handleCyclePlayMode}

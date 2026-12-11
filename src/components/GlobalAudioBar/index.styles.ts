@@ -19,6 +19,11 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         paddingVertical: SPACING.sm,
         paddingHorizontal: SPACING.md,
     },
+    // Narrow phones: title row on top, controls row below
+    audioBarTwoRows: {
+        flexDirection: 'column',
+        alignItems: 'stretch',
+    },
     // Running verse repeat: a thin line above the controls; tap it to change the repeat, ✕ ends it
     repeatStrip: {
         flexDirection: 'row',
@@ -53,6 +58,10 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         justifyContent: 'center',
         minHeight: PLAY_BUTTON_SIZE,
     },
+    infoTwoRows: {
+        flex: 0,
+        minHeight: 0,
+    },
     title: {
         color: theme.headerText,
         fontSize: FONT_SIZES.medium,
@@ -72,6 +81,9 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: SPACING.xs,
+    },
+    controlsTwoRows: {
+        justifyContent: 'space-between',
     },
     iconButton: {
         width: BUTTON_SIZE,
