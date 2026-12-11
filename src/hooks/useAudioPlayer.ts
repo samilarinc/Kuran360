@@ -4,7 +4,10 @@ import { Verse as VerseType, AudioState } from '@/types';
 import { loadSurah } from '@/data/quranData';
 import { useSettings } from '@/contexts/SettingsContext';
 import logger from '@/utils/logger';
-import { getVerseAudioUrl } from '@/utils/audioUrls';
+import { getPageAudioUrl, getVerseAudioUrl } from '@/utils/audioUrls';
+import { getPageVerseIndex, getPageVerseStarts } from '@/utils/pageAudio';
+import { getPageVerseShares } from '@/services/pageAudio';
+import { getVerseRangesForPage, TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import {
   RepeatPlan, RepeatPosition, RepeatSession, getFirstRepeatPosition, getJumpPosition, getNextRepeatPosition,
@@ -34,6 +37,16 @@ const createSoundWithTimeout = (uri: string, rate?: number) =>
   loadPlayer(uri, { timeoutMs: LOAD_TIMEOUT_MS, updateIntervalMs: POSITION_UPDATE_INTERVAL_MS, rate });
 
 type PositionListener = (verseId: string, positionMillis: number) => void;
+
+/** The verses of a mushaf page, in order */
+const loadPageVerses = async (pageNumber: number): Promise<VerseType[]> => {
+  const verses: VerseType[] = [];
+  for (const [surahNumber, fromVerse, toVerse] of getVerseRangesForPage(pageNumber)) {
+    const surah = await loadSurah(surahNumber);
+    if (surah) verses.push(...surah.verses.filter(v => v.number >= fromVerse && v.number <= toVerse));
+  }
+  return verses;
+};
 
 export const useAudioPlayer = () => {
   const { settings, availableReciters } = useSettings();
@@ -65,6 +78,8 @@ export const useAudioPlayer = () => {
   const rearmRef = useRef<(() => void) | null>(null);
   // Verse of the current sound, for the media notification's previous/next buttons
   const currentVerseRef = useRef<VerseType | null>(null);
+  // Page being read from a whole-page file (playPage); null in verse-by-verse playback
+  const pageRef = useRef<number | null>(null);
   // Latest previous/next handler; the notification listener calls it through this ref
   const lockCommandRef = useRef<(command: LockScreenCommand) => void>(() => { });
   // Set while the next verse is started just before the current one ends (see OVERLAP_LEAD_MS)
@@ -151,8 +166,9 @@ export const useAudioPlayer = () => {
   };
 
   // Start downloading a verse's audio in the background (no-op if already cached / in flight)
-  const preloadVerse = (verse: VerseType) => {
-    const uri = getAudioUri(verse);
+  const preloadVerse = (verse: VerseType) => preloadUri(getAudioUri(verse));
+
+  const preloadUri = (uri: string) => {
     if (preloadCache.current.has(uri)) return;
 
     const pending = createSoundWithTimeout(uri)
@@ -173,8 +189,9 @@ export const useAudioPlayer = () => {
   };
 
   // Takes a preloaded (or still loading) sound out of the cache; null on a miss
-  const takePreloaded = async (verse: VerseType): Promise<AudioPlayer | null> => {
-    const uri = getAudioUri(verse);
+  const takePreloaded = (verse: VerseType): Promise<AudioPlayer | null> => takePreloadedUri(getAudioUri(verse));
+
+  const takePreloadedUri = async (uri: string): Promise<AudioPlayer | null> => {
     const pending = preloadCache.current.get(uri);
     if (!pending) return null;
     preloadCache.current.delete(uri);
@@ -366,7 +383,8 @@ export const useAudioPlayer = () => {
       // Start a new play session; invalidate previous timers/callbacks
       const myToken = ++playTokenRef.current;
       clearGap();
-      setAudioState(prev => ({ ...prev, isLoading: true, loadError: false }));
+      pageRef.current = null;
+      setAudioState(prev => ({ ...prev, isLoading: true, loadError: false, page: null }));
 
       // Stop the previous sound without waiting for it; the next one starts loading right away.
       // When started early (overlap), the previous verse plays its last few ms to the end first.
@@ -659,6 +677,18 @@ export const useAudioPlayer = () => {
     const verse = currentVerseRef.current;
     const current = soundRef.current;
     if (!verse) return;
+    // Reading whole pages: previous restarts the page (or goes to the one before when it has just started), next turns it
+    const page = pageRef.current;
+    if (page !== null) {
+      if (command === 'next') {
+        if (page < TOTAL_MUSHAF_PAGES) playPage(page + 1);
+      } else if ((current?.currentTime ?? 0) > RESTART_THRESHOLD_SECONDS || page <= 1) {
+        current?.seekTo(0).then(() => current.play()).catch(() => { });
+      } else {
+        playPage(page - 1);
+      }
+      return;
+    }
     const versesArr = allVersesRef.current;
     const inSurah = (num: number) => versesArr.find(v => v.surahNumber === verse.surahNumber && v.number === num);
     const repeat = repeatRef.current;
@@ -785,6 +815,7 @@ export const useAudioPlayer = () => {
       }
       currentVerseRef.current = null;
       pendingSurahRef.current = null;
+      pageRef.current = null;
       setAudioState({
         isPlaying: false,
         currentVerse: null,
@@ -792,6 +823,7 @@ export const useAudioPlayer = () => {
         position: 0,
         isLoading: false,
         loadError: false,
+        page: null,
       });
     } catch (error) {
       console.error('Error stopping audio:', error);
@@ -828,6 +860,9 @@ export const useAudioPlayer = () => {
   const togglePlayPause = async () => {
     if (audioState.isPlaying) {
       await pause();
+    } else if (audioState.page && !soundRef.current && !audioState.isLoading) {
+      // The page file failed: try it again
+      await playPage(audioState.page.number);
     } else if (audioState.currentVerse && !soundRef.current && !audioState.isLoading) {
       // Nothing loaded for this verse (its audio failed): try it again
       await playVerse(audioState.currentVerse);
@@ -890,6 +925,168 @@ export const useAudioPlayer = () => {
     const waiting = !!gapRef.current;
     endRepeat();
     if (waiting) stop();
+  };
+
+  /**
+   * Reads a mushaf page from the selected reciter's whole-page file (EveryAyah PageMp3s), one continuous recording
+   * without the small gaps between verse files. When it ends the next page follows (the same page again in the
+   * loop-verse mode), up to the last page. The verse being read is worked out from the page's verse offsets
+   * (services/pageAudio) where they are known; otherwise currentVerse stays on the page's first verse.
+   */
+  const playPage = async (pageNumber: number) => {
+    const myToken = ++playTokenRef.current;
+    endRepeat();
+    pageRef.current = pageNumber;
+    setAudioState(prev => ({ ...prev, isLoading: true, loadError: false, page: { number: pageNumber, verseKnown: false } }));
+
+    // Stop the previous sound right away; it is released once this page has taken over the media notification
+    const previous = soundRef.current;
+    detachRef.current?.();
+    detachRef.current = null;
+    rearmRef.current = null;
+    previous?.pause();
+    soundRef.current = null;
+    let previousReleased = !previous;
+    const releasePrevious = () => {
+      if (previousReleased) return;
+      previousReleased = true;
+      releasePlayer(previous);
+    };
+
+    try {
+      const reciter = availableRecitersRef.current.find(r => r.id === settingsRef.current.selectedReciter);
+      const folder = reciter?.pageAudioFolder;
+      const verses = await loadPageVerses(pageNumber);
+      if (myToken !== playTokenRef.current) return;
+      if (!folder || !verses.length) {
+        // The reciter was changed to one without page files: nothing to read
+        releasePrevious();
+        stop();
+        return;
+      }
+      const firstVerse = verses[0];
+      const uri = getPageAudioUrl(pageNumber, folder);
+      const rate = settingsRef.current.playbackRate;
+      const sharesPending = getPageVerseShares(folder, pageNumber, verses.length);
+
+      let newSound = await takePreloadedUri(uri);
+      if (myToken !== playTokenRef.current) {
+        releasePlayer(newSound);
+        return;
+      }
+      if (newSound) {
+        try {
+          newSound.setPlaybackRate(rate);
+          newSound.play();
+        } catch {
+          releasePlayer(newSound);
+          newSound = null;
+        }
+      }
+      for (let attempt = 0; !newSound; attempt++) {
+        try {
+          newSound = await createSoundWithTimeout(uri, rate);
+        } catch (error) {
+          if (myToken !== playTokenRef.current) return;
+          if (attempt >= LOAD_RETRIES) {
+            logger.warn(`Page audio could not be loaded: ${uri}`, error);
+            failPlayback(firstVerse);
+            return;
+          }
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS));
+          if (myToken !== playTokenRef.current) return;
+        }
+      }
+      if (myToken !== playTokenRef.current) {
+        releasePlayer(newSound);
+        return;
+      }
+      newSound.play();
+      const player = newSound;
+
+      soundRef.current = player;
+      currentVerseRef.current = firstVerse;
+      setSound(player);
+      showOnLockScreen(player, t('audioBar.page', { number: pageNumber }), reciter?.name);
+      releasePrevious();
+
+      // Verse offsets arrive with (or soon after) the file; they become times once the duration is known
+      let shares: number[] | null = null;
+      let starts: number[] | null = null;
+      sharesPending.then(result => { shares = result; }).catch(() => { });
+
+      const handleFinished = () => {
+        if (myToken !== playTokenRef.current) return;
+        if (settingsRef.current.audioPlayMode === 'loopVerse') playPage(pageNumber);
+        else if (pageNumber < TOTAL_MUSHAF_PAGES) playPage(pageNumber + 1);
+        else stop();
+      };
+
+      let finishHandled = false;
+      const statusSubscription = onStatus(player, (status: PlayerStatus) => {
+        if (myToken !== playTokenRef.current) return;
+        if (status.error) {
+          logger.warn(`Page audio playback error: ${uri}`, status.error);
+          playTokenRef.current++;
+          detachRef.current?.();
+          detachRef.current = null;
+          player.clearLockScreenControls();
+          releasePlayer(player);
+          failPlayback(currentVerseRef.current ?? firstVerse);
+          return;
+        }
+        const positionMillis = (status.currentTime || 0) * 1000;
+        const pageDurationMillis = (status.duration || 0) * 1000;
+        if (shares && !starts && pageDurationMillis > 0) starts = getPageVerseStarts(shares, pageDurationMillis);
+
+        // The verse being read, with its position and length within the page (word highlighting follows them)
+        const index = starts ? getPageVerseIndex(starts, positionMillis) : 0;
+        const verse = verses[index];
+        const verseStart = starts ? starts[index] : 0;
+        const verseEnd = starts ? (starts[index + 1] ?? pageDurationMillis) : pageDurationMillis;
+        const verseKnown = !!starts;
+        currentVerseRef.current = verse;
+        if (verseKnown) positionListenersRef.current.forEach(listener => listener(verse.id, positionMillis - verseStart));
+
+        setAudioState(prev => {
+          const isPlaying = status.playing || false;
+          const duration = verseEnd - verseStart;
+          if (prev.isPlaying === isPlaying && prev.currentVerse === verse && prev.duration === duration
+            && prev.page?.verseKnown === verseKnown && !prev.isLoading) return prev;
+          return {
+            ...prev, isPlaying, currentVerse: verse, duration, position: positionMillis - verseStart, isLoading: false,
+            page: { number: pageNumber, verseKnown },
+          };
+        });
+
+        if (status.didJustFinish && !finishHandled) {
+          finishHandled = true;
+          handleFinished();
+        }
+      });
+      const commandSubscription = onLockScreenCommand(player, command => lockCommandRef.current(command));
+      detachRef.current = () => {
+        statusSubscription.remove();
+        commandSubscription.remove();
+      };
+
+      setAudioState(prev => ({
+        ...prev,
+        currentVerse: prev.page?.number === pageNumber && prev.currentVerse && verses.includes(prev.currentVerse) ? prev.currentVerse : firstVerse,
+        isPlaying: true,
+        isLoading: false,
+        page: prev.page?.number === pageNumber ? prev.page : { number: pageNumber, verseKnown: false },
+      }));
+
+      // Download the page that follows while this one plays
+      if (settingsRef.current.audioPlayMode !== 'loopVerse' && pageNumber < TOTAL_MUSHAF_PAGES) {
+        preloadUri(getPageAudioUrl(pageNumber + 1, folder));
+      }
+    } catch (error) {
+      console.error('Error playing page audio:', error);
+      releasePrevious();
+      if (myToken === playTokenRef.current) stop();
+    }
   };
 
   // Play preview with specific reciter without changing settings
@@ -987,6 +1184,7 @@ export const useAudioPlayer = () => {
   return {
     audioState,
     playVerse: playVerseFromUser,
+    playPage,
     pause,
     resume,
     stop,

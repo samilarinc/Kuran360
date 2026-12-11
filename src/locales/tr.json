@@ -85,6 +85,7 @@
     "editNote": "Notu düzenle"
   },
   "audioBar": {
+    "page": "Sayfa {{number}}",
     "verse": "{{number}}. Ayet",
     "goToVerse": "{{title}}: okunan ayete git",
     "loading": "Yükleniyor...",

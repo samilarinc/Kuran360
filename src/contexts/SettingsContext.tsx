@@ -34,6 +34,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     selectedReciter: DEFAULT_RECITER_ID,
     playbackRate: 1.0,
     audioPlayMode: 'stopAtEnd',
+    pageAudioMode: 'page',
     repeatPerVerse: 3,
     repeatRangeCycles: 1,
     repeatGapMs: 0,

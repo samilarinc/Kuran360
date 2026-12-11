@@ -69,15 +69,23 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
   const [translationModalVisible, setTranslationModalVisible] = useState(false);
   const { theme, common } = useTheme();
   const { t } = useTranslation();
-  const { settings, updateSettings, availableTranslations } = useSettings();
+  const { settings, updateSettings, availableTranslations, availableReciters } = useSettings();
   const styles = useThemedStyles(createStyles);
-  const { audioState, playVerse, stop, togglePlayPause, setVersesForAutoplay } = useGlobalAudio();
+  const { audioState, playVerse, playPage, stop, togglePlayPause, setVersesForAutoplay } = useGlobalAudio();
+
+  // Reciters with whole-page files read the page as one continuous recording, unless verse by verse is chosen
+  const pageAudioAvailable = !!availableReciters.find(r => r.id === settings.selectedReciter)?.pageAudioFolder;
+  const readWholePages = pageAudioAvailable && settings.pageAudioMode !== 'verse';
 
   const playing = audioState.currentVerse;
+  const playingPage = audioState.page ?? null;
   const isOnPage = (verse: { surahNumber: number; number: number } | null) =>
     !!verse && segments.some(seg => seg.surahNumber === verse.surahNumber && seg.verses.some(v => v.number === verse.number));
+  // A page recording whose verse timing is unknown highlights no verse (only the play button shows it plays)
   const isPlayingVerse = (verse: VerseType) =>
-    playing?.surahNumber === verse.surahNumber && playing?.number === verse.number;
+    (!playingPage || playingPage.verseKnown) && playing?.surahNumber === verse.surahNumber && playing?.number === verse.number;
+  // The page being read right now, by a page recording or verse by verse
+  const isReadingThisPage = playingPage ? playingPage.number === pageNumber : isOnPage(playing);
 
   // Tapping a verse plays it (or stops it while it plays). Autoplay then runs through the verse's whole surah, not
   // just this page, so the recitation carries on across pages.
@@ -91,28 +99,32 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
     playVerse(verse);
   };
 
-  // The pager's play button: pauses or resumes a verse of this page, otherwise reads the page from its first verse
+  // The pager's play button: pauses or resumes the reading of this page, otherwise reads the page (its recording,
+  // or verse by verse from its first verse)
   const handlePagePlay = () => {
-    if (isOnPage(playing)) {
+    // A page recording plays while verse by verse was chosen (or the other way round): start over the chosen way
+    const sameMode = !!playingPage === readWholePages;
+    if (isReadingThisPage && sameMode) {
       togglePlayPause();
+    } else if (readWholePages) {
+      playPage(pageNumber);
     } else if (segments[0]?.verses[0]) {
       handleVersePress(segments[0].verses[0]);
     }
   };
-  const pagePlaying = isOnPage(playing) && audioState.isPlaying;
+  const pagePlaying = isReadingThisPage && audioState.isPlaying;
 
-  // Follow the recitation: when the verse after one on this page is on another page, turn to it. Turning pages by
-  // hand while it plays elsewhere doesn't pull the reader back.
-  const lastPlayedRef = useRef(playing);
+  // Follow the recitation: when it moves on from this page to another, turn to that one. Turning pages by hand
+  // while it plays elsewhere doesn't pull the reader back.
+  const readingPage = playingPage?.number ?? (playing ? getPageForVerse(playing.surahNumber, playing.number) : null);
+  const lastReadingPageRef = useRef(readingPage);
   useEffect(() => {
-    const previous = lastPlayedRef.current;
-    lastPlayedRef.current = playing;
-    if (!playing || !previous || isOnPage(playing) || !isOnPage(previous)) return;
-    const page = getPageForVerse(playing.surahNumber, playing.number);
-    if (page) setPageNumber(page);
-    // Only the playing verse changing matters here
+    const previous = lastReadingPageRef.current;
+    lastReadingPageRef.current = readingPage;
+    if (readingPage && previous === pageNumber && readingPage !== pageNumber) setPageNumber(readingPage);
+    // Only the page being read changing matters here
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing?.surahNumber, playing?.number]);
+  }, [readingPage]);
 
   // The favorite and the translations chosen in the settings come first, each with a note saying why
   const { favoriteTranslation, selectedTranslations } = settings;
@@ -362,7 +374,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
             onPress={handlePagePlay}
             accessibilityLabel={t(pagePlaying ? 'quranPageScreen.pause' : 'quranPageScreen.playPage')}
           >
-            {isOnPage(playing) && audioState.isLoading ? (
+            {isReadingThisPage && audioState.isLoading ? (
               <ActivityIndicator size="small" color={theme.headerText} />
             ) : pagePlaying ? (
               <Pause size={18} color={theme.headerText} fill={theme.headerText} />

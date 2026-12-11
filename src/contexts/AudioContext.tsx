@@ -6,6 +6,8 @@ import type { RepeatPlan, RepeatSession } from '@/utils/repeatSequence';
 interface AudioContextType {
     audioState: AudioState;
     playVerse: (verse: VerseType) => Promise<void>;
+    /** Reads a mushaf page from the selected reciter's whole-page file, then the pages after it */
+    playPage: (pageNumber: number) => Promise<void>;
     pause: () => Promise<void>;
     resume: () => Promise<void>;
     stop: () => Promise<void>;

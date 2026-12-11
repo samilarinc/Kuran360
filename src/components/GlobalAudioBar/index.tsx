@@ -92,10 +92,15 @@ export const GlobalAudioBar: React.FC = () => {
     const handleGoToVerse = useCallback(() => {
         if (verse) goToSurahVerse(verse.surahNumber, verse.number - 1);
     }, [verse, goToSurahVerse]);
-    const title = useMemo(
-        () => (verse ? `${getSurahNameByNumber(t, verse.surahNumber)} · ${t('audioBar.verse', { number: verse.number })}` : ''),
-        [verse, t],
-    );
+    // A whole-page recording names its page, and the verse being read once that is known
+    const page = audioState.page;
+    const title = useMemo(() => {
+        if (!verse) return '';
+        const verseTitle = `${getSurahNameByNumber(t, verse.surahNumber)} · ${t('audioBar.verse', { number: verse.number })}`;
+        if (!page) return verseTitle;
+        const pageTitle = t('audioBar.page', { number: page.number });
+        return page.verseKnown ? `${pageTitle} · ${verseTitle}` : pageTitle;
+    }, [verse, page, t]);
     const translation = verse ? verse.allTranslations?.[settings.favoriteTranslation] || verse.translation || '' : '';
     const subtitles = useSubtitleWindow({ verse, title, translation, theme });
     const handleSubtitlesToggle = useCallback(() => {

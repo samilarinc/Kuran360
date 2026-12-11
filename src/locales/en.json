@@ -85,6 +85,7 @@
     "editNote": "Edit note"
   },
   "audioBar": {
+    "page": "Page {{number}}",
     "verse": "Verse {{number}}",
     "goToVerse": "{{title}}: go to the verse being recited",
     "loading": "Loading...",

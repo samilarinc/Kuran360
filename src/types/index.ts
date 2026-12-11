@@ -43,6 +43,11 @@ export interface AudioState {
   isLoading: boolean;
   /** The current verse's audio could not be loaded or stopped with an error (network, server) */
   loadError?: boolean;
+  /**
+   * Set while a mushaf page is read from one whole-page file (see playPage). currentVerse is then the verse being
+   * read when verseKnown, otherwise only the page's first verse.
+   */
+  page?: { number: number; verseKnown: boolean } | null;
 }
 
 export interface QuranData {
@@ -72,6 +77,8 @@ export interface AppSettings {
   playbackRate: number;
   // Audio play behavior
   audioPlayMode: 'nextSurah' | 'loopSurah' | 'stopAtEnd' | 'loopVerse';
+  // Page view's play button, for reciters with whole-page files: one continuous file per page, or verse by verse
+  pageAudioMode: 'page' | 'verse';
   // Verse repeat sheet: last used counts (see utils/repeatSequence)
   repeatPerVerse: number; // plays of each verse in a row
   repeatRangeCycles: number; // rounds of the whole range; 0 = until stopped
