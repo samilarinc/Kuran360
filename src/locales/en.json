@@ -3221,7 +3221,6 @@
     "title": "Duas",
     "listen": "Listen",
     "listenWith": "Listen to {{reciter}}",
-    "audioHint": "The part being recited is highlighted; tap a part to listen from there",
     "articleLink": "An essay on this part (in Turkish): {{title}}",
     "items": {
       "kunutKadir": {

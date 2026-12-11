@@ -3217,7 +3217,6 @@
     "title": "Dualar",
     "listen": "Sesli dinleyin",
     "listenWith": "{{reciter}} okuyuşuyla dinleyin",
-    "audioHint": "Okunan kısım vurgulanır; bir kısma dokunarak oradan dinleyin",
     "articleLink": "Bu bölüm üzerine bir yazı: {{title}}",
     "items": {
       "kunutKadir": {

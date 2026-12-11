@@ -14,7 +14,7 @@ const RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
 interface DhikrAudioBarProps {
     title: string;
     /** Shown under the title until the recording is loaded. */
-    hint: string;
+    hint?: string;
     state: DhikrAudioState;
     rate: number;
     onToggle: () => void;
@@ -68,7 +68,7 @@ export const DhikrAudioBar: React.FC<DhikrAudioBarProps> = ({ title, hint, state
                         <ProgressBar progress={(position / duration) * 100} height={4} />
                     </Pressable>
                 ) : (
-                    <Text style={common.smallText}>{hint}</Text>
+                    hint ? <Text style={common.smallText}>{hint}</Text> : null
                 )}
             </View>
             <TouchableOpacity

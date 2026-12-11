@@ -204,7 +204,6 @@ const DuaReader: React.FC<{ dua: Dua; onBack: () => void; onHome: () => void }> 
                 <View style={styles.audioBar}>
                     <DhikrAudioBar
                         title={dua.audio.reciter ? t('duas.listenWith', { reciter: dua.audio.reciter }) : t('duas.listen')}
-                        hint={t('duas.audioHint')}
                         state={player.state}
                         rate={rate}
                         onToggle={toggleAudio}
