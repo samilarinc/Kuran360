@@ -106,6 +106,13 @@
       "stopAtEnd": "Sure bitince: dur",
       "loopVerse": "Aynı ayeti tekrarla"
     },
+    "pageModeLabel": "Sayfa okuma",
+    "pageModes": {
+      "stopAtPage": "Sayfa bitince dur",
+      "stopAtSurah": "Sure bitince dur",
+      "continue": "Sonraki sayfalarla devam et",
+      "loopPage": "Aynı sayfayı tekrarla"
+    },
     "subtitles": "Meal altyazı penceresi",
     "subtitlesOn": "Meal altyazısı ayrı pencerede açıldı",
     "tracking": "Okunan ayeti takip et",

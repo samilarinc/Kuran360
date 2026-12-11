@@ -28,6 +28,14 @@ const PLAY_MODES: { key: PlayMode; Icon: LucideIcon; settings: Partial<AppSettin
     { key: 'loopVerse', Icon: Repeat1, settings: { autoplayEnabled: true, audioPlayMode: 'loopVerse' } },
 ];
 
+// While a page is read from continuous page audio the same button cycles these instead (settings.pagePlayMode)
+const PAGE_PLAY_MODES: { key: AppSettings['pagePlayMode']; Icon: LucideIcon }[] = [
+    { key: 'stopAtPage', Icon: CircleDot },
+    { key: 'stopAtSurah', Icon: ListEnd },
+    { key: 'continue', Icon: SkipForward },
+    { key: 'loopPage', Icon: Repeat1 },
+];
+
 // loopVerse repeats regardless of autoplay, so autoplay off only means 'singleVerse' for the other modes
 const getPlayMode = ({ autoplayEnabled, audioPlayMode }: AppSettings): PlayMode =>
     !autoplayEnabled && audioPlayMode !== 'loopVerse' ? 'singleVerse' : audioPlayMode;
@@ -60,14 +68,26 @@ export const GlobalAudioBar: React.FC = () => {
         if (hintTimer.current) clearTimeout(hintTimer.current);
     }, []);
 
-    const currentModeIndex = Math.max(0, PLAY_MODES.findIndex(m => m.key === getPlayMode(settings)));
-    const currentMode = PLAY_MODES[currentModeIndex];
+    // A page being read follows the page modes, verse by verse playback the verse modes
+    const readingPage = !!audioState.page;
+    const currentModeIndex = readingPage
+        ? Math.max(0, PAGE_PLAY_MODES.findIndex(m => m.key === settings.pagePlayMode))
+        : Math.max(0, PLAY_MODES.findIndex(m => m.key === getPlayMode(settings)));
+    const currentMode = readingPage
+        ? { Icon: PAGE_PLAY_MODES[currentModeIndex].Icon, label: t(`audioBar.pageModes.${PAGE_PLAY_MODES[currentModeIndex].key}`) }
+        : { Icon: PLAY_MODES[currentModeIndex].Icon, label: t(`audioBar.modes.${PLAY_MODES[currentModeIndex].key}`) };
 
     const handleCyclePlayMode = useCallback(() => {
+        if (readingPage) {
+            const next = PAGE_PLAY_MODES[(currentModeIndex + 1) % PAGE_PLAY_MODES.length];
+            updateSettings({ pagePlayMode: next.key });
+            showHint(t(`audioBar.pageModes.${next.key}`));
+            return;
+        }
         const next = PLAY_MODES[(currentModeIndex + 1) % PLAY_MODES.length];
         updateSettings(next.settings);
         showHint(t(`audioBar.modes.${next.key}`));
-    }, [currentModeIndex, updateSettings, showHint, t]);
+    }, [readingPage, currentModeIndex, updateSettings, showHint, t]);
 
     const [rateSheetVisible, setRateSheetVisible] = useState(false);
     const insets = useSafeAreaInsets();
@@ -166,7 +186,7 @@ export const GlobalAudioBar: React.FC = () => {
                         // Long press: repeat settings for the playing verse
                         onLongPress={() => openRepeatSheet(verse.surahNumber, verse.number)}
                         accessibilityRole="button"
-                        accessibilityLabel={`${t('audioBar.modeLabel')}: ${t(`audioBar.modes.${currentMode.key}`)}`}
+                        accessibilityLabel={`${t(readingPage ? 'audioBar.pageModeLabel' : 'audioBar.modeLabel')}: ${currentMode.label}`}
                         accessibilityHint={t('repeat.longPressHint')}
                     >
                         <ModeIcon size={ICON_SIZE} color={theme.headerText} />

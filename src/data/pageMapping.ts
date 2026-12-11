@@ -34,6 +34,26 @@ export function getPageForVerse(surahNumber: number, verseNumber: number): numbe
   return verseToPageIndex.get(`${surahNumber}:${verseNumber}`) ?? null;
 }
 
+let surahVerseCounts: Map<number, number> | null = null;
+
+/** Number of verses in the surah (0 for an unknown surah) */
+export function getSurahVerseCount(surahNumber: number): number {
+  if (!surahVerseCounts) {
+    surahVerseCounts = new Map();
+    for (const ranges of Object.values(pages)) {
+      for (const [surah, , toVerse] of ranges) {
+        surahVerseCounts.set(surah, Math.max(surahVerseCounts.get(surah) ?? 0, toVerse));
+      }
+    }
+  }
+  return surahVerseCounts.get(surahNumber) ?? 0;
+}
+
+/** Whether a surah ends on the page (its last verse is there) */
+export function pageEndsSurah(pageNumber: number): boolean {
+  return getVerseRangesForPage(pageNumber).some(([surah, , toVerse]) => toVerse === getSurahVerseCount(surah));
+}
+
 // First verse [surah, verse] of each juz, checked against api.alquran.cloud. Juz 7 and 11 start mid-page.
 const JUZ_START_VERSES: [number, number][] = [
   [1, 1], [2, 142], [2, 253], [3, 93], [4, 24], [4, 148], [5, 82], [6, 111], [7, 88], [8, 41],

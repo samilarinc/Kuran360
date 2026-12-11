@@ -106,6 +106,13 @@
       "stopAtEnd": "At surah end: stop",
       "loopVerse": "Repeat the same verse"
     },
+    "pageModeLabel": "Page reading",
+    "pageModes": {
+      "stopAtPage": "Stop at the end of the page",
+      "stopAtSurah": "Stop at the end of the surah",
+      "continue": "Continue with the next pages",
+      "loopPage": "Repeat the same page"
+    },
     "subtitles": "Translation subtitle window",
     "subtitlesOn": "Translation subtitles opened in a separate window",
     "tracking": "Follow the playing verse",

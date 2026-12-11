@@ -7,7 +7,7 @@ import logger from '@/utils/logger';
 import { getPageAudioUrl, getVerseAudioUrl } from '@/utils/audioUrls';
 import { getPageVerseIndex, getPageVerseStarts } from '@/utils/pageAudio';
 import { getPageVerseShares } from '@/services/pageAudio';
-import { getVerseRangesForPage, TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
+import { getSurahVerseCount, getVerseRangesForPage, pageEndsSurah, TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import {
   RepeatPlan, RepeatPosition, RepeatSession, getFirstRepeatPosition, getJumpPosition, getNextRepeatPosition,
@@ -929,9 +929,11 @@ export const useAudioPlayer = () => {
 
   /**
    * Reads a mushaf page from the selected reciter's whole-page file (EveryAyah PageMp3s), one continuous recording
-   * without the small gaps between verse files. When it ends the next page follows (the same page again in the
-   * loop-verse mode), up to the last page. The verse being read is worked out from the page's verse offsets
-   * (services/pageAudio) where they are known; otherwise currentVerse stays on the page's first verse.
+   * without the small gaps between verse files. What follows the page is up to settings.pagePlayMode: the next
+   * page, the same page again, or nothing (at the page's end, or at the end of the surah: the end of the page its
+   * last verse is on, or that verse's own end where the page's verse offsets are known). The verse being read is
+   * worked out from the page's verse offsets (services/pageAudio) where they are known; otherwise currentVerse
+   * stays on the page's first verse.
    */
   const playPage = async (pageNumber: number) => {
     const myToken = ++playTokenRef.current;
@@ -1017,10 +1019,14 @@ export const useAudioPlayer = () => {
 
       const handleFinished = () => {
         if (myToken !== playTokenRef.current) return;
-        if (settingsRef.current.audioPlayMode === 'loopVerse') playPage(pageNumber);
-        else if (pageNumber < TOTAL_MUSHAF_PAGES) playPage(pageNumber + 1);
+        const mode = settingsRef.current.pagePlayMode;
+        if (mode === 'loopPage') playPage(pageNumber);
+        else if (mode === 'continue' && pageNumber < TOTAL_MUSHAF_PAGES) playPage(pageNumber + 1);
+        else if (mode === 'stopAtSurah' && !pageEndsSurah(pageNumber) && pageNumber < TOTAL_MUSHAF_PAGES) playPage(pageNumber + 1);
         else stop();
       };
+      // Index of the verse read at the last status update, to notice a surah ending mid-page
+      let lastIndex = 0;
 
       let finishHandled = false;
       const statusSubscription = onStatus(player, (status: PlayerStatus) => {
@@ -1045,6 +1051,14 @@ export const useAudioPlayer = () => {
         const verseStart = starts ? starts[index] : 0;
         const verseEnd = starts ? (starts[index + 1] ?? pageDurationMillis) : pageDurationMillis;
         const verseKnown = !!starts;
+        // Stop at the end of the surah: one that ends mid-page ends when the next surah's first verse begins
+        const previousVerse = verses[lastIndex];
+        lastIndex = index;
+        if (index > 0 && previousVerse !== verse && settingsRef.current.pagePlayMode === 'stopAtSurah'
+          && previousVerse.surahNumber !== verse.surahNumber && previousVerse.number === getSurahVerseCount(previousVerse.surahNumber)) {
+          stop();
+          return;
+        }
         currentVerseRef.current = verse;
         if (verseKnown) positionListenersRef.current.forEach(listener => listener(verse.id, positionMillis - verseStart));
 
@@ -1079,7 +1093,9 @@ export const useAudioPlayer = () => {
       }));
 
       // Download the page that follows while this one plays
-      if (settingsRef.current.audioPlayMode !== 'loopVerse' && pageNumber < TOTAL_MUSHAF_PAGES) {
+      const mode = settingsRef.current.pagePlayMode;
+      const pageFollows = mode === 'continue' || (mode === 'stopAtSurah' && !pageEndsSurah(pageNumber));
+      if (pageFollows && pageNumber < TOTAL_MUSHAF_PAGES) {
         preloadUri(getPageAudioUrl(pageNumber + 1, folder));
       }
     } catch (error) {

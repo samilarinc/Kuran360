@@ -35,6 +35,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     playbackRate: 1.0,
     audioPlayMode: 'stopAtEnd',
     pageAudioMode: 'page',
+    pagePlayMode: 'continue',
     repeatPerVerse: 3,
     repeatRangeCycles: 1,
     repeatGapMs: 0,
