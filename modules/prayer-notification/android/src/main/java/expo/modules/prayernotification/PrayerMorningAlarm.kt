@@ -68,12 +68,8 @@ object PrayerMorningAlarm {
     }
     val pending = alarmIntent(context, at, date)
     try {
-      if (PrayerNotifier.canScheduleExactAlarms(context)) {
-        manager.setAlarmClock(AlarmManager.AlarmClockInfo(at, PrayerNotifier.launchIntent(context)), pending)
-      } else {
-        // Without "Alarms & reminders" it can come a few minutes late, like the alerts
-        manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
-      }
+      // setAlarmClock is exempt from the exact-alarm permission, so it is always tried first
+      manager.setAlarmClock(AlarmManager.AlarmClockInfo(at, PrayerNotifier.launchIntent(context)), pending)
     } catch (e: SecurityException) {
       Log.w("PrayerMorningAlarm", "Couldn't set an exact alarm", e)
       manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
