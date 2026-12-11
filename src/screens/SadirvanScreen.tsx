@@ -3,19 +3,19 @@ import { View, Text, TouchableOpacity, Alert, Linking, Platform, StyleSheet } fr
 import * as Location from 'expo-location';
 import { FlatList } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Droplets, Plus } from 'lucide-react-native';
+import { Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
-import { MenuListRow } from '@/components/MenuListRow';
 import { SadirvanAddModal } from '@/components/SadirvanAddModal';
+import { SadirvanListRow } from '@/components/SadirvanListRow';
 import { MAP_AVAILABLE, MapPoint, LeafletMap } from '@/components/LeafletMap';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { acceptCommunityRules, getBlockedUsers, hasAcceptedCommunityRules } from '@/services/moderation';
-import { fetchNearby, formatDistance, getCurrentPoint, overallAverage, Sadirvan } from '@/services/sadirvan';
-import { SPACING, Theme } from '@/theme';
+import { fetchNearby, getCurrentPoint, Sadirvan } from '@/services/sadirvan';
+import { RADIUS, SPACING, Theme } from '@/theme';
 
 type View_ = 'list' | 'map';
 
@@ -110,12 +110,6 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
 
     const markers = useMemo(() => items.map(item => ({ id: item.id, lat: item.lat, lng: item.lng, label: item.name })), [items]);
 
-    const subtitle = (item: Sadirvan & { distanceM: number }) => {
-        const distance = formatDistance(item.distanceM, locale);
-        if (!item.stats.count) return `${distance} · ${t('sadirvan.noRatings')}`;
-        return `${distance} · ★ ${overallAverage(item.stats).toLocaleString(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} (${item.stats.count})`;
-    };
-
     // Only the list / map switch; adding is the floating button
     const toolbar = MAP_AVAILABLE && (
         <View style={[common.segmented, styles.toolbar]} accessibilityRole="radiogroup">
@@ -170,14 +164,12 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
                 data={items}
                 keyExtractor={item => item.id}
                 contentContainerStyle={[common.listContent, common.fabClearance, styles.list]}
-                renderItem={({ item }) => (
-                    <MenuListRow
-                        variant="card"
-                        icon={<Droplets size={20} color={theme.primary} />}
-                        title={item.name}
-                        subtitle={subtitle(item)}
-                        caption={item.mosque?.name}
+                renderItem={({ item, index }) => (
+                    <SadirvanListRow
+                        item={item}
+                        locale={locale}
                         onPress={() => openDetail(item.id)}
+                        style={[styles.cell, index === 0 && styles.cellFirst, index === items.length - 1 && styles.cellLast]}
                     />
                 )}
                 ListEmptyComponent={
@@ -231,7 +223,7 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
     );
 };
 
-const createStyles = (_theme: Theme, _common: CommonStyles) =>
+const createStyles = (theme: Theme, _common: CommonStyles) =>
     StyleSheet.create({
         toolbar: {
             marginHorizontal: SPACING.lg,
@@ -242,7 +234,26 @@ const createStyles = (_theme: Theme, _common: CommonStyles) =>
         fabOverMap: {
             bottom: SPACING.xl,
         },
+        // Close under the list / map switch
         list: {
-            gap: SPACING.sm,
+            paddingTop: SPACING.sm,
+        },
+        // The rows read as one card: side borders on every row, hairlines between them, the card's ends on the first and last
+        cell: {
+            backgroundColor: theme.cardBackground,
+            borderColor: theme.border,
+            borderLeftWidth: 1,
+            borderRightWidth: 1,
+            borderTopWidth: StyleSheet.hairlineWidth,
+        },
+        cellFirst: {
+            borderTopWidth: 1,
+            borderTopLeftRadius: RADIUS.lg,
+            borderTopRightRadius: RADIUS.lg,
+        },
+        cellLast: {
+            borderBottomWidth: 1,
+            borderBottomLeftRadius: RADIUS.lg,
+            borderBottomRightRadius: RADIUS.lg,
         },
     });
