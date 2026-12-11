@@ -1,23 +1,22 @@
 import { useUserData } from '@/contexts/UserDataContext';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Pause, Play } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { FontSizeToggle } from '@msarinc/ui';
 import { ArabicText } from '@/components/ArabicText';
 import { AppHeader } from '@/components/AppHeader';
 import { LoadingView } from '@/components/LoadingView';
 import { TranslationPickerModal, TranslationPickerOption } from '@/components/TranslationPickerModal';
+import { MushafPager } from '@/components/MushafPager';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { Verse as VerseType, WordTranslation } from '@/types';
 import { loadSurah } from '@/data/quranData';
-import { getJuzForPage, getJuzStartPage, getPageForVerse, getVerseRangesForPage, TOTAL_JUZ, TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
+import { getPageForVerse, getVerseRangesForPage, TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
 import { hasContinuousPageAudio } from '@/constants/reciters';
-import { SelectBox, SelectBoxOption } from '@/components/SelectBox';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { formatVerseNumber } from '@/utils/numerals';
 import { getWordSegments } from '@/utils/arabicText';
@@ -66,9 +65,8 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
   const [segments, setSegments] = useState<PageSegment[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedWord, setSelectedWord] = useState<WordTranslation | null>(null);
-  const [pageInput, setPageInput] = useState(String(pageNumber));
   const [translationModalVisible, setTranslationModalVisible] = useState(false);
-  const { theme, common } = useTheme();
+  const { common } = useTheme();
   const { t } = useTranslation();
   const { settings, updateSettings, availableTranslations, availableReciters } = useSettings();
   const styles = useThemedStyles(createStyles);
@@ -117,6 +115,8 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
     }
   };
   const pagePlaying = isReadingThisPage && audioState.isPlaying;
+  // The audio bar under the pager already plays this page with its own play button: the pager leaves it to the bar
+  const pageInBar = isReadingThisPage && !!audioState.currentVerse;
 
   // Follow the recitation: when it moves on from this page to another, turn to that one. Turning pages by hand
   // while it plays elsewhere doesn't pull the reader back.
@@ -188,7 +188,6 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
 
     const loadPage = async () => {
       setLoading(true);
-      setPageInput(String(pageNumber));
       updatePageUrl?.(pageNumber);
 
       const ranges = getVerseRangesForPage(pageNumber);
@@ -238,20 +237,6 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
   const goToPage = (target: number) => {
     const clamped = Math.min(Math.max(target, 1), TOTAL_MUSHAF_PAGES);
     setPageNumber(clamped);
-  };
-
-  const juzOptions: SelectBoxOption<string>[] = useMemo(
-    () => Array.from({ length: TOTAL_JUZ }, (_, i) => ({ value: String(i + 1), label: t('quranPageScreen.juz', { number: i + 1 }) })),
-    [t],
-  );
-
-  const handlePageInputSubmit = () => {
-    const parsed = parseInt(pageInput, 10);
-    if (!Number.isNaN(parsed)) {
-      goToPage(parsed);
-    } else {
-      setPageInput(String(pageNumber));
-    }
   };
 
   const subtitle = segments.length > 0
@@ -374,66 +359,17 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
         </ScrollView>
       )}
 
-      <View style={styles.pagerBar}>
-        <TouchableOpacity
-          style={[styles.pagerButton, pageNumber <= 1 && common.disabled]}
-          disabled={pageNumber <= 1}
-          onPress={() => goToPage(pageNumber - 1)}
-        >
-          <Text style={common.textStrong}>{t('quranPageScreen.previousPage')}</Text>
-        </TouchableOpacity>
-
-        <View style={[common.row, common.gapSm]}>
-          <TouchableOpacity
-            style={styles.playButton}
-            onPress={handlePagePlay}
-            accessibilityLabel={t(pagePlaying ? 'quranPageScreen.pause' : 'quranPageScreen.playPage')}
-          >
-            {isReadingThisPage && audioState.isLoading ? (
-              <ActivityIndicator size="small" color={theme.headerText} />
-            ) : pagePlaying ? (
-              <Pause size={18} color={theme.headerText} fill={theme.headerText} />
-            ) : (
-              <Play size={18} color={theme.headerText} fill={theme.headerText} />
-            )}
-          </TouchableOpacity>
-        <TextInput
-          style={styles.pageInput}
-          value={pageInput}
-          onChangeText={setPageInput}
-          onSubmitEditing={handlePageInputSubmit}
-          onBlur={handlePageInputSubmit}
-          keyboardType="number-pad"
-          placeholder={`1-${TOTAL_MUSHAF_PAGES}`}
-          placeholderTextColor={theme.textSecondary}
-        />
-        </View>
-
-        <TouchableOpacity
-          style={[styles.pagerButton, pageNumber >= TOTAL_MUSHAF_PAGES && common.disabled]}
-          disabled={pageNumber >= TOTAL_MUSHAF_PAGES}
-          onPress={() => goToPage(pageNumber + 1)}
-        >
-          <Text style={common.textStrong}>{t('quranPageScreen.nextPage')}</Text>
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.mealBar}>
-        <SelectBox
-          style={styles.juzPicker}
-          options={juzOptions}
-          value={String(getJuzForPage(pageNumber))}
-          onChange={juz => goToPage(getJuzStartPage(Number(juz)))}
-        />
-        <TouchableOpacity
-          style={[styles.mealButton, common.flex1]}
-          onPress={() => setTranslationModalVisible(true)}
-        >
-          <Text style={common.textStrong} numberOfLines={1}>
-            {t('quranPageScreen.translationLabel', { translation: selectedTranslationLabel })}
-          </Text>
-        </TouchableOpacity>
-      </View>
+      <MushafPager
+        pageNumber={pageNumber}
+        onGoToPage={goToPage}
+        playHidden={pageInBar}
+        playing={pagePlaying}
+        loading={isReadingThisPage && audioState.isLoading}
+        onPlay={handlePagePlay}
+        translationLabel={selectedTranslationLabel}
+        translationActive={settings.quranPageTranslation !== NO_TRANSLATION_ID}
+        onOpenTranslation={() => setTranslationModalVisible(true)}
+      />
 
       <WordRootModal
         word={selectedWord}

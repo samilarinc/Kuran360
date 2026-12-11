@@ -78,17 +78,6 @@ export const createStyles = (theme: Theme) => {
     translationFont: {
       fontFamily: TRANSLATION_FONT_FAMILY,
     },
-    mealBar: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: SPACING.sm,
-      paddingHorizontal: SPACING.md,
-      paddingBottom: SPACING.md,
-      backgroundColor: theme.surface,
-    },
-    juzPicker: {
-      width: 132,
-    },
     mealButton: {
       paddingVertical: SPACING.sm,
       borderRadius: RADIUS.md,
@@ -122,14 +111,6 @@ export const createStyles = (theme: Theme) => {
     playingVerse: {
       backgroundColor: theme.primary + '26',
       borderRadius: RADIUS.sm,
-    },
-    playButton: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-      backgroundColor: theme.primary,
-      alignItems: 'center',
-      justifyContent: 'center',
     },
     pageInput: {
       borderWidth: 1,

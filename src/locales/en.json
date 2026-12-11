@@ -626,7 +626,15 @@
     "chooseTranslation": "Choose Translation",
     "searchTranslation": "Search translation...",
     "translationLabel": "Translation: {{translation}}",
-    "juz": "Juz {{number}}"
+    "juz": "Juz {{number}}",
+    "nextPageA11y": "Next page",
+    "previousPageA11y": "Previous page",
+    "folioA11y": "Page {{page}}, Juz {{juz}}. Go to a page or juz",
+    "goToPage": "Go to page",
+    "pageNumberA11y": "Page number",
+    "go": "Go",
+    "juzTitle": "Juz",
+    "close": "Close"
   },
   "hatimDetailScreen": {
     "loadErrorTitle": "Error",

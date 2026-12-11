@@ -622,7 +622,15 @@
     "chooseTranslation": "Meal Seç",
     "searchTranslation": "Meal ara...",
     "translationLabel": "Meal: {{translation}}",
-    "juz": "{{number}}. Cüz"
+    "juz": "{{number}}. Cüz",
+    "nextPageA11y": "Sonraki sayfa",
+    "previousPageA11y": "Önceki sayfa",
+    "folioA11y": "Sayfa {{page}}, {{juz}}. Cüz. Sayfaya veya cüze git",
+    "goToPage": "Sayfaya git",
+    "pageNumberA11y": "Sayfa numarası",
+    "go": "Git",
+    "juzTitle": "Cüz",
+    "close": "Kapat"
   },
   "hatimDetailScreen": {
     "loadErrorTitle": "Hata",
