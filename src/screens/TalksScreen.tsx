@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, Image, ActivityIndicator, Alert, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronRight, ListVideo, Play, Plus, Trash2 } from 'lucide-react-native';
+import { ChevronRight, ListVideo, MonitorPlay, Play, Plus, Trash2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
@@ -109,14 +109,14 @@ export const TalksScreen: React.FC<TalksScreenProps> = ({ navigation }) => {
         ) : null;
     };
 
-    /** A video's picture with how far it got as a gilded strip along its bottom */
-    const renderThumb = (uri: string, share: number, style: object, series?: TalkSeries) => (
-        <View>
+    /** A video's picture with how far it got as a gilded strip along its bottom; framed pictures clip it to their corners */
+    const renderThumb = (uri: string, share: number, style: object, series?: TalkSeries, framed = true) => (
+        <View style={framed && common.thumbFrame}>
             <Image source={{ uri }} style={style} />
             {series && renderKind(series)}
             {share > 0 && (
-                <View style={styles.strip}>
-                    <View style={[styles.stripFill, { width: `${Math.min(1, share) * 100}%` }]} />
+                <View style={common.thumbStrip}>
+                    <View style={[common.thumbStripFill, { width: `${Math.min(1, share) * 100}%` }]} />
                 </View>
             )}
         </View>
@@ -135,6 +135,11 @@ export const TalksScreen: React.FC<TalksScreenProps> = ({ navigation }) => {
 
     const adderInput = (s: TalksState) => (
         <View style={s.series.length > 0 ? styles.adder : styles.emptyAdder}>
+            {s.series.length === 0 && (
+                <View style={[common.featuredMark, styles.emptyMark]}>
+                    <MonitorPlay size={30} color={theme.featuredIcon} />
+                </View>
+            )}
             <View style={styles.addRow}>
                 <TextInput
                     style={[common.input, styles.addInput]}
@@ -189,7 +194,7 @@ export const TalksScreen: React.FC<TalksScreenProps> = ({ navigation }) => {
                     activeOpacity={0.85}
                     accessibilityRole="button"
                 >
-                    {renderThumb(video.thumbnail, at && video.seconds > 0 ? at / video.seconds : 0, wide ? styles.resumeThumbWide : styles.resumeThumb, recent)}
+                    {renderThumb(video.thumbnail, at && video.seconds > 0 ? at / video.seconds : 0, wide ? styles.resumeThumbWide : styles.resumeThumb, recent, false)}
                     <View style={[styles.resumeBody, wide && styles.resumeBodyWide]}>
                         <Text style={styles.resumeLabel}>{t('talks.resumeLabel')}</Text>
                         <Text style={styles.resumeTitle} numberOfLines={2}>{recent.title}</Text>
@@ -203,12 +208,14 @@ export const TalksScreen: React.FC<TalksScreenProps> = ({ navigation }) => {
         }
         return (
             <View>
-                <View style={styles.listHeader}>
+                {resume}
+                {/* Edit sits on the list's own label, beside the rows it removes */}
+                <View style={common.groupHeader}>
+                    <Text style={common.groupHeaderLabel}>{t('talks.list')}</Text>
                     <TouchableOpacity onPress={() => setEditing(e => !e)} accessibilityRole="button" hitSlop={8}>
-                        <Text style={styles.editToggle}>{t(editing ? 'talks.editDone' : 'talks.edit')}</Text>
+                        <Text style={common.groupHeaderAction}>{t(editing ? 'talks.editDone' : 'talks.edit')}</Text>
                     </TouchableOpacity>
                 </View>
-                {resume}
                 {/* The rest share one quiet card, rows like a playlist's episodes, the add row last */}
                 <View style={common.groupCard}>
                     {rest.map(series => {

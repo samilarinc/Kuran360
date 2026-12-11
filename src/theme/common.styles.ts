@@ -205,6 +205,54 @@ export const createCommonStyles = (theme: Theme) => {
             marginBottom: SPACING.sm,
             marginLeft: SPACING.xs,
         },
+        // A group label with one action on its right (Edit, Refresh); the label sits inside, so it drops its own margin
+        groupHeader: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: SPACING.sm,
+            marginBottom: SPACING.sm,
+            marginLeft: SPACING.xs,
+        },
+        groupHeaderLabel: {
+            ...base.sectionLabel,
+            flex: 1,
+        },
+        groupHeaderAction: {
+            fontSize: FONT_SIZES.small,
+            fontWeight: '600',
+            color: theme.iconPrimary,
+            padding: SPACING.xs,
+        },
+        // A thumbnail's watched share: a gilded strip along its bottom. The picture's frame clips it, so it stays square
+        thumbFrame: {
+            borderRadius: RADIUS.sm,
+            overflow: 'hidden',
+        },
+        thumbStrip: {
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 3,
+            backgroundColor: 'rgba(0,0,0,0.35)',
+        },
+        thumbStripFill: {
+            height: '100%',
+            backgroundColor: theme.featuredIcon,
+        },
+        // The one bold mark on an empty screen: the featured green tile with its gilded icon
+        featuredMark: {
+            width: 64,
+            height: 64,
+            borderRadius: RADIUS.lg,
+            alignSelf: 'center',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: theme.featured,
+            borderWidth: 1,
+            borderColor: theme.featuredBorder,
+        },
         groupCard: {
             borderRadius: RADIUS.lg,
             borderWidth: 1,

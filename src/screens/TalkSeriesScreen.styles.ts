@@ -198,22 +198,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             justifyContent: 'center',
             backgroundColor: theme.featured,
         },
-        // How far into a video it was left: a gilded strip along the bottom of its picture
-        strip: {
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 3,
-            borderBottomLeftRadius: RADIUS.sm,
-            borderBottomRightRadius: RADIUS.sm,
-            overflow: 'hidden',
-            backgroundColor: 'rgba(0,0,0,0.35)',
-        },
-        stripFill: {
-            height: '100%',
-            backgroundColor: theme.featuredIcon,
-        },
         seriesName: {
             fontSize: FONT_SIZES.small + 1,
             lineHeight: 19,
@@ -317,7 +301,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         itemThumb: {
             width: 80,
             aspectRatio: 16 / 9,
-            borderRadius: RADIUS.sm,
             backgroundColor: theme.border,
         },
         itemThumbDone: {

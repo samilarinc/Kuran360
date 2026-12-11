@@ -323,11 +323,11 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
                                         accessibilityState={{ selected: playing }}
                                     >
                                         <Text style={[styles.itemNumber, playing && styles.itemNumberPlaying]}>{i + 1}</Text>
-                                        <View>
+                                        <View style={common.thumbFrame}>
                                             <Image source={{ uri: item.thumbnail }} style={[styles.itemThumb, done && styles.itemThumbDone]} />
                                             {leftShare(item.videoId, item.seconds) > 0 && (
-                                                <View style={styles.strip}>
-                                                    <View style={[styles.stripFill, { width: `${leftShare(item.videoId, item.seconds) * 100}%` }]} />
+                                                <View style={common.thumbStrip}>
+                                                    <View style={[common.thumbStripFill, { width: `${leftShare(item.videoId, item.seconds) * 100}%` }]} />
                                                 </View>
                                             )}
                                         </View>

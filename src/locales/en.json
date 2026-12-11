@@ -3615,6 +3615,7 @@
     "partial": "For now YouTube only gives the newest 15 videos of this playlist.",
     "leftAt": "Left at {{time}}",
     "missing": "This video or playlist is no longer in your list.",
+    "list": "Your list",
     "edit": "Edit",
     "editDone": "Done",
     "removeSeries": "Remove from your list",

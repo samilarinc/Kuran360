@@ -38,7 +38,8 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         row: {
             flexDirection: 'row',
             alignItems: 'center',
-            gap: SPACING.md,
+            // 12, not 16: at 360px wide the title keeps ~140px beside the picture
+            gap: SPACING.sm + SPACING.xs,
             paddingVertical: SPACING.sm,
             paddingLeft: SPACING.sm,
             paddingRight: SPACING.md,
@@ -50,7 +51,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         thumb: {
             width: 104,
             aspectRatio: 16 / 9,
-            borderRadius: RADIUS.sm,
             backgroundColor: theme.border,
         },
         // Playlist or single video at a glance, in YouTube's own corner badge
@@ -133,22 +133,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             fontVariant: ['tabular-nums'],
             color: theme.featuredIcon,
         },
-        // How far it got: a gilded strip along the bottom of the picture
-        strip: {
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 3,
-            borderBottomLeftRadius: RADIUS.sm,
-            borderBottomRightRadius: RADIUS.sm,
-            overflow: 'hidden',
-            backgroundColor: 'rgba(0,0,0,0.35)',
-        },
-        stripFill: {
-            height: '100%',
-            backgroundColor: theme.featuredIcon,
-        },
         adder: {
             padding: SPACING.sm,
         },
@@ -164,22 +148,14 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             justifyContent: 'center',
             paddingBottom: '20%',
         },
+        emptyMark: {
+            marginBottom: SPACING.lg,
+        },
         emptyNote: {
             ...common.smallText,
             color: theme.textSecondary,
             textAlign: 'center',
             marginTop: SPACING.md,
-        },
-        listHeader: {
-            flexDirection: 'row',
-            justifyContent: 'flex-end',
-            marginBottom: SPACING.xs,
-        },
-        editToggle: {
-            fontSize: FONT_SIZES.small + 1,
-            fontWeight: '600',
-            color: theme.iconPrimary,
-            padding: SPACING.xs,
         },
         removeButton: {
             width: 40,
@@ -190,7 +166,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         adderOpen: {
             flexDirection: 'row',
             alignItems: 'center',
-            gap: SPACING.md,
+            gap: SPACING.sm + SPACING.xs,
             minHeight: 52,
             paddingVertical: SPACING.sm,
             paddingLeft: SPACING.sm,

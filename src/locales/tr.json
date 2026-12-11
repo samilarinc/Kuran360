@@ -3606,6 +3606,7 @@
     "partial": "YouTube şimdilik bu listenin yalnızca son 15 videosunu veriyor.",
     "leftAt": "{{time}}'da kaldınız",
     "missing": "Bu video ya da playlist artık listenizde yok.",
+    "list": "Listen",
     "edit": "Düzenle",
     "editDone": "Bitti",
     "removeSeries": "Listeden kaldır",
