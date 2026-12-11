@@ -39,6 +39,18 @@ class AutoState(private val json: JSONObject) {
   } ?: emptyList()
 
   fun juzLabel(juz: Int): String = label("juzN", "%d. Cüz").replace("%d", juz.toString())
+
+  /** The app's offline audio folder (a file:// URI from expo-file-system), null until the app sends it */
+  private val audioDir: File? = json.optString("audioDir").takeIf { it.isNotEmpty() }?.let { dir ->
+    (if (dir.startsWith("file:")) android.net.Uri.parse(dir).path else dir)?.let { File(it) }
+  }
+
+  /** The downloaded file of a verse for a reciter (<audioDir>/<reciter id>/<SSSAAA>.mp3), null when it isn't on the device */
+  fun localVerseFile(reciterId: String, surah: Int, verse: Int): File? {
+    val dir = audioDir ?: return null
+    val file = File(File(dir, reciterId), "${surah.toString().padStart(3, '0')}${verse.toString().padStart(3, '0')}.mp3")
+    return if (file.isFile) file else null
+  }
 }
 
 /** What the car browses and plays: the state and the translation the app sends, the last position, and the changes made in the car. */

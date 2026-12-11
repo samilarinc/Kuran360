@@ -3263,6 +3263,7 @@
     }
   },
   "androidAuto": {
+    "offline": "İnternet bağlantısı yok",
     "recents": "Son dinlenenler",
     "saved": "Kaydedilenler",
     "playAll": "Baştan çal",

@@ -5,6 +5,7 @@ import { CURRENT_VERSION, getSurahsList } from '@/data/quranData';
 import { loadInstalledPacks, withPackTranslations } from '@/services/translationPacks';
 import { sqliteHelper } from '@/services/sqliteService';
 import { getSurahNameByNumber } from '@/utils/surahName';
+import { OFFLINE_AUDIO_DIR } from '@/services/offlineAudio';
 import { KURAN360_COUNTERPART, Reciter, getReciterListName } from '@/constants/reciters';
 import { AndroidAuto, AutoCarChanges, AutoPlayMode, AutoState } from '../../modules/android-auto';
 
@@ -46,7 +47,10 @@ export const syncAndroidAutoState = async (settings: AndroidAutoSettings, t: TFu
         speed: settings.speed,
         mode: settings.mode,
         bookmarks: settings.bookmarks.map(bookmark => [bookmark.surahNumber, bookmark.verseNumber] as [number, number]),
+        // The car plays a downloaded verse from its file (same layout as localVersePath)
+        audioDir: OFFLINE_AUDIO_DIR ?? undefined,
         labels: {
+            offline: t('androidAuto.offline'),
             resume: t('androidAuto.resume'),
             recents: t('androidAuto.recents'),
             saved: t('androidAuto.saved'),

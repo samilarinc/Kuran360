@@ -3267,6 +3267,7 @@
     }
   },
   "androidAuto": {
+    "offline": "No internet connection",
     "recents": "Recently played",
     "saved": "Saved",
     "playAll": "Play from the start",

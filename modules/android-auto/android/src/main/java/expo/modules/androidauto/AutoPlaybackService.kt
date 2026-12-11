@@ -10,6 +10,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.CommandButton
@@ -51,6 +52,17 @@ class AutoPlaybackService : MediaLibraryService() {
 
       override fun onPlaybackStateChanged(playbackState: Int) {
         if (playbackState == Player.STATE_ENDED) playNextSurah()
+      }
+
+      // A verse that isn't downloaded can't be streamed without a connection: the car says so in the app's language
+      override fun onPlayerErrorChanged(error: PlaybackException?) {
+        val session = session ?: return
+        if (error != null && isNetworkError(error)) {
+          val message = AutoStore.state(this@AutoPlaybackService).label("offline", "İnternet bağlantısı yok")
+          session.setPlaybackException(PlaybackException(message, error, error.errorCode))
+        } else {
+          session.setPlaybackException(null)
+        }
       }
     })
     session = MediaLibrarySession.Builder(this, player, LibraryCallback()).build()
@@ -110,6 +122,12 @@ class AutoPlaybackService : MediaLibraryService() {
     player.play()
   }
 
+  private fun isNetworkError(error: PlaybackException): Boolean = error.errorCode in NETWORK_ERRORS
+
+  /** The downloaded file when the verse is on the device, else its address on the network */
+  private fun verseUri(state: AutoState, surah: Int, verse: Int): Uri =
+    state.localVerseFile(state.reciter.id, surah, verse)?.let { Uri.fromFile(it) } ?: Uri.parse(verseUrl(state.reciter.folder, surah, verse))
+
   /** A folder on kuran360.com, or the absolute base URL of a folder on another host (EveryAyah) */
   private fun verseUrl(folder: String, surah: Int, verse: Int): String {
     val base = if (folder.startsWith("http://") || folder.startsWith("https://")) folder else "https://kuran360.com/$folder"
@@ -140,7 +158,7 @@ class AutoPlaybackService : MediaLibraryService() {
       .build()
     return MediaItem.Builder()
       .setMediaId("v:$surah:$verse")
-      .setUri(verseUrl(state.reciter.folder, surah, verse))
+      .setUri(verseUri(state, surah, verse))
       .setMediaMetadata(metadata)
       .build()
   }
@@ -408,6 +426,10 @@ class AutoPlaybackService : MediaLibraryService() {
     private const val MAX_SAVED = 100
 
     private const val EXTRA_SPEED = "speed"
+    private val NETWORK_ERRORS = setOf(
+      PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+      PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
+    )
     private const val ACTION_PREV_SURAH = "expo.modules.androidauto.PREV_SURAH"
     private const val ACTION_NEXT_SURAH = "expo.modules.androidauto.NEXT_SURAH"
     private const val ACTION_TOGGLE_REPEAT = "expo.modules.androidauto.TOGGLE_REPEAT"
