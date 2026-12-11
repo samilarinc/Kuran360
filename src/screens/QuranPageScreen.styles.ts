@@ -1,9 +1,14 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet, ViewStyle } from 'react-native';
 import { SPACING, FONT_SIZES, Theme, RADIUS } from '@/theme';
 import { TRANSLATION_FONT_FAMILY } from '@/constants/fonts';
 
 export const createStyles = (theme: Theme) => {
   return StyleSheet.create({
+    swipeArea: {
+      flex: 1,
+    },
+    // Web: the browser keeps vertical scrolling and pinch zoom, horizontal swipes are left to turn pages
+    pageScroll: Platform.OS === 'web' ? ({ touchAction: 'pan-y pinch-zoom' } as unknown as ViewStyle) : {},
     content: {
       paddingVertical: SPACING.lg,
       paddingHorizontal: SPACING.md,
