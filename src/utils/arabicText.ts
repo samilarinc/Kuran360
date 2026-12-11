@@ -41,7 +41,7 @@ export const rootToSlug = (root: string): string =>
 
 /** Back from a URL slug (k-t-b → كتب); null if it isn't a valid root slug. */
 export const slugToRoot = (slug: string): string | null => {
-    const letters = slug.split('-').map(part => ROOT_SLUG_LETTERS[part]);
+    const letters = slug.split('-').map(part => (Object.hasOwn(ROOT_SLUG_LETTERS, part) ? ROOT_SLUG_LETTERS[part] : undefined));
     return letters.length > 0 && letters.every(Boolean) ? letters.join('') : null;
 };
 
