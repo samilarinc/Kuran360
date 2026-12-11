@@ -3613,7 +3613,7 @@
     "progressA11y": "Total progress {{percent}}%, {{done}} of {{count}} videos watched",
     "refresh": "Refresh the list",
     "partial": "For now YouTube only gives the newest 15 videos of this playlist.",
-    "leftAt": "Left at {{time}}",
+    "leftAt": "Left off at {{time}}",
     "missing": "This video or playlist is no longer in your list.",
     "list": "Your list",
     "edit": "Edit",
