@@ -19,7 +19,7 @@ import { useHijriNotes, hijriNoteKey } from '@/hooks/useHijriNotes';
 import { useToday } from '@/hooks/useToday';
 import { useSettings } from '@/contexts/SettingsContext';
 import { fetchPrayerTimes, findPrayerLocation } from '@/services/prayerTimes';
-import { MONTHS_AR, addHM, getSpecialDay, getTodayH, hMonthLen, hijriToDate } from '@/utils/hijriCalendar';
+import { MONTHS_AR, addHM, getSpecialDay, getTodayH, hMonthLen, hijriToDate, monthStartsVersion } from '@/utils/hijriCalendar';
 import { dateLocale } from '@/utils/hijriFormat';
 import { EMERALD, LAPIS } from '@/utils/hijriRing';
 
@@ -39,19 +39,25 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
     const { settings } = useSettings();
     const { notes, addNote, deleteNote } = useHijriNotes();
 
-    // Diyanet's month starts come with the prayer time data; once they load, the calendar is redrawn on them
-    const [calendarVersion, setCalendarVersion] = useState(0);
+    const [todayH, setTodayH] = useState(getTodayH);
+    // Keeps the same object while the Hijri date is unchanged, so nothing re-renders for nothing
+    const refreshTodayH = () => setTodayH(prev => {
+        const next = getTodayH();
+        return next.y === prev.y && next.m === prev.m && next.d === prev.d ? prev : next;
+    });
+
+    // Diyanet's month starts come with the prayer time data; once they load, the calendar is redrawn on them in place
+    const [calendarVersion, setCalendarVersion] = useState(monthStartsVersion);
     const locationId = settings.prayerLocation?.id;
     useEffect(() => {
         fetchPrayerTimes(findPrayerLocation(locationId)).then(() => {
-            setTodayH(getTodayH());
-            setCalendarVersion(v => v + 1);
+            refreshTodayH();
+            setCalendarVersion(monthStartsVersion());
         }).catch(() => { });
     }, [locationId]);
-    const [todayH, setTodayH] = useState(getTodayH);
     const today = useToday();
     // A new day moves today's Hijri date too
-    useEffect(() => { setTodayH(getTodayH()); }, [today]);
+    useEffect(() => { refreshTodayH(); }, [today]);
 
     const [mode, setMode] = useState<ViewMode>('ring');
     useEffect(() => {
@@ -116,7 +122,8 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
 
             {mode === 'ring' ? (
                 <HijriRingView
-                    key={calendarVersion}
+                    calendarVersion={calendarVersion}
+                    todayDate={today}
                     year={view.y}
                     month={view.m}
                     day={view.d}
@@ -147,7 +154,7 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
 
                     <View {...swipe.panHandlers}>
                         <HijriMonthGrid
-                            key={calendarVersion}
+                            calendarVersion={calendarVersion}
                             year={view.y}
                             month={view.m}
                             selectedDay={view.d}
@@ -178,6 +185,7 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
 
                     <HijriSpecialDaysList
                         year={view.y}
+                        calendarVersion={calendarVersion}
                         today={today}
                         onSelect={(m, d) => setView({ y: view.y, m, d })}
                     />

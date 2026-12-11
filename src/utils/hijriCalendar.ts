@@ -40,6 +40,10 @@ function tabularJd2h(jd: number): [number, number] {
  */
 const monthStarts: Record<string, number> = {};
 
+/** Bumped whenever a month start changes, so screens can redraw on newly learned starts */
+let version = 0;
+export const monthStartsVersion = () => version;
+
 const BUNDLED_MONTH_STARTS: Record<string, string> = {
     '1447-8': '2026-01-20', '1447-9': '2026-02-19', '1447-10': '2026-03-20', '1447-11': '2026-04-18',
     '1447-12': '2026-05-18', '1448-1': '2026-06-16', '1448-2': '2026-07-15', '1448-3': '2026-08-14',
@@ -52,6 +56,7 @@ const monthIndex = (y: number, m: number) => y * 12 + (m - 1);
 
 const setMonthStart = (y: number, m: number, gy: number, gm: number, gd: number) => {
     monthStarts[`${y}-${m}`] = g2jd(gy, gm, gd);
+    version++;
 };
 
 for (const [key, date] of Object.entries(BUNDLED_MONTH_STARTS)) {
@@ -87,6 +92,7 @@ export function learnMonthStarts(days: { date: Date; hicri: string }[]) {
             learned = true;
         }
     }
+    if (learned) version++;
     return learned;
 }
 
