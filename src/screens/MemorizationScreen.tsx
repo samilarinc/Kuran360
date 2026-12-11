@@ -413,10 +413,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                                     {words.slice(0, hintCount).join(' ')}{hintCount < words.length ? ' …' : ''}
                                 </ArabicText>
                             ) : (
-                                <>
-                                    <Text style={styles.hiddenVerse}>{t('memorization.hiddenVerse')}</Text>
-                                    <Text style={[common.note, common.textCenter]}>{t('memorization.swipeHint')}</Text>
-                                </>
+                                <Text style={styles.hiddenVerse}>{t('memorization.hiddenVerse')}</Text>
                             )}
                         </VerseSwipeStage>
 

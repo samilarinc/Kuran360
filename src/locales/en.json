@@ -2833,7 +2833,6 @@
     "autoAdvanceSwitch": "Auto-advance",
     "autoAdvanceSwitchHint": "Moves to the next verse after a flawless read",
     "stay": "Stay on this verse",
-    "swipeHint": "Swipe to move between verses; swiping right brings the next verse.",
     "showSummary": "See summary",
     "finish": "Finish",
     "scope": {
