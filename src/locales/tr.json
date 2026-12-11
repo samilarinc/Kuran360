@@ -2480,7 +2480,9 @@
     "copy": "Kopyala",
     "yes": "Evet",
     "no": "Hayır",
-    "share": "Paylaş"
+    "share": "Paylaş",
+    "expand": "Genişlet",
+    "collapse": "Daralt"
   },
   "themeToggle": {
     "system": "Sistem",

@@ -2483,7 +2483,9 @@
     "copy": "Copy",
     "yes": "Yes",
     "no": "No",
-    "share": "Share"
+    "share": "Share",
+    "expand": "Expand",
+    "collapse": "Collapse"
   },
   "themeToggle": {
     "system": "System",
