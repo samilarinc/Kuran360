@@ -163,7 +163,47 @@ type NavigationHistoryItem = {
   };
 };
 
+/** Set while a middle or Ctrl/Cmd click is being handled, so the navigation it causes opens a new tab */
+let newTabClick = false;
+
+/**
+ * Lets a middle click, or a click with Ctrl/Cmd held, open a pressable's screen in a new browser tab. Pressables only
+ * answer the primary button, so a middle click is replayed on its target as a plain click with the flag raised.
+ */
+const listenForNewTabClicks = () => {
+  const doc = (globalThis as any).document;
+  if (Platform.OS !== 'web' || !doc) return () => { };
+  const pressable = (target: any) => target?.closest?.('[role="button"],[role="link"],[tabindex="0"]');
+  const raise = () => {
+    newTabClick = true;
+    setTimeout(() => { newTabClick = false; }, 0);
+  };
+  const onClick = (event: any) => {
+    if ((event.ctrlKey || event.metaKey) && event.button === 0 && pressable(event.target)) raise();
+  };
+  const onAuxClick = (event: any) => {
+    if (event.button !== 1 || !pressable(event.target)) return;
+    event.preventDefault();
+    raise();
+    event.target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  };
+  // Without this the browser starts autoscroll on a middle press
+  const onMouseDown = (event: any) => {
+    if (event.button === 1 && pressable(event.target)) event.preventDefault();
+  };
+  doc.addEventListener('click', onClick, true);
+  doc.addEventListener('auxclick', onAuxClick, true);
+  doc.addEventListener('mousedown', onMouseDown, true);
+  return () => {
+    doc.removeEventListener('click', onClick, true);
+    doc.removeEventListener('auxclick', onAuxClick, true);
+    doc.removeEventListener('mousedown', onMouseDown, true);
+  };
+};
+
 export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAvailable }) => {
+  useEffect(listenForNewTabClicks, []);
+
   const { t } = useTranslation();
   const [navigationHistory, setNavigationHistory] = useState<NavigationHistoryItem[]>([
     { screen: 'Main' }
@@ -572,6 +612,15 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
   }, [buildUrl]);
 
   const navigateToRoute = useCallback((route: NavigationHistoryItem, addToHistory: boolean = true) => {
+    // A middle or Ctrl/Cmd click opens the screen in a new tab when it has an address of its own
+    if (addToHistory && newTabClick && Platform.OS === 'web') {
+      const url = buildUrl(route);
+      if (url !== '/' || route.screen === 'Main') {
+        newTabClick = false;
+        getWindow()?.open(url, '_blank', 'noopener');
+        return;
+      }
+    }
     if (addToHistory) {
       const newIndex = currentIndexRef.current + 1;
       currentIndexRef.current = newIndex;
@@ -586,7 +635,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
         return newHistory;
       });
     }
-  }, [updateUrl]);
+  }, [updateUrl, buildUrl]);
 
   // Handle browser back/forward buttons and initial URL (Web only)
   useEffect(() => {
