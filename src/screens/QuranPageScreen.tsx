@@ -130,6 +130,17 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [readingPage]);
 
+  // Turning tracking on in the audio bar opens the page being read
+  const trackingOn = settings.audioTrackingEnabled;
+  const lastTrackingRef = useRef(trackingOn);
+  useEffect(() => {
+    const wasOn = lastTrackingRef.current;
+    lastTrackingRef.current = trackingOn;
+    if (trackingOn && !wasOn && readingPage && readingPage !== pageNumber) setPageNumber(readingPage);
+    // Only tracking being switched on matters here
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trackingOn]);
+
   // The favorite and the translations chosen in the settings come first, each with a note saying why
   const { favoriteTranslation, selectedTranslations } = settings;
   const translationOptions: TranslationPickerOption[] = useMemo(() => {

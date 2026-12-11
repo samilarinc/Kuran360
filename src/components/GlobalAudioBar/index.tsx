@@ -54,7 +54,7 @@ export const GlobalAudioBar: React.FC = () => {
     const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
     const { t } = useTranslation();
-    const { goToSurahVerse } = useNavigationHelpers();
+    const { goToSurahVerse, currentEntry } = useNavigationHelpers();
 
     // Short explanation shown in place of the verse info after tapping an icon-only button
     const [hint, setHint] = useState<string | null>(null);
@@ -102,11 +102,12 @@ export const GlobalAudioBar: React.FC = () => {
         const enabled = !settings.audioTrackingEnabled;
         updateSettings({ audioTrackingEnabled: enabled });
         showHint(t(enabled ? 'audioBar.trackingOn' : 'audioBar.trackingOff'));
-        // When enabling tracking, jump to the currently playing verse regardless of screen
-        if (enabled && audioState.currentVerse) {
+        // When enabling tracking, jump to the currently playing verse. The page view stays and turns to the page
+        // being read itself.
+        if (enabled && audioState.currentVerse && (currentEntry as { screen?: string }).screen !== 'QuranPage') {
             await goToSurahVerse(audioState.currentVerse.surahNumber, audioState.currentVerse.number - 1);
         }
-    }, [settings.audioTrackingEnabled, updateSettings, showHint, t, audioState.currentVerse, goToSurahVerse]);
+    }, [settings.audioTrackingEnabled, updateSettings, showHint, t, audioState.currentVerse, goToSurahVerse, currentEntry]);
 
     const verse = audioState.currentVerse;
     const handleGoToVerse = useCallback(() => {
