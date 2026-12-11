@@ -184,6 +184,11 @@ export const showOnLockScreen = (player: AudioPlayer, title: string, artist?: st
     asWeb(player).setActiveForLockScreen(true, { title, artist, album, artworkUrl: ARTWORK_URL });
 };
 
+// New title for a player already in the media session (a long recording moving on to the next page)
+export const updateLockScreenTitle = (player: AudioPlayer, title: string, artist?: string) => {
+    asWeb(player).setActiveForLockScreen(true, { title, artist, artworkUrl: ARTWORK_URL });
+};
+
 export const onLockScreenCommand = (player: AudioPlayer, handler: (command: LockScreenCommand) => void) =>
     asWeb(player).addListener('lockScreenCommand', (payload: { command: LockScreenCommand }) => handler(payload.command));
 

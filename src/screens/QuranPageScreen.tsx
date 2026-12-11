@@ -16,6 +16,7 @@ import { useGlobalAudio } from '@/contexts/AudioContext';
 import { Verse as VerseType, WordTranslation } from '@/types';
 import { loadSurah } from '@/data/quranData';
 import { getJuzForPage, getJuzStartPage, getPageForVerse, getVerseRangesForPage, TOTAL_JUZ, TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
+import { hasContinuousPageAudio } from '@/constants/reciters';
 import { SelectBox, SelectBoxOption } from '@/components/SelectBox';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { formatVerseNumber } from '@/utils/numerals';
@@ -73,9 +74,10 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
   const styles = useThemedStyles(createStyles);
   const { audioState, playVerse, playPage, stop, togglePlayPause, setVersesForAutoplay } = useGlobalAudio();
 
-  // Reciters with whole-page files read the page as one continuous recording, unless verse by verse is chosen
-  const pageAudioAvailable = !!availableReciters.find(r => r.id === settings.selectedReciter)?.pageAudioFolder;
-  const readWholePages = pageAudioAvailable && settings.pageAudioMode !== 'verse';
+  // Reciters with whole-page files (or surah files with verse timings) read the page as one continuous recording,
+  // unless verse by verse is chosen
+  const reciter = availableReciters.find(r => r.id === settings.selectedReciter);
+  const readWholePages = hasContinuousPageAudio(reciter) && settings.pageAudioMode !== 'verse';
 
   const playing = audioState.currentVerse;
   const playingPage = audioState.page ?? null;
@@ -102,8 +104,9 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
   // The pager's play button: pauses or resumes the reading of this page, otherwise reads the page (its recording,
   // or verse by verse from its first verse)
   const handlePagePlay = () => {
-    // A page recording plays while verse by verse was chosen (or the other way round): start over the chosen way
-    const sameMode = !!playingPage === readWholePages;
+    // A page recording plays while verse by verse was chosen (or the other way round): start over the chosen way.
+    // A surah without timings is read verse by verse even when continuous reading is chosen.
+    const sameMode = !!playingPage === readWholePages || (!playingPage && !!reciter?.surahAudio && !reciter.pageAudioFolder);
     if (isReadingThisPage && sameMode) {
       togglePlayPause();
     } else if (readWholePages) {

@@ -7,12 +7,13 @@ import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { createStyles as createSettingItemStyles } from '@/components/SettingItem';
 import { SPACING } from '@/theme';
 import { AppSettings } from '@/types';
+import { hasContinuousPageAudio } from '@/constants/reciters';
 
 const MODES: AppSettings['pageAudioMode'][] = ['page', 'verse'];
 
 /**
  * How the page view's play button reads a page: the reciter's continuous page recording, or verse by verse.
- * Only shown for reciters that have page recordings.
+ * Only shown for reciters that have page recordings (or surah recordings with verse timings).
  */
 export const PageAudioModeSetting: React.FC<{ iconColor: string }> = ({ iconColor }) => {
     const { settings, updateSettings, availableReciters } = useSettings();
@@ -20,7 +21,7 @@ export const PageAudioModeSetting: React.FC<{ iconColor: string }> = ({ iconColo
     const rowStyles = useThemedStyles(createSettingItemStyles);
     const { t } = useTranslation();
 
-    if (!availableReciters.find(r => r.id === settings.selectedReciter)?.pageAudioFolder) return null;
+    if (!hasContinuousPageAudio(availableReciters.find(r => r.id === settings.selectedReciter))) return null;
 
     return (
         <View style={[rowStyles.settingItem, styles.item]}>

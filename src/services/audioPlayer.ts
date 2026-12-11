@@ -28,6 +28,15 @@ export const showOnLockScreen = (player: AudioPlayer, title: string, artist?: st
     }
 };
 
+/** New title for a player already in the media notification (a long recording moving on to the next page) */
+export const updateLockScreenTitle = (player: AudioPlayer, title: string, artist?: string) => {
+    try {
+        player.updateLockScreenMetadata({ title, artist, artworkUrl: ARTWORK_URL });
+    } catch {
+        // Lock screen controls are a nicety; playback goes on without them
+    }
+};
+
 export const onLockScreenCommand = (player: AudioPlayer, handler: (command: LockScreenCommand) => void) => {
     // Not in expo-audio's event types: emitted by the patch
     const emitter = player as unknown as {
