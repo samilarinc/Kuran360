@@ -1825,6 +1825,7 @@
       {
         "date": "11 Aralık 2026",
         "bullets": [
+          "Web'de orta tık veya Ctrl/Cmd ile tıklama sayfayı yeni sekmede açıyor",
           "Siyer haritası artık başlığın altından başlıyor, görünüm seçici haritanın üstünde yüzüyor",
           "Sayfa görünümünün alt kısmı sadeleşti: ortada sayfa numarası, yanlarında sayfa çevirme; numaraya dokununca sayfaya veya cüze gidilir",
           "Kesintisiz okuma artık sure ekranında ve ayete dokununca da çalışıyor",
