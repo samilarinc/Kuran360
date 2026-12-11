@@ -22,16 +22,15 @@ class SQLiteHelper {
 
     // Initialize database and create tables if needed
     async initDB(): Promise<void> {
-        if (this.db) return;
         if (this.initPromise) return this.initPromise;
 
         this.initPromise = (async () => {
             try {
                 logger.debug('🗄️ Opening SQLite database...');
-                this.db = await SQLite.openDatabaseAsync(DB_NAME);
+                const db = await SQLite.openDatabaseAsync(DB_NAME);
 
                 // Create verses table with composite primary key
-                await this.db.execAsync(`
+                await db.execAsync(`
           CREATE TABLE IF NOT EXISTS verses (
             surah_number INTEGER NOT NULL,
             verse_number INTEGER NOT NULL,
@@ -45,22 +44,24 @@ class SQLiteHelper {
         `);
 
                 // Create index for faster surah lookups
-                await this.db.execAsync(`
+                await db.execAsync(`
           CREATE INDEX IF NOT EXISTS idx_surah_number ON verses(surah_number);
         `);
 
                 // Create metadata table
-                await this.db.execAsync(`
+                await db.execAsync(`
           CREATE TABLE IF NOT EXISTS metadata (
             key TEXT PRIMARY KEY,
             value TEXT
           );
         `);
 
+                this.db = db;
                 logger.debug('✅ SQLite database initialized');
             } catch (error) {
                 logger.error('❌ Error initializing SQLite:', error);
                 this.initPromise = null;
+                this.db = null;
                 throw error;
             }
         })();
