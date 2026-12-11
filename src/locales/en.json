@@ -1808,6 +1808,12 @@
       {
         "date": "December 11, 2026",
         "bullets": [
+          "Hijri calendar reworked: notes are never lost, the ring fits small phones, refreshed grid view, two columns on wide screens",
+          "Siyer: 27 new events, corrected dates and related verses that open in the reader",
+          "Video notebook redesign: notes on a notebook page, playlist progress at the top of the episode card, notes beside the player on wide screens",
+          "Maps load faster",
+          "Fixed prayer times, three months and Şadırvan pages failing to open",
+          "Prayers made up from the notification now count against what you owe; queued verses follow a reciter change",
           "Verse and kandil cards are shared in story format with background options",
           "EveryAyah reciters added",
           "İftar and Sahur countdown labels on the prayer page",
