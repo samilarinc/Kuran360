@@ -16,6 +16,8 @@ const SMOOTHING = 0.25;
 export const useCompassHeading = () => {
     const [heading, setHeading] = useState<number | null>(null);
     const [status, setStatus] = useState<CompassStatus>('idle');
+    // Native only: the sensor reports low accuracy or no calibration (web has no accuracy value)
+    const [needsCalibration, setNeedsCalibration] = useState(false);
     const stopRef = useRef<(() => void) | null>(null);
     // Bumped on every start and stop, so a subscription that arrives after a newer start or a stop is dropped
     const generationRef = useRef(0);
@@ -40,9 +42,11 @@ export const useCompassHeading = () => {
 
     const startNative = useCallback(async () => {
         const generation = generationRef.current;
-        const subscription = await Location.watchHeadingAsync(({ trueHeading, magHeading }) =>
-            push(trueHeading >= 0 ? trueHeading : magHeading),
-        );
+        const subscription = await Location.watchHeadingAsync(({ trueHeading, magHeading, accuracy }) => {
+            // 0 = uncalibrated, 1 = low, 2 = medium, 3 = high
+            setNeedsCalibration(accuracy <= 1);
+            push(trueHeading >= 0 ? trueHeading : magHeading);
+        });
         // The screen closed (or the compass restarted) while the sensor was starting
         if (unmountedRef.current || generation !== generationRef.current) {
             subscription.remove();
@@ -104,6 +108,7 @@ export const useCompassHeading = () => {
         stop();
         smoothedRef.current = null;
         setHeading(null);
+        setNeedsCalibration(false);
         setStatus('starting');
         try {
             if (Platform.OS === 'web') {
@@ -125,5 +130,5 @@ export const useCompassHeading = () => {
         };
     }, [stop]);
 
-    return { heading, status, start, stop };
+    return { heading, status, needsCalibration, start, stop };
 };

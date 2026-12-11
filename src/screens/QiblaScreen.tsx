@@ -28,7 +28,7 @@ export const QiblaScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     const { t, i18n } = useTranslation();
     const styles = useThemedStyles(createStyles);
     const { width } = useWindowDimensions();
-    const { heading, status: compassStatus, start: startCompass } = useCompassHeading();
+    const { heading, status: compassStatus, needsCalibration, start: startCompass } = useCompassHeading();
     const [locationState, setLocationState] = useState<LocationState>('loading');
     const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
 
@@ -155,7 +155,7 @@ export const QiblaScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                 <Text style={isAligned ? styles.alignedText : styles.hintText}>
                     {t(isAligned ? 'qiblaScreen.aligned' : 'qiblaScreen.turnHint')}
                 </Text>
-                <Text style={common.smallText}>{t('qiblaScreen.calibrationHint')}</Text>
+                {needsCalibration && <Text style={common.smallText}>{t('qiblaScreen.calibrationHint')}</Text>}
             </View>
         );
     };
