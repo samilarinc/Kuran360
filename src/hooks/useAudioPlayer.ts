@@ -1260,7 +1260,10 @@ export const useAudioPlayer = () => {
       const timings = surahAudio && surah?.verses.length
         ? await getSurahVerseTimings(surahAudio.timingsFile, surahNumber, surah.verses.length)
         : null;
-      if (myToken !== playTokenRef.current) return;
+      if (myToken !== playTokenRef.current) {
+        releasePrevious();
+        return;
+      }
       const verses = surah?.verses ?? [];
       const firstVerse = verses.find(v => v.number === fromVerse) ?? verses[0];
       if (!surahAudio || !firstVerse) {
