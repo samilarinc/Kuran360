@@ -269,8 +269,15 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
     }, [user?.uid, remoteReadyUid, queryClient]);
 
     // Signed in with bookmarks saved on the device: move them into the account once its data has loaded
+    // Tried once per sign-in: a failed write restores the device list, which must not re-trigger the move
+    const bookmarkMoveUidRef = useRef<string | null>(null);
     useEffect(() => {
-        if (user?.uid && remoteReady && localBookmarksLoaded && localBookmarks.length > 0) {
+        if (!user?.uid) {
+            bookmarkMoveUidRef.current = null;
+            return;
+        }
+        if (remoteReady && localBookmarksLoaded && localBookmarks.length > 0 && bookmarkMoveUidRef.current !== user.uid) {
+            bookmarkMoveUidRef.current = user.uid;
             changeBookmarks((list) => list);
         }
     }, [user?.uid, remoteReady, localBookmarksLoaded, localBookmarks.length, changeBookmarks]);
