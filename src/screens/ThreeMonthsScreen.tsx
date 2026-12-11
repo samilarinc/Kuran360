@@ -13,9 +13,9 @@ import {
 } from '@/services/personalHatim';
 import {
     countFasts, dateKey, dayDiff, FastMark, loadThreeMonths, monthDays, nextFastMark, planDeadline, planProgress, PlanTarget,
-    saveThreeMonths, seasonFor, SEASON_MONTHS, SeasonMonth, syncKazaFast, ThreeMonthsState,
+    seasonFor, SEASON_MONTHS, SeasonMonth, ThreeMonthsState, withFastMark,
 } from '@/services/threeMonths';
-import { importFastAnswers, subscribeFastLog } from '@/services/fastLog';
+import { changeFastLog, importFastAnswers, subscribeFastLog, toggleFastDay } from '@/services/fastLog';
 import { createStyles } from './ThreeMonthsScreen.styles';
 
 /** The season's months in Arabic, set in gold on the hero */
@@ -73,9 +73,10 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
         };
     }, [navigation]);
 
-    const update = (next: ThreeMonthsState) => {
-        setState(next);
-        saveThreeMonths(next);
+    // Changes go through the log's queue, which reads the stored copy: the account sync may have changed it
+    const update = (change: (current: ThreeMonthsState) => ThreeMonthsState) => {
+        setState(current => current && change(current));
+        changeFastLog(change).then(setState).catch(() => { });
     };
 
     const months = t('hijriCalendar.months', { returnObjects: true }) as string[];
@@ -116,27 +117,24 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
 
     const toggleFast = (day: Date) => {
         if (!state) return;
+        const ramadan = month === 9;
         const key = dateKey(day);
-        const before = state.fasts[key];
-        const after = nextFastMark(before, month === 9);
-        const nextFasts = { ...state.fasts };
-        if (after) nextFasts[key] = after;
-        else delete nextFasts[key];
-        update({ ...state, fasts: nextFasts });
-        // A missed Ramazan day is owed: it goes to the kaza tracker, and leaves it when unmarked
-        syncKazaFast(before, after);
+        setState(current => current && withFastMark(current, key, nextFastMark(current.fasts[key], ramadan)).state);
+        toggleFastDay(day, ramadan).then(setState).catch(() => { });
     };
 
     const startPlan = async () => {
         if (!state || !chosenDeadline) return;
         const hatim = await createPersonalHatim(t(`threeMonths.planHatim.${planTarget}`), chosenDeadline, today);
-        update({ ...state, plans: { ...state.plans, [season.hijriYear]: { startedAt: dateKey(today), target: planTarget, hatimId: hatim.id } } });
+        update(current => ({ ...current, plans: { ...current.plans, [season.hijriYear]: { startedAt: dateKey(today), target: planTarget, hatimId: hatim.id } } }));
     };
     const endPlan = () => {
         if (!state) return;
-        const plans = { ...state.plans };
-        delete plans[season.hijriYear];
-        update({ ...state, plans });
+        update(current => {
+            const plans = { ...current.plans };
+            delete plans[season.hijriYear];
+            return { ...current, plans };
+        });
         if (planHatim) deletePersonalHatim(planHatim.id);
     };
 
@@ -332,7 +330,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                     <SettingItem
                         title={t('threeMonths.askFasts')}
                         value={!!state?.askFasts}
-                        onValueChange={askFasts => state && update({ ...state, askFasts })}
+                        onValueChange={askFasts => state && update(current => ({ ...current, askFasts }))}
                         icon={<BellRing size={16} color={theme.iconPrimary} />}
                         iconColor={theme.iconPrimary}
                         theme={theme}

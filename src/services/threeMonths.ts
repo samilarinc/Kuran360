@@ -6,7 +6,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
 import { g2jd, hijriToDate, hMonthLen, jd2h, SpecialDayId, specialDaysOfYear } from '@/utils/hijriCalendar';
-import { loadKaza, saveKazaCounts } from '@/services/kazaTracker';
+import { updateKaza } from '@/services/kazaTracker';
+import { notifyFastingKazaWrite } from '@/services/fastingKazaSignal';
 
 /** Recep, Şaban, Ramazan */
 export const SEASON_MONTHS = [7, 8, 9] as const;
@@ -184,6 +185,10 @@ export interface ThreeMonthsState {
     askFasts?: boolean;
     /** Days the fasting question was answered (YYYY-MM-DD), kept for a while: a voluntary day answered "no" has no mark */
     answered?: string[];
+    /** When each day's mark last changed (ms), a cleared mark included, so the account sync keeps the later one */
+    edited?: Record<string, number>;
+    /** When the plans or askFasts last changed (ms), for the account sync */
+    prefsAt?: number;
 }
 
 const KEY = 'threeMonths.v1';
@@ -198,10 +203,23 @@ export const loadThreeMonths = async (): Promise<ThreeMonthsState> => {
     }
 };
 
-export const saveThreeMonths = (state: ThreeMonthsState) => AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => { });
-
 /** Like saveThreeMonths, but a failed write rejects, for callers that must not go on after it */
-export const saveThreeMonthsOrThrow = (state: ThreeMonthsState) => AsyncStorage.setItem(KEY, JSON.stringify(state));
+export const saveThreeMonthsOrThrow = async (state: ThreeMonthsState) => {
+    await AsyncStorage.setItem(KEY, JSON.stringify(state));
+    notifyFastingKazaWrite();
+};
+
+export const saveThreeMonths = (state: ThreeMonthsState) => saveThreeMonthsOrThrow(state).catch(() => { });
+
+/** `state` with the day `key` marked `mark` (none clears it), its change time recorded */
+export const withFastMark = (state: ThreeMonthsState, key: string, mark: FastMark | undefined, now = Date.now()) => {
+    const before = state.fasts[key];
+    const fasts = { ...state.fasts };
+    if (mark) fasts[key] = mark;
+    else delete fasts[key];
+    const edited = before === mark ? state.edited : { ...state.edited, [key]: now };
+    return { state: { ...state, fasts, ...(edited && { edited }) }, before, after: mark };
+};
 
 /**
  * The next mark of a day when tapped: a Ramazan day goes none → fasted → missed → none (a missed one is owed, so it
@@ -217,8 +235,7 @@ export const nextFastMark = (current: FastMark | undefined, ramadan: boolean): F
 export const syncKazaFast = async (before: FastMark | undefined, after: FastMark | undefined) => {
     const change = (after === 'missed' ? 1 : 0) - (before === 'missed' ? 1 : 0);
     if (!change) return;
-    const counts = await loadKaza();
-    await saveKazaCounts({ ...counts, oruc: Math.max(0, counts.oruc + change) });
+    await updateKaza(counts => ({ ...counts, oruc: Math.max(0, counts.oruc + change) }));
 };
 
 /** How long answered days are remembered; the question only looks back one day */
@@ -230,14 +247,11 @@ const ANSWERED_KEEP_DAYS = 14;
  */
 export const answerFast = (state: ThreeMonthsState, day: Date, fasted: boolean, now = new Date()) => {
     const key = dateKey(day);
-    const before = state.fasts[key];
     const after: FastMark | undefined = fasted ? 'fasted' : isRamadanDate(day) ? 'missed' : undefined;
-    const fasts = { ...state.fasts };
-    if (after) fasts[key] = after;
-    else delete fasts[key];
+    const marked = withFastMark(state, key, after, now.getTime());
     const oldest = dateKey(shiftDays(now, -ANSWERED_KEEP_DAYS));
     const answered = [...(state.answered ?? []).filter(d => d >= oldest && d !== key), key];
-    return { state: { ...state, fasts, answered }, before, after };
+    return { state: { ...marked.state, answered }, before: marked.before, after };
 };
 
 export const isRamadanDate = (day: Date) => hijriOf(day)[1] === 9;

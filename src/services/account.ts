@@ -16,6 +16,7 @@ export const deleteUserData = async (uid: string): Promise<void> => {
         ...hatims.docs.map(d => deleteDoc(d.ref)),
         deleteDoc(doc(db, 'users', uid, 'data', 'userData')),
         deleteDoc(doc(db, 'users', uid, 'data', 'talks')),
+        deleteDoc(doc(db, 'users', uid, 'data', 'fastingKaza')),
         deleteDoc(doc(db, 'users', uid, 'meta', 'settings')),
         deleteDoc(doc(db, 'users', uid, 'profile', 'info')),
         deleteDoc(doc(db, 'users', uid, 'profile', 'public')),

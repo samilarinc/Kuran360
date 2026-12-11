@@ -9,6 +9,7 @@ import { collection, onSnapshot, query, where, orderBy, deleteDoc } from 'fireba
 import {
     bookmarkKey, mergeBookmarks, VerseInfo, withBookmark, withNote, withoutBookmark, withRestoredBookmark,
 } from '@/utils/bookmarks';
+import { startFastingKazaSync } from '@/services/fastingKazaSync';
 
 type UserDataContextType = {
     bookmarks: Bookmark[];
@@ -151,6 +152,9 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         AsyncStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(localBookmarks))
             .catch((error) => console.error('Error saving local bookmarks:', error));
     }, [localBookmarks, localBookmarksLoaded]);
+
+    // The fasting log and kaza tracker live in their own services; signed in, they sync with the account too
+    useEffect(() => startFastingKazaSync(user?.uid ?? null), [user?.uid]);
 
     useEffect(() => {
         if (!user?.uid) {

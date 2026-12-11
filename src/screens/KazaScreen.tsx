@@ -16,7 +16,8 @@ import {
     daysOfSpan,
     loadKaza,
     makeUpOne,
-    saveKazaCounts,
+    subscribeKaza,
+    updateKaza,
     withPrayerDays,
 } from '@/services/kazaTracker';
 import { importFastAnswers } from '@/services/fastLog';
@@ -64,13 +65,16 @@ export const KazaScreen: React.FC<KazaScreenProps> = ({ navigation }) => {
     useEffect(() => {
         // A Ramazan day answered "Tutmadım" on the iftar notification counts as owed once it joins the fasting log
         importFastAnswers().catch(() => { }).then(loadKaza).then(setCounts);
+        // Changes from the fasting log or the account sync show while the screen is open
+        return subscribeKaza(setCounts);
     }, []);
 
     if (!counts) return <View style={common.container} />;
 
-    const change = (next: KazaCounts) => {
-        setCounts(next);
-        saveKazaCounts(next);
+    // From the stored counts, which the account sync may have changed since this screen read them
+    const change = (next: (current: KazaCounts) => KazaCounts) => {
+        setCounts(current => current && next(current));
+        updateKaza(next).then(setCounts).catch(() => { });
     };
 
     const prayerTotal = KAZA_PRAYERS.reduce((sum, key) => sum + counts[key], 0);
@@ -84,7 +88,10 @@ export const KazaScreen: React.FC<KazaScreenProps> = ({ navigation }) => {
     };
 
     const saveEdit = () => {
-        if (editing) change({ ...counts, [editing]: toNumber(editText) });
+        if (editing) {
+            const value = toNumber(editText);
+            change(current => ({ ...current, [editing]: value }));
+        }
         setEditing(null);
     };
 
@@ -95,7 +102,7 @@ export const KazaScreen: React.FC<KazaScreenProps> = ({ navigation }) => {
     };
 
     const confirmAdd = () => {
-        if (addDays > 0) change(withPrayerDays(counts, addDays));
+        if (addDays > 0) change(current => withPrayerDays(current, addDays));
         closeAdd();
     };
 
@@ -116,7 +123,7 @@ export const KazaScreen: React.FC<KazaScreenProps> = ({ navigation }) => {
                 <Text style={[styles.count, counts[key] === 0 && styles.countZero]}>{format(counts[key])}</Text>
             </TouchableOpacity>
             <TouchableOpacity
-                onPress={() => makeUpOne(counts, key).then(setCounts)}
+                onPress={() => makeUpOne(key).then(setCounts).catch(() => { })}
                 disabled={counts[key] === 0}
                 style={[styles.stepButton, counts[key] === 0 && common.disabled]}
                 accessibilityRole="button"
@@ -125,7 +132,7 @@ export const KazaScreen: React.FC<KazaScreenProps> = ({ navigation }) => {
                 <Minus size={18} color={theme.text} />
             </TouchableOpacity>
             <TouchableOpacity
-                onPress={() => change({ ...counts, [key]: counts[key] + 1 })}
+                onPress={() => change(current => ({ ...current, [key]: current[key] + 1 }))}
                 style={styles.stepButton}
                 accessibilityRole="button"
                 accessibilityLabel={t('kaza.addA11y', { name: label(key) })}

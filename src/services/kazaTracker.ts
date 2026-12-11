@@ -1,9 +1,15 @@
 /**
- * Kaza tracking: how many prayers (and the vitir) and fasting days are owed, kept on the device.
+ * Kaza tracking: how many prayers (and the vitir) and fasting days are owed, kept on the device and, signed in,
+ * synced with the account (fastingKazaSync.ts).
  * Prayers answered "Kılmadım" on a prayer notification are added on their own, once each.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getMissedPrayers, makeUpMissedPrayer } from '@/services/prayerTimes';
+import {
+    KazaTally, kazaCountsOf, normalizeKazaTally, mergeKazaTally, stableJson, tallyFromCounts, withKazaCounts,
+} from '@/services/fastingKazaMerge';
+import { notifyFastingKazaWrite } from '@/services/fastingKazaSignal';
+import { createSerialQueue } from '@/utils/serialQueue';
 
 export const KAZA_PRAYERS = ['sabah', 'ogle', 'ikindi', 'aksam', 'yatsi', 'vitir'] as const;
 export type KazaKey = typeof KAZA_PRAYERS[number] | 'oruc';
@@ -11,76 +17,121 @@ export type KazaCounts = Record<KazaKey, number>;
 
 /** PRAYER_KEYS index of each prayer on the notification kaza list (güneş has no kaza) */
 const NOTIFICATION_INDEX: Partial<Record<KazaKey, number>> = { sabah: 0, ogle: 2, ikindi: 3, aksam: 4, yatsi: 5 };
+const notificationKey = (entry: string) => {
+    const index = Number(entry.split(':')[1]);
+    return (Object.keys(NOTIFICATION_INDEX) as KazaKey[]).find(k => NOTIFICATION_INDEX[k] === index);
+};
 
 const STORAGE_KEY = 'kaza.tracker.v1';
 
 interface Stored {
+    /** The counts shown; also kept for app versions from before the tally */
     counts: KazaCounts;
     /** Notification kaza entries ("yyyy-MM-dd:index") already added to the counts */
     imported: string[];
+    /** What the counts come from (see KazaTally); missing in data saved before the account sync */
+    owed?: KazaCounts;
+    madeUp?: KazaCounts;
 }
 
-const EMPTY: KazaCounts = { sabah: 0, ogle: 0, ikindi: 0, aksam: 0, yatsi: 0, vitir: 0, oruc: 0 };
+interface Local {
+    tally: KazaTally;
+    imported: string[];
+}
 
-const read = async (): Promise<Stored> => {
+const read = async (): Promise<Local> => {
     try {
         const stored = await AsyncStorage.getItem(STORAGE_KEY);
         if (stored) {
             const parsed = JSON.parse(stored) as Partial<Stored>;
-            return { counts: { ...EMPTY, ...parsed.counts }, imported: parsed.imported ?? [] };
+            // Saved before the tally: all of the counts are owed
+            const tally = normalizeKazaTally(parsed.owed ? parsed : tallyFromCounts(parsed.counts));
+            return { tally, imported: parsed.imported ?? [] };
         }
     } catch { }
-    return { counts: { ...EMPTY }, imported: [] };
+    return { tally: normalizeKazaTally(null), imported: [] };
 };
 
-const write = (stored: Stored) => AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+type Listener = (counts: KazaCounts) => void;
+const listeners = new Set<Listener>();
 
-/** The counts, with the prayers newly answered "Kılmadım" on a notification added */
-export const loadKaza = async (): Promise<KazaCounts> => {
+/** Called with the new counts whenever they are written (here or by the account sync), so open screens show them */
+export const subscribeKaza = (listener: Listener) => {
+    listeners.add(listener);
+    return () => { listeners.delete(listener); };
+};
+
+const write = async (local: Local) => {
+    const counts = kazaCountsOf(local.tally);
+    const stored: Stored = { counts, imported: local.imported, owed: local.tally.owed, madeUp: local.tally.madeUp };
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+    notifyFastingKazaWrite();
+    listeners.forEach(listener => listener(counts));
+};
+
+// Every change reads the stored tally first, so they run one at a time
+const serial = createSerialQueue();
+
+/** The stored tally with the prayers newly answered "Kılmadım" on a notification added (and saved) */
+const readWithNotifications = async (): Promise<Local> => {
     const stored = await read();
     const missed = getMissedPrayers().map(entry => `${entry.date}:${entry.index}`);
     const fresh = missed.filter(entry => !stored.imported.includes(entry));
+    const tally: KazaTally = { owed: { ...stored.tally.owed }, madeUp: { ...stored.tally.madeUp } };
     for (const entry of fresh) {
-        const index = Number(entry.split(':')[1]);
-        const key = (Object.keys(NOTIFICATION_INDEX) as KazaKey[]).find(k => NOTIFICATION_INDEX[k] === index);
-        if (key) stored.counts[key] += 1;
+        const key = notificationKey(entry);
+        if (key) tally.owed[key] += 1;
     }
     // Entries made up on the notification side leave its list; take them off the counts and forget them here too
-    for (const entry of stored.imported.filter(entry => !missed.includes(entry))) {
-        const index = Number(entry.split(':')[1]);
-        const key = (Object.keys(NOTIFICATION_INDEX) as KazaKey[]).find(k => NOTIFICATION_INDEX[k] === index);
-        if (key) stored.counts[key] = Math.max(0, stored.counts[key] - 1);
+    for (const entry of stored.imported.filter(e => !missed.includes(e))) {
+        const key = notificationKey(entry);
+        if (key && kazaCountsOf(tally)[key] > 0) tally.madeUp[key] += 1;
     }
-    const next = { counts: stored.counts, imported: missed };
+    const next = { tally, imported: missed };
     if (fresh.length || next.imported.length !== stored.imported.length || next.imported.some(entry => !stored.imported.includes(entry))) await write(next);
-    return stored.counts;
+    return next;
 };
 
-export const saveKazaCounts = async (counts: KazaCounts) => {
-    const stored = await read();
-    await write({ ...stored, counts });
-};
+/** The counts, with the prayers newly answered "Kılmadım" on a notification added */
+export const loadKaza = () => serial(async () => kazaCountsOf((await readWithNotifications()).tally));
+
+/** Changes the counts from the stored ones: a rise counts as owed, a fall as made up */
+export const updateKaza = (change: (counts: KazaCounts) => KazaCounts) => serial(async () => {
+    const local = await readWithNotifications();
+    const tally = withKazaCounts(local.tally, change(kazaCountsOf(local.tally)));
+    await write({ ...local, tally });
+    return kazaCountsOf(tally);
+});
 
 /**
  * One made up: the count goes down, and the oldest matching prayer leaves the notification
  * kaza list so it is no longer reminded.
  */
-export const makeUpOne = async (counts: KazaCounts, key: KazaKey): Promise<KazaCounts> => {
-    const next = { ...counts, [key]: Math.max(0, counts[key] - 1) };
+export const makeUpOne = (key: KazaKey) => serial(async () => {
+    const local = await readWithNotifications();
+    const tally: KazaTally = { owed: local.tally.owed, madeUp: { ...local.tally.madeUp } };
+    if (kazaCountsOf(tally)[key] > 0) tally.madeUp[key] += 1;
     const index = NOTIFICATION_INDEX[key];
-    if (index !== undefined) {
-        const oldest = getMissedPrayers().filter(entry => entry.index === index).sort((a, b) => a.date.localeCompare(b.date))[0];
-        if (oldest) {
-            // Already taken off the count here, so loadKaza must not subtract it again
-            const stored = await read();
-            const entry = `${oldest.date}:${oldest.index}`;
-            await write({ counts: stored.counts, imported: stored.imported.filter(e => e !== entry) });
-            makeUpMissedPrayer(oldest.date, oldest.index);
-        }
-    }
-    await saveKazaCounts(next);
-    return next;
-};
+    const oldest = index === undefined
+        ? undefined
+        : getMissedPrayers().filter(entry => entry.index === index).sort((a, b) => a.date.localeCompare(b.date))[0];
+    // Already taken off the count here, so loading must not subtract it again
+    const imported = oldest ? local.imported.filter(e => e !== `${oldest.date}:${oldest.index}`) : local.imported;
+    await write({ tally, imported });
+    if (oldest) makeUpMissedPrayer(oldest.date, oldest.index);
+    return kazaCountsOf(tally);
+});
+
+/** The device's tally, for the account sync */
+export const loadKazaTally = async (): Promise<KazaTally> => (await read()).tally;
+
+/** Merges the account's tally into the device's (see mergeKazaTally), saving it when it changed */
+export const mergeRemoteKaza = (remote: KazaTally) => serial(async () => {
+    const local = await read();
+    const tally = mergeKazaTally(local.tally, remote);
+    if (stableJson(tally) !== stableJson(local.tally)) await write({ ...local, tally });
+    return tally;
+});
 
 /** Days of prayers owed for a span given in years, months and days (a month counted as 30 days, a year as 365) */
 export const daysOfSpan = (years: number, months: number, days: number) =>

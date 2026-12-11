@@ -1,5 +1,5 @@
 jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: jest.fn(), setItem: jest.fn(() => Promise.resolve()) }));
-jest.mock('@/services/kazaTracker', () => ({ loadKaza: jest.fn(), saveKazaCounts: jest.fn() }));
+jest.mock('@/services/kazaTracker', () => ({ updateKaza: jest.fn() }));
 
 import { answerFast, fastQuestionDay, nextFastMark, planProgress, seasonFor, zakatFor, NISAB_GOLD_GRAMS } from '@/services/threeMonths';
 
