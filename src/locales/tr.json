@@ -1834,6 +1834,8 @@
       {
         "date": "11 Aralık 2026",
         "bullets": [
+          "Web'de sağ tık: ekranlar yeni sekmede açılıyor veya bağlantısı kopyalanıyor; ayetlerde dinleme, kaydetme, tefsir ve kopyalama",
+          "Meal Oku'nun alt kısmı sayfa görünümü gibi sadeleşti: ortada sayfa veya sure numarası, numaraya dokununca sayfaya, cüze veya sureye gidilir",
           "Web'de orta tık veya Ctrl/Cmd ile tıklama sayfayı yeni sekmede açıyor",
           "Siyer haritası artık başlığın altından başlıyor, görünüm seçici haritanın üstünde yüzüyor",
           "Sayfa görünümünün alt kısmı sadeleşti: ortada sayfa numarası, yanlarında sayfa çevirme; numaraya dokununca sayfaya veya cüze gidilir",
