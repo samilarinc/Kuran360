@@ -98,15 +98,17 @@ export const generateVerseVideo = async (
         loadRecitation(verseData, reciterFolder, p => report(p * 0.4)),
     ]);
 
-    // The image canvas is rendered at devicePixelRatio; the video uses the chosen size (always even, as H.264 needs)
+    // The image canvas is rendered at devicePixelRatio; the video uses the chosen size rounded down to even numbers, as H.264 needs
     const canvas = document.createElement('canvas');
-    canvas.width = size.width;
-    canvas.height = size.height;
-    canvas.getContext('2d').drawImage(image, 0, 0, size.width, size.height);
+    const width = size.width - (size.width % 2);
+    const height = size.height - (size.height % 2);
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext('2d').drawImage(image, 0, 0, width, height);
 
     // H.264 + AAC is what social apps accept; other codecs only as a last resort for video
     const [videoCodec, hasAac] = await Promise.all([
-        getFirstEncodableVideoCodec(['avc', 'vp9', 'av1'], { width: size.width, height: size.height }),
+        getFirstEncodableVideoCodec(['avc', 'vp9', 'av1'], { width, height }),
         ensureAacEncoder(),
     ]);
     if (!videoCodec || !hasAac) throw new Error('Video encoding is not supported in this browser');
