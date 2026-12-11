@@ -1841,6 +1841,7 @@
       {
         "date": "December 11, 2026",
         "bullets": [
+          "On the web, the subtitle window opens by itself when you switch tabs (can be turned off in Settings) and has play, stop, previous and next buttons",
           "Swipe to turn pages in the page view",
           "Autoplay is on by default for new installs",
           "The right-click menu now also works on bookmarks, search results, hatim and kandil lists; a middle click no longer presses buttons",

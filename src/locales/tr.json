@@ -1837,6 +1837,7 @@
       {
         "date": "11 Aralık 2026",
         "bullets": [
+          "Web'de sekme değişince altyazı penceresi kendiliğinden açılıyor (Ayarlar'dan kapatılabilir); pencerede oynat, durdur, önceki ve sonraki tuşları var",
           "Sayfa görünümünde kaydırarak sayfa çevirebilirsin",
           "Yeni kurulumlarda otomatik oynatma açık geliyor",
           "Sağ tık menüsü yer imleri, arama sonuçları, hatim ve kandil listelerinde de var; orta tık artık düğmelere basmıyor",
