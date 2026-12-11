@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, Linking, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Linking, StyleSheet, useWindowDimensions, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { SiyerHorizontalTimeline } from '@/components/SiyerHorizontalTimeline';
 import { SiyerMarker } from '@/components/SiyerMarker';
+import { SnapSheet } from '@/components/SnapSheet';
 import { RoseOrnament } from '@/components/Rose';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
@@ -42,6 +43,20 @@ const JOURNEY_SPEEDS = [1, 2, 4] as const;
 /** How close the journey comes, so places a few streets apart don't zoom the map in and out */
 const JOURNEY_MAX_ZOOM = 10;
 
+/** From this width the map and the reading pane sit side by side; below it the text rides in a sheet over the map */
+const WIDE_FROM = 900;
+/** The phone sheet's resting heights: its header alone, most of the screen for reading, or nearly all of it */
+const SHEET_PEEK = 0;
+const SHEET_HALF = 1;
+const SHEET_FULL = 2;
+/** The share of the map area the half-open sheet takes, and the strip of map the fully open one leaves */
+const SHEET_HALF_SHARE = 0.62;
+const SHEET_FULL_GAP = 64;
+/** The sheet's handle above its header: sheetHandle's margin and height plus the space under it */
+const SHEET_HANDLE = SPACING.sm + 4 + SPACING.xs;
+/** Scrolling the text this far in a half-open sheet opens it the rest of the way */
+const SHEET_OPEN_ON_SCROLL = 24;
+
 type ViewMode = 'vertical' | 'horizontal' | 'map';
 /** A journey through the events on the map: where it started (the trail runs from there) and whether it is moving */
 interface Journey {
@@ -60,6 +75,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
     const { t, i18n } = useTranslation();
     const { theme, common, isDarkMode } = useTheme();
     const styles = useThemedStyles(createStyles);
+    const wide = useWindowDimensions().width >= WIDE_FROM;
     const { goToSurahVerse } = useNavigationHelpers();
     const lang: 'tr' | 'en' = i18n.language === 'en' ? 'en' : 'tr';
     const months = t('hijriCalendar.months', { returnObjects: true }) as string[];
@@ -105,6 +121,16 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
     // The flight and the trail's new leg take half a step, so the event rests in view for the other half
     const flight = Math.min(1.4, stepMs / 2000);
     const journeyStart = journey?.start;
+
+    // Phones: the map fills the screen and the chosen event's text rides over it in a sheet
+    const [area, setArea] = useState(0);
+    const [sheetHeader, setSheetHeader] = useState(96);
+    const [sheetIndex, setSheetIndex] = useState(SHEET_HALF);
+    const sheetHeights = useMemo(() => {
+        const peek = SHEET_HANDLE + sheetHeader;
+        const full = Math.max(peek, area - SHEET_FULL_GAP);
+        return [peek, Math.min(full, Math.max(peek + 120, Math.round(area * SHEET_HALF_SHARE))), full];
+    }, [area, sheetHeader]);
 
     // The places the journey has passed through, in order; regions have no point to draw through
     const trailPoints = useMemo<MapPoint[] | null>(() => {
@@ -155,6 +181,8 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
             setJourney({ ...journey, playing: false });
             return;
         }
+        // While it plays the map comes first; the sheet keeps just the current event's year and title
+        setSheetIndex(SHEET_PEEK);
         // From the last event the journey starts over from the first
         const atEnd = selectedIndex === SIYER_EVENTS.length - 1;
         if (atEnd) setSelectedId(SIYER_EVENTS[0].id);
@@ -183,9 +211,19 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
         }).catch(() => { });
     }, []);
 
+    const endJourney = () => {
+        setJourney(null);
+        setSheetIndex(SHEET_HALF);
+    };
+
+    // Reading on in a half-open sheet opens it the rest of the way, the map giving way to the text
+    const onDetailScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+        if (sheetIndex === SHEET_HALF && !journey?.playing && e.nativeEvent.contentOffset.y > SHEET_OPEN_ON_SCROLL) setSheetIndex(SHEET_FULL);
+    };
+
     const changeMode = (next: ViewMode) => {
         setMode(next);
-        setJourney(null);
+        endJourney();
         AsyncStorage.setItem(VIEW_MODE_KEY, next).catch(() => { });
     };
 
@@ -340,34 +378,167 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
         );
     };
 
-    // Horizontal and map modes: the chosen event set as a page under the timeline or the map
-    const detailPage = () => (
-        <ScrollView ref={detailScroll} contentContainerStyle={[common.listContent, styles.content]}>
+    const stepper = (
+        <View style={[common.row, styles.stepper]}>
+            {([[-1, ChevronLeft, 'previous'], [1, ChevronRight, 'next']] as const).map(([offset, Icon, label]) => {
+                const disabled = !SIYER_EVENTS[selectedIndex + offset];
+                return (
+                    <TouchableOpacity
+                        key={label}
+                        style={[styles.stepButton, disabled && styles.stepButtonDisabled]}
+                        onPress={() => step(offset)}
+                        disabled={disabled}
+                        accessibilityRole="button"
+                        accessibilityLabel={t(`siyer.${label}`)}
+                    >
+                        <Icon size={22} color={theme.primary} />
+                    </TouchableOpacity>
+                );
+            })}
+        </View>
+    );
+
+    // The chosen event's heading: on wide screens its year is the largest thing on the page; on phones year and period
+    // share a line so the text below gets the room
+    const detailHeader = (compact: boolean) => compact ? (
+        <>
+            <View style={common.rowBetween}>
+                <View style={styles.compactYearRow}>
+                    <Text style={styles.compactYear} numberOfLines={1}>{yearLabel(selected)}</Text>
+                    <Text style={styles.compactPeriod} numberOfLines={2}>{t(`siyer.periods.${selected.period}`)}</Text>
+                </View>
+                {stepper}
+            </View>
+            <Text style={styles.compactTitle}>{selected.title[lang]}</Text>
+        </>
+    ) : (
+        <>
             <Text style={styles.detailPeriod}>{t(`siyer.periods.${selected.period}`)}</Text>
             <View style={common.rowBetween}>
                 <Text style={styles.detailYear}>{yearLabel(selected)}</Text>
-                <View style={[common.row, styles.stepper]}>
-                    {([[-1, ChevronLeft, 'previous'], [1, ChevronRight, 'next']] as const).map(([offset, Icon, label]) => {
-                        const disabled = !SIYER_EVENTS[selectedIndex + offset];
-                        return (
-                            <TouchableOpacity
-                                key={label}
-                                style={[styles.stepButton, disabled && styles.stepButtonDisabled]}
-                                onPress={() => step(offset)}
-                                disabled={disabled}
-                                accessibilityRole="button"
-                                accessibilityLabel={t(`siyer.${label}`)}
-                            >
-                                <Icon size={22} color={theme.primary} />
-                            </TouchableOpacity>
-                        );
-                    })}
-                </View>
+                {stepper}
             </View>
             <Text style={styles.detailTitle}>{selected.title[lang]}</Text>
+        </>
+    );
+
+    // Horizontal mode and the wide map: the chosen event set as a page under the timeline or beside the map
+    const detailPage = (compact: boolean) => (
+        <ScrollView ref={detailScroll} contentContainerStyle={[common.listContent, styles.content, styles.reading]}>
+            {detailHeader(compact)}
             {eventDetails(selected, true)}
         </ScrollView>
     );
+
+    const timeline = (variant: 'full' | 'compact' | 'strip') => (
+        <SiyerHorizontalTimeline
+            events={SIYER_EVENTS}
+            selectedId={selected.id}
+            onSelect={event => setSelectedId(event.id)}
+            yearLabel={yearLabel}
+            periodLabel={period => t(`siyer.periods.${period}`)}
+            title={event => event.title[lang]}
+            variant={variant}
+        />
+    );
+
+    const map = (
+        <LeafletMap
+            center={mapStart}
+            zoom={mapStart.zoom}
+            markers={markers}
+            path={path}
+            trail={trail}
+            fit={fit}
+            tint={isDarkMode ? 'night' : 'antique'}
+            onMarkerPress={id => pickPlace(id as SiyerPlaceId)}
+            style={StyleSheet.absoluteFill}
+        />
+    );
+
+    // The journey's controls: play in ink green, speed and end beside it while it runs
+    const player = (
+        <View style={styles.player}>
+            <TouchableOpacity
+                style={styles.playButton}
+                onPress={togglePlay}
+                accessibilityRole="button"
+                accessibilityLabel={t(journey?.playing ? 'siyer.pause' : 'siyer.play')}
+            >
+                {journey?.playing
+                    ? <Pause size={20} color={theme.headerText} fill={theme.headerText} />
+                    : <Play size={20} color={theme.headerText} fill={theme.headerText} />}
+            </TouchableOpacity>
+            {journey && (
+                <>
+                    <TouchableOpacity
+                        style={styles.playerButton}
+                        onPress={() => setSpeedIndex(i => (i + 1) % JOURNEY_SPEEDS.length)}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('siyer.speed', { speed })}
+                    >
+                        <Text style={styles.speed}>{t('siyer.speedValue', { speed })}</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={styles.playerButton}
+                        onPress={endJourney}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('siyer.endJourney')}
+                    >
+                        <X size={20} color={theme.textSecondary} />
+                    </TouchableOpacity>
+                </>
+            )}
+        </View>
+    );
+
+    // Wide: the map on the left (the journey's timeline under it), the reading pane on the right
+    const wideMap = () => (
+        <View style={[common.flex1, styles.split]}>
+            <View style={common.flex1}>
+                <View style={common.flex1}>
+                    {map}
+                    {player}
+                </View>
+                {journey && timeline('full')}
+            </View>
+            <View style={styles.pane}>{detailPage(false)}</View>
+        </View>
+    );
+
+    // Phone: the map fills the screen above the sheet's resting height, the event's text in a sheet over it
+    const phoneMap = () => {
+        const sheetTop = sheetHeights[Math.min(sheetIndex, sheetHeights.length - 1)];
+        return (
+            <View style={common.flex1} onLayout={e => setArea(Math.round(e.nativeEvent.layout.height))}>
+                <View style={[styles.phoneMap, { height: Math.max(0, area - sheetTop + RADIUS.lg) }]}>{map}</View>
+                {area > 0 && (
+                    <SnapSheet
+                        heights={sheetHeights}
+                        index={sheetIndex}
+                        onIndexChange={setSheetIndex}
+                        // Fully open, the sheet leaves only a strip of map, too little for the controls unless a journey is on
+                        above={sheetIndex === SHEET_FULL && !journey ? undefined : player}
+                        header={(
+                            <View onLayout={e => setSheetHeader(Math.ceil(e.nativeEvent.layout.height))} style={styles.sheetHeader}>
+                                {journey && timeline('strip')}
+                                <View style={styles.sheetHeading}>{detailHeader(true)}</View>
+                            </View>
+                        )}
+                    >
+                        <ScrollView
+                            ref={detailScroll}
+                            onScroll={onDetailScroll}
+                            scrollEventThrottle={32}
+                            contentContainerStyle={[styles.sheetBody, styles.reading]}
+                        >
+                            {eventDetails(selected, true)}
+                        </ScrollView>
+                    </SnapSheet>
+                )}
+            </View>
+        );
+    };
 
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
@@ -399,75 +570,11 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
             </View>
 
             {mode === 'map' ? (
-                <>
-                    <View style={styles.map}>
-                        <LeafletMap
-                            center={mapStart}
-                            zoom={mapStart.zoom}
-                            markers={markers}
-                            path={path}
-                            trail={trail}
-                            fit={fit}
-                            tint={isDarkMode ? 'night' : 'antique'}
-                            onMarkerPress={id => pickPlace(id as SiyerPlaceId)}
-                            style={StyleSheet.absoluteFill}
-                        />
-                        <View style={styles.player}>
-                            <TouchableOpacity
-                                style={styles.playButton}
-                                onPress={togglePlay}
-                                accessibilityRole="button"
-                                accessibilityLabel={t(journey?.playing ? 'siyer.pause' : 'siyer.play')}
-                            >
-                                {journey?.playing
-                                    ? <Pause size={20} color={theme.headerText} fill={theme.headerText} />
-                                    : <Play size={20} color={theme.headerText} fill={theme.headerText} />}
-                            </TouchableOpacity>
-                            {journey && (
-                                <>
-                                    <TouchableOpacity
-                                        style={styles.playerButton}
-                                        onPress={() => setSpeedIndex(i => (i + 1) % JOURNEY_SPEEDS.length)}
-                                        accessibilityRole="button"
-                                        accessibilityLabel={t('siyer.speed', { speed })}
-                                    >
-                                        <Text style={styles.speed}>{t('siyer.speedValue', { speed })}</Text>
-                                    </TouchableOpacity>
-                                    <TouchableOpacity
-                                        style={styles.playerButton}
-                                        onPress={() => setJourney(null)}
-                                        accessibilityRole="button"
-                                        accessibilityLabel={t('siyer.endJourney')}
-                                    >
-                                        <X size={20} color={theme.textSecondary} />
-                                    </TouchableOpacity>
-                                </>
-                            )}
-                        </View>
-                    </View>
-                    {journey && (
-                        <SiyerHorizontalTimeline
-                            events={SIYER_EVENTS}
-                            selectedId={selected.id}
-                            onSelect={event => setSelectedId(event.id)}
-                            yearLabel={yearLabel}
-                            periodLabel={period => t(`siyer.periods.${period}`)}
-                            title={event => event.title[lang]}
-                        />
-                    )}
-                    {detailPage()}
-                </>
+                wide ? wideMap() : phoneMap()
             ) : mode === 'horizontal' ? (
                 <>
-                    <SiyerHorizontalTimeline
-                        events={SIYER_EVENTS}
-                        selectedId={selected.id}
-                        onSelect={event => setSelectedId(event.id)}
-                        yearLabel={yearLabel}
-                        periodLabel={period => t(`siyer.periods.${period}`)}
-                        title={event => event.title[lang]}
-                    />
-                    {detailPage()}
+                    {timeline(wide ? 'full' : 'compact')}
+                    {detailPage(!wide)}
                 </>
             ) : (
                 <ScrollView ref={scroll} contentContainerStyle={[common.listContent, styles.content]}>
@@ -694,13 +801,65 @@ const createStyles = (theme: Theme, common: CommonStyles) =>
             color: theme.text,
             marginBottom: SPACING.sm,
         },
-        map: {
-            height: '42%',
-            minHeight: 240,
-            borderBottomWidth: 1,
-            borderBottomColor: theme.border,
+        // A comfortable measure for the event's text, and the reading pane beside the map on wide screens
+        reading: {
+            maxWidth: 640,
         },
-        // The journey's controls float on the map's lower corner: play in ink green, speed and end beside it while it runs
+        split: {
+            flexDirection: 'row',
+        },
+        pane: {
+            width: 440,
+            borderLeftWidth: 1,
+            borderLeftColor: theme.border,
+        },
+        phoneMap: {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+        },
+        sheetHeader: {
+            paddingBottom: SPACING.sm,
+        },
+        sheetHeading: {
+            paddingHorizontal: SPACING.lg,
+        },
+        sheetBody: {
+            width: '100%',
+            alignSelf: 'center',
+            paddingHorizontal: SPACING.lg,
+            paddingBottom: SPACING.xl,
+        },
+        // Phones: year and period on one line beside the stepper, the title under them
+        compactYearRow: {
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'baseline',
+            gap: SPACING.sm,
+            marginRight: SPACING.sm,
+        },
+        compactYear: {
+            fontFamily: DISPLAY_BOLD,
+            fontSize: 38,
+            lineHeight: 44,
+            color: theme.accent,
+            flexShrink: 0,
+        },
+        compactPeriod: {
+            ...common.smallText,
+            fontWeight: '600',
+            color: theme.textSecondary,
+            flexShrink: 1,
+        },
+        compactTitle: {
+            fontFamily: DISPLAY_BOLD,
+            fontSize: 26,
+            lineHeight: 30,
+            color: theme.text,
+            marginBottom: SPACING.xs,
+        },
+        // The journey's controls float on the map's lower corner, or on the phone sheet's upper edge
         player: {
             position: 'absolute',
             left: SPACING.md,
