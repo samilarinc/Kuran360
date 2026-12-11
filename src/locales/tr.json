@@ -1825,6 +1825,7 @@
       {
         "date": "11 Aralık 2026",
         "bullets": [
+          "Sayfa görünümünün alt kısmı sadeleşti: ortada sayfa numarası, yanlarında sayfa çevirme; numaraya dokununca sayfaya veya cüze gidilir",
           "Kesintisiz okuma artık sure ekranında ve ayete dokununca da çalışıyor",
           "Sayfa okumasında oynatma tuşu sayfa modlarını değiştiriyor: sayfa sonunda dur, sure sonunda dur, devam et, sayfayı tekrarla",
           "Yasser ed-Devsari'nin sure kayıtlarından sayfa okuması: ayetleri takip ediyor, sayfaları kesintisiz çeviriyor",
