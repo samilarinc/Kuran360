@@ -2921,6 +2921,8 @@
     "cancel": "Cancel",
     "downloading": "Downloading {{unit}}",
     "paused": "Paused",
+    "wifiOnly": "Download on Wi-Fi only",
+    "waitingWifi": "Waiting for Wi-Fi",
     "queued": "{{count}} downloads queued",
     "cancelTitle": "Delete?",
     "cancelMessage": "Delete the recitations this download saved?",

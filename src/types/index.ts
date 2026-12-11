@@ -82,6 +82,8 @@ export interface AppSettings {
   // Reading continuous page audio: stop when the page ends, stop when the surah ends, go on to the next pages, or
   // repeat the page (the audio bar's mode button while a page plays; audioPlayMode stays for verse by verse)
   pagePlayMode: 'stopAtPage' | 'stopAtSurah' | 'continue' | 'loopPage';
+  /** Offline reciter downloads only run on Wi-Fi or Ethernet (native; services/offlineAudio.ts) */
+  audioDownloadsWifiOnly: boolean;
   // Verse repeat sheet: last used counts (see utils/repeatSequence)
   repeatPerVerse: number; // plays of each verse in a row
   repeatRangeCycles: number; // rounds of the whole range; 0 = until stopped

@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import { useSyncExternalStore } from 'react';
 import * as FileSystem from 'expo-file-system/legacy';
+import * as Network from 'expo-network';
 import i18n from '@/i18n';
 import { getReciter } from '@/constants/reciters';
 import { getVerseRangesForPage } from '@/data/pageMapping';
@@ -18,6 +19,9 @@ import {
  *
  * Native: documentDirectory/audio/<reciter id>/<SSSAAA>.mp3. Web: the Cache API cache AUDIO_CACHE, keyed by the
  * file's EveryAyah URL (the service worker leaves that cache alone). Playback asks resolveVerseAudio for a local copy.
+ *
+ * With "only on Wi-Fi" on (native only), the queue waits while the device is not on Wi-Fi or Ethernet: a running
+ * unit is stopped and put back at the head of the queue, and the queue goes on by itself when Wi-Fi returns.
  */
 
 const MAX_CONCURRENT = 4;
@@ -32,6 +36,9 @@ const EMIT_INTERVAL_MS = 400;
 export const AUDIO_CACHE = 'kuran360-audio-v1';
 const AUDIO_DIR = `${FileSystem.documentDirectory}audio/`;
 const isWeb = Platform.OS === 'web';
+
+/** Where the downloaded verse files live on the device (null on the web); Android Auto plays from here too */
+export const OFFLINE_AUDIO_DIR: string | null = isWeb ? null : AUDIO_DIR;
 const g = globalThis as any;
 
 export const audioDownloadKey = (reciterId: string, unit: AudioUnit) => DOWNLOAD_KEYS.audio(reciterId, unitKey(unit));
@@ -246,9 +253,11 @@ interface Queue {
     paused: AudioUnit[];
     /** Files this queue downloaded, offered for deletion when it is cancelled */
     newFiles: Set<string>;
+    /** Pending units held back until the device is on Wi-Fi ("only on Wi-Fi") */
+    waitingForWifi: boolean;
 }
 
-const queue: Queue = { reciterId: null, current: null, pending: [], paused: [], newFiles: new Set() };
+const queue: Queue = { reciterId: null, current: null, pending: [], paused: [], newFiles: new Set(), waitingForWifi: false };
 let queueVersion = 0;
 const queueListeners = new Set<() => void>();
 const emitQueue = () => {
@@ -269,6 +278,7 @@ const clearQueue = () => {
     queue.current = null;
     queue.newFiles = new Set();
     queue.reciterId = null;
+    queue.waitingForWifi = false;
     if (reciterId && current) cancelDownload(audioDownloadKey(reciterId, current));
     emitQueue();
 };
@@ -343,6 +353,11 @@ const runQueue = async () => {
     running = true;
     try {
         while (queue.reciterId && queue.pending.length > 0) {
+            if (!networkAllowsDownloads()) {
+                queue.waitingForWifi = true;
+                break;
+            }
+            queue.waitingForWifi = false;
             const reciterId = queue.reciterId;
             const unit = queue.pending.shift()!;
             queue.current = unit;
@@ -352,6 +367,8 @@ const runQueue = async () => {
             if (queue.reciterId !== reciterId) break;
             queue.current = null;
             if (!ok) {
+                // Left Wi-Fi: holdForWifi already put the unit back in front of the queue
+                if (queue.waitingForWifi) break;
                 // Paused: pause() already moved the rest. Failed: keep it all for resume; the error shows on the unit
                 const failed = getDownloadState(audioDownloadKey(reciterId, unit)).error !== null;
                 if (failed) {
@@ -370,7 +387,7 @@ const runQueue = async () => {
         emitQueue();
     }
     // Queued while this run was stopping
-    if (queue.reciterId && queue.pending.length > 0) runQueue();
+    if (queue.reciterId && queue.pending.length > 0 && networkAllowsDownloads()) runQueue();
 };
 
 export type EnqueueResult = 'started' | 'queued' | 'busy';
@@ -406,6 +423,7 @@ export const pauseAudioQueue = () => {
     queue.paused = [...(current ? [current] : []), ...queue.pending, ...queue.paused];
     queue.pending = [];
     queue.current = null;
+    queue.waitingForWifi = false;
     if (current) cancelDownload(audioDownloadKey(reciterId, current));
     emitQueue();
 };
@@ -431,6 +449,8 @@ export interface AudioQueueState {
     current: AudioUnit | null;
     pending: AudioUnit[];
     paused: AudioUnit[];
+    /** The pending units wait for Wi-Fi ("only on Wi-Fi") */
+    waitingForWifi: boolean;
 }
 
 export const getAudioQueue = (): AudioQueueState => ({
@@ -438,7 +458,63 @@ export const getAudioQueue = (): AudioQueueState => ({
     current: queue.current,
     pending: [...queue.pending],
     paused: [...queue.paused],
+    waitingForWifi: queue.waitingForWifi,
 });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Only on Wi-Fi (native; the web has no reliable connection type)
+
+let wifiOnly = false;
+/** The connection type, null until known */
+let networkType: Network.NetworkStateType | null = null;
+let networkSubscription: { remove: () => void } | null = null;
+
+const UNMETERED = new Set<Network.NetworkStateType>([Network.NetworkStateType.WIFI, Network.NetworkStateType.ETHERNET]);
+
+function networkAllowsDownloads(): boolean {
+    return !wifiOnly || (networkType !== null && UNMETERED.has(networkType));
+}
+
+/** Off Wi-Fi: the running unit stops and goes back in front of the queue, which waits */
+const holdForWifi = () => {
+    const { reciterId, current } = queue;
+    if (!reciterId || (!current && queue.pending.length === 0)) return;
+    queue.waitingForWifi = true;
+    if (current) {
+        queue.pending = [current, ...queue.pending];
+        queue.current = null;
+        cancelDownload(audioDownloadKey(reciterId, current));
+    }
+    emitQueue();
+};
+
+const onNetworkChange = (type: Network.NetworkStateType | undefined) => {
+    networkType = type ?? Network.NetworkStateType.UNKNOWN;
+    if (!networkAllowsDownloads()) holdForWifi();
+    else if (queue.reciterId && queue.pending.length > 0 && !running) runQueue();
+};
+
+/** Turns "only on Wi-Fi" on or off (the setting audioDownloadsWifiOnly); a no-op on the web */
+export const setAudioWifiOnly = (on: boolean) => {
+    if (isWeb || on === wifiOnly) return;
+    wifiOnly = on;
+    if (!on) {
+        networkSubscription?.remove();
+        networkSubscription = null;
+        networkType = null;
+        if (queue.waitingForWifi) {
+            queue.waitingForWifi = false;
+            emitQueue();
+            runQueue();
+        }
+        return;
+    }
+    // Until the type is known, the next unit waits (a running one goes on until the answer comes)
+    networkSubscription = Network.addNetworkStateListener(state => onNetworkChange(state.type));
+    Network.getNetworkStateAsync()
+        .then(state => { if (wifiOnly) onNetworkChange(state.type); })
+        .catch(() => { if (wifiOnly) onNetworkChange(Network.NetworkStateType.UNKNOWN); });
+};
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Hooks

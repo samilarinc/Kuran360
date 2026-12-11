@@ -19,6 +19,7 @@ import { StatusBarManager } from './src/components/StatusBarManager';
 import { ThemeSyncBridge } from './src/components/ThemeSyncBridge';
 import { PrayerTimesSync } from './src/components/PrayerTimesSync';
 import { AndroidAutoSync } from './src/components/AndroidAutoSync';
+import { OfflineAudioSync } from './src/components/OfflineAudioSync';
 import { LIGHT_COLORS as COLORS, LIBRARY_PALETTES } from './src/theme';
 import { hasAnyData } from './src/data/quranData';
 import { BUNDLED_FONTS } from './src/constants/fonts';
@@ -217,6 +218,7 @@ const App: React.FC = () => {
                 <ThemeSyncBridge />
                 <PrayerTimesSync />
                 <AndroidAutoSync />
+                <OfflineAudioSync />
                 <ThemeProvider>
                   <AudioProvider>
                     <StatusBarManager />

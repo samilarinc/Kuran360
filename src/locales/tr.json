@@ -2918,6 +2918,8 @@
     "cancel": "İptal",
     "downloading": "{{unit}} iniyor",
     "paused": "Duraklatıldı",
+    "wifiOnly": "Yalnızca Wi-Fi ile indir",
+    "waitingWifi": "Wi-Fi bekleniyor",
     "queued": "{{count}} indirme sırada",
     "cancelTitle": "Silinsin mi?",
     "cancelMessage": "Bu indirmede inen sesler silinsin mi?",
