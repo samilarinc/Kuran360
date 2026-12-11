@@ -15,6 +15,23 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             paddingTop: SPACING.md,
             paddingBottom: SPACING.xl,
         },
+        contentWide: {
+            maxWidth: 1240,
+        },
+        // Wide screens: player and episodes on the left, the notebook on the right
+        columns: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: SPACING.lg,
+        },
+        mainColumn: {
+            flex: 3,
+            minWidth: 0,
+        },
+        sideColumn: {
+            flex: 2,
+            minWidth: 0,
+        },
         missing: {
             marginTop: SPACING.xl,
         },
