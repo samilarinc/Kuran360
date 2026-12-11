@@ -53,6 +53,8 @@ export const useSpeechRecognizer = (onTranscript: (text: string) => void | Promi
     const modelProgress = defaultModelDownload.progressOrNull;
     const recordingRef = useRef<Recording | null>(null);
     const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    const startingRef = useRef(false);
+    const unmountedRef = useRef(false);
     const onTranscriptRef = useRef(onTranscript);
     onTranscriptRef.current = onTranscript;
 
@@ -68,6 +70,7 @@ export const useSpeechRecognizer = (onTranscript: (text: string) => void | Promi
     }, []);
 
     useEffect(() => {
+        unmountedRef.current = false;
         (async () => {
             const [deviceSupport, saved, available] = await Promise.all([
                 checkDeviceSupport(),
@@ -81,6 +84,7 @@ export const useSpeechRecognizer = (onTranscript: (text: string) => void | Promi
             setSelectedId(saved && usable.some(m => m.id === saved) ? saved : DEFAULT_MODEL_ID);
         })();
         return () => {
+            unmountedRef.current = true;
             if (timerRef.current) clearInterval(timerRef.current);
             recordingRef.current?.cancel();
         };
@@ -143,19 +147,30 @@ export const useSpeechRecognizer = (onTranscript: (text: string) => void | Promi
             stopRecording();
             return;
         }
-        if (phase === 'recognizing') return;
+        if (phase === 'recognizing' || startingRef.current) return;
         // Without a model the mic downloads the default one first
         if (!activeModelRef.current) {
             downloadDefaultModel();
             return;
         }
         setError(null);
+        startingRef.current = true;
+        let recording: Recording;
         try {
-            recordingRef.current = await startRecording();
+            recording = await startRecording();
         } catch {
-            setError(t('verseFinder.errors.microphone'));
+            startingRef.current = false;
+            if (!unmountedRef.current) setError(t('verseFinder.errors.microphone'));
             return;
         }
+        startingRef.current = false;
+        // The screen was left while the mic was starting: don't keep it live
+        if (unmountedRef.current) {
+            recording.cancel();
+            return;
+        }
+        recordingRef.current = recording;
+        if (timerRef.current) clearInterval(timerRef.current);
         // Start the model while the user is reciting, so it's ready when they stop
         loadModel().catch(() => { /* shown by the screen through modelState */ });
         setPhase('recording');
