@@ -39,6 +39,8 @@ export const useAudioPlayer = () => {
   const { settings, availableReciters } = useSettings();
   const { t } = useTranslation();
   const settingsRef = useRef(settings);
+  const availableRecitersRef = useRef(availableReciters);
+  availableRecitersRef.current = availableReciters;
   const [audioState, setAudioState] = useState<AudioState>({
     isPlaying: false,
     currentVerse: null,
@@ -142,9 +144,9 @@ export const useAudioPlayer = () => {
     };
   }, []);
 
-  // Helper function to get audio URI for a verse
+  // Helper function to get audio URI for a verse. Reads refs: audio callbacks outlive the render that created them
   const getAudioUri = (verse: VerseType) => {
-    const selectedReciter = availableReciters.find(r => r.id === settings.selectedReciter);
+    const selectedReciter = availableRecitersRef.current.find(r => r.id === settingsRef.current.selectedReciter);
     return getVerseAudioUrl(verse.surahNumber, verse.number, selectedReciter?.folder);
   };
 
@@ -440,7 +442,7 @@ export const useAudioPlayer = () => {
         setSound(newSound);
 
         // Media notification / lock screen: takes over from the previous verse's sound, then that one goes
-        const reciterName = availableReciters.find(r => r.id === settingsRef.current.selectedReciter)?.name;
+        const reciterName = availableRecitersRef.current.find(r => r.id === settingsRef.current.selectedReciter)?.name;
         const translation = verse.allTranslations?.[settingsRef.current.favoriteTranslation] || verse.translation;
         showOnLockScreen(newSound, `${getSurahNameByNumber(t, verse.surahNumber)} ${verse.number}`, reciterName, translation);
         releasePrevious();
