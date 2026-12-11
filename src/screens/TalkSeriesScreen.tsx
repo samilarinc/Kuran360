@@ -129,7 +129,7 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
         return at && seconds > 0 && !state.watched[videoId] ? Math.min(1, at / seconds) : 0;
     };
 
-    /** The whole playlist: share of its running time watched, videos done and the time still ahead */
+    /** The episode card's header: the share of the playlist's running time watched, beside it videos done and the time still ahead */
     const renderProgress = () => {
         const progress = seriesProgress(series, state);
         const percent = Math.round(progress.share * 100);
@@ -139,12 +139,15 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
             <View style={styles.progress} accessible accessibilityLabel={t('talks.progressA11y', { percent, done: progress.done, count: progress.count })}>
                 <View style={styles.progressRow}>
                     <Text style={styles.progressPercent}>{t('talks.progressPercent', { percent })}</Text>
-                    <Text style={styles.progressText}>{t('talks.progressDone', { done: progress.done, count: progress.count })}</Text>
-                    {progress.left !== null && progress.left > 0 && (
-                        <Text style={styles.progressLeft}>
-                            {hours > 0 ? t('talks.leftHours', { hours, minutes }) : t('talks.leftMinutes', { minutes: Math.max(1, minutes) })}
-                        </Text>
-                    )}
+                    {/* Stacked beside the number, so neither line wraps at phone width */}
+                    <View style={common.flex1}>
+                        <Text style={styles.progressText}>{t('talks.progressDone', { done: progress.done, count: progress.count })}</Text>
+                        {progress.left !== null && progress.left > 0 && (
+                            <Text style={styles.progressLeft}>
+                                {hours > 0 ? t('talks.leftHours', { hours, minutes }) : t('talks.leftMinutes', { minutes: Math.max(1, minutes) })}
+                            </Text>
+                        )}
+                    </View>
                 </View>
                 {series.items.length <= MAX_SEGMENTS ? (
                     // The bar is the playlist: one segment per video, as wide as its running time
@@ -314,8 +317,8 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
                             </TouchableOpacity>
                         </View>
                         {!series.complete && <Text style={styles.partial}>{t('talks.partial')}</Text>}
-                        {renderProgress()}
                         <View style={common.groupCard}>
+                            {renderProgress()}
                             {series.items.map((item, i) => {
                                 const done = !!state.watched[item.videoId];
                                 const playing = item.videoId === current.videoId;

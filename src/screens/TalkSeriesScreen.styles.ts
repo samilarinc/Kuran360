@@ -217,24 +217,25 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             lineHeight: 19,
             color: theme.featuredMuted,
         },
-        // The playlist's total progress, above its videos
+        // The playlist's total progress, as the header of its episode card
         progress: {
-            marginBottom: SPACING.md,
+            padding: SPACING.md,
+            gap: SPACING.md,
+            borderBottomWidth: StyleSheet.hairlineWidth,
+            borderBottomColor: theme.border,
         },
         progressRow: {
             flexDirection: 'row',
-            alignItems: 'baseline',
-            gap: SPACING.sm,
-            marginBottom: SPACING.sm,
+            alignItems: 'center',
+            gap: SPACING.md,
         },
         progressPercent: {
-            fontSize: FONT_SIZES.large,
+            fontSize: FONT_SIZES.xlarge,
             fontWeight: '700',
             color: theme.accent,
             fontVariant: ['tabular-nums'],
         },
         progressText: {
-            flex: 1,
             fontSize: FONT_SIZES.small + 1,
             color: theme.text,
         },
