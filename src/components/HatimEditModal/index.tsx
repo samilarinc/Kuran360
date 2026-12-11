@@ -141,11 +141,9 @@ export const HatimEditModal: React.FC<HatimEditModalProps> = ({
                                                 const val = e.target.value;
                                                 if (!val) return;
                                                 const [y, m, d] = val.split('-').map(Number);
-                                                const current = deadline || new Date();
-                                                current.setFullYear(y);
-                                                current.setMonth(m - 1);
-                                                current.setDate(d);
-                                                onChangeDeadline(new Date(current));
+                                                const next = new Date(deadline || new Date());
+                                                next.setFullYear(y, m - 1, d);
+                                                onChangeDeadline(next);
                                             }}
                                             // The local day: toISOString's UTC date is a day early around midnight in Türkiye
                                             value={deadline ? dateKey(deadline) : ''}
@@ -156,9 +154,9 @@ export const HatimEditModal: React.FC<HatimEditModalProps> = ({
                                                 style={webSelectStyle}
                                                 onChange={(e: any) => {
                                                     const h = parseInt(e.target.value, 10);
-                                                    const current = deadline || new Date();
-                                                    current.setHours(h);
-                                                    onChangeDeadline(new Date(current));
+                                                    const next = new Date(deadline || new Date());
+                                                    next.setHours(h);
+                                                    onChangeDeadline(next);
                                                 }}
                                                 value={deadline ? deadline.getHours() : 0}
                                             >
@@ -171,9 +169,9 @@ export const HatimEditModal: React.FC<HatimEditModalProps> = ({
                                                 style={webSelectStyle}
                                                 onChange={(e: any) => {
                                                     const m = parseInt(e.target.value, 10);
-                                                    const current = deadline || new Date();
-                                                    current.setMinutes(m);
-                                                    onChangeDeadline(new Date(current));
+                                                    const next = new Date(deadline || new Date());
+                                                    next.setMinutes(m);
+                                                    onChangeDeadline(next);
                                                 }}
                                                 value={deadline ? deadline.getMinutes() : 0}
                                             >
