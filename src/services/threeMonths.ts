@@ -95,6 +95,20 @@ export function seasonFor(now = new Date()): Season | null {
     };
 }
 
+/** The next time a kandil night comes (tonight included), in or out of season */
+export function nextKandil(id: SpecialDayId, now = new Date()): SeasonKandil | undefined {
+    const today = startOfDay(now);
+    const [hy] = hijriOf(today);
+    for (const year of [hy, hy + 1]) {
+        const day = specialDaysOfYear(year).find(d => d.def.id === id);
+        if (!day) continue;
+        const startDate = shiftDays(day.date, -1);
+        const daysAway = dayDiff(today, startDate);
+        if (daysAway >= 0) return { id, date: day.date, startDate, daysAway };
+    }
+    return undefined;
+}
+
 /** Gregorian days of a season month, day 1 first */
 export const monthDays = (hijriYear: number, month: SeasonMonth): Date[] => {
     const start = hijriToDate(hijriYear, month, 1);

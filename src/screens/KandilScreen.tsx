@@ -15,7 +15,7 @@ import { ShareBackdropPicker } from '@/components/ShareBackdropPicker';
 import { ShareBackdropId } from '@/utils/shareBackdrops';
 import { SPECIAL_DAYS, SpecialDayId } from '@/utils/hijriCalendar';
 import { getSurahNameByNumber } from '@/utils/surahName';
-import { seasonFor } from '@/services/threeMonths';
+import { nextKandil, seasonFor } from '@/services/threeMonths';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 
 interface KandilScreenProps {
@@ -79,7 +79,8 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
     const message = wish === 'own' ? own.trim() : (wishes[wish] ?? '');
     const def = SPECIAL_DAYS.find(d => d.id === id);
     const name = t(`specialDays.names.${id}`);
-    const kandil = seasonFor()?.kandils.find(k => k.id === id);
+    // In season the night of this year; otherwise the next time it comes
+    const kandil = seasonFor()?.kandils.find(k => k.id === id) ?? nextKandil(id);
     const locale = i18n.language === 'en' ? 'en-US' : 'tr-TR';
 
     const share = async () => {
