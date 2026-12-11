@@ -1,45 +1,64 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, Modal, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronLeft, ChevronRight, Languages, Pause, Play } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Languages, Pause, Play, SlidersHorizontal } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
+import { ScrollView } from '@/components/Scrollable';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { getJuzForPage, getJuzStartPage, TOTAL_JUZ, TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
+import { getSurahNameByNumber } from '@/utils/surahName';
 import { SPACING } from '@/theme';
 import { createStyles } from './index.styles';
 
 // From this window width the translation button names the chosen translation beside its icon
 const WIDE_BREAKPOINT = 600;
+const TOTAL_SURAHS = 114;
 const JUZ_NUMBERS = Array.from({ length: TOTAL_JUZ }, (_, i) => i + 1);
+const SURAH_NUMBERS = Array.from({ length: TOTAL_SURAHS }, (_, i) => i + 1);
+
+/** What the pager turns through: mushaf pages, or whole surahs */
+export type PagerUnit = 'page' | 'surah';
 
 interface MushafPagerProps {
-    pageNumber: number;
-    onGoToPage: (page: number) => void;
-    /** Hidden while the audio bar below already plays this page and shows its play button */
-    playHidden: boolean;
-    playing: boolean;
-    loading: boolean;
-    onPlay: () => void;
+    /** The page, or the surah when the unit is 'surah' */
+    position: number;
+    onGoTo: (position: number) => void;
+    unit?: PagerUnit;
+    /**
+     * 'mushaf': the next page sits on the left, as a mushaf turns. 'book': the next one sits on the right, for text
+     * read left to right (the translation reader).
+     */
+    direction?: 'mushaf' | 'book';
+    /** The recitation of what is on screen, on the outer right; left out where there is nothing to recite */
+    play?: {
+        /** Hidden while the audio bar below already plays this page and shows its play button */
+        hidden: boolean;
+        playing: boolean;
+        loading: boolean;
+        onPress: () => void;
+    };
     translationLabel: string;
     translationActive: boolean;
     onOpenTranslation: () => void;
+    /** A reading settings button on the outer right */
+    onOpenSettings?: () => void;
 }
 
 /**
- * The page view's foot, set like a mushaf's: the folio (page number over its juz) in the middle between the page
- * turns, the next page on the left as in a mushaf, the translation on the outer left and the page's recitation
- * on the outer right. Tapping the folio opens a sheet to jump to a page or a juz.
+ * The reading screens' foot, set like a mushaf's: the folio (page number over its juz, or the surah number over its
+ * name) in the middle between the turns, the translation on the outer left and the recitation or the reading
+ * settings on the outer right. Tapping the folio opens a sheet to jump to a page or a juz, or to a surah.
  */
 export const MushafPager: React.FC<MushafPagerProps> = ({
-    pageNumber,
-    onGoToPage,
-    playHidden,
-    playing,
-    loading,
-    onPlay,
+    position,
+    onGoTo,
+    unit = 'page',
+    direction = 'mushaf',
+    play,
     translationLabel,
     translationActive,
     onOpenTranslation,
+    onOpenSettings,
 }) => {
     const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
@@ -47,27 +66,53 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
     const insets = useSafeAreaInsets();
     const wide = useWindowDimensions().width >= WIDE_BREAKPOINT;
     const [jumpVisible, setJumpVisible] = useState(false);
-    const [pageInput, setPageInput] = useState('');
+    const [numberInput, setNumberInput] = useState('');
 
-    const juz = getJuzForPage(pageNumber);
-    const hasNext = pageNumber < TOTAL_MUSHAF_PAGES;
-    const hasPrevious = pageNumber > 1;
+    const bySurah = unit === 'surah';
+    const total = bySurah ? TOTAL_SURAHS : TOTAL_MUSHAF_PAGES;
+    const juz = getJuzForPage(position);
+    const hasNext = position < total;
+    const hasPrevious = position > 1;
     const translationA11y = t('quranPageScreen.translationLabel', { translation: translationLabel });
+    const surahName = bySurah ? getSurahNameByNumber(t, position) : '';
 
     const openJump = () => {
-        setPageInput('');
+        setNumberInput('');
         setJumpVisible(true);
     };
     const closeJump = () => setJumpVisible(false);
-    const jumpTo = (page: number) => {
+    const jumpTo = (target: number) => {
         closeJump();
-        if (page !== pageNumber) onGoToPage(page);
+        if (target !== position) onGoTo(target);
     };
-    const submitPage = () => {
-        const parsed = parseInt(pageInput, 10);
+    const submitNumber = () => {
+        const parsed = parseInt(numberInput, 10);
         if (Number.isNaN(parsed)) return;
-        jumpTo(Math.min(Math.max(parsed, 1), TOTAL_MUSHAF_PAGES));
+        jumpTo(Math.min(Math.max(parsed, 1), total));
     };
+
+    const turn = (step: 1 | -1) => {
+        const enabled = step === 1 ? hasNext : hasPrevious;
+        const label = bySurah
+            ? t(step === 1 ? 'quranPageScreen.nextSurahA11y' : 'quranPageScreen.previousSurahA11y')
+            : t(step === 1 ? 'quranPageScreen.nextPageA11y' : 'quranPageScreen.previousPageA11y');
+        // A mushaf turns its next page from the left; a book read left to right from the right
+        const onLeft = (step === 1) === (direction === 'mushaf');
+        const Chevron = onLeft ? ChevronLeft : ChevronRight;
+        return (
+            <TouchableOpacity
+                style={[styles.iconButton, !enabled && common.disabled]}
+                disabled={!enabled}
+                onPress={() => onGoTo(position + step)}
+                accessibilityRole="button"
+                accessibilityLabel={label}
+            >
+                <Chevron size={24} color={theme.iconPrimary} />
+            </TouchableOpacity>
+        );
+    };
+    const leftTurn = turn(direction === 'mushaf' ? 1 : -1);
+    const rightTurn = turn(direction === 'mushaf' ? -1 : 1);
 
     return (
         <View style={styles.bar}>
@@ -89,52 +134,50 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
                 </View>
 
                 <View style={styles.center}>
-                    <TouchableOpacity
-                        style={[styles.iconButton, !hasNext && common.disabled]}
-                        disabled={!hasNext}
-                        onPress={() => onGoToPage(pageNumber + 1)}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('quranPageScreen.nextPageA11y')}
-                    >
-                        <ChevronLeft size={24} color={theme.iconPrimary} />
-                    </TouchableOpacity>
+                    {leftTurn}
 
                     <TouchableOpacity
                         style={styles.folio}
                         onPress={openJump}
                         accessibilityRole="button"
-                        accessibilityLabel={t('quranPageScreen.folioA11y', { page: pageNumber, juz })}
+                        accessibilityLabel={bySurah
+                            ? t('quranPageScreen.surahFolioA11y', { number: position, name: surahName })
+                            : t('quranPageScreen.folioA11y', { page: position, juz })}
                     >
                         <View style={styles.folioLine}>
                             <View style={styles.folioRule} />
-                            <Text style={styles.folioNumber}>{pageNumber}</Text>
+                            <Text style={styles.folioNumber}>{position}</Text>
                             <View style={styles.folioRule} />
                         </View>
-                        <Text style={styles.folioJuz} numberOfLines={1}>{t('quranPageScreen.juz', { number: juz })}</Text>
+                        <Text style={styles.folioJuz} numberOfLines={1}>
+                            {bySurah ? surahName : t('quranPageScreen.juz', { number: juz })}
+                        </Text>
                     </TouchableOpacity>
 
-                    <TouchableOpacity
-                        style={[styles.iconButton, !hasPrevious && common.disabled]}
-                        disabled={!hasPrevious}
-                        onPress={() => onGoToPage(pageNumber - 1)}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('quranPageScreen.previousPageA11y')}
-                    >
-                        <ChevronRight size={24} color={theme.iconPrimary} />
-                    </TouchableOpacity>
+                    {rightTurn}
                 </View>
 
                 <View style={[styles.side, styles.sideEnd]}>
-                    {!playHidden && (
+                    {onOpenSettings && (
+                        <TouchableOpacity
+                            style={styles.iconButton}
+                            onPress={onOpenSettings}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('mealReader.settings')}
+                        >
+                            <SlidersHorizontal size={20} color={theme.textSecondary} />
+                        </TouchableOpacity>
+                    )}
+                    {play && !play.hidden && (
                         <TouchableOpacity
                             style={styles.playButton}
-                            onPress={onPlay}
+                            onPress={play.onPress}
                             accessibilityRole="button"
-                            accessibilityLabel={t(playing ? 'quranPageScreen.pause' : 'quranPageScreen.playPage')}
+                            accessibilityLabel={t(play.playing ? 'quranPageScreen.pause' : 'quranPageScreen.playPage')}
                         >
-                            {loading ? (
+                            {play.loading ? (
                                 <ActivityIndicator size="small" color={theme.headerText} />
-                            ) : playing ? (
+                            ) : play.playing ? (
                                 <Pause size={18} color={theme.headerText} fill={theme.headerText} />
                             ) : (
                                 <Play size={18} color={theme.headerText} fill={theme.headerText} style={styles.playIcon} />
@@ -150,29 +193,29 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
                     <View style={[common.sheetContainer, { paddingBottom: SPACING.lg + insets.bottom }]}>
                         <View style={common.sheetHandle} />
                         <View style={[common.pickerHeader, styles.sheetHeader]}>
-                            <Text style={common.pickerHeaderTitle}>{t('quranPageScreen.goToPage')}</Text>
+                            <Text style={common.pickerHeaderTitle}>{t(bySurah ? 'quranPageScreen.goToSurah' : 'quranPageScreen.goToPage')}</Text>
                             <TouchableOpacity onPress={closeJump} style={common.pickerCloseButton} accessibilityRole="button" accessibilityLabel={t('quranPageScreen.close')}>
                                 <Text style={common.pickerCloseButtonText}>✕</Text>
                             </TouchableOpacity>
                         </View>
-                        <View style={styles.sheetBody}>
+                        <View style={[styles.sheetBody, bySurah && styles.sheetBodyList]}>
                             <View style={styles.pageField}>
                                 <TextInput
                                     style={styles.pageInput}
-                                    value={pageInput}
-                                    onChangeText={text => setPageInput(text.replace(/[^0-9]/g, ''))}
-                                    onSubmitEditing={submitPage}
+                                    value={numberInput}
+                                    onChangeText={text => setNumberInput(text.replace(/[^0-9]/g, ''))}
+                                    onSubmitEditing={submitNumber}
                                     keyboardType="number-pad"
                                     returnKeyType="go"
                                     maxLength={3}
-                                    placeholder={`1–${TOTAL_MUSHAF_PAGES}`}
+                                    placeholder={`1–${total}`}
                                     placeholderTextColor={theme.textSecondary}
-                                    accessibilityLabel={t('quranPageScreen.pageNumberA11y')}
+                                    accessibilityLabel={t(bySurah ? 'quranPageScreen.surahNumberA11y' : 'quranPageScreen.pageNumberA11y')}
                                 />
                                 <TouchableOpacity
-                                    style={[styles.goButton, !pageInput && common.disabled]}
-                                    disabled={!pageInput}
-                                    onPress={submitPage}
+                                    style={[styles.goButton, !numberInput && common.disabled]}
+                                    disabled={!numberInput}
+                                    onPress={submitNumber}
                                     accessibilityRole="button"
                                     accessibilityLabel={t('quranPageScreen.go')}
                                 >
@@ -180,25 +223,48 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
                                 </TouchableOpacity>
                             </View>
 
-                            <Text style={common.groupLabel}>{t('quranPageScreen.juzTitle')}</Text>
-                            <View style={styles.juzGrid} accessibilityRole="radiogroup">
-                                {JUZ_NUMBERS.map(number => {
-                                    const active = number === juz;
-                                    return (
-                                        <TouchableOpacity
-                                            key={number}
-                                            style={[common.segment, styles.juzCell, active && common.segmentActive]}
-                                            onPress={() => (active ? closeJump() : jumpTo(getJuzStartPage(number)))}
-                                            accessibilityRole="radio"
-                                            accessibilityState={{ selected: active }}
-                                            accessibilityLabel={t('quranPageScreen.juz', { number })}
-                                        >
-                                            <Text style={[common.segmentText, styles.juzText, active && common.segmentTextActive]}>{number}</Text>
-                                            {active && <View style={common.segmentGilding} />}
-                                        </TouchableOpacity>
-                                    );
-                                })}
-                            </View>
+                            {bySurah ? (
+                                <ScrollView style={styles.surahList} accessibilityRole="radiogroup">
+                                    {SURAH_NUMBERS.map(number => {
+                                        const active = number === position;
+                                        return (
+                                            <TouchableOpacity
+                                                key={number}
+                                                style={[common.pickerOption, active && common.pickerOptionSelected]}
+                                                onPress={() => (active ? closeJump() : jumpTo(number))}
+                                                accessibilityRole="radio"
+                                                accessibilityState={{ selected: active }}
+                                            >
+                                                <Text style={[common.text, active && common.textStrong]}>
+                                                    {`${number}. ${getSurahNameByNumber(t, number)}`}
+                                                </Text>
+                                            </TouchableOpacity>
+                                        );
+                                    })}
+                                </ScrollView>
+                            ) : (
+                                <>
+                                    <Text style={common.groupLabel}>{t('quranPageScreen.juzTitle')}</Text>
+                                    <View style={styles.juzGrid} accessibilityRole="radiogroup">
+                                        {JUZ_NUMBERS.map(number => {
+                                            const active = number === juz;
+                                            return (
+                                                <TouchableOpacity
+                                                    key={number}
+                                                    style={[common.segment, styles.juzCell, active && common.segmentActive]}
+                                                    onPress={() => (active ? closeJump() : jumpTo(getJuzStartPage(number)))}
+                                                    accessibilityRole="radio"
+                                                    accessibilityState={{ selected: active }}
+                                                    accessibilityLabel={t('quranPageScreen.juz', { number })}
+                                                >
+                                                    <Text style={[common.segmentText, styles.juzText, active && common.segmentTextActive]}>{number}</Text>
+                                                    {active && <View style={common.segmentGilding} />}
+                                                </TouchableOpacity>
+                                            );
+                                        })}
+                                    </View>
+                                </>
+                            )}
                         </View>
                     </View>
                 </View>

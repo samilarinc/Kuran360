@@ -615,8 +615,6 @@
     "playPage": "Listen to the page",
     "pause": "Pause",
     "loading": "Loading page...",
-    "previousPage": "‹ Previous",
-    "nextPage": "Next ›",
     "decreaseFontSize": "Decrease text size",
     "increaseFontSize": "Increase text size",
     "noTranslation": "None",
@@ -634,6 +632,11 @@
     "pageNumberA11y": "Page number",
     "go": "Go",
     "juzTitle": "Juz",
+    "previousSurahA11y": "Previous surah",
+    "nextSurahA11y": "Next surah",
+    "surahFolioA11y": "Surah {{number}}, {{name}}. Go to a surah",
+    "goToSurah": "Go to surah",
+    "surahNumberA11y": "Surah number",
     "close": "Close"
   },
   "hatimDetailScreen": {

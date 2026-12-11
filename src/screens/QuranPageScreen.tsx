@@ -360,12 +360,14 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
       )}
 
       <MushafPager
-        pageNumber={pageNumber}
-        onGoToPage={goToPage}
-        playHidden={pageInBar}
-        playing={pagePlaying}
-        loading={isReadingThisPage && audioState.isLoading}
-        onPlay={handlePagePlay}
+        position={pageNumber}
+        onGoTo={goToPage}
+        play={{
+          hidden: pageInBar,
+          playing: pagePlaying,
+          loading: isReadingThisPage && audioState.isLoading,
+          onPress: handlePagePlay,
+        }}
         translationLabel={selectedTranslationLabel}
         translationActive={settings.quranPageTranslation !== NO_TRANSLATION_ID}
         onOpenTranslation={() => setTranslationModalVisible(true)}

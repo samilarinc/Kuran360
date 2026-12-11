@@ -611,8 +611,6 @@
     "playPage": "Sayfayı dinle",
     "pause": "Duraklat",
     "loading": "Sayfa yükleniyor...",
-    "previousPage": "‹ Önceki",
-    "nextPage": "Sonraki ›",
     "decreaseFontSize": "Yazıyı küçült",
     "increaseFontSize": "Yazıyı büyüt",
     "noTranslation": "Hiçbiri",
@@ -630,6 +628,11 @@
     "pageNumberA11y": "Sayfa numarası",
     "go": "Git",
     "juzTitle": "Cüz",
+    "previousSurahA11y": "Önceki sure",
+    "nextSurahA11y": "Sonraki sure",
+    "surahFolioA11y": "Sure {{number}}, {{name}}. Sureye git",
+    "goToSurah": "Sureye git",
+    "surahNumberA11y": "Sure numarası",
     "close": "Kapat"
   },
   "hatimDetailScreen": {

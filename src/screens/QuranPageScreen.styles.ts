@@ -78,51 +78,10 @@ export const createStyles = (theme: Theme) => {
     translationFont: {
       fontFamily: TRANSLATION_FONT_FAMILY,
     },
-    mealButton: {
-      paddingVertical: SPACING.sm,
-      borderRadius: RADIUS.md,
-      backgroundColor: theme.cardBackground,
-      borderWidth: 1,
-      borderColor: theme.border,
-      alignItems: 'center',
-    },
-    // Fits a 360-wide phone: previous, the page field with its button, next
-    pagerBar: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      paddingHorizontal: SPACING.md,
-      paddingVertical: SPACING.md,
-      borderTopWidth: 1,
-      borderTopColor: theme.border,
-      backgroundColor: theme.surface,
-    },
-    pagerButton: {
-      paddingHorizontal: SPACING.sm,
-      paddingVertical: SPACING.sm,
-      borderRadius: RADIUS.md,
-      backgroundColor: theme.cardBackground,
-      borderWidth: 1,
-      borderColor: theme.border,
-      minWidth: 80,
-      alignItems: 'center',
-    },
     // The verse being recited
     playingVerse: {
       backgroundColor: theme.primary + '26',
       borderRadius: RADIUS.sm,
-    },
-    pageInput: {
-      borderWidth: 1,
-      borderColor: theme.border,
-      borderRadius: RADIUS.md,
-      paddingHorizontal: SPACING.sm,
-      paddingVertical: SPACING.sm,
-      color: theme.text,
-      backgroundColor: theme.cardBackground,
-      minWidth: 72,
-      textAlign: 'center',
-      fontSize: FONT_SIZES.medium,
     },
   });
 };

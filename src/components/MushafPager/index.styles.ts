@@ -99,7 +99,7 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
     playIcon: {
         marginLeft: 2,
     },
-    // Jump sheet: page number field, then the 30 juz
+    // Jump sheet: page (or surah) number field, then the 30 juz or the 114 surahs
     sheetHeader: {
         paddingTop: SPACING.sm,
         borderBottomColor: theme.border,
@@ -107,6 +107,14 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
     sheetBody: {
         paddingHorizontal: SPACING.md,
         paddingTop: SPACING.md,
+    },
+    // The surah list scrolls inside the sheet's height cap
+    sheetBodyList: {
+        flexShrink: 1,
+    },
+    surahList: {
+        flexGrow: 0,
+        flexShrink: 1,
     },
     pageField: {
         flexDirection: 'row',
