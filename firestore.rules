@@ -225,7 +225,10 @@ service cloud.firestore {
         let before = resource.data.parts[i];
         let after = request.resource.data.parts[i];
         return after == before || (
-          (before.claimedById == null || before.claimedById == request.auth.uid) &&
+          // An unclaimed part may only be claimed: it can't arrive already read or completed
+          (before.claimedById == request.auth.uid
+            || (before.claimedById == null && after.claimedById == request.auth.uid
+              && after.isCompleted == false && after.get('pagesRead', 0) == 0)) &&
           (after.claimedById == null || after.claimedById == request.auth.uid) &&
           after.partNumber == before.partNumber
         );
@@ -243,6 +246,18 @@ service cloud.firestore {
           && partChangeAllowed(28) && partChangeAllowed(29);
       }
 
+      // The hatim's own isCompleted flag must match its parts
+      function allPartsCompleted() {
+        return request.resource.data.parts.size() == 30
+          && request.resource.data.parts[0].isCompleted == true && request.resource.data.parts[1].isCompleted == true && request.resource.data.parts[2].isCompleted == true && request.resource.data.parts[3].isCompleted == true && request.resource.data.parts[4].isCompleted == true
+          && request.resource.data.parts[5].isCompleted == true && request.resource.data.parts[6].isCompleted == true && request.resource.data.parts[7].isCompleted == true && request.resource.data.parts[8].isCompleted == true && request.resource.data.parts[9].isCompleted == true && request.resource.data.parts[10].isCompleted == true && request.resource.data.parts[11].isCompleted == true && request.resource.data.parts[12].isCompleted == true && request.resource.data.parts[13].isCompleted == true && request.resource.data.parts[14].isCompleted == true && request.resource.data.parts[15].isCompleted == true && request.resource.data.parts[16].isCompleted == true && request.resource.data.parts[17].isCompleted == true && request.resource.data.parts[18].isCompleted == true && request.resource.data.parts[19].isCompleted == true && request.resource.data.parts[20].isCompleted == true && request.resource.data.parts[21].isCompleted == true && request.resource.data.parts[22].isCompleted == true && request.resource.data.parts[23].isCompleted == true && request.resource.data.parts[24].isCompleted == true && request.resource.data.parts[25].isCompleted == true && request.resource.data.parts[26].isCompleted == true && request.resource.data.parts[27].isCompleted == true && request.resource.data.parts[28].isCompleted == true && request.resource.data.parts[29].isCompleted == true;
+      }
+
+      function completedFlagHonest() {
+        return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isCompleted'])
+          || request.resource.data.isCompleted == allPartsCompleted();
+      }
+
       allow read: if resource.data.get('isPrivate', false) == false
         || (isSignedIn() && resource.data.creatorId == request.auth.uid)
         || isAdmin();
@@ -255,6 +270,7 @@ service cloud.firestore {
           !resource.data.get('isLocked', false)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parts', 'isCompleted'])
           && onlyOwnPartsChanged()
+          && completedFlagHonest()
         )
       );
       allow delete: if isSignedIn() && (resource.data.creatorId == request.auth.uid || isAdmin());
