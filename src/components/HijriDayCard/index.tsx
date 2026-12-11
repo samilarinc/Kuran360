@@ -87,14 +87,13 @@ export const HijriDayCard: React.FC<HijriDayCardProps> = ({ year, month, day, sp
                         placeholderTextColor={theme.textSecondary}
                         value={draft}
                         onChangeText={setDraft}
-                        onSubmitEditing={submit}
                         multiline
+                        maxLength={2000}
                     />
                     {draft.trim().length > 0 && (
                         <AppButton title={t('hijriCalendar.add')} onPress={submit} size="small" />
                     )}
                 </View>
-                <Text style={styles.hint}>{t('hijriCalendar.savedOnDevice')}</Text>
             </View>
         </View>
     );
@@ -156,5 +155,4 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
         color: theme.text,
         fontSize: FONT_SIZES.medium,
     },
-    hint: { fontSize: FONT_SIZES.small - 2, color: theme.textSecondary },
 });

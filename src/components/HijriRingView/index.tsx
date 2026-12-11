@@ -354,7 +354,7 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
                 eventDetail={special?.night
                     ? t('hijriCalendar.nightStarts', { date: nightStart.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }) })
                     : undefined}
-                siyerEvents={siyerEventsOn(month, day).map(event => ({ id: event.id, label: `${event.title[i18n.language === 'en' ? 'en' : 'tr']} · ${event.year ?? ''}` }))}
+                siyerEvents={siyerEventsOn(month, day).map(event => ({ id: event.id, label: [event.title[i18n.language === 'en' ? 'en' : 'tr'], event.year].filter(Boolean).join(' · ') }))}
                 onOpenSiyer={onOpenSiyer}
                 notesLabel={noteCount ? t('hijriCalendar.noteCount', { count: noteCount }) : t('hijriCalendar.addNote')}
                 onOpenNotes={() => setNotesOpen(true)}
@@ -375,7 +375,7 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
             )}
 
             {!(isCurrentMonth && day === today.d) && (
-                <HijriTodayButton P={P} label={`● ${t('hijriCalendar.today')}`} bottomInset={bottomInset} onPress={goToday} />
+                <HijriTodayButton P={P} label={t('hijriCalendar.today')} accessibilityLabel={t('hijriCalendar.goToToday')} bottomInset={bottomInset} onPress={goToday} />
             )}
 
             <HijriNotesModal
@@ -384,7 +384,7 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
                 height={height}
                 narrow={narrow}
                 dayLabel={toArabicDigits(day)}
-                monthLabel={`${MONTHS_AR[month - 1]}  ${toArabicDigits(year)} هـ`}
+                monthLabel={`${MONTHS_AR[month - 1]} ${toArabicDigits(year)} هـ`}
                 {...dayLabels}
                 notes={notes[noteKey] || []}
                 onAddNote={text => onAddNote(noteKey, text)}

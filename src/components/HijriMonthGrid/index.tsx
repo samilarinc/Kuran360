@@ -122,7 +122,8 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     },
     special: { backgroundColor: theme.accent + '24' },
     today: { backgroundColor: theme.featured },
-    selected: { borderColor: theme.primary },
+    // Gilding shows on both the plain and today's filled cell, in both themes
+    selected: { borderColor: theme.accent },
     hijriDay: {
         fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
         fontSize: FONT_SIZES.medium + 2,

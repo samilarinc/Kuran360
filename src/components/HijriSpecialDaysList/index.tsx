@@ -29,8 +29,9 @@ export const HijriSpecialDaysList: React.FC<HijriSpecialDaysListProps> = ({ year
     return (
         <View style={styles.card}>
             <Text style={styles.heading}>{t('hijriCalendar.specialDaysOfYear', { year })}</Text>
-            {days.map(({ def, month, day, date }, index) => {
-                const left = daysBetween(today, date);
+            {days.map(({ def, month, day, date, startDate }, index) => {
+                // A night counts from its evening, as on the ring
+                const left = daysBetween(today, def.night ? startDate : date);
                 return (
                     <TouchableOpacity
                         key={def.id}

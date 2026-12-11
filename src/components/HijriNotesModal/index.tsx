@@ -79,11 +79,11 @@ export const HijriNotesModal: React.FC<HijriNotesModalProps> = ({
                             onFocus={() => setDraftFocused(true)}
                             onBlur={() => { if (!draft.trim()) setDraftFocused(false); }}
                             multiline
+                            maxLength={2000}
                             textAlignVertical="top"
                         />
                         {(draftFocused || draft.length > 0) && (
                             <View style={s.newNoteFooter}>
-                                <Text style={s.savedHint}>{t('hijriCalendar.savedOnDevice')}</Text>
                                 <TouchableOpacity style={s.addBtn} onPress={add} accessibilityRole="button">
                                     <Text style={s.addBtnTxt}>{`+ ${t('hijriCalendar.add')}`}</Text>
                                 </TouchableOpacity>
@@ -124,8 +124,7 @@ const createStyles = (P: HijriPalette) => StyleSheet.create({
     newNoteBox: { margin: SPACING.md, borderWidth: 1, borderColor: P.line, borderRadius: 10, backgroundColor: `rgba(${P.glowRGB},0.05)`, overflow: 'hidden' },
     newNoteBoxFocused: { borderColor: P.goldSoft },
     textarea: { padding: SPACING.md, color: P.text, fontSize: FONT_SIZES.medium, lineHeight: FONT_SIZES.medium * 1.65, fontFamily: RING_FONT.naskh },
-    newNoteFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: SPACING.md, paddingBottom: SPACING.sm, paddingTop: 4 },
-    savedHint: { fontSize: FONT_SIZES.small - 1, color: P.muted, fontStyle: 'italic', opacity: 0.8, fontFamily: RING_FONT.latin },
+    newNoteFooter: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', paddingHorizontal: SPACING.md, paddingBottom: SPACING.sm, paddingTop: 4 },
     addBtn: { borderWidth: 1, borderColor: P.gold, borderRadius: 6, paddingVertical: 5, paddingHorizontal: SPACING.md },
     addBtnTxt: { fontSize: FONT_SIZES.small, color: P.gold, letterSpacing: 1.5, fontFamily: RING_FONT.latinBold },
     notesList: { maxHeight: 340, paddingHorizontal: SPACING.md, paddingBottom: SPACING.md },

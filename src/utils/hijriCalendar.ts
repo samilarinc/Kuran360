@@ -251,6 +251,8 @@ export interface SpecialDayInYear {
     day: number;
     /** The Gregorian day the calendar marks (local midnight) */
     date: Date;
+    /** Gregorian day it starts on: the evening before `date` for nights, `date` itself otherwise */
+    startDate: Date;
 }
 
 /** All special days of a Hijri year, in date order (for the list on the calendar screen) */
@@ -258,7 +260,8 @@ export function specialDaysOfYear(hy: number): SpecialDayInYear[] {
     return SPECIAL_DAYS.map(def => {
         const jd = specialDayJD(def, hy);
         const [, month, day] = jd2h(jd);
-        return { def, month, day, date: localDate(jd2g(jd)) };
+        const date = localDate(jd2g(jd));
+        return { def, month, day, date, startDate: def.night ? shiftDays(date, -1) : date };
     }).sort((a, b) => a.date.getTime() - b.date.getTime());
 }
 
