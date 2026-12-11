@@ -322,8 +322,4 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         justifyContent: 'center',
         backgroundColor: theme.featuredIconBackground,
     },
-    navHint: {
-        fontSize: FONT_SIZES.small,
-        color: theme.featuredMuted,
-    },
 });

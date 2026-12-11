@@ -925,7 +925,6 @@
     "verseRef": "{{surah}} {{verse}}",
     "attributesIntro": "Allah's attributes describe how we come to know Him. Tap an attribute to see its explanation and a verse that mentions it.",
     "attributesSource": "Grouped as in the common classification of the ilmihal books; explanations are summarized.",
-    "swipeHint": "Swipe to see the others",
     "attributes": {
       "groups": {
         "zati": {

@@ -401,7 +401,6 @@ const PlaqueViewer: React.FC<PlaqueViewerProps> = ({ items, initialIndex, onClos
                 >
                     <ChevronLeft size={24} color={theme.featuredText} />
                 </TouchableOpacity>
-                <Text style={styles.navHint}>{t('esmaulHusna.swipeHint')}</Text>
                 <TouchableOpacity
                     style={[styles.navButton, index === items.length - 1 && { opacity: 0.35 }]}
                     onPress={() => goTo(index + 1)}

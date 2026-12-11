@@ -921,7 +921,6 @@
     "verseRef": "{{surah}} {{verse}}",
     "attributesIntro": "Allah'ın sıfatları, O'nu nasıl tanıdığımızı anlatır. Her sıfata dokunarak açıklamasını ve ilgili ayeti görün.",
     "attributesSource": "Sınıflandırma ilmihal kitaplarındaki yaygın tasnife göredir; açıklamalar özetlenmiştir.",
-    "swipeHint": "Kaydırarak diğerlerine geçin",
     "attributes": {
       "groups": {
         "zati": {
