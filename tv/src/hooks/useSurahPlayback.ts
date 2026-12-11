@@ -107,7 +107,7 @@ export function useSurahPlayback(surahNumber: number, verseCount: number, recite
   }, [current, toggleFrom]);
 
   // A different reciter ends the current recitation; so does leaving the screen
-  React.useEffect(() => () => { runRef.current += 1; releaseAll(); }, [releaseAll, reciterFolder]);
+  React.useEffect(() => stop, [stop, reciterFolder]);
 
   return { current, playing, loading, positionRef, toggleFrom, togglePlayPause, stop };
 }
