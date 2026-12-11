@@ -19,7 +19,7 @@ export interface PersonalHatim {
 const KEY = 'personalHatims.v1';
 
 let hatims: PersonalHatim[] = [];
-let loaded = false;
+let loadPromise: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
 const emit = () => listeners.forEach(listener => listener());
@@ -30,18 +30,19 @@ const persist = (next: PersonalHatim[]) => {
     AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => { });
 };
 
-const load = async () => {
-    if (loaded) return;
-    loaded = true;
-    try {
-        const stored = await AsyncStorage.getItem(KEY);
-        if (stored) {
-            hatims = JSON.parse(stored) as PersonalHatim[];
-            emit();
+const load = (): Promise<void> => {
+    loadPromise ||= (async () => {
+        try {
+            const stored = await AsyncStorage.getItem(KEY);
+            if (stored) {
+                hatims = JSON.parse(stored) as PersonalHatim[];
+                emit();
+            }
+        } catch {
+            // Nothing stored or unreadable: start empty
         }
-    } catch {
-        // Nothing stored or unreadable: start empty
-    }
+    })();
+    return loadPromise;
 };
 
 const subscribe = (listener: () => void) => {
