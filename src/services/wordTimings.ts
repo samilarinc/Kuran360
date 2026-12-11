@@ -4,15 +4,24 @@ import { getWordTimingsUrl } from '@/utils/audioUrls';
 type VerseWordStarts = number[];
 type ReciterWordTimings = Record<string, VerseWordStarts>;
 
-// One download per reciter; a reciter without a timing file (404, or the web app's index.html) stays null
+// One download per reciter; a reciter without a timing file (404, or the web app's index.html) stays null, a failed fetch is retried
 const cache = new Map<string, Promise<ReciterWordTimings | null>>();
 
 const loadReciterTimings = (reciterId: string): Promise<ReciterWordTimings | null> => {
     let pending = cache.get(reciterId);
     if (!pending) {
         pending = fetch(getWordTimingsUrl(reciterId))
-            .then(response => (response.ok ? response.json() : null))
-            .catch(() => null);
+            .then(async response => {
+                if (response.ok) return await response.json().catch(() => null) as ReciterWordTimings | null;
+                // Only a missing file is permanent; a server error may clear up, so let the next call retry
+                if (response.status !== 404) cache.delete(reciterId);
+                return null;
+            })
+            .catch(() => {
+                // Offline or timed out: do not remember the failure
+                cache.delete(reciterId);
+                return null;
+            });
         cache.set(reciterId, pending);
     }
     return pending;
