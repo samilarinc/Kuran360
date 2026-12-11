@@ -20,7 +20,7 @@ const DEFAULT_SETTINGS: AppSettings = {
         'Ali Bulaç Meali'
     ],
     favoriteTranslation: 'Kur\'an Yolu (Diyanet İşleri)',
-    autoplayEnabled: false,
+    autoplayEnabled: true,
     showTransliteration: true,
     showWordTranslations: true,
     inlineWordTranslations: false,
