@@ -14,10 +14,18 @@ interface SiyerHorizontalTimelineProps {
     yearLabel: (event: SiyerEvent) => string;
     periodLabel: (period: SiyerPeriod) => string;
     title: (event: SiyerEvent) => string;
+    /**
+     * full: years, markers and three-line titles; compact: narrower columns with two-line titles, for phones;
+     * strip: years and markers only, a slim band for when the title is shown elsewhere (the journey on a phone)
+     */
+    variant?: 'full' | 'compact' | 'strip';
 }
 
-/** Width of one event's column on the axis */
-const COLUMN = 112;
+/** Width of one event's column on the axis, per variant */
+const COLUMNS = { full: 112, compact: 92, strip: 80 } as const;
+const TITLE_LINES = { full: 3, compact: 2, strip: 0 } as const;
+/** Titles get a set line height, so a clamped title's box ends exactly at its last line */
+const TITLE_LINE = Math.round(FONT_SIZES.small * 1.4);
 const MARKER = 10;
 const MARKER_SELECTED = 15;
 /** Display serif for the years and period names; bundled in fixed weights, so never paired with fontWeight */
@@ -28,9 +36,11 @@ const DISPLAY_BOLD = 'MarkaziText_700Bold';
  * Columns are evenly spaced, not to scale: the eras before and after span centuries.
  */
 export const SiyerHorizontalTimeline: React.FC<SiyerHorizontalTimelineProps> = ({
-    events, selectedId, onSelect, yearLabel, periodLabel, title,
+    events, selectedId, onSelect, yearLabel, periodLabel, title, variant = 'full',
 }) => {
     const styles = useThemedStyles(createStyles);
+    const columnWidth = COLUMNS[variant];
+    const lines = TITLE_LINES[variant];
     const scroll = useRef<ScrollView>(null);
     const [width, setWidth] = useState(0);
     useWebDragScroll(scroll);
@@ -38,17 +48,17 @@ export const SiyerHorizontalTimeline: React.FC<SiyerHorizontalTimelineProps> = (
     useEffect(() => {
         const index = events.findIndex(event => event.id === selectedId);
         if (index < 0 || !width) return;
-        scroll.current?.scrollTo({ x: Math.max(0, index * COLUMN - (width - COLUMN) / 2), animated: true });
-    }, [selectedId, width, events]);
+        scroll.current?.scrollTo({ x: Math.max(0, index * columnWidth - (width - columnWidth) / 2), animated: true });
+    }, [selectedId, width, events, columnWidth]);
 
     return (
-        <View style={styles.frame}>
+        <View style={variant === 'strip' ? undefined : [styles.frame, variant === 'compact' && styles.frameCompact]}>
             <ScrollView
                 ref={scroll}
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
-                contentContainerStyle={styles.content}
+                contentContainerStyle={[styles.content, variant !== 'full' && styles.contentCompact]}
             >
                 {SIYER_PERIODS.map(period => {
                     const inPeriod = events.filter(event => event.period === period);
@@ -69,7 +79,7 @@ export const SiyerHorizontalTimeline: React.FC<SiyerHorizontalTimelineProps> = (
                                     return (
                                         <TouchableOpacity
                                             key={event.id}
-                                            style={styles.column}
+                                            style={[styles.column, { width: columnWidth }]}
                                             onPress={() => onSelect(event)}
                                             accessibilityRole="button"
                                             accessibilityState={{ selected }}
@@ -81,9 +91,14 @@ export const SiyerHorizontalTimeline: React.FC<SiyerHorizontalTimelineProps> = (
                                                 <View style={styles.line} />
                                                 <SiyerMarker size={selected ? MARKER_SELECTED : MARKER} filled={selected} />
                                             </View>
-                                            <Text style={[styles.title, selected && styles.titleSelected]} numberOfLines={3}>
-                                                {title(event)}
-                                            </Text>
+                                            {lines > 0 && (
+                                                <Text
+                                                    style={[styles.title, { height: TITLE_LINE * lines }, selected && styles.titleSelected]}
+                                                    numberOfLines={lines}
+                                                >
+                                                    {title(event)}
+                                                </Text>
+                                            )}
                                         </TouchableOpacity>
                                     );
                                 })}
@@ -103,10 +118,17 @@ const createStyles = (theme: Theme, common: CommonStyles) =>
             borderBottomWidth: 1,
             borderBottomColor: theme.border,
         },
+        frameCompact: {
+            marginTop: SPACING.xs,
+        },
         content: {
             paddingHorizontal: SPACING.md,
             paddingTop: SPACING.sm,
             paddingBottom: SPACING.md,
+        },
+        contentCompact: {
+            paddingTop: SPACING.xs,
+            paddingBottom: SPACING.sm,
         },
         period: {
             flexDirection: 'row',
@@ -142,7 +164,6 @@ const createStyles = (theme: Theme, common: CommonStyles) =>
             flexDirection: 'row',
         },
         column: {
-            width: COLUMN,
             alignItems: 'center',
             paddingHorizontal: SPACING.xs,
         },
@@ -171,9 +192,9 @@ const createStyles = (theme: Theme, common: CommonStyles) =>
         },
         title: {
             ...common.smallText,
+            lineHeight: TITLE_LINE,
             textAlign: 'center',
             marginTop: SPACING.xs,
-            minHeight: FONT_SIZES.small * 1.4 * 3,
         },
         titleSelected: {
             color: theme.text,
