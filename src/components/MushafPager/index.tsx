@@ -124,7 +124,7 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
                         accessibilityRole="button"
                         accessibilityLabel={translationA11y}
                     >
-                        <Languages size={20} color={translationActive ? theme.accent : theme.textSecondary} />
+                        <Languages size={20} color={translationActive ? theme.accent : theme.textSecondary} style={styles.translationIcon} />
                         {wide && (
                             <Text style={[styles.translationText, translationActive && styles.translationTextActive]} numberOfLines={1}>
                                 {translationA11y}

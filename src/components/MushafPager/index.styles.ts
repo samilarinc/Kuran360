@@ -21,11 +21,13 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         paddingHorizontal: SPACING.sm,
         paddingVertical: SPACING.xs,
     },
-    // The two outer slots share the leftover width equally, so the folio stays centered whatever they hold
+    // The two outer slots share the leftover width equally, so the folio stays centered whatever they hold; their
+    // inner padding keeps a long translation name off the page turns
     side: {
         flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
+        paddingHorizontal: SPACING.sm,
     },
     sideEnd: {
         justifyContent: 'flex-end',
@@ -42,10 +44,15 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         justifyContent: 'center',
     },
     translationWide: {
+        flexShrink: 1,
         flexDirection: 'row',
         gap: SPACING.sm,
         paddingHorizontal: SPACING.sm,
         maxWidth: 200,
+    },
+    // Keeps its size while a long translation name is cut short
+    translationIcon: {
+        flexShrink: 0,
     },
     translationText: {
         flexShrink: 1,
