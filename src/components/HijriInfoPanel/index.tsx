@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Platform, LayoutChangeEvent } from 'react-native';
 import { HijriPalette, RING_FONT } from '@/utils/hijriRing';
 import { HijriDayInfoRow } from '@/components/HijriDayInfoRow';
 import { SPACING } from '@/theme';
@@ -25,6 +25,9 @@ interface HijriInfoPanelProps {
     fDayNum: number;
     fSub: number;
     fSmall: number;
+    /** Siyer lines take one line each, when the screen is too short for the full panel */
+    compact?: boolean;
+    onLayout?: (e: LayoutChangeEvent) => void;
 }
 
 /** Grows the rows' touch area to about 44pt without making the panel taller */
@@ -32,12 +35,12 @@ const ROW_HIT_SLOP = { top: 12, bottom: 12, left: 8, right: 8 };
 
 export const HijriInfoPanel: React.FC<HijriInfoPanelProps> = ({
     P, width, dayLabel, weekdayLabel, monthLabel, phaseLabel, gregLabel, eventName, eventDetail, siyerEvents, onOpenSiyer, notesLabel, onOpenNotes,
-    fDayNum, fSub, fSmall,
+    fDayNum, fSub, fSmall, compact, onLayout,
 }) => {
     const s = useMemo(() => createStyles(P), [P]);
 
     return (
-        <View style={[s.panelTR, { width }]}>
+        <View style={[s.panelTR, { width }]} onLayout={onLayout}>
             <View style={s.panelCard}>
                 <HijriDayInfoRow
                     P={P}
@@ -61,7 +64,7 @@ export const HijriInfoPanel: React.FC<HijriInfoPanelProps> = ({
                 )}
                 {siyerEvents?.map(event => (
                     <TouchableOpacity key={event.id} style={s.notesRow} onPress={() => onOpenSiyer?.(event.id)} hitSlop={ROW_HIT_SLOP} accessibilityRole="button">
-                        <Text style={[s.siyerText, { fontSize: fSmall }]} numberOfLines={2}>{event.label}</Text>
+                        <Text style={[s.siyerText, { fontSize: fSmall }]} numberOfLines={compact ? 1 : 2}>{event.label}</Text>
                     </TouchableOpacity>
                 ))}
                 <TouchableOpacity style={s.notesRow} onPress={onOpenNotes} hitSlop={ROW_HIT_SLOP} accessibilityRole="button">

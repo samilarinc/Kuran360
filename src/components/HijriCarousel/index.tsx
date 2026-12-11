@@ -76,6 +76,12 @@ export const HijriCarousel: React.FC<HijriCarouselProps> = ({
         if (arc.label) labelPoint = ringPoint(outerR, ringR - glyphR * 3.6, a2);
     }
 
+    const labelFont = Math.max(11, glyphR * 1.05);
+    const labelBoxW = labelFont * 8;
+    // Each day's touch area fills its slot on the ring without reaching its neighbours
+    const slot = (2 * Math.PI * ringR) / len;
+    const hitSlopFor = (r: number) => Math.max(4, (slot - 2 * r) / 2);
+
     const theta = (e: number) => Math.max(-1.45, Math.min(1.45, e * 0.92));
     const stageStyle = (off: number) => ({
         opacity: dragP.interpolate({ inputRange: DRAG_STOPS, outputRange: DRAG_STOPS.map(p => Math.pow(Math.max(0, Math.cos(theta(off - p))), 1.7)) }),
@@ -119,11 +125,13 @@ export const HijriCarousel: React.FC<HijriCarouselProps> = ({
                                     </Svg>
                                 )}
                                 {labelPoint && (
+                                    // A wide box centred on the point, so the label sizes itself and stays centred whatever its length
                                     <Animated.View pointerEvents="none" style={{
-                                        position: 'absolute', left: labelPoint.x - 40, top: labelPoint.y - 10, width: 80, height: 20,
+                                        position: 'absolute', left: labelPoint.x - labelBoxW / 2, top: labelPoint.y - labelFont,
+                                        width: labelBoxW, height: labelFont * 2,
                                         alignItems: 'center', justifyContent: 'center', transform: [{ rotate: counterRotate }],
                                     }}>
-                                        <Text style={{ color: P.gold, fontSize: Math.max(10, glyphR * 1.05), fontFamily: RING_FONT.latinBold }}>{arc?.label}</Text>
+                                        <Text numberOfLines={1} style={{ color: P.gold, fontSize: labelFont, fontFamily: RING_FONT.latinBold }}>{arc?.label}</Text>
                                     </Animated.View>
                                 )}
                                 {days.map(({ d, lx, ly, shadowX, illum }) => {
@@ -146,6 +154,7 @@ export const HijriCarousel: React.FC<HijriCarouselProps> = ({
                                             hasEvent={dayHasEvent}
                                             hasNote={hasNote(d)}
                                             a11yLabel={dayA11yLabel(d)}
+                                            hitSlop={hitSlopFor(r)}
                                             counterRotate={counterRotate}
                                             pulse={d === pulseDay ? pulse : undefined}
                                             onPress={() => onDayPress(d)}

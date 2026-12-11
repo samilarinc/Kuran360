@@ -5,7 +5,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { HijriStarsBackground } from '@/components/HijriStarsBackground';
 import { HijriBackgroundGlow } from '@/components/HijriBackgroundGlow';
 import { HijriCarousel, RingArc } from '@/components/HijriCarousel';
-import { HijriSideArrows } from '@/components/HijriSideArrows';
+import { HijriSideArrows, SIDE_ARROW_WIDTH } from '@/components/HijriSideArrows';
 import { HijriHeaderPanel } from '@/components/HijriHeaderPanel';
 import { HijriInfoPanel } from '@/components/HijriInfoPanel';
 import { HijriTodayButton } from '@/components/HijriTodayButton';
@@ -91,6 +91,23 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
         return () => loops.forEach(l => l.stop());
     }, [starAnims, reduceMotion]);
 
+    // ── What is near: tonight's or today's special day, and the next one ──────
+    const now = todayDate;
+    const upcoming = useMemo(() => {
+        const soon = specialDaysBetween(now, new Date(now.getFullYear(), now.getMonth() + 13, now.getDate()));
+        const current = soon.find(s => daysBetween(now, s.def.night ? s.startDate : s.date) === 0);
+        const next = soon.find(s => daysBetween(now, s.date) > 0 && s !== current);
+        const withHijri = (s?: typeof soon[number]) => s && { ...s, hijri: jd2h(toDateJD(s.date)) };
+        return { current: withHijri(current), next: withHijri(next) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [now, calendarVersion]);
+
+    const banner = upcoming.current && t(upcoming.current.def.night ? 'hijriCalendar.tonight' : 'hijriCalendar.todayIs', {
+        name: t(`specialDays.names.${upcoming.current.def.id}`),
+    });
+    const pulseDay = upcoming.current && upcoming.current.hijri[0] === year && upcoming.current.hijri[1] === month
+        ? upcoming.current.hijri[2] : undefined;
+
     // ── Sizing, proportional to the shorter side ──────────────────────────────
     const { width, height } = size;
     // The ring lays out above the home indicator
@@ -98,11 +115,7 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
     const vmin = Math.min(width, usableH) / 100;
     const narrow = width < 560;
     const cx = width / 2;
-    const cy = usableH * (narrow ? 0.48 : 0.5);
-    const ringR = 30 * vmin;
-    const moonR = 14.5 * vmin;
-    const glyphR = 2.15 * vmin;
-    const outerR = ringR + glyphR + 6;
+    const len = hMonthLen(year, month);
     // The month (top left) and the day (top right) panels share the width with a gap, even on 360-wide phones
     const panelW = Math.min(Math.max(width * 0.32, 170), 250, (width - SPACING.md * 3) / 2);
     const fTitle = Math.max(22, Math.min(36, 3.8 * vmin));
@@ -110,7 +123,59 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
     const fSmall = Math.max(10, Math.min(13, 1.4 * vmin));
     const fDayNum = Math.max(30, Math.min(46, 4.2 * vmin));
 
-    const len = hMonthLen(year, month);
+    // Days stay big enough to read and tap on small phones; the ring grows to give each its room
+    const glyphR = Math.max(11, Math.min(18, 2.15 * vmin));
+    const pitchR = (len * glyphR * 2.25) / (2 * Math.PI);
+    // Keeps clear of the side arrows
+    const maxRingR = (width - 2 * SIDE_ARROW_WIDTH) / 2;
+    const moonR = 14.5 * vmin;
+
+    // The corner panels, measured: the ring and (on phones) the banner go below them.
+    // Within a month and a size a panel only grows, so picking a special day doesn't make the ring bounce.
+    const layoutKey = `${width}x${usableH}:${year}-${month}`;
+    const panelLatest = useRef({ header: 0, info: 0 });
+    const [panelH, setPanelH] = useState({ key: '', header: 0, info: 0 });
+    const measurePanel = (which: 'header' | 'info') => (e: LayoutChangeEvent) => {
+        const h = Math.ceil(e.nativeEvent.layout.height);
+        panelLatest.current[which] = h;
+        setPanelH(prev => prev.key === layoutKey
+            ? (h > prev[which] ? { ...prev, [which]: h } : prev)
+            : { key: layoutKey, ...panelLatest.current });
+    };
+    const panelsReady = panelH.header > 0 && panelH.info > 0;
+    const panelsBottom = SPACING.md + Math.max(panelH.header, panelH.info);
+    const [bannerBox, setBannerBox] = useState({ width: 0, height: 0 });
+    const bannerH = bannerBox.height || fSub * 1.6;
+    // Below the panels when the screen is too narrow to fit it between them
+    const bannerGap = width - 2 * (panelW + SPACING.md) - 2 * SPACING.sm;
+    const bannerUnderPanels = !!banner && (narrow || bannerBox.width > bannerGap);
+    // Room for the Today and view buttons under the ring
+    const bottomRow = 72;
+
+    const placeRing = (r: number) => {
+        const outer = r + glyphR + 6;
+        const base = usableH * (narrow ? 0.48 : 0.5);
+        const panelsOverRing = cx - outer < SPACING.md + panelW + SPACING.sm;
+        const min = panelsOverRing || bannerUnderPanels
+            ? panelsBottom + (bannerUnderPanels ? SPACING.sm + bannerH : 0) + SPACING.md + outer
+            : 0;
+        const max = usableH - bottomRow - outer;
+        return { outer, cy: Math.min(Math.max(base, min), max), deficit: min - max };
+    };
+    let ringR = Math.min(Math.max(30 * vmin, pitchR), maxRingR);
+    const fullSize = placeRing(ringR);
+    // Too tall for the screen: the ring gives way first, down to the spacing its days need
+    if (fullSize.deficit > 0) ringR = Math.max(Math.min(pitchR, maxRingR), ringR - fullSize.deficit / 2);
+    const { outer: outerR, cy, deficit } = placeRing(ringR);
+    // Last resort: the day panel's Siyer lines shorten to one line each (kept for this size, so it can't flip back and forth)
+    const sizeKey = `${width}x${usableH}`;
+    const [compactKey, setCompactKey] = useState('');
+    const compactPanels = compactKey === sizeKey;
+    useEffect(() => {
+        if (panelsReady && deficit > 0 && !compactPanels) setCompactKey(sizeKey);
+    }, [panelsReady, deficit, compactPanels, sizeKey]);
+    const bannerTop = bannerUnderPanels ? panelsBottom + SPACING.sm : cy - outerR - glyphR * 6 - fSub * 1.6;
+
     const isCurrentMonth = year === today.y && month === today.m;
     // Day 1 at the top; the ring's rotation then brings the selected day up
     const days = useMemo(() => Array.from({ length: len }, (_, i) => {
@@ -142,23 +207,6 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
         if (!sameMonth || reduceMotion) rotation.setValue(next);
         else Animated.timing(rotation, { toValue: next, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
     }, [year, month, day, len, rotation, reduceMotion]);
-
-    // ── What is near: tonight's or today's special day, and the next one ──────
-    const now = todayDate;
-    const upcoming = useMemo(() => {
-        const soon = specialDaysBetween(now, new Date(now.getFullYear(), now.getMonth() + 13, now.getDate()));
-        const current = soon.find(s => daysBetween(now, s.def.night ? s.startDate : s.date) === 0);
-        const next = soon.find(s => daysBetween(now, s.date) > 0 && s !== current);
-        const withHijri = (s?: typeof soon[number]) => s && { ...s, hijri: jd2h(toDateJD(s.date)) };
-        return { current: withHijri(current), next: withHijri(next) };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [now, calendarVersion]);
-
-    const banner = upcoming.current && t(upcoming.current.def.night ? 'hijriCalendar.tonight' : 'hijriCalendar.todayIs', {
-        name: t(`specialDays.names.${upcoming.current.def.id}`),
-    });
-    const pulseDay = upcoming.current && upcoming.current.hijri[0] === year && upcoming.current.hijri[1] === month
-        ? upcoming.current.hijri[2] : undefined;
 
     useEffect(() => {
         if (pulseDay === undefined || reduceMotion) return;
@@ -303,47 +351,65 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
             onLayout={onLayout}
             {...pan.panHandlers}
         >
-            <HijriBackgroundGlow P={P} cx={cx} cy={cy} height={height} ringR={ringR} />
             <HijriStarsBackground P={P} width={width} height={height} starAnims={starAnims} />
-
-            {banner && (
-                <View pointerEvents="none" accessibilityLiveRegion="polite" style={[s.banner, { top: cy - outerR - glyphR * 6 - fSub * 1.6 }]}>
-                    <Text style={[s.bannerText, { fontSize: fSub + 1 }]}>{banner}</Text>
+            {banner && panelsReady && (
+                <View
+                    pointerEvents="none"
+                    accessibilityLiveRegion="polite"
+                    style={[s.banner, { top: bannerTop }]}
+                    onLayout={e => {
+                        const h = Math.ceil(e.nativeEvent.layout.height);
+                        if (h !== bannerBox.height) setBannerBox(prev => ({ ...prev, height: h }));
+                    }}
+                >
+                    <Text
+                        style={[s.bannerText, { fontSize: fSub + 1 }]}
+                        onLayout={e => {
+                            const w = Math.ceil(e.nativeEvent.layout.width);
+                            if (w !== bannerBox.width) setBannerBox(prev => ({ ...prev, width: w }));
+                        }}
+                    >{banner}</Text>
                 </View>
             )}
 
-            <HijriCarousel
-                P={P}
-                dragP={dragP}
-                daysAnim={daysAnim}
-                cx={cx}
-                cy={cy}
-                outerR={outerR}
-                ringR={ringR}
-                moonR={moonR}
-                glyphR={glyphR}
-                vmin={vmin}
-                days={days}
-                selPh={selPhase}
-                sidePhase={offset => {
-                    const [y, m] = addHM(year, month, offset);
-                    return moonPhase(h2jd(y, m, Math.min(15, hMonthLen(y, m))));
-                }}
-                selDay={day}
-                isDayToday={d => isCurrentMonth && d === today.d}
-                hasEvent={d => !!getSpecialDay(year, month, d)}
-                hasNote={d => !!notes[hijriNoteKey(year, month, d)]?.length}
-                dayA11yLabel={dayA11yLabel}
-                rotation={rotation}
-                arc={arc}
-                pulseDay={pulseDay}
-                pulse={pulse}
-                onDayPress={onDayPress}
-                onDayLongPress={setPeekDay}
-                onDayPressOut={() => setPeekDay(null)}
-            />
+            {/* The ring waits for the panels' size, so it appears in place instead of jumping */}
+            {panelsReady && (
+                <>
+                    <HijriBackgroundGlow P={P} cx={cx} cy={cy} height={height} ringR={ringR} />
+                    <HijriCarousel
+                        P={P}
+                        dragP={dragP}
+                        daysAnim={daysAnim}
+                        cx={cx}
+                        cy={cy}
+                        outerR={outerR}
+                        ringR={ringR}
+                        moonR={moonR}
+                        glyphR={glyphR}
+                        vmin={vmin}
+                        days={days}
+                        selPh={selPhase}
+                        sidePhase={offset => {
+                            const [y, m] = addHM(year, month, offset);
+                            return moonPhase(h2jd(y, m, Math.min(15, hMonthLen(y, m))));
+                        }}
+                        selDay={day}
+                        isDayToday={d => isCurrentMonth && d === today.d}
+                        hasEvent={d => !!getSpecialDay(year, month, d)}
+                        hasNote={d => !!notes[hijriNoteKey(year, month, d)]?.length}
+                        dayA11yLabel={dayA11yLabel}
+                        rotation={rotation}
+                        arc={arc}
+                        pulseDay={pulseDay}
+                        pulse={pulse}
+                        onDayPress={onDayPress}
+                        onDayLongPress={setPeekDay}
+                        onDayPressOut={() => setPeekDay(null)}
+                    />
 
-            <HijriSideArrows P={P} cy={cy} ringR={ringR} onPrev={() => turn(-1)} onNext={() => turn(1)} />
+                    <HijriSideArrows P={P} cy={cy} ringR={ringR} onPrev={() => turn(-1)} onNext={() => turn(1)} />
+                </>
+            )}
 
             <HijriHeaderPanel
                 P={P}
@@ -355,6 +421,7 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
                 fTitle={fTitle}
                 fSub={fSub}
                 fSmall={fSmall}
+                onLayout={measurePanel('header')}
             />
 
             <HijriInfoPanel
@@ -370,6 +437,8 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
                 onOpenSiyer={onOpenSiyer}
                 notesLabel={noteCount ? t('hijriCalendar.noteCount', { count: noteCount }) : t('hijriCalendar.addNote')}
                 onOpenNotes={() => setNotesOpen(true)}
+                compact={compactPanels}
+                onLayout={measurePanel('info')}
                 fDayNum={fDayNum}
                 fSub={fSub}
                 fSmall={fSmall}
@@ -414,7 +483,8 @@ const createStyles = (P: HijriPalette) => StyleSheet.create({
         backgroundColor: P.bg,
         ...(Platform.OS === 'web' ? ({ backgroundImage: P.bgRadial } as any) : {}),
     },
-    banner: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 4 },
+    // Above the corner panels when it sits under them on phones
+    banner: { position: 'absolute', left: 0, right: 0, paddingHorizontal: SPACING.md, alignItems: 'center', zIndex: 11 },
     bannerText: { color: P.gold, fontFamily: RING_FONT.latinBold, textAlign: 'center' },
     peekWrap: { position: 'absolute', left: 24, right: 24, alignItems: 'center', zIndex: 12 },
     peek: {

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, Platform } from 'react-native';
+import { View, Text, StyleSheet, Platform, LayoutChangeEvent } from 'react-native';
 import { HijriPalette, RING_FONT } from '@/utils/hijriRing';
 import { SPACING } from '@/theme';
 
@@ -13,15 +13,16 @@ interface HijriHeaderPanelProps {
     fTitle: number;
     fSub: number;
     fSmall: number;
+    onLayout?: (e: LayoutChangeEvent) => void;
 }
 
 export const HijriHeaderPanel: React.FC<HijriHeaderPanelProps> = ({
-    P, width, monthAr, monthLabel, yearLabel, gregRange, fTitle, fSub, fSmall,
+    P, width, monthAr, monthLabel, yearLabel, gregRange, fTitle, fSub, fSmall, onLayout,
 }) => {
     const s = useMemo(() => createStyles(P), [P]);
 
     return (
-        <View style={[s.headerTL, { width }]}>
+        <View style={[s.headerTL, { width }]} onLayout={onLayout}>
             <Text style={[s.hAr, { fontSize: fTitle, lineHeight: fTitle * 1.3 }]}>{monthAr}</Text>
             <Text style={[s.hLa, { fontSize: fSub }]}>{monthLabel} · {yearLabel}</Text>
             <Text style={[s.hGreg, { fontSize: fSmall }]}>{gregRange}</Text>
