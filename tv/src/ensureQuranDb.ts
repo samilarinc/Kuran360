@@ -16,5 +16,9 @@ export async function ensureQuranDb(): Promise<void> {
   const asset = Asset.fromModule(require('../assets/quran.db'));
   await asset.downloadAsync();
   if (!asset.localUri) throw new Error('quran.db asset has no local file');
-  await FileSystem.copyAsync({ from: asset.localUri, to: target });
+  // Copy to a temp name first so a crash mid-copy never leaves a truncated quran.db behind
+  const temp = `${target}.tmp`;
+  await FileSystem.deleteAsync(temp, { idempotent: true });
+  await FileSystem.copyAsync({ from: asset.localUri, to: temp });
+  await FileSystem.moveAsync({ from: temp, to: target });
 }
