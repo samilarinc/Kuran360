@@ -67,7 +67,7 @@ export const HijriDayCard: React.FC<HijriDayCardProps> = ({ year, month, day, sp
             )}
 
             <View style={styles.notes}>
-                {notes.map(note => (
+                {[...notes].reverse().map(note => (
                     <View key={note.id} style={styles.note}>
                         <Text style={styles.noteText} selectable>{note.text}</Text>
                         <TouchableOpacity
