@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, Alert, Platform, StyleSheet } from 'react-native';
+import { View, Text, Alert, Platform, StyleSheet, TouchableOpacity } from 'react-native';
+import { ChevronRight } from 'lucide-react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +22,9 @@ import { checkDeviceSupport, DeviceSupport, getUnsupportedReason, speechModel } 
 import { deleteTopicModel, downloadTopicModel, isTopicModelDownloaded, TOPIC_MODEL_SIZE_MB } from '@/services/topicSearch';
 import { SPACING, Theme } from '@/theme';
 import { DOWNLOAD_KEYS, DownloadTask, useDownloadFinished, useDownloads } from '@/services/downloads';
+import { audioDownloadKey, getReciterUsedBytes, loadOfflineAudio, useAudioQueue, useOfflineAudioVersion } from '@/services/offlineAudio';
+import { DOWNLOADABLE_RECITERS, formatAudioSize } from '@/utils/offlineAudioUnits';
+import { useNavigationHelpers } from '@/contexts/NavigationContext';
 
 interface DataManagementScreenProps {
     navigation: any;
@@ -45,7 +49,7 @@ const confirm = (title: string, message: string, confirmLabel: string, cancelLab
  * and topic search models. Downloads keep running after the user leaves the screen.
  */
 export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navigation, startDataUpdate }) => {
-    const { common } = useTheme();
+    const { common, theme } = useTheme();
     const { t, i18n } = useTranslation();
     const { isDataAvailable, refreshDataAvailability } = useDataAvailability();
     const styles = useThemedStyles(createStyles);
@@ -57,6 +61,10 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
     const [topicModel, setTopicModel] = useState(false);
     const [support, setSupport] = useState<DeviceSupport | null>(null);
     const downloads = useDownloads();
+    const { goToOfflineAudio } = useNavigationHelpers();
+    useOfflineAudioVersion();
+    const audioQueue = useAudioQueue();
+    useEffect(() => { loadOfflineAudio(); }, []);
 
     const editions = TAFSIR_SOURCES.map(source => ({ source, edition: getEdition(source, i18n.language) }));
 
@@ -157,8 +165,15 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
         return reason ? t(`verseFinder.models.unsupported.${reason}`) : null;
     };
 
-    // Sizes of what's on the device: the Quran data, plus each downloaded tafsir and model
-    const usedMb =
+    const audioSizes = DOWNLOADABLE_RECITERS.map(reciter => getReciterUsedBytes(reciter.id));
+    const audioBytes = audioSizes.reduce((sum, bytes) => sum + bytes, 0);
+    const sizeText = (bytes: number) => {
+        const { unit, size } = formatAudioSize(bytes, i18n.language);
+        return t(unit === 'gb' ? 'offlineAudio.sizeGb' : 'offlineAudio.sizeMb', { size });
+    };
+
+    // Sizes of what's on the device: the Quran data, each downloaded tafsir and model, and the reciter downloads
+    const usedMb = Math.round(audioBytes / 1e6) +
         (isDataAvailable ? quranSizeMb ?? 0 : 0) +
         editions.filter(({ edition }) => tafsirs.has(edition)).reduce((sum, { source }) => sum + source.sizeMb, 0) +
         listedModels.filter(m => models.has(m.id)).reduce((sum, m) => sum + m.sizeMb, 0) +
@@ -198,6 +213,37 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                             onUpdate={isDataAvailable && !quranUpToDate ? confirmQuranUpdate : undefined}
                             isLast
                         />
+                    </View>
+                </View>
+
+                <View>
+                    <View style={common.groupHeader}>
+                        <Text style={common.groupHeaderLabel}>{t('offlineAudio.section')}</Text>
+                        {audioBytes > 0 && <Text style={styles.sectionSize}>{sizeText(audioBytes)}</Text>}
+                    </View>
+                    <View style={common.groupCard}>
+                        {DOWNLOADABLE_RECITERS.map((reciter, index) => {
+                            const current = audioQueue.reciterId === reciter.id ? audioQueue.current : null;
+                            const progress = current ? downloads.progressOf(audioDownloadKey(reciter.id, current)) : null;
+                            const used = audioSizes[index];
+                            return (
+                                <TouchableOpacity
+                                    key={reciter.id}
+                                    style={[styles.audioRow, index < DOWNLOADABLE_RECITERS.length - 1 && styles.divider]}
+                                    onPress={() => goToOfflineAudio(reciter.id)}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={t('offlineAudio.openOffline', { name: reciter.name })}
+                                >
+                                    <Text style={[common.text, common.flex1]} numberOfLines={1}>{reciter.name}</Text>
+                                    {progress !== null ? (
+                                        <Text style={styles.audioMeta}>{t('downloadPill.percent', { percent: progress })}</Text>
+                                    ) : used > 0 ? (
+                                        <Text style={styles.audioMeta}>{sizeText(used)}</Text>
+                                    ) : null}
+                                    <ChevronRight size={18} color={theme.textSecondary} />
+                                </TouchableOpacity>
+                            );
+                        })}
                     </View>
                 </View>
 
@@ -280,7 +326,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
     );
 };
 
-const createStyles = (_theme: Theme, common: CommonStyles) => StyleSheet.create({
+const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
     content: {
         padding: SPACING.md,
         gap: SPACING.lg,
@@ -292,6 +338,27 @@ const createStyles = (_theme: Theme, common: CommonStyles) => StyleSheet.create(
         paddingLeft: SPACING.md,
         paddingRight: SPACING.md + ACTION_WIDTH,
         paddingVertical: SPACING.sm + SPACING.xs,
+    },
+    sectionSize: {
+        ...common.smallText,
+        fontWeight: '600',
+        fontVariant: ['tabular-nums'],
+    },
+    audioRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: SPACING.sm,
+        paddingHorizontal: SPACING.md,
+        paddingVertical: SPACING.sm + SPACING.xs,
+    },
+    divider: {
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: theme.border,
+    },
+    audioMeta: {
+        ...common.smallText,
+        color: theme.secondary,
+        fontVariant: ['tabular-nums'],
     },
     // Lined up with the sizes in the rows below
     usedSize: {

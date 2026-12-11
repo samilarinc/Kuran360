@@ -84,8 +84,18 @@ const inUnit = (entry: VerseEntry, unit: AudioUnit) =>
 export const unitVerses = (unit: AudioUnit): VerseRef[] =>
     getVerseTable().filter(entry => inUnit(entry, unit)).map(entry => [entry.surah, entry.verse]);
 
-/** File ids of a unit's verses */
-export const unitFileIds = (unit: AudioUnit): string[] => unitVerses(unit).map(([s, v]) => verseFileId(s, v));
+const fileIdCache = new Map<string, string[]>();
+
+/** File ids of a unit's verses (cached: don't change the returned array) */
+export const unitFileIds = (unit: AudioUnit): string[] => {
+    const key = unitKey(unit);
+    let ids = fileIdCache.get(key);
+    if (!ids) {
+        ids = unitVerses(unit).map(([s, v]) => verseFileId(s, v));
+        fileIdCache.set(key, ids);
+    }
+    return ids;
+};
 
 /** The unit's share of the mushaf's pages (whole mushaf = 1) */
 export const unitPageShare = (unit: AudioUnit): number =>
@@ -175,6 +185,19 @@ export const parseVerseAudioUrl = (url: string): { reciterId: string; fileId: st
 /** Where a downloaded verse file lives on the device: <audio dir>/<reciter id>/<SSSAAA>.mp3 */
 export const localVersePath = (audioDir: string, reciterId: string, fileId: string): string =>
     `${audioDir}${audioDir.endsWith('/') ? '' : '/'}${reciterId}/${fileId}.mp3`;
+
+/** A size for the UI: GB with one decimal from 1 GB, whole MB below (one decimal under 10 MB) */
+export const formatAudioSize = (bytes: number, locale: string): { unit: 'mb' | 'gb'; size: string } => {
+    const format = (value: number) => {
+        try {
+            return value.toLocaleString(locale, { maximumFractionDigits: 1 });
+        } catch {
+            return String(value);
+        }
+    };
+    if (bytes >= 1e9) return { unit: 'gb', size: format(Math.round(bytes / 1e8) / 10) };
+    return { unit: 'mb', size: format(toMb(bytes)) };
+};
 
 /** A size in MB for the UI (one decimal under 10 MB) */
 export const toMb = (bytes: number): number => {

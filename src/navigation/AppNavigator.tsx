@@ -18,6 +18,7 @@ import { SiyerScreen } from '@/screens/SiyerScreen';
 import { SadirvanScreen } from '@/screens/SadirvanScreen';
 import { SadirvanDetailScreen } from '@/screens/SadirvanDetailScreen';
 import { DataManagementScreen } from '@/screens/DataManagementScreen';
+import { OfflineAudioScreen } from '@/screens/OfflineAudioScreen';
 import { DownloadPill } from '@/components/DownloadPill';
 import { HatimScreen } from '@/screens/HatimScreen';
 import { HatimDetailScreen } from '@/screens/HatimDetailScreen';
@@ -131,12 +132,13 @@ export type RootStackParamList = {
   QuranDuas: undefined;
   RootVerses: { root: string };
   BugReports: undefined;
+  OfflineAudio: { reciterId: string };
   Bookmarks: undefined;
   Roadmap: undefined;
 };
 
 type NavigationHistoryItem = {
-  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'Siyer';
+  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'Siyer';
   params?: {
     surah?: Surah;
     verseIndex?: number;
@@ -157,6 +159,7 @@ type NavigationHistoryItem = {
     root?: string;
     duaId?: string;
     startDataUpdate?: boolean;
+    reciterId?: string;
   };
 };
 
@@ -295,6 +298,8 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
         return '/bug-reports';
       case 'DataManagement':
         return '/data';
+      case 'OfflineAudio':
+        return route.params?.reciterId ? `/data/audio/${route.params.reciterId}` : '/data';
       case 'Bookmarks':
         return '/bookmarks';
       case 'Roadmap':
@@ -420,6 +425,11 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
 
     if (pathname === '/data') {
       return { screen: 'DataManagement' };
+    }
+
+    const offlineAudioMatch = pathname.match(/^\/data\/audio\/([\w-]+)$/);
+    if (offlineAudioMatch) {
+      return { screen: 'OfflineAudio', params: { reciterId: offlineAudioMatch[1] } };
     }
 
     if (pathname === '/bookmarks') {
@@ -669,7 +679,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
   }, [user, pendingRedirect, navigateToRoute]);
 
   const navigation = useMemo(() => ({
-    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'Siyer', params?: any) => {
+    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'Siyer', params?: any) => {
       const route: NavigationHistoryItem = { screen, params };
 
       // Auth protection for Hatim screens
@@ -831,6 +841,11 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
     goToDataManagement: () => {
       if (currentRoute.screen !== 'DataManagement') navigateToRoute({ screen: 'DataManagement' }, true);
     },
+    goToOfflineAudio: (reciterId: string) => {
+      if (currentRoute.screen !== 'OfflineAudio' || currentRoute.params?.reciterId !== reciterId) {
+        navigateToRoute({ screen: 'OfflineAudio', params: { reciterId } }, true);
+      }
+    },
     currentEntry: currentRoute,
   };
 
@@ -846,8 +861,8 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
             overlay={
               <>
                 {showResumeButton && <ResumeReadingButton />}
-                {/* The data management page lists the same downloads itself */}
-                {currentRoute.screen !== 'DataManagement' && <DownloadPill />}
+                {/* The data management and offline audio pages show the same downloads themselves */}
+                {currentRoute.screen !== 'DataManagement' && currentRoute.screen !== 'OfflineAudio' && <DownloadPill />}
               </>
             }
           >
@@ -880,6 +895,8 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
               <RandomVerseScreen navigation={navigation} isDataAvailable={isDataAvailable} />
             ) : currentRoute.screen === 'AllTranslations' && currentRoute.params?.verse ? (
               <AllTranslationsScreen navigation={navigation} route={{ params: { verse: currentRoute.params.verse } }} />
+            ) : currentRoute.screen === 'OfflineAudio' && currentRoute.params?.reciterId ? (
+              <OfflineAudioScreen navigation={navigation} reciterId={currentRoute.params.reciterId} />
             ) : currentRoute.screen === 'DataManagement' ? (
               <DataManagementScreen navigation={navigation} startDataUpdate={currentRoute.params?.startDataUpdate} />
             ) : currentRoute.screen === 'Tafsir' ? (

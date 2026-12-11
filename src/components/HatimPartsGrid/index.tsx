@@ -2,10 +2,9 @@ import React from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme, CommonStyles, useThemedStyles } from '@/contexts/ThemeContext';
-import { SPACING, FONT_SIZES, Theme, RADIUS } from '@/theme';
+import { SPACING, FONT_SIZES, Theme } from '@/theme';
 import { HatimPart } from '@/types';
 import { ProgressBar } from '@/components/ProgressBar';
-import { shadow } from '@msarinc/ui';
 
 interface HatimPartsGridProps {
     parts: HatimPart[];
@@ -31,7 +30,7 @@ export const HatimPartsGrid: React.FC<HatimPartsGridProps> = ({
     actionLoading,
     onPartPress,
 }) => {
-    const { theme } = useTheme();
+    const { theme, common } = useTheme();
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
 
@@ -81,7 +80,7 @@ export const HatimPartsGrid: React.FC<HatimPartsGridProps> = ({
                                         height={4}
                                         trackColor={onColor + '33'}
                                         fillColor={onColor}
-                                        style={styles.progressBarBackground}
+                                        style={common.partCellBar}
                                     />
                                 )}
                             </>
@@ -94,7 +93,7 @@ export const HatimPartsGrid: React.FC<HatimPartsGridProps> = ({
     );
 };
 
-const createStyles = (theme: Theme, common: CommonStyles) => {
+const createStyles = (_theme: Theme, common: CommonStyles) => {
 
     return StyleSheet.create({
         gridContainer: {
@@ -107,14 +106,8 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             justifyContent: 'center',
         },
         partItem: {
-            ...common.card,
-            borderRadius: RADIUS.md,
-            borderWidth: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: SPACING.xs,
-            ...shadow({ opacity: 0.1, radius: 2, offset: { width: 0, height: 1 }, elevation: 2 }),
-            borderColor: theme.border,
+            ...common.partCell,
+            marginBottom: SPACING.md,
             marginRight: SPACING.md / 2,
             marginLeft: SPACING.md / 2,
         },
@@ -125,12 +118,6 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
         partClaimant: {
             fontSize: 10,
             marginTop: 4,
-        },
-        progressBarBackground: {
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            right: 0,
         },
     });
 };

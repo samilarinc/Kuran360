@@ -1,5 +1,5 @@
 import {
-    APPROX_RECITER_BYTES, DOWNLOADABLE_RECITERS, downloadedBytes, juzOfVerse, localVersePath, parseUnitKey, parseVerseAudioUrl,
+    APPROX_RECITER_BYTES, DOWNLOADABLE_RECITERS, downloadedBytes, formatAudioSize, juzOfVerse, localVersePath, parseUnitKey, parseVerseAudioUrl,
     parseVerseFileId, unitFileIds, unitFraction, unitKey, unitPageShare, unitSize, unitVerses, verseFileId,
 } from '../../src/utils/offlineAudioUnits';
 
@@ -96,5 +96,11 @@ describe('offline audio units', () => {
         expect(parseVerseAudioUrl('https://everyayah.com/data/Alafasy_128kbps/PageMp3s/Page001.mp3')).toBeNull();
         expect(localVersePath('file:///docs/audio/', 'ea_alafasy', '002255')).toBe('file:///docs/audio/ea_alafasy/002255.mp3');
         expect(localVersePath('file:///docs/audio', 'ea_husary', '001001')).toBe('file:///docs/audio/ea_husary/001001.mp3');
+    });
+
+    it('formats sizes in MB below 1 GB and in GB above', () => {
+        expect(formatAudioSize(412.4e6, 'en')).toEqual({ unit: 'mb', size: '412' });
+        expect(formatAudioSize(2.94e9, 'en')).toEqual({ unit: 'gb', size: '2.9' });
+        expect(formatAudioSize(4.26e6, 'en')).toEqual({ unit: 'mb', size: '4.3' });
     });
 });

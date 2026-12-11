@@ -5,6 +5,7 @@ import { ArrowDownToLine, TriangleAlert } from 'lucide-react-native';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useActiveDownloads } from '@/services/downloads';
+import { reciterOfDownloadKey } from '@/services/offlineAudio';
 import { createStyles } from './index.styles';
 
 // How long a failed download stays flagged in red
@@ -16,6 +17,7 @@ const labelKey = (key: string) => {
     if (key === 'topic') return 'downloadPill.items.topic';
     if (key.startsWith('tafsir:')) return 'downloadPill.items.tafsir';
     if (key.startsWith('translation:')) return 'downloadPill.items.translation';
+    if (key.startsWith('audio:')) return 'downloadPill.items.audio';
     return 'downloadPill.items.model';
 };
 
@@ -27,7 +29,7 @@ export const DownloadPill: React.FC = () => {
     const { t } = useTranslation();
     const { theme } = useTheme();
     const styles = useThemedStyles(createStyles);
-    const { goToDataManagement } = useNavigationHelpers();
+    const { goToDataManagement, goToOfflineAudio } = useNavigationHelpers();
     const { running, failed } = useActiveDownloads(FAILED_VISIBLE_MS);
     const [, rerender] = useReducer((n: number) => n + 1, 0);
 
@@ -46,12 +48,16 @@ export const DownloadPill: React.FC = () => {
         : running.length === 1
             ? t('downloadPill.one', { item: t(labelKey(running[0].key)) })
             : t('downloadPill.many', { count: running.length });
+    // A reciter download opens that reciter's offline page, everything else the data management page
+    const only = running.length === 1 ? running[0] : running.length === 0 && failed.length === 1 ? failed[0] : null;
+    const reciterId = only ? reciterOfDownloadKey(only.key) : null;
+    const open = () => (reciterId ? goToOfflineAudio(reciterId) : goToDataManagement());
     const percent = Math.round(running.reduce((sum, item) => sum + item.progress, 0) / Math.max(running.length, 1));
 
     return (
         <TouchableOpacity
             style={[styles.pill, showFailure && styles.pillFailed]}
-            onPress={goToDataManagement}
+            onPress={open}
             activeOpacity={0.85}
             accessibilityRole="button"
         >

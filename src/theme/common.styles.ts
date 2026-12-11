@@ -286,6 +286,25 @@ export const createCommonStyles = (theme: Theme) => {
             marginTop: SPACING.xs,
         },
 
+        // A numbered tile in a grid of the Quran's parts (hatim juz, offline reciter downloads): empty on the card
+        // color, filled ink green when done, partCellBar along its bottom while under way
+        partCell: {
+            backgroundColor: theme.cardBackground,
+            borderRadius: RADIUS.md,
+            borderWidth: 1,
+            borderColor: theme.border,
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: SPACING.xs,
+            ...SHADOW.sm,
+        },
+        partCellBar: {
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+        },
+
         // Full-width segmented control: the chosen segment is filled ink green with a gilded rule under its label
         segmented: {
             flexDirection: 'row',

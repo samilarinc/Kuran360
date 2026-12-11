@@ -49,6 +49,7 @@ const TITLE_KEYS: Record<string, string> = {
     BugReports: 'screenTitles.bugReports',
     Tafsir: 'screenTitles.tafsir',
     DataManagement: 'screenTitles.dataManagement',
+    OfflineAudio: 'screenTitles.offlineAudio',
     Bookmarks: 'screenTitles.bookmarks',
     Roadmap: 'screenTitles.roadmap',
 };
