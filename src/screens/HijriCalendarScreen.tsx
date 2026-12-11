@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, PanResponder, StyleSheet } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, ChevronLeft, ChevronRight, Orbit } from 'lucide-react-native';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -30,7 +31,8 @@ const VIEW_MODE_KEY = 'hijri-cal-view';
 const SWIPE_DISTANCE = 50;
 
 export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
-    const { theme, isDarkMode } = useTheme();
+    const { theme, isDarkMode, common } = useTheme();
+    const insets = useSafeAreaInsets();
     const { t, i18n } = useTranslation();
     const styles = useThemedStyles(createStyles);
     // The ring view's own night palette, which the floating button takes on over it
@@ -59,12 +61,19 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
     // A new day moves today's Hijri date too
     useEffect(() => { refreshTodayH(); }, [today]);
 
-    const [mode, setMode] = useState<ViewMode>('ring');
+    // Unknown until the saved choice is read, so grid users don't see the ring flash first
+    const [mode, setMode] = useState<ViewMode | null>(null);
+    // A toggle tapped before the read finishes wins over the saved choice
+    const modeTouched = useRef(false);
     useEffect(() => {
-        AsyncStorage.getItem(VIEW_MODE_KEY).then(saved => { if (saved === 'grid' || saved === 'ring') setMode(saved); }).catch(() => { });
+        const apply = (saved: string | null) => {
+            if (!modeTouched.current) setMode(saved === 'grid' ? 'grid' : 'ring');
+        };
+        AsyncStorage.getItem(VIEW_MODE_KEY).then(apply, () => apply(null));
     }, []);
     const toggleMode = () => {
-        const next: ViewMode = mode === 'ring' ? 'grid' : 'ring';
+        modeTouched.current = true;
+        const next: ViewMode = mode === 'grid' ? 'ring' : 'grid';
         setMode(next);
         AsyncStorage.setItem(VIEW_MODE_KEY, next).catch(() => { });
     };
@@ -122,6 +131,7 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
 
             {mode === 'ring' ? (
                 <HijriRingView
+                    bottomInset={insets.bottom}
                     calendarVersion={calendarVersion}
                     todayDate={today}
                     year={view.y}
@@ -136,8 +146,8 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
                     onAddNote={addNote}
                     onDeleteNote={deleteNote}
                 />
-            ) : (
-                <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+            ) : mode === 'grid' ? (
+                <ScrollView contentContainerStyle={[styles.content, { paddingBottom: common.fabClearance.paddingBottom + insets.bottom }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
                     <View style={styles.monthBar}>
                         <TouchableOpacity style={styles.arrow} onPress={() => goMonth(-1)} accessibilityLabel={t('hijriCalendar.previousMonth')}>
                             <ChevronLeft size={24} color={theme.iconPrimary} />
@@ -190,16 +200,20 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
                         onSelect={(m, d) => setView({ y: view.y, m, d })}
                     />
                 </ScrollView>
-            )}
+            ) : null}
 
-            <TouchableOpacity
-                style={[styles.modeButton, mode === 'ring' && { backgroundColor: ringPalette.panel, borderColor: ringPalette.panelBorder }]}
+            {mode && <TouchableOpacity
+                style={[
+                    styles.modeButton,
+                    { bottom: SPACING.lg + insets.bottom },
+                    mode === 'ring' && { backgroundColor: ringPalette.panel, borderColor: ringPalette.panelBorder },
+                ]}
                 onPress={toggleMode}
                 accessibilityRole="button"
                 accessibilityLabel={t(mode === 'ring' ? 'hijriCalendar.showGrid' : 'hijriCalendar.showRing')}
             >
                 <ToggleIcon size={22} color={mode === 'ring' ? ringPalette.gold : theme.featuredIcon} />
-            </TouchableOpacity>
+            </TouchableOpacity>}
         </View>
     );
 };
@@ -211,8 +225,6 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
         maxWidth: 560,
         alignSelf: 'center',
         padding: SPACING.md,
-        // Leaves room under the last card for the floating view button
-        paddingBottom: SPACING.xl + 56,
         gap: SPACING.md,
     },
     monthBar: { flexDirection: 'row', alignItems: 'center' },
@@ -241,7 +253,6 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
     modeButton: {
         position: 'absolute',
         right: SPACING.md,
-        bottom: SPACING.lg,
         width: 48,
         height: 48,
         borderRadius: 24,

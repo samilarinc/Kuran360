@@ -29,6 +29,8 @@ interface HijriRingViewProps {
     todayDate: Date;
     /** Changes when Diyanet's month starts are learned, so the ring redraws on them */
     calendarVersion: number;
+    /** Home indicator height; the ring keeps clear of it */
+    bottomInset: number;
     notes: NotesByDay;
     onSelectDay: (day: number) => void;
     /** Called once the carousel has turned to the next (1) or previous (-1) month */
@@ -51,7 +53,7 @@ const toDateJD = (date: Date) => g2jd(date.getFullYear(), date.getMonth() + 1, d
  * The ring turns so the selected day sits at the top; swiping turns the month like a carousel.
  */
 export const HijriRingView: React.FC<HijriRingViewProps> = ({
-    year, month, day, today, todayDate, calendarVersion, notes, onSelectDay, onMonthChange, onGoToday, onOpenSiyer, onAddNote, onDeleteNote,
+    year, month, day, today, todayDate, calendarVersion, bottomInset, notes, onSelectDay, onMonthChange, onGoToday, onOpenSiyer, onAddNote, onDeleteNote,
 }) => {
     const { isDarkMode } = useTheme();
     const { t, i18n } = useTranslation();
@@ -91,10 +93,12 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
 
     // ── Sizing, proportional to the shorter side ──────────────────────────────
     const { width, height } = size;
-    const vmin = Math.min(width, height) / 100;
+    // The ring lays out above the home indicator
+    const usableH = height - bottomInset;
+    const vmin = Math.min(width, usableH) / 100;
     const narrow = width < 560;
     const cx = width / 2;
-    const cy = height * (narrow ? 0.48 : 0.5);
+    const cy = usableH * (narrow ? 0.48 : 0.5);
     const ringR = 30 * vmin;
     const moonR = 14.5 * vmin;
     const glyphR = 2.15 * vmin;
@@ -371,7 +375,7 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
             )}
 
             {!(isCurrentMonth && day === today.d) && (
-                <HijriTodayButton P={P} label={`● ${t('hijriCalendar.today')}`} onPress={goToday} />
+                <HijriTodayButton P={P} label={`● ${t('hijriCalendar.today')}`} bottomInset={bottomInset} onPress={goToday} />
             )}
 
             <HijriNotesModal
