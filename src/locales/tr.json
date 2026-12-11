@@ -100,6 +100,8 @@
     "speedTitle": "Okuma Hızı",
     "close": "Kapat",
     "speed": "Okuma hızı: {{rate}}x",
+    "optionsTitle": "Dinleme ayarları",
+    "reciter": "Okuyucu",
     "modeLabel": "Sure bitince",
     "modes": {
       "singleVerse": "Tek ayet: ayet bitince dur",
@@ -641,7 +643,8 @@
     "surahFolioA11y": "Sure {{number}}, {{name}}. Sureye git",
     "goToSurah": "Sureye git",
     "surahNumberA11y": "Sure numarası",
-    "close": "Kapat"
+    "close": "Kapat",
+    "readingElsewhereA11y": "Sayfa {{page}} okunuyor, o sayfaya git"
   },
   "hatimDetailScreen": {
     "loadErrorTitle": "Hata",

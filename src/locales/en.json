@@ -100,6 +100,8 @@
     "speedTitle": "Playback Speed",
     "close": "Close",
     "speed": "Playback speed: {{rate}}x",
+    "optionsTitle": "Listening options",
+    "reciter": "Reciter",
     "modeLabel": "At surah end",
     "modes": {
       "singleVerse": "Single verse: stop after this verse",
@@ -645,7 +647,8 @@
     "surahFolioA11y": "Surah {{number}}, {{name}}. Go to a surah",
     "goToSurah": "Go to surah",
     "surahNumberA11y": "Surah number",
-    "close": "Close"
+    "close": "Close",
+    "readingElsewhereA11y": "Page {{page}} is playing, go to it"
   },
   "hatimDetailScreen": {
     "loadErrorTitle": "Error",

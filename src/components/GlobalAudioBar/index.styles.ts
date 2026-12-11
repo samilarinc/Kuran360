@@ -127,8 +127,4 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         paddingHorizontal: SPACING.md,
         paddingTop: SPACING.md,
     },
-    // Seven rates share the row: narrow side padding so 0.75x and 1.25x fit on a phone
-    rateSegment: {
-        paddingHorizontal: 2,
-    },
 });

@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlobalAudioBar } from '../GlobalAudioBar';
 import { useTheme } from '@/contexts/ThemeContext';
 import { StatusAreaProvider } from '@/contexts/StatusAreaContext';
+import { AudioControlsProvider } from '@/contexts/AudioControlsContext';
 
 interface ScreenWrapperProps {
     children: ReactNode;
@@ -22,13 +23,15 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({ children, overlay 
     const [headerColor, setHeaderColor] = useState<string | null>(null);
 
     return (
-        <View style={[common.flex1, { paddingBottom: insets.bottom, backgroundColor: theme.background }]}>
-            <View style={{ height: insets.top, backgroundColor: headerColor ?? theme.headerBackground }} />
-            <View style={common.flex1}>
-                <StatusAreaProvider setColor={setHeaderColor}>{children}</StatusAreaProvider>
-                {overlay}
+        <AudioControlsProvider>
+            <View style={[common.flex1, { paddingBottom: insets.bottom, backgroundColor: theme.background }]}>
+                <View style={{ height: insets.top, backgroundColor: headerColor ?? theme.headerBackground }} />
+                <View style={common.flex1}>
+                    <StatusAreaProvider setColor={setHeaderColor}>{children}</StatusAreaProvider>
+                    {overlay}
+                </View>
+                <GlobalAudioBar />
             </View>
-            <GlobalAudioBar />
-        </View>
+        </AudioControlsProvider>
     );
 };

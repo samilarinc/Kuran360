@@ -10,6 +10,7 @@ import { AppHeader } from '@/components/AppHeader';
 import { LoadingView } from '@/components/LoadingView';
 import { TranslationPickerModal, TranslationPickerOption } from '@/components/TranslationPickerModal';
 import { MushafPager } from '@/components/MushafPager';
+import { AudioOptionsSheet } from '@/components/AudioOptionsSheet';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useGlobalAudio } from '@/contexts/AudioContext';
@@ -125,8 +126,9 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
   });
 
   const pagePlaying = isReadingThisPage && audioState.isPlaying;
-  // The audio bar under the pager already plays this page with its own play button: the pager leaves it to the bar
-  const pageInBar = isReadingThisPage && !!audioState.currentVerse;
+  // The global audio bar steps aside on this screen: the pager is the audio bar, with the rest in a sheet
+  const [audioOptionsVisible, setAudioOptionsVisible] = useState(false);
+  const pageVerseIds = useMemo(() => segments.flatMap(seg => seg.verses.map(v => v.id)), [segments]);
 
   // Follow the recitation: when it moves on from this page to another, turn to that one. Turning pages by hand
   // while it plays elsewhere doesn't pull the reader back.
@@ -387,14 +389,23 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
         position={pageNumber}
         onGoTo={goToPage}
         play={{
-          hidden: pageInBar,
           playing: pagePlaying,
           loading: isReadingThisPage && audioState.isLoading,
           onPress: handlePagePlay,
+          onOpenOptions: () => setAudioOptionsVisible(true),
+          progressVerseIds: isReadingThisPage && playing ? pageVerseIds : null,
+          readingElsewhere: playing && !isReadingThisPage ? readingPage : null,
         }}
         translationLabel={selectedTranslationLabel}
         translationActive={settings.quranPageTranslation !== NO_TRANSLATION_ID}
         onOpenTranslation={() => setTranslationModalVisible(true)}
+      />
+
+      <AudioOptionsSheet
+        visible={audioOptionsVisible}
+        onClose={() => setAudioOptionsVisible(false)}
+        // The modes of the reading that plays, or of the one the play button would start
+        pageModes={playingPage ? true : playing ? false : readWholePages}
       />
 
       {verseMenu.element}

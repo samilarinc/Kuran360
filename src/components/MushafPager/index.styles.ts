@@ -4,13 +4,29 @@ import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 const TAP_SIZE = 44;
 // The page column's measure: on tablets and wide windows the controls stay gathered under the text
 const MAX_WIDTH = 560;
+const PROGRESS_HEIGHT = 2;
+const FOLIO_WIDTH = 88;
 
 export const createStyles = (theme: Theme) => StyleSheet.create({
-    // Quiet: on the page color with one hairline above it, so the audio bar below stays the only filled band
+    // Quiet: on the page color with one hairline above it
     bar: {
         backgroundColor: theme.background,
         borderTopWidth: StyleSheet.hairlineWidth,
         borderTopColor: theme.border,
+    },
+    // While the page is read the hairline gives way to its progress line
+    barReading: {
+        borderTopWidth: 0,
+    },
+    progressTrack: {
+        height: PROGRESS_HEIGHT,
+        backgroundColor: theme.border,
+    },
+    // Fills from the right, the way the page's Arabic is read
+    progressFill: {
+        alignSelf: 'flex-end',
+        height: PROGRESS_HEIGHT,
+        backgroundColor: theme.accent,
     },
     row: {
         flexDirection: 'row',
@@ -20,6 +36,9 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         alignSelf: 'center',
         paddingHorizontal: SPACING.sm,
         paddingVertical: SPACING.xs,
+    },
+    rowNarrow: {
+        paddingHorizontal: SPACING.xs,
     },
     // The two outer slots share the leftover width equally, so the folio stays centered whatever they hold; their
     // inner padding keeps a long translation name off the page turns
@@ -31,6 +50,9 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
     },
     sideEnd: {
         justifyContent: 'flex-end',
+    },
+    sideNarrow: {
+        paddingHorizontal: 0,
     },
     center: {
         flexDirection: 'row',
@@ -65,11 +87,34 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
     },
     // Folio: the page number between two short gilded rules, its juz under it
     folio: {
-        minWidth: 96,
+        minWidth: FOLIO_WIDTH,
         minHeight: TAP_SIZE + SPACING.xs,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    folioButton: {
+        alignSelf: 'stretch',
         paddingHorizontal: SPACING.xs,
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    folioButtonFull: {
+        minHeight: TAP_SIZE + SPACING.xs,
+    },
+    // Another page is being read: a gilded speaker and its number where the juz sits
+    elsewhere: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 3,
+        paddingHorizontal: SPACING.sm,
+        borderRadius: RADIUS.sm,
+    },
+    elsewhereText: {
+        fontSize: 11,
+        lineHeight: 16,
+        fontWeight: '700',
+        color: theme.accent,
+        fontVariant: ['tabular-nums'],
     },
     folioLine: {
         flexDirection: 'row',
@@ -93,6 +138,12 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         fontSize: 11,
         lineHeight: 14,
         color: theme.textSecondary,
+    },
+    optionsButton: {
+        width: TAP_SIZE,
+        height: TAP_SIZE,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     playButton: {
         width: TAP_SIZE,

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, Modal, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronLeft, ChevronRight, Languages, Pause, Play, SlidersHorizontal } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Ellipsis, Languages, Pause, Play, SlidersHorizontal, Volume2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from '@/components/Scrollable';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -9,12 +9,17 @@ import { getJuzForPage, getJuzStartPage, TOTAL_JUZ, TOTAL_MUSHAF_PAGES } from '@
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { SPACING } from '@/theme';
 import { createStyles } from './index.styles';
+import { PageProgressLine } from './PageProgressLine';
 
 // From this window width the translation button names the chosen translation beside its icon
 const WIDE_BREAKPOINT = 600;
+// Below this width the row drops its side padding, so the audio options and play buttons fit beside the turns
+const NARROW_BREAKPOINT = 400;
 const TOTAL_SURAHS = 114;
 const JUZ_NUMBERS = Array.from({ length: TOTAL_JUZ }, (_, i) => i + 1);
 const SURAH_NUMBERS = Array.from({ length: TOTAL_SURAHS }, (_, i) => i + 1);
+// The reading-elsewhere status is a short line; its touch area reaches down to the row's foot
+const ELSEWHERE_HIT_SLOP = { top: 4, bottom: 12, left: 16, right: 16 };
 
 /** What the pager turns through: mushaf pages, or whole surahs */
 export type PagerUnit = 'page' | 'surah';
@@ -31,11 +36,15 @@ interface MushafPagerProps {
     direction?: 'mushaf' | 'book';
     /** The recitation of what is on screen, on the outer right; left out where there is nothing to recite */
     play?: {
-        /** Hidden while the audio bar below already plays this page and shows its play button */
-        hidden: boolean;
         playing: boolean;
         loading: boolean;
         onPress: () => void;
+        /** The audio options sheet: a ⋯ button beside play, and a long press on play */
+        onOpenOptions?: () => void;
+        /** While this page is read: its verse ids in order, and the hairline above becomes its reading progress */
+        progressVerseIds?: string[] | null;
+        /** Another page being read: its number replaces the juz under the folio, tapping it goes there */
+        readingElsewhere?: number | null;
     };
     translationLabel: string;
     translationActive: boolean;
@@ -47,7 +56,8 @@ interface MushafPagerProps {
 /**
  * The reading screens' foot, set like a mushaf's: the folio (page number over its juz, or the surah number over its
  * name) in the middle between the turns, the translation on the outer left and the recitation or the reading
- * settings on the outer right. Tapping the folio opens a sheet to jump to a page or a juz, or to a surah.
+ * settings on the outer right. Tapping the folio opens a sheet to jump to a page or a juz, or to a surah. In the
+ * mushaf page view it is also the audio bar: play, its options, and the page's reading progress along the top.
  */
 export const MushafPager: React.FC<MushafPagerProps> = ({
     position,
@@ -64,7 +74,9 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
     const styles = useThemedStyles(createStyles);
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
-    const wide = useWindowDimensions().width >= WIDE_BREAKPOINT;
+    const width = useWindowDimensions().width;
+    const wide = width >= WIDE_BREAKPOINT;
+    const narrow = width < NARROW_BREAKPOINT;
     const [jumpVisible, setJumpVisible] = useState(false);
     const [numberInput, setNumberInput] = useState('');
 
@@ -75,6 +87,7 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
     const hasPrevious = position > 1;
     const translationA11y = t('quranPageScreen.translationLabel', { translation: translationLabel });
     const surahName = bySurah ? getSurahNameByNumber(t, position) : '';
+    const elsewhere = play?.readingElsewhere && play.readingElsewhere !== position ? play.readingElsewhere : null;
 
     const openJump = () => {
         setNumberInput('');
@@ -115,9 +128,10 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
     const rightTurn = turn(direction === 'mushaf' ? -1 : 1);
 
     return (
-        <View style={styles.bar}>
-            <View style={styles.row}>
-                <View style={styles.side}>
+        <View style={[styles.bar, !!play?.progressVerseIds && styles.barReading]}>
+            {play?.progressVerseIds && <PageProgressLine verseIds={play.progressVerseIds} />}
+            <View style={[styles.row, narrow && styles.rowNarrow]}>
+                <View style={[styles.side, narrow && styles.sideNarrow]}>
                     <TouchableOpacity
                         style={[styles.iconButton, wide && styles.translationWide]}
                         onPress={onOpenTranslation}
@@ -136,28 +150,45 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
                 <View style={styles.center}>
                     {leftTurn}
 
-                    <TouchableOpacity
-                        style={styles.folio}
-                        onPress={openJump}
-                        accessibilityRole="button"
-                        accessibilityLabel={bySurah
-                            ? t('quranPageScreen.surahFolioA11y', { number: position, name: surahName })
-                            : t('quranPageScreen.folioA11y', { page: position, juz })}
-                    >
-                        <View style={styles.folioLine}>
-                            <View style={styles.folioRule} />
-                            <Text style={styles.folioNumber}>{position}</Text>
-                            <View style={styles.folioRule} />
-                        </View>
-                        <Text style={styles.folioJuz} numberOfLines={1}>
-                            {bySurah ? surahName : t('quranPageScreen.juz', { number: juz })}
-                        </Text>
-                    </TouchableOpacity>
+                    <View style={styles.folio}>
+                        <TouchableOpacity
+                            style={[styles.folioButton, !elsewhere && styles.folioButtonFull]}
+                            onPress={openJump}
+                            accessibilityRole="button"
+                            accessibilityLabel={bySurah
+                                ? t('quranPageScreen.surahFolioA11y', { number: position, name: surahName })
+                                : t('quranPageScreen.folioA11y', { page: position, juz })}
+                        >
+                            <View style={styles.folioLine}>
+                                <View style={styles.folioRule} />
+                                <Text style={styles.folioNumber}>{position}</Text>
+                                <View style={styles.folioRule} />
+                            </View>
+                            {!elsewhere && (
+                                <Text style={styles.folioJuz} numberOfLines={1}>
+                                    {bySurah ? surahName : t('quranPageScreen.juz', { number: juz })}
+                                </Text>
+                            )}
+                        </TouchableOpacity>
+                        {elsewhere && (
+                            // The recitation is on another page: its number, a tap away
+                            <TouchableOpacity
+                                style={styles.elsewhere}
+                                onPress={() => onGoTo(elsewhere)}
+                                hitSlop={ELSEWHERE_HIT_SLOP}
+                                accessibilityRole="button"
+                                accessibilityLabel={t('quranPageScreen.readingElsewhereA11y', { page: elsewhere })}
+                            >
+                                <Volume2 size={11} color={theme.accent} />
+                                <Text style={styles.elsewhereText}>{elsewhere}</Text>
+                            </TouchableOpacity>
+                        )}
+                    </View>
 
                     {rightTurn}
                 </View>
 
-                <View style={[styles.side, styles.sideEnd]}>
+                <View style={[styles.side, styles.sideEnd, narrow && styles.sideNarrow]}>
                     {onOpenSettings && (
                         <TouchableOpacity
                             style={styles.iconButton}
@@ -168,10 +199,21 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
                             <SlidersHorizontal size={20} color={theme.textSecondary} />
                         </TouchableOpacity>
                     )}
-                    {play && !play.hidden && (
+                    {play?.onOpenOptions && (
+                        <TouchableOpacity
+                            style={styles.optionsButton}
+                            onPress={play.onOpenOptions}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('audioBar.optionsTitle')}
+                        >
+                            <Ellipsis size={20} color={theme.textSecondary} />
+                        </TouchableOpacity>
+                    )}
+                    {play && (
                         <TouchableOpacity
                             style={styles.playButton}
                             onPress={play.onPress}
+                            onLongPress={play.onOpenOptions}
                             accessibilityRole="button"
                             accessibilityLabel={t(play.playing ? 'quranPageScreen.pause' : 'quranPageScreen.playPage')}
                         >

@@ -1,60 +1,36 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, Modal, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SPACING } from '@/theme';
 import { useTranslation } from 'react-i18next';
-import { CircleDot, SkipForward, Repeat, Repeat1, ListEnd, Play, Pause, Square, LocateFixed, LocateOff, Captions, CaptionsOff, X, type LucideIcon } from 'lucide-react-native';
-import { useSubtitleWindow } from '@/hooks/useSubtitleWindow';
+import { Repeat, Play, Pause, Square, LocateFixed, LocateOff, Captions, CaptionsOff, X } from 'lucide-react-native';
 import { useGlobalAudio } from '@/contexts/AudioContext';
+import { PAGE_PLAY_MODES, PLAY_MODES, useAudioControls } from '@/contexts/AudioControlsContext';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { useRepeatSheet } from '@/contexts/RepeatSheetContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { getSurahNameByNumber } from '@/utils/surahName';
-import { AppSettings } from '@/types';
 import { isSingleListen } from '@/utils/repeatSequence';
+import { PlaybackRateSegments } from '../PlaybackRateSegments';
 import { formatRepeatStatus } from '../RepeatSheet/format';
 import { createStyles } from './index.styles';
 
-type PlayMode = 'singleVerse' | AppSettings['audioPlayMode'];
-
-// Tapping the mode button cycles through these in order. 'singleVerse' is autoplay off;
-// it also sets stopAtEnd because the player applies the end-of-surah mode even without autoplay.
-const PLAY_MODES: { key: PlayMode; Icon: LucideIcon; settings: Partial<AppSettings> }[] = [
-    { key: 'singleVerse', Icon: CircleDot, settings: { autoplayEnabled: false, audioPlayMode: 'stopAtEnd' } },
-    { key: 'nextSurah', Icon: SkipForward, settings: { autoplayEnabled: true, audioPlayMode: 'nextSurah' } },
-    { key: 'loopSurah', Icon: Repeat, settings: { autoplayEnabled: true, audioPlayMode: 'loopSurah' } },
-    { key: 'stopAtEnd', Icon: ListEnd, settings: { autoplayEnabled: true, audioPlayMode: 'stopAtEnd' } },
-    { key: 'loopVerse', Icon: Repeat1, settings: { autoplayEnabled: true, audioPlayMode: 'loopVerse' } },
-];
-
-// While a page is read from continuous page audio the same button cycles these instead (settings.pagePlayMode)
-const PAGE_PLAY_MODES: { key: AppSettings['pagePlayMode']; Icon: LucideIcon }[] = [
-    { key: 'stopAtPage', Icon: CircleDot },
-    { key: 'stopAtSurah', Icon: ListEnd },
-    { key: 'continue', Icon: SkipForward },
-    { key: 'loopPage', Icon: Repeat1 },
-];
-
-// loopVerse repeats regardless of autoplay, so autoplay off only means 'singleVerse' for the other modes
-const getPlayMode = ({ autoplayEnabled, audioPlayMode }: AppSettings): PlayMode =>
-    !autoplayEnabled && audioPlayMode !== 'loopVerse' ? 'singleVerse' : audioPlayMode;
-
-// Chosen from a sheet: seven rates are too many to cycle through with taps
-const PLAYBACK_RATES = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 const HINT_DURATION_MS = 2000;
 const ICON_SIZE = 18;
 // Below this window width the controls move under the title: beside them it keeps only a few dozen px
 const TWO_ROW_BREAKPOINT = 360;
 
 export const GlobalAudioBar: React.FC = () => {
-    const { audioState, togglePlayPause, stop, skip, changePlaybackRate, repeatSession, cancelRepeat } = useGlobalAudio();
+    const { audioState, togglePlayPause, stop, repeatSession, cancelRepeat } = useGlobalAudio();
+    const {
+        title, subtitles, playMode, pagePlayMode, setPlayMode, setPagePlayMode, setPlaybackRate, toggleTracking, goToPlayingVerse,
+    } = useAudioControls();
     const { openRepeatSheet } = useRepeatSheet();
-    const { settings, updateSettings } = useSettings();
+    const { settings } = useSettings();
     const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
     const { t } = useTranslation();
-    const { goToSurahVerse, currentEntry } = useNavigationHelpers();
+    const { currentEntry } = useNavigationHelpers();
 
     // Short explanation shown in place of the verse info after tapping an icon-only button
     const [hint, setHint] = useState<string | null>(null);
@@ -71,8 +47,8 @@ export const GlobalAudioBar: React.FC = () => {
     // A page being read follows the page modes, verse by verse playback the verse modes
     const readingPage = !!audioState.page;
     const currentModeIndex = readingPage
-        ? Math.max(0, PAGE_PLAY_MODES.findIndex(m => m.key === settings.pagePlayMode))
-        : Math.max(0, PLAY_MODES.findIndex(m => m.key === getPlayMode(settings)));
+        ? Math.max(0, PAGE_PLAY_MODES.findIndex(m => m.key === pagePlayMode))
+        : Math.max(0, PLAY_MODES.findIndex(m => m.key === playMode));
     const currentMode = readingPage
         ? { Icon: PAGE_PLAY_MODES[currentModeIndex].Icon, label: t(`audioBar.pageModes.${PAGE_PLAY_MODES[currentModeIndex].key}`) }
         : { Icon: PLAY_MODES[currentModeIndex].Icon, label: t(`audioBar.modes.${PLAY_MODES[currentModeIndex].key}`) };
@@ -80,64 +56,36 @@ export const GlobalAudioBar: React.FC = () => {
     const handleCyclePlayMode = useCallback(() => {
         if (readingPage) {
             const next = PAGE_PLAY_MODES[(currentModeIndex + 1) % PAGE_PLAY_MODES.length];
-            updateSettings({ pagePlayMode: next.key });
+            setPagePlayMode(next.key);
             showHint(t(`audioBar.pageModes.${next.key}`));
             return;
         }
         const next = PLAY_MODES[(currentModeIndex + 1) % PLAY_MODES.length];
-        updateSettings(next.settings);
+        setPlayMode(next.key);
         showHint(t(`audioBar.modes.${next.key}`));
-    }, [readingPage, currentModeIndex, updateSettings, showHint, t]);
+    }, [readingPage, currentModeIndex, setPlayMode, setPagePlayMode, showHint, t]);
 
     const [rateSheetVisible, setRateSheetVisible] = useState(false);
     const insets = useSafeAreaInsets();
     const twoRows = useWindowDimensions().width < TWO_ROW_BREAKPOINT;
     const handlePlaybackRateChange = useCallback(async (rate: number) => {
         setRateSheetVisible(false);
-        updateSettings({ playbackRate: rate });
-        await changePlaybackRate(rate);
-    }, [updateSettings, changePlaybackRate]);
+        await setPlaybackRate(rate);
+    }, [setPlaybackRate]);
 
     const handleTrackingToggle = useCallback(async () => {
-        const enabled = !settings.audioTrackingEnabled;
-        updateSettings({ audioTrackingEnabled: enabled });
+        const enabled = await toggleTracking();
         showHint(t(enabled ? 'audioBar.trackingOn' : 'audioBar.trackingOff'));
-        // When enabling tracking, jump to the currently playing verse. The page view stays and turns to the page
-        // being read itself.
-        if (enabled && audioState.currentVerse && (currentEntry as { screen?: string }).screen !== 'QuranPage') {
-            await goToSurahVerse(audioState.currentVerse.surahNumber, audioState.currentVerse.number - 1);
-        }
-    }, [settings.audioTrackingEnabled, updateSettings, showHint, t, audioState.currentVerse, goToSurahVerse, currentEntry]);
+    }, [toggleTracking, showHint, t]);
 
-    const verse = audioState.currentVerse;
-    const handleGoToVerse = useCallback(() => {
-        if (verse) goToSurahVerse(verse.surahNumber, verse.number - 1);
-    }, [verse, goToSurahVerse]);
-    // A whole-page recording names its page, and the verse being read once that is known
-    const page = audioState.page;
-    const title = useMemo(() => {
-        if (!verse) return '';
-        const verseTitle = `${getSurahNameByNumber(t, verse.surahNumber)} · ${t('audioBar.verse', { number: verse.number })}`;
-        if (!page) return verseTitle;
-        const pageTitle = t('audioBar.page', { number: page.number });
-        return page.verseKnown ? `${pageTitle} · ${verseTitle}` : pageTitle;
-    }, [verse, page, t]);
-    const translation = verse ? verse.allTranslations?.[settings.favoriteTranslation] || verse.translation || '' : '';
-    const subtitles = useSubtitleWindow({
-        verse, title, translation, theme,
-        // Loading the next verse counts as playing, so the window's play/pause doesn't flicker between verses
-        isPlaying: audioState.isPlaying || audioState.isLoading,
-        autoOpen: settings.autoPipEnabled,
-        onPlayPause: togglePlayPause,
-        onStop: stop,
-        onSkip: skip,
-    });
     const handleSubtitlesToggle = useCallback(() => {
         if (!subtitles.isOpen) showHint(t('audioBar.subtitlesOn'));
         subtitles.toggle();
     }, [subtitles, showHint, t]);
 
-    if (!verse) {
+    const verse = audioState.currentVerse;
+    // The mushaf page view carries its own audio controls in its foot (MushafPager), so the bar steps aside there
+    if (!verse || (currentEntry as { screen?: string }).screen === 'QuranPage') {
         return null;
     }
 
@@ -174,7 +122,7 @@ export const GlobalAudioBar: React.FC = () => {
             <View style={[styles.audioBar, twoRows && styles.audioBarTwoRows]}>
                 <TouchableOpacity
                     style={[styles.info, twoRows && styles.infoTwoRows]}
-                    onPress={handleGoToVerse}
+                    onPress={goToPlayingVerse}
                     accessibilityRole="button"
                     accessibilityLabel={t('audioBar.goToVerse', { title })}
                 >
@@ -272,23 +220,7 @@ export const GlobalAudioBar: React.FC = () => {
                                 </TouchableOpacity>
                             </View>
                             <View style={styles.rateSheetBody}>
-                                <View style={common.segmented} accessibilityRole="radiogroup">
-                                    {PLAYBACK_RATES.map(rate => {
-                                        const active = rate === settings.playbackRate;
-                                        return (
-                                            <TouchableOpacity
-                                                key={rate}
-                                                style={[common.segment, styles.rateSegment, active && common.segmentActive]}
-                                                onPress={() => handlePlaybackRateChange(rate)}
-                                                accessibilityRole="radio"
-                                                accessibilityState={{ selected: active }}
-                                            >
-                                                <Text style={[common.segmentText, active && common.segmentTextActive]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{rate}x</Text>
-                                                {active && <View style={common.segmentGilding} />}
-                                            </TouchableOpacity>
-                                        );
-                                    })}
-                                </View>
+                                <PlaybackRateSegments rate={settings.playbackRate} onSelect={handlePlaybackRateChange} />
                             </View>
                         </View>
                     </View>
