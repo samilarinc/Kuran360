@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Theme, SPACING, RADIUS, FONT_SIZES } from '@/theme';
+import { Theme, SPACING, RADIUS, FONT_SIZES, LINE_HEIGHTS } from '@/theme';
 import type { CommonStyles } from '@/contexts/ThemeContext';
 
 export const createStyles = (theme: Theme, common: CommonStyles) =>
@@ -67,7 +67,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             backgroundColor: 'rgba(0,0,0,0.75)',
         },
         kindText: {
-            fontSize: 13,
+            fontSize: FONT_SIZES.small,
             fontWeight: '700',
             color: '#fff',
             fontVariant: ['tabular-nums'],
@@ -118,7 +118,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         resumeTitle: {
             fontSize: FONT_SIZES.large,
             fontWeight: '700',
-            lineHeight: 26,
+            lineHeight: LINE_HEIGHTS.large,
             color: theme.featuredText,
         },
         resumePlaceRow: {
@@ -128,7 +128,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             marginTop: 2,
         },
         resumePlace: {
-            fontSize: FONT_SIZES.small + 1,
+            fontSize: FONT_SIZES.medium,
             fontWeight: '600',
             fontVariant: ['tabular-nums'],
             color: theme.featuredIcon,
@@ -178,7 +178,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             alignItems: 'center',
         },
         adderOpenText: {
-            fontSize: 15,
+            fontSize: FONT_SIZES.medium,
             fontWeight: '600',
             color: theme.iconPrimary,
         },

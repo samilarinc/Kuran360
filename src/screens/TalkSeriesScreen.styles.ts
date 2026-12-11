@@ -1,6 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Theme, SPACING, RADIUS, FONT_SIZES } from '@/theme';
-import { TRANSLATION_FONT_FAMILY } from '@/constants/fonts';
+import { Theme, SPACING, RADIUS, FONT_SIZES, LINE_HEIGHTS } from '@/theme';
 import type { CommonStyles } from '@/contexts/ThemeContext';
 
 /** The notebook's margin, wide enough for 1:23:45 */
@@ -52,7 +51,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         },
         blockedText: {
             fontSize: FONT_SIZES.medium,
-            lineHeight: 22,
+            lineHeight: LINE_HEIGHTS.medium,
             fontWeight: '600',
             textAlign: 'center',
             color: '#fff',
@@ -67,7 +66,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             backgroundColor: theme.featured,
         },
         blockedButtonText: {
-            fontSize: 15,
+            fontSize: FONT_SIZES.medium,
             fontWeight: '600',
             color: theme.featuredText,
         },
@@ -85,14 +84,15 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         videoTitle: {
             fontSize: FONT_SIZES.large,
             fontWeight: '700',
-            lineHeight: 26,
+            lineHeight: LINE_HEIGHTS.large,
             color: theme.featuredText,
         },
         actions: {
             flexDirection: 'row',
             flexWrap: 'wrap',
             gap: SPACING.sm,
-            marginTop: SPACING.sm,
+            // A clear step down from the title before the buttons
+            marginTop: SPACING.md,
         },
         chip: {
             flexDirection: 'row',
@@ -134,7 +134,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         },
         margin: {
             width: MARGIN_WIDTH,
-            paddingTop: SPACING.sm + 3,
+            paddingTop: SPACING.sm + SPACING.xs,
             paddingRight: SPACING.sm,
             alignItems: 'flex-end',
         },
@@ -173,15 +173,13 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             borderLeftColor: theme.accent,
             paddingLeft: SPACING.md - 1.5,
         },
+        // The notes are written in the app's reading serif, like a translation
         noteText: {
+            ...common.mealText,
             flex: 1,
-            fontFamily: TRANSLATION_FONT_FAMILY,
-            fontSize: 16,
-            lineHeight: 25,
-            color: theme.text,
         },
         noteDelete: {
-            paddingTop: 4,
+            paddingTop: SPACING.xs + 1,
         },
         // The writing line keeps its ruled line, like the notes above it
         composer: {
@@ -199,10 +197,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             minHeight: 40,
             maxHeight: 140,
             paddingVertical: SPACING.xs,
-            fontFamily: TRANSLATION_FONT_FAMILY,
-            fontSize: 16,
-            lineHeight: 24,
-            color: theme.text,
+            ...common.mealText,
         },
         noteAdd: {
             width: 40,
@@ -213,8 +208,8 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             backgroundColor: theme.featured,
         },
         seriesName: {
-            fontSize: FONT_SIZES.small + 1,
-            lineHeight: 19,
+            fontSize: FONT_SIZES.small,
+            lineHeight: LINE_HEIGHTS.small,
             color: theme.featuredMuted,
         },
         // The playlist's total progress, as the header of its episode card
@@ -236,11 +231,14 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             fontVariant: ['tabular-nums'],
         },
         progressText: {
-            fontSize: FONT_SIZES.small + 1,
+            fontSize: FONT_SIZES.small,
+            lineHeight: LINE_HEIGHTS.small,
+            fontWeight: '600',
             color: theme.text,
         },
         progressLeft: {
-            fontSize: FONT_SIZES.small + 1,
+            fontSize: FONT_SIZES.small,
+            lineHeight: LINE_HEIGHTS.small,
             color: theme.textSecondary,
         },
         progressBar: {

@@ -165,6 +165,13 @@ export const FONT_SIZES = {
     translation: 16,
 } as const;
 
+/** Line heights for the sans sizes in FONT_SIZES: 1.5 for small and body text, 1.4 for titles */
+export const LINE_HEIGHTS = {
+    small: 18,
+    medium: 24,
+    large: 28,
+} as const;
+
 // Tafsir accent: the verse's tafsir button, the main menu entry and the settings section
 export const TAFSIR_COLOR = '#0EA5E9';
 
