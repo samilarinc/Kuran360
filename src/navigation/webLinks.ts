@@ -76,16 +76,10 @@ export const keepNativeContextMenu = (event: any): boolean => {
     return !!selection && !selection.isCollapsed && !!selection.toString().trim();
 };
 
-const PRESSABLE = '[role="button"],[role="link"],[tabindex="0"]';
-// Controls that change something in place rather than open a screen: a right click must not press them
-const IN_PLACE = '[role="switch"],[role="checkbox"],[role="radio"],[role="tab"],[role="slider"],[role="menuitem"],[aria-pressed],[aria-checked],[aria-selected]';
-
-const pressableAt = (target: any) => {
-    const element = target?.closest?.(PRESSABLE);
-    return element && !element.matches(IN_PLACE) ? element : null;
-};
-
 const SCREEN_LINK = '[data-screen-link]';
+
+// Only elements marked as screen links are replayed: a middle click on a play button must not press it
+const screenLinkAt = (target: any) => target?.closest?.(SCREEN_LINK) ?? null;
 
 /**
  * Spread on a pressable whose press only opens a screen (a menu tile, a list row): a right click on it then offers
@@ -126,24 +120,24 @@ export const listenForWebLinkClicks = () => {
         }, 0);
     };
     const onClick = (event: any) => {
-        if ((event.ctrlKey || event.metaKey) && event.button === 0 && pressableAt(event.target)) raiseNewTab();
+        if ((event.ctrlKey || event.metaKey) && event.button === 0 && screenLinkAt(event.target)) raiseNewTab();
     };
-    // Pressables only answer the primary button, so a middle click is replayed as a plain click
+    // Pressables only answer the primary button, so a middle click on a screen link is replayed as a plain click
     const onAuxClick = (event: any) => {
-        const element = event.button === 1 && pressableAt(event.target);
+        const element = event.button === 1 && screenLinkAt(event.target);
         if (!element) return;
         event.preventDefault();
         raiseNewTab();
-        replayClick(event.target);
+        replayClick(element);
     };
     // Without this the browser starts autoscroll on a middle press
     const onMouseDown = (event: any) => {
-        if (event.button === 1 && pressableAt(event.target)) event.preventDefault();
+        if (event.button === 1 && screenLinkAt(event.target)) event.preventDefault();
     };
     // Bubble phase: a verse's own menu (or any other handler) that already took the event wins
     const onContextMenu = (event: any) => {
         if (event.defaultPrevented || !linkMenuListener || keepNativeContextMenu(event)) return;
-        const element = event.target?.closest?.(SCREEN_LINK);
+        const element = screenLinkAt(event.target);
         if (!element) return;
         const url = captureNavigation(() => replayClick(element));
         if (!url) return;
