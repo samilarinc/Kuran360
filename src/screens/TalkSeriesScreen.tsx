@@ -313,9 +313,9 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
     // The series' videos
     const episodes = isPlaylist && (
         <>
-            <View style={styles.listHeader}>
-                <Text style={[common.groupLabel, common.flex1]}>{t('talks.episodes')}</Text>
-                <TouchableOpacity onPress={refresh} disabled={refreshing} style={styles.refresh} accessibilityRole="button" accessibilityLabel={t('talks.refresh')}>
+            <View style={common.groupHeader}>
+                <Text style={common.groupHeaderLabel}>{t('talks.episodes')}</Text>
+                <TouchableOpacity onPress={refresh} disabled={refreshing} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('talks.refresh')}>
                     {refreshing ? <ActivityIndicator size="small" color={theme.primary} /> : <RefreshCw size={16} color={theme.primary} />}
                 </TouchableOpacity>
             </View>

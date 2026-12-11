@@ -182,10 +182,10 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                     </TouchableOpacity>
                 ) : (
                 <View style={common.mbLg}>
-                    <View style={styles.shortcutsHeader}>
-                        <Text style={common.groupLabel}>{shortcuts.auto ? t('shortcuts.autoTitle') : t('shortcuts.title')}</Text>
+                    <View style={common.groupHeader}>
+                        <Text style={common.groupHeaderLabel}>{shortcuts.auto ? t('shortcuts.autoTitle') : t('shortcuts.title')}</Text>
                         <TouchableOpacity onPress={() => setShortcutsSheetOpen(true)} accessibilityRole="button" hitSlop={8}>
-                            <Text style={styles.shortcutsEdit}>{t('shortcuts.edit')}</Text>
+                            <Text style={common.groupHeaderAction}>{t('shortcuts.edit')}</Text>
                         </TouchableOpacity>
                     </View>
                     {(

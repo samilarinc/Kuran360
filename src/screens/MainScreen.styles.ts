@@ -49,19 +49,6 @@ export const createStyles = (theme: Theme, _common: CommonStyles) => {
             marginRight: SPACING.md,
         },
         // Shortcuts: pinned or most-opened tools, four to a row as small icon tiles
-        shortcutsHeader: {
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-        },
-        shortcutsEdit: {
-            fontSize: FONT_SIZES.small + 1,
-            fontWeight: '600',
-            color: theme.iconPrimary,
-            paddingHorizontal: SPACING.xs,
-            paddingVertical: SPACING.xs,
-            marginBottom: SPACING.sm,
-        },
         shortcutsGrid: {
             flexDirection: 'row',
             flexWrap: 'wrap',

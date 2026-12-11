@@ -287,14 +287,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             borderWidth: 1,
             borderColor: theme.primary,
         },
-        listHeader: {
-            flexDirection: 'row',
-            alignItems: 'center',
-        },
-        refresh: {
-            padding: SPACING.xs,
-            marginBottom: SPACING.sm,
-        },
         partial: {
             ...common.smallText,
             marginBottom: SPACING.sm,
