@@ -1817,6 +1817,9 @@
       {
         "date": "11 Aralık 2026",
         "bullets": [
+          "Sayfa okumasında oynatma tuşu sayfa modlarını değiştiriyor: sayfa sonunda dur, sure sonunda dur, devam et, sayfayı tekrarla",
+          "Yasser ed-Devsari'nin sure kayıtlarından sayfa okuması: ayetleri takip ediyor, sayfaları kesintisiz çeviriyor",
+          "Çevrimdışı indirmeler: okuyucu başına cüz ve sure indirme sayfası, okuyucu seçicide indirme işaretleri, sure ekranında indirme düğmesi",
           "Sayfa görünümünde kesintisiz sayfa okuması: EveryAyah hafızlarıyla sayfa tek parça çalıyor, okunan ayet vurgulanıyor",
           "Siyer telefonda okunaklı: olay metni harita üstünde çekilip açılan bir panelde, geniş ekranda harita ile metin yan yana",
           "Kandil sayfası mevsim dışında da gecenin bir sonraki tarihini gösteriyor",

@@ -1821,6 +1821,9 @@
       {
         "date": "December 11, 2026",
         "bullets": [
+          "The play button in page reading cycles page modes: stop at page end, stop at surah end, continue, repeat page",
+          "Page reading from Yasser's surah recordings: follows the verses and turns pages without gaps",
+          "Offline downloads: per-reciter page with juz and surah grids, download marks in the reciter picker, a download button on the surah screen",
           "Continuous page reading in the page view: EveryAyah reciters play the whole page and the verse being read is highlighted",
           "Siyer reads well on phones: the event text sits in a sheet over the map; map and text side by side on wide screens",
           "Kandil pages show the next date of the night out of season too",
