@@ -66,6 +66,8 @@ import { rootToSlug, slugToRoot } from '@/utils/arabicText';
 import { NavigationProvider } from '@/contexts/NavigationContext';
 import { LoadingView } from '@/components/LoadingView';
 import { getDocumentTitle } from './documentTitle';
+import { isCapturingNavigation, isNavigationTakenOver, listenForWebLinkClicks, takeOverNavigation } from './webLinks';
+import { WebLinkMenu } from '@/components/ContextMenu/WebLinkMenu';
 import { useTranslation } from 'react-i18next';
 
 // Safe window access for web platform
@@ -163,46 +165,8 @@ type NavigationHistoryItem = {
   };
 };
 
-/** Set while a middle or Ctrl/Cmd click is being handled, so the navigation it causes opens a new tab */
-let newTabClick = false;
-
-/**
- * Lets a middle click, or a click with Ctrl/Cmd held, open a pressable's screen in a new browser tab. Pressables only
- * answer the primary button, so a middle click is replayed on its target as a plain click with the flag raised.
- */
-const listenForNewTabClicks = () => {
-  const doc = (globalThis as any).document;
-  if (Platform.OS !== 'web' || !doc) return () => { };
-  const pressable = (target: any) => target?.closest?.('[role="button"],[role="link"],[tabindex="0"]');
-  const raise = () => {
-    newTabClick = true;
-    setTimeout(() => { newTabClick = false; }, 0);
-  };
-  const onClick = (event: any) => {
-    if ((event.ctrlKey || event.metaKey) && event.button === 0 && pressable(event.target)) raise();
-  };
-  const onAuxClick = (event: any) => {
-    if (event.button !== 1 || !pressable(event.target)) return;
-    event.preventDefault();
-    raise();
-    event.target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-  };
-  // Without this the browser starts autoscroll on a middle press
-  const onMouseDown = (event: any) => {
-    if (event.button === 1 && pressable(event.target)) event.preventDefault();
-  };
-  doc.addEventListener('click', onClick, true);
-  doc.addEventListener('auxclick', onAuxClick, true);
-  doc.addEventListener('mousedown', onMouseDown, true);
-  return () => {
-    doc.removeEventListener('click', onClick, true);
-    doc.removeEventListener('auxclick', onAuxClick, true);
-    doc.removeEventListener('mousedown', onMouseDown, true);
-  };
-};
-
 export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAvailable }) => {
-  useEffect(listenForNewTabClicks, []);
+  useEffect(listenForWebLinkClicks, []);
 
   const { t } = useTranslation();
   const [navigationHistory, setNavigationHistory] = useState<NavigationHistoryItem[]>([
@@ -612,14 +576,11 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
   }, [buildUrl]);
 
   const navigateToRoute = useCallback((route: NavigationHistoryItem, addToHistory: boolean = true) => {
-    // A middle or Ctrl/Cmd click opens the screen in a new tab when it has an address of its own
-    if (addToHistory && newTabClick && Platform.OS === 'web') {
+    // A middle or Ctrl/Cmd click opens the screen in a new tab when it has an address of its own, and a right click
+    // only records where it would go (see webLinks)
+    if (Platform.OS === 'web') {
       const url = buildUrl(route);
-      if (url !== '/' || route.screen === 'Main') {
-        newTabClick = false;
-        getWindow()?.open(url, '_blank', 'noopener');
-        return;
-      }
+      if (takeOverNavigation(url !== '/' || route.screen === 'Main' ? url : null, addToHistory)) return;
     }
     if (addToHistory) {
       const newIndex = currentIndexRef.current + 1;
@@ -731,9 +692,9 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
     navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'Siyer', params?: any) => {
       const route: NavigationHistoryItem = { screen, params };
 
-      // Auth protection for Hatim screens
+      // Auth protection for Hatim screens (a new tab, or a right click asking for the address, asks in its own tab)
       if (screen === 'Hatim' || screen === 'HatimDetail') {
-        if (!user) {
+        if (!user && !isNavigationTakenOver()) {
           setPendingRedirect(route);
           const profileRoute: NavigationHistoryItem = { screen: 'Profile' };
           navigateToRoute(profileRoute, true);
@@ -744,6 +705,8 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
       navigateToRoute(route, true);
     },
     goBack: () => {
+      // A right click on a back button replayed to find its address: going back has none, and must not happen
+      if (isCapturingNavigation()) return;
       if (Platform.OS === 'web') {
         if (currentIndex > 0) {
           getWindow()?.history.back(); // triggers popstate → setCurrentIndex
@@ -861,6 +824,11 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
   // Expose navigation helpers for global components like GlobalAudioBar
   const navHelpers = {
     goToSurah: async (surahNumber: number) => {
+      // A new tab or a right click needs the address now: it only takes the surah's number
+      if (isNavigationTakenOver()) {
+        navigateToRoute({ screen: 'SurahDetail', params: { surah: { number: surahNumber } as Surah } }, true);
+        return;
+      }
       const surah = await loadSurah(surahNumber);
       if (surah) {
         const route: NavigationHistoryItem = { screen: 'SurahDetail', params: { surah } };
@@ -868,6 +836,10 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
       }
     },
     goToSurahVerse: async (surahNumber: number, verseIndex: number, replace = false) => {
+      if (isNavigationTakenOver()) {
+        navigateToRoute({ screen: 'SurahDetail', params: { surah: { number: surahNumber } as Surah, verseIndex } }, true);
+        return;
+      }
       const surah = await loadSurah(surahNumber);
       if (surah) {
         // The surah is already open: reopen it at the verse in place instead of stacking a duplicate entry.
@@ -910,6 +882,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
             overlay={
               <>
                 {showResumeButton && <ResumeReadingButton />}
+                {Platform.OS === 'web' && <WebLinkMenu />}
                 {/* The data management and offline audio pages show the same downloads themselves */}
                 {currentRoute.screen !== 'DataManagement' && currentRoute.screen !== 'OfflineAudio' && <DownloadPill />}
               </>

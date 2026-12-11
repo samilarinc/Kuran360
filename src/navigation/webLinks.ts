@@ -1,0 +1,151 @@
+import { Platform } from 'react-native';
+
+/**
+ * Web only: makes the app's pressables behave a little like links. A middle click, or a click with Ctrl/Cmd held,
+ * opens the screen a pressable leads to in a new tab, and a right click on it offers to open or copy its address.
+ * Pressables only call a function on press, so the address is found by replaying the click while navigation is
+ * taken over: AppNavigator's navigateToRoute hands every route to takeOverNavigation first.
+ */
+
+const isWeb = Platform.OS === 'web';
+const getDocument = (): any => (isWeb ? (globalThis as any).document : null);
+const getWindow = (): any => (isWeb ? (globalThis as any).window : null);
+
+/** 'newTab': the next navigation opens in a new tab. 'capture': navigation is only recorded, nothing opens. */
+type ClickMode = 'none' | 'newTab' | 'capture';
+let mode: ClickMode = 'none';
+let capturedUrl: string | null = null;
+
+/** True while a click is being replayed only to find out where it leads; navigation must then not happen at all */
+export const isCapturingNavigation = () => mode === 'capture';
+
+/** True while a click should open a new tab or only be recorded, so async navigations know to resolve synchronously */
+export const isNavigationTakenOver = () => mode !== 'none';
+
+/**
+ * Called with every navigation before it happens. Returns true when it is taken over: recorded during a capture, or
+ * opened in a new tab during a new-tab click. `url` is null for a screen without an address of its own.
+ */
+export const takeOverNavigation = (url: string | null, addToHistory: boolean): boolean => {
+    if (mode === 'capture') {
+        if (capturedUrl === null) capturedUrl = url;
+        return true;
+    }
+    if (mode === 'newTab' && addToHistory && url) {
+        mode = 'none';
+        getWindow()?.open(url, '_blank', 'noopener');
+        return true;
+    }
+    return false;
+};
+
+/** The address `navigate` would open, without opening it (null when it opens nothing that has one) */
+export const captureNavigation = (navigate: () => void): string | null => {
+    const previous = mode;
+    mode = 'capture';
+    capturedUrl = null;
+    try {
+        navigate();
+    } finally {
+        mode = previous;
+    }
+    return capturedUrl;
+};
+
+export const absoluteUrl = (url: string) => `${getWindow()?.location?.origin ?? ''}${url}`;
+
+export const openInNewTab = (url: string) => {
+    getWindow()?.open(url, '_blank', 'noopener');
+};
+
+export const copyToClipboard = (text: string) => {
+    getWindow()?.navigator?.clipboard?.writeText(text).catch(() => { });
+};
+
+/**
+ * Where the browser's own menu stays: in text fields and on selected text, so typing, copying and spelling keep
+ * working there.
+ */
+export const keepNativeContextMenu = (event: any): boolean => {
+    if (event?.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return true;
+    const selection = getWindow()?.getSelection?.();
+    return !!selection && !selection.isCollapsed && !!selection.toString().trim();
+};
+
+const PRESSABLE = '[role="button"],[role="link"],[tabindex="0"]';
+// Controls that change something in place rather than open a screen: a right click must not press them
+const IN_PLACE = '[role="switch"],[role="checkbox"],[role="radio"],[role="tab"],[role="slider"],[role="menuitem"],[aria-pressed],[aria-checked],[aria-selected]';
+
+const pressableAt = (target: any) => {
+    const element = target?.closest?.(PRESSABLE);
+    return element && !element.matches(IN_PLACE) ? element : null;
+};
+
+const replayClick = (element: any) => {
+    element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+};
+
+export interface LinkMenuRequest {
+    x: number;
+    y: number;
+    url: string;
+}
+
+let linkMenuListener: ((request: LinkMenuRequest) => void) | null = null;
+
+/** The one link menu host (WebLinkMenu) receives right clicks on pressables that lead to an address */
+export const onLinkMenu = (listener: (request: LinkMenuRequest) => void) => {
+    linkMenuListener = listener;
+    return () => {
+        if (linkMenuListener === listener) linkMenuListener = null;
+    };
+};
+
+/** Installs the document listeners; returns their cleanup. Does nothing off the web. */
+export const listenForWebLinkClicks = () => {
+    const doc = getDocument();
+    if (!doc) return () => { };
+
+    const raiseNewTab = () => {
+        mode = 'newTab';
+        setTimeout(() => {
+            if (mode === 'newTab') mode = 'none';
+        }, 0);
+    };
+    const onClick = (event: any) => {
+        if ((event.ctrlKey || event.metaKey) && event.button === 0 && pressableAt(event.target)) raiseNewTab();
+    };
+    // Pressables only answer the primary button, so a middle click is replayed as a plain click
+    const onAuxClick = (event: any) => {
+        const element = event.button === 1 && pressableAt(event.target);
+        if (!element) return;
+        event.preventDefault();
+        raiseNewTab();
+        replayClick(event.target);
+    };
+    // Without this the browser starts autoscroll on a middle press
+    const onMouseDown = (event: any) => {
+        if (event.button === 1 && pressableAt(event.target)) event.preventDefault();
+    };
+    // Bubble phase: a verse's own menu (or any other handler) that already took the event wins
+    const onContextMenu = (event: any) => {
+        if (event.defaultPrevented || !linkMenuListener || keepNativeContextMenu(event)) return;
+        const element = pressableAt(event.target);
+        if (!element) return;
+        const url = captureNavigation(() => replayClick(event.target));
+        if (!url) return;
+        event.preventDefault();
+        linkMenuListener({ x: event.clientX, y: event.clientY, url });
+    };
+
+    doc.addEventListener('click', onClick, true);
+    doc.addEventListener('auxclick', onAuxClick, true);
+    doc.addEventListener('mousedown', onMouseDown, true);
+    doc.addEventListener('contextmenu', onContextMenu);
+    return () => {
+        doc.removeEventListener('click', onClick, true);
+        doc.removeEventListener('auxclick', onAuxClick, true);
+        doc.removeEventListener('mousedown', onMouseDown, true);
+        doc.removeEventListener('contextmenu', onContextMenu);
+    };
+};

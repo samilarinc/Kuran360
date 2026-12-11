@@ -252,7 +252,13 @@
     "removeWithNoteTitle": "Remove this verse?",
     "removeWithNoteMessage": "Its note will be deleted too."
   },
+  "contextMenu": {
+    "openInNewTab": "Open in new tab",
+    "copyLink": "Copy link"
+  },
   "verseActions": {
+    "playFromHere": "Play from here",
+    "copy": "Copy verse",
     "more": "More actions",
     "close": "Close",
     "allTranslations": "All translations"

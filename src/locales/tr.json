@@ -249,7 +249,13 @@
     "removeWithNoteTitle": "Kayıt kaldırılsın mı?",
     "removeWithNoteMessage": "Bu ayetin notu da silinecek."
   },
+  "contextMenu": {
+    "openInNewTab": "Yeni sekmede aç",
+    "copyLink": "Bağlantıyı kopyala"
+  },
   "verseActions": {
+    "playFromHere": "Buradan dinle",
+    "copy": "Ayeti kopyala",
     "more": "Diğer işlemler",
     "close": "Kapat",
     "allTranslations": "Tüm mealler"

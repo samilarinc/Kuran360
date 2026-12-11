@@ -7,6 +7,7 @@ import { FontSizeToggle } from '@msarinc/ui';
 import { AppHeader } from '@/components/AppHeader';
 import { LoadingView } from '@/components/LoadingView';
 import { MushafPager } from '@/components/MushafPager';
+import { useVerseContextMenu } from '@/components/VerseContextMenu';
 import { TranslationPickerModal, TranslationPickerOption } from '@/components/TranslationPickerModal';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -115,6 +116,9 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
         ];
     }, [availableTranslations, favoriteTranslation, selectedTranslations, t]);
 
+    // Web: a right click on a verse offers its actions (the reader doesn't recite, so no play)
+    const verseMenu = useVerseContextMenu({ navigation, translation });
+
     const title = segments.length > 0
         ? segments.map(seg => getSurahNameByNumber(t, seg.surahNumber)).join(' • ')
         : t('mealReader.title');
@@ -181,15 +185,15 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
                                 {layout === 'flow' ? (
                                     <Text style={textStyle}>
                                         {segment.verses.map(verse => (
-                                            <React.Fragment key={verse.number}>
+                                            <Text key={verse.number} {...verseMenu.bind(verse)}>
                                                 <Text style={[styles.inlineNumber, { fontSize: Math.round(fontSize * 0.7) }]}>{verseNumber(verse)}</Text>
                                                 {' '}{verseText(verse)}{' '}
-                                            </React.Fragment>
+                                            </Text>
                                         ))}
                                     </Text>
                                 ) : (
                                     segment.verses.map(verse => (
-                                        <Text key={verse.number} style={[textStyle, styles.verseParagraph]}>
+                                        <Text key={verse.number} style={[textStyle, styles.verseParagraph]} {...verseMenu.bind(verse)}>
                                             <Text style={styles.verseNumber}>{verseNumber(verse)}. </Text>
                                             {verseText(verse)}
                                         </Text>
@@ -238,6 +242,8 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
                     </View>
                 </View>
             </Modal>
+
+            {verseMenu.element}
 
             <TranslationPickerModal
                 visible={pickerVisible}

@@ -6,19 +6,18 @@ import {
   Platform,
   LayoutChangeEvent,
 } from 'react-native';
-import { Bookmark, Library, Play, Square, BookOpenText, NotebookPen, Ellipsis, Repeat } from 'lucide-react-native';
+import { Bookmark, Play, Square, BookOpenText, Ellipsis } from 'lucide-react-native';
 import { Verse as VerseType, WordTranslation } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { useVerseBookmark } from '@/hooks/useVerseBookmark';
+import { useVerseActions } from '@/hooks/useVerseActions';
 import { getFontOption, getArabicFontFamily, withArabicMarkRoom } from '@/constants/fonts';
 import { useActiveWord } from '@/hooks/useActiveWordIndex';
 import { RecitedBackdrop, SpokenWordMarker, useHiddenWordStyle } from '../SpokenWordMarker';
 import { ArabicText } from '../ArabicText';
 import { WordRootModal } from '../WordRootModal';
-import { VerseActionsSheet, VerseAction } from '../VerseActionsSheet';
-import { useGlobalAudio } from '@/contexts/AudioContext';
-import { useRepeatSheet } from '@/contexts/RepeatSheetContext';
+import { VerseActionsSheet } from '../VerseActionsSheet';
+import { useVerseContextMenu } from '../VerseContextMenu';
 import { NoteSheet } from '../NoteSheet';
 import { VerseNote } from '../VerseNote';
 import { TajweedRuns, useTajweedRuns } from '../TajweedText';
@@ -183,32 +182,25 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
   // Matches common.arabicText's fontWeight: '600' below
   const arabicFontFamily = getArabicFontFamily(arabicFontOption, true);
   const canSave = showActions && showBookmarkButton;
-  const saved = useVerseBookmark(
-    verse.surahNumber,
-    verse.number,
-    verse.allTranslations?.[settings.favoriteTranslation] || verse.translation || verse.arabicText,
-  );
-  const [selectedWord, setSelectedWord] = useState<WordTranslation | null>(null);
   // Note, repeat and all translations sit behind the "more" button so the header keeps four buttons
   const [moreOpen, setMoreOpen] = useState(false);
-  const { repeatSession } = useGlobalAudio();
-  const { openRepeatSheet } = useRepeatSheet();
-  const inRepeat = !!repeatSession && repeatSession.surah === verse.surahNumber
-    && verse.number >= repeatSession.plan.start && verse.number <= repeatSession.plan.end;
-  const moreActions: VerseAction[] = [
-    ...(canSave ? [{
-      key: 'note', icon: NotebookPen, active: !!saved.note,
-      label: t(saved.note ? 'noteSheet.editLabel' : 'noteSheet.addLabel'), onPress: saved.openNote,
-    }] : []),
-    ...(showMemorization ? [{
-      key: 'repeat', icon: Repeat, active: inRepeat,
-      label: t('repeat.open'), onPress: () => openRepeatSheet(verse.surahNumber, verse.number, surahVerseCount),
-    }] : []),
-    ...(showActions && navigation ? [{
-      key: 'translations', icon: Library,
-      label: t('verseActions.allTranslations'), onPress: () => navigation.navigate('AllTranslations', { verse }),
-    }] : []),
-  ];
+  const { saved, inRepeat, more: moreActions } = useVerseActions({
+    verse,
+    canSave,
+    showMemorization,
+    navigation: showActions ? navigation : undefined,
+    surahVerseCount,
+  });
+  const [selectedWord, setSelectedWord] = useState<WordTranslation | null>(null);
+  // Web: a right click on the verse offers the same actions at the pointer
+  const verseMenu = useVerseContextMenu({
+    onPlay: onPlayPress,
+    isPlaying: () => isPlaying,
+    navigation: showActions ? navigation : undefined,
+    canSave,
+    showMemorization,
+    surahVerseCount,
+  });
 
   const renderTranslations = () => {
     if (!verse.allTranslations) return null;
@@ -272,7 +264,8 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
   };
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} {...verseMenu.bind(verse)}>
+      {verseMenu.element}
       <View style={[common.rowBetween, common.mbMd]}>
         <View style={[styles.verseNumber, label ? styles.verseNumberWithLabel : null]}>
           <Text style={styles.verseNumberText} numberOfLines={1}>

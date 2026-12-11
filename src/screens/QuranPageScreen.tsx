@@ -22,6 +22,7 @@ import { formatVerseNumber } from '@/utils/numerals';
 import { getWordSegments } from '@/utils/arabicText';
 import { TajweedVerseText } from '@/components/TajweedText';
 import { WordRootModal } from '@/components/WordRootModal';
+import { useVerseContextMenu } from '@/components/VerseContextMenu';
 import { markPersonalHatimPage } from '@/services/personalHatim';
 import { createStyles } from './QuranPageScreen.styles';
 
@@ -114,6 +115,14 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
       handleVersePress(segments[0].verses[0]);
     }
   };
+  // Web: a right click on a verse offers its actions, reading on from it the way a tap does
+  const verseMenu = useVerseContextMenu({
+    onPlay: handleVersePress,
+    isPlaying: verse => isPlayingVerse(verse) && audioState.isPlaying,
+    navigation,
+    translation: settings.quranPageTranslation || undefined,
+  });
+
   const pagePlaying = isReadingThisPage && audioState.isPlaying;
   // The audio bar under the pager already plays this page with its own play button: the pager leaves it to the bar
   const pageInBar = isReadingThisPage && !!audioState.currentVerse;
@@ -298,6 +307,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
                         <Text
                           style={isPlayingVerse(verse) && styles.playingVerse}
                           onPress={() => handleVersePress(verse)}
+                          {...verseMenu.bind(verse)}
                         >
                           <TajweedVerseText verse={verse} />
                           {'\u00A0'}
@@ -315,7 +325,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
                   // directly underneath it, naturally spanning about the same width as the verse.
                   <View style={styles.versesRow}>
                     {segment.verses.map(verse => (
-                      <View key={verse.number} style={[styles.verseColumn, isPlayingVerse(verse) && styles.playingVerse]}>
+                      <View key={verse.number} style={[styles.verseColumn, isPlayingVerse(verse) && styles.playingVerse]} {...verseMenu.bind(verse)}>
                         <ArabicText
                           style={[
                             styles.verseColumnArabicText,
@@ -372,6 +382,8 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
         translationActive={settings.quranPageTranslation !== NO_TRANSLATION_ID}
         onOpenTranslation={() => setTranslationModalVisible(true)}
       />
+
+      {verseMenu.element}
 
       <WordRootModal
         word={selectedWord}
