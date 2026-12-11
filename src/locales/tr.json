@@ -1808,6 +1808,8 @@
       {
         "date": "11 Aralık 2026",
         "bullets": [
+          "Sayfa görünümünde kesintisiz sayfa okuması: EveryAyah hafızlarıyla sayfa tek parça çalıyor, okunan ayet vurgulanıyor",
+          "Siyer telefonda okunaklı: olay metni harita üstünde çekilip açılan bir panelde, geniş ekranda harita ile metin yan yana",
           "Kandil sayfası mevsim dışında da gecenin bir sonraki tarihini gösteriyor",
           "Şadırvan'da konum izni kapalıysa tuş Ayarlar'ı açıyor",
           "Kıble'de kalibrasyon uyarısı sadece pusula saptığında çıkıyor",
