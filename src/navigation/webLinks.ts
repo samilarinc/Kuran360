@@ -68,6 +68,9 @@ export const copyToClipboard = (text: string) => {
  * working there.
  */
 export const keepNativeContextMenu = (event: any): boolean => {
+    // A long press on a touch screen is how text gets selected there: leave it to the browser
+    if (event?.pointerType === 'touch' || event?.sourceCapabilities?.firesTouchEvents) return true;
+    if (!getWindow()?.matchMedia?.('(any-pointer: fine)').matches) return true;
     if (event?.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return true;
     const selection = getWindow()?.getSelection?.();
     return !!selection && !selection.isCollapsed && !!selection.toString().trim();
