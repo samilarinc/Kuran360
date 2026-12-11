@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TextInput, Modal, TouchableOpacity, StyleSheet, Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ActivityIndicator, Linking } from 'react-native';
+import { View, Text, TextInput, Modal, TouchableOpacity, StyleSheet, Alert, Keyboard, KeyboardAvoidingView, Platform } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LocateFixed, LocateOff } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/AppButton';
 import { AppHeader } from '@/components/AppHeader';
+import { LocateButton } from '@/components/LocateButton';
 import { RadioListRow } from '@/components/RadioListRow';
 import { MAP_AVAILABLE, MapPoint, LeafletMap } from '@/components/LeafletMap';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
@@ -13,7 +13,7 @@ import {
     addSadirvan, distanceM, DUPLICATE_RADIUS_M, fetchNearby, fetchNearbyMosques, formatDistance, getCurrentPoint, LinkedMosque,
     MAX_NAME_LENGTH, NearbyMosque, Sadirvan,
 } from '@/services/sadirvan';
-import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
+import { RADIUS, SPACING, Theme } from '@/theme';
 
 interface SadirvanAddModalProps {
     visible: boolean;
@@ -40,9 +40,6 @@ export const SadirvanAddModal: React.FC<SadirvanAddModalProps> = ({ visible, uid
     const [keyboardShown, setKeyboardShown] = useState(false);
     const [center, setCenter] = useState<MapPoint>(start);
     const [recenter, setRecenter] = useState(0);
-    // The locate button: idle, looking for a fix, or without permission
-    const [locating, setLocating] = useState<'idle' | 'searching' | 'denied'>('idle');
-    const [locateLabel, setLocateLabel] = useState(false);
     const [point, setPoint] = useState<MapPoint>(start);
     const [name, setName] = useState('');
     // Typed by the user: picking a mosque no longer fills the name in
@@ -106,21 +103,13 @@ export const SadirvanAddModal: React.FC<SadirvanAddModalProps> = ({ visible, uid
     }
 
     const locate = async () => {
-        if (locating === 'searching') return;
-        if (locating === 'denied' && Platform.OS !== 'web') {
-            Linking.openSettings();
-            return;
-        }
-        setLocating('searching');
         const here = await getCurrentPoint(true).catch(() => null);
-        if (here) {
-            setCenter(here);
-            setPoint(here);
-            setRecenter(n => n + 1);
-        }
-        setLocating(here ? 'idle' : 'denied');
+        if (!here) return false;
+        setCenter(here);
+        setPoint(here);
+        setRecenter(n => n + 1);
+        return true;
     };
-    const locateStatus = locating === 'searching' ? t('sadirvan.locating') : locating === 'denied' ? t('sadirvan.locationDenied') : t('sadirvan.myLocation');
 
     const save = async () => {
         if (!name.trim()) return;
@@ -151,26 +140,7 @@ export const SadirvanAddModal: React.FC<SadirvanAddModalProps> = ({ visible, uid
                         {MAP_AVAILABLE && (
                             <View style={styles.mapArea}>
                                 <LeafletMap center={center} recenter={recenter} zoom={18} picking onPick={setPoint} style={StyleSheet.absoluteFill} />
-                                {locateLabel && (
-                                    <View style={styles.locateLabel} pointerEvents="none">
-                                        <Text style={styles.locateLabelText}>{locateStatus}</Text>
-                                    </View>
-                                )}
-                                <Pressable
-                                    style={[styles.locateButton, locating !== 'idle' && styles.locateButtonOff]}
-                                    onPress={locate}
-                                    onHoverIn={() => setLocateLabel(true)}
-                                    onHoverOut={() => setLocateLabel(false)}
-                                    accessibilityRole="button"
-                                    accessibilityLabel={locateStatus}
-                                    accessibilityState={{ disabled: locating === 'searching' || (locating === 'denied' && Platform.OS === 'web'), busy: locating === 'searching' }}
-                                >
-                                    {locating === 'searching'
-                                        ? <ActivityIndicator size="small" color={theme.textSecondary} />
-                                        : locating === 'denied'
-                                            ? <LocateOff size={20} color={theme.textSecondary} />
-                                            : <LocateFixed size={20} color={theme.primary} />}
-                                </Pressable>
+                                <LocateButton onLocate={locate} style={styles.locate} />
                             </View>
                         )}
                         {(existing.length > 0 || mosques.length > 0) && (
@@ -246,37 +216,9 @@ const createStyles = (theme: Theme, common: CommonStyles) =>
             flex: 1,
             minHeight: 120,
         },
-        locateButton: {
-            position: 'absolute',
+        locate: {
             right: SPACING.md,
             bottom: SPACING.md,
-            width: 44,
-            height: 44,
-            borderRadius: 22,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: theme.cardBackground,
-            borderWidth: 1,
-            borderColor: theme.border,
-        },
-        locateButtonOff: {
-            opacity: 0.7,
-        },
-        // Hover status beside the locate button (web)
-        locateLabel: {
-            position: 'absolute',
-            right: SPACING.md + 44 + SPACING.sm,
-            bottom: SPACING.md + 10,
-            paddingHorizontal: SPACING.sm,
-            paddingVertical: 4,
-            borderRadius: RADIUS.sm,
-            backgroundColor: theme.cardBackground,
-            borderWidth: 1,
-            borderColor: theme.border,
-        },
-        locateLabelText: {
-            fontSize: FONT_SIZES.small,
-            color: theme.text,
         },
         form: {
             flexGrow: 0,

@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
+import { LocateButton } from '@/components/LocateButton';
 import { SadirvanAddModal } from '@/components/SadirvanAddModal';
 import { SadirvanListRow } from '@/components/SadirvanListRow';
 import { MAP_AVAILABLE, MapPoint, LeafletMap } from '@/components/LeafletMap';
@@ -40,6 +41,8 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
     const [error, setError] = useState(false);
     const [view, setView] = useState<View_>('list');
     const [adding, setAdding] = useState(false);
+    // Bumped by the locate button so the map recenters even when the position didn't change
+    const [recenter, setRecenter] = useState(0);
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -89,6 +92,14 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
     }, [navigation]);
 
     const openDetail = (id: string, rate = false) => navigation.navigate('SadirvanDetail', { sadirvanId: id, rate });
+
+    const locate = async () => {
+        const point = await getCurrentPoint(true).catch(() => null);
+        if (!point) return false;
+        setHere(point);
+        setRecenter(n => n + 1);
+        return true;
+    };
 
     const startAdding = async () => {
         if (!user) {
@@ -149,14 +160,18 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
         );
     } else if (view === 'map' && here) {
         body = (
-            <LeafletMap
-                center={here}
-                zoom={14}
-                user={here}
-                markers={markers}
-                onMarkerPress={id => openDetail(id)}
-                style={common.flex1}
-            />
+            <View style={common.flex1}>
+                <LeafletMap
+                    center={here}
+                    recenter={recenter}
+                    zoom={14}
+                    user={here}
+                    markers={markers}
+                    onMarkerPress={id => openDetail(id)}
+                    style={common.flex1}
+                />
+                <LocateButton onLocate={locate} style={styles.locate} />
+            </View>
         );
     } else {
         body = (
@@ -229,6 +244,11 @@ const createStyles = (theme: Theme, _common: CommonStyles) =>
             marginHorizontal: SPACING.lg,
             marginVertical: SPACING.sm,
             alignSelf: 'stretch',
+        },
+        // Top right of the map: clear of the switch above and the add button below
+        locate: {
+            top: SPACING.md,
+            right: SPACING.md,
         },
         // Clear of the map's attribution line in the bottom corner
         fabOverMap: {
