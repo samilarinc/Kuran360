@@ -45,9 +45,14 @@ export const loadKaza = async (): Promise<KazaCounts> => {
         const key = (Object.keys(NOTIFICATION_INDEX) as KazaKey[]).find(k => NOTIFICATION_INDEX[k] === index);
         if (key) stored.counts[key] += 1;
     }
-    // Entries made up on the notification side leave its list; forget them here too
+    // Entries made up on the notification side leave its list; take them off the counts and forget them here too
+    for (const entry of stored.imported.filter(entry => !missed.includes(entry))) {
+        const index = Number(entry.split(':')[1]);
+        const key = (Object.keys(NOTIFICATION_INDEX) as KazaKey[]).find(k => NOTIFICATION_INDEX[k] === index);
+        if (key) stored.counts[key] = Math.max(0, stored.counts[key] - 1);
+    }
     const next = { counts: stored.counts, imported: missed };
-    if (fresh.length || next.imported.length !== stored.imported.length) await write(next);
+    if (fresh.length || next.imported.length !== stored.imported.length || next.imported.some(entry => !stored.imported.includes(entry))) await write(next);
     return stored.counts;
 };
 
@@ -65,7 +70,13 @@ export const makeUpOne = async (counts: KazaCounts, key: KazaKey): Promise<KazaC
     const index = NOTIFICATION_INDEX[key];
     if (index !== undefined) {
         const oldest = getMissedPrayers().filter(entry => entry.index === index).sort((a, b) => a.date.localeCompare(b.date))[0];
-        if (oldest) makeUpMissedPrayer(oldest.date, oldest.index);
+        if (oldest) {
+            // Already taken off the count here, so loadKaza must not subtract it again
+            const stored = await read();
+            const entry = `${oldest.date}:${oldest.index}`;
+            await write({ counts: stored.counts, imported: stored.imported.filter(e => e !== entry) });
+            makeUpMissedPrayer(oldest.date, oldest.index);
+        }
     }
     await saveKazaCounts(next);
     return next;
