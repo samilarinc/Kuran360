@@ -20,6 +20,7 @@ import { getSurahNameByNumber } from '@/utils/surahName';
 import { getTodayH } from '@/utils/hijriCalendar';
 import { TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
+import { SHADOW } from '@msarinc/ui';
 
 interface SiyerScreenProps {
     navigation: any;
@@ -548,6 +549,9 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
         );
     };
 
+    // On a phone the map runs up to the header and the view switcher floats over it, so no band cuts the map off
+    const floating = mode === 'map' && !wide;
+
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
@@ -557,64 +561,66 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                 showHomeButton
                 onHomePress={() => navigation.navigate('Main')}
             />
-            {!(journey?.playing && !wide) && <View style={styles.toolbar}>
-                <View style={common.segmented} accessibilityRole="radiogroup">
-                    {VIEW_MODES.map(option => {
-                        const active = mode === option;
-                        return (
-                            <TouchableOpacity
-                                key={option}
-                                style={[common.segment, active && common.segmentActive]}
-                                onPress={() => changeMode(option)}
-                                accessibilityRole="radio"
-                                accessibilityState={{ selected: active }}
-                            >
-                                <Text style={[common.segmentText, active && common.segmentTextActive]}>{t(`siyer.view.${option}`)}</Text>
-                                {active && <View style={common.segmentGilding} />}
-                            </TouchableOpacity>
-                        );
-                    })}
-                </View>
-            </View>}
-
-            {mode === 'map' ? (
-                wide ? wideMap() : phoneMap()
-            ) : mode === 'horizontal' ? (
-                <>
-                    {timeline(wide ? 'full' : 'compact')}
-                    {detailPage(!wide)}
-                </>
-            ) : (
-                <ScrollView ref={scroll} contentContainerStyle={[common.listContent, styles.content]}>
-                    <RoseOrnament />
-                    {today.length > 0 && (
-                        <View style={styles.today}>
-                            <Text style={styles.todayLabel}>{t('siyer.today')}</Text>
-                            {today.map(event => (
+            <View style={common.flex1}>
+                {!(journey?.playing && !wide) && <View style={[styles.toolbar, floating && styles.toolbarFloating]} pointerEvents="box-none">
+                    <View style={[common.segmented, floating && styles.segmentedFloating]} accessibilityRole="radiogroup">
+                        {VIEW_MODES.map(option => {
+                            const active = mode === option;
+                            return (
                                 <TouchableOpacity
-                                    key={event.id}
-                                    style={styles.todayEvent}
-                                    onPress={() => show(event)}
-                                    accessibilityRole="button"
+                                    key={option}
+                                    style={[common.segment, active && common.segmentActive]}
+                                    onPress={() => changeMode(option)}
+                                    accessibilityRole="radio"
+                                    accessibilityState={{ selected: active }}
                                 >
-                                    <Text style={styles.todayYear}>{yearLabel(event)}</Text>
-                                    <Text style={styles.todayTitle}>{event.title[lang]}</Text>
+                                    <Text style={[common.segmentText, active && common.segmentTextActive]}>{t(`siyer.view.${option}`)}</Text>
+                                    {active && <View style={common.segmentGilding} />}
                                 </TouchableOpacity>
-                            ))}
-                        </View>
-                    )}
+                            );
+                        })}
+                    </View>
+                </View>}
 
-                    {SIYER_PERIODS.map(period => {
-                        const events = SIYER_EVENTS.filter(event => event.period === period);
-                        return (
-                            <View key={period} onLayout={e => onSectionLayout(period, e.nativeEvent.layout.y)}>
-                                {chapter(period)}
-                                {events.map((event, index) => renderEvent(event, index, events))}
+                {mode === 'map' ? (
+                    wide ? wideMap() : phoneMap()
+                ) : mode === 'horizontal' ? (
+                    <>
+                        {timeline(wide ? 'full' : 'compact')}
+                        {detailPage(!wide)}
+                    </>
+                ) : (
+                    <ScrollView ref={scroll} contentContainerStyle={[common.listContent, styles.content]}>
+                        <RoseOrnament />
+                        {today.length > 0 && (
+                            <View style={styles.today}>
+                                <Text style={styles.todayLabel}>{t('siyer.today')}</Text>
+                                {today.map(event => (
+                                    <TouchableOpacity
+                                        key={event.id}
+                                        style={styles.todayEvent}
+                                        onPress={() => show(event)}
+                                        accessibilityRole="button"
+                                    >
+                                        <Text style={styles.todayYear}>{yearLabel(event)}</Text>
+                                        <Text style={styles.todayTitle}>{event.title[lang]}</Text>
+                                    </TouchableOpacity>
+                                ))}
                             </View>
-                        );
-                    })}
-                </ScrollView>
-            )}
+                        )}
+
+                        {SIYER_PERIODS.map(period => {
+                            const events = SIYER_EVENTS.filter(event => event.period === period);
+                            return (
+                                <View key={period} onLayout={e => onSectionLayout(period, e.nativeEvent.layout.y)}>
+                                    {chapter(period)}
+                                    {events.map((event, index) => renderEvent(event, index, events))}
+                                </View>
+                            );
+                        })}
+                    </ScrollView>
+                )}
+            </View>
         </SafeAreaView>
     );
 };
@@ -627,6 +633,16 @@ const createStyles = (theme: Theme, common: CommonStyles) =>
             width: '100%',
             maxWidth: 420,
             alignSelf: 'center',
+        },
+        toolbarFloating: {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 10,
+        },
+        segmentedFloating: {
+            ...SHADOW.md,
         },
         content: {
             maxWidth: 720,
