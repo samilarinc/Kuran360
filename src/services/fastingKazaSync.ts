@@ -41,6 +41,8 @@ export const startFastingKazaSync = (uid: string | null) => {
     if (!uid) return () => { };
     let active = true;
     let ready = false;
+    // Whether the account's copy has been seen, to tell a deleted copy from one never made
+    let seen = false;
     // What the account holds as far as this device knows, to skip sending the same thing back
     let remoteJson: string | null = null;
 
@@ -64,6 +66,12 @@ export const startFastingKazaSync = (uid: string | null) => {
         const remote = snapshot.exists() ? parseDoc(snapshot.data() as Partial<FastingKazaDoc>) : null;
         serial(async () => {
             if (!active) return;
+            // Gone after it was there: the account is being deleted (deleteUserData), so don't send it back
+            if (!remote && seen) {
+                active = false;
+                return;
+            }
+            seen ||= !!remote;
             remoteJson = remote ? stableJson(remote) : null;
             if (remote) {
                 // The log first: its marks move the device's owed fasts, then the tallies merge
