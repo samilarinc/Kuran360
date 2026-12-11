@@ -1730,7 +1730,6 @@
     "verseLabel": "{{surah}} Suresi, {{verse}}. Ayet",
     "verseRangeLabel": "{{surah}} Suresi, {{start}}-{{end}}. Ayetler",
     "verseRange": "Ayet Aralığı",
-    "verseRangeHint": "Aynı resimde en fazla {{max}} ardışık ayet paylaşabilirsiniz.",
     "loadingVerses": "Ayetler yükleniyor...",
     "fontNoQuranMarks": "Bu yazı tipinde durak işaretleri bulunmuyor; resimde görünmeyecekler.",
     "video": {

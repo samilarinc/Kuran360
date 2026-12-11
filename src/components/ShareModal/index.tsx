@@ -16,7 +16,7 @@ import { VerseVideoActions } from '../VerseVideoActions';
 import { getDefaultImageSize } from '@/utils/imageSizes';
 import { useSettings } from '@/contexts/SettingsContext';
 import { formatVerseNumber } from '@/utils/numerals';
-import { MAX_SHARE_VERSES, buildVerseRangeShareData, getMaxRangeEnd, getVerseLabel } from '@/utils/verseRange';
+import { buildVerseRangeShareData, getMaxRangeEnd, getVerseLabel } from '@/utils/verseRange';
 import { getFontOption, getArabicFontFamily } from '@/constants/fonts';
 import { ArabicText } from '../ArabicText';
 import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
@@ -224,9 +224,6 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                       <Plus size={16} color={theme.primary} />
                     </TouchableOpacity>
                   </View>
-                  <Text style={[common.smallText, common.textCenter, common.mtSm]}>
-                    {t('share.verseRangeHint', { max: MAX_SHARE_VERSES })}
-                  </Text>
                 </View>
               )}
 

@@ -1734,7 +1734,6 @@
     "verseLabel": "Surah {{surah}}, Verse {{verse}}",
     "verseRangeLabel": "Surah {{surah}}, Verses {{start}}-{{end}}",
     "verseRange": "Verse Range",
-    "verseRangeHint": "You can share up to {{max}} consecutive verses in one image.",
     "loadingVerses": "Loading verses...",
     "fontNoQuranMarks": "This font has no stop (waqf) marks; they won't appear in the image.",
     "video": {
