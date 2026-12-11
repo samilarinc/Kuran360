@@ -6,6 +6,7 @@ import { useThemedStyles } from '@/contexts/ThemeContext';
 import { isAvailableTool } from '@/data/menuTools';
 import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
 import { MAX_SHORTCUTS, recordToolUse } from '@/services/menuShortcuts';
+import { screenLinkProps } from '@/navigation/webLinks';
 import { createStyles, MENU_MAX_WIDTH } from './index.styles';
 
 export interface MenuTile {
@@ -17,6 +18,8 @@ export interface MenuTile {
     onPress: () => void;
     /** A headline tool: shown full width above the grid, with a larger icon */
     featured?: boolean;
+    /** Its press does more than open a screen (checks or asks first), so a right click on the web leaves it alone */
+    notALink?: boolean;
 }
 
 interface MenuTileGridProps {
@@ -73,6 +76,7 @@ export const MenuTileGrid: React.FC<MenuTileGridProps> = ({ items }) => {
                     onLongPress={() => longPress(item)}
                     activeOpacity={0.7}
                     accessibilityRole="button"
+                    {...(item.notALink ? {} : screenLinkProps)}
                 >
                     <View style={[styles.tileIcon, styles.featuredTileIcon, { backgroundColor: item.color + '1F' }]}>
                         <item.Icon size={22} color={item.color} />
@@ -99,6 +103,7 @@ export const MenuTileGrid: React.FC<MenuTileGridProps> = ({ items }) => {
                             onLongPress={() => longPress(item)}
                             activeOpacity={0.7}
                             accessibilityRole="button"
+                            {...(item.notALink ? {} : screenLinkProps)}
                         >
                             <View style={[styles.tileIcon, { backgroundColor: item.color + '1F' }]}>
                                 <item.Icon size={18} color={item.color} />

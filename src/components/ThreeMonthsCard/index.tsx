@@ -7,6 +7,7 @@ import { useSettings } from '@/contexts/SettingsContext';
 import { fetchPrayerTimes, findPrayerDay, findPrayerLocation, formatCountdown } from '@/services/prayerTimes';
 import { seasonFor } from '@/services/threeMonths';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
+import { screenLinkProps } from '@/navigation/webLinks';
 import type { PrayerTime } from '@/types';
 
 interface ThreeMonthsCardProps {
@@ -82,7 +83,7 @@ export const ThreeMonthsCard: React.FC<ThreeMonthsCardProps> = ({ onPress }) => 
     const fast = ramadan && times ? fastCountdown(times, now) : null;
 
     return (
-        <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.85} accessibilityRole="button">
+        <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.85} accessibilityRole="button" {...screenLinkProps}>
             <View style={styles.icon}>
                 <Moon size={20} color={theme.featuredIcon} fill={theme.featuredIcon} />
             </View>

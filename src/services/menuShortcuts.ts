@@ -4,6 +4,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { isAvailableTool, MenuToolId } from '@/data/menuTools';
+import { isCapturingNavigation } from '@/navigation/webLinks';
 
 const USAGE_KEY = 'menu.toolUsage.v1';
 
@@ -36,7 +37,8 @@ export const subscribeToolUsage = (listener: (usage: ToolUsage) => void) => {
 
 /** A tool was opened from a menu or the shortcuts row */
 export const recordToolUse = async (id: string) => {
-    if (!isAvailableTool(id)) return;
+    // A web right click replays a tile's press only to find its address: that isn't an open
+    if (!isAvailableTool(id) || isCapturingNavigation()) return;
     const current = await loadToolUsage();
     usage = { ...current, [id]: (current[id] ?? 0) + 1 };
     AsyncStorage.setItem(USAGE_KEY, JSON.stringify(usage)).catch(() => { });

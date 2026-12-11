@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleProp, ViewStyle, TextStyle, StyleShe
 import { ChevronRight } from 'lucide-react-native';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 interface MenuListRowProps {
     icon?: string | React.ReactNode; // emoji/number string, or a custom icon element (e.g. a lucide icon)
@@ -52,6 +53,7 @@ export const MenuListRow: React.FC<MenuListRowProps> = ({
             onPress={onPress}
             activeOpacity={isCard ? 0.7 : 0.6}
             testID={testID}
+            {...screenLinkProps}
         >
             {icon !== undefined && (
                 <View

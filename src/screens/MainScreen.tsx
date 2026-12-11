@@ -24,6 +24,7 @@ import { HAS_SPEECH, MENU_TOOLS } from '@/data/menuTools';
 import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
 import { recordToolUse } from '@/services/menuShortcuts';
 import { openHutbe } from '@/services/hutbe';
+import { screenLinkProps } from '@/navigation/webLinks';
 import { ThreeMonthsCard } from '@/components/ThreeMonthsCard';
 import { FastQuestionCard } from '@/components/FastQuestionCard';
 import { UpdateReadyBanner } from '@/components/UpdateReadyBanner';
@@ -73,6 +74,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
             Icon: tool.Icon,
             color: tool.tone === 'quran' ? theme.iconPrimary : theme.accent,
             onPress: onPress ?? (() => onNavigate(tool.screen as any, tool.params)),
+            notALink: !!onPress,
         };
     };
 
@@ -144,6 +146,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                     onPress={() => onNavigate('Home')}
                     activeOpacity={0.85}
                     accessibilityRole="button"
+                    {...screenLinkProps}
                 >
                     <View style={styles.heroIconWrap}>
                         <BookOpen size={24} color={theme.featuredIcon} />
@@ -158,6 +161,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                                 activeOpacity={0.6}
                                 accessibilityRole="button"
                                 accessibilityLabel={t('resumeReading.accessibilityLabel', { place: lastReadLabel })}
+                                {...screenLinkProps}
                             >
                                 <Text style={styles.heroResumeLabel}>{t('mainScreen.resumeLabel')}:</Text>
                                 <Text style={styles.heroResumePlace}>{lastReadLabel}</Text>
@@ -201,6 +205,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                                         onLongPress={() => setShortcutsSheetOpen(true)}
                                         activeOpacity={0.7}
                                         accessibilityRole="button"
+                                        {...screenLinkProps}
                                     >
                                         <View style={[styles.shortcutIcon, { backgroundColor: color + '1F' }]}>
                                             <tool.Icon size={22} color={color} />

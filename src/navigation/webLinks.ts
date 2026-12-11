@@ -2,7 +2,8 @@ import { Platform } from 'react-native';
 
 /**
  * Web only: makes the app's pressables behave a little like links. A middle click, or a click with Ctrl/Cmd held,
- * opens the screen a pressable leads to in a new tab, and a right click on it offers to open or copy its address.
+ * opens the screen a pressable leads to in a new tab, and a right click on one marked with `screenLinkProps` offers
+ * to open or copy its address.
  * Pressables only call a function on press, so the address is found by replaying the click while navigation is
  * taken over: AppNavigator's navigateToRoute hands every route to takeOverNavigation first.
  */
@@ -81,6 +82,15 @@ const pressableAt = (target: any) => {
     return element && !element.matches(IN_PLACE) ? element : null;
 };
 
+const SCREEN_LINK = '[data-screen-link]';
+
+/**
+ * Spread on a pressable whose press only opens a screen (a menu tile, a list row): a right click on it then offers
+ * to open that screen in a new tab or copy its address. Finding the address replays the press, so it must do
+ * nothing else; buttons that play, toggle or open a sheet stay unmarked and keep the browser's menu.
+ */
+export const screenLinkProps: object = isWeb ? { dataSet: { screenLink: 'true' } } : {};
+
 const replayClick = (element: any) => {
     element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 };
@@ -130,9 +140,9 @@ export const listenForWebLinkClicks = () => {
     // Bubble phase: a verse's own menu (or any other handler) that already took the event wins
     const onContextMenu = (event: any) => {
         if (event.defaultPrevented || !linkMenuListener || keepNativeContextMenu(event)) return;
-        const element = pressableAt(event.target);
+        const element = event.target?.closest?.(SCREEN_LINK);
         if (!element) return;
-        const url = captureNavigation(() => replayClick(event.target));
+        const url = captureNavigation(() => replayClick(element));
         if (!url) return;
         event.preventDefault();
         linkMenuListener({ x: event.clientX, y: event.clientY, url });
