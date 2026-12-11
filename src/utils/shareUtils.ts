@@ -473,9 +473,7 @@ export class ShareService {
             link.click();
             document.body.removeChild(link);
 
-            setTimeout(() => {
-                URL.revokeObjectURL(imageUrl);
-            }, 1000);
+            // The caller owns imageUrl and may keep using it (preview, copy, share), so do not revoke it here.
 
             Alert.alert(i18n.t('common.success'), i18n.t('share.downloadedAs', { filename }));
 
