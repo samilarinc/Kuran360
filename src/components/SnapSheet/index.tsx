@@ -23,6 +23,8 @@ interface SnapSheetProps {
 const FLING = 120;
 /** A drag shorter than this stays a tap on whatever is under the finger */
 const DRAG_SLOP = 6;
+/** The height of the strip above the sheet that holds `above`: room for a pill of controls and its margin */
+const ABOVE_HEIGHT = 80;
 
 /**
  * A sheet pinned to the bottom of its parent that rests at a few heights: dragged by its header, or stepped by a tap on its
@@ -113,11 +115,13 @@ const createStyles = (theme: Theme, common: CommonStyles) =>
             borderColor: theme.border,
             ...SHADOW.md,
         },
-        // A sibling resting on the sheet's upper edge (not a child: Android takes no touches outside a view's bounds)
+        // A sibling resting on the sheet's upper edge (not a child: Android takes no touches outside a view's bounds).
+        // It has a real height so what it holds stays inside its bounds; touches beside the content pass through (box-none)
         above: {
             position: 'absolute',
             left: 0,
             right: 0,
+            height: ABOVE_HEIGHT,
         },
         // The browser must neither scroll the page nor select text while the header is dragged up or down; sideways stays its own
         grip: Platform.OS === 'web' ? ({ touchAction: 'pan-x', userSelect: 'none' } as unknown as ViewStyle) : {},
