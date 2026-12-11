@@ -283,6 +283,9 @@ export class ShareService {
                 case 'whatsapp':
                     this.shareToWhatsAppWithImage(imageUrl, url, verseData);
                     break;
+                case 'telegram':
+                    this.shareToTelegramWithImage(imageUrl, url, verseData);
+                    break;
                 case 'instagram':
                     // Instagram web'de direct link paylaşımı desteklemiyor
                     Alert.alert(
@@ -417,6 +420,38 @@ export class ShareService {
         } catch (error) {
             console.error('WhatsApp paylaşım hatası:', error);
             Alert.alert(i18n.t('common.error'), i18n.t('share.platformFailed', { platform: 'WhatsApp' }));
+        }
+    }
+
+    /**
+     * Telegram'a resim ile birlikte paylaş
+     */
+    static async shareToTelegramWithImage(imageUrl: string, url: string, verseData?: VerseShareData): Promise<void> {
+        try {
+            const sourceData = verseData || ShareService.lastVerseData;
+            const messageTemplate = sourceData ? this.buildShareTemplate(sourceData, 'telegram') : url;
+
+            if (Platform.OS === 'web') {
+                const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(messageTemplate)}`;
+                this.openUrlInNewTab(telegramUrl);
+            } else {
+                const localFile = await this.ensureLocalFile(imageUrl, `telegram_verse_${Date.now()}.png`);
+                if (Share && Social) {
+                    await Share.shareSingle({
+                        social: Social.Telegram,
+                        message: messageTemplate,
+                        url: localFile,
+                    });
+                } else {
+                    await RNShare.share({
+                        message: messageTemplate,
+                        url: localFile,
+                    });
+                }
+            }
+        } catch (error) {
+            console.error('Telegram paylaşım hatası:', error);
+            Alert.alert(i18n.t('common.error'), i18n.t('share.platformFailed', { platform: 'Telegram' }));
         }
     }
 
