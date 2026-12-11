@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, PanResponder, StyleSheet, Animated, Easing } from 'react-native';
+import { View, Text, TouchableOpacity, PanResponder, StyleSheet, Animated, Easing, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -34,6 +34,9 @@ const SWIPE_DISTANCE = 50;
 export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     const { theme, isDarkMode, common } = useTheme();
     const insets = useSafeAreaInsets();
+    const { width: windowWidth } = useWindowDimensions();
+    // Wide screens: the grid on the left, the selected day beside it
+    const wideGrid = windowWidth >= 900;
     const reduceMotion = useReduceMotion();
     const scrollRef = useRef<ScrollView>(null);
     const { t, i18n } = useTranslation();
@@ -149,6 +152,75 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
         : `${first.toLocaleDateString(locale, { month: 'long' })} – ${last.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}`;
     const noteKey = hijriNoteKey(view.y, view.m, view.d);
 
+    // The month bar and the grid
+    const gridPart = (
+        <>
+            <View style={styles.monthBar}>
+                <TouchableOpacity style={styles.arrow} onPress={() => goMonth(-1)} accessibilityRole="button" accessibilityLabel={t('hijriCalendar.previousMonth')}>
+                    <ChevronLeft size={24} color={theme.accent} />
+                </TouchableOpacity>
+                <View style={styles.monthTitle}>
+                    <Text style={styles.monthName} numberOfLines={1} adjustsFontSizeToFit>{`${months[view.m - 1]} ${view.y}`}</Text>
+                    <Text style={styles.monthArabic}>{MONTHS_AR[view.m - 1]}</Text>
+                    <Text style={styles.gregRange}>{gregRange}</Text>
+                    {/* The slot keeps its height on today, so nothing below moves when it hides */}
+                    <View
+                        style={[styles.todaySlot, isToday && styles.todaySlotHidden]}
+                        pointerEvents={isToday ? 'none' : 'auto'}
+                        accessibilityElementsHidden={isToday}
+                        importantForAccessibility={isToday ? 'no-hide-descendants' : 'auto'}
+                    >
+                        <AppButton title={t('hijriCalendar.goToToday')} onPress={goToday} variant="outline" shape="pill" size="small" />
+                    </View>
+                </View>
+                <TouchableOpacity style={styles.arrow} onPress={() => goMonth(1)} accessibilityRole="button" accessibilityLabel={t('hijriCalendar.nextMonth')}>
+                    <ChevronRight size={24} color={theme.accent} />
+                </TouchableOpacity>
+            </View>
+
+            <Animated.View {...swipe.panHandlers} style={{ opacity: gridFade, transform: [{ translateX: gridShift }] }}>
+                <HijriMonthGrid
+                    calendarVersion={calendarVersion}
+                    year={view.y}
+                    month={view.m}
+                    selectedDay={view.d}
+                    todayDay={isCurrentMonth ? todayH.d : undefined}
+                    noteCountOf={d => notes[hijriNoteKey(view.y, view.m, d)]?.length ?? 0}
+                    onSelect={selectDay}
+                />
+            </Animated.View>
+        </>
+    );
+    // The selected day and the year's special days
+    const detailPart = (
+        <>
+            <HijriDayCard
+                key={noteKey}
+                year={view.y}
+                month={view.m}
+                day={view.d}
+                special={getSpecialDay(view.y, view.m, view.d)}
+                notes={notes[noteKey] || []}
+                onAddNote={text => addNote(noteKey, text)}
+                onDeleteNote={id => deleteNote(noteKey, id)}
+            />
+
+            <SiyerDayLink hijriMonth={view.m} hijriDay={view.d} onOpen={eventId => navigation.navigate('Siyer', { eventId })} />
+
+            <HijriSpecialDaysList
+                year={view.y}
+                calendarVersion={calendarVersion}
+                today={today}
+                onSelect={(m, d) => {
+                    setView({ y: view.y, m, d });
+                    // Up to the grid and the day card, which now show the picked day
+                    scrollRef.current?.scrollTo({ y: 0, animated: !reduceMotion });
+                }}
+            />
+        </>
+    );
+
+    const bottomPad = { paddingBottom: common.fabClearance.paddingBottom + insets.bottom };
     const ToggleIcon = mode === 'ring' ? CalendarDays : Orbit;
 
     return (
@@ -180,66 +252,21 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
                         onDeleteNote={deleteNote}
                     />
                 ) : mode === 'grid' ? (
-                    <ScrollView ref={scrollRef} contentContainerStyle={[styles.content, { paddingBottom: common.fabClearance.paddingBottom + insets.bottom }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-                        <View style={styles.monthBar}>
-                            <TouchableOpacity style={styles.arrow} onPress={() => goMonth(-1)} accessibilityRole="button" accessibilityLabel={t('hijriCalendar.previousMonth')}>
-                                <ChevronLeft size={24} color={theme.accent} />
-                            </TouchableOpacity>
-                            <View style={styles.monthTitle}>
-                                <Text style={styles.monthName} numberOfLines={1} adjustsFontSizeToFit>{`${months[view.m - 1]} ${view.y}`}</Text>
-                                <Text style={styles.monthArabic}>{MONTHS_AR[view.m - 1]}</Text>
-                                <Text style={styles.gregRange}>{gregRange}</Text>
-                                {/* The slot keeps its height on today, so nothing below moves when it hides */}
-                                <View
-                                    style={[styles.todaySlot, isToday && styles.todaySlotHidden]}
-                                    pointerEvents={isToday ? 'none' : 'auto'}
-                                    accessibilityElementsHidden={isToday}
-                                    importantForAccessibility={isToday ? 'no-hide-descendants' : 'auto'}
-                                >
-                                    <AppButton title={t('hijriCalendar.goToToday')} onPress={goToday} variant="outline" shape="pill" size="small" />
-                                </View>
-                            </View>
-                            <TouchableOpacity style={styles.arrow} onPress={() => goMonth(1)} accessibilityRole="button" accessibilityLabel={t('hijriCalendar.nextMonth')}>
-                                <ChevronRight size={24} color={theme.accent} />
-                            </TouchableOpacity>
+                    wideGrid ? (
+                        <View style={styles.wideRow}>
+                            <ScrollView style={styles.wideMaster} contentContainerStyle={[styles.wideColumn, bottomPad]}>
+                                {gridPart}
+                            </ScrollView>
+                            <ScrollView ref={scrollRef} style={styles.wideDetail} contentContainerStyle={[styles.wideColumn, bottomPad]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+                                {detailPart}
+                            </ScrollView>
                         </View>
-
-                        <Animated.View {...swipe.panHandlers} style={{ opacity: gridFade, transform: [{ translateX: gridShift }] }}>
-                            <HijriMonthGrid
-                                calendarVersion={calendarVersion}
-                                year={view.y}
-                                month={view.m}
-                                selectedDay={view.d}
-                                todayDay={isCurrentMonth ? todayH.d : undefined}
-                                noteCountOf={d => notes[hijriNoteKey(view.y, view.m, d)]?.length ?? 0}
-                                onSelect={selectDay}
-                            />
-                        </Animated.View>
-
-                        <HijriDayCard
-                            key={noteKey}
-                            year={view.y}
-                            month={view.m}
-                            day={view.d}
-                            special={getSpecialDay(view.y, view.m, view.d)}
-                            notes={notes[noteKey] || []}
-                            onAddNote={text => addNote(noteKey, text)}
-                            onDeleteNote={id => deleteNote(noteKey, id)}
-                        />
-
-                        <SiyerDayLink hijriMonth={view.m} hijriDay={view.d} onOpen={eventId => navigation.navigate('Siyer', { eventId })} />
-
-                        <HijriSpecialDaysList
-                            year={view.y}
-                            calendarVersion={calendarVersion}
-                            today={today}
-                            onSelect={(m, d) => {
-                                setView({ y: view.y, m, d });
-                                // Up to the grid and the day card, which now show the picked day
-                                scrollRef.current?.scrollTo({ y: 0, animated: !reduceMotion });
-                            }}
-                        />
-                    </ScrollView>
+                    ) : (
+                        <ScrollView ref={scrollRef} contentContainerStyle={[styles.content, bottomPad]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+                            {gridPart}
+                            {detailPart}
+                        </ScrollView>
+                    )
                 ) : null}
             </Animated.View>
 
@@ -262,6 +289,10 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
 const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
     container: { ...common.container },
     viewArea: { flex: 1 },
+    wideRow: { flex: 1, flexDirection: 'row', justifyContent: 'center', gap: SPACING.xl, paddingHorizontal: SPACING.md },
+    wideMaster: { flex: 1, maxWidth: 560 },
+    wideDetail: { flex: 1, maxWidth: 420 },
+    wideColumn: { paddingVertical: SPACING.md, gap: SPACING.md },
     content: {
         width: '100%',
         maxWidth: 560,

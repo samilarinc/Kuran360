@@ -116,8 +116,6 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
     const narrow = width < 560;
     const cx = width / 2;
     const len = hMonthLen(year, month);
-    // The month (top left) and the day (top right) panels share the width with a gap, even on 360-wide phones
-    const panelW = Math.min(Math.max(width * 0.32, 170), 250, (width - SPACING.md * 3) / 2);
     const fTitle = Math.max(22, Math.min(36, 3.8 * vmin));
     const fSub = Math.max(13, Math.min(17, 1.8 * vmin));
     const fSmall = Math.max(11, Math.min(13, 1.4 * vmin));
@@ -129,6 +127,17 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
     // Keeps clear of the side arrows
     const maxRingR = (width - 2 * SIDE_ARROW_WIDTH) / 2;
     const moonR = 14.5 * vmin;
+    const fullRingR = Math.min(Math.max(30 * vmin, pitchR), maxRingR);
+
+    // Wide landscape screens: the month and day panels flank the ring instead of sitting in the corners,
+    // outside the neighbouring months' moons so the carousel stays as it is
+    // (those moons sit about 37vmin from the centre at 0.76 scale, so they reach out to about 49vmin)
+    const flankInner = Math.max(fullRingR + glyphR + 6, 49 * vmin) + SPACING.xl;
+    // and inside the side arrows' strips
+    const flankW = Math.min(280, cx - flankInner - SIDE_ARROW_WIDTH - SPACING.sm);
+    const flank = width >= 1024 && width > usableH && flankW >= 200;
+    // In the corners, the month (top left) and the day (top right) panels share the width with a gap, even on 360-wide phones
+    const panelW = flank ? flankW : Math.min(Math.max(width * 0.32, 170), 250, (width - SPACING.md * 3) / 2);
 
     // The corner panels, measured: the ring and (on phones) the banner go below them.
     // Within a month and a size a panel only grows, so picking a special day doesn't make the ring bounce.
@@ -148,21 +157,21 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
     const bannerH = bannerBox.height || fSub * 1.6;
     // Below the panels when the screen is too narrow to fit it between them
     const bannerGap = width - 2 * (panelW + SPACING.md) - 2 * SPACING.sm;
-    const bannerUnderPanels = !!banner && (narrow || bannerBox.width > bannerGap);
+    const bannerUnderPanels = !flank && !!banner && (narrow || bannerBox.width > bannerGap);
     // Room for the Today and view buttons under the ring
     const bottomRow = 72;
 
     const placeRing = (r: number) => {
         const outer = r + glyphR + 6;
         const base = usableH * (narrow ? 0.48 : 0.5);
-        const panelsOverRing = cx - outer < SPACING.md + panelW + SPACING.sm;
+        const panelsOverRing = !flank && cx - outer < SPACING.md + panelW + SPACING.sm;
         const min = panelsOverRing || bannerUnderPanels
             ? panelsBottom + (bannerUnderPanels ? SPACING.sm + bannerH : 0) + SPACING.md + outer
             : 0;
         const max = usableH - bottomRow - outer;
         return { outer, cy: Math.min(Math.max(base, min), max), deficit: min - max };
     };
-    let ringR = Math.min(Math.max(30 * vmin, pitchR), maxRingR);
+    let ringR = fullRingR;
     const fullSize = placeRing(ringR);
     // Too tall for the screen: the ring gives way first, down to the spacing its days need
     if (fullSize.deficit > 0) ringR = Math.max(Math.min(pitchR, maxRingR), ringR - fullSize.deficit / 2);
@@ -174,6 +183,9 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
     useEffect(() => {
         if (panelsReady && deficit > 0 && !compactPanels) setCompactKey(sizeKey);
     }, [panelsReady, deficit, compactPanels, sizeKey]);
+    // Flanking panels sit level with the ring's centre
+    const headerPlacement = flank ? { left: cx - flankInner - panelW, top: cy - panelH.header / 2 } : undefined;
+    const infoPlacement = flank ? { left: cx + flankInner, top: cy - panelH.info / 2 } : undefined;
     const bannerTop = bannerUnderPanels ? panelsBottom + SPACING.sm : cy - outerR - glyphR * 6 - fSub * 1.6;
 
     const isCurrentMonth = year === today.y && month === today.m;
@@ -422,6 +434,7 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
                 fSub={fSub}
                 fSmall={fSmall}
                 onLayout={measurePanel('header')}
+                placement={headerPlacement}
             />
 
             <HijriInfoPanel
@@ -439,6 +452,7 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
                 onOpenNotes={() => setNotesOpen(true)}
                 compact={compactPanels}
                 onLayout={measurePanel('info')}
+                placement={infoPlacement}
                 fDayNum={fDayNum}
                 fSub={fSub}
                 fSmall={fSmall}

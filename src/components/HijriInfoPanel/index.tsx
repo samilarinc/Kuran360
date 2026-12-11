@@ -28,6 +28,8 @@ interface HijriInfoPanelProps {
     /** Siyer lines take one line each, when the screen is too short for the full panel */
     compact?: boolean;
     onLayout?: (e: LayoutChangeEvent) => void;
+    /** Where the panel goes instead of the top right corner (beside the ring on wide screens) */
+    placement?: { left: number; top: number };
 }
 
 /** Grows the rows' touch area to about 44pt without making the panel taller */
@@ -35,12 +37,12 @@ const ROW_HIT_SLOP = { top: 12, bottom: 12, left: 8, right: 8 };
 
 export const HijriInfoPanel: React.FC<HijriInfoPanelProps> = ({
     P, width, dayLabel, weekdayLabel, monthLabel, phaseLabel, gregLabel, eventName, eventDetail, siyerEvents, onOpenSiyer, notesLabel, onOpenNotes,
-    fDayNum, fSub, fSmall, compact, onLayout,
+    fDayNum, fSub, fSmall, compact, onLayout, placement,
 }) => {
     const s = useMemo(() => createStyles(P), [P]);
 
     return (
-        <View style={[s.panelTR, { width }]} onLayout={onLayout}>
+        <View style={[s.panelTR, placement ? [s.beside, placement] : s.corner, { width }]} onLayout={onLayout}>
             <View style={s.panelCard}>
                 <HijriDayInfoRow
                     P={P}
@@ -76,7 +78,10 @@ export const HijriInfoPanel: React.FC<HijriInfoPanelProps> = ({
 };
 
 const createStyles = (P: HijriPalette) => StyleSheet.create({
-    panelTR: { position: 'absolute', top: SPACING.md, right: SPACING.md, zIndex: 10, alignItems: 'flex-end' },
+    panelTR: { position: 'absolute', zIndex: 10 },
+    corner: { top: SPACING.md, right: SPACING.md, alignItems: 'flex-end' },
+    // Beside the ring it leans towards it
+    beside: { alignItems: 'flex-start' },
     panelCard: ringPanel(P),
     evBox: { marginTop: SPACING.sm, paddingTop: SPACING.sm, borderTopWidth: 1, borderTopColor: P.line, alignItems: 'center' },
     evName: { color: P.gold, textAlign: 'center', fontFamily: RING_FONT.naskh },
