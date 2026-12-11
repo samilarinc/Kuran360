@@ -3418,6 +3418,8 @@
     "speed": "Speed {{speed}}×",
     "speedValue": "{{speed}}×",
     "endJourney": "End the journey",
+    "verseRef": "{{surah}} {{verse}}",
+    "openVerse": "Open verse: {{verse}}",
     "view": {
       "vertical": "Vertical",
       "horizontal": "Horizontal",

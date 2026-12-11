@@ -3,17 +3,19 @@ import { View, Text, TouchableOpacity, Linking, StyleSheet } from 'react-native'
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ChevronLeft, ChevronRight, ExternalLink, MapPin, Pause, Play, X } from 'lucide-react-native';
+import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, MapPin, Pause, Play, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { SiyerHorizontalTimeline } from '@/components/SiyerHorizontalTimeline';
 import { SiyerMarker } from '@/components/SiyerMarker';
 import { RoseOrnament } from '@/components/Rose';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
+import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { LeafletMap, MAP_AVAILABLE, MapFit, MapMarker, MapPoint, MapTrail } from '@/components/LeafletMap';
 import {
-    SIYER_EVENTS, SIYER_PERIODS, SIYER_PLACES, SiyerEvent, SiyerPlaceId, siyerEventsOn, siyerPeriodSpan, tdvUrl,
+    SIYER_EVENTS, SIYER_PERIODS, SIYER_PLACES, SiyerEvent, SiyerPlaceId, SiyerVerse, siyerEventsOn, siyerPeriodSpan, tdvUrl,
 } from '@/data/siyer';
+import { getSurahNameByNumber } from '@/utils/surahName';
 import { getTodayH } from '@/utils/hijriCalendar';
 import { TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
@@ -58,6 +60,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
     const { t, i18n } = useTranslation();
     const { theme, common, isDarkMode } = useTheme();
     const styles = useThemedStyles(createStyles);
+    const { goToSurahVerse } = useNavigationHelpers();
     const lang: 'tr' | 'en' = i18n.language === 'en' ? 'en' : 'tr';
     const months = t('hijriCalendar.months', { returnObjects: true }) as string[];
 
@@ -248,8 +251,12 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
         if (event.hijriYear) parts.push(t('siyer.hijriYear', { year: event.hijriYear }));
         return parts.join(', ');
     };
+    const verseLabel = (verse: SiyerVerse) => t('siyer.verseRef', {
+        surah: getSurahNameByNumber(t, verse.surah),
+        verse: verse.to ? `${verse.verse}–${verse.to}` : verse.verse,
+    });
 
-    // Place and Hijri date under the title, the text (two lines while closed) and, open, the source link
+    // Place and Hijri date under the title, the text (two lines while closed) and, open, the related verses and the source link
     const eventDetails = (event: SiyerEvent, expanded: boolean) => {
         const hijri = hijriLabel(event);
         return (
@@ -260,8 +267,24 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                     {!!hijri && <Text style={styles.hijri}>{hijri}</Text>}
                 </View>
                 <Text style={styles.body} numberOfLines={expanded ? undefined : 2}>{event.body[lang]}</Text>
+                {expanded && !!event.verses?.length && (
+                    <View style={styles.verses}>
+                        {event.verses.map(verse => (
+                            <TouchableOpacity
+                                key={`${verse.surah}:${verse.verse}`}
+                                style={styles.link}
+                                onPress={() => goToSurahVerse(verse.surah, verse.verse - 1)}
+                                accessibilityRole="link"
+                                accessibilityLabel={t('siyer.openVerse', { verse: verseLabel(verse) })}
+                            >
+                                <BookOpen size={14} color={theme.primary} />
+                                <Text style={styles.sourceText}>{verseLabel(verse)}</Text>
+                            </TouchableOpacity>
+                        ))}
+                    </View>
+                )}
                 {expanded && (
-                    <TouchableOpacity style={styles.source} onPress={() => Linking.openURL(tdvUrl(event))} accessibilityRole="link">
+                    <TouchableOpacity style={[styles.link, styles.source]} onPress={() => Linking.openURL(tdvUrl(event))} accessibilityRole="link">
                         <ExternalLink size={14} color={theme.primary} />
                         <Text style={styles.sourceText}>{t('siyer.source')}</Text>
                     </TouchableOpacity>
@@ -629,13 +652,22 @@ const createStyles = (theme: Theme, common: CommonStyles) =>
             fontSize: FONT_SIZES.translation,
             lineHeight: FONT_SIZES.translation * 1.6,
         },
-        source: {
+        // The related verses wrap side by side above the source link; each opens the verse in the reader
+        verses: {
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            columnGap: SPACING.md,
+            marginTop: SPACING.sm,
+        },
+        link: {
             flexDirection: 'row',
             alignItems: 'center',
             gap: SPACING.xs,
-            marginTop: SPACING.sm,
             alignSelf: 'flex-start',
             paddingVertical: SPACING.xs,
+        },
+        source: {
+            marginTop: SPACING.sm,
         },
         sourceText: {
             color: theme.primary,

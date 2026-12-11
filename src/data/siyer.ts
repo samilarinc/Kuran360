@@ -9,6 +9,13 @@ export type SiyerPeriod = 'origins' | 'beforeProphethood' | 'mecca' | 'hijra' | 
 
 export const SIYER_PERIODS: SiyerPeriod[] = ['origins', 'beforeProphethood', 'mecca', 'hijra', 'medina', 'caliphs'];
 
+/** A verse of the Quran related to an event, or a run of verses up to `to` */
+export interface SiyerVerse {
+    surah: number;
+    verse: number;
+    to?: number;
+}
+
 export interface SiyerEvent {
     id: string;
     period: SiyerPeriod;
@@ -28,6 +35,8 @@ export interface SiyerEvent {
     route?: SiyerPlaceId[];
     title: { tr: string; en: string };
     body: { tr: string; en: string };
+    /** Verses that tell of it or came down with it */
+    verses?: SiyerVerse[];
     /** Slug of the TDV İslâm Ansiklopedisi article; the article on the Prophet otherwise */
     tdv?: string;
 }
@@ -100,6 +109,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Hz. İbrâhim, eşi Hâcer\'i ve oğlu İsmâil\'i Allah\'ın emriyle ıssız Mekke vadisine bıraktı. Su arayan Hâcer\'in Safâ ile Merve arasında koşması sa‘yin, bulunan Zemzem suyu da şehrin başlangıcı oldu. Hz. İbrâhim ile İsmâil daha sonra Kâbe\'yi birlikte inşa etti. Hz. Peygamber\'in soyu Hz. İsmâil\'e dayanır.',
             en: 'By God\'s command Abraham left his wife Hagar and son Ishmael in the barren valley of Mecca. Hagar running between Safa and Marwa in search of water became the sa\'y of pilgrimage, and the spring of Zamzam the beginning of the town. Abraham and Ishmael later built the Kaaba together. The Prophet\'s lineage goes back to Ishmael.',
         },
+        verses: [{ surah: 2, verse: 125, to: 127 }, { surah: 3, verse: 96, to: 97 }, { surah: 14, verse: 37 }],
         tdv: 'kabe',
     },
     {
@@ -129,7 +139,22 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Hz. Peygamber\'in büyük dedesi Amr, bir kıtlık yılında hacılara ekmeği tirit yapıp (hesm) dağıttığı için "Hâşim" diye anıldı. Çevre ülkelerle antlaşmalar yaparak kışın Yemen\'e, yazın Şam\'a giden ticaret kervanlarını düzenledi; Kureyş sûresi bu "kış ve yaz yolculuğunu" hatırlatır. Bir Şam yolculuğunda Gazze\'de vefat etti. Hâşimoğulları adını ondan alır.',
             en: 'The Prophet\'s great-grandfather Amr was called "Hashim" because in a year of famine he broke bread into broth (hashm) for the pilgrims. He made agreements with neighbouring lands and organised the trade caravans to Yemen in winter and Syria in summer; Surah Quraysh recalls this "journey of winter and summer". He died in Gaza on a journey to Syria. The Banu Hashim take their name from him.',
         },
+        verses: [{ surah: 106, verse: 1, to: 4 }],
         tdv: 'hasim-b-abdumenaf',
+    },
+    {
+        id: 'cahiliye',
+        period: 'origins',
+        at: 'arabia',
+        year: '500–610',
+        place: { tr: 'Arap yarımadası', en: 'Arabia' },
+        title: { tr: 'Câhiliye Arabistanı', en: 'Arabia in the Jahiliyya' },
+        body: {
+            tr: 'Hz. Peygamber\'den önceki dönemde Kâbe\'nin çevresi putlarla doluydu; kabileler arası kan davaları, kız çocuklarının diri diri gömülmesi ve zayıfın ezilmesi yaygındı. Ukâz gibi panayırlarda şiir ve ticaret canlıydı. Putlara tapmayıp Hz. İbrâhim\'in tek Allah inancını arayan "hanîfler" de vardı.',
+            en: 'Before the Prophet the Kaaba was surrounded by idols; blood feuds between tribes, the burying alive of baby girls and the crushing of the weak were common. Poetry and trade flourished at fairs such as Ukaz. There were also the hanifs, who refused the idols and sought Abraham\'s faith in the One God.',
+        },
+        verses: [{ surah: 16, verse: 58, to: 59 }, { surah: 81, verse: 8, to: 9 }],
+        tdv: 'cahiliye',
     },
     {
         id: 'zemzem',
@@ -144,19 +169,6 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             en: 'When the Jurhum tribe was driven from Mecca it filled in the well of Zamzam, and in time its place was forgotten. After dreams that came again and again, Abd al-Muttalib, the Prophet\'s grandfather, dug beside the Kaaba with his only son al-Harith and uncovered the well. Though Quraysh wanted a share in it, it stayed with him, and the duty of giving pilgrims water remained in his family.',
         },
         tdv: 'zemzem',
-    },
-    {
-        id: 'cahiliye',
-        period: 'origins',
-        at: 'arabia',
-        year: '500–610',
-        place: { tr: 'Arap yarımadası', en: 'Arabia' },
-        title: { tr: 'Câhiliye Arabistanı', en: 'Arabia in the Jahiliyya' },
-        body: {
-            tr: 'Hz. Peygamber\'den önceki dönemde Kâbe\'nin çevresi putlarla doluydu; kabileler arası kan davaları, kız çocuklarının diri diri gömülmesi ve zayıfın ezilmesi yaygındı. Ukâz gibi panayırlarda şiir ve ticaret canlıydı. Putlara tapmayıp Hz. İbrâhim\'in tek Allah inancını arayan "hanîfler" de vardı.',
-            en: 'Before the Prophet the Kaaba was surrounded by idols; blood feuds between tribes, the burying alive of baby girls and the crushing of the weak were common. Poetry and trade flourished at fairs such as Ukaz. There were also the hanifs, who refused the idols and sought Abraham\'s faith in the One God.',
-        },
-        tdv: 'cahiliye',
     },
     {
         id: 'abdullah',
@@ -200,6 +212,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Yemen valisi Ebrehe, fillerle donattığı ordusuyla Kâbe\'yi yıkmak için Mekke\'ye yürüdü. Mekkeliler dağlara çekilirken Abdülmuttalib "Bu evin bir sahibi var, O onu korur" dedi. Ordu Mekke\'ye giremeden ebâbîl kuşlarının attığı taşlarla helak oldu; Fîl sûresi bu olayı anlatır. Araplar bu yılı "Fil Yılı" diye andı ve Hz. Peygamber bu olaydan yaklaşık elli gün sonra dünyaya geldi.',
             en: 'Abraha, governor of Yemen, marched on Mecca with an army and elephants to destroy the Kaaba. As the Meccans withdrew to the hills, Abd al-Muttalib said, "This House has a Lord who will protect it." The army perished before it could enter the city, struck by stones cast by flocks of birds; Surah al-Fil tells of it. The Arabs called it the Year of the Elephant, and the Prophet was born about fifty days later.',
         },
+        verses: [{ surah: 105, verse: 1, to: 5 }],
         tdv: 'fil-vakasi',
     },
     {
@@ -215,6 +228,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Hz. Muhammed, Kureyş kabilesinin Hâşimoğulları kolundan Abdullah ile Âmine\'nin oğlu olarak Mekke\'de doğdu. Babası o doğmadan önce vefat etmişti; dedesi Abdülmuttalib ona Muhammed adını verdi. Doğum günü kaynaklarda farklı verilir; yaygın kabul 12 Rebîülevvel Pazartesi (20 Nisan 571) olup bu gece Mevlid Kandili olarak anılır.',
             en: 'Muhammad was born in Mecca to Abdullah and Amina, of the Banu Hashim clan of Quraysh. His father had died before he was born; his grandfather Abd al-Muttalib named him Muhammad. The sources give different days; the widely accepted one is Monday, 12 Rabi al-Awwal (20 April 571), kept as the night of the Mawlid.',
         },
+        verses: [{ surah: 21, verse: 107 }, { surah: 61, verse: 6 }],
         tdv: 'muhammed',
     },
     {
@@ -241,6 +255,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Âmine, oğlunu Medine\'deki akrabalarına ve babasının kabrine götürdü. Dönüş yolunda Ebvâ\'da hastalanıp vefat etti. Altı yaşındaki Muhammed\'i dadısı Ümmü Eymen Mekke\'ye, dedesi Abdülmuttalib\'e getirdi.',
             en: 'Amina took her son to visit relatives in Medina and his father\'s grave. On the way back she fell ill and died at Abwa. Umm Ayman, his nurse, brought the six-year-old back to his grandfather Abd al-Muttalib in Mecca.',
         },
+        verses: [{ surah: 93, verse: 6 }],
         tdv: 'amine',
     },
     {
@@ -353,6 +368,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Kırk yaşlarında, inzivaya çekildiği Hira mağarasında Cebrâil gelerek "Oku!" dedi ve Alak sûresinin ilk âyetleri indi. Yaygın kanaate göre bu, Ramazan ayında Kadir gecesinde oldu. Eve titreyerek dönen Hz. Peygamber\'i Hz. Hatice teselli edip amcasının oğlu Varaka b. Nevfel\'e götürdü; ona ilk inanan da Hz. Hatice oldu.',
             en: 'At about forty, in the cave of Hira where he went to be alone, Gabriel came and said "Read!", and the first verses of Surah al-Alaq were revealed. By the common view this was in Ramadan, on the Night of Power. He came home shaken; Khadija comforted him, took him to her cousin Waraqa ibn Nawfal, and was the first to believe.',
         },
+        verses: [{ surah: 96, verse: 1, to: 5 }, { surah: 97, verse: 1 }, { surah: 2, verse: 185 }],
         tdv: 'vahiy',
     },
     {
@@ -366,6 +382,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'İlk üç yıl davet yakın çevreyle sınırlı kaldı. Hz. Hatice\'nin ardından Hz. Ali, Zeyd b. Hârise ve Hz. Ebû Bekir iman etti. Müslümanlar Erkam b. Ebü\'l-Erkam\'ın Safâ tepesi yakınındaki evinde toplanıp Kur\'an öğrendi.',
             en: 'For the first three years the call stayed within a close circle. After Khadija, Ali, Zayd ibn Haritha and Abu Bakr believed. The Muslims met in the house of al-Arqam near Safa to learn the Quran.',
         },
+        verses: [{ surah: 74, verse: 1, to: 7 }],
         tdv: 'darulerkam',
     },
     {
@@ -379,6 +396,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: '"En yakın akrabanı uyar" âyeti inince Hz. Peygamber Safâ tepesine çıkıp Kureyş\'i çağırdı ve onları tek Allah\'a inanmaya davet etti. Amcası Ebû Leheb başta olmak üzere ileri gelenlerin düşmanlığı bundan sonra açığa çıktı.',
             en: 'When the verse "Warn your nearest kin" came, the Prophet climbed Mount Safa, called Quraysh together and invited them to believe in the One God. From then on the hostility of the leading men, his uncle Abu Lahab first among them, was open.',
         },
+        verses: [{ surah: 26, verse: 214 }, { surah: 15, verse: 94 }, { surah: 111, verse: 1, to: 5 }],
         tdv: 'muhammed',
     },
     {
@@ -393,6 +411,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Baskılar ağırlaşınca Hz. Peygamber bazı Müslümanların, adaletiyle bilinen Necâşî\'nin ülkesi Habeşistan\'a gitmesine izin verdi. Önce küçük bir grup, ardından seksenden fazla kişi gitti. Kureyş elçileri onları geri istedi ama Necâşî Müslümanları korudu.',
             en: 'As persecution grew, the Prophet allowed some Muslims to go to Abyssinia, whose king, the Negus, was known for his justice. A small group went first, then more than eighty. Quraysh sent envoys to bring them back, but the Negus protected them.',
         },
+        verses: [{ surah: 39, verse: 10 }],
         tdv: 'habesistan',
     },
     {
@@ -406,6 +425,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Amcası Hz. Hamza, Ebû Cehil\'in yeğenine hakaret ettiğini duyunca Müslüman olduğunu açıkladı. Kısa süre sonra Hz. Ömer de iman etti. İkisinin katılması Müslümanlara güç verdi; Kâbe\'de açıkça namaz kılınmaya başlandı.',
             en: 'His uncle Hamza declared himself a Muslim on hearing that Abu Jahl had insulted his nephew. Soon after, Umar believed too. Their joining gave the Muslims strength, and they began to pray openly at the Kaaba.',
         },
+        verses: [{ surah: 20, verse: 1, to: 8 }],
         tdv: 'omer',
     },
     {
@@ -446,6 +466,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Mekke\'de destek kalmayınca Zeyd b. Hârise ile Tâif\'e gidip Sakîf kabilesini İslâm\'a davet etti. Reddedildi, taşlanarak şehirden çıkarıldı. Yaralı hâlde bir bağa sığınıp ettiği dua, sabrın ve tevekkülün örneği olarak anlatılır.',
             en: 'With no support left in Mecca, he went with Zayd ibn Haritha to Ta\'if and invited the Thaqif tribe to Islam. He was refused and driven out with stones. The prayer he made, wounded, in a garden outside the town is remembered as a model of patience and trust in God.',
         },
+        verses: [{ surah: 46, verse: 29, to: 32 }],
         tdv: 'taif',
     },
     {
@@ -463,6 +484,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Bir gece Mescid-i Harâm\'dan Mescid-i Aksâ\'ya götürüldü (İsrâ), oradan göklere yükseltildi (Mi‘rac). Beş vakit namaz bu gece farz kılındı. Tarihi kaynaklarda farklı verilir; yaygın olarak 27 Recep gecesi Mi‘rac Kandili olarak anılır.',
             en: 'One night he was taken from the Sacred Mosque to al-Aqsa (the Isra) and from there raised to the heavens (the Mi\'raj). The five daily prayers were made obligatory that night. The sources differ on the date; it is commonly kept on the night of 27 Rajab.',
         },
+        verses: [{ surah: 17, verse: 1 }, { surah: 53, verse: 13, to: 18 }],
         tdv: 'mirac',
     },
     {
@@ -477,6 +499,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Bir yıl önce iman eden Medineliler, hac mevsiminde on iki kişi olarak geldi ve Akabe\'de Hz. Peygamber\'e şirk koşmamak, hırsızlık ve zina yapmamak üzere biat etti. Onlara Kur\'an öğretmesi için Mus‘ab b. Umeyr Medine\'ye gönderildi.',
             en: 'Medinans who had believed the year before came at the pilgrimage, twelve of them, and pledged at Aqaba not to associate anything with God, steal or commit adultery. Mus\'ab ibn Umayr was sent back with them to teach the Quran.',
         },
+        verses: [{ surah: 60, verse: 12 }],
         tdv: 'akabe-biatlari',
     },
     {
@@ -510,6 +533,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Müslümanlar gruplar hâlinde Medine\'ye göçtü. Kureyş Dârünnedve\'de Hz. Peygamber\'i öldürmeye karar verince Hz. Ali onun yatağında kaldı; o da yaygın rivayete göre 27 Safer\'de Hz. Ebû Bekir ile Mekke\'den çıktı. İkisi üç gece Sevr mağarasında saklandı; Kur\'an onu "ikinin ikincisi" diye anar. Hz. Ömer döneminde hicret yılı Hicrî takvimin başlangıcı kabul edildi.',
             en: 'The Muslims left for Medina in groups. When Quraysh resolved in Dar al-Nadwa to kill the Prophet, Ali lay in his bed, and by the common account he left Mecca with Abu Bakr on 27 Safar. The two hid for three nights in the cave of Thawr; the Quran calls him "the second of the two". Under Umar the year of the Hijra was made the start of the Hijri calendar.',
         },
+        verses: [{ surah: 8, verse: 30 }, { surah: 9, verse: 40 }],
         tdv: 'hicret',
     },
     {
@@ -527,6 +551,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Rehber Abdullah b. Uraykıt\'ın gösterdiği sahil yolundan ilerlerken peşlerine düşen Sürâka b. Mâlik\'in atı defalarca kuma saplandı ve Sürâka geri döndü. Yaygın rivayete göre 8 Rebîülevvel\'de Medine\'nin girişindeki Kubâ köyüne ulaştılar. Burada kalınan günlerde temeli takvâ üzerine kurulan ilk mescid olan Kubâ Mescidi yapıldı.',
             en: 'On the coastal road shown by their guide Abdullah ibn Uraiqit, Suraqa ibn Malik rode after them, but his horse sank into the sand again and again and he turned back. By the common account they reached Quba, at the edge of Medina, on 8 Rabi al-Awwal. In the days spent there the Quba Mosque, the first mosque founded on piety, was built.',
         },
+        verses: [{ surah: 9, verse: 108 }],
         tdv: 'kuba-mescidi',
     },
     {
@@ -556,6 +581,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Hz. Peygamber Mekke\'den göç eden muhâcirlerle Medineli ensârı ikişer ikişer kardeş ilan etti. Ensâr evini, bağını ve işini muhâcir kardeşiyle paylaştı; yurdunu bırakıp gelenler böylece yeni şehre tutundu.',
             en: 'The Prophet paired the emigrants from Mecca with the Medinan helpers (Ansar) as brothers. The Ansar shared their homes, orchards and work with them, and those who had left everything found their footing in the new city.',
         },
+        verses: [{ surah: 59, verse: 9 }, { surah: 8, verse: 72 }],
         tdv: 'muahat',
     },
     {
@@ -586,6 +612,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Mescid-i Nebevî yapıldıktan sonra Müslümanları namaza nasıl çağıracakları konuşuldu. Abdullah b. Zeyd\'in rüyasında öğrendiği ezan sözlerini Hz. Peygamber onayladı ve gür sesli Bilâl-i Habeşî ilk ezanı okudu. Ezan o günden beri her namaz vaktinde okunur.',
             en: 'Once the Prophet\'s Mosque was built, the Muslims discussed how to call people to prayer. The Prophet approved the words of the adhan that Abdullah ibn Zayd had learned in a dream, and Bilal, with his strong voice, gave the first call. The adhan has been called at every prayer time since.',
         },
+        verses: [{ surah: 5, verse: 58 }],
         tdv: 'ezan',
     },
     {
@@ -600,6 +627,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Hicretten sonra on altı on yedi ay Kudüs\'e, Mescid-i Aksâ\'ya doğru namaz kılındı. Hicretin ikinci yılı Recep ya da Şaban ayında inen Bakara sûresindeki âyetle kıble Kâbe\'ye çevrildi; bu sırada namaz kılınan Benî Seleme mescidi sonradan Mescid-i Kıbleteyn (iki kıbleli mescid) diye anıldı. Bu, ümmetin kendi kimliğini bulmasında önemli bir dönüm noktası oldu.',
             en: 'For sixteen or seventeen months after the Hijra the Muslims prayed toward al-Aqsa in Jerusalem. With a verse of Surah al-Baqara, revealed in Rajab or Sha\'ban of the second year, the qibla was turned to the Kaaba; the mosque of the Banu Salima where it happened during a prayer came to be called the Mosque of the Two Qiblas. It was a turning point in the community finding its own identity.',
         },
+        verses: [{ surah: 2, verse: 142, to: 150 }],
         tdv: 'kible',
     },
     {
@@ -615,6 +643,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Hicretin ikinci yılı Şaban ayında Ramazan orucu farz kılındı; aynı yıl fıtır sadakası da emredildi ve ilk Ramazan Bayramı kutlandı.',
             en: 'In Sha\'ban of the second year after the Hijra, fasting in Ramadan was made obligatory; the same year the fitr charity was ordained and the first Eid al-Fitr was kept.',
         },
+        verses: [{ surah: 2, verse: 183, to: 185 }],
         tdv: 'oruc',
     },
     {
@@ -629,6 +658,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Mekke\'de genel olarak emredilen zekâtın hangi mallardan ve ne ölçüde verileceği, yaygın görüşe göre hicretin ikinci yılında belirlendi; ayrıntıların sonraki yıllarda tamamlandığı da kaydedilir. Tevbe sûresi zekâtın kimlere verileceğini sayar. Zenginin malında yoksulun hakkı olan zekât, İslâm\'ın beş temelinden biridir.',
             en: 'Zakat, enjoined in general terms in Mecca, had its rates and the kinds of wealth it is due on set out, by the common view, in the second year after the Hijra; some details are recorded as settled in later years. Surah al-Tawba names those it is to be given to. Zakat, the right of the poor in the wealth of the rich, is one of the five pillars of Islam.',
         },
+        verses: [{ surah: 9, verse: 60 }, { surah: 9, verse: 103 }],
         tdv: 'zekat',
     },
     {
@@ -645,6 +675,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Üç yüz küsur Müslüman, sayıca üç kat fazla Mekke ordusuyla Bedir kuyuları başında karşılaştı. 17 Ramazan\'da yapılan savaşı Müslümanlar kazandı; Ebû Cehil dahil Kureyş\'in pek çok ileri geleni öldü. Kur\'an bu günü "Furkan günü" diye anar.',
             en: 'Some three hundred Muslims met a Meccan army three times their number at the wells of Badr. The battle, on 17 Ramadan, was won by the Muslims; many leaders of Quraysh, Abu Jahl among them, were killed. The Quran calls it the Day of Criterion.',
         },
+        verses: [{ surah: 3, verse: 123 }, { surah: 8, verse: 9, to: 12 }, { surah: 8, verse: 41 }],
         tdv: 'bedir-gazvesi',
     },
     {
@@ -660,6 +691,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Bedir\'in intikamını almak isteyen Kureyş, Medine\'nin kuzeyindeki Uhud\'a geldi. Başta üstün gelen Müslümanlar, okçuların tepedeki yerlerini bırakmasıyla arkadan kuşatıldı. Hz. Hamza dahil yetmiş kadar sahâbî şehid düştü, Hz. Peygamber yaralandı.',
             en: 'Seeking revenge for Badr, Quraysh came to Uhud north of Medina. The Muslims had the upper hand until the archers left their post on the hill and the army was attacked from behind. About seventy Companions, Hamza among them, were martyred and the Prophet was wounded.',
         },
+        verses: [{ surah: 3, verse: 121, to: 122 }, { surah: 3, verse: 152, to: 155 }, { surah: 3, verse: 169, to: 171 }],
         tdv: 'uhud-gazvesi',
     },
     {
@@ -674,6 +706,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Kureyş ve müttefikleri on bin kişilik bir orduyla Medine\'ye yürüdü. Selmân-ı Fârisî\'nin önerisiyle şehrin açık tarafına hendek kazıldı. Yaklaşık bir ay süren kuşatma, şiddetli bir fırtına ve müttefiklerin dağılmasıyla sona erdi.',
             en: 'Quraysh and their allies marched on Medina with ten thousand men. On Salman al-Farisi\'s advice a trench was dug along the open side of the city. The siege lasted about a month and ended with a violent storm and the allies falling apart.',
         },
+        verses: [{ surah: 33, verse: 9, to: 25 }],
         tdv: 'hendek-gazvesi',
     },
     {
@@ -690,6 +723,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Umre için yola çıkan Hz. Peygamber ve 1400 kadar sahâbî Mekke yakınında durduruldu. Görünüşte Müslümanların aleyhine maddeler taşıyan on yıllık bir barış imzalandı. Kur\'an bu antlaşmayı "apaçık bir fetih" diye müjdeledi; barış ortamında İslâm hızla yayıldı.',
             en: 'Setting out for the lesser pilgrimage, the Prophet and some 1,400 Companions were stopped near Mecca. A ten-year peace was signed whose terms seemed to favour Quraysh. The Quran called it "a clear victory", and in the peace that followed Islam spread fast.',
         },
+        verses: [{ surah: 48, verse: 1 }, { surah: 48, verse: 18 }],
         tdv: 'hudeybiye-antlasmasi',
     },
     {
@@ -704,6 +738,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Hudeybiye\'den sonra Hz. Peygamber Bizans İmparatoru Herakleios, İran Kisrâsı, Habeş Necâşîsi ve Mısır Mukavkısı gibi hükümdarlara elçilerle mektuplar gönderip onları İslâm\'a davet etti.',
             en: 'After Hudaybiyya the Prophet sent envoys with letters inviting rulers to Islam, among them the Byzantine emperor Heraclius, the Persian Khosrow, the Negus of Abyssinia and the Muqawqis of Egypt.',
         },
+        verses: [{ surah: 3, verse: 64 }],
         tdv: 'muhammed',
     },
     {
@@ -718,6 +753,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Medine\'ye karşı düşmanlarla iş birliği yapan Hayber\'deki kaleler kuşatılarak birer birer alındı. Halk topraklarında kalıp ürünün yarısını vermek şartıyla bırakıldı.',
             en: 'The forts of Khaybar, which had sided with Medina\'s enemies, were besieged and taken one by one. Its people were allowed to stay on their land in return for half of the harvest.',
         },
+        verses: [{ surah: 48, verse: 20 }],
         tdv: 'hayber',
     },
     {
@@ -733,6 +769,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Hudeybiye\'de verilen sözle bir yıl sonra Müslümanlar Mekke\'ye girip üç gün kaldı ve umrelerini yaptı. Hicretten sonra Mekke\'yi ilk kez görmek pek çok sahâbîyi duygulandırdı.',
             en: 'As agreed at Hudaybiyya, a year later the Muslims entered Mecca for three days and made their lesser pilgrimage. Seeing Mecca for the first time since the Hijra moved many of the Companions deeply.',
         },
+        verses: [{ surah: 48, verse: 27 }],
         tdv: 'umretul-kaza',
     },
     {
@@ -764,6 +801,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Kureyş\'in müttefiklerinin Hudeybiye\'yi bozması üzerine on bin kişilik ordu Mekke\'ye yürüdü. Şehir neredeyse hiç savaşılmadan alındı. Hz. Peygamber Kâbe\'yi putlardan temizledi ve yıllarca kendisine eziyet edenlere "Bugün size kınama yok" diyerek genel af ilan etti.',
             en: 'When allies of Quraysh broke the Treaty of Hudaybiyya, an army of ten thousand marched on Mecca. The city was taken almost without fighting. The Prophet cleared the Kaaba of idols and, to those who had persecuted him for years, declared a general amnesty: "No blame on you today."',
         },
+        verses: [{ surah: 110, verse: 1, to: 3 }, { surah: 17, verse: 81 }, { surah: 12, verse: 92 }],
         tdv: 'mekke',
     },
     {
@@ -779,6 +817,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Fetihten hemen sonra Hevâzin ve Sakîf kabileleri büyük bir ordu topladı. Sayılarına güvenen Müslümanlar pusuya düşüp önce dağıldı, Hz. Peygamber\'in etrafında toplanınca zafer kazandı. Kur\'an bu günün dersini Tevbe sûresinde anlatır.',
             en: 'Right after the conquest the Hawazin and Thaqif tribes raised a large army. Trusting their numbers, the Muslims were ambushed and scattered at first, then won once they rallied around the Prophet. The Quran draws the lesson of that day in Surah al-Tawba.',
         },
+        verses: [{ surah: 9, verse: 25, to: 26 }],
         tdv: 'huneyn-gazvesi',
     },
     {
@@ -811,6 +850,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Bizans\'ın saldırı hazırlığı haberi üzerine yakıcı sıcakta ve kıtlık zamanında otuz bin kişilik bir ordu kuzeye yola çıktı. Savaş olmadı; bölgedeki kabilelerle antlaşmalar yapıldı. Sefere katılmayanlar ve münafıklar Tevbe sûresinde anlatılır.',
             en: 'On news that Byzantium was preparing an attack, an army of thirty thousand set out north in fierce heat and a time of scarcity. There was no battle; treaties were made with the tribes of the region. Those who stayed behind and the hypocrites are spoken of in Surah al-Tawba.',
         },
+        verses: [{ surah: 9, verse: 38, to: 42 }, { surah: 9, verse: 117, to: 118 }],
         tdv: 'tebuk-gazvesi',
     },
     {
@@ -825,6 +865,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Mekke\'nin fethinden sonra Arap yarımadasının dört bir yanından kabile heyetleri Medine\'ye gelip İslâm\'ı kabul etti. Hicretin dokuzuncu yılı bu yüzden "Senetü\'l-vüfûd" (heyetler yılı) diye anılır.',
             en: 'After the conquest of Mecca, delegations from tribes across Arabia came to Medina and accepted Islam. The ninth year after the Hijra is therefore called the Year of Delegations.',
         },
+        verses: [{ surah: 110, verse: 1, to: 3 }],
     },
     {
         id: 'ebubekir-hac',
@@ -840,6 +881,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Hicretin dokuzuncu yılında Hz. Peygamber hac emîri olarak Hz. Ebû Bekir\'i gönderdi. Bu hacda Hz. Ali, Tevbe sûresinin ilk âyetlerini okuyarak bundan sonra müşriklerin hac yapmayacağını ve kimsenin Kâbe\'yi çıplak tavaf etmeyeceğini ilan etti.',
             en: 'In the ninth year after the Hijra the Prophet sent Abu Bakr to lead the pilgrimage. During this Hajj Ali recited the opening verses of Surah al-Tawba, announcing that from then on no idolater would make the pilgrimage and no one would circle the Kaaba naked.',
         },
+        verses: [{ surah: 9, verse: 1, to: 3 }, { surah: 9, verse: 28 }],
         tdv: 'ebu-bekir',
     },
     {
@@ -885,6 +927,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Hz. Peygamber yüz bini aşkın Müslümanla ilk ve son haccını yaptı. Arefe günü Arafat\'ta okuduğu hutbede can, mal ve namusun dokunulmazlığını, kadın haklarını ve insanların eşitliğini vurguladı. "Bugün dininizi kemâle erdirdim" âyeti bu günlerde indi.',
             en: 'The Prophet made his first and only pilgrimage with more than a hundred thousand Muslims. In the sermon at Arafat on the day of Arafa he stressed the sanctity of life, property and honour, the rights of women and the equality of people. The verse "Today I have perfected your religion" came in those days.',
         },
+        verses: [{ surah: 5, verse: 3 }],
         tdv: 'veda-hutbesi',
     },
     {
@@ -901,6 +944,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Vedâ haccından dönüşte hastalanan Hz. Peygamber, son günlerinde namazları Hz. Ebû Bekir\'e kıldırttı. Yaygın kabule göre 12 Rebîülevvel Pazartesi günü, altmış üç yaşında, Hz. Âişe\'nin odasında vefat etti ve oraya defnedildi.',
             en: 'Falling ill after the Farewell Pilgrimage, the Prophet had Abu Bakr lead the prayers in his last days. By the common account he died on Monday, 12 Rabi al-Awwal, at sixty-three, in Aisha\'s room, where he was buried.',
         },
+        verses: [{ surah: 3, verse: 144 }, { surah: 39, verse: 30 }],
         tdv: 'muhammed',
     },
 
@@ -917,6 +961,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Hz. Peygamber\'in vefatı üzerine ensâr Benî Sâide\'nin gölgeliğinde (Sakîfe) toplandı; muhâcirlerle yapılan tartışmanın sonunda Hz. Ebû Bekir halife seçildi. Ertesi gün mescidde genel biat yapıldı. Ümmet, Peygamberinden sonra ilk kez kendi yönetimini seçmişti.',
             en: 'When the Prophet died, the Ansar gathered under the roof of the Banu Sa\'ida (the Saqifa); after a debate with the emigrants, Abu Bakr was chosen as caliph. The next day the people pledged allegiance in the mosque. For the first time the community chose its own leadership after its Prophet.',
         },
+        verses: [{ surah: 42, verse: 38 }],
         tdv: 'sakifetu-beni-saide',
     },
     {
@@ -974,6 +1019,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Yemâme\'de pek çok hâfızın şehid düşmesi üzerine Hz. Ömer\'in önerisiyle Hz. Ebû Bekir, Kur\'an\'ın yazılı parçalarını bir araya getirme işini vahiy kâtibi Zeyd b. Sâbit\'e verdi. Her âyet hem yazılı hem ezber şahitlerle doğrulanarak tek bir mushafta toplandı.',
             en: 'After many who knew the Quran by heart fell at Yamama, Abu Bakr, at Umar\'s urging, gave Zayd ibn Thabit, the scribe of revelation, the task of gathering the written pieces of the Quran. Every verse was confirmed by written and memorised witnesses and collected into one volume.',
         },
+        verses: [{ surah: 15, verse: 9 }, { surah: 75, verse: 17 }],
         tdv: 'mushaf',
     },
     {
@@ -1030,6 +1076,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Kuşatılan Kudüs\'ün halkı şehri ancak halifeye teslim edeceklerini bildirdi. Hz. Ömer Medine\'den gelip şehri barışla teslim aldı ve Hristiyan halka canlarının, kiliselerinin ve inançlarının güvencede olduğunu bildiren bir eman verdi.',
             en: 'Besieged, the people of Jerusalem said they would surrender only to the caliph. Umar came from Medina, took the city in peace, and gave its Christian people a covenant guaranteeing their lives, their churches and their faith.',
         },
+        verses: [{ surah: 17, verse: 1 }],
         tdv: 'kudus',
     },
     {
@@ -1044,6 +1091,7 @@ export const SIYER_EVENTS: SiyerEvent[] = [
             tr: 'Yazışmalarda tarih karışıklığı yaşanınca Hz. Ömer sahâbîlerle istişare etti. Hz. Ali\'nin önerisiyle hicret yılı takvimin başlangıcı kabul edildi; Hz. Osman\'ın görüşüyle yıl, hac dönüşü olan Muharrem ayıyla başlatıldı. Bugün kullandığımız Hicrî takvim böyle doğdu.',
             en: 'When dates in official letters caused confusion, Umar consulted the Companions. On Ali\'s suggestion the year of the Hijra was taken as the start of the calendar, and on Uthman\'s view the year began with Muharram, when the pilgrims return. This is the Hijri calendar still in use.',
         },
+        verses: [{ surah: 9, verse: 36 }],
         tdv: 'takvim',
     },
     {

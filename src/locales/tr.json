@@ -3414,6 +3414,8 @@
     "speed": "Hız {{speed}}×",
     "speedValue": "{{speed}}×",
     "endJourney": "Yolculuğu bitir",
+    "verseRef": "{{surah}} {{verse}}",
+    "openVerse": "Ayeti aç: {{verse}}",
     "view": {
       "vertical": "Dikey",
       "horizontal": "Yatay",
