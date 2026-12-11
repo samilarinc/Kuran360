@@ -26,3 +26,16 @@ export const getVerseAudioUrl = (surahNumber: number, verseNumber: number, recit
  */
 export const getWordTimingsUrl = (reciterId: string): string =>
     Platform.OS === 'web' ? `/wordTimings/${reciterId}.json` : `https://kuran360.com/wordTimings/${reciterId}.json`;
+
+/** e.g. https://everyayah.com/data/Alafasy_128kbps/PageMp3s/Page050.mp3 for a reciter's pageAudioFolder */
+export const getPageAudioUrl = (pageNumber: number, pageAudioFolder: string): string =>
+    `${pageAudioFolder}/PageMp3s/Page${String(pageNumber).padStart(3, '0')}.mp3`;
+
+/**
+ * Where each verse starts in a reciter's page files (public/pageAudio/<folder name>.json, see
+ * scripts/build_page_audio_offsets.py). Web reads them from its own origin; native apps fetch them from the site.
+ */
+export const getPageAudioOffsetsUrl = (pageAudioFolder: string): string => {
+    const file = `pageAudio/${pageAudioFolder.split('/').pop()}.json`;
+    return Platform.OS === 'web' ? `/${file}` : `https://kuran360.com/${file}`;
+};

@@ -13,30 +13,39 @@ export interface Reciter {
      */
     folder: string;
     source: ReciterSource;
+    /**
+     * Absolute base URL of an EveryAyah folder with whole-page recordings (PageMp3s/PageNNN.mp3, Medina mushaf
+     * pages), for reading a page in one continuous file. Not always the verse folder: Maher's pages are in his
+     * 64 kbps folder. Verse offsets within the pages: public/pageAudio/<folder name>.json.
+     */
+    pageAudioFolder?: string;
 }
 
 const EVERYAYAH_BASE_URL = 'https://everyayah.com/data';
 
-const everyAyah = (id: string, name: string, folder: string): Reciter => ({
+/** pageFolder: the EveryAyah folder with this voice's whole-page files (true = the verse folder), if any */
+const everyAyah = (id: string, name: string, folder: string, pageFolder?: string | true): Reciter => ({
     id,
     name,
     folder: `${EVERYAYAH_BASE_URL}/${folder}`,
     source: 'everyayah',
+    ...(pageFolder ? { pageAudioFolder: `${EVERYAYAH_BASE_URL}/${pageFolder === true ? folder : pageFolder}` } : {}),
 });
 
 const kuran360 = (id: string, name: string, folder: string): Reciter => ({ id, name, folder, source: 'kuran360' });
 
 export const AVAILABLE_RECITERS: Reciter[] = [
-    // everyayah.com recordings, streamed from their CDN (CORS open, so web fetches work too)
-    everyAyah('ea_alafasy', 'Mishary Rashid Alafasy', 'Alafasy_128kbps'),
-    everyAyah('ea_husary', 'Mahmoud Khalil Al-Husary', 'Husary_128kbps'),
-    everyAyah('ea_abdulbasit', 'Abdul Basit Abdul Samad', 'Abdul_Basit_Murattal_192kbps'),
-    everyAyah('ea_minshawi', 'Muhammad Siddiq Al-Minshawi', 'Minshawy_Murattal_128kbps'),
-    everyAyah('ea_shuraim', 'Saud Ash-Shuraim', 'Saood_ash-Shuraym_128kbps'),
-    everyAyah('ea_sudais', 'Abdul Rahman Al-Sudais', 'Abdurrahmaan_As-Sudais_192kbps'),
-    everyAyah('ea_ghamdi', 'Saad Al-Ghamdi', 'Ghamadi_40kbps'),
-    everyAyah('ea_ayyub', 'Muhammad Ayyub', 'Muhammad_Ayyoub_128kbps'),
-    everyAyah('ea_maher', 'Maher Al-Muaiqly', 'MaherAlMuaiqly128kbps'),
+    // everyayah.com recordings, streamed from their CDN (CORS open, so web fetches work too). Keep the page folders
+    // in sync with scripts/build_page_audio_offsets.py. Yasser has no page files.
+    everyAyah('ea_alafasy', 'Mishary Rashid Alafasy', 'Alafasy_128kbps', true),
+    everyAyah('ea_husary', 'Mahmoud Khalil Al-Husary', 'Husary_128kbps', true),
+    everyAyah('ea_abdulbasit', 'Abdul Basit Abdul Samad', 'Abdul_Basit_Murattal_192kbps', true),
+    everyAyah('ea_minshawi', 'Muhammad Siddiq Al-Minshawi', 'Minshawy_Murattal_128kbps', true),
+    everyAyah('ea_shuraim', 'Saud Ash-Shuraim', 'Saood_ash-Shuraym_128kbps', true),
+    everyAyah('ea_sudais', 'Abdul Rahman Al-Sudais', 'Abdurrahmaan_As-Sudais_192kbps', true),
+    everyAyah('ea_ghamdi', 'Saad Al-Ghamdi', 'Ghamadi_40kbps', true),
+    everyAyah('ea_ayyub', 'Muhammad Ayyub', 'Muhammad_Ayyoub_128kbps', true),
+    everyAyah('ea_maher', 'Maher Al-Muaiqly', 'MaherAlMuaiqly128kbps', 'Maher_AlMuaiqly_64kbps'),
     everyAyah('ea_yasser', 'Yasser Ad-Dussary', 'Yasser_Ad-Dussary_128kbps'),
 
     // Served from kuran360.com

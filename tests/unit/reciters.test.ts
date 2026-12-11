@@ -4,7 +4,8 @@ jest.mock('@/theme', () => ({
 }));
 
 import { AVAILABLE_RECITERS, DEFAULT_RECITER_ID, KURAN360_COUNTERPART, getReciter } from '../../src/constants/reciters';
-import { getVerseAudioUrl } from '../../src/utils/audioUrls';
+import { getPageAudioOffsetsUrl, getPageAudioUrl, getVerseAudioUrl } from '../../src/utils/audioUrls';
+import { getPageVerseIndex, getPageVerseStarts } from '../../src/utils/pageAudio';
 
 describe('reciters', () => {
     it('has unique ids and a default that exists', () => {
@@ -32,5 +33,55 @@ describe('getVerseAudioUrl', () => {
 
     it('uses an absolute folder URL as is', () => {
         expect(getVerseAudioUrl(1, 1, getReciter('ea_alafasy').folder)).toBe('https://everyayah.com/data/Alafasy_128kbps/001001.mp3');
+    });
+});
+
+describe('page audio', () => {
+    it('is offered by the EveryAyah reciters with page files, not Yasser', () => {
+        expect(getReciter('ea_alafasy').pageAudioFolder).toBe('https://everyayah.com/data/Alafasy_128kbps');
+        expect(getReciter('ea_maher').pageAudioFolder).toBe('https://everyayah.com/data/Maher_AlMuaiqly_64kbps');
+        expect(getReciter('ea_yasser').pageAudioFolder).toBeUndefined();
+        expect(AVAILABLE_RECITERS.filter(r => r.source === 'kuran360').every(r => !r.pageAudioFolder)).toBe(true);
+    });
+
+    it('builds page file URLs with three-digit page numbers', () => {
+        const folder = getReciter('ea_sudais').pageAudioFolder!;
+        expect(getPageAudioUrl(7, folder)).toBe('https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/PageMp3s/Page007.mp3');
+        expect(getPageAudioUrl(604, folder)).toBe('https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/PageMp3s/Page604.mp3');
+    });
+
+    it('fetches verse offsets from kuran360.com on native', () => {
+        expect(getPageAudioOffsetsUrl(getReciter('ea_ghamdi').pageAudioFolder!)).toBe('https://kuran360.com/pageAudio/Ghamadi_40kbps.json');
+    });
+
+    it('has an offsets file for every page folder, one entry per page with one share per verse', () => {
+        const fs = require('fs');
+        const path = require('path');
+        const { pages } = require('../../src/data/pageMapping.json') as { pages: Record<string, [number, number, number][]> };
+        for (const reciter of AVAILABLE_RECITERS.filter(r => r.pageAudioFolder)) {
+            const file = path.join(__dirname, '../../public/pageAudio', `${reciter.pageAudioFolder!.split('/').pop()}.json`);
+            const shares = JSON.parse(fs.readFileSync(file, 'utf8')) as (number[] | null)[];
+            expect(shares).toHaveLength(604);
+            shares.forEach((page, i) => {
+                if (!page) return;
+                const verseCount = pages[String(i + 1)].reduce((n, [, from, to]) => n + to - from + 1, 0);
+                expect(page).toHaveLength(verseCount);
+            });
+        }
+    });
+});
+
+describe('page verse timing', () => {
+    it('turns shares into start times and finds the verse being read', () => {
+        const starts = getPageVerseStarts([2500, 2500, 5000], 60000);
+        expect(starts).toEqual([0, 15000, 30000]);
+        expect(getPageVerseIndex(starts, 0)).toBe(0);
+        expect(getPageVerseIndex(starts, 14999)).toBe(0);
+        expect(getPageVerseIndex(starts, 15000)).toBe(1);
+        expect(getPageVerseIndex(starts, 59000)).toBe(2);
+    });
+
+    it('scales shares that do not add up exactly (rounding)', () => {
+        expect(getPageVerseStarts([3333, 3333, 3333], 9999)).toEqual([0, 3333, 6666]);
     });
 });
