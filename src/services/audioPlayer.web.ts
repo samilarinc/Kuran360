@@ -135,8 +135,11 @@ class WebPlayer {
         this.clearLockScreenControls();
         this.listeners.clear();
         this.media.pause();
+        // A downloaded verse plays from a blob URL made for this player alone (services/offlineAudio.ts)
+        const src = this.media.src;
         this.media.removeAttribute('src');
         this.media.load();
+        if (src.startsWith('blob:')) URL.revokeObjectURL(src);
     }
 
     private syncMediaSession() {

@@ -169,6 +169,7 @@
     "randomVerse": "Rastgele Ayet",
     "profile": "Profil",
     "dataManagement": "Veri Yönetimi",
+    "offlineAudio": "Çevrimdışı dinleme",
     "allTranslations": "Bütün Mealler",
     "tafsir": "Tefsir",
     "umrahChecklist": "Umre Hazırlık Listesi",
@@ -2872,6 +2873,48 @@
       "score": "%{{percent}}"
     }
   },
+  "offlineAudio": {
+    "title": "Çevrimdışı",
+    "section": "Kıraat sesleri",
+    "sizeMb": "{{size}} MB",
+    "sizeGb": "{{size}} GB",
+    "approx": "~{{size}}",
+    "usedOfTotal": "{{used}} / {{total}} MB",
+    "juzTab": "Cüzler",
+    "surahTab": "Sureler",
+    "juzName": "{{number}}. Cüz",
+    "downloadAll": "Tümünü indir",
+    "deleteAll": "Hepsini sil",
+    "pause": "Duraklat",
+    "resume": "Devam et",
+    "cancel": "İptal",
+    "downloading": "{{unit}} iniyor",
+    "paused": "Duraklatıldı",
+    "queued": "{{count}} indirme sırada",
+    "cancelTitle": "Silinsin mi?",
+    "cancelMessage": "Bu indirmede inen sesler silinsin mi?",
+    "keep": "Kalsın",
+    "delete": "Sil",
+    "deleteAllMessage": "{{name}} için indirilen bütün sesler silinecek.",
+    "deleteUnitMessage": "{{unit}} sesleri silinecek.",
+    "busyTitle": "Başka bir indirme sürüyor",
+    "busyMessage": "{{name}} sesleri iniyor. Bitmesini bekleyin ya da duraklatın.",
+    "downloadSurah": "Bu sureyi indir",
+    "openOffline": "{{name}}: çevrimdışı dinleme",
+    "state": {
+      "downloaded": "indirildi",
+      "downloading": "iniyor",
+      "queued": "sırada",
+      "partial": "%{{percent}} indirildi",
+      "none": "indirilmedi"
+    },
+    "cellA11y": "{{unit}}, {{state}}",
+    "errors": {
+      "noSpace": "Yer yetmiyor: {{need}} MB gerekli, {{free}} MB boş",
+      "quota": "Tarayıcının depolama alanı doldu",
+      "noStorage": "Bu tarayıcı dosya saklayamıyor"
+    }
+  },
   "downloadPill": {
     "one": "{{item}} iniyor",
     "many": "{{count}} indirme sürüyor",
@@ -2882,7 +2925,8 @@
       "topic": "Konu arama modeli",
       "tafsir": "Tefsir",
       "model": "Ses modeli",
-      "translation": "Meal"
+      "translation": "Meal",
+      "audio": "Kıraat sesi"
     }
   },
   "verseFinder": {

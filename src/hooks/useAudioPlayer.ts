@@ -8,6 +8,7 @@ import { getPageAudioUrl, getSurahAudioUrl, getVerseAudioUrl } from '@/utils/aud
 import { getPageVerseIndex, getPageVerseStarts } from '@/utils/pageAudio';
 import { getPageVerseShares } from '@/services/pageAudio';
 import { getSurahVerseTimings } from '@/services/surahAudio';
+import { isPageDownloaded, resolveVerseAudio } from '@/services/offlineAudio';
 import { getPageForVerse, getSurahVerseCount, getVerseRangesForPage, pageEndsSurah, TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import {
@@ -35,8 +36,10 @@ const RETRY_DELAY_MS = 1000;
 // "Previous" restarts the verse when it has played longer than this, otherwise goes to the verse before
 const RESTART_THRESHOLD_SECONDS = 3;
 
-const createSoundWithTimeout = (uri: string, rate?: number) =>
-  loadPlayer(uri, { timeoutMs: LOAD_TIMEOUT_MS, updateIntervalMs: POSITION_UPDATE_INTERVAL_MS, rate });
+// Verse files play from their downloaded copy when there is one (offline reciter downloads); callers keep using
+// the URL, so the preload cache stays keyed by it
+const createSoundWithTimeout = async (uri: string, rate?: number) =>
+  loadPlayer(await resolveVerseAudio(uri), { timeoutMs: LOAD_TIMEOUT_MS, updateIntervalMs: POSITION_UPDATE_INTERVAL_MS, rate });
 
 type PositionListener = (verseId: string, positionMillis: number) => void;
 
@@ -1025,7 +1028,20 @@ export const useAudioPlayer = () => {
       const { player, failed } = await loadLongFile(uri, myToken);
       if (!player) {
         releasePrevious();
-        if (failed) failPlayback(firstVerse);
+        if (failed) {
+          // Offline, but the page's verses are downloaded: read it verse by verse from those files instead
+          if (reciter && isPageDownloaded(reciter.id, pageNumber)) {
+            const surah = await loadSurah(firstVerse.surahNumber);
+            if (myToken !== playTokenRef.current) return;
+            if (surah) {
+              setAllVerses(surah.verses);
+              allVersesRef.current = surah.verses;
+            }
+            playVerse(firstVerse);
+            return;
+          }
+          failPlayback(firstVerse);
+        }
         return;
       }
       player.play();

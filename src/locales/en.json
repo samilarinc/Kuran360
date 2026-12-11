@@ -172,6 +172,7 @@
     "randomVerse": "Random Verse",
     "profile": "Profile",
     "dataManagement": "Data Management",
+    "offlineAudio": "Offline listening",
     "allTranslations": "All Translations",
     "tafsir": "Tafsir",
     "umrahChecklist": "Umrah Checklist",
@@ -2875,6 +2876,48 @@
       "score": "{{percent}}%"
     }
   },
+  "offlineAudio": {
+    "title": "Offline",
+    "section": "Recitations",
+    "sizeMb": "{{size}} MB",
+    "sizeGb": "{{size}} GB",
+    "approx": "~{{size}}",
+    "usedOfTotal": "{{used}} / {{total}} MB",
+    "juzTab": "Juz",
+    "surahTab": "Surahs",
+    "juzName": "Juz {{number}}",
+    "downloadAll": "Download all",
+    "deleteAll": "Delete all",
+    "pause": "Pause",
+    "resume": "Resume",
+    "cancel": "Cancel",
+    "downloading": "Downloading {{unit}}",
+    "paused": "Paused",
+    "queued": "{{count}} downloads queued",
+    "cancelTitle": "Delete?",
+    "cancelMessage": "Delete the recitations this download saved?",
+    "keep": "Keep",
+    "delete": "Delete",
+    "deleteAllMessage": "Every downloaded recitation of {{name}} will be deleted.",
+    "deleteUnitMessage": "The recitation of {{unit}} will be deleted.",
+    "busyTitle": "Another download is running",
+    "busyMessage": "{{name}} is downloading. Wait for it to finish or pause it.",
+    "downloadSurah": "Download this surah",
+    "openOffline": "{{name}}: offline listening",
+    "state": {
+      "downloaded": "downloaded",
+      "downloading": "downloading",
+      "queued": "queued",
+      "partial": "{{percent}}% downloaded",
+      "none": "not downloaded"
+    },
+    "cellA11y": "{{unit}}, {{state}}",
+    "errors": {
+      "noSpace": "Not enough space: {{need}} MB needed, {{free}} MB free",
+      "quota": "The browser's storage is full",
+      "noStorage": "This browser can't store files"
+    }
+  },
   "downloadPill": {
     "one": "Downloading {{item}}",
     "many": "{{count}} downloads",
@@ -2885,7 +2928,8 @@
       "topic": "topic search model",
       "tafsir": "tafsir",
       "model": "speech model",
-      "translation": "translation"
+      "translation": "translation",
+      "audio": "recitation"
     }
   },
   "verseFinder": {
