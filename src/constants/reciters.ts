@@ -19,6 +19,12 @@ export interface Reciter {
      * 64 kbps folder. Verse offsets within the pages: public/pageAudio/<folder name>.json.
      */
     pageAudioFolder?: string;
+    /**
+     * Full-surah recordings for reciters without page files: the page view then reads pages gaplessly from the surah
+     * file, seeking to the page's first verse. baseUrl serves <NNN>.mp3 (absolute URL); timingsFile names
+     * public/surahAudio/<timingsFile>.json with each verse's start (scripts/build_surah_audio_timings.py).
+     */
+    surahAudio?: { baseUrl: string; timingsFile: string };
 }
 
 const EVERYAYAH_BASE_URL = 'https://everyayah.com/data';
@@ -36,7 +42,8 @@ const kuran360 = (id: string, name: string, folder: string): Reciter => ({ id, n
 
 export const AVAILABLE_RECITERS: Reciter[] = [
     // everyayah.com recordings, streamed from their CDN (CORS open, so web fetches work too). Keep the page folders
-    // in sync with scripts/build_page_audio_offsets.py. Yasser has no page files.
+    // in sync with scripts/build_page_audio_offsets.py. Yasser has no page files: his pages are read from his surah
+    // files (quranicaudio.com, CORS open; keep in sync with scripts/build_surah_audio_timings.py).
     everyAyah('ea_alafasy', 'Mishary Rashid Alafasy', 'Alafasy_128kbps', true),
     everyAyah('ea_husary', 'Mahmoud Khalil Al-Husary', 'Husary_128kbps', true),
     everyAyah('ea_abdulbasit', 'Abdul Basit Abdul Samad', 'Abdul_Basit_Murattal_192kbps', true),
@@ -46,7 +53,10 @@ export const AVAILABLE_RECITERS: Reciter[] = [
     everyAyah('ea_ghamdi', 'Saad Al-Ghamdi', 'Ghamadi_40kbps', true),
     everyAyah('ea_ayyub', 'Muhammad Ayyub', 'Muhammad_Ayyoub_128kbps', true),
     everyAyah('ea_maher', 'Maher Al-Muaiqly', 'MaherAlMuaiqly128kbps', 'Maher_AlMuaiqly_64kbps'),
-    everyAyah('ea_yasser', 'Yasser Ad-Dussary', 'Yasser_Ad-Dussary_128kbps'),
+    {
+        ...everyAyah('ea_yasser', 'Yasser Ad-Dussary', 'Yasser_Ad-Dussary_128kbps'),
+        surahAudio: { baseUrl: 'https://download.quranicaudio.com/quran/yasser_ad-dussary', timingsFile: 'ea_yasser' },
+    },
 
     // Served from kuran360.com
     kuran360('sudais', 'Abdul Rahman Al-Sudais', 'sudais_all_verse'),
@@ -76,6 +86,10 @@ export const KURAN360_COUNTERPART: Record<string, string> = {
     ea_maher: 'maher',
     ea_yasser: 'yasser',
 };
+
+/** Whether the page view can read a page as one continuous recording (page files, or surah files with timings) */
+export const hasContinuousPageAudio = (reciter: Reciter | undefined): boolean =>
+    !!reciter && (!!reciter.pageAudioFolder || !!reciter.surahAudio);
 
 export const getReciter = (id: string): Reciter =>
     AVAILABLE_RECITERS.find(r => r.id === id) ?? AVAILABLE_RECITERS.find(r => r.id === DEFAULT_RECITER_ID)!;

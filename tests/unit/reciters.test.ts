@@ -3,8 +3,8 @@ jest.mock('@/theme', () => ({
     AUDIO_FILE_FORMAT: (surah: number, verse: number) => `${String(surah).padStart(3, '0')}${String(verse).padStart(3, '0')}.mp3`,
 }));
 
-import { AVAILABLE_RECITERS, DEFAULT_RECITER_ID, KURAN360_COUNTERPART, getReciter } from '../../src/constants/reciters';
-import { getPageAudioOffsetsUrl, getPageAudioUrl, getVerseAudioUrl } from '../../src/utils/audioUrls';
+import { AVAILABLE_RECITERS, DEFAULT_RECITER_ID, KURAN360_COUNTERPART, getReciter, hasContinuousPageAudio } from '../../src/constants/reciters';
+import { getPageAudioOffsetsUrl, getPageAudioUrl, getSurahAudioTimingsUrl, getSurahAudioUrl, getVerseAudioUrl } from '../../src/utils/audioUrls';
 import { getPageVerseIndex, getPageVerseStarts } from '../../src/utils/pageAudio';
 
 describe('reciters', () => {
@@ -83,5 +83,33 @@ describe('page verse timing', () => {
 
     it('scales shares that do not add up exactly (rounding)', () => {
         expect(getPageVerseStarts([3333, 3333, 3333], 9999)).toEqual([0, 3333, 6666]);
+    });
+});
+
+describe('surah audio', () => {
+    it('reads Yasser\'s pages from his surah files', () => {
+        const yasser = getReciter('ea_yasser');
+        expect(hasContinuousPageAudio(yasser)).toBe(true);
+        expect(hasContinuousPageAudio(getReciter('yasser'))).toBe(false);
+        expect(getSurahAudioUrl(2, yasser.surahAudio!.baseUrl)).toBe('https://download.quranicaudio.com/quran/yasser_ad-dussary/002.mp3');
+        expect(getSurahAudioTimingsUrl(yasser.surahAudio!.timingsFile)).toBe('https://kuran360.com/surahAudio/ea_yasser.json');
+    });
+
+    it('has a timings file for every surah audio reciter: verse starts from 0, rising, then the end', () => {
+        const fs = require('fs');
+        const path = require('path');
+        const { getSurahVerseCount } = require('../../src/data/pageMapping');
+        for (const reciter of AVAILABLE_RECITERS.filter(r => r.surahAudio)) {
+            const file = path.join(__dirname, '../../public/surahAudio', `${reciter.surahAudio!.timingsFile}.json`);
+            const timings = JSON.parse(fs.readFileSync(file, 'utf8')) as (number[] | null)[];
+            expect(timings).toHaveLength(114);
+            expect(timings.filter(Boolean).length).toBeGreaterThan(100);
+            timings.forEach((values, i) => {
+                if (!values) return;
+                expect(values).toHaveLength(getSurahVerseCount(i + 1) + 1);
+                expect(values[0]).toBe(0);
+                values.slice(1).forEach((value, j) => expect(value).toBeGreaterThan(values[j]));
+            });
+        }
     });
 });

@@ -39,3 +39,14 @@ export const getPageAudioOffsetsUrl = (pageAudioFolder: string): string => {
     const file = `pageAudio/${pageAudioFolder.split('/').pop()}.json`;
     return Platform.OS === 'web' ? `/${file}` : `https://kuran360.com/${file}`;
 };
+
+/** e.g. https://download.quranicaudio.com/quran/yasser_ad-dussary/002.mp3 for a reciter's surahAudio.baseUrl */
+export const getSurahAudioUrl = (surahNumber: number, baseUrl: string): string =>
+    `${baseUrl}/${String(surahNumber).padStart(3, '0')}.mp3`;
+
+/**
+ * Where each verse starts in a reciter's surah files (public/surahAudio/<timingsFile>.json, see
+ * scripts/build_surah_audio_timings.py). Web reads them from its own origin; native apps fetch them from the site.
+ */
+export const getSurahAudioTimingsUrl = (timingsFile: string): string =>
+    Platform.OS === 'web' ? `/surahAudio/${timingsFile}.json` : `https://kuran360.com/surahAudio/${timingsFile}.json`;
