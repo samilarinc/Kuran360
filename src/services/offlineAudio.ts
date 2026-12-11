@@ -405,6 +405,7 @@ export const pauseAudioQueue = () => {
     if (!reciterId) return;
     queue.paused = [...(current ? [current] : []), ...queue.pending, ...queue.paused];
     queue.pending = [];
+    queue.current = null;
     if (current) cancelDownload(audioDownloadKey(reciterId, current));
     emitQueue();
 };
