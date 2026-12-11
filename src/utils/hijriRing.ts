@@ -1,4 +1,6 @@
 // Look of the moon-ring view of the Hijri calendar: its own night palettes, fonts and star field.
+import { Platform, ViewStyle } from 'react-native';
+import { RADIUS, SPACING } from '@/theme';
 
 export type HijriPalette = {
     bg: string; bgRadial: string; bgGlow: string;
@@ -41,6 +43,17 @@ export const RING_FONT = {
     latin: 'Lora_400Regular',
     latinBold: 'Lora_600SemiBold',
 };
+
+/** The frosted night panel shared by the ring's month and day panels */
+export const ringPanel = (P: HijriPalette): ViewStyle => ({
+    backgroundColor: P.panel,
+    borderWidth: 1,
+    borderColor: P.panelBorder,
+    borderRadius: RADIUS.md,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.sm,
+    ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(8px)' } as ViewStyle) : {}),
+});
 
 /** Arabic weekday names, Sunday first (Date.getDay order) */
 export const WEEKDAYS_AR = ['الأحَد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخَميس', 'الجُمعة', 'السَّبت'];

@@ -13,7 +13,7 @@ import { HijriNotesModal } from '@/components/HijriNotesModal';
 import { hijriNoteKey, NotesByDay } from '@/hooks/useHijriNotes';
 import { siyerEventsOn } from '@/data/siyer';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
-import { SPACING } from '@/theme';
+import { RADIUS, SPACING } from '@/theme';
 import {
     MONTHS_AR, addHM, g2jd, getSpecialDay, h2jd, hMonthLen, hijriToDate, jd2h, moonPhase, phaseKey, specialDaysBetween,
 } from '@/utils/hijriCalendar';
@@ -120,7 +120,7 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
     const panelW = Math.min(Math.max(width * 0.32, 170), 250, (width - SPACING.md * 3) / 2);
     const fTitle = Math.max(22, Math.min(36, 3.8 * vmin));
     const fSub = Math.max(13, Math.min(17, 1.8 * vmin));
-    const fSmall = Math.max(10, Math.min(13, 1.4 * vmin));
+    const fSmall = Math.max(11, Math.min(13, 1.4 * vmin));
     const fDayNum = Math.max(30, Math.min(46, 4.2 * vmin));
 
     // Days stay big enough to read and tap on small phones; the ring grows to give each its room
@@ -363,7 +363,7 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
                     }}
                 >
                     <Text
-                        style={[s.bannerText, { fontSize: fSub + 1 }]}
+                        style={[s.bannerText, { fontSize: fSub }]}
                         onLayout={e => {
                             const w = Math.ceil(e.nativeEvent.layout.width);
                             if (w !== bannerBox.width) setBannerBox(prev => ({ ...prev, width: w }));
@@ -448,9 +448,9 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
             {peek && (
                 <View pointerEvents="none" style={[s.peekWrap, { top: cy + outerR + glyphR * 3 }]}>
                     <View style={s.peek}>
-                        <Text style={[s.peekTitle, { fontSize: fSub + 1 }]}>{peek.title}</Text>
-                        <Text style={[s.peekLine, { fontSize: fSmall + 1 }]}>{peek.date}</Text>
-                        {peek.special && <Text style={[s.peekLine, s.peekSpecial, { fontSize: fSmall + 1 }]}>{peek.special}</Text>}
+                        <Text style={[s.peekTitle, { fontSize: fSub }]}>{peek.title}</Text>
+                        <Text style={[s.peekLine, { fontSize: fSmall }]}>{peek.date}</Text>
+                        {peek.special && <Text style={[s.peekLine, s.peekSpecial, { fontSize: fSmall }]}>{peek.special}</Text>}
                     </View>
                 </View>
             )}
@@ -491,9 +491,9 @@ const createStyles = (P: HijriPalette) => StyleSheet.create({
         backgroundColor: P.panel,
         borderWidth: 1,
         borderColor: P.panelBorder,
-        borderRadius: 12,
-        paddingVertical: 8,
-        paddingHorizontal: 14,
+        borderRadius: RADIUS.md,
+        paddingVertical: SPACING.sm,
+        paddingHorizontal: SPACING.md,
         alignItems: 'center',
         ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(8px)' } as any) : {}),
     },

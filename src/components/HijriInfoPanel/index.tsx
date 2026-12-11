@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Platform, LayoutChangeEvent } from 'react-native';
-import { HijriPalette, RING_FONT } from '@/utils/hijriRing';
+import { View, Text, TouchableOpacity, StyleSheet, LayoutChangeEvent } from 'react-native';
+import { HijriPalette, RING_FONT, ringPanel } from '@/utils/hijriRing';
 import { HijriDayInfoRow } from '@/components/HijriDayInfoRow';
 import { SPACING } from '@/theme';
 
@@ -52,7 +52,7 @@ export const HijriInfoPanel: React.FC<HijriInfoPanelProps> = ({
                     monthLabel={monthLabel}
                     monthFontSize={fSub}
                     phaseLabel={phaseLabel}
-                    phaseFontSize={fSmall + 1}
+                    phaseFontSize={fSmall}
                     gregLabel={gregLabel}
                     gregFontSize={fSmall}
                 />
@@ -77,11 +77,7 @@ export const HijriInfoPanel: React.FC<HijriInfoPanelProps> = ({
 
 const createStyles = (P: HijriPalette) => StyleSheet.create({
     panelTR: { position: 'absolute', top: SPACING.md, right: SPACING.md, zIndex: 10, alignItems: 'flex-end' },
-    panelCard: {
-        backgroundColor: P.panel, borderWidth: 1, borderColor: P.panelBorder, borderRadius: 6,
-        paddingVertical: SPACING.md, paddingHorizontal: SPACING.sm,
-        ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(8px)' } as any) : {}),
-    },
+    panelCard: ringPanel(P),
     evBox: { marginTop: SPACING.sm, paddingTop: SPACING.sm, borderTopWidth: 1, borderTopColor: P.line, alignItems: 'center' },
     evName: { color: P.gold, textAlign: 'center', fontFamily: RING_FONT.naskh },
     evDetail: { color: P.muted, textAlign: 'center', marginTop: 2, fontFamily: RING_FONT.latin },

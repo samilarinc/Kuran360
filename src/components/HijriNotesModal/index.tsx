@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, TouchableOpacity, TextInput, Modal, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
+import { X } from 'lucide-react-native';
 import { FONT_SIZES, SPACING } from '@/theme';
 import { HijriNoteEntry } from '@/utils/hijriCalendar';
 import { HijriPalette, RING_FONT } from '@/utils/hijriRing';
@@ -65,7 +66,7 @@ export const HijriNotesModal: React.FC<HijriNotesModalProps> = ({
                             gregFontSize={FONT_SIZES.small - 1}
                         />
                         <TouchableOpacity style={s.closeBtn} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('common.close')}>
-                            <Text style={s.closeTxt}>×</Text>
+                            <X size={20} color={P.goldSoft} />
                         </TouchableOpacity>
                     </View>
 
@@ -102,8 +103,8 @@ export const HijriNotesModal: React.FC<HijriNotesModalProps> = ({
                             {[...notes].reverse().map(note => (
                                 <View key={note.id} style={s.stickyNote}>
                                     <Text style={s.stickyTxt} selectable>{note.text}</Text>
-                                    <TouchableOpacity style={s.stickyDel} onPress={() => onDeleteNote(note.id)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityRole="button" accessibilityLabel={t('hijriCalendar.deleteNote')}>
-                                        <Text style={s.stickyDelTxt}>×</Text>
+                                    <TouchableOpacity style={s.stickyDel} onPress={() => onDeleteNote(note.id)} accessibilityRole="button" accessibilityLabel={t('hijriCalendar.deleteNote')}>
+                                        <X size={20} color={P.muted} />
                                     </TouchableOpacity>
                                 </View>
                             ))}
@@ -119,19 +120,17 @@ const createStyles = (P: HijriPalette) => StyleSheet.create({
     overlay: { flex: 1, backgroundColor: 'rgba(4,8,20,0.65)', justifyContent: 'center', alignItems: 'center', padding: SPACING.md },
     modalCard: { width: '100%', maxWidth: 600, backgroundColor: P.panel, borderWidth: 1, borderColor: P.panelBorder, borderRadius: 16, overflow: 'hidden' },
     modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: SPACING.md, borderBottomWidth: 1, borderBottomColor: P.line },
-    closeBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
-    closeTxt: { fontSize: 28, color: P.goldSoft, lineHeight: 30, fontFamily: RING_FONT.latin },
+    closeBtn: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
     newNoteBox: { margin: SPACING.md, borderWidth: 1, borderColor: P.line, borderRadius: 10, backgroundColor: `rgba(${P.glowRGB},0.05)`, overflow: 'hidden' },
     newNoteBoxFocused: { borderColor: P.goldSoft },
-    textarea: { padding: SPACING.md, color: P.text, fontSize: FONT_SIZES.medium, lineHeight: FONT_SIZES.medium * 1.65, fontFamily: RING_FONT.naskh },
+    textarea: { padding: SPACING.md, color: P.text, fontSize: FONT_SIZES.medium, lineHeight: FONT_SIZES.medium * 1.6, fontFamily: RING_FONT.latin },
     newNoteFooter: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', paddingHorizontal: SPACING.md, paddingBottom: SPACING.sm, paddingTop: 4 },
     addBtn: { borderWidth: 1, borderColor: P.gold, borderRadius: 6, paddingVertical: 5, paddingHorizontal: SPACING.md },
-    addBtnTxt: { fontSize: FONT_SIZES.small, color: P.gold, letterSpacing: 1.5, fontFamily: RING_FONT.latinBold },
+    addBtnTxt: { fontSize: FONT_SIZES.small, color: P.gold, fontFamily: RING_FONT.latinBold },
     notesList: { maxHeight: 340, paddingHorizontal: SPACING.md, paddingBottom: SPACING.md },
     stickyNote: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: `rgba(${P.glowRGB},0.10)`, borderLeftWidth: 3, borderLeftColor: P.goldSoft, borderRadius: 6, padding: SPACING.sm, marginBottom: SPACING.sm },
-    stickyTxt: { flex: 1, color: P.text, fontSize: FONT_SIZES.medium, lineHeight: FONT_SIZES.medium * 1.5, fontFamily: RING_FONT.naskh },
-    stickyDel: { paddingLeft: SPACING.sm, justifyContent: 'center' },
-    stickyDelTxt: { fontSize: 20, color: P.muted, lineHeight: 22, opacity: 0.7 },
+    stickyTxt: { flex: 1, color: P.text, fontSize: FONT_SIZES.medium, lineHeight: FONT_SIZES.medium * 1.6, fontFamily: RING_FONT.latin },
+    stickyDel: { width: 44, height: 44, marginVertical: -SPACING.sm, marginRight: -SPACING.sm, justifyContent: 'center', alignItems: 'center' },
     emptyNotes: { padding: SPACING.lg, alignItems: 'center' },
     emptyNotesTxt: { color: P.muted, fontStyle: 'italic', fontFamily: RING_FONT.latin, fontSize: FONT_SIZES.small },
 });

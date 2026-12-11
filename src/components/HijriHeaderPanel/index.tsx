@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, Platform, LayoutChangeEvent } from 'react-native';
-import { HijriPalette, RING_FONT } from '@/utils/hijriRing';
+import { View, Text, StyleSheet, LayoutChangeEvent } from 'react-native';
+import { HijriPalette, RING_FONT, ringPanel } from '@/utils/hijriRing';
 import { SPACING } from '@/theme';
 
 interface HijriHeaderPanelProps {
@@ -32,15 +32,11 @@ export const HijriHeaderPanel: React.FC<HijriHeaderPanelProps> = ({
 
 const createStyles = (P: HijriPalette) => StyleSheet.create({
     headerTL: {
+        ...ringPanel(P),
         position: 'absolute', top: SPACING.md, left: SPACING.md, zIndex: 10,
-        backgroundColor: P.panel,
-        borderWidth: 1, borderColor: P.panelBorder,
-        borderRadius: 12,
-        paddingVertical: SPACING.md, paddingHorizontal: SPACING.sm,
         alignItems: 'center',
-        ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(8px)' } as any) : {}),
     },
     hAr: { color: P.gold, marginTop: 6, fontFamily: RING_FONT.calligraphy, textAlign: 'center' },
     hLa: { color: P.text, letterSpacing: 0.5, marginTop: 3, fontFamily: RING_FONT.latin, textAlign: 'center' },
-    hGreg: { color: P.muted, letterSpacing: 1.2, textTransform: 'uppercase', marginTop: 3, opacity: 0.9, fontFamily: RING_FONT.latin, textAlign: 'center' },
+    hGreg: { color: P.muted, marginTop: 3, fontFamily: RING_FONT.latin, textAlign: 'center' },
 });

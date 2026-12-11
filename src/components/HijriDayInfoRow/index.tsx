@@ -53,5 +53,5 @@ const createStyles = (P: HijriPalette) => StyleSheet.create({
     detail: { flexShrink: 1 },
     detMonth: { color: P.text, marginBottom: 2, fontFamily: RING_FONT.naskh },
     detPhAr: { color: P.goldSoft, fontFamily: RING_FONT.naskh },
-    detGreg: { color: P.muted, letterSpacing: 0.8, marginTop: 4, textTransform: 'uppercase', fontFamily: RING_FONT.latin },
+    detGreg: { color: P.muted, marginTop: 4, fontFamily: RING_FONT.latin },
 });

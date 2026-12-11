@@ -27,10 +27,12 @@ const createStyles = (P: HijriPalette) => StyleSheet.create({
     todayBtn: {
         position: 'absolute', alignSelf: 'center', backgroundColor: P.panel,
         borderWidth: 1, borderColor: P.gold, borderRadius: 24,
-        paddingVertical: SPACING.sm, paddingHorizontal: SPACING.xl, zIndex: 10,
-        flexDirection: 'row', alignItems: 'center', gap: SPACING.sm,
+        paddingHorizontal: SPACING.xl, zIndex: 10,
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACING.sm,
+        // Same height as the view button beside it, so the two share a centre line
+        minHeight: 48,
         ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(8px)' } as any) : {}),
     },
     dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: P.gold },
-    todayBtnTxt: { color: P.gold, fontSize: FONT_SIZES.small, letterSpacing: 1.5, fontFamily: RING_FONT.latinBold },
+    todayBtnTxt: { color: P.gold, fontSize: FONT_SIZES.small, fontFamily: RING_FONT.latinBold },
 });
