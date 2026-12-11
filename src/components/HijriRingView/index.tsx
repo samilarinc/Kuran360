@@ -58,7 +58,9 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
     const locale = dateLocale(i18n.language);
     const reduceMotion = useReduceMotion();
     const window = useWindowDimensions();
-    const [size, setSize] = useState({ width: window.width, height: window.height });
+    // Unknown until the first layout; nothing but the sky is drawn before, so the ring never jumps into place
+    const [measured, setMeasured] = useState<{ width: number; height: number } | null>(null);
+    const size = measured ?? window;
     const [notesOpen, setNotesOpen] = useState(false);
     const [peekDay, setPeekDay] = useState<number | null>(null);
     const P = isDarkMode ? EMERALD : LAPIS;
@@ -215,11 +217,23 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
 
     const turn = (dir: 1 | -1) => {
         if (busy.current) return;
+        if (reduceMotion) {
+            dragP.setValue(0);
+            live.current.onMonthChange(dir);
+            return;
+        }
         busy.current = true;
         Animated.parallel([
             Animated.timing(dragP, { toValue: dir, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
             Animated.timing(daysAnim, { toValue: 0, duration: 180, useNativeDriver: true }),
-        ]).start(() => {
+        ]).start(({ finished }) => {
+            // Interrupted (e.g. the screen went away): put the ring back as it was, without turning the month
+            if (!finished) {
+                dragP.setValue(0);
+                daysAnim.setValue(1);
+                busy.current = false;
+                return;
+            }
             live.current.onMonthChange(dir);
             dragP.setValue(0);
             fadeDaysIn(() => { busy.current = false; });
@@ -230,7 +244,7 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
 
     const goToday = () => {
         if (busy.current) return;
-        if (isCurrentMonth) { onGoToday(); return; }
+        if (isCurrentMonth || reduceMotion) { onGoToday(); return; }
         Animated.timing(daysAnim, { toValue: 0, duration: 160, useNativeDriver: true }).start(() => {
             onGoToday();
             fadeDaysIn();
@@ -242,14 +256,17 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
 
     const pan = useRef(PanResponder.create({
         onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 8 && Math.abs(g.dx) > Math.abs(g.dy) * 1.3,
+        // A sideways drag closes the peek of a day held down before it
+        onPanResponderGrant: () => setPeekDay(null),
         onPanResponderMove: (_, g) => { if (!busy.current) dragP.setValue(progress(g.dx)); },
         onPanResponderRelease: (_, g) => {
+            if (busy.current) return;
             const p = progress(g.dx);
             if (p > DRAG_COMMIT) turnRef.current(1);
             else if (p < -DRAG_COMMIT) turnRef.current(-1);
             else springBack();
         },
-        onPanResponderTerminate: springBack,
+        onPanResponderTerminate: () => { if (!busy.current) springBack(); },
     })).current;
 
     // A second tap on the selected day opens its notes
@@ -260,8 +277,10 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
 
     const onLayout = (e: LayoutChangeEvent) => {
         const { width: w, height: h } = e.nativeEvent.layout;
-        if (w !== size.width || h !== size.height) setSize({ width: w, height: h });
+        if (!measured || w !== measured.width || h !== measured.height) setMeasured({ width: w, height: h });
     };
+
+    if (!measured) return <View style={s.root} onLayout={onLayout} />;
 
     return (
         <View
