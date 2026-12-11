@@ -139,7 +139,10 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             } catch (err) {
               await ShareService.shareToSpecificPlatform(verseData, platformId as any);
             }
+            // Close only after the capture: the ViewShot lives inside this modal
+            onClose();
           }, 150);
+          return;
         }
       } else {
         await ShareService.shareToSpecificPlatform(
