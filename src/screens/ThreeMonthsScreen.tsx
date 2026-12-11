@@ -38,10 +38,10 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
     useEffect(() => {
         const renew = () => setToday(current => (current.toDateString() === new Date().toDateString() ? current : new Date()));
         const appState = AppState.addEventListener('change', next => { if (next === 'active') renew(); });
-        const unfocus = navigation.addListener('focus', renew);
+        const unfocus = navigation.addListener?.('focus', renew);
         return () => {
             appState.remove();
-            unfocus();
+            unfocus?.();
         };
     }, [navigation]);
     // A screen kept open and awake (no focus or app state change) still moves on at midnight
@@ -66,10 +66,10 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
         const load = () => { importFastAnswers().catch(() => { }).then(loadThreeMonths).then(setState); };
         load();
         const unsubscribe = subscribeFastLog(setState);
-        const unfocus = navigation.addListener('focus', load);
+        const unfocus = navigation.addListener?.('focus', load);
         return () => {
             unsubscribe();
-            unfocus();
+            unfocus?.();
         };
     }, [navigation]);
 

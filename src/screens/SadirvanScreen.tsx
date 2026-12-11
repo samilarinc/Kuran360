@@ -69,7 +69,7 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
         if (!loading && !denied && !error) loaded.current = true;
     }, [loading, denied, error]);
     useEffect(() => {
-        return navigation.addListener('focus', async () => {
+        return navigation.addListener?.('focus', async () => {
             if (!loaded.current) return;
             try {
                 const point = await getCurrentPoint();

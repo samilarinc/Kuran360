@@ -104,7 +104,7 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
     useEffect(() => {
         const load = () => getNotificationSettings().then(saved => setFastingMode(saved.fasting.mode)).catch(() => { });
         load();
-        return navigation.addListener('focus', load);
+        return navigation.addListener?.('focus', load);
     }, [navigation]);
 
     const status = useMemo(() => (times ? getPrayerStatus(times, now) : null), [times, now]);
