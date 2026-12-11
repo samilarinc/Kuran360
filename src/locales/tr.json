@@ -3571,6 +3571,7 @@
     "noMosque": "Camiye bağlama",
     "existingNearby": "Burada kayıtlı şadırvan var",
     "myLocation": "Konumuma git",
+    "locating": "Konum aranıyor",
     "addError": "Şadırvan eklenemedi",
     "limitError": "Bugünlük ekleme sınırına ulaştın",
     "tooSoonError": "Biraz bekleyip tekrar dene",

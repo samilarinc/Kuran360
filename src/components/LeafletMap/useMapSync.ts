@@ -6,7 +6,7 @@ import type { MapCommand, MapEvent, LeafletMapProps } from './types';
  * is ready and again whenever they change. Returns the handler for the page's messages.
  */
 export const useMapSync = (props: LeafletMapProps, post: (command: MapCommand) => void) => {
-    const { center, zoom, markers, user, onPick, onMarkerPress, path, fit, trail } = props;
+    const { center, recenter, zoom, markers, user, onPick, onMarkerPress, path, fit, trail } = props;
     const ready = useRef(false);
     const callbacks = useRef({ onPick, onMarkerPress });
     callbacks.current = { onPick, onMarkerPress };
@@ -53,6 +53,13 @@ export const useMapSync = (props: LeafletMapProps, post: (command: MapCommand) =
         if (ready.current && reported.current !== `${center.lat},${center.lng}`) post({ type: 'center', point: center, zoom });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [center.lat, center.lng]);
+
+    // An explicit "go there again": sent even when the center prop is unchanged
+    const firstRecenter = useRef(recenter);
+    useEffect(() => {
+        if (ready.current && recenter !== firstRecenter.current) post({ type: 'center', point: center, zoom });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [recenter]);
 
     return (event: MapEvent) => {
         if (event.type === 'ready') {

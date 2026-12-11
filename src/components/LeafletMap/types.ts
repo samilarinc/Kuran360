@@ -34,6 +34,8 @@ export type MapTint = 'antique' | 'night';
 export interface LeafletMapProps {
     /** Where the map opens; later changes move it */
     center: MapPoint;
+    /** Bump to move the map back to `center` even when it hasn't changed (after the user panned away) */
+    recenter?: number;
     zoom?: number;
     markers?: MapMarker[];
     /** The user's own position, drawn as a dot */

@@ -3576,6 +3576,7 @@
     "noMosque": "No mosque",
     "existingNearby": "A fountain is already here",
     "myLocation": "Go to my location",
+    "locating": "Finding your location",
     "addError": "Couldn't add the fountain",
     "limitError": "You've reached today's limit for adding",
     "tooSoonError": "Wait a moment and try again",
