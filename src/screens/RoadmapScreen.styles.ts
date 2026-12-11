@@ -148,14 +148,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
     sectionLabel: {
         ...common.groupLabel,
     },
-    sectionNote: {
-        fontSize: 14,
-        lineHeight: 20,
-        color: theme.textSecondary,
-        marginTop: -SPACING.xs,
-        marginBottom: SPACING.lg,
-        marginLeft: SPACING.xs,
-    },
 
     // ----- The thread -----
     thread: {
@@ -414,11 +406,5 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
     },
     feedbackButtonSecondaryText: {
         color: theme.text,
-    },
-    feedbackHint: {
-        fontSize: FONT_SIZES.small,
-        lineHeight: 18,
-        color: theme.textSecondary,
-        marginTop: SPACING.sm,
     },
 });

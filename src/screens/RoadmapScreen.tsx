@@ -278,7 +278,6 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                 {issues !== null && (area === null || shownIssues.length > 0) && (
                     <>
                         <Text style={styles.sectionLabel} accessibilityRole="header">{t('roadmap.issuesTitle')}</Text>
-                        <Text style={styles.sectionNote}>{t('roadmap.issuesNote')}</Text>
                         <View style={[common.groupCard, styles.issues]}>
                             {shownIssues.length === 0 && <Text style={styles.issuesEmpty}>{t('roadmap.issuesEmpty')}</Text>}
                             {shownIssues.slice(0, ISSUES_SHOWN).map((issue, i) => {
@@ -331,7 +330,6 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                 )}
 
                 <Text style={styles.sectionLabel} accessibilityRole="header">{t('roadmap.pastTitle')}</Text>
-                <Text style={styles.sectionNote}>{t('roadmap.pastNote')}</Text>
 
                 {shownPhases.map((phase) => {
                     // A topic filter shows every phase's matching steps at once
@@ -435,7 +433,6 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                             <Text style={[styles.feedbackButtonText, styles.feedbackButtonSecondaryText]}>{t('roadmap.githubButton')}</Text>
                         </Pressable>
                     </View>
-                    <Text style={styles.feedbackHint}>{t('roadmap.githubHint')}</Text>
                 </View>
             </ScrollView>
         </SafeAreaView>
