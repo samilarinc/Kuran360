@@ -72,7 +72,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
   const { t } = useTranslation();
   const { settings, updateSettings, availableTranslations, availableReciters } = useSettings();
   const styles = useThemedStyles(createStyles);
-  const { audioState, playVerse, playPage, stop, togglePlayPause, setVersesForAutoplay } = useGlobalAudio();
+  const { audioState, playFromVerse, playPage, stop, togglePlayPause, setVersesForAutoplay } = useGlobalAudio();
 
   // Reciters with whole-page files (or surah files with verse timings) read the page as one continuous recording,
   // unless verse by verse is chosen
@@ -89,8 +89,9 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
   // The page being read right now, by a page recording or verse by verse
   const isReadingThisPage = playingPage ? playingPage.number === pageNumber : isOnPage(playing);
 
-  // Tapping a verse plays it (or stops it while it plays). Autoplay then runs through the verse's whole surah, not
-  // just this page, so the recitation carries on across pages.
+  // Tapping a verse reads on from it (or stops it while it plays): from its place in the page recording with
+  // continuous reading, otherwise verse by verse, autoplay then running through the verse's whole surah, not just
+  // this page, so the recitation carries on across pages.
   const handleVersePress = async (verse: VerseType) => {
     if (isPlayingVerse(verse) && audioState.isPlaying) {
       stop();
@@ -98,7 +99,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
     }
     const surah = await loadSurah(verse.surahNumber);
     if (surah) setVersesForAutoplay(surah.verses);
-    playVerse(verse);
+    playFromVerse(verse);
   };
 
   // The pager's play button: pauses or resumes the reading of this page, otherwise reads the page (its recording,

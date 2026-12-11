@@ -32,7 +32,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
 }) => {
     const { settings, updateSettings } = useSettings();
     const { common } = useTheme();
-    const { audioState, toggleVerse } = useGlobalAudio();
+    const { audioState, toggleFromVerse } = useGlobalAudio();
     const { t } = useTranslation();
     const [currentVerseIndex, setCurrentVerseIndex] = useState(initialVerseIndex);
     const [isInitialized, setIsInitialized] = useState(false);
@@ -392,7 +392,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
                                     <Verse
                                         verse={verse}
                                         isPlaying={index === currentVerseIndex && audioState?.currentVerse?.id === verse.id && audioState?.isPlaying}
-                                        onPlayPress={toggleVerse}
+                                        onPlayPress={toggleFromVerse}
                                         surahVerseCount={verses.length}
                                         showBookmarkButton
                                         navigation={navigation}

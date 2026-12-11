@@ -7,7 +7,11 @@ interface AudioContextType {
     audioState: AudioState;
     playVerse: (verse: VerseType) => Promise<void>;
     /** Reads a mushaf page from the selected reciter's whole-page file, then the pages after it */
-    playPage: (pageNumber: number) => Promise<void>;
+    playPage: (pageNumber: number, fromVerse?: { surahNumber: number; number: number }) => Promise<void>;
+    /** Reads on from a verse: from its place in the continuous page/surah recording when continuous reading is on, else verse by verse */
+    playFromVerse: (verse: VerseType) => Promise<void>;
+    /** toggleVerse that reads on from the verse (playFromVerse) */
+    toggleFromVerse: (verse: VerseType) => Promise<void>;
     pause: () => Promise<void>;
     resume: () => Promise<void>;
     stop: () => Promise<void>;

@@ -53,7 +53,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
   const { common } = useTheme();
   const { t } = useTranslation();
   const { addToLastRead } = useUserData();
-  const { audioState, playVerse, stop, setVersesForAutoplay } = useGlobalAudio();
+  const { audioState, playFromVerse, stop, setVersesForAutoplay } = useGlobalAudio();
   const flatListRef = useRef<FlatList>(null);
   const webScrollRef = useRef<ScrollView>(null);
   // Attempts to reach a verse that wasn't rendered yet (see onScrollToIndexFailed)
@@ -206,8 +206,8 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
         updateSettings({ audioTrackingEnabled: true });
       }
 
-      // If this verse is not playing, play it
-      playVerse(verse);
+      // If this verse is not playing, read on from it (continuously when continuous reading is on)
+      playFromVerse(verse);
     }
 
     // Re-enable auto-tracking after a delay
@@ -222,8 +222,10 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
     }
   };
 
+  // A page recording whose verse timing is unknown marks no verse (currentVerse is then only the page's first verse)
   const isVerseCurrentlyPlaying = (verse: VerseType) => {
-    return audioState.currentVerse?.surahNumber === verse.surahNumber &&
+    return (!audioState.page || audioState.page.verseKnown) &&
+      audioState.currentVerse?.surahNumber === verse.surahNumber &&
       audioState.currentVerse?.number === verse.number &&
       audioState.isPlaying;
   };
