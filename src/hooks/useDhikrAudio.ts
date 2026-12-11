@@ -91,31 +91,40 @@ export const useDhikrAudio = (
         if (!url) return Promise.resolve(null);
         if (!loadingRef.current) {
             setState(prev => ({ ...prev, isLoading: true, failed: false }));
-            loadingRef.current = loadPlayer(url, {
+            const loading: Promise<AudioPlayer | null> = loadPlayer(url, {
                 timeoutMs: LOAD_TIMEOUT_MS,
                 updateIntervalMs: POSITION_UPDATE_INTERVAL_MS,
                 rate: rateRef.current,
             })
                 .then(sound => {
+                    if (loadingRef.current !== loading) {
+                        // The url changed or the screen closed while loading; the cleanup releases this player
+                        return sound;
+                    }
                     onStatus(sound, handleStatus);
                     soundRef.current = sound;
                     return sound;
                 })
                 .catch(error => {
                     logger.error('Dhikr audio failed to load', error);
-                    loadingRef.current = null;
-                    setState(prev => ({ ...prev, isLoading: false, failed: true }));
+                    if (loadingRef.current === loading) {
+                        loadingRef.current = null;
+                        setState(prev => ({ ...prev, isLoading: false, failed: true }));
+                    }
                     return null;
                 });
+            loadingRef.current = loading;
         }
         return loadingRef.current;
     }, [url, handleStatus]);
 
     /** Starts playing, from `fromSeconds` when given. */
     const play = useCallback(async (fromSeconds?: number) => {
-        const sound = await load();
-        if (!sound) return;
+        const loading = load();
+        const sound = await loading;
+        if (!sound || loadingRef.current !== loading) return;
         if (fromSeconds !== undefined) await sound.seekTo(fromSeconds);
+        if (loadingRef.current !== loading) return;
         finishedRef.current = false;
         sound.play();
         const info = lockScreenRef.current;
