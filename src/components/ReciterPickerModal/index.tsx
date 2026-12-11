@@ -1,15 +1,22 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, Modal, TouchableOpacity, StyleSheet } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Volume2 } from 'lucide-react-native';
+import { ArrowDownToLine, CircleCheck, Volume2 } from 'lucide-react-native';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { RECITER_PREVIEW_VERSE } from '@/constants/reciterPreview';
 import { RECITER_SOURCES } from '@/constants/reciters';
 import { SPACING, Theme } from '@/theme';
+import { ProgressRing } from '@/components/ProgressRing';
+import { useNavigationHelpers } from '@/contexts/NavigationContext';
+import { useDownloads } from '@/services/downloads';
+import { audioDownloadKey, getDownloadedFiles, loadOfflineAudio, useAudioQueue, useOfflineAudioVersion } from '@/services/offlineAudio';
+import { isDownloadableReciter, unitFileIds } from '@/utils/offlineAudioUnits';
+
+const MARK_SIZE = 20;
 
 interface ReciterPickerModalProps {
     visible: boolean;
@@ -22,6 +29,30 @@ export const ReciterPickerModal: React.FC<ReciterPickerModalProps> = ({ visible,
     const styles = useThemedStyles(createStyles);
     const { playPreviewWithReciter } = useGlobalAudio();
     const { t } = useTranslation();
+    const { goToOfflineAudio } = useNavigationHelpers();
+    const downloads = useDownloads();
+    const queue = useAudioQueue();
+    useOfflineAudioVersion();
+    useEffect(() => { if (visible) loadOfflineAudio(); }, [visible]);
+    const totalFiles = unitFileIds({ kind: 'all' }).length;
+
+    const openOffline = (reciterId: string) => {
+        onClose();
+        goToOfflineAudio(reciterId);
+    };
+
+    /** ⤓ nothing on the device, a ring while downloading or partly downloaded, ✓ the whole reciter */
+    const offlineMark = (reciterId: string) => {
+        const current = queue.reciterId === reciterId ? queue.current : null;
+        const share = getDownloadedFiles(reciterId).size / totalFiles;
+        if (share >= 1) return <CircleCheck size={MARK_SIZE - 2} color={theme.primary} />;
+        if (current) {
+            const progress = downloads.progressOf(audioDownloadKey(reciterId, current)) ?? 0;
+            return <ProgressRing progress={current.kind === 'all' ? progress : share * 100} size={MARK_SIZE} strokeWidth={3} />;
+        }
+        if (share > 0) return <ProgressRing progress={share * 100} size={MARK_SIZE} strokeWidth={3} color={theme.primary} />;
+        return <ArrowDownToLine size={MARK_SIZE - 4} color={theme.textSecondary} />;
+    };
 
     const handleSelect = async (reciterId: string) => {
         onClose();
@@ -75,6 +106,19 @@ export const ReciterPickerModal: React.FC<ReciterPickerModalProps> = ({ visible,
                                             >
                                                 <Volume2 size={16} color={theme.primary} />
                                             </TouchableOpacity>
+                                            {isDownloadableReciter(reciter) && (
+                                                <TouchableOpacity
+                                                    accessibilityLabel={t('offlineAudio.openOffline', { name: reciter.name })}
+                                                    style={styles.offlineButton}
+                                                    onPress={(e) => {
+                                                        e.stopPropagation();
+                                                        openOffline(reciter.id);
+                                                    }}
+                                                    activeOpacity={0.6}
+                                                >
+                                                    {offlineMark(reciter.id)}
+                                                </TouchableOpacity>
+                                            )}
                                             <Text style={[common.textAccent, styles.check]}>{isSelected ? '✓' : ''}</Text>
                                         </TouchableOpacity>
                                     );
@@ -98,6 +142,12 @@ const createStyles = (theme: Theme) => StyleSheet.create({
         height: 28,
         borderRadius: 14,
         backgroundColor: theme.primary + '20',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    offlineButton: {
+        width: 28,
+        height: 28,
         alignItems: 'center',
         justifyContent: 'center',
     },

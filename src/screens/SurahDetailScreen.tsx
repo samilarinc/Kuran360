@@ -6,6 +6,9 @@ import { FontSizeToggle } from '@msarinc/ui';
 import { Verse } from '@/components/Verse';
 import { PaginatedVerseView } from '@/components/PaginatedVerseView';
 import { AppHeader } from '@/components/AppHeader';
+import { SurahDownloadButton } from '@/components/SurahDownloadButton';
+import { getReciter } from '@/constants/reciters';
+import { isDownloadableReciter } from '@/utils/offlineAudioUnits';
 import { LoadingView } from '@/components/LoadingView';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -305,6 +308,8 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
         <>
           <AppHeader
             showReciter
+            // Only reciters that can be saved for offline listening get the download button
+            extraControls={isDownloadableReciter(getReciter(settings.selectedReciter)) ? <SurahDownloadButton surahNumber={surah.number} /> : undefined}
             title={surah.arabicName}
             subtitle={`${getSurahName(t, surah)} • ${t('surahInfo.verseCount', { count: surah.verseCount })} • ${t(`surahInfo.${surah.revelationPlace}`)}`}
             showBackButton={true}
