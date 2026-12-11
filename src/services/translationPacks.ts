@@ -58,7 +58,8 @@ export interface PackStorage {
 const g = globalThis as any;
 const BASE_URL = Platform.OS === 'web' ? '' : 'https://kuran360.com';
 const DIR = `${FileSystem.documentDirectory}translations/`;
-const WEB_CACHE = 'kuran360-translation-packs';
+// Must not start with 'kuran360-': the service worker deletes every such cache that isn't its current one
+const WEB_CACHE = 'translation-packs-cache';
 const cacheKey = (id: string) => `/translation-packs/${id}`;
 
 const defaultStorage: PackStorage = {
