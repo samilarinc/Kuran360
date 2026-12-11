@@ -100,7 +100,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             gap: 6,
             paddingHorizontal: SPACING.md,
             paddingVertical: SPACING.sm,
-            minHeight: 36,
+            minHeight: 40,
             borderRadius: RADIUS.xl,
             borderWidth: 1,
             borderColor: theme.featuredMuted + '66',
@@ -119,8 +119,14 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             color: theme.featured,
         },
         // ----- Notebook: a margin of moments, a gilded margin rule, ruled lines in the reading serif -----
+        // A sheet of paper in the card color, no vertical padding: the gilded margin rule runs from its top edge to its bottom
         notebook: {
             marginBottom: SPACING.lg,
+            borderRadius: RADIUS.lg,
+            borderWidth: 1,
+            borderColor: theme.border,
+            overflow: 'hidden',
+            backgroundColor: theme.cardBackground,
         },
         line: {
             flexDirection: 'row',
@@ -154,6 +160,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             alignItems: 'flex-start',
             gap: SPACING.sm,
             paddingLeft: SPACING.md,
+            paddingRight: SPACING.md,
             paddingVertical: SPACING.sm,
             borderLeftWidth: 1.5,
             borderLeftColor: theme.accent + '99',
@@ -176,8 +183,15 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         noteDelete: {
             paddingTop: 4,
         },
+        // The writing line keeps its ruled line, like the notes above it
         composer: {
             alignItems: 'center',
+        },
+        pageFoot: {
+            height: SPACING.md,
+        },
+        pageFootBody: {
+            paddingVertical: 0,
             borderBottomWidth: 0,
         },
         noteInput: {
@@ -191,9 +205,9 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             color: theme.text,
         },
         noteAdd: {
-            width: 36,
-            height: 36,
-            borderRadius: 18,
+            width: 40,
+            height: 40,
+            borderRadius: 20,
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: theme.featured,

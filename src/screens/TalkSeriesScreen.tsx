@@ -297,6 +297,11 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
                             </TouchableOpacity>
                         </View>
                     </View>
+                    {/* The page goes on a little past the writing line, so its ruled line and the margin rule show */}
+                    <View style={[styles.line, styles.pageFoot]}>
+                        <View style={styles.margin} />
+                        <View style={[styles.lineBody, styles.pageFootBody]} />
+                    </View>
                 </View>
 
                 {/* The series' videos */}
