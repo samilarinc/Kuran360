@@ -1838,6 +1838,8 @@
       {
         "date": "December 11, 2026",
         "bullets": [
+          "Autoplay is on by default for new installs",
+          "The right-click menu now also works on bookmarks, search results, hatim and kandil lists; a middle click no longer presses buttons",
           "Personal hatims now sync with your account too, so you can carry on from another device",
           "Fasting log and kaza counts now sync with your account, so they carry over between devices",
           "Right click on the web: open screens in a new tab or copy their link; on verses, play, save, tafsir and copy",
