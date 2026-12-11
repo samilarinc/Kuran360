@@ -167,8 +167,8 @@ export const addSadirvan = async (uid: string, name: string, point: { lat: numbe
     const ref = doc(collection(db, COLLECTION));
     const batch = writeBatch(db);
     batch.set(quotaRef, inWindow
-        ? { windowStart, adds: (quota.data()!.adds as number) + 1, lastAt: serverTimestamp() }
-        : { windowStart: serverTimestamp(), adds: 1, lastAt: serverTimestamp() });
+        ? { windowStart, adds: (quota.data()!.adds as number) + 1, lastAt: serverTimestamp(), lastId: ref.id }
+        : { windowStart: serverTimestamp(), adds: 1, lastAt: serverTimestamp(), lastId: ref.id });
     batch.set(ref, {
         name: name.trim().slice(0, MAX_NAME_LENGTH),
         lat: point.lat,

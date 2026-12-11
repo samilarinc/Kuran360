@@ -112,7 +112,8 @@ service cloud.firestore {
       // A rolling 24-hour window of at most 10 additions, at least a minute apart; written in the same batch as the şadırvan
       function quotaStepOk() {
         let q = request.resource.data;
-        return q.keys().hasOnly(['windowStart', 'adds', 'lastAt'])
+        return q.keys().hasOnly(['windowStart', 'adds', 'lastAt', 'lastId'])
+          && q.lastId is string
           && q.lastAt == request.time
           && (resource == null
             ? (q.windowStart == request.time && q.adds == 1)
@@ -181,7 +182,9 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
         && request.resource.data.stats == {'count': 0, 'cleanlinessSum': 0, 'comfortSum': 0, 'hotWaterYes': 0, 'hotWaterNo': 0, 'womenYes': 0, 'womenNo': 0, 'indoorYes': 0, 'indoorNo': 0}
-        && getAfter(quotaPath()).data.lastAt == request.time;
+        && getAfter(quotaPath()).data.lastAt == request.time
+        // One quota step covers exactly one şadırvan: the step records which one
+        && getAfter(quotaPath()).data.lastId == sadirvanId;
       allow update: if isAdmin() || (isSignedIn()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stats', 'updatedAt'])
         && request.resource.data.updatedAt == request.time
