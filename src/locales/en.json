@@ -1844,6 +1844,7 @@
       {
         "date": "December 11, 2026",
         "bullets": [
+          "When adding a şadırvan, 'Go to my location' works and shows when it is searching or has no permission",
           "In the page view, the page bar and the audio bar are now one bar; audio options sit under ⋯",
           "On the web, the subtitle window opens by itself when you switch tabs (can be turned off in Settings) and has play, stop, previous and next buttons",
           "Swipe to turn pages in the page view",

@@ -1840,6 +1840,7 @@
       {
         "date": "11 Aralık 2026",
         "bullets": [
+          "Şadırvan eklerken 'Konumuma git' tuşu çalışıyor; konum aranırken ya da izin yokken bunu gösteriyor",
           "Sayfa görünümünde alt çubuk ve ses çubuğu tek çubukta birleşti; ses ayarları ⋯ tuşunda",
           "Web'de sekme değişince altyazı penceresi kendiliğinden açılıyor (Ayarlar'dan kapatılabilir); pencerede oynat, durdur, önceki ve sonraki tuşları var",
           "Sayfa görünümünde kaydırarak sayfa çevirebilirsin",
