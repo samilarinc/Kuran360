@@ -2,40 +2,54 @@ import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
 import { dateKey, planProgress, PlanProgress } from './threeMonths';
+import {
+    mergePersonalHatims, normalizePersonalHatims, PersonalHatim, PersonalHatimsState,
+} from './personalHatimMerge';
+import { stableJson } from './fastingKazaMerge';
 
-/** A hatim read alone, page by page in the mushaf view, optionally by a deadline */
-export interface PersonalHatim {
-    id: string;
-    title: string;
-    /** The day it was started (YYYY-MM-DD) */
-    startedAt: string;
-    /** The last day to read on (YYYY-MM-DD), if there is one */
-    deadline?: string;
-    /** Pages read: the reading goes on from page `read + 1` */
-    read: number;
-    createdAt: number;
-}
+export type { PersonalHatim } from './personalHatimMerge';
 
 const KEY = 'personalHatims.v1';
+/** Deleted ids with when they were deleted, for the account sync (personalHatimSync.ts) */
+const DELETED_KEY = 'personalHatims.deleted.v1';
 
 let hatims: PersonalHatim[] = [];
+let deleted: Record<string, number> = {};
 let loadPromise: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
 const emit = () => listeners.forEach(listener => listener());
 
-const persist = (next: PersonalHatim[]) => {
+/** `urgent` false: a page read while reading, which the account sync may send a little later with the next ones */
+type WriteHandler = (urgent: boolean) => void;
+let writeHandler: WriteHandler | null = null;
+
+/** Tells the account sync that the device's hatims changed, without this module importing Firestore */
+export const onPersonalHatimsWrite = (next: WriteHandler | null) => {
+    writeHandler = next;
+};
+
+const persist = (next: PersonalHatim[], nextDeleted = deleted, urgent: boolean | null = true) => {
     hatims = next;
+    const deletedChanged = nextDeleted !== deleted;
+    deleted = nextDeleted;
     emit();
     AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => { });
+    if (deletedChanged) AsyncStorage.setItem(DELETED_KEY, JSON.stringify(nextDeleted)).catch(() => { });
+    if (urgent !== null) writeHandler?.(urgent);
 };
 
 const load = (): Promise<void> => {
     loadPromise ||= (async () => {
         try {
-            const stored = await AsyncStorage.getItem(KEY);
-            if (stored) {
-                hatims = JSON.parse(stored) as PersonalHatim[];
+            const [stored, storedDeleted] = await Promise.all([AsyncStorage.getItem(KEY), AsyncStorage.getItem(DELETED_KEY)]);
+            const state = normalizePersonalHatims({
+                hatims: stored ? JSON.parse(stored) : [],
+                deleted: storedDeleted ? JSON.parse(storedDeleted) : {},
+            });
+            if (state.hatims.length || Object.keys(state.deleted).length) {
+                hatims = state.hatims;
+                deleted = state.deleted;
                 emit();
             }
         } catch {
@@ -60,15 +74,32 @@ export const getPersonalHatims = async (): Promise<PersonalHatim[]> => {
     return hatims;
 };
 
+/** The hatims and the deleted ids, as the account sync sends them */
+export const getPersonalHatimsState = async (): Promise<PersonalHatimsState> => {
+    await load();
+    return { hatims, deleted };
+};
+
+/** Merges the account's copy into the device's (see mergePersonalHatims); open screens show the result */
+export const mergeRemotePersonalHatims = async (remote: PersonalHatimsState) => {
+    await load();
+    const merged = mergePersonalHatims({ hatims, deleted }, remote);
+    if (stableJson(merged) === stableJson({ hatims, deleted })) return;
+    // The sync sends the merged copy itself once merged
+    persist(merged.hatims, merged.deleted, null);
+};
+
 export const createPersonalHatim = async (title: string, deadline?: Date, now = new Date()): Promise<PersonalHatim> => {
     await load();
     const hatim: PersonalHatim = {
-        id: `p${now.getTime().toString(36)}`,
+        // The random part keeps hatims started on two devices in the same millisecond apart
+        id: `p${now.getTime().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
         title: title.trim(),
         startedAt: dateKey(now),
         deadline: deadline ? dateKey(deadline) : undefined,
         read: 0,
         createdAt: now.getTime(),
+        editedAt: now.getTime(),
     };
     persist([hatim, ...hatims]);
     return hatim;
@@ -76,15 +107,24 @@ export const createPersonalHatim = async (title: string, deadline?: Date, now = 
 
 export const deletePersonalHatim = async (id: string) => {
     await load();
-    persist(hatims.filter(h => h.id !== id));
+    if (id in deleted) return;
+    // Recorded even for a hatim not here yet, so it doesn't arrive from the account later
+    persist(hatims.filter(h => h.id !== id), { ...deleted, [id]: Date.now() });
+};
+
+const setRead = (id: string, read: number, urgent: boolean) => {
+    const clamped = Math.min(Math.max(Math.round(read), 0), TOTAL_MUSHAF_PAGES);
+    if (!hatims.some(h => h.id === id && h.read !== clamped)) return;
+    const now = Date.now();
+    persist(hatims.map(h => (h.id === id
+        ? { ...h, read: clamped, readAt: now, ...(clamped < h.read ? { correctedAt: now } : {}) }
+        : h)), deleted, urgent);
 };
 
 /** Sets how many pages are read (clamped to the mushaf) */
 export const setPersonalHatimRead = async (id: string, read: number) => {
     await load();
-    const clamped = Math.min(Math.max(Math.round(read), 0), TOTAL_MUSHAF_PAGES);
-    if (!hatims.some(h => h.id === id && h.read !== clamped)) return;
-    persist(hatims.map(h => (h.id === id ? { ...h, read: clamped } : h)));
+    setRead(id, read, true);
 };
 
 /**
@@ -94,7 +134,7 @@ export const setPersonalHatimRead = async (id: string, read: number) => {
 export const markPersonalHatimPage = async (id: string, page: number) => {
     await load();
     const hatim = hatims.find(h => h.id === id);
-    if (hatim && page === hatim.read + 1) await setPersonalHatimRead(id, page);
+    if (hatim && page === hatim.read + 1) setRead(id, page, false);
 };
 
 const parseKey = (key: string) => {

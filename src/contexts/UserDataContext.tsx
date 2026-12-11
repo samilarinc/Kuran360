@@ -10,6 +10,7 @@ import {
     bookmarkKey, mergeBookmarks, VerseInfo, withBookmark, withNote, withoutBookmark, withRestoredBookmark,
 } from '@/utils/bookmarks';
 import { startFastingKazaSync } from '@/services/fastingKazaSync';
+import { startPersonalHatimSync } from '@/services/personalHatimSync';
 
 type UserDataContextType = {
     bookmarks: Bookmark[];
@@ -153,8 +154,9 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
             .catch((error) => console.error('Error saving local bookmarks:', error));
     }, [localBookmarks, localBookmarksLoaded]);
 
-    // The fasting log and kaza tracker live in their own services; signed in, they sync with the account too
+    // The fasting log, kaza tracker and personal hatims live in their own services; signed in, they sync with the account too
     useEffect(() => startFastingKazaSync(user?.uid ?? null), [user?.uid]);
+    useEffect(() => startPersonalHatimSync(user?.uid ?? null), [user?.uid]);
 
     useEffect(() => {
         if (!user?.uid) {

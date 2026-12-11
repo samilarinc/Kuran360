@@ -2,7 +2,8 @@ jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: jest.fn
 jest.mock('@/services/kazaTracker', () => ({ updateKaza: jest.fn() }));
 
 import {
-    createPersonalHatim, getPersonalHatims, markPersonalHatimPage, personalHatimNextPage, personalHatimProgress, setPersonalHatimRead,
+    createPersonalHatim, deletePersonalHatim, getPersonalHatims, getPersonalHatimsState, markPersonalHatimPage, mergeRemotePersonalHatims,
+    onPersonalHatimsWrite, personalHatimNextPage, personalHatimProgress, setPersonalHatimRead,
 } from '@/services/personalHatim';
 
 const find = async (id: string) => (await getPersonalHatims()).find(h => h.id === id)!;
@@ -26,5 +27,31 @@ describe('personal hatim', () => {
         await setPersonalHatimRead(hatim.id, 0);
         const progress = personalHatimProgress(await find(hatim.id), start)!;
         expect(progress.pagesPerDay).toBe(Math.ceil(604 / 86));
+    });
+});
+
+describe('personal hatim sync data', () => {
+    it('remembers deleted hatims and merges the account copy without bringing them back', async () => {
+        const kept = await createPersonalHatim('Kept', undefined, new Date(2026, 11, 10));
+        const gone = await createPersonalHatim('Gone', undefined, new Date(2026, 11, 11));
+        await deletePersonalHatim(gone.id);
+        await mergeRemotePersonalHatims({ hatims: [{ ...gone, read: 5 }, { ...kept, read: 7, readAt: Date.now() + 1 }], deleted: {} });
+        const { hatims, deleted } = await getPersonalHatimsState();
+        expect(hatims.some(h => h.id === gone.id)).toBe(false);
+        expect(deleted[gone.id]).toBeGreaterThan(0);
+        expect(hatims.find(h => h.id === kept.id)!.read).toBe(7);
+    });
+
+    it('stamps reads and corrections, and tells the sync whether to send now', async () => {
+        const writes: boolean[] = [];
+        onPersonalHatimsWrite(urgent => writes.push(urgent));
+        const hatim = await createPersonalHatim('Stamps', undefined, new Date(2026, 11, 12));
+        await markPersonalHatimPage(hatim.id, 1);
+        await setPersonalHatimRead(hatim.id, 0);
+        onPersonalHatimsWrite(null);
+        expect(writes).toEqual([true, false, true]);
+        const stored = await find(hatim.id);
+        expect(stored.readAt).toBeGreaterThan(0);
+        expect(stored.correctedAt).toBe(stored.readAt);
     });
 });
