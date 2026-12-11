@@ -1651,6 +1651,11 @@
     },
     "items": {
       "autoplayTitle": "Otomatik Oynatma",
+      "pageAudioTitle": "Sayfa okuma",
+      "pageAudioModes": {
+        "page": "Kesintisiz sayfa",
+        "verse": "Ayet ayet"
+      },
       "wordTrackingTitle": "Kelime Takibi",
       "wordTrackingWarning": "Yalnızca Sudais kıraatinde çalışır.",
       "menuShortcutsTitle": "Ana menüde kısayollar",

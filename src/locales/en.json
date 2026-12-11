@@ -1655,6 +1655,11 @@
     },
     "items": {
       "autoplayTitle": "Autoplay",
+      "pageAudioTitle": "Page reading",
+      "pageAudioModes": {
+        "page": "Continuous page",
+        "verse": "Verse by verse"
+      },
       "wordTrackingTitle": "Word Tracking",
       "wordTrackingWarning": "Only works with the Sudais recitation.",
       "menuShortcutsTitle": "Shortcuts on the main menu",

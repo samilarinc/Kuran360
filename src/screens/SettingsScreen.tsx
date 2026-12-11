@@ -50,6 +50,7 @@ import { WidgetSettingsSection } from '@/components/WidgetSettingsSection';
 import { AppIconSettingsSection } from '@/components/AppIconSettingsSection';
 import { TafsirSettingsSection } from '@/components/TafsirSettingsSection';
 import { TajweedLegendRow } from '@/components/TajweedLegend';
+import { PageAudioModeSetting } from '@/components/PageAudioModeSetting';
 
 interface SettingsScreenProps {
     navigation: any;
@@ -246,6 +247,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                         iconColor={iconColor}
                         theme={theme}
                     />
+                    <PageAudioModeSetting iconColor={iconColor} />
                     <SettingItem
                         title={t('settingsScreen.items.wordTrackingTitle')}
                         warning={t('settingsScreen.items.wordTrackingWarning')}
