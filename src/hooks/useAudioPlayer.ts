@@ -567,9 +567,11 @@ export const useAudioPlayer = () => {
 
         // Android reports the end more than once (state change and playing change); handle it once
         let finishHandled = false;
+        // A replay re-arms only once the sound reports playing again, so a duplicate end event
+        // that arrives right after the first one is still ignored
+        let rearmPending = false;
         rearmRef.current = () => {
-          finishHandled = false;
-          startedEarly = false;
+          rearmPending = true;
         };
         const player = newSound;
         const statusSubscription = onStatus(player, (status: PlayerStatus) => {
@@ -606,6 +608,11 @@ export const useAudioPlayer = () => {
           });
 
           clearEarlyTimer();
+          if (rearmPending && status.playing && !status.didJustFinish) {
+            rearmPending = false;
+            finishHandled = false;
+            startedEarly = false;
+          }
           if (status.didJustFinish) {
             if (finishHandled) return;
             finishHandled = true;
