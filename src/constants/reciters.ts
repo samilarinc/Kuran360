@@ -46,7 +46,7 @@ export const AVAILABLE_RECITERS: Reciter[] = [
     kuran360('minshawi_murattal', 'Muhammad Siddiq Al-Minshawi - Murattal', 'minshawy_murattal_all_verse'),
     // kuran360('minshawi_mujawwad', 'Muhammad Siddiq Al-Minshawi - Mujawwad', 'minshawy_mujawwad_all_verse'),
     kuran360('abubakr', 'Abu Bakr Al-Shatri', 'abubakr_all_verse'),
-    kuran360('ghamidi', 'Muhammad Al-Ghamidi', 'ghamidi_all_verse'),
+    kuran360('ghamidi', 'Saad Al-Ghamdi', 'ghamidi_all_verse'),
     kuran360('yasser', 'Yasser Ad-Dussary', 'yasser_all_verse'),
     kuran360('maher', 'Maher Al-Muaiqly', 'maher_all_verse'),
 ];
