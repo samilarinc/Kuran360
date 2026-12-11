@@ -1,5 +1,5 @@
 import {
-    collection, doc, endAt, getDoc, getDocs, limit, orderBy, query, runTransaction, serverTimestamp, startAt, Timestamp,
+    collection, deleteDoc, doc, endAt, getDoc, getDocs, limit, orderBy, query, runTransaction, serverTimestamp, startAt, Timestamp,
     writeBatch,
 } from 'firebase/firestore';
 import * as Location from 'expo-location';
@@ -215,10 +215,13 @@ export const rateSadirvan = (id: string, uid: string, rating: SadirvanRating) =>
 /** Deletes a şadırvan and its ratings (its creator or the admin) */
 export const deleteSadirvan = async (id: string) => {
     const ratings = await getDocs(collection(db, COLLECTION, id, 'ratings'));
-    const batch = writeBatch(db);
-    ratings.docs.forEach(item => batch.delete(item.ref));
-    batch.delete(doc(db, COLLECTION, id));
-    await batch.commit();
+    // A batch holds at most 500 writes: delete the ratings in chunks, the şadırvan last
+    for (let i = 0; i < ratings.docs.length; i += 400) {
+        const chunk = writeBatch(db);
+        ratings.docs.slice(i, i + 400).forEach(item => chunk.delete(item.ref));
+        await chunk.commit();
+    }
+    await deleteDoc(doc(db, COLLECTION, id));
 };
 
 /** Named mosques near the point from OpenStreetMap, nearest first */
