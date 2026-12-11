@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { Theme, SPACING, RADIUS, FONT_SIZES } from '@/theme';
+import { Theme, SPACING, RADIUS, FONT_SIZES, LINE_HEIGHTS } from '@/theme';
 import { TRANSLATION_FONT_FAMILY, TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
 import { MoonPhase } from '@/components/MoonPhase';
 import { getSpecialDay, h2jd, hMonthLen, hijriToDate, moonPhase } from '@/utils/hijriCalendar';
@@ -73,12 +73,7 @@ export const HijriMonthGrid: React.FC<HijriMonthGridProps> = ({ year, month, sel
                     return (
                         <View key={cell.day} style={styles.cell}>
                             <TouchableOpacity
-                                style={[
-                                    styles.dayButton,
-                                    cell.special && styles.special,
-                                    isToday && styles.today,
-                                    isSelected && styles.selected,
-                                ]}
+                                style={[styles.dayButton, isToday && styles.today]}
                                 onPress={() => onSelect(cell.day)}
                                 accessibilityRole="button"
                                 accessibilityState={{ selected: isSelected }}
@@ -96,8 +91,11 @@ export const HijriMonthGrid: React.FC<HijriMonthGridProps> = ({ year, month, sel
                                     darkColor={isToday ? theme.featuredIconBackground : theme.border}
                                 />
                                 <Text style={[styles.hijriDay, isToday && styles.todayText]}>{cell.day}</Text>
+                                {/* Special days get a gilded rule under the number; the slot is always there so rows line up */}
+                                <View style={[styles.specialBar, !!cell.special && styles.specialBarOn]} />
                                 <Text style={[styles.gregDay, isToday && styles.todayMuted]} numberOfLines={1}>{cell.gregLabel}</Text>
                                 {noteCount > 0 && <View style={[styles.noteDot, isToday && styles.noteDotToday]} />}
+                                {isSelected && <View pointerEvents="none" style={styles.selected} />}
                             </TouchableOpacity>
                         </View>
                     );
@@ -112,7 +110,7 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     weekday: {
         width: `${100 / 7}%`,
         textAlign: 'center',
-        fontSize: FONT_SIZES.small - 1,
+        fontSize: FONT_SIZES.small,
         color: theme.textSecondary,
         paddingBottom: SPACING.xs,
     },
@@ -120,26 +118,32 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     cell: { width: `${100 / 7}%`, padding: 2 },
     dayButton: {
         alignItems: 'center',
+        // Fixed, so a row doesn't change height when a label like "1 Oca" appears
+        minHeight: 56,
         paddingTop: 6,
         paddingBottom: 4,
         borderRadius: RADIUS.sm,
-        borderWidth: 1.5,
-        borderColor: 'transparent',
     },
-    special: { backgroundColor: theme.accent + '24' },
     today: { backgroundColor: theme.featured },
     // Gilding shows on both the plain and today's filled cell, in both themes
-    selected: { borderColor: theme.accent },
+    selected: {
+        ...StyleSheet.absoluteFillObject,
+        borderRadius: RADIUS.sm,
+        borderWidth: 2,
+        borderColor: theme.accent,
+    },
     hijriDay: {
         fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
-        fontSize: FONT_SIZES.medium + 2,
-        lineHeight: FONT_SIZES.medium + 7,
+        fontSize: FONT_SIZES.medium,
+        lineHeight: LINE_HEIGHTS.medium,
         color: theme.text,
-        marginTop: 3,
+        marginTop: 2,
     },
+    specialBar: { width: 14, height: 2, borderRadius: 1, marginBottom: 2 },
+    specialBarOn: { backgroundColor: theme.accent },
     gregDay: {
         fontFamily: TRANSLATION_FONT_FAMILY,
-        fontSize: 10,
+        fontSize: FONT_SIZES.small - 1,
         color: theme.textSecondary,
     },
     todayText: { color: theme.featuredText },

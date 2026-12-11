@@ -157,7 +157,7 @@ export const DARK_COLORS: Theme = {
     },
 };
 
-export { SPACING, RADIUS } from '@msarinc/theme-core';
+export { SPACING, RADIUS, TOUCH } from '@msarinc/theme-core';
 
 export const FONT_SIZES = {
     ...BASE_FONT_SIZES,

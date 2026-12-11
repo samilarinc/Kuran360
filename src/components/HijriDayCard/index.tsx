@@ -90,9 +90,8 @@ export const HijriDayCard: React.FC<HijriDayCardProps> = ({ year, month, day, sp
                         multiline
                         maxLength={2000}
                     />
-                    {draft.trim().length > 0 && (
-                        <AppButton title={t('hijriCalendar.add')} onPress={submit} size="small" />
-                    )}
+                    {/* Always there, so the row doesn't reflow while typing */}
+                    <AppButton title={t('hijriCalendar.add')} onPress={submit} size="small" disabled={!draft.trim()} />
                 </View>
             </View>
         </View>
@@ -100,11 +99,8 @@ export const HijriDayCard: React.FC<HijriDayCardProps> = ({ year, month, day, sp
 };
 
 const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
-    card: {
-        ...common.card,
-        padding: SPACING.md,
-        borderRadius: RADIUS.lg,
-    },
+    // The screen's gap spaces the cards
+    card: { ...common.card, marginBottom: 0 },
     head: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
     headText: { flex: 1 },
     title: {
@@ -112,18 +108,19 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
         fontSize: FONT_SIZES.large,
         color: theme.text,
     },
-    subtitle: { fontSize: FONT_SIZES.small, color: theme.text, marginTop: 2 },
+    subtitle: { fontSize: FONT_SIZES.small, color: theme.textSecondary, marginTop: 2 },
     phase: { fontSize: FONT_SIZES.small, color: theme.textSecondary, marginTop: 2 },
+    // A gilded rule beside the special day's name
     special: {
         marginTop: SPACING.md,
-        paddingVertical: SPACING.sm,
-        paddingHorizontal: SPACING.md,
-        borderRadius: RADIUS.sm,
-        backgroundColor: theme.accent + '24',
+        paddingVertical: SPACING.xs,
+        paddingLeft: SPACING.md,
+        borderLeftWidth: 3,
+        borderLeftColor: theme.accent,
     },
     specialName: {
         fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
-        fontSize: FONT_SIZES.medium + 1,
+        fontSize: FONT_SIZES.medium,
         color: theme.text,
     },
     specialNote: { fontSize: FONT_SIZES.small, color: theme.textSecondary, marginTop: 2 },

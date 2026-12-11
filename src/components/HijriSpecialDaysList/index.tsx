@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import type { CommonStyles } from '@/contexts/ThemeContext';
-import { Theme, SPACING, RADIUS, FONT_SIZES } from '@/theme';
+import { Theme, SPACING, FONT_SIZES, LINE_HEIGHTS } from '@/theme';
 import { TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
 import { specialDaysOfYear } from '@/utils/hijriCalendar';
 import { dateLocale, daysBetween } from '@/utils/hijriFormat';
@@ -25,6 +25,7 @@ export const HijriSpecialDaysList: React.FC<HijriSpecialDaysListProps> = ({ year
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [year, calendarVersion]);
     const months = t('hijriCalendar.months', { returnObjects: true }) as string[];
+    const nextIndex = days.findIndex(({ def, date, startDate }) => daysBetween(today, def.night ? startDate : date) >= 0);
 
     return (
         <View style={styles.card}>
@@ -33,6 +34,8 @@ export const HijriSpecialDaysList: React.FC<HijriSpecialDaysListProps> = ({ year
                 // A night counts from its evening, as on the ring
                 const left = daysBetween(today, def.night ? startDate : date);
                 const past = left < 0;
+                // The next one coming is the only row that stands out
+                const next = index === nextIndex;
                 return (
                     <TouchableOpacity
                         key={def.id}
@@ -41,7 +44,7 @@ export const HijriSpecialDaysList: React.FC<HijriSpecialDaysListProps> = ({ year
                         accessibilityRole="button"
                     >
                         <View style={styles.dateCol}>
-                            <Text style={[styles.day, past && styles.dayPast]}>{day}</Text>
+                            <Text style={[styles.day, next && styles.dayNext, past && styles.dayPast]}>{day}</Text>
                             <Text style={styles.month} numberOfLines={1}>{months[month - 1]}</Text>
                         </View>
                         <View style={styles.body}>
@@ -51,7 +54,7 @@ export const HijriSpecialDaysList: React.FC<HijriSpecialDaysListProps> = ({ year
                             </Text>
                         </View>
                         {left >= 0 && (
-                            <Text style={[styles.countdown, left === 0 && styles.countdownToday]}>
+                            <Text style={[styles.countdown, next && styles.countdownNext]}>
                                 {left === 0 ? t('hijriCalendar.today') : t('hijriCalendar.daysLeft', { count: left })}
                             </Text>
                         )}
@@ -63,15 +66,10 @@ export const HijriSpecialDaysList: React.FC<HijriSpecialDaysListProps> = ({ year
 };
 
 const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
-    card: {
-        ...common.card,
-        paddingVertical: SPACING.sm,
-        paddingHorizontal: SPACING.md,
-        borderRadius: RADIUS.lg,
-    },
+    card: { ...common.card, marginBottom: 0, paddingVertical: SPACING.sm },
     heading: {
         fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
-        fontSize: FONT_SIZES.medium + 1,
+        fontSize: FONT_SIZES.large,
         color: theme.text,
         paddingVertical: SPACING.sm,
     },
@@ -91,13 +89,14 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
     day: {
         fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
         fontSize: FONT_SIZES.large,
-        lineHeight: FONT_SIZES.large + 4,
-        color: theme.accent,
+        lineHeight: LINE_HEIGHTS.large,
+        color: theme.text,
     },
-    month: { fontSize: 11, color: theme.textSecondary },
+    dayNext: { color: theme.accent },
+    month: { fontSize: FONT_SIZES.small, color: theme.textSecondary },
     body: { flex: 1 },
-    name: { fontSize: FONT_SIZES.medium, fontWeight: '600', color: theme.text },
-    greg: { fontSize: FONT_SIZES.small - 1, color: theme.textSecondary, marginTop: 1 },
-    countdown: { fontSize: FONT_SIZES.small - 1, color: theme.textSecondary },
-    countdownToday: { color: theme.accent, fontWeight: '700' },
+    name: { fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD, fontSize: FONT_SIZES.medium, color: theme.text },
+    greg: { fontSize: FONT_SIZES.small, color: theme.textSecondary, marginTop: 1 },
+    countdown: { fontSize: FONT_SIZES.small, color: theme.textSecondary },
+    countdownNext: { fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD, color: theme.accent },
 });

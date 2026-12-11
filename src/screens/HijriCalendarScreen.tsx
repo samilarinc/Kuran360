@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { CalendarDays, ChevronLeft, ChevronRight, Orbit } from 'lucide-react-native';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import type { CommonStyles } from '@/contexts/ThemeContext';
-import { Theme, SPACING, RADIUS, FONT_SIZES } from '@/theme';
+import { Theme, SPACING, RADIUS, FONT_SIZES, TOUCH } from '@/theme';
 import { TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
@@ -22,7 +22,8 @@ import { useSettings } from '@/contexts/SettingsContext';
 import { fetchPrayerTimes, findPrayerLocation } from '@/services/prayerTimes';
 import { MONTHS_AR, addHM, getSpecialDay, getTodayH, hMonthLen, hijriToDate, monthStartsVersion } from '@/utils/hijriCalendar';
 import { dateLocale } from '@/utils/hijriFormat';
-import { EMERALD, LAPIS } from '@/utils/hijriRing';
+import { EMERALD, LAPIS, RING_FONT } from '@/utils/hijriRing';
+import { useReduceMotion } from '@/hooks/useReduceMotion';
 
 type ViewMode = 'ring' | 'grid';
 const VIEW_MODE_KEY = 'hijri-cal-view';
@@ -33,6 +34,8 @@ const SWIPE_DISTANCE = 50;
 export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     const { theme, isDarkMode, common } = useTheme();
     const insets = useSafeAreaInsets();
+    const reduceMotion = useReduceMotion();
+    const scrollRef = useRef<ScrollView>(null);
     const { t, i18n } = useTranslation();
     const styles = useThemedStyles(createStyles);
     // The ring view's own night palette, which the floating button takes on over it
@@ -147,18 +150,27 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
                     onDeleteNote={deleteNote}
                 />
             ) : mode === 'grid' ? (
-                <ScrollView contentContainerStyle={[styles.content, { paddingBottom: common.fabClearance.paddingBottom + insets.bottom }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+                <ScrollView ref={scrollRef} contentContainerStyle={[styles.content, { paddingBottom: common.fabClearance.paddingBottom + insets.bottom }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
                     <View style={styles.monthBar}>
-                        <TouchableOpacity style={styles.arrow} onPress={() => goMonth(-1)} accessibilityLabel={t('hijriCalendar.previousMonth')}>
-                            <ChevronLeft size={24} color={theme.iconPrimary} />
+                        <TouchableOpacity style={styles.arrow} onPress={() => goMonth(-1)} accessibilityRole="button" accessibilityLabel={t('hijriCalendar.previousMonth')}>
+                            <ChevronLeft size={24} color={theme.accent} />
                         </TouchableOpacity>
                         <View style={styles.monthTitle}>
-                            <Text style={styles.monthName}>{`${months[view.m - 1]} ${view.y}`}</Text>
+                            <Text style={styles.monthName} numberOfLines={1} adjustsFontSizeToFit>{`${months[view.m - 1]} ${view.y}`}</Text>
                             <Text style={styles.monthArabic}>{MONTHS_AR[view.m - 1]}</Text>
                             <Text style={styles.gregRange}>{gregRange}</Text>
+                            {/* The slot keeps its height on today, so nothing below moves when it hides */}
+                            <View
+                                style={[styles.todaySlot, isToday && styles.todaySlotHidden]}
+                                pointerEvents={isToday ? 'none' : 'auto'}
+                                accessibilityElementsHidden={isToday}
+                                importantForAccessibility={isToday ? 'no-hide-descendants' : 'auto'}
+                            >
+                                <AppButton title={t('hijriCalendar.goToToday')} onPress={goToday} variant="outline" shape="pill" size="small" />
+                            </View>
                         </View>
-                        <TouchableOpacity style={styles.arrow} onPress={() => goMonth(1)} accessibilityLabel={t('hijriCalendar.nextMonth')}>
-                            <ChevronRight size={24} color={theme.iconPrimary} />
+                        <TouchableOpacity style={styles.arrow} onPress={() => goMonth(1)} accessibilityRole="button" accessibilityLabel={t('hijriCalendar.nextMonth')}>
+                            <ChevronRight size={24} color={theme.accent} />
                         </TouchableOpacity>
                     </View>
 
@@ -173,12 +185,6 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
                             onSelect={selectDay}
                         />
                     </View>
-
-                    {!isToday && (
-                        <View style={styles.todayRow}>
-                            <AppButton title={t('hijriCalendar.goToToday')} onPress={goToday} variant="outline" shape="pill" size="small" />
-                        </View>
-                    )}
 
                     <HijriDayCard
                         key={noteKey}
@@ -197,7 +203,11 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
                         year={view.y}
                         calendarVersion={calendarVersion}
                         today={today}
-                        onSelect={(m, d) => setView({ y: view.y, m, d })}
+                        onSelect={(m, d) => {
+                            setView({ y: view.y, m, d });
+                            // Up to the grid and the day card, which now show the picked day
+                            scrollRef.current?.scrollTo({ y: 0, animated: !reduceMotion });
+                        }}
                     />
                 </ScrollView>
             ) : null}
@@ -229,8 +239,8 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
     },
     monthBar: { flexDirection: 'row', alignItems: 'center' },
     arrow: {
-        width: 44,
-        height: 44,
+        width: TOUCH.min,
+        height: TOUCH.min,
         borderRadius: RADIUS.xl,
         alignItems: 'center',
         justifyContent: 'center',
@@ -242,14 +252,16 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
         color: theme.text,
         textAlign: 'center',
     },
+    // The ring's calligraphy, so both views name the month the same way
     monthArabic: {
-        fontFamily: 'Amiri_400Regular',
+        fontFamily: RING_FONT.calligraphy,
         fontSize: FONT_SIZES.large,
         color: theme.accent,
         writingDirection: 'rtl',
     },
     gregRange: { fontSize: FONT_SIZES.small, color: theme.textSecondary },
-    todayRow: { alignItems: 'center', marginTop: -SPACING.sm },
+    todaySlot: { marginTop: SPACING.sm },
+    todaySlotHidden: { opacity: 0 },
     modeButton: {
         position: 'absolute',
         right: SPACING.md,
