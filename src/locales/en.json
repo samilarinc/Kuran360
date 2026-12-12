@@ -56,7 +56,10 @@
     "shown": "{{total}} mosques, showing the first {{shown}}",
     "empty": "No results",
     "loadError": "Couldn't load mosques",
-    "adminOnly": "This page is for the admin only"
+    "adminOnly": "This page is for the admin only",
+    "map": "Map",
+    "list": "List",
+    "mosquesAt": "{{count}} mosques"
   },
   "bugReportsScreen": {
     "filter": {

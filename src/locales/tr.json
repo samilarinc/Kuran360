@@ -56,7 +56,10 @@
     "shown": "{{total}} cami, ilk {{shown}} gösteriliyor",
     "empty": "Sonuç yok",
     "loadError": "Camiler yüklenemedi",
-    "adminOnly": "Bu sayfa yalnızca admin içindir"
+    "adminOnly": "Bu sayfa yalnızca admin içindir",
+    "map": "Harita",
+    "list": "Liste",
+    "mosquesAt": "{{count}} cami"
   },
   "bugReportsScreen": {
     "filter": {
