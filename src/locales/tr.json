@@ -342,7 +342,6 @@
     "linkCopiedTitle": "Başarılı",
     "linkCopiedMessage": "Dua isteme linki kopyalandı! Bu linki arkadaşlarınıza göndererek onlardan dua isteği alabilirsiniz.",
     "shareLinkTitle": "Dua İsteme Linki",
-    "shareLinkMessage": "Link: {{link}}\n\nBu linki kopyalayıp arkadaşlarınıza gönderebilirsiniz.",
     "ok": "Tamam",
     "rejectConfirm": "Bu dua isteğini reddetmek istediğinizden emin misiniz?",
     "rejectTitle": "Reddet",
@@ -1846,6 +1845,12 @@
     "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal, Muhammed Hüseyin (R.A.)'ın âyetlere göre genişletilmiş mealini Arapça metinle birlikte âyet âyet okumanız, kelime kelime incelemeniz ve dinlemeniz için sunuyor; meali başka dillere de çevirmeye devam ediyor. Bu emeği bizimle paylaştıkları için kendilerine çok teşekkür ederiz.\nSite: kuranvemeal.com\nLisans: Yazarın yazılı izniyle kullanılmaktadır.",
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
+      {
+        "date": "13 Aralık 2026",
+        "bullets": [
+          "Dua isteği linki ve gelen istekler iPhone ve Safari'de de çalışıyor"
+        ]
+      },
       {
         "date": "12 Aralık 2026",
         "bullets": [

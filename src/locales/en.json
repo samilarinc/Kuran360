@@ -345,7 +345,6 @@
     "linkCopiedTitle": "Success",
     "linkCopiedMessage": "Your dua request link was copied! Send it to your friends so they can request your duas.",
     "shareLinkTitle": "Dua Request Link",
-    "shareLinkMessage": "Link: {{link}}\n\nYou can copy this link and send it to your friends.",
     "ok": "OK",
     "rejectConfirm": "Are you sure you want to reject this dua request?",
     "rejectTitle": "Reject",
@@ -1850,6 +1849,12 @@
     "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal offers Muhammed Hüseyin (R.A.)'s verse-by-verse expanded Turkish translation alongside the Arabic text, to read verse by verse, study word by word and listen to, and keeps translating it into other languages. Thank you very much for sharing this work with us.\nWebsite: kuranvemeal.com\nLicense: Used with the author's written permission.",
     "updatesSectionTitle": "Release Notes",
     "updates": [
+      {
+        "date": "December 13, 2026",
+        "bullets": [
+          "The dua request link and incoming requests now work on iPhone and Safari too"
+        ]
+      },
       {
         "date": "December 12, 2026",
         "bullets": [
