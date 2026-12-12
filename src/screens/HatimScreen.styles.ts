@@ -9,28 +9,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         personalBlock: {
             marginBottom: SPACING.md,
         },
-        // Shared hatims read as one list: rows joined into a single card, like common.groupCard
-        groupRow: {
-            paddingHorizontal: SPACING.lg,
-            paddingVertical: SPACING.md,
-            backgroundColor: theme.cardBackground,
-            borderLeftWidth: 1,
-            borderRightWidth: 1,
-            borderColor: theme.border,
-        },
-        groupRowFirst: {
-            borderTopWidth: 1,
-            borderTopLeftRadius: RADIUS.lg,
-            borderTopRightRadius: RADIUS.lg,
-        },
-        groupRowDivider: {
-            borderTopWidth: StyleSheet.hairlineWidth,
-        },
-        groupRowLast: {
-            borderBottomWidth: 1,
-            borderBottomLeftRadius: RADIUS.lg,
-            borderBottomRightRadius: RADIUS.lg,
-        },
         groupTitleRow: {
             flex: 1,
             flexDirection: 'row',

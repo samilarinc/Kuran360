@@ -108,7 +108,7 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
                             {VERSES[id]!.map(([surah, verse], i) => (
                                 <TouchableOpacity
                                     key={`${surah}:${verse}`}
-                                    style={[styles.row, i > 0 && styles.rowDivider]}
+                                    style={[common.listRow, i > 0 && common.listRowDivider]}
                                     onPress={() => goToSurahVerse(surah, verse - 1)}
                                     {...screenLinkProps}
                                     accessibilityRole="button"
@@ -136,7 +136,7 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
                 )}
 
                 <View style={[common.groupCard, common.mbLg]}>
-                    <TouchableOpacity style={styles.row} onPress={() => navigation.navigate('Zikirmatik')} accessibilityRole="button" {...screenLinkProps}>
+                    <TouchableOpacity style={common.listRow} onPress={() => navigation.navigate('Zikirmatik')} accessibilityRole="button" {...screenLinkProps}>
                         <CircleDot size={20} color={theme.accent} />
                         <Text style={[common.textStrong, common.flex1]}>{t('threeMonths.dhikr')}</Text>
                         <ChevronRight size={18} color={theme.textSecondary} />
@@ -203,7 +203,7 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
                             return (
                                 <TouchableOpacity
                                     key={String(key)}
-                                    style={[styles.wishRow, i > 0 && styles.rowDivider]}
+                                    style={[styles.wishRow, i > 0 && common.listRowDivider]}
                                     onPress={() => setWish(key)}
                                     accessibilityRole="radio"
                                     accessibilityState={{ selected }}
@@ -280,18 +280,6 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
         fontSize: 21,
         lineHeight: 33,
         color: theme.text,
-    },
-    row: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: SPACING.sm,
-        minHeight: 56,
-        paddingHorizontal: SPACING.md,
-        paddingVertical: SPACING.sm,
-    },
-    rowDivider: {
-        borderTopWidth: StyleSheet.hairlineWidth,
-        borderTopColor: theme.border,
     },
     meta: {
         fontSize: FONT_SIZES.small,

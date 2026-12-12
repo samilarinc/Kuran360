@@ -261,6 +261,49 @@ export const createCommonStyles = (theme: Theme) => {
             borderColor: theme.border,
             ...SHADOW.sm,
         },
+        // A row of a list card (common.groupCard): at least 56 high, its content spaced in a line; rows after the first add the divider
+        listRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: SPACING.sm,
+            minHeight: 56,
+            paddingHorizontal: SPACING.md,
+            paddingVertical: SPACING.sm,
+        },
+        listRowDivider: {
+            borderTopWidth: StyleSheet.hairlineWidth,
+            borderTopColor: theme.border,
+        },
+        // Separate cards read as one list: rows joined into a single card like groupCard, the first with its top corners
+        // rounded and its top border, the others with a hairline on top, the last with its bottom corners and border
+        joinedRow: {
+            paddingHorizontal: SPACING.lg,
+            paddingVertical: SPACING.md,
+            backgroundColor: theme.cardBackground,
+            borderLeftWidth: 1,
+            borderRightWidth: 1,
+            borderColor: theme.border,
+        },
+        joinedRowFirst: {
+            borderTopWidth: 1,
+            borderTopLeftRadius: RADIUS.lg,
+            borderTopRightRadius: RADIUS.lg,
+        },
+        joinedRowDivider: {
+            borderTopWidth: StyleSheet.hairlineWidth,
+        },
+        joinedRowLast: {
+            borderBottomWidth: 1,
+            borderBottomLeftRadius: RADIUS.lg,
+            borderBottomRightRadius: RADIUS.lg,
+        },
+        // The gold diamond that marks a kandil night (the three months path and list); give it a border color and fill
+        diamondMark: {
+            width: 10,
+            height: 10,
+            borderWidth: 1.5,
+            transform: [{ rotate: '45deg' }],
+        },
         // Radio circle for single-choice picker rows (VerseModelManager, TafsirSettingsSection)
         pickerRadio: {
             width: PICKER_RADIO,

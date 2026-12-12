@@ -207,7 +207,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                                         {stations.filter(s => s.month === m).map(s => (
                                             <View
                                                 key={s.id}
-                                                style={[styles.station, s.past ? styles.stationPast : styles.stationAhead, { left: `${s.frac * 100}%` }]}
+                                                style={[common.diamondMark, styles.station, s.past ? styles.stationPast : styles.stationAhead, { left: `${s.frac * 100}%` }]}
                                             />
                                         ))}
                                         {todayAt && todayAt.month === m && <View style={[styles.pathToday, { left: `${todayAt.frac * 100}%` }]} />}
@@ -230,11 +230,11 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                         return (
                             <TouchableOpacity
                                 key={k.id}
-                                style={[styles.row, i > 0 && styles.rowDivider]}
+                                style={[common.listRow, i > 0 && common.listRowDivider]}
                                 onPress={() => navigation.navigate('Kandil', { kandilId: k.id })}
                                 accessibilityRole="button"
                             >
-                                <View style={[styles.rowStation, past ? styles.rowStationPast : k.daysAway === 0 ? styles.rowStationTonight : styles.rowStationAhead]} />
+                                <View style={[common.diamondMark, styles.rowStation, past ? styles.rowStationPast : k.daysAway === 0 ? styles.rowStationTonight : styles.rowStationAhead]} />
                                 <View style={styles.rowBody}>
                                     <Text style={[styles.kandilName, past && styles.past]}>{kandilName(k.id)}</Text>
                                     <Text style={styles.meta}>{t('threeMonths.evening', { date: formatDay(k.startDate) })}</Text>
@@ -435,7 +435,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
 
                 {/* Fitre and zekat, due before the bayram */}
                 <View style={common.groupCard}>
-                    <TouchableOpacity style={styles.row} onPress={() => navigation.navigate('Zakat')} accessibilityRole="button">
+                    <TouchableOpacity style={common.listRow} onPress={() => navigation.navigate('Zakat')} accessibilityRole="button">
                         <Coins size={20} color={theme.accent} />
                         <Text style={[common.textStrong, common.flex1]}>{t('zakat.title')}</Text>
                         <ChevronRight size={18} color={theme.textSecondary} />

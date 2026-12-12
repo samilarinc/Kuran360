@@ -77,12 +77,8 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         station: {
             position: 'absolute',
             top: -4,
-            width: 10,
-            height: 10,
             marginLeft: -5,
-            borderWidth: 1.5,
             borderColor: theme.featuredIcon,
-            transform: [{ rotate: '45deg' }],
         },
         stationAhead: {
             backgroundColor: theme.featured,
@@ -109,25 +105,9 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             fontWeight: '700',
             color: theme.featuredText,
         },
-        row: {
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: SPACING.sm,
-            minHeight: 56,
-            paddingHorizontal: SPACING.md,
-            paddingVertical: SPACING.sm,
-        },
-        rowDivider: {
-            borderTopWidth: StyleSheet.hairlineWidth,
-            borderTopColor: theme.border,
-        },
         // The path's station, repeated as the row's marker
         rowStation: {
-            width: 10,
-            height: 10,
             marginHorizontal: 3,
-            borderWidth: 1.5,
-            transform: [{ rotate: '45deg' }],
         },
         rowStationAhead: {
             borderColor: theme.accent,

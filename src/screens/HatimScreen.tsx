@@ -140,7 +140,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
 
         return (
             <TouchableOpacity
-                style={[styles.groupRow, index === 0 ? styles.groupRowFirst : styles.groupRowDivider, last && styles.groupRowLast]}
+                style={[common.joinedRow, index === 0 ? common.joinedRowFirst : common.joinedRowDivider, last && common.joinedRowLast]}
                 onPress={() => navigation.navigate('HatimDetail', { hatimId: item.id })}
                 {...screenLinkProps}
                 accessibilityRole="button"

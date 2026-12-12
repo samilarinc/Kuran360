@@ -72,7 +72,7 @@ export const ZakatScreen: React.FC<ZakatScreenProps> = ({ navigation }) => {
 
     // One ledger row: label on the left, the number typed on the right with its unit
     const field = (key: keyof ZakatInput, unit: string, divider = true) => (
-        <View key={key} style={[styles.row, divider && styles.rowDivider]}>
+        <View key={key} style={[common.listRow, divider && common.listRowDivider]}>
             <Text style={styles.rowLabel}>{t(`zakat.fields.${key}`)}</Text>
             <TextInput
                 style={styles.rowInput}
@@ -130,13 +130,13 @@ export const ZakatScreen: React.FC<ZakatScreenProps> = ({ navigation }) => {
                 {mode === 'fitre' ? (
                     <>
                         <View style={[common.groupCard, common.mbMd]}>
-                            <View style={styles.row}>
+                            <View style={common.listRow}>
                                 <Text style={styles.rowLabel}>{t('zakat.people')}</Text>
                                 {stepper(String(people), () => setPeople(p => Math.max(1, p - 1)), () => setPeople(p => p + 1),
                                     t('zakat.fewer'), t('zakat.more'), people <= 1)}
                             </View>
                             {/* Diyanet's amount comes with the app (FITRE_AMOUNTS): shown, not typed */}
-                            <View style={[styles.row, styles.rowDivider]}>
+                            <View style={[common.listRow, common.listRowDivider]}>
                                 <Text style={styles.rowLabel}>{t('zakat.fitrePerPerson')}</Text>
                                 <Text style={[styles.readOnly, !known && styles.readOnlyMissing]}>
                                     {known ? money(known) : t('zakat.fitreNotYet')}
@@ -157,7 +157,7 @@ export const ZakatScreen: React.FC<ZakatScreenProps> = ({ navigation }) => {
                             {field('goldGrams', 'gr')}
                             {/* Today's gold price is fetched; only when it can't be reached is it typed */}
                             {goldPrice === null ? field('goldPrice', 'TL') : (
-                                <View style={[styles.row, styles.rowDivider]}>
+                                <View style={[common.listRow, common.listRowDivider]}>
                                     <Text style={styles.rowLabel}>{t('zakat.fields.goldPrice')}</Text>
                                     <Text style={[styles.readOnly, goldPrice === undefined && styles.readOnlyMissing]}>
                                         {goldPrice === undefined ? t('zakat.goldPriceLoading') : money(goldPrice)}
@@ -167,7 +167,7 @@ export const ZakatScreen: React.FC<ZakatScreenProps> = ({ navigation }) => {
                             {field('other', 'TL')}
                             {field('debts', 'TL')}
                             {/* The rate, never under a fortieth */}
-                            <View style={[styles.row, styles.rowDivider]}>
+                            <View style={[common.listRow, common.listRowDivider]}>
                                 <Text style={styles.rowLabel}>{t('zakat.rate')}</Text>
                                 {stepper(
                                     t('zakat.ratePercent', { value: (rate * 100).toLocaleString(locale, { maximumFractionDigits: 1 }) }),
@@ -202,19 +202,6 @@ const createStyles = (theme: Theme, _common: CommonStyles) => StyleSheet.create(
         paddingHorizontal: SPACING.lg,
         paddingTop: SPACING.md,
         paddingBottom: SPACING.xl,
-    },
-    // Ledger rows: what it is on the left, the amount on the right, one line each
-    row: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: SPACING.sm,
-        minHeight: 56,
-        paddingHorizontal: SPACING.md,
-        paddingVertical: SPACING.xs,
-    },
-    rowDivider: {
-        borderTopWidth: StyleSheet.hairlineWidth,
-        borderTopColor: theme.border,
     },
     rowLabel: {
         flex: 1,
