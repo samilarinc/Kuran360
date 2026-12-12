@@ -622,6 +622,8 @@
     "flowing": "Flowing"
   },
   "quranPageScreen": {
+    "nextVerseA11y": "Next verse",
+    "previousVerseA11y": "Previous verse",
     "focusOn": "One-verse view",
     "focusOff": "Back to the page view",
     "playPage": "Listen to the page",
@@ -1857,7 +1859,8 @@
           "Classic search fixed: accented (Rahmân), vowelled Arabic and hyphenated spellings are found, the screen no longer freezes while searching, and results come sooner",
           "The Leaflet label is gone from maps; the © OpenStreetMap credit links to its copyright page",
           "Esmaül Hüsna: long names (Zü'l-celâli ve'l-ikrâm) fit the cards, and every name and attribute can be shared as an image card",
-          "One-verse mode in the page view: the verse being recited and its translation fill the screen, following the recitation; swipe to move between verses",
+          "Swiping sideways to turn pages in the page view didn't work on phones; fixed",
+          "One-verse mode in the page view: the verse being recited and its translation fill the screen, following the recitation; swiping and the arrows move between verses",
           "Listening verse by verse, the end of a verse was sometimes cut off or skipped; fixed",
           "On a kandil night the Three Holy Months card on the main menu has a 'Send a card' button"
         ]

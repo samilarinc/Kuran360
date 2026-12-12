@@ -53,7 +53,10 @@ export const usePageSwipe = ({ canNext, canPrevious, onNext, onPrevious }: PageS
     };
 
     const pan = useRef(PanResponder.create({
+        // The page is a ScrollView, which takes every touch on a phone before a parent's bubbling check: a
+        // horizontal swipe is claimed on the way down (capture), vertical moves still reach the scroll
         onMoveShouldSetPanResponder: shouldClaim,
+        onMoveShouldSetPanResponderCapture: shouldClaim,
         onPanResponderMove: (_, g) => {
             const { canNext: next, canPrevious: previous, reduceMotion: still } = latest.current;
             if (still) return;

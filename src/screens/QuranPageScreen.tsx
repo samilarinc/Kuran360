@@ -471,7 +471,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
         translationLabel={selectedTranslationLabel}
         translationActive={settings.quranPageTranslation !== NO_TRANSLATION_ID}
         onOpenTranslation={() => setTranslationModalVisible(true)}
-        focus={{ active: focusMode, onToggle: () => setFocusMode(on => !on) }}
+        focus={{ active: focusMode, onToggle: () => setFocusMode(on => !on), onStep: stepVerse, canStep: hasStep }}
       />
 
       <AudioOptionsSheet

@@ -50,7 +50,7 @@ interface MushafPagerProps {
     translationActive: boolean;
     onOpenTranslation: () => void;
     /** The one-verse view beside the translation button: whether it is on, and its switch */
-    focus?: { active: boolean; onToggle: () => void };
+    focus?: { active: boolean; onToggle: () => void; /** While on, the turns step through verses instead of pages */ onStep: (step: 1 | -1) => void; canStep: (step: 1 | -1) => boolean };
     /** A reading settings button on the outer right */
     onOpenSettings?: () => void;
 }
@@ -108,10 +108,13 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
     };
 
     const turn = (step: 1 | -1) => {
-        const enabled = step === 1 ? hasNext : hasPrevious;
-        const label = bySurah
-            ? t(step === 1 ? 'quranPageScreen.nextSurahA11y' : 'quranPageScreen.previousSurahA11y')
-            : t(step === 1 ? 'quranPageScreen.nextPageA11y' : 'quranPageScreen.previousPageA11y');
+        const byVerse = !!focus?.active;
+        const enabled = byVerse ? focus.canStep(step) : step === 1 ? hasNext : hasPrevious;
+        const label = byVerse
+            ? t(step === 1 ? 'quranPageScreen.nextVerseA11y' : 'quranPageScreen.previousVerseA11y')
+            : bySurah
+                ? t(step === 1 ? 'quranPageScreen.nextSurahA11y' : 'quranPageScreen.previousSurahA11y')
+                : t(step === 1 ? 'quranPageScreen.nextPageA11y' : 'quranPageScreen.previousPageA11y');
         // A mushaf turns its next page from the left; a book read left to right from the right
         const onLeft = (step === 1) === (direction === 'mushaf');
         const Chevron = onLeft ? ChevronLeft : ChevronRight;
@@ -119,7 +122,7 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
             <TouchableOpacity
                 style={[styles.iconButton, !enabled && common.disabled]}
                 disabled={!enabled}
-                onPress={() => onGoTo(position + step)}
+                onPress={() => (byVerse ? focus.onStep(step) : onGoTo(position + step))}
                 accessibilityRole="button"
                 accessibilityLabel={label}
             >

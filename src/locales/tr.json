@@ -618,6 +618,8 @@
     "flowing": "Akıcı"
   },
   "quranPageScreen": {
+    "nextVerseA11y": "Sonraki ayet",
+    "previousVerseA11y": "Önceki ayet",
     "focusOn": "Tek ayet görünümü",
     "focusOff": "Sayfa görünümüne dön",
     "playPage": "Sayfayı dinle",
@@ -1853,7 +1855,8 @@
           "Klasik arama düzeldi: aksanlı (Rahmân), harekeli Arapça ve tireli yazımlar bulunuyor, arama sırasında ekran donmuyor, sonuçlar daha çabuk geliyor",
           "Haritada Leaflet yazısı kalktı; © OpenStreetMap atfı tarayıcıda telif sayfasına bağlanıyor",
           "Esmaül Hüsna: uzun isimler (Zü'l-celâli ve'l-ikrâm) kartlara sığıyor, her isim ve sıfat resim kartı olarak paylaşılabiliyor",
-          "Sayfa görünümünde tek ayet modu: çalan ayet ve meali ekranı kaplıyor, ses ilerledikçe ayet değişiyor, kaydırarak ya da dokunarak ilerlenir",
+          "Telefonda sayfa görünümünde yana kaydırarak sayfa çevirme çalışmıyordu; düzeldi",
+          "Sayfa görünümünde tek ayet modu: çalan ayet ve meali ekranı kaplıyor, ses ilerledikçe ayet değişiyor; kaydırma ve alt çubuktaki oklar ayetler arasında geçiyor",
           "Ayet ayet dinlerken ayetlerin sonu bazen yarıda kesiliyor ya da atlanıyordu; düzeldi",
           "Kandil gecesi ana menüdeki Üç aylar kartında 'Kart gönder' tuşu çıkıyor"
         ]
