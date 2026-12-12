@@ -1,3 +1,4 @@
+import { logDhikr } from '@/services/activityLog';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Alert, Platform, Animated, Pressable } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
@@ -169,6 +170,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
         if (result.reachedTarget) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => { });
         else Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
         setProgress(activeId, result.progress);
+        logDhikr();
     };
 
     const handleTargetChange = (target: number) => {
