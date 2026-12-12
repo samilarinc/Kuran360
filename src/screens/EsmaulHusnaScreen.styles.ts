@@ -139,6 +139,13 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         textAlign: 'center',
         writingDirection: 'rtl',
     },
+    tileArabicLong: {
+        fontSize: FONT_SIZES.large,
+        lineHeight: 46,
+    },
+    tileNameLong: {
+        fontSize: FONT_SIZES.small - 1,
+    },
     tileName: {
         fontSize: FONT_SIZES.small,
         fontWeight: '600',
@@ -230,6 +237,10 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         color: theme.featuredMuted,
         fontVariant: ['tabular-nums'],
         marginLeft: SPACING.sm,
+    },
+    viewerActions: {
+        flexDirection: 'row',
+        alignItems: 'center',
     },
     iconButton: {
         width: 44,

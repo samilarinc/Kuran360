@@ -5,9 +5,10 @@ import { FlatList, ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BookOpen, ChevronLeft, ChevronRight, X } from 'lucide-react-native';
+import { BookOpen, ChevronLeft, ChevronRight, Share2, X } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { ArabicText } from '@/components/ArabicText';
+import { CardShareSheet } from '@/components/CardShareSheet';
 import { SearchInput } from '@/components/SearchInput';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
@@ -33,6 +34,8 @@ interface Plaque {
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Arabic longer than this (two-word attributes, Zü'l-celâli ve'l-ikrâm) is set smaller on the plaque
 const LONG_ARABIC = 14;
+// A name this long (Zü'l-celâli ve'l-ikrâm) is set smaller on the tile and may take a second line
+const LONG_NAME = 14;
 
 /** The same name all day, a different one each day, cycling through the 99. */
 const nameOfDayIndex = (now: Date) => {
@@ -115,8 +118,8 @@ export const EsmaulHusnaScreen: React.FC<EsmaulHusnaScreenProps> = ({ navigation
             accessibilityLabel={`${item.number}. ${nameOf(item)}, ${meaningOf(item)}`}
         >
             <Text style={styles.tileNumber}>{item.number}</Text>
-            <ArabicText style={styles.tileArabic} numberOfLines={1}>{item.arabic}</ArabicText>
-            <Text style={styles.tileName} numberOfLines={1}>{nameOf(item)}</Text>
+            <ArabicText style={[styles.tileArabic, item.arabic.length > LONG_ARABIC && styles.tileArabicLong]} numberOfLines={1}>{item.arabic}</ArabicText>
+            <Text style={[styles.tileName, nameOf(item).length > LONG_NAME && styles.tileNameLong]} numberOfLines={2}>{nameOf(item)}</Text>
         </TouchableOpacity>
     );
 
@@ -271,6 +274,7 @@ const PlaqueViewer: React.FC<PlaqueViewerProps> = ({ items, initialIndex, onClos
     // Height of the paging area, so each page can center its plaque vertically
     const [pageHeight, setPageHeight] = useState(0);
     const [index, setIndex] = useState(initialIndex);
+    const [sharing, setSharing] = useState(false);
     const listRef = useRef<FlatList<Plaque>>(null);
     const indexRef = useRef(index);
     indexRef.current = index;
@@ -367,9 +371,14 @@ const PlaqueViewer: React.FC<PlaqueViewerProps> = ({ items, initialIndex, onClos
         >
             <View style={styles.viewerTop}>
                 <Text style={styles.viewerCaption}>{current?.caption}</Text>
-                <TouchableOpacity style={styles.iconButton} onPress={close} accessibilityRole="button" accessibilityLabel={t('esmaulHusna.close')}>
-                    <X size={24} color={theme.featuredMuted} />
-                </TouchableOpacity>
+                <View style={styles.viewerActions}>
+                    <TouchableOpacity style={styles.iconButton} onPress={() => setSharing(true)} accessibilityRole="button" accessibilityLabel={t('esmaulHusna.share')}>
+                        <Share2 size={22} color={theme.featuredMuted} />
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.iconButton} onPress={close} accessibilityRole="button" accessibilityLabel={t('esmaulHusna.close')}>
+                        <X size={24} color={theme.featuredMuted} />
+                    </TouchableOpacity>
+                </View>
             </View>
             <View style={common.flex1} onLayout={e => setPageHeight(e.nativeEvent.layout.height)}>
             {width > 0 && pageHeight > 0 && (
@@ -411,6 +420,16 @@ const PlaqueViewer: React.FC<PlaqueViewerProps> = ({ items, initialIndex, onClos
                     <ChevronRight size={24} color={theme.featuredText} />
                 </TouchableOpacity>
             </View>
+            {current && (
+                <CardShareSheet
+                    visible={sharing}
+                    onClose={() => setSharing(false)}
+                    arabic={current.arabic}
+                    title={current.title}
+                    message={current.body}
+                    fileName={`esma-${current.key}`}
+                />
+            )}
         </Animated.View>
     );
 };

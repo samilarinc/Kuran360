@@ -943,6 +943,7 @@
     "verseCount": "{{count}} ayet"
   },
   "esmaulHusna": {
+    "share": "Resim olarak paylaş",
     "tabs": {
       "names": "İsimler",
       "attributes": "Sıfatlar"
@@ -1764,6 +1765,10 @@
     "footerReference": "(Alak Suresi, 1. Ayet)"
   },
   "share": {
+    "cardTitle": "Resim kartı",
+    "cardSquare": "Kare",
+    "cardStory": "Hikâye",
+    "cardShare": "Kartı paylaş",
     "verseLabel": "{{surah}} Suresi, {{verse}}. Ayet",
     "verseRangeLabel": "{{surah}} Suresi, {{start}}-{{end}}. Ayetler",
     "verseRange": "Ayet Aralığı",
@@ -1845,6 +1850,7 @@
           "Üç aylar oruç takviminde ay sekmeleri takvime bitişik; Siyer'de görünüm seçici geniş ekranda da haritanın üstünde yüzüyor",
           "Klasik arama düzeldi: aksanlı (Rahmân), harekeli Arapça ve tireli yazımlar bulunuyor, arama sırasında ekran donmuyor, sonuçlar daha çabuk geliyor",
           "Haritada Leaflet yazısı kalktı; © OpenStreetMap atfı tarayıcıda telif sayfasına bağlanıyor",
+          "Esmaül Hüsna: uzun isimler (Zü'l-celâli ve'l-ikrâm) kartlara sığıyor, her isim ve sıfat resim kartı olarak paylaşılabiliyor",
           "Ayet ayet dinlerken ayetlerin sonu bazen yarıda kesiliyor ya da atlanıyordu; düzeldi",
           "Kandil gecesi ana menüdeki Üç aylar kartında 'Kart gönder' tuşu çıkıyor"
         ]

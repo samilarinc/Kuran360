@@ -1,10 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, Platform, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { captureRef } from 'react-native-view-shot';
-import * as Sharing from 'expo-sharing';
 import { BookOpenText, ChevronRight, CircleDot, Share2 } from 'lucide-react-native';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
@@ -13,6 +11,7 @@ import { ARABIC_FONT_OPTIONS, TRANSLATION_FONT_FAMILY } from '@/constants/fonts'
 import { KandilCard, KandilCardFormat, KANDIL_CARD_SIZES } from '@/components/KandilCard';
 import { ShareBackdropPicker } from '@/components/ShareBackdropPicker';
 import { ShareBackdropId } from '@/utils/shareBackdrops';
+import { captureAndShareCard } from '@/utils/shareImage';
 import { SPECIAL_DAYS, SpecialDayId } from '@/utils/hijriCalendar';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { nextKandil, seasonFor } from '@/services/threeMonths';
@@ -37,26 +36,6 @@ const DUAS: Partial<Record<SpecialDayId, { arabic: string; prefix: string }>> = 
 };
 
 const ARABIC_FONT = ARABIC_FONT_OPTIONS.find(f => f.id === 'amiri')!.boldFamily;
-
-/** A captured card goes out as a picture: the share sheet on phones, Web Share or a download in the browser */
-const shareImage = async (uri: string, fileName: string) => {
-    if (Platform.OS !== 'web') {
-        if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png' });
-        return;
-    }
-    const blob = await (await fetch(uri)).blob();
-    const file = new File([blob], fileName, { type: 'image/png' });
-    const nav = globalThis.navigator as Navigator | undefined;
-    if (nav?.canShare?.({ files: [file] })) {
-        await nav.share({ files: [file] });
-        return;
-    }
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = fileName;
-    link.click();
-    URL.revokeObjectURL(link.href);
-};
 
 /** One kandil night: what it is, its verses, its dua, a dhikr to keep, and a greeting card to send */
 export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) => {
@@ -88,12 +67,7 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
         if (!cardRef.current || sharing) return;
         setSharing(true);
         try {
-            // react-native-web has no findNodeHandle, so the browser draws the card's own DOM node
-            // Drawn at the shared picture's own size (1080 wide), whatever size the card has on screen
-            const uri = Platform.OS === 'web'
-                ? (await (await import('html2canvas')).default(cardRef.current as unknown as HTMLElement, { backgroundColor: null, scale: output.width / cardWidth })).toDataURL('image/png')
-                : await captureRef(cardRef, { format: 'png', quality: 1, result: 'tmpfile', width: output.width, height: output.height });
-            await shareImage(uri, `${id}.png`);
+            await captureAndShareCard(cardRef, cardWidth, output, `${id}.png`);
         } catch (error: any) {
             if (error?.name !== 'AbortError') Alert.alert(t('common.error'), t('share.failed'));
         } finally {

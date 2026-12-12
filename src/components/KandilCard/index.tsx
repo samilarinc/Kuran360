@@ -30,6 +30,8 @@ const ARABIC_FONT = ARABIC_FONT_OPTIONS.find(f => f.id === 'amiri')!.boldFamily;
 const GOLD = DARK_COLORS.accent;
 const TEXT = DARK_COLORS.featuredText;
 
+const LONG_ARABIC = 14;
+
 /** Longer messages get a smaller font so the card never overflows */
 const wishSize = (length: number) => (length <= 50 ? 19 : length <= 90 ? 16 : length <= 130 ? 14 : 12);
 
@@ -47,6 +49,9 @@ export const KandilCard = forwardRef<View, KandilCardProps>(({ format, backdrop,
     const skyline = (1 - textBottom / size.height) * height;
     const bottom = story ? Math.max(skyline, height * 0.14) + 16 * u : Math.max(skyline * 0.85, 40 * u);
     const wish = wishSize(message.length) * u * (story ? 1.15 : 1);
+    // A two-word attribute (Zü'l-celâli ve'l-ikrâm) is set smaller so it stays on the card
+    const arabicScale = (story ? 1.2 : 1) * ((arabic?.length ?? 0) > LONG_ARABIC ? 0.7 : 1);
+    const nameScale = (story ? 1.15 : 1) * (name.length > 18 ? 0.8 : 1);
 
     return (
         <View ref={ref} collapsable={false} style={[styles.card, { width, height }]}>
@@ -59,7 +64,7 @@ export const KandilCard = forwardRef<View, KandilCardProps>(({ format, backdrop,
             )}
             <View style={[styles.body, { paddingTop: story ? height * 0.24 : 36 * u, paddingBottom: bottom, paddingHorizontal: 28 * u }]}>
                 {!!arabic && (
-                    <Text style={[styles.arabic, { fontSize: 40 * u * (story ? 1.2 : 1), lineHeight: 76 * u * (story ? 1.2 : 1) }]}>{arabic}</Text>
+                    <Text style={[styles.arabic, { fontSize: 40 * u * arabicScale, lineHeight: 76 * u * arabicScale }]}>{arabic}</Text>
                 )}
                 <View style={[styles.ornament, { marginVertical: 12 * u }]}>
                     <View style={[styles.rule, { width: 34 * u }]} />
@@ -68,7 +73,7 @@ export const KandilCard = forwardRef<View, KandilCardProps>(({ format, backdrop,
                     </View>
                     <View style={[styles.rule, { width: 34 * u }]} />
                 </View>
-                <Text style={[styles.name, { fontSize: 28 * u * (story ? 1.15 : 1), lineHeight: 36 * u * (story ? 1.15 : 1) }]}>{name}</Text>
+                <Text style={[styles.name, { fontSize: 28 * u * nameScale, lineHeight: 36 * u * nameScale }]}>{name}</Text>
                 {!!message && (
                     <Text style={[styles.wish, { fontSize: wish, lineHeight: wish * 1.5, marginTop: 14 * u, paddingHorizontal: 8 * u }]}>{message}</Text>
                 )}

@@ -947,6 +947,7 @@
     "verseCount": "{{count}} verses"
   },
   "esmaulHusna": {
+    "share": "Share as an image",
     "tabs": {
       "names": "Names",
       "attributes": "Attributes"
@@ -1768,6 +1769,10 @@
     "footerReference": "(Surah Al-Alaq, Verse 1)"
   },
   "share": {
+    "cardTitle": "Image card",
+    "cardSquare": "Square",
+    "cardStory": "Story",
+    "cardShare": "Share the card",
     "verseLabel": "Surah {{surah}}, Verse {{verse}}",
     "verseRangeLabel": "Surah {{surah}}, Verses {{start}}-{{end}}",
     "verseRange": "Verse Range",
@@ -1849,6 +1854,7 @@
           "On the Three Holy Months fasting calendar the month tabs sit right on the calendar; on Siyer the view switch also floats over the map on wide screens",
           "Classic search fixed: accented (Rahmân), vowelled Arabic and hyphenated spellings are found, the screen no longer freezes while searching, and results come sooner",
           "The Leaflet label is gone from maps; the © OpenStreetMap credit links to its copyright page",
+          "Esmaül Hüsna: long names (Zü'l-celâli ve'l-ikrâm) fit the cards, and every name and attribute can be shared as an image card",
           "Listening verse by verse, the end of a verse was sometimes cut off or skipped; fixed",
           "On a kandil night the Three Holy Months card on the main menu has a 'Send a card' button"
         ]
