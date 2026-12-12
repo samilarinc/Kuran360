@@ -7,6 +7,19 @@ const SENTENCE_PUNCTUATION_CHAR = /[.,;:!?"(){}[\]<>/\\|@#$%^&*_+=~]/;
 /** Folds text the way a query is folded: accents, Arabic vowel marks, case and Turkish dotted/dotless i ignored */
 export const foldText = (text: string): string => foldForSearch(text.replace(SENTENCE_PUNCTUATION, ' '));
 
+// Every keystroke searches the same verses again: their folded texts are kept (bounded) instead of folded anew
+const FOLD_CACHE_LIMIT = 80_000;
+const foldCache = new Map<string, string>();
+const foldCached = (text: string): string => {
+    let folded = foldCache.get(text);
+    if (folded === undefined) {
+        folded = foldText(text);
+        if (foldCache.size >= FOLD_CACHE_LIMIT) foldCache.clear();
+        foldCache.set(text, folded);
+    }
+    return folded;
+};
+
 export interface SearchQuery {
     /** The folded query, words joined by one space */
     phrase: string;
@@ -20,15 +33,25 @@ export const prepareQuery = (query: string): SearchQuery | null => {
     return { phrase, words: phrase.split(' ') };
 };
 
+// A text has few distinct characters: each is folded once, so a hit costs a lookup per character
+// instead of a normalize and a chain of replaces (a common word hits thousands of verses)
+const foldedChars = new Map<string, string>();
+const foldChar = (c: string): string => {
+    let folded = foldedChars.get(c);
+    if (folded === undefined) {
+        folded = /\s/.test(c) || SENTENCE_PUNCTUATION_CHAR.test(c) ? ' ' : foldForSearch(c);
+        foldedChars.set(c, folded);
+    }
+    return folded;
+};
+
 /** The folded text with, for each folded character, the index it came from in the original */
 const foldWithMap = (text: string) => {
     const out: string[] = [];
     const map: number[] = [];
     for (let i = 0; i < text.length; i += 1) {
         const c = text[i];
-        let folded: string;
-        if (/\s/.test(c) || SENTENCE_PUNCTUATION_CHAR.test(c)) folded = ' ';
-        else folded = foldForSearch(c);
+        const folded = foldChar(c);
         if (!folded) continue;
         if (folded === ' ') {
             if (out.length === 0 || out[out.length - 1] === ' ') continue;
@@ -61,7 +84,7 @@ const editDistance = (a: string, b: string): number => {
 export const findMatchRange = (text: string, query: SearchQuery, fuzzy = false): { start: number; end: number } | null => {
     if (!text) return null;
     // Most verses don't match: a cheap check on the folded text first, the index map only for hits
-    const quick = foldText(text);
+    const quick = foldCached(text);
     const phraseHit = quick.includes(query.phrase);
     const wordsHit = !phraseHit && query.words.length > 1 && query.words.every(word => quick.includes(word));
     const fuzzyOk = fuzzy && query.phrase.length >= 4;
