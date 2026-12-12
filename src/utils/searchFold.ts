@@ -16,6 +16,10 @@ export const foldForSearch = (text: string): string =>
         .replace(/I/g, 'i')
         .toLowerCase()
         .replace(/ı/g, 'i')
+        // The Quran's alef wasla and alef maqsura against the plain alef and ya a keyboard types; the tatweel is only stretching
+        .replace(/ٱ/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ـ/g, '')
         .normalize('NFD')
         .replace(LATIN_MARKS, '')
         .replace(ARABIC_MARKS, '')

@@ -19,6 +19,7 @@ import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { quranData, loadSurah } from '@/data/quranData';
 import { useDownloadData } from '@/hooks/useDownloadData';
 import { SPACING } from '@/theme';
+import { findMatchRange, prepareQuery } from '@/utils/verseSearch';
 
 interface SearchScreenProps {
     navigation: any;
@@ -100,102 +101,6 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
         }
     }, []);
 
-    const normalizeForSearch = useCallback((input: string) => {
-        const punctuationRegex = /[.,;:!?"'(){}[\]<>/\\|@#$%^&*_+=~`-]/;
-        const map: Record<string, string> = {
-            'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u',
-            'Ç': 'c', 'Ğ': 'g', 'I': 'i', 'İ': 'i', 'Ö': 'o', 'Ş': 's', 'Ü': 'u'
-        };
-
-        const normalizedChars: string[] = [];
-        const indexMap: number[] = [];
-
-        for (let i = 0; i < input.length; i += 1) {
-            const lower = input[i].toLocaleLowerCase('tr');
-            const replaced = map[lower] || lower;
-            const outputChar = punctuationRegex.test(replaced) ? ' ' : replaced;
-            normalizedChars.push(outputChar);
-            indexMap.push(i);
-        }
-
-        return { normalized: normalizedChars.join(''), indexMap };
-    }, []);
-
-    const normalizeQuery = useCallback((input: string) => {
-        const { normalized } = normalizeForSearch(input);
-        return normalized.replace(/\s+/g, ' ').trim();
-    }, [normalizeForSearch]);
-
-    const calculateSimilarity = useCallback((str1: string, str2: string): number => {
-        if (str1.length === 0) return str2.length;
-        if (str2.length === 0) return str1.length;
-
-        const matrix = Array(str2.length + 1).fill(null).map(() => Array(str1.length + 1).fill(null));
-
-        for (let i = 0; i <= str1.length; i++) matrix[0][i] = i;
-        for (let j = 0; j <= str2.length; j++) matrix[j][0] = j;
-
-        for (let j = 1; j <= str2.length; j++) {
-            for (let i = 1; i <= str1.length; i++) {
-                const cost = str1[i - 1] === str2[j - 1] ? 0 : 1;
-                matrix[j][i] = Math.min(
-                    matrix[j][i - 1] + 1,
-                    matrix[j - 1][i] + 1,
-                    matrix[j - 1][i - 1] + cost
-                );
-            }
-        }
-
-        return matrix[str2.length][str1.length];
-    }, []);
-
-    const getMatchRange = useCallback((text: string, query: string) => {
-        if (!text || !query.trim()) return null;
-
-        const { normalized: normalizedText, indexMap } = normalizeForSearch(text);
-        const normalizedQuery = normalizeQuery(query);
-
-        if (!normalizedQuery) return null;
-
-        const tokens = normalizedQuery.split(' ').filter(Boolean);
-        const pattern = tokens.map(token => token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+');
-        const regex = new RegExp(pattern, 'i');
-        const directMatch = regex.exec(normalizedText);
-
-        if (directMatch) {
-            const start = directMatch.index;
-            const end = start + directMatch[0].length;
-            return { start: indexMap[start], end: indexMap[end - 1] + 1 };
-        }
-
-        if (!useFuzzySearch) {
-            return null;
-        }
-
-        const maxDistance = Math.floor(normalizedQuery.length * 0.3);
-        if (normalizedQuery.length < 4) {
-            return null;
-        }
-
-        let bestMatch: { index: number; distance: number } | null = null;
-        for (let i = 0; i <= normalizedText.length - normalizedQuery.length; i++) {
-            const substring = normalizedText.slice(i, i + normalizedQuery.length);
-            const distance = calculateSimilarity(normalizedQuery, substring);
-            if (distance <= maxDistance && (!bestMatch || distance < bestMatch.distance)) {
-                bestMatch = { index: i, distance };
-                if (distance === 0) break;
-            }
-        }
-
-        if (!bestMatch) {
-            return null;
-        }
-
-        const start = bestMatch.index;
-        const end = start + normalizedQuery.length;
-        return { start: indexMap[start], end: indexMap[end - 1] + 1 };
-    }, [calculateSimilarity, normalizeForSearch, normalizeQuery, useFuzzySearch]);
-
     // Debounced search
     useEffect(() => {
         if (skipRestoredSearch.current) {
@@ -212,6 +117,14 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
             setIsSearching(false);
             return;
         }
+
+        const query = prepareQuery(searchQuery);
+        if (!query) {
+            setSearchResults([]);
+            setIsSearching(false);
+            return;
+        }
+        const getMatchRange = (text: string) => findMatchRange(text, query, useFuzzySearch);
 
         setIsSearching(true);
         // Reading every surah takes a while: a search overtaken by a newer query or filter drops its results
@@ -236,11 +149,14 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
                     const surah = await loadSurah(surahData.number);
                     if (cancelled) return;
                     if (!surah) continue;
+                    // Hand the screen back between surahs, or typing and scrolling freeze for the whole search
+                    await new Promise(resolve => setTimeout(resolve, 0));
+                    if (cancelled) return;
 
                     for (const verse of surah.verses) {
                         // Search in Arabic text
                         const arabicMatchRange = (searchScope === 'everywhere' || searchScope === 'arabic')
-                            ? getMatchRange(verse.arabicText, searchQuery)
+                            ? getMatchRange(verse.arabicText)
                             : null;
                         if (arabicMatchRange) {
                             results.push({
@@ -255,7 +171,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
 
                         // Search in transliteration
                         const transliterationMatchRange = (searchScope === 'everywhere' || searchScope === 'transliteration')
-                            ? getMatchRange(verse.transliteration || '', searchQuery)
+                            ? getMatchRange(verse.transliteration || '')
                             : null;
                         if (verse.transliteration && transliterationMatchRange) {
                             results.push({
@@ -290,7 +206,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
                             for (const translationName of translationsToSearch) {
                                 const translationText = verse.allTranslations[translationName];
                                 const translationMatchRange = translationText
-                                    ? getMatchRange(translationText, searchQuery)
+                                    ? getMatchRange(translationText)
                                     : null;
                                 if (translationText && translationMatchRange) {
                                     results.push({
@@ -316,7 +232,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
             } finally {
                 if (!cancelled) setIsSearching(false);
             }
-        }, 1000);
+        }, 400);
 
         return () => {
             cancelled = true;
@@ -325,7 +241,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
         // saveSearchToHistory is intentionally excluded: its identity changes with searchHistory,
         // and including it would re-trigger this search effect right after it saves a history entry.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [searchQuery, searchScope, selectedTranslation, surahFilter, selectedSurah, useFuzzySearch, isDataAvailable, getMatchRange, settings.favoriteTranslation, settings.selectedTranslations, t]);
+    }, [searchQuery, searchScope, selectedTranslation, surahFilter, selectedSurah, useFuzzySearch, isDataAvailable, settings.favoriteTranslation, settings.selectedTranslations, t]);
 
     if (!isDataAvailable) {
         return (
