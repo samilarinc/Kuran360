@@ -35,7 +35,7 @@ const hasSpeech = HAS_SPEECH;
 let dataUpdatePromptShown = false;
 
 interface MainScreenProps {
-    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'PrayerTimes' | 'QuranPage' | 'MealReader' | 'Sadirvan' | 'Siyer' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Talks', params?: any) => void;
+    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'Kandil' | 'PrayerTimes' | 'QuranPage' | 'MealReader' | 'Sadirvan' | 'Siyer' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Talks', params?: any) => void;
 }
 
 export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
@@ -172,7 +172,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                 </TouchableOpacity>
 
                 {/* The three holy months, only in their season */}
-                <ThreeMonthsCard onPress={() => onNavigate('ThreeMonths')} />
+                <ThreeMonthsCard onPress={() => onNavigate('ThreeMonths')} onSendCard={kandilId => onNavigate('Kandil', { kandilId })} />
 
                 {/* After iftar on a fasting day: did you fast? */}
                 <FastQuestionCard />

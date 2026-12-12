@@ -1842,6 +1842,14 @@
     "updatesSectionTitle": "Release Notes",
     "updates": [
       {
+        "date": "December 12, 2026",
+        "bullets": [
+          "In Ramadan the Three Holy Months screen shows the day's juz: read it or listen",
+          "Listening verse by verse, the end of a verse was sometimes cut off or skipped; fixed",
+          "On a kandil night the Three Holy Months card on the main menu has a 'Send a card' button"
+        ]
+      },
+      {
         "date": "December 11, 2026",
         "bullets": [
           "Şadırvans can now be marked for paper towels",
@@ -3770,7 +3778,12 @@
     "tomorrowNight": "Tomorrow night: {{name}}",
     "nextIn": "{{name}}: {{count}} days to go",
     "tonightShort": "Tonight",
+    "mukabeleTitle": "Mukabele",
+    "mukabeleToday": "Today's juz: juz {{juz}}",
+    "mukabeleRead": "Read",
+    "mukabeleListen": "Listen",
     "tomorrowNightShort": "Tomorrow night",
+    "sendCard": "Send a card",
     "daysAway": "{{count}} days",
     "toIftar": "To iftar",
     "toSahur": "To sahur",

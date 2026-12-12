@@ -1838,6 +1838,14 @@
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
       {
+        "date": "12 Aralık 2026",
+        "bullets": [
+          "Ramazan'da Üç aylar ekranında günün cüzü: oku ya da dinle",
+          "Ayet ayet dinlerken ayetlerin sonu bazen yarıda kesiliyor ya da atlanıyordu; düzeldi",
+          "Kandil gecesi ana menüdeki Üç aylar kartında 'Kart gönder' tuşu çıkıyor"
+        ]
+      },
+      {
         "date": "11 Aralık 2026",
         "bullets": [
           "Şadırvanlarda peçete/havlu olup olmadığı da işaretlenebiliyor",
@@ -3761,7 +3769,12 @@
     "tomorrowNight": "Yarın gece {{name}}",
     "nextIn": "{{name}}: {{count}} gün kaldı",
     "tonightShort": "Bu gece",
+    "mukabeleTitle": "Mukabele",
+    "mukabeleToday": "Bugünün cüzü: {{juz}}. cüz",
+    "mukabeleRead": "Oku",
+    "mukabeleListen": "Dinle",
     "tomorrowNightShort": "Yarın gece",
+    "sendCard": "Kart gönder",
     "daysAway": "{{count}} gün",
     "toIftar": "İftara",
     "toSahur": "Sahura",

@@ -3,11 +3,12 @@ import { AppState, View, Text, TouchableOpacity, Share } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { BellRing, BookOpen, Check, ChevronRight, Coins, Share2, X } from 'lucide-react-native';
+import { BellRing, BookOpen, Check, ChevronRight, Coins, Headphones, Share2, X } from 'lucide-react-native';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
 import { SettingItem } from '@/components/SettingItem';
-import { TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
+import { getJuzStartPage, TOTAL_JUZ, TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
+import { useGlobalAudio } from '@/contexts/AudioContext';
 import {
     createPersonalHatim, deletePersonalHatim, personalHatimNextPage, usePersonalHatims,
 } from '@/services/personalHatim';
@@ -31,6 +32,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
     const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
     const personalHatims = usePersonalHatims();
+    const { playPage } = useGlobalAudio();
     const locale = i18n.language === 'en' ? 'en-US' : 'tr-TR';
 
     // Taken again on return to the screen or the app, so a screen left open past midnight (sahur) moves to the new day
@@ -243,6 +245,34 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                         );
                     })}
                 </View>
+
+                {/* Mukabele: in Ramazan the day's juz, read or listened to (the 1st day is the 1st juz) */}
+                {season.phase === 'season' && season.month === 9 && (() => {
+                    const juz = Math.min(season.day, TOTAL_JUZ);
+                    const page = getJuzStartPage(juz);
+                    return (
+                        <>
+                            <Text style={common.groupLabel}>{t('threeMonths.mukabeleTitle')}</Text>
+                            <View style={[styles.panel, common.mbMd]}>
+                                <Text style={styles.panelText}>{t('threeMonths.mukabeleToday', { juz })}</Text>
+                                <View style={common.actionButtonRow}>
+                                    <TouchableOpacity style={common.actionButton} onPress={() => navigation.navigate('QuranPage', { pageNumber: page })} accessibilityRole="button">
+                                        <BookOpen size={14} color={theme.iconPrimary} />
+                                        <Text style={common.actionButtonText}>{t('threeMonths.mukabeleRead')}</Text>
+                                    </TouchableOpacity>
+                                    <TouchableOpacity
+                                        style={common.actionButton}
+                                        onPress={() => { navigation.navigate('QuranPage', { pageNumber: page }); playPage(page); }}
+                                        accessibilityRole="button"
+                                    >
+                                        <Headphones size={14} color={theme.iconPrimary} />
+                                        <Text style={common.actionButtonText}>{t('threeMonths.mukabeleListen')}</Text>
+                                    </TouchableOpacity>
+                                </View>
+                            </View>
+                        </>
+                    );
+                })()}
 
                 {/* Reading plan: the whole Quran by the Kadir night or by the end of Ramazan */}
                 {(planOpen || progress) && (

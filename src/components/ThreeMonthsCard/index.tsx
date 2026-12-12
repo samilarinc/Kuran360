@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, Moon } from 'lucide-react-native';
+import { ChevronRight, Moon, Send } from 'lucide-react-native';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { fetchPrayerTimes, findPrayerDay, findPrayerLocation, formatCountdown } from '@/services/prayerTimes';
@@ -12,6 +12,8 @@ import type { PrayerTime } from '@/types';
 
 interface ThreeMonthsCardProps {
     onPress: () => void;
+    /** Opens the night's page, where its greeting card is made and sent */
+    onSendCard: (kandilId: string) => void;
 }
 
 const at = (day: Date, hhmm: string) => {
@@ -36,9 +38,9 @@ const fastCountdown = (times: PrayerTime[], now: Date) => {
  * The main menu's card for the three holy months: shown from a couple of weeks before Recep through Ramazan Bayramı.
  * It says where in the season today is and what comes next; in Ramazan the time to iftar or sahur leads.
  */
-export const ThreeMonthsCard: React.FC<ThreeMonthsCardProps> = ({ onPress }) => {
+export const ThreeMonthsCard: React.FC<ThreeMonthsCardProps> = ({ onPress, onSendCard }) => {
     const { t } = useTranslation();
-    const { theme } = useTheme();
+    const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
     const { settings } = useSettings();
     const [now, setNow] = useState(() => new Date());
@@ -91,6 +93,17 @@ export const ThreeMonthsCard: React.FC<ThreeMonthsCardProps> = ({ onPress }) => 
                 <Text style={styles.title}>{t('threeMonths.title')}</Text>
                 <Text style={styles.line}>{line}</Text>
                 {nextLine && !fast && <Text style={[styles.next, next?.daysAway === 0 && styles.nextTonight]}>{nextLine}</Text>}
+                {next?.daysAway === 0 && (
+                    <TouchableOpacity
+                        style={[common.actionButton, styles.sendCard]}
+                        onPress={() => onSendCard(next.id)}
+                        activeOpacity={0.7}
+                        accessibilityRole="button"
+                    >
+                        <Send size={14} color={theme.iconPrimary} />
+                        <Text style={common.actionButtonText}>{t('threeMonths.sendCard')}</Text>
+                    </TouchableOpacity>
+                )}
             </View>
             {fast ? (
                 <View style={styles.fast}>
@@ -142,6 +155,11 @@ const createStyles = (theme: Theme, _common: CommonStyles) => StyleSheet.create(
         fontSize: FONT_SIZES.small + 1,
         fontWeight: '600',
         color: theme.accent,
+    },
+    sendCard: {
+        alignSelf: 'flex-start',
+        minWidth: 0,
+        marginTop: SPACING.xs,
     },
     nextTonight: {
         color: theme.iconPrimary,

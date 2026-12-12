@@ -24,8 +24,11 @@ import {
 // Next verse starts this long before the current one ends. Every file opens with ~35 ms of
 // silence, so the overlap only covers the player's own start-up latency.
 const OVERLAP_LEAD_MS = 60;
-// How long the previous sound may keep playing its tail before it is unloaded
-const OVERLAP_UNLOAD_DELAY_MS = 1000;
+// The previous sound is unloaded when it reports its end; this only catches one that never does (stalled, paused)
+const OVERLAP_UNLOAD_FALLBACK_MS = 8000;
+// The next verse's early start is armed only this close to the end: the reported duration of a VBR file can be
+// off, so a timer set from the very start would fire at the wrong moment, while the live position stays honest
+const EARLY_START_WINDOW_MS = 400;
 // How often the player reports its position (word highlighting follows it)
 const POSITION_UPDATE_INTERVAL_MS = 100;
 // A verse file that hasn't loaded by then counts as failed, so a stalled download can't hang playback
@@ -417,8 +420,26 @@ export const useAudioPlayer = () => {
       const releasePrevious = () => {
         if (previousReleased) return;
         previousReleased = true;
-        if (overlap) setTimeout(() => releasePlayer(previous), OVERLAP_UNLOAD_DELAY_MS);
-        else releasePlayer(previous);
+        if (!overlap) {
+          releasePlayer(previous);
+          return;
+        }
+        // The tail plays to its real end, whatever the file's duration claimed
+        let unloaded = false;
+        const unload = () => {
+          if (unloaded) return;
+          unloaded = true;
+          clearTimeout(fallback);
+          tailSubscription?.remove();
+          releasePlayer(previous);
+        };
+        const fallback = setTimeout(unload, OVERLAP_UNLOAD_FALLBACK_MS);
+        let tailSubscription: { remove: () => void } | null = null;
+        try {
+          tailSubscription = onStatus(previous!, status => { if (status.didJustFinish) unload(); });
+        } catch {
+          unload();
+        }
       };
 
       try {
@@ -484,6 +505,7 @@ export const useAudioPlayer = () => {
         // A timer (re-synced on every status update) avoids needing very frequent status updates.
         let startedEarly = false;
         let earlyTimer: ReturnType<typeof setTimeout> | null = null;
+        let buffering = false;
         const clearEarlyTimer = () => {
           if (earlyTimer) clearTimeout(earlyTimer);
           earlyTimer = null;
@@ -496,6 +518,8 @@ export const useAudioPlayer = () => {
           // Only for a different verse; repeats replay this same sound after it finishes
           const upcoming = getUpcomingVerse(verse);
           if (!upcoming || upcoming.id === verse.id) return;
+          // Stalled on the network: the next status update re-arms it once the sound is moving again
+          if (buffering) return;
           startedEarly = true;
           overlapNextRef.current = true;
           handleFinished().finally(() => { overlapNextRef.current = false; });
@@ -652,9 +676,11 @@ export const useAudioPlayer = () => {
             if (!startedEarly) handleFinished();
             return;
           }
-          if (status.playing && durationMillis) {
+          buffering = !!status.isBuffering;
+          if (status.playing && durationMillis && !buffering) {
             const remainingMs = (durationMillis - positionMillis) / (status.playbackRate || 1);
-            earlyTimer = setTimeout(startNextEarly, Math.max(0, remainingMs - OVERLAP_LEAD_MS));
+            const wait = remainingMs - OVERLAP_LEAD_MS;
+            if (wait <= EARLY_START_WINDOW_MS) earlyTimer = setTimeout(startNextEarly, Math.max(0, wait));
           }
         });
         const commandSubscription = onLockScreenCommand(player, command => lockCommandRef.current(command));
