@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Publishes the working tree's JavaScript as an over-the-air update for the store apps (expo-updates).
 //
-//   node scripts/publish_ota.mjs [--platform android|ios|all] [--skip-tests] [--allow-dirty] [--dry-run]
+//   [OTA_RUNTIME=<runtime version>] node scripts/publish_ota.mjs [--platform android|ios|all] [--skip-tests] [--allow-dirty] [--dry-run]
 //
 // Exports the native bundles, writes an expo-updates manifest per platform and uploads them to kuran360.com/ota/
 // (DEPLOY_TARGET in .env). Apps fetch https://kuran360.com/ota/manifest, which nginx answers with
@@ -79,7 +79,9 @@ mkdirSync(join(upload, 'assets'), { recursive: true });
 try {
     for (const platform of platforms) {
         const resolved = JSON.parse(run('npx', ['expo-updates', 'runtimeversion:resolve', '--platform', platform], { capture: true }));
-        const runtimeVersion = resolved.runtimeVersion;
+        // OTA_RUNTIME=<fingerprint> publishes for an older store build whose runtime this checkout can't reproduce
+        // (its JavaScript must still work with that build's native code)
+        const runtimeVersion = process.env.OTA_RUNTIME || resolved.runtimeVersion;
         if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(runtimeVersion || '')) throw new Error(`Unexpected runtime version: ${runtimeVersion}`);
 
         console.log(`>> exporting ${platform} (runtime ${runtimeVersion})`);
