@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Alert, Platform, Share, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Alert, Platform, Share, StyleSheet, Modal } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -21,6 +21,29 @@ interface DuaListScreenProps {
     onNavigate: () => void;
     navigation: any;
 }
+
+const copyTextOnWeb = async (text: string): Promise<boolean> => {
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch {
+        try {
+            const area = document.createElement('textarea');
+            area.value = text;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            area.setSelectionRange(0, text.length);
+            const ok = document.execCommand('copy');
+            document.body.removeChild(area);
+            return ok;
+        } catch {
+            return false;
+        }
+    }
+};
 
 export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, navigation }) => {
     const { theme, common } = useTheme();
@@ -78,11 +101,9 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
         );
     };
 
-    const showLink = (link: string) => Alert.alert(
-        t('duaListScreen.shareLinkTitle'),
-        t('duaListScreen.shareLinkMessage', { link }),
-        [{ text: t('duaListScreen.ok') }]
-    );
+    // Last resort when nothing could copy the link: show it in a field whose text can be selected by hand
+    const [manualLink, setManualLink] = useState<string | null>(null);
+    const showLink = (link: string) => setManualLink(link);
 
     const copyRequestLink = async () => {
         if (!user) {
@@ -92,13 +113,21 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
         const link = `https://kuran360.com/dua-request/${user.uid}`;
 
         if (Platform.OS === 'web') {
-            try {
-                await navigator.clipboard.writeText(link);
+            // Safari can refuse the async clipboard API, so fall back to the old copy command, then the share sheet
+            const copied = await copyTextOnWeb(link);
+            if (copied) {
                 Alert.alert(t('duaListScreen.linkCopiedTitle'), t('duaListScreen.linkCopiedMessage'));
-            } catch {
-                // No clipboard (insecure context, permission denied): show the link to copy by hand
-                showLink(link);
+                return;
             }
+            if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+                try {
+                    await navigator.share({ url: link });
+                    return;
+                } catch (error) {
+                    if ((error as Error)?.name === 'AbortError') return;
+                }
+            }
+            showLink(link);
             return;
         }
         // The text in a native alert can't be selected, so hand the link to the share sheet (which can copy it)
@@ -374,6 +403,24 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                     )}
                 </View>
             </ScrollView>
+            <Modal transparent visible={manualLink !== null} animationType="fade" onRequestClose={() => setManualLink(null)}>
+                <View style={common.modalOverlay}>
+                    <View style={[common.modalContainerCentered, styles.linkModal]}>
+                        <Text style={common.modalTitle}>{t('duaListScreen.shareLinkTitle')}</Text>
+                        <TextInput
+                            style={styles.input}
+                            value={manualLink ?? ''}
+                            editable={Platform.OS === 'web'}
+                            showSoftInputOnFocus={false}
+                            selectTextOnFocus
+                            multiline
+                            autoFocus
+                            accessibilityLabel={t('duaListScreen.shareLinkTitle')}
+                        />
+                        <AppButton title={t('duaListScreen.ok')} onPress={() => setManualLink(null)} />
+                    </View>
+                </View>
+            </Modal>
         </SafeAreaView>
     );
 };
@@ -388,6 +435,9 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             justifyContent: 'center',
             alignItems: 'center',
             backgroundColor: theme.primary,
+        },
+        linkModal: {
+            padding: SPACING.lg,
         },
         input: {
             ...common.input,

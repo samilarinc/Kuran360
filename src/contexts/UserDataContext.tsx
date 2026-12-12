@@ -5,7 +5,7 @@ import { doc, getDoc, setDoc, updateDoc, arrayUnion } from 'firebase/firestore';
 import { db } from '@/services/firebase';
 import { useAuth } from './AuthContext';
 import { Bookmark, LastRead, QuranPagePosition, UserData, DuaItem, DuaRequest } from '@/types';
-import { collection, onSnapshot, query, where, orderBy, deleteDoc } from 'firebase/firestore';
+import { collection, onSnapshot, query, where, deleteDoc } from 'firebase/firestore';
 import {
     bookmarkKey, mergeBookmarks, VerseInfo, withBookmark, withNote, withoutBookmark, withRestoredBookmark,
 } from '@/utils/bookmarks';
@@ -185,10 +185,12 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         });
 
         const requestsRef = collection(db, 'users', user.uid, 'duaRequests');
-        const q = query(requestsRef, where('status', '==', 'pending'), orderBy('createdAt', 'desc'));
+        // Equality plus orderBy on another field would need a composite index, so sort on the client instead
+        const q = query(requestsRef, where('status', '==', 'pending'));
         const unsubRequests = onSnapshot(q, (snapshot) => {
             const requests: DuaRequest[] = [];
             snapshot.forEach((d) => requests.push({ id: d.id, ...d.data() } as DuaRequest));
+            requests.sort((a, b) => b.createdAt - a.createdAt);
             queryClient.setQueryData(duaRequestsKey, requests);
         }, (error) => {
             console.error('Error listening to dua requests:', error);

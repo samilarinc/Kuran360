@@ -63,6 +63,8 @@ export const auth = Platform.OS === 'web'
 const createFirestore = () => {
     try {
         return initializeFirestore(app, {
+            // Safari and iOS can stall Firestore's streaming channel, which leaves writes (like a dua request) waiting forever
+            experimentalAutoDetectLongPolling: true,
             localCache: persistentLocalCache(
                 Platform.OS === 'web' ? { tabManager: persistentMultipleTabManager() } : undefined
             ),
