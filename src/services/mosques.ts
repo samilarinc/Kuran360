@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-export type MosqueCoordSource = 'osm' | 'osm-yakın' | 'mahalle' | 'ilçe';
+export type MosqueCoordSource = 'osm' | 'overture' | 'osm-yakın' | 'mahalle' | 'ilçe';
 
 export interface Mosque {
     province: string;

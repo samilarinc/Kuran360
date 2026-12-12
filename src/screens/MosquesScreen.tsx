@@ -13,7 +13,7 @@ import { Mosque, MosqueCoordSource, loadMosques, mosqueMapUrl } from '@/services
 import { SPACING, Theme } from '@/theme';
 
 type Filter = MosqueCoordSource | 'all';
-const FILTERS: Filter[] = ['all', 'osm', 'osm-yakın', 'mahalle', 'ilçe'];
+const FILTERS: Filter[] = ['all', 'osm', 'overture', 'osm-yakın', 'mahalle', 'ilçe'];
 const MAX_ROWS = 300;
 const MAX_MARKERS = 400;
 const TURKEY: MapPoint = { lat: 39, lng: 35 };
@@ -51,7 +51,7 @@ export const MosquesScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     }, [isAdmin]);
 
     const counts = useMemo(() => {
-        const c: Record<Filter, number> = { all: mosques.length, osm: 0, 'osm-yakın': 0, mahalle: 0, ilçe: 0 };
+        const c: Record<Filter, number> = { all: mosques.length, osm: 0, overture: 0, 'osm-yakın': 0, mahalle: 0, ilçe: 0 };
         for (const m of mosques) if (m.coordSource) c[m.coordSource]++;
         return c;
     }, [mosques]);
