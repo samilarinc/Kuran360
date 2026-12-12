@@ -48,6 +48,16 @@
     "loadError": "Şikâyetler yüklenemedi.",
     "updateError": "Şikâyet güncellenemedi."
   },
+  "mosquesScreen": {
+    "title": "Camiler",
+    "subtitle": "Yalnızca admin",
+    "search": "Cami, mahalle, ilçe veya il ara",
+    "all": "Tümü",
+    "shown": "{{total}} cami, ilk {{shown}} gösteriliyor",
+    "empty": "Sonuç yok",
+    "loadError": "Camiler yüklenemedi",
+    "adminOnly": "Bu sayfa yalnızca admin içindir"
+  },
   "bugReportsScreen": {
     "filter": {
       "new": "Yeni",

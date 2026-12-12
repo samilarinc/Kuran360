@@ -47,6 +47,7 @@ const TITLE_KEYS: Record<string, string> = {
     Duas: 'duas.title',
     QuranDuas: 'quranDuas.title',
     BugReports: 'screenTitles.bugReports',
+    Mosques: 'mosquesScreen.title',
     Tafsir: 'screenTitles.tafsir',
     DataManagement: 'screenTitles.dataManagement',
     OfflineAudio: 'screenTitles.offlineAudio',

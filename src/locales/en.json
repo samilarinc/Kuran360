@@ -48,6 +48,16 @@
     "loadError": "Couldn't load the reports.",
     "updateError": "Couldn't update the report."
   },
+  "mosquesScreen": {
+    "title": "Mosques",
+    "subtitle": "Admin only",
+    "search": "Search mosque, neighbourhood, district or province",
+    "all": "All",
+    "shown": "{{total}} mosques, showing the first {{shown}}",
+    "empty": "No results",
+    "loadError": "Couldn't load mosques",
+    "adminOnly": "This page is for the admin only"
+  },
   "bugReportsScreen": {
     "filter": {
       "new": "New",

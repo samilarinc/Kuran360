@@ -11,7 +11,7 @@ import { useUserData } from '@/contexts/UserDataContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { MenuListRow } from '@/components/MenuListRow';
 import { isAdminUid } from '@/constants/admin';
-import { Bookmark, Bug, CloudUpload, Pencil } from 'lucide-react-native';
+import { Bookmark, Bug, CloudUpload, MapPin, Pencil } from 'lucide-react-native';
 import { GoogleLogo } from '@/components/GoogleLogo';
 import { RADIUS, SPACING } from '@/theme';
 import { createStyles } from './ProfileScreen.styles';
@@ -225,6 +225,18 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                             onPress={() => navigation.navigate('BugReports')}
                             containerStyle={common.mtMd}
                         />
+
+                        {isAdminUid(user.uid) && (
+                            <MenuListRow
+                                variant="card"
+                                icon={<MapPin size={26} color={theme.primary} />}
+                                iconColor={theme.primary + '15'}
+                                title={t('mosquesScreen.title')}
+                                subtitle={t('mosquesScreen.subtitle')}
+                                onPress={() => navigation.navigate('Mosques')}
+                                containerStyle={common.mtMd}
+                            />
+                        )}
 
                         {/* Saved verses and notes have their own screen */}
                         <MenuListRow
