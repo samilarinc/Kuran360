@@ -48,7 +48,9 @@ ${tint ? `.leaflet-tile-pane{filter:${TINTS[tint]}}` : ''}
 L.SVG.include({_onZoom:function(){this._reset();}});
 function send(m){var s=JSON.stringify(m);if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(s);else window.parent.postMessage({leafletMap:s},'*');}
 var map=L.map('m',{zoomControl:false}).setView([${center.lat},${center.lng}],${zoom});
-L.tileLayer('https://kuran360.com/tiles/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+// The "Leaflet" prefix is a courtesy (BSD-2 asks for none); the OpenStreetMap credit stays, as its ODbL requires
+map.attributionControl.setPrefix(false);
+L.tileLayer('https://kuran360.com/tiles/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
 var layer=L.layerGroup().addTo(map),me=null,line=null,trail=null,trailPts=[],grow=0;
 map.on('moveend',function(){var c=map.getCenter();send({type:'move',lat:c.lat,lng:c.lng});});
 window.__receive=function(m){

@@ -1,5 +1,5 @@
 import React, { useMemo, useRef } from 'react';
-import { View, StyleSheet, UIManager } from 'react-native';
+import { Linking, View, StyleSheet, UIManager } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { useTheme } from '@/contexts/ThemeContext';
 import { mapPage } from './page';
@@ -48,6 +48,12 @@ export const LeafletMap: React.FC<LeafletMapProps> = props => {
                 source={{ html, baseUrl: ORIGIN }}
                 originWhitelist={['*']}
                 javaScriptEnabled
+                // The OpenStreetMap credit is a link: it opens in the browser instead of replacing the map
+                onShouldStartLoadWithRequest={request => {
+                    if (request.url.startsWith(ORIGIN) || request.url.startsWith('about:')) return true;
+                    Linking.openURL(request.url).catch(() => { });
+                    return false;
+                }}
                 // The WebView paints white until the page loads
                 style={[styles.webView, { backgroundColor: theme.background }]}
                 onMessage={event => {
