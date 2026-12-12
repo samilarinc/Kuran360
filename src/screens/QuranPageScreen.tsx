@@ -10,6 +10,7 @@ import { AppHeader } from '@/components/AppHeader';
 import { LoadingView } from '@/components/LoadingView';
 import { TranslationPickerModal, TranslationPickerOption } from '@/components/TranslationPickerModal';
 import { MushafPager } from '@/components/MushafPager';
+import { FocusVerseView } from '@/components/FocusVerseView';
 import { AudioOptionsSheet } from '@/components/AudioOptionsSheet';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -111,6 +112,8 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
     const sameMode = !!playingPage === readWholePages || (!playingPage && !!reciter?.surahAudio && !reciter.pageAudioFolder);
     if (isReadingThisPage && sameMode) {
       togglePlayPause();
+    } else if (focusMode && focusVerse) {
+      playFrom(focusVerse);
     } else if (readWholePages) {
       playPage(pageNumber);
     } else if (segments[0]?.verses[0]) {
@@ -126,6 +129,58 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
   });
 
   const pagePlaying = isReadingThisPage && audioState.isPlaying;
+
+  // One-verse view (mukabele look): the verse being recited, or the one the reader turned to, fills the screen
+  const [focusMode, setFocusMode] = useState(false);
+  const [focusIndex, setFocusIndex] = useState(0);
+  const pageVerses = useMemo(() => segments.flatMap(seg => seg.verses), [segments]);
+  const focusVerse = pageVerses[Math.min(focusIndex, pageVerses.length - 1)];
+  // Where to land after the swipe that turned the page, and whether the recitation goes on from there
+  const pendingFocusRef = useRef<{ at: 'first' | 'last'; play: boolean } | null>(null);
+
+  const playFrom = async (verse: VerseType) => {
+    const surah = await loadSurah(verse.surahNumber);
+    if (surah) setVersesForAutoplay(surah.verses);
+    playFromVerse(verse);
+  };
+
+  const stepVerse = (step: 1 | -1) => {
+    const next = focusIndex + step;
+    const reciting = audioState.isPlaying && isReadingThisPage;
+    if (next >= 0 && next < pageVerses.length) {
+      setFocusIndex(next);
+      if (reciting) playFrom(pageVerses[next]);
+      return;
+    }
+    const target = pageNumber + step;
+    if (target < 1 || target > TOTAL_MUSHAF_PAGES) return;
+    pendingFocusRef.current = { at: step === 1 ? 'first' : 'last', play: reciting };
+    setPageNumber(target);
+  };
+  const hasStep = (step: 1 | -1) => {
+    const next = focusIndex + step;
+    if (next >= 0 && next < pageVerses.length) return true;
+    return step === 1 ? pageNumber < TOTAL_MUSHAF_PAGES : pageNumber > 1;
+  };
+
+  // A new page opens on its first verse, or where the swipe that turned it was heading
+  useEffect(() => {
+    if (loading || pageVerses.length === 0) return;
+    const pending = pendingFocusRef.current;
+    pendingFocusRef.current = null;
+    const index = pending?.at === 'last' ? pageVerses.length - 1 : 0;
+    setFocusIndex(index);
+    if (pending?.play) playFrom(pageVerses[index]);
+    // Only a new page matters here
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageVerses]);
+
+  // The recitation moves the view along
+  useEffect(() => {
+    if (!focusMode || !playing || (playingPage && !playingPage.verseKnown)) return;
+    const index = pageVerses.findIndex(v => v.surahNumber === playing.surahNumber && v.number === playing.number);
+    if (index >= 0) setFocusIndex(index);
+  }, [focusMode, playing?.surahNumber, playing?.number, pageVerses]); // eslint-disable-line react-hooks/exhaustive-deps
   // The global audio bar steps aside on this screen: the pager is the audio bar, with the rest in a sheet
   const [audioOptionsVisible, setAudioOptionsVisible] = useState(false);
   const pageVerseIds = useMemo(() => segments.flatMap(seg => seg.verses.map(v => v.id)), [segments]);
@@ -252,11 +307,12 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
   };
 
   // Swiping turns pages like the pager's chevrons: to the right goes on to the next page, as a mushaf turns
+  // In the one-verse view the same swipe turns verses
   const pageSwipe = usePageSwipe({
-    canNext: pageNumber < TOTAL_MUSHAF_PAGES,
-    canPrevious: pageNumber > 1,
-    onNext: () => goToPage(pageNumber + 1),
-    onPrevious: () => goToPage(pageNumber - 1),
+    canNext: focusMode ? hasStep(1) : pageNumber < TOTAL_MUSHAF_PAGES,
+    canPrevious: focusMode ? hasStep(-1) : pageNumber > 1,
+    onNext: () => (focusMode ? stepVerse(1) : goToPage(pageNumber + 1)),
+    onPrevious: () => (focusMode ? stepVerse(-1) : goToPage(pageNumber - 1)),
   });
 
   const subtitle = segments.length > 0
@@ -264,6 +320,10 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
     : undefined;
 
   const fontSize = settings.quranPageFontSize;
+  // The one-verse view always shows a translation: the one chosen for the page, else the favorite
+  const focusTranslation = settings.quranPageTranslation && settings.quranPageTranslation !== WORD_BY_WORD_TRANSLATION_ID
+    ? settings.quranPageTranslation
+    : favoriteTranslation;
   const decreaseFontSize = () => updateSettings({ quranPageFontSize: Math.max(MIN_FONT_SIZE, fontSize - FONT_SIZE_STEP) });
   const increaseFontSize = () => updateSettings({ quranPageFontSize: Math.min(MAX_FONT_SIZE, fontSize + FONT_SIZE_STEP) });
 
@@ -296,6 +356,18 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
       >
         {loading ? (
           <LoadingView text={t('quranPageScreen.loading')} />
+        ) : focusMode && focusVerse ? (
+          <FocusVerseView
+            verse={focusVerse}
+            reference={`${getSurahNameByNumber(t, focusVerse.surahNumber)} · ${focusVerse.number}`}
+            translation={
+              (focusTranslation && focusVerse.allTranslations?.[focusTranslation]) || focusVerse.translation
+            }
+            fontSize={fontSize}
+            verseNumberStyle={settings.verseNumberStyle}
+            onPress={() => handleVersePress(focusVerse)}
+            playing={isPlayingVerse(focusVerse) && audioState.isPlaying}
+          />
         ) : (
           <ScrollView style={styles.pageScroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             <View style={styles.pageColumn}>
@@ -399,6 +471,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
         translationLabel={selectedTranslationLabel}
         translationActive={settings.quranPageTranslation !== NO_TRANSLATION_ID}
         onOpenTranslation={() => setTranslationModalVisible(true)}
+        focus={{ active: focusMode, onToggle: () => setFocusMode(on => !on) }}
       />
 
       <AudioOptionsSheet

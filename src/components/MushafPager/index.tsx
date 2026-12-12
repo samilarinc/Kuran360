@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, Modal, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronLeft, ChevronRight, Ellipsis, Languages, Pause, Play, SlidersHorizontal, Volume2 } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Ellipsis, Languages, Maximize2, Minimize2, Pause, Play, SlidersHorizontal, Volume2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from '@/components/Scrollable';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -49,6 +49,8 @@ interface MushafPagerProps {
     translationLabel: string;
     translationActive: boolean;
     onOpenTranslation: () => void;
+    /** The one-verse view beside the translation button: whether it is on, and its switch */
+    focus?: { active: boolean; onToggle: () => void };
     /** A reading settings button on the outer right */
     onOpenSettings?: () => void;
 }
@@ -68,6 +70,7 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
     translationLabel,
     translationActive,
     onOpenTranslation,
+    focus,
     onOpenSettings,
 }) => {
     const { theme, common } = useTheme();
@@ -145,6 +148,19 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
                             </Text>
                         )}
                     </TouchableOpacity>
+                    {focus && (
+                        <TouchableOpacity
+                            style={styles.iconButton}
+                            onPress={focus.onToggle}
+                            accessibilityRole="button"
+                            accessibilityState={{ selected: focus.active }}
+                            accessibilityLabel={t(focus.active ? 'quranPageScreen.focusOff' : 'quranPageScreen.focusOn')}
+                        >
+                            {focus.active
+                                ? <Minimize2 size={20} color={theme.accent} />
+                                : <Maximize2 size={20} color={theme.textSecondary} />}
+                        </TouchableOpacity>
+                    )}
                 </View>
 
                 <View style={styles.center}>
