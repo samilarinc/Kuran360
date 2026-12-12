@@ -149,7 +149,8 @@ const mosqueShapes = (fill: string, light: string): BackdropShape[] => {
 const placeSkyline = (width: number, height: number) => {
     const tall = isTallFormat(width, height);
     const scale = Math.min(width / 1000, (height * (tall ? 0.24 : 0.22)) / 400);
-    const ground = height * (tall ? 0.045 : 0.03);
+    // A story leaves the ground tall enough that the story app's reply bar doesn't hide the mosque's foot
+    const ground = height * (tall ? 0.13 : 0.03);
     const baseline = height - ground;
     return {
         scale,

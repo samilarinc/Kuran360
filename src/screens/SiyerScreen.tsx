@@ -504,6 +504,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                 <View style={common.flex1}>
                     {map}
                     {player}
+                    {viewSwitch}
                 </View>
                 {journey && timeline('full')}
             </View>
@@ -551,8 +552,29 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
         );
     };
 
-    // On a phone the map runs up to the header and the view switcher floats over it, so no band cuts the map off
-    const floating = mode === 'map' && !wide;
+    // On a map the switch floats over it instead of making a bar of its own; on a wide screen it floats over the map pane only
+    const floating = mode === 'map';
+    const viewSwitch = (
+        <View style={[styles.toolbar, floating && styles.toolbarFloating]} pointerEvents="box-none">
+            <View style={[common.segmented, floating && styles.segmentedFloating]} accessibilityRole="radiogroup">
+                {VIEW_MODES.map(option => {
+                    const active = mode === option;
+                    return (
+                        <TouchableOpacity
+                            key={option}
+                            style={[common.segment, active && common.segmentActive]}
+                            onPress={() => changeMode(option)}
+                            accessibilityRole="radio"
+                            accessibilityState={{ selected: active }}
+                        >
+                            <Text style={[common.segmentText, active && common.segmentTextActive]}>{t(`siyer.view.${option}`)}</Text>
+                            {active && <View style={common.segmentGilding} />}
+                        </TouchableOpacity>
+                    );
+                })}
+            </View>
+        </View>
+    );
 
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
@@ -564,25 +586,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                 onHomePress={() => navigation.navigate('Main')}
             />
             <View style={common.flex1}>
-                {!(journey?.playing && !wide) && <View style={[styles.toolbar, floating && styles.toolbarFloating]} pointerEvents="box-none">
-                    <View style={[common.segmented, floating && styles.segmentedFloating]} accessibilityRole="radiogroup">
-                        {VIEW_MODES.map(option => {
-                            const active = mode === option;
-                            return (
-                                <TouchableOpacity
-                                    key={option}
-                                    style={[common.segment, active && common.segmentActive]}
-                                    onPress={() => changeMode(option)}
-                                    accessibilityRole="radio"
-                                    accessibilityState={{ selected: active }}
-                                >
-                                    <Text style={[common.segmentText, active && common.segmentTextActive]}>{t(`siyer.view.${option}`)}</Text>
-                                    {active && <View style={common.segmentGilding} />}
-                                </TouchableOpacity>
-                            );
-                        })}
-                    </View>
-                </View>}
+                {!(journey?.playing && !wide) && !(mode === 'map' && wide) && viewSwitch}
 
                 {mode === 'map' ? (
                     wide ? wideMap() : phoneMap()

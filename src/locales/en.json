@@ -1845,6 +1845,8 @@
         "date": "December 12, 2026",
         "bullets": [
           "In Ramadan the Three Holy Months screen shows the day's juz: read it or listen",
+          "On story-size cards the mosque no longer sits under the story app's bottom bar",
+          "On the Three Holy Months fasting calendar the month tabs sit right on the calendar; on Siyer the view switch also floats over the map on wide screens",
           "Listening verse by verse, the end of a verse was sometimes cut off or skipped; fixed",
           "On a kandil night the Three Holy Months card on the main menu has a 'Send a card' button"
         ]

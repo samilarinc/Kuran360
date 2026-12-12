@@ -367,7 +367,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                         disabled={!state}
                     />
                 </View>
-                <View style={[common.segmented, common.mbMd]} accessibilityRole="radiogroup">
+                <View style={[common.segmented, styles.monthTabs]} accessibilityRole="radiogroup">
                     {SEASON_MONTHS.map(m => {
                         const selected = m === month;
                         return (
@@ -384,7 +384,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                         );
                     })}
                 </View>
-                <View style={[styles.panel, common.mbLg]}>
+                <View style={[styles.panel, styles.calendarPanel, common.mbLg]}>
                     <View style={styles.week}>
                         {weekdays.map((w, i) => <Text key={i} style={styles.weekday}>{w}</Text>)}
                     </View>

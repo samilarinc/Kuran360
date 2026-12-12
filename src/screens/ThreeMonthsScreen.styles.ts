@@ -172,6 +172,16 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             borderColor: theme.border,
             gap: SPACING.sm,
         },
+        // The month tabs sit directly on the calendar: one card, no gap between them
+        monthTabs: {
+            borderBottomLeftRadius: 0,
+            borderBottomRightRadius: 0,
+            borderBottomWidth: 0,
+        },
+        calendarPanel: {
+            borderTopLeftRadius: 0,
+            borderTopRightRadius: 0,
+        },
         panelText: {
             fontSize: FONT_SIZES.small + 1,
             lineHeight: 20,
