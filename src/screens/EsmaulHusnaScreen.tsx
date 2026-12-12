@@ -118,7 +118,7 @@ export const EsmaulHusnaScreen: React.FC<EsmaulHusnaScreenProps> = ({ navigation
             accessibilityLabel={`${item.number}. ${nameOf(item)}, ${meaningOf(item)}`}
         >
             <Text style={styles.tileNumber}>{item.number}</Text>
-            <ArabicText style={[styles.tileArabic, item.arabic.length > LONG_ARABIC && styles.tileArabicLong]} numberOfLines={1}>{item.arabic}</ArabicText>
+            <ArabicText style={[styles.tileArabic, item.arabic.length > LONG_ARABIC && styles.tileArabicLong]} numberOfLines={item.arabic.length > LONG_ARABIC ? 2 : 1}>{item.arabic}</ArabicText>
             <Text style={[styles.tileName, nameOf(item).length > LONG_NAME && styles.tileNameLong]} numberOfLines={2}>{nameOf(item)}</Text>
         </TouchableOpacity>
     );

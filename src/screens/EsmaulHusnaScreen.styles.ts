@@ -139,9 +139,10 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         textAlign: 'center',
         writingDirection: 'rtl',
     },
+    // Two words: two shorter lines rather than a cut-off one
     tileArabicLong: {
-        fontSize: FONT_SIZES.large,
-        lineHeight: 46,
+        fontSize: 22,
+        lineHeight: 34,
     },
     tileNameLong: {
         fontSize: FONT_SIZES.small - 1,
