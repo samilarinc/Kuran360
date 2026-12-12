@@ -1,3 +1,4 @@
+import { logListen } from '@/services/activityLog';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Verse as VerseType, AudioState } from '@/types';
@@ -673,6 +674,7 @@ export const useAudioPlayer = () => {
           if (status.didJustFinish) {
             if (finishHandled) return;
             finishHandled = true;
+            logListen(verse.surahNumber, durationMillis / 1000);
             if (!startedEarly) handleFinished();
             return;
           }

@@ -1,3 +1,4 @@
+import { logPageRead, PAGE_READ_DWELL_MS } from '@/services/activityLog';
 import { useUserData } from '@/contexts/UserDataContext';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, View, Text, TouchableOpacity } from 'react-native';
@@ -162,6 +163,13 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
     if (next >= 0 && next < pageVerses.length) return true;
     return step === 1 ? pageNumber < TOTAL_MUSHAF_PAGES : pageNumber > 1;
   };
+
+  // A page that stays open a few seconds counts as read, for the yearly recap
+  useEffect(() => {
+    if (loading || pageVerses.length === 0) return;
+    const timer = setTimeout(() => logPageRead(pageVerses[0]?.surahNumber), PAGE_READ_DWELL_MS);
+    return () => clearTimeout(timer);
+  }, [pageNumber, loading, pageVerses]);
 
   // A new page opens on its first verse, or where the swipe that turned it was heading
   useEffect(() => {
