@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Alert, Platform, Share, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Alert, Platform, Share, StyleSheet, Modal } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTranslation } from 'react-i18next';
-import { Link2, Inbox, HandHeart, Users, Plus, Minus, X } from 'lucide-react-native';
+import { Link2, Inbox, HandHeart, Users, Plus, Minus, X, ChevronRight, Share2, Copy } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { ChecklistItem } from '@/components/ChecklistItem';
@@ -101,6 +101,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
         );
     };
 
+    const [linkOpen, setLinkOpen] = useState(false);
     const requestLink = user ? `https://kuran360.com/dua-request/${user.uid}` : null;
     const canWebShare = Platform.OS !== 'web' || (typeof navigator !== 'undefined' && typeof navigator.share === 'function');
 
@@ -170,28 +171,19 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                 onHomePress={() => navigation.navigate('Main')}
             />
             <ScrollView style={common.content} keyboardShouldPersistTaps="handled">
-                {/* Compact Request Link Section */}
-                <View style={[common.sectionCardCompact, common.mbLg]}>
-                    <View style={[common.row, common.gapSm, common.mbSm]}>
-                        <Link2 size={16} color={theme.text} />
+                {/* The request link opens in a modal */}
+                <TouchableOpacity
+                    style={[common.sectionCardCompact, common.rowBetween, common.mbLg]}
+                    onPress={() => (requestLink ? setLinkOpen(true) : Alert.alert(t('duaListScreen.errorTitle'), t('duaListScreen.signInToShare')))}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('duaListScreen.shareBoxText')}
+                >
+                    <View style={[common.rowFill, common.gapSm]}>
+                        <Link2 size={18} color={theme.primary} />
                         <Text style={common.textStrong}>{t('duaListScreen.shareBoxText')}</Text>
                     </View>
-                    {requestLink ? (
-                        <>
-                            <Text selectable style={styles.requestLink}>{requestLink}</Text>
-                            <View style={[common.row, common.gapSm]}>
-                                {Platform.OS === 'web' && (
-                                    <AppButton title={t('duaListScreen.copy')} onPress={copyRequestLink} variant="primary" size="small" />
-                                )}
-                                {canWebShare && (
-                                    <AppButton title={t('common.share')} onPress={shareRequestLink} variant="secondary" size="small" />
-                                )}
-                            </View>
-                        </>
-                    ) : (
-                        <Text style={common.smallText}>{t('duaListScreen.signInToShare')}</Text>
-                    )}
-                </View>
+                    <ChevronRight size={18} color={theme.textSecondary} />
+                </TouchableOpacity>
 
                 {/* Pending Requests Section */}
                 {duaRequests.length > 0 && (
@@ -245,6 +237,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                             <Text style={[common.title, common.mb0]}>
                                 {t('duaListScreen.personalTitle')}
                             </Text>
+                            {personalDuas.length > 0 && <Text style={styles.sectionCount}>{personalDuas.length}</Text>}
                         </View>
                         <TouchableOpacity
                             style={styles.addButton}
@@ -280,9 +273,9 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                     )}
 
                     {personalDuas.length === 0 ? (
-                        <Text style={styles.emptyText}>
-                            {t('duaListScreen.noPersonalDuas')}
-                        </Text>
+                        <TouchableOpacity style={styles.emptyCard} onPress={togglePersonalForm} accessibilityRole="button" accessibilityLabel={t('duaListScreen.add')}>
+                            <Text style={styles.emptyText}>{t('duaListScreen.noPersonalDuas')}</Text>
+                        </TouchableOpacity>
                     ) : (
                         personalDuas.map(dua => (
                             <ChecklistItem
@@ -320,6 +313,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                             <Text style={[common.title, common.mb0]}>
                                 {t('duaListScreen.othersTitle')}
                             </Text>
+                            {othersDuas.length > 0 && <Text style={styles.sectionCount}>{othersDuas.length}</Text>}
                         </View>
                         <TouchableOpacity
                             style={styles.addButton}
@@ -362,9 +356,9 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                     )}
 
                     {othersDuas.length === 0 ? (
-                        <Text style={styles.emptyText}>
-                            {t('duaListScreen.noOthersDuas')}
-                        </Text>
+                        <TouchableOpacity style={styles.emptyCard} onPress={toggleOthersForm} accessibilityRole="button" accessibilityLabel={t('duaListScreen.add')}>
+                            <Text style={styles.emptyText}>{t('duaListScreen.noOthersDuas')}</Text>
+                        </TouchableOpacity>
                     ) : (
                         othersDuas.map(dua => (
                             <ChecklistItem
@@ -399,6 +393,46 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                     )}
                 </View>
             </ScrollView>
+            <Modal transparent visible={linkOpen} animationType="fade" onRequestClose={() => setLinkOpen(false)}>
+                <View style={common.modalOverlay}>
+                    <View style={[common.modalContainerCentered, styles.linkModal]}>
+                        <View style={[common.rowBetween, common.mbMd]}>
+                            <Text style={[common.title, common.mb0]}>{t('duaListScreen.shareLinkTitle')}</Text>
+                            <TouchableOpacity
+                                onPress={() => setLinkOpen(false)}
+                                accessibilityRole="button"
+                                accessibilityLabel={t('duaListScreen.ok')}
+                                hitSlop={8}
+                            >
+                                <X size={20} color={theme.textSecondary} />
+                            </TouchableOpacity>
+                        </View>
+                        <Text selectable style={styles.requestLink}>{requestLink}</Text>
+                        <View style={[common.row, common.gapSm]}>
+                            {Platform.OS === 'web' && (
+                                <AppButton
+                                    title={t('duaListScreen.copy')}
+                                    onPress={copyRequestLink}
+                                    variant="primary"
+                                    size="medium"
+                                    icon={<Copy size={16} color={theme.headerText} />}
+                                    style={common.flex1}
+                                />
+                            )}
+                            {canWebShare && (
+                                <AppButton
+                                    title={t('common.share')}
+                                    onPress={shareRequestLink}
+                                    variant={Platform.OS === 'web' ? 'secondary' : 'primary'}
+                                    size="medium"
+                                    icon={<Share2 size={16} color={Platform.OS === 'web' ? theme.text : theme.headerText} />}
+                                    style={common.flex1}
+                                />
+                            )}
+                        </View>
+                    </View>
+                </View>
+            </Modal>
         </SafeAreaView>
     );
 };
@@ -414,13 +448,16 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             alignItems: 'center',
             backgroundColor: theme.primary,
         },
+        linkModal: {
+            padding: SPACING.lg,
+        },
         requestLink: {
             fontSize: FONT_SIZES.small,
             color: theme.text,
             backgroundColor: theme.background,
             borderRadius: RADIUS.sm,
-            padding: SPACING.sm,
-            marginBottom: SPACING.sm,
+            padding: SPACING.md,
+            marginBottom: SPACING.md,
         },
         input: {
             ...common.input,
@@ -429,9 +466,21 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             backgroundColor: theme.background,
             fontSize: FONT_SIZES.medium,
         },
+        emptyCard: {
+            borderWidth: 1,
+            borderStyle: 'dashed',
+            borderColor: theme.border,
+            borderRadius: RADIUS.md,
+            paddingHorizontal: SPACING.md,
+        },
         emptyText: {
             ...common.emptyStateText,
             marginVertical: SPACING.lg,
+        },
+        sectionCount: {
+            fontSize: FONT_SIZES.small,
+            fontWeight: '600',
+            color: theme.textSecondary,
         },
         duaPerson: {
             fontSize: FONT_SIZES.large,
