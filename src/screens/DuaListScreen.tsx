@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Alert, Platform, Share, StyleSheet, Modal } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Alert, Platform, Share, StyleSheet, Modal, Pressable } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTranslation } from 'react-i18next';
 import { Link2, Inbox, HandHeart, Users, Plus, Minus, X, ChevronRight, Share2, Copy } from 'lucide-react-native';
@@ -103,7 +103,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
 
     const [linkOpen, setLinkOpen] = useState(false);
     const requestLink = user ? `https://kuran360.com/dua-request/${user.uid}` : null;
-    const canWebShare = Platform.OS !== 'web' || (typeof navigator !== 'undefined' && typeof navigator.share === 'function');
+    const insets = useSafeAreaInsets();
 
     const copyRequestLink = async () => {
         if (!requestLink) return;
@@ -118,6 +118,11 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
 
     const shareRequestLink = async () => {
         if (!requestLink) return;
+        // A browser without a share sheet (desktop) copies instead
+        if (Platform.OS === 'web' && typeof navigator.share !== 'function') {
+            await copyRequestLink();
+            return;
+        }
         try {
             if (Platform.OS === 'web') await navigator.share({ url: requestLink });
             else await Share.share({ message: requestLink, title: t('duaListScreen.shareLinkTitle') });
@@ -393,40 +398,36 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                     )}
                 </View>
             </ScrollView>
-            <Modal transparent visible={linkOpen} animationType="fade" onRequestClose={() => setLinkOpen(false)}>
-                <View style={common.modalOverlay}>
-                    <View style={[common.modalContainerCentered, styles.linkModal]}>
-                        <View style={[common.rowBetween, common.mbMd]}>
-                            <Text style={[common.title, common.mb0]}>{t('duaListScreen.shareLinkTitle')}</Text>
-                            <TouchableOpacity
-                                onPress={() => setLinkOpen(false)}
-                                accessibilityRole="button"
-                                accessibilityLabel={t('duaListScreen.ok')}
-                                hitSlop={8}
-                            >
-                                <X size={20} color={theme.textSecondary} />
+            <Modal transparent visible={linkOpen} animationType="slide" onRequestClose={() => setLinkOpen(false)}>
+                <View style={common.sheetOverlay}>
+                    <Pressable style={StyleSheet.absoluteFill} onPress={() => setLinkOpen(false)} accessibilityLabel={t('duaListScreen.ok')} />
+                    <View style={[common.sheetContainer, { paddingBottom: SPACING.lg + insets.bottom }]}>
+                        <View style={common.sheetHandle} />
+                        <View style={common.pickerHeader}>
+                            <Text style={common.pickerHeaderTitle}>{t('duaListScreen.shareLinkTitle')}</Text>
+                            <TouchableOpacity onPress={() => setLinkOpen(false)} style={common.pickerCloseButton} accessibilityLabel={t('duaListScreen.ok')}>
+                                <Text style={common.pickerCloseButtonText}>✕</Text>
                             </TouchableOpacity>
                         </View>
-                        <Text selectable style={styles.requestLink}>{requestLink}</Text>
-                        <View style={[common.row, common.gapSm]}>
+                        <View style={styles.sheetBody}>
+                            <View style={styles.linkBox}>
+                                <Link2 size={18} color={theme.primary} />
+                                <Text selectable style={styles.linkText}>{requestLink}</Text>
+                            </View>
+                            <AppButton
+                                title={t('common.share')}
+                                onPress={shareRequestLink}
+                                variant="primary"
+                                size="large"
+                                icon={<Share2 size={18} color={theme.headerText} />}
+                            />
                             {Platform.OS === 'web' && (
                                 <AppButton
                                     title={t('duaListScreen.copy')}
                                     onPress={copyRequestLink}
-                                    variant="primary"
-                                    size="medium"
-                                    icon={<Copy size={16} color={theme.headerText} />}
-                                    style={common.flex1}
-                                />
-                            )}
-                            {canWebShare && (
-                                <AppButton
-                                    title={t('common.share')}
-                                    onPress={shareRequestLink}
-                                    variant={Platform.OS === 'web' ? 'secondary' : 'primary'}
-                                    size="medium"
-                                    icon={<Share2 size={16} color={Platform.OS === 'web' ? theme.text : theme.headerText} />}
-                                    style={common.flex1}
+                                    variant="outline"
+                                    size="large"
+                                    icon={<Copy size={18} color={theme.primary} />}
                                 />
                             )}
                         </View>
@@ -448,16 +449,25 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             alignItems: 'center',
             backgroundColor: theme.primary,
         },
-        linkModal: {
-            padding: SPACING.lg,
+        sheetBody: {
+            paddingHorizontal: SPACING.lg,
+            paddingTop: SPACING.sm,
+            gap: SPACING.md,
         },
-        requestLink: {
+        linkBox: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: SPACING.sm,
+            backgroundColor: theme.background,
+            borderWidth: 1,
+            borderColor: theme.border,
+            borderRadius: RADIUS.md,
+            padding: SPACING.md,
+        },
+        linkText: {
+            flex: 1,
             fontSize: FONT_SIZES.small,
             color: theme.text,
-            backgroundColor: theme.background,
-            borderRadius: RADIUS.sm,
-            padding: SPACING.md,
-            marginBottom: SPACING.md,
         },
         input: {
             ...common.input,
