@@ -51,6 +51,11 @@ service cloud.firestore {
       return value is string && value.size() <= maxLength;
     }
 
+    // The admin's user list ("view as" without a bug report) reads every profile as a collection group
+    match /{path=**}/profile/{profileId} {
+      allow read: if isAdmin();
+    }
+
     // Log of the admin's "view as" sessions: only the admin writes and reads it, entries are never changed
     match /adminViewAsLog/{entryId} {
       allow create: if isAdmin() && request.resource.data.adminUid == request.auth.uid;

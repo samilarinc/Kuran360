@@ -72,9 +72,6 @@
       "resolved": "Çözüldü"
     },
     "anonymous": "İsimsiz",
-    "screenLabel": "Ekran: {{screen}}",
-    "showDetails": "Ayrıntıları göster",
-    "hideDetails": "Ayrıntıları gizle",
     "deviceModel": "Cihaz",
     "language": "Dil",
     "settings": "Ayarlar",
@@ -95,7 +92,10 @@
     "resolutionNote": "Çözüm notu",
     "resolutionNotePlaceholder": "Ne yapıldı? İsterseniz bir link de ekleyebilirsiniz",
     "saveResolved": "Kaydet ve çözüldü işaretle",
-    "editNote": "Notu düzenle"
+    "editNote": "Notu düzenle",
+    "today": "Bugün",
+    "yesterday": "Dün",
+    "sender": "Gönderen"
   },
   "audioBar": {
     "page": "Sayfa {{number}}",
@@ -3924,5 +3924,14 @@
     "start": "Bu kullanıcı olarak gör",
     "banner": "{{name}} olarak görüyorsun",
     "exit": "Kullanıcı görünümünden çık"
+  },
+  "adminUsers": {
+    "tab": "Kullanıcılar",
+    "searchPlaceholder": "İsim, e-posta ya da UID",
+    "count_one": "{{count}} kullanıcı",
+    "count_other": "{{count}} kullanıcı",
+    "empty": "Eşleşen kullanıcı yok",
+    "loadError": "Kullanıcılar yüklenemedi",
+    "viewAs": "{{name}} olarak gör"
   }
 }

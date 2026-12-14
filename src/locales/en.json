@@ -72,9 +72,6 @@
       "resolved": "Resolved"
     },
     "anonymous": "Anonymous",
-    "screenLabel": "Screen: {{screen}}",
-    "showDetails": "Show details",
-    "hideDetails": "Hide details",
     "deviceModel": "Device",
     "language": "Language",
     "settings": "Settings",
@@ -95,7 +92,10 @@
     "resolutionNote": "Resolution note",
     "resolutionNotePlaceholder": "What was done? You can add a link too",
     "saveResolved": "Save and mark resolved",
-    "editNote": "Edit note"
+    "editNote": "Edit note",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "sender": "Sender"
   },
   "audioBar": {
     "page": "Page {{number}}",
@@ -3933,5 +3933,14 @@
     "start": "View as this user",
     "banner": "Viewing as {{name}}",
     "exit": "Exit user view"
+  },
+  "adminUsers": {
+    "tab": "Users",
+    "searchPlaceholder": "Name, email or UID",
+    "count_one": "{{count}} user",
+    "count_other": "{{count}} users",
+    "empty": "No matching users",
+    "loadError": "Couldn't load users",
+    "viewAs": "View as {{name}}"
   }
 }
