@@ -9,11 +9,10 @@ import { AppButton } from '@/components/AppButton';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserData } from '@/contexts/UserDataContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { MenuListRow } from '@/components/MenuListRow';
 import { isAdminUid } from '@/constants/admin';
-import { Bookmark, Bug, CloudUpload, MapPin, Pencil } from 'lucide-react-native';
+import { Bookmark, Bug, ChevronRight, CloudUpload, MapPin, Pencil } from 'lucide-react-native';
 import { GoogleLogo } from '@/components/GoogleLogo';
-import { RADIUS, SPACING } from '@/theme';
+import { RADIUS } from '@/theme';
 import { createStyles } from './ProfileScreen.styles';
 import { screenLinkProps } from '@/navigation/webLinks';
 
@@ -103,25 +102,21 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
         });
     };
 
-    const renderLastRead = ({ item }: { item: any }) => (
-        <TouchableOpacity
-            style={[common.listItem, common.gapSm]}
-            onPress={() => handleLastReadPress(item)}
-            {...screenLinkProps}
-        >
-            <View style={common.flex1}>
-                <Text style={[common.textStrong, common.mbXs]}>
-                    {t('profileScreen.verseLabel', { surahName: item.surahName, verseNumber: item.verseNumber })}
-                </Text>
-                <Text style={styles.listItemSubtitle} numberOfLines={2}>
-                    {item.verseText}
-                </Text>
-            </View>
-            <Text style={styles.timeText}>
-                {new Date(item.timestamp).toLocaleDateString(i18n.language === 'en' ? 'en-US' : 'tr-TR')}
-            </Text>
-        </TouchableOpacity>
-    );
+    const locale = i18n.language === 'en' ? 'en-US' : 'tr-TR';
+    const displayName = userProfile?.displayName || user?.displayName || '';
+    const email = user?.email || userProfile?.email || '';
+    const isAdmin = isAdminUid(user?.uid);
+    const linkIcon = (Icon: typeof Bookmark) => <Icon size={20} color={theme.iconPrimary} />;
+    const links: { key: string; icon: React.ReactNode; title: string; value?: number; onPress: () => void }[] = [
+        { key: 'bookmarks', icon: linkIcon(Bookmark), title: t('screenTitles.bookmarks'), value: bookmarks.length, onPress: () => navigation.navigate('Bookmarks') },
+        {
+            key: 'bugs',
+            icon: linkIcon(Bug),
+            title: isAdmin ? t('profileScreen.bugReports') : t('profileScreen.myBugReports'),
+            onPress: () => navigation.navigate('BugReports'),
+        },
+        ...(isAdmin ? [{ key: 'mosques', icon: linkIcon(MapPin), title: t('mosquesScreen.title'), onPress: () => navigation.navigate('Mosques') }] : []),
+    ];
 
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
@@ -135,134 +130,116 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
 
             <ScrollView style={common.flex1} contentContainerStyle={common.listContent}>
                 {user ? (
-                    <>
-                        <View style={common.sectionCard}>
-                            <View style={[common.row, common.mbMd]}>
-                                {user.photoURL ? (
-                                    <Image source={{ uri: user.photoURL }} style={styles.avatar} />
-                                ) : (
-                                    <View style={[styles.avatar, styles.avatarFallback]}>
-                                        <Text style={styles.avatarInitials}>
-                                            {(userProfile?.displayName || user.displayName)?.charAt(0) || 'U'}
-                                        </Text>
-                                    </View>
-                                )}
-                                <View style={common.flex1}>
-                                    {isEditingName ? (
-                                        <View style={common.flex1}>
-                                            <TextInput
-                                                style={styles.nameInput}
-                                                value={newDisplayName}
-                                                onChangeText={setNewDisplayName}
-                                                placeholder={t('profileScreen.namePlaceholder')}
-                                                placeholderTextColor={theme.textSecondary}
-                                                maxLength={50}
-                                                autoFocus
-                                            />
-                                            <View style={common.rowGap}>
-                                                <TouchableOpacity
-                                                    style={[styles.editButton, styles.cancelButton]}
-                                                    onPress={handleCancelEdit}
-                                                    disabled={isUpdating}
-                                                >
-                                                    <Text style={common.sectionLabel}>{t('profileScreen.cancel')}</Text>
-                                                </TouchableOpacity>
-                                                <TouchableOpacity
-                                                    style={[styles.editButton, common.buttonPrimary]}
-                                                    onPress={handleSaveName}
-                                                    disabled={isUpdating}
-                                                >
-                                                    <Text style={[common.badgeText, common.buttonTextPrimary]}>
-                                                        {isUpdating ? t('profileScreen.saving') : t('profileScreen.save')}
-                                                    </Text>
-                                                </TouchableOpacity>
-                                            </View>
-                                        </View>
-                                    ) : (
-                                        <View style={[common.row, common.mbXs]}>
-                                            <Text style={styles.name}>
-                                                {userProfile?.displayName || user.displayName || t('profileScreen.defaultUserName')}
-                                            </Text>
-                                            <TouchableOpacity
-                                                style={styles.editNameButton}
-                                                onPress={handleEditName}
-                                                accessibilityRole="button"
-                                                accessibilityLabel={t('profileScreen.editName')}
-                                                hitSlop={8}
-                                            >
-                                                <Pencil size={16} color={theme.iconPrimary} />
-                                            </TouchableOpacity>
-                                        </View>
-                                    )}
-                                    <Text style={styles.email}>{user.email || userProfile?.email || '—'}</Text>
-                                </View>
-                            </View>
-
-                            <AppButton
-                                title={t('profileScreen.signOut')}
-                                onPress={signOutUser}
-                                variant="primary"
-                                size="medium"
-                                style={{ marginTop: SPACING.lg }}
-                            />
-                            <AppButton
-                                title={t('profileScreen.deleteAccount')}
-                                onPress={handleDeleteAccount}
-                                variant="ghost"
-                                size="small"
-                                loading={isDeleting}
-                                disabled={isDeleting}
-                                style={common.mtMd}
-                            />
-                        </View>
-
-                        <MenuListRow
-                            variant="card"
-                            icon={<Bug size={26} color={theme.primary} />}
-                            iconColor={theme.primary + '15'}
-                            title={isAdminUid(user.uid) ? t('profileScreen.bugReports') : t('profileScreen.myBugReports')}
-                            subtitle={isAdminUid(user.uid) ? t('profileScreen.bugReportsSubtitle') : t('profileScreen.myBugReportsSubtitle')}
-                            onPress={() => navigation.navigate('BugReports')}
-                            containerStyle={common.mtMd}
-                        />
-
-                        {isAdminUid(user.uid) && (
-                            <MenuListRow
-                                variant="card"
-                                icon={<MapPin size={26} color={theme.primary} />}
-                                iconColor={theme.primary + '15'}
-                                title={t('mosquesScreen.title')}
-                                subtitle={t('mosquesScreen.subtitle')}
-                                onPress={() => navigation.navigate('Mosques')}
-                                containerStyle={common.mtMd}
-                            />
-                        )}
-
-                        {/* Saved verses and notes have their own screen */}
-                        <MenuListRow
-                            variant="card"
-                            icon={<Bookmark size={26} color={theme.primary} />}
-                            iconColor={theme.primary + '15'}
-                            title={t('screenTitles.bookmarks')}
-                            subtitle={bookmarks.length > 0 ? t('bookmarks.count', { count: bookmarks.length }) : t('bookmarks.emptyTitle')}
-                            onPress={() => navigation.navigate('Bookmarks')}
-                            containerStyle={common.mtMd}
-                        />
-
-                        {/* Last Read Section */}
-                        <View style={styles.section}>
-                            <Text style={[common.title, common.mbMd]}>{t('profileScreen.lastReadTitle', { count: lastRead.length })}</Text>
-                            {lastRead.length > 0 ? (
-                                lastRead.map((item) => (
-                                    <View key={`${item.surahNumber}-${item.verseNumber}-${item.timestamp}`}>
-                                        {renderLastRead({ item })}
-                                    </View>
-                                ))
+                    <View style={styles.page}>
+                        {/* The one bold block: the reader's name on the binding green, the initial gilded */}
+                        <View style={styles.plate}>
+                            {user.photoURL ? (
+                                <Image source={{ uri: user.photoURL }} style={styles.avatar} />
                             ) : (
-                                <Text style={styles.emptyText}>{t('profileScreen.noLastRead')}</Text>
+                                <View style={styles.initialMark}>
+                                    <Text style={styles.initial}>
+                                        {(displayName.charAt(0) || 'U').toLocaleUpperCase(locale)}
+                                    </Text>
+                                </View>
+                            )}
+                            {isEditingName ? (
+                                <View style={common.flex1}>
+                                    <TextInput
+                                        style={styles.nameInput}
+                                        value={newDisplayName}
+                                        onChangeText={setNewDisplayName}
+                                        placeholder={t('profileScreen.namePlaceholder')}
+                                        placeholderTextColor={theme.featuredMuted}
+                                        maxLength={50}
+                                        autoFocus
+                                        onSubmitEditing={handleSaveName}
+                                    />
+                                    <View style={common.rowGap}>
+                                        <TouchableOpacity style={styles.plateButton} onPress={handleCancelEdit} disabled={isUpdating}>
+                                            <Text style={styles.plateButtonText}>{t('profileScreen.cancel')}</Text>
+                                        </TouchableOpacity>
+                                        <TouchableOpacity style={[styles.plateButton, styles.plateButtonGold]} onPress={handleSaveName} disabled={isUpdating}>
+                                            <Text style={[styles.plateButtonText, styles.plateButtonGoldText]}>
+                                                {isUpdating ? t('profileScreen.saving') : t('profileScreen.save')}
+                                            </Text>
+                                        </TouchableOpacity>
+                                    </View>
+                                </View>
+                            ) : (
+                                <>
+                                    <View style={common.flex1}>
+                                        <Text style={styles.name} numberOfLines={2}>{displayName || t('profileScreen.defaultUserName')}</Text>
+                                        {!!email && <Text style={styles.email} numberOfLines={1}>{email}</Text>}
+                                    </View>
+                                    <TouchableOpacity
+                                        style={styles.editNameButton}
+                                        onPress={handleEditName}
+                                        accessibilityRole="button"
+                                        accessibilityLabel={t('profileScreen.editName')}
+                                        hitSlop={8}
+                                    >
+                                        <Pencil size={18} color={theme.featuredIcon} />
+                                    </TouchableOpacity>
+                                </>
                             )}
                         </View>
-                    </>
+
+                        <Text style={common.groupLabel}>{t('profileScreen.lastReadTitle', { count: lastRead.length })}</Text>
+                        {lastRead.length > 0 ? (
+                            <View style={[common.groupCard, common.mbLg]}>
+                                {lastRead.map((item, index) => (
+                                    <TouchableOpacity
+                                        key={`${item.surahNumber}-${item.verseNumber}-${item.timestamp}`}
+                                        style={[common.listRow, styles.readRow, index > 0 && common.listRowDivider]}
+                                        onPress={() => handleLastReadPress(item)}
+                                        {...screenLinkProps}
+                                    >
+                                        <View style={common.flex1}>
+                                            <View style={styles.readTitleLine}>
+                                                <Text style={styles.readTitle} numberOfLines={1}>
+                                                    {t('profileScreen.verseLabel', { surahName: item.surahName, verseNumber: item.verseNumber })}
+                                                </Text>
+                                                <Text style={common.smallText}>
+                                                    {new Date(item.timestamp).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}
+                                                </Text>
+                                            </View>
+                                            <Text style={styles.readText} numberOfLines={1}>{item.verseText}</Text>
+                                        </View>
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+                        ) : (
+                            <Text style={styles.emptyText}>{t('profileScreen.noLastRead')}</Text>
+                        )}
+
+                        <View style={[common.groupCard, common.mbLg]}>
+                            {links.map((link, index) => (
+                                <TouchableOpacity
+                                    key={link.key}
+                                    style={[common.listRow, index > 0 && common.listRowDivider]}
+                                    onPress={link.onPress}
+                                    accessibilityRole="button"
+                                >
+                                    {link.icon}
+                                    <Text style={[common.text, common.flex1]}>{link.title}</Text>
+                                    {link.value !== undefined && <Text style={styles.linkValue}>{link.value}</Text>}
+                                    <ChevronRight size={18} color={theme.textSecondary} />
+                                </TouchableOpacity>
+                            ))}
+                        </View>
+
+                        <AppButton title={t('profileScreen.signOut')} onPress={signOutUser} variant="outline" size="medium" />
+                        <AppButton
+                            title={t('profileScreen.deleteAccount')}
+                            onPress={handleDeleteAccount}
+                            variant="ghost"
+                            size="small"
+                            loading={isDeleting}
+                            disabled={isDeleting}
+                            style={common.mtMd}
+                            textStyle={{ color: theme.error }}
+                        />
+                    </View>
                 ) : (
                     <View style={[common.sectionCard, styles.signInCard]}>
                         <View style={styles.signInIcon}>

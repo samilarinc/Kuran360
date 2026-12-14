@@ -231,9 +231,7 @@
     "signInText": "Your saved verses and notes, recently read verses and settings are saved to your account and come with you when you sign in on another device.",
     "signInWithGoogle": "Sign in with Google",
     "bugReports": "Bug Reports",
-    "bugReportsSubtitle": "Bug reports and hatim reports (admin only)",
     "myBugReports": "My Bug Reports",
-    "myBugReportsSubtitle": "Reports you've sent and their status",
     "deleteAccount": "Delete Account",
     "deleteAccountTitle": "Delete account",
     "deleteAccountConfirm": "Your account and all your data on the server (profile, saved verses and notes, settings, received dua requests, hatims you created) will be deleted permanently. This cannot be undone.",
@@ -1862,6 +1860,13 @@
     "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal offers Muhammed Hüseyin (R.A.)'s verse-by-verse expanded Turkish translation alongside the Arabic text, to read verse by verse, study word by word and listen to, and keeps translating it into other languages. Thank you very much for sharing this work with us.\nWebsite: kuranvemeal.com\nLicense: Used with the author's written permission.",
     "updatesSectionTitle": "Release Notes",
     "updates": [
+      {
+        "date": "December 14, 2026",
+        "bullets": [
+          "The profile page is redesigned: your name on top, your last read verses and saved verses at a glance",
+          "On new installs Turkish transliteration is off and a word's meaning shows when you hover or tap it"
+        ]
+      },
       {
         "date": "December 13, 2026",
         "bullets": [

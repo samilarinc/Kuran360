@@ -228,9 +228,7 @@
     "signInText": "Kaydettiğin ayetler ve notların, son okuduğun ayetler ve ayarların hesabında saklanır; başka cihazda giriş yapınca hepsi seninle gelir.",
     "signInWithGoogle": "Google ile Giriş Yap",
     "bugReports": "Hata Raporları",
-    "bugReportsSubtitle": "Hata bildirimleri ve hatim şikâyetleri (yalnızca admin)",
     "myBugReports": "Hata Raporlarım",
-    "myBugReportsSubtitle": "Gönderdiğiniz raporlar ve durumları",
     "deleteAccount": "Hesabı Sil",
     "deleteAccountTitle": "Hesabı sil",
     "deleteAccountConfirm": "Hesabın ve sunucudaki tüm verilerin (profil, kaydedilen ayetler ve notlar, ayarlar, gelen dua istekleri, oluşturduğun hatimler) kalıcı olarak silinecek. Bu işlem geri alınamaz.",
@@ -1858,6 +1856,13 @@
     "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal, Muhammed Hüseyin (R.A.)'ın âyetlere göre genişletilmiş mealini Arapça metinle birlikte âyet âyet okumanız, kelime kelime incelemeniz ve dinlemeniz için sunuyor; meali başka dillere de çevirmeye devam ediyor. Bu emeği bizimle paylaştıkları için kendilerine çok teşekkür ederiz.\nSite: kuranvemeal.com\nLisans: Yazarın yazılı izniyle kullanılmaktadır.",
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
+      {
+        "date": "14 Aralık 2026",
+        "bullets": [
+          "Profil sayfası yenilendi: adın üstte, son okuduğun ayetler ve kaydedilenler tek bakışta",
+          "Yeni kurulumlarda Türkçe okunuş kapalı, kelime meali kelimenin üstüne gelince ya da dokununca çıkıyor"
+        ]
+      },
       {
         "date": "13 Aralık 2026",
         "bullets": [
