@@ -10,7 +10,7 @@ import {
     where,
     or,
     runTransaction
-} from 'firebase/firestore';
+} from '@/services/firestore';
 import { db } from './firebase';
 import { Hatim, HatimPart } from '@/types';
 import { isAdminUid } from '@/constants/admin';

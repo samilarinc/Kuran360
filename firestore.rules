@@ -139,7 +139,7 @@ service cloud.firestore {
                 : (q.windowStart == request.time && q.adds == 1))));
       }
 
-      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
       allow create, update: if isSignedIn() && request.auth.uid == uid && quotaStepOk();
     }
 

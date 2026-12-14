@@ -8,7 +8,7 @@
  * the log's merge moves the device's owed fasts for the marks it brings, and the tally's max-merge then takes the
  * account's counters, which already hold the same fast, without counting it twice.
  */
-import { doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { doc, onSnapshot, setDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
 import { loadThreeMonths, ThreeMonthsState } from '@/services/threeMonths';
 import { loadKazaTally, mergeRemoteKaza } from '@/services/kazaTracker';

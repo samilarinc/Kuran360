@@ -1,4 +1,5 @@
 import { PermissionsAndroid, Platform } from 'react-native';
+import { isViewAsActive } from '@/services/viewAsMode';
 import * as Location from 'expo-location';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -549,6 +550,8 @@ const buildNotificationConfig = (
  * schedules and shows what is on, removes what is off.
  */
 export const syncPrayerNotifications = async (location: PrayerLocation, t: TFunction, language: string) => {
+    // The device's notifications belong to its owner, not to a user the admin is viewing as
+    if (isViewAsActive()) return;
     if (!PrayerNotification) return;
     const settings = await getNotificationSettings();
     const times = await fetchPrayerTimes(location);

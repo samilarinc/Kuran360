@@ -5,7 +5,7 @@
  * Playlists are read through kuran360.com/api/youtube/ (server/youtube-proxy), which holds the API key.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
 
 const API = 'https://kuran360.com/api/youtube';

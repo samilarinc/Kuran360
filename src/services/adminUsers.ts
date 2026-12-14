@@ -1,4 +1,4 @@
-import { collectionGroup, getDocs } from 'firebase/firestore';
+import { collectionGroup, getDocs } from '@/services/firestore';
 import { db } from '@/services/firebase';
 
 /** One signed-in user as the admin's user list shows it (from users/{uid}/profile/info and profile/public) */

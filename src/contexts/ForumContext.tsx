@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { addDoc, collection, doc, getDoc, getDocs, increment, limit, orderBy, query, updateDoc, where } from 'firebase/firestore';
+import { addDoc, collection, doc, getDoc, getDocs, increment, limit, orderBy, query, updateDoc, where } from '@/services/firestore';
 import { db } from '@/services/firebase';
 import { useAuth } from './AuthContext';
 import { Post, Thread, VerseMention } from '@/types';

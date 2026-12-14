@@ -1,45 +1,26 @@
-import React, { createContext, useCallback, useContext, useMemo, useState, ReactNode } from 'react';
-import { addDoc, collection } from 'firebase/firestore';
+import { useCallback } from 'react';
+import { addDoc, collection } from '@/services/firestore';
 import { db } from '@/services/firebase';
 import { useAuth } from './AuthContext';
 import { isAdminUid } from '@/constants/admin';
+import { enterViewAs, exitViewAs, ViewAsTarget } from '@/services/viewAsMode';
+
+export type { ViewAsTarget };
 
 /**
- * Admin only: open the app as another user, read-only, to reproduce their bug reports.
- * While active, the data contexts show that user's bookmarks, dua list, last read and settings,
- * and write nothing (neither to Firestore nor to this device's storage).
+ * Admin only: open the whole app as another user, read-only, to see what they see (services/viewAsMode.ts).
+ * Starting and ending it restarts the app.
  */
-export type ViewAsTarget = { uid: string; name: string };
+export const useViewAs = () => {
+    const { realUser, viewAs } = useAuth();
 
-type ViewAsContextType = {
-    /** The user being viewed, or null when the admin sees their own data */
-    viewAs: ViewAsTarget | null;
-    startViewAs: (target: ViewAsTarget) => void;
-    stopViewAs: () => void;
-};
-
-const ViewAsContext = createContext<ViewAsContextType>({ viewAs: null, startViewAs: () => {}, stopViewAs: () => {} });
-
-export const ViewAsProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const { user } = useAuth();
-    const [target, setTarget] = useState<ViewAsTarget | null>(null);
-    const isAdmin = isAdminUid(user?.uid);
-
-    const startViewAs = useCallback((next: ViewAsTarget) => {
-        if (!isAdmin || !user || next.uid === user.uid) return;
-        setTarget(next);
+    const startViewAs = useCallback(async (target: ViewAsTarget) => {
+        if (!realUser || !isAdminUid(realUser.uid) || target.uid === realUser.uid) return;
         // Every use is logged; the rules let only the admin write and read this collection
-        addDoc(collection(db, 'adminViewAsLog'), { adminUid: user.uid, targetUid: next.uid, startedAt: Date.now() })
+        await addDoc(collection(db, 'adminViewAsLog'), { adminUid: realUser.uid, targetUid: target.uid, startedAt: Date.now() })
             .catch((error) => console.error('Error logging view-as:', error));
-    }, [isAdmin, user]);
+        await enterViewAs(target);
+    }, [realUser]);
 
-    const stopViewAs = useCallback(() => setTarget(null), []);
-
-    // Signing out (or into another account) ends it
-    const viewAs = isAdmin ? target : null;
-    const value = useMemo(() => ({ viewAs, startViewAs, stopViewAs }), [viewAs, startViewAs, stopViewAs]);
-
-    return <ViewAsContext.Provider value={value}>{children}</ViewAsContext.Provider>;
+    return { viewAs, startViewAs, stopViewAs: exitViewAs };
 };
-
-export const useViewAs = (): ViewAsContextType => useContext(ViewAsContext);
