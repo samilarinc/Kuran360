@@ -194,7 +194,7 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                                             </TouchableOpacity>
                                         </View>
                                     )}
-                                    <Text style={styles.email}>{user.email || '—'}</Text>
+                                    <Text style={styles.email}>{user.email || userProfile?.email || '—'}</Text>
                                 </View>
                             </View>
 

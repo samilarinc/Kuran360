@@ -105,7 +105,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }, [savedTarget, loading, viewAs]);
     // Stands in for the viewed user: screens only read uid and the profile fields from it
     const user = useMemo<User | null>(
-        () => (viewAs ? ({ uid: viewAs.uid, displayName: viewAs.name, email: null, photoURL: null, isAnonymous: false } as unknown as User) : realUser),
+        () => (viewAs ? ({ uid: viewAs.uid, displayName: viewAs.name, email: null, photoURL: null, isAnonymous: false, emailVerified: true, providerData: [], metadata: {} } as unknown as User) : realUser),
         [viewAs, realUser],
     );
     const queryClient = useQueryClient();
