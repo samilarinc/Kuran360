@@ -8,7 +8,7 @@
  * after the next merge, as the merged copy then differs from the account's.
  */
 import { AppState } from 'react-native';
-import { doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { doc, onSnapshot, setDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
 import { getPersonalHatimsState, mergeRemotePersonalHatims, onPersonalHatimsWrite } from '@/services/personalHatim';
 import { normalizePersonalHatims, PersonalHatimsState } from '@/services/personalHatimMerge';

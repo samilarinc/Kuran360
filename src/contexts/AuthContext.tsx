@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { auth, googleProvider } from '@/services/firebase';
 import {
@@ -22,8 +22,10 @@ import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import * as AuthSession from 'expo-auth-session';
 import { Platform } from 'react-native';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
+import { isAdminUid } from '@/constants/admin';
+import { exitViewAs, getViewAsTarget, ViewAsTarget } from '@/services/viewAsMode';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -35,7 +37,12 @@ interface UserProfile {
 }
 
 type AuthContextType = {
+    /** The signed-in user; while the admin views the app as someone else, that user (read-only, see viewAsMode.ts) */
     user: User | null;
+    /** The account actually signed in, the admin while viewing as someone else */
+    realUser: User | null;
+    /** The user being viewed, or null */
+    viewAs: ViewAsTarget | null;
     loading: boolean;
     signInWithGoogle: () => Promise<void>;
     /** Sign in with Apple, offered on iOS next to Google (App Store guideline 4.8) */
@@ -88,8 +95,19 @@ const fetchOrCreateUserProfile = async (user: User): Promise<UserProfile> => {
 };
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const [user, setUser] = useState<User | null>(null);
+    const [realUser, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
+    // Decided at app start; only the admin may use it, anyone else is sent back to their own app
+    const savedTarget = getViewAsTarget();
+    const viewAs = savedTarget && realUser && isAdminUid(realUser.uid) ? savedTarget : null;
+    useEffect(() => {
+        if (savedTarget && !loading && !viewAs) exitViewAs();
+    }, [savedTarget, loading, viewAs]);
+    // Stands in for the viewed user: screens only read uid and the profile fields from it
+    const user = useMemo<User | null>(
+        () => (viewAs ? ({ uid: viewAs.uid, displayName: viewAs.name, email: null, photoURL: null, isAnonymous: false, emailVerified: true, providerData: [], metadata: {} } as unknown as User) : realUser),
+        [viewAs, realUser],
+    );
     const queryClient = useQueryClient();
     const profileQueryKey = ['userProfile', user?.uid ?? null];
 
@@ -167,6 +185,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const updateDisplayNameMutation = useMutation({
         mutationFn: async (newDisplayName: string) => {
             if (!user) throw new Error('Kullanıcı oturumu açık değil');
+            if (viewAs) return;
 
             await updateProfile(user, { displayName: newDisplayName });
 
@@ -211,6 +230,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
     const signOutUser = async () => {
+        if (viewAs) return exitViewAs();
         await signOut(auth);
     };
 
@@ -255,6 +275,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
     const deleteAccount = async (): Promise<'deleted' | 'reauth' | 'cancelled'> => {
+        // auth.currentUser is the admin while viewing as someone else
+        if (viewAs) return 'cancelled';
         const current = auth.currentUser;
         if (!current) return 'cancelled';
         const isApple = current.providerData.some(p => p.providerId === 'apple.com');
@@ -287,7 +309,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
     return (
-        <AuthContext.Provider value={{ user, userProfile, loading, signInWithGoogle, signInWithApple, appleSignInAvailable, googleSignInAvailable, deleteAccount, signOutUser, updateDisplayName }}>
+        <AuthContext.Provider value={{ user, realUser, viewAs, userProfile, loading, signInWithGoogle, signInWithApple, appleSignInAvailable, googleSignInAvailable, deleteAccount, signOutUser, updateDisplayName }}>
             {children}
         </AuthContext.Provider>
     );

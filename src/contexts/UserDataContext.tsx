@@ -1,11 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { doc, getDoc, setDoc, updateDoc, arrayUnion } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, arrayUnion } from '@/services/firestore';
 import { db } from '@/services/firebase';
 import { useAuth } from './AuthContext';
 import { Bookmark, LastRead, QuranPagePosition, UserData, DuaItem, DuaRequest } from '@/types';
-import { collection, onSnapshot, query, where, deleteDoc } from 'firebase/firestore';
+import { collection, onSnapshot, query, where, deleteDoc } from '@/services/firestore';
 import {
     bookmarkKey, mergeBookmarks, VerseInfo, withBookmark, withNote, withoutBookmark, withRestoredBookmark,
 } from '@/utils/bookmarks';

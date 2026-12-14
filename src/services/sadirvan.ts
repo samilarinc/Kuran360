@@ -1,7 +1,7 @@
 import {
     collection, deleteDoc, doc, endAt, getDoc, getDocs, limit, orderBy, query, runTransaction, serverTimestamp, startAt, Timestamp,
     writeBatch,
-} from 'firebase/firestore';
+} from '@/services/firestore';
 import * as Location from 'expo-location';
 import { distanceBetween, geohashForLocation, geohashQueryBounds } from 'geofire-common';
 import { db } from '@/services/firebase';

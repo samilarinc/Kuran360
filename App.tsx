@@ -10,6 +10,8 @@ import { AppNavigator } from './src/navigation/AppNavigator';
 import { SettingsProvider } from './src/contexts/SettingsContext';
 import { AuthProvider } from './src/contexts/AuthContext';
 import { UserDataProvider } from './src/contexts/UserDataContext';
+import { ViewAsBanner } from './src/components/ViewAsBanner';
+import { initViewAsMode, isViewAsActive } from './src/services/viewAsMode';
 import { ThemeProvider } from './src/contexts/ThemeContext';
 import { DataAvailabilityProvider } from './src/contexts/DataAvailabilityContext';
 import { AudioProvider } from './src/contexts/AudioContext';
@@ -51,6 +53,8 @@ const App: React.FC = () => {
   useEffect(() => {
     const checkDataAvailability = async () => {
       try {
+        // Before any provider reads the device's data: an admin viewing as someone else must not see or change their own
+        await initViewAsMode();
         const available = await hasAnyData();
         setIsDataAvailable(available);
         setIsAppReady(true);
@@ -215,8 +219,9 @@ const App: React.FC = () => {
             <SettingsProvider>
               <MsarincThemeProvider palettes={LIBRARY_PALETTES}>
                 <ThemeSyncBridge />
-                <PrayerTimesSync />
-                <AndroidAutoSync />
+                {/* Notifications, widgets and the car belong to this device's owner: left alone while viewing as someone else */}
+                {!isViewAsActive() && <PrayerTimesSync />}
+                {!isViewAsActive() && <AndroidAutoSync />}
                 <ThemeProvider>
                   <AudioProvider>
                     <StatusBarManager />
@@ -225,6 +230,7 @@ const App: React.FC = () => {
                         <DataAvailabilityProvider value={dataAvailability}>
                           {/* Every touch ends here too: a tap outside an open word card closes it */}
                           <View style={ROOT_STYLE} onTouchEnd={onAnyTouchEnd}>
+                            <ViewAsBanner />
                             <AppNavigator isDataAvailable={isDataAvailable} />
                           </View>
                           <DialogHost />

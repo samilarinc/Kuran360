@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { isViewAsActive } from '@/services/viewAsMode';
 import type { TFunction } from 'i18next';
 import { getSurahsList, loadVerse } from '@/data/quranData';
 import { getSurahNameByNumber } from '@/utils/surahName';
@@ -90,6 +91,7 @@ let syncing: Promise<void> = Promise.resolve();
 
 /** Sends the verse widgets their verses for the current settings and language; one sync at a time. */
 export const syncVerseWidget = (settings: VerseWidgetSettings, t: TFunction): Promise<void> => {
+    if (isViewAsActive()) return Promise.resolve();
     const native = PrayerNotification;
     if (!native) return Promise.resolve();
     const run = async () => {

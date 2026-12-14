@@ -7,7 +7,7 @@ import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
-import { doc, getDoc, collection, addDoc } from 'firebase/firestore';
+import { doc, getDoc, collection, addDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
 
 import { FONT_SIZES, SPACING, Theme } from '@/theme';

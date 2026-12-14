@@ -48,6 +48,19 @@
     "loadError": "Şikâyetler yüklenemedi.",
     "updateError": "Şikâyet güncellenemedi."
   },
+  "mosquesScreen": {
+    "title": "Camiler",
+    "subtitle": "Yalnızca admin",
+    "search": "Cami, mahalle, ilçe veya il ara",
+    "all": "Tümü",
+    "shown": "{{total}} cami, ilk {{shown}} gösteriliyor",
+    "empty": "Sonuç yok",
+    "loadError": "Camiler yüklenemedi",
+    "adminOnly": "Bu sayfa yalnızca admin içindir",
+    "map": "Harita",
+    "list": "Liste",
+    "mosquesAt": "{{count}} cami"
+  },
   "bugReportsScreen": {
     "filter": {
       "new": "Yeni",
@@ -59,9 +72,6 @@
       "resolved": "Çözüldü"
     },
     "anonymous": "İsimsiz",
-    "screenLabel": "Ekran: {{screen}}",
-    "showDetails": "Ayrıntıları göster",
-    "hideDetails": "Ayrıntıları gizle",
     "deviceModel": "Cihaz",
     "language": "Dil",
     "settings": "Ayarlar",
@@ -82,7 +92,10 @@
     "resolutionNote": "Çözüm notu",
     "resolutionNotePlaceholder": "Ne yapıldı? İsterseniz bir link de ekleyebilirsiniz",
     "saveResolved": "Kaydet ve çözüldü işaretle",
-    "editNote": "Notu düzenle"
+    "editNote": "Notu düzenle",
+    "today": "Bugün",
+    "yesterday": "Dün",
+    "sender": "Gönderen"
   },
   "audioBar": {
     "page": "Sayfa {{number}}",
@@ -215,9 +228,7 @@
     "signInText": "Kaydettiğin ayetler ve notların, son okuduğun ayetler ve ayarların hesabında saklanır; başka cihazda giriş yapınca hepsi seninle gelir.",
     "signInWithGoogle": "Google ile Giriş Yap",
     "bugReports": "Hata Raporları",
-    "bugReportsSubtitle": "Hata bildirimleri ve hatim şikâyetleri (yalnızca admin)",
     "myBugReports": "Hata Raporlarım",
-    "myBugReportsSubtitle": "Gönderdiğiniz raporlar ve durumları",
     "deleteAccount": "Hesabı Sil",
     "deleteAccountTitle": "Hesabı sil",
     "deleteAccountConfirm": "Hesabın ve sunucudaki tüm verilerin (profil, kaydedilen ayetler ve notlar, ayarlar, gelen dua istekleri, oluşturduğun hatimler) kalıcı olarak silinecek. Bu işlem geri alınamaz.",
@@ -933,10 +944,10 @@
       "button": "Ekran Koruyucu",
       "title": "Ekran koruyucu olarak ayarla",
       "steps": [
-      "TV ana ekranında Ayarlar'ı aç",
-      "Cihaz Tercihleri > Ekran koruyucu bölümüne gir",
-      "Ekran koruyucu satırından Kuran360'ı seç",
-      "Başlama zamanından bekleme süresini ayarla"
+        "TV ana ekranında Ayarlar'ı aç",
+        "Cihaz Tercihleri > Ekran koruyucu bölümüne gir",
+        "Ekran koruyucu satırından Kuran360'ı seç",
+        "Başlama zamanından bekleme süresini ayarla"
       ]
     },
     "untilIftar": "İftara kalan",
@@ -1845,6 +1856,13 @@
     "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal, Muhammed Hüseyin (R.A.)'ın âyetlere göre genişletilmiş mealini Arapça metinle birlikte âyet âyet okumanız, kelime kelime incelemeniz ve dinlemeniz için sunuyor; meali başka dillere de çevirmeye devam ediyor. Bu emeği bizimle paylaştıkları için kendilerine çok teşekkür ederiz.\nSite: kuranvemeal.com\nLisans: Yazarın yazılı izniyle kullanılmaktadır.",
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
+      {
+        "date": "14 Aralık 2026",
+        "bullets": [
+          "Profil sayfası yenilendi: adın üstte, son okuduğun ayetler ve kaydedilenler tek bakışta",
+          "Yeni kurulumlarda Türkçe okunuş kapalı, kelime meali kelimenin üstüne gelince ya da dokununca çıkıyor"
+        ]
+      },
       {
         "date": "13 Aralık 2026",
         "bullets": [
@@ -3906,5 +3924,19 @@
   "fastQuestion": {
     "today": "Bugün oruç tuttun mu?",
     "yesterday": "Dün oruç tuttun mu?"
+  },
+  "viewAs": {
+    "start": "Bu kullanıcı olarak gör",
+    "banner": "{{name}} olarak görüyorsun",
+    "exit": "Kullanıcı görünümünden çık"
+  },
+  "adminUsers": {
+    "tab": "Kullanıcılar",
+    "searchPlaceholder": "İsim, e-posta ya da UID",
+    "count_one": "{{count}} kullanıcı",
+    "count_other": "{{count}} kullanıcı",
+    "empty": "Eşleşen kullanıcı yok",
+    "loadError": "Kullanıcılar yüklenemedi",
+    "viewAs": "{{name}} olarak gör"
   }
 }

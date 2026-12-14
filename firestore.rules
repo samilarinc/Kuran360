@@ -19,6 +19,8 @@ service cloud.firestore {
     // User data and profiles
     match /users/{userId} {
       allow read, write: if isSignedIn() && request.auth.uid == userId;
+      // The admin may read (never write) any user's data, to reproduce bug reports ("view as" in the app)
+      allow read: if isAdmin();
 
       // Allow public to see basic profile info (only displayName)
       match /profile/public {
@@ -33,18 +35,31 @@ service cloud.firestore {
           && request.resource.data.status == 'pending'
           && request.resource.data.createdAt is int;
         allow read, write: if isSignedIn() && request.auth.uid == userId;
+        allow read: if isAdmin();
       }
 
 
       // Allow access to other subcollections (data, meta, etc.)
       match /{allSubcollections=**} {
         allow read, write: if isSignedIn() && request.auth.uid == userId;
+        allow read: if isAdmin();
       }
     }
 
 
     function isStringUpTo(value, maxLength) {
       return value is string && value.size() <= maxLength;
+    }
+
+    // The admin's user list ("view as" without a bug report) reads every profile as a collection group
+    match /{path=**}/profile/{profileId} {
+      allow read: if isAdmin();
+    }
+
+    // Log of the admin's "view as" sessions: only the admin writes and reads it, entries are never changed
+    match /adminViewAsLog/{entryId} {
+      allow create: if isAdmin() && request.resource.data.adminUid == request.auth.uid;
+      allow read: if isAdmin();
     }
 
     // Bug reports: anyone (even signed out) may send one; senders see their own, the admin sees and manages all.
@@ -124,7 +139,7 @@ service cloud.firestore {
                 : (q.windowStart == request.time && q.adds == 1))));
       }
 
-      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
       allow create, update: if isSignedIn() && request.auth.uid == uid && quotaStepOk();
     }
 

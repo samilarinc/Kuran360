@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, getDocs, query, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDocs, query, where } from '@/services/firestore';
 import { db } from '@/services/firebase';
 
 const HATIMS_COLLECTION = 'hatims';

@@ -4,7 +4,7 @@
  * stays tiny. Counts are gathered in memory and written in one batch every so often (the writes are increments,
  * so several devices add up). Signed-out users are not logged.
  */
-import { doc, increment, setDoc } from 'firebase/firestore';
+import { doc, increment, setDoc } from '@/services/firestore';
 import { auth, db } from '@/services/firebase';
 import { dateKey } from '@/services/threeMonths';
 

@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, ReactNode } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
 import { useAuth } from './AuthContext';
 import { AppSettings, SettingsContextType } from '@/types';
@@ -22,9 +22,9 @@ const DEFAULT_SETTINGS: AppSettings = {
     favoriteTranslation: 'Kur\'an Yolu (Diyanet İşleri)',
     autoplayEnabled: true,
     autoPipEnabled: true,
-    showTransliteration: true,
-    showWordTranslations: true,
-    inlineWordTranslations: false,
+    showTransliteration: false,
+    showWordTranslations: false,
+    inlineWordTranslations: true,
     showWordRoots: true,
     tajweedColors: false,
     usePaginatedView: false,

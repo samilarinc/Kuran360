@@ -3,15 +3,17 @@ import { View, Text, TouchableOpacity, TextInput, RefreshControl, Alert, Platfor
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Plus } from 'lucide-react-native';
+import { Check, Eye, Plus, Trash2 } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
 import { LinkifiedText } from '@/components/LinkifiedText';
 import { SearchFilterPill } from '@/components/SearchFilterPill';
 import { ContentReportsList } from '@/components/ContentReportsList';
+import { AdminUsersList } from '@/components/AdminUsersList';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBugReport } from '@/contexts/BugReportContext';
+import { useViewAs } from '@/contexts/ViewAsContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { isAdminUid } from '@/constants/admin';
 import {
@@ -28,6 +30,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     const styles = useThemedStyles(createStyles);
     const { user, loading: authLoading } = useAuth();
     const { openBugReport, submittedCount } = useBugReport();
+    const { startViewAs } = useViewAs();
     const isAdmin = isAdminUid(user?.uid);
     const uid = user?.uid;
 
@@ -42,7 +45,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     const [noteDraft, setNoteDraft] = useState('');
     const [saving, setSaving] = useState(false);
     // The admin also reviews reported hatims here
-    const [tab, setTab] = useState<'bugs' | 'content'>('bugs');
+    const [tab, setTab] = useState<'bugs' | 'content' | 'users'>('bugs');
     const [contentRefreshKey, setContentRefreshKey] = useState(0);
 
     const load = useCallback(async () => {
@@ -67,7 +70,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     }, [uid, load, submittedCount]);
 
     const handleRefresh = async () => {
-        if (tab === 'content') {
+        if (tab !== 'bugs') {
             setContentRefreshKey(key => key + 1);
             return;
         }
@@ -135,110 +138,151 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     );
     const locale = i18n.language === 'en' ? 'en-US' : 'tr-TR';
 
-    const renderReport = (report: BugReport) => {
+    const today = new Date();
+    const dayLabel = (time: number) => {
+        const date = new Date(time);
+        const days = Math.round((new Date(today.toDateString()).getTime() - new Date(date.toDateString()).getTime()) / 86400000);
+        if (days === 0) return t('bugReportsScreen.today');
+        if (days === 1) return t('bugReportsScreen.yesterday');
+        return date.toLocaleDateString(locale, { day: 'numeric', month: 'long', ...(date.getFullYear() !== today.getFullYear() && { year: 'numeric' }) });
+    };
+    // Reports grouped by the day they were sent, newest day first
+    const days: { label: string; reports: BugReport[] }[] = [];
+    for (const report of visibleReports) {
+        const label = dayLabel(report.createdAt);
+        const last = days[days.length - 1];
+        if (last?.label === label) last.reports.push(report);
+        else days.push({ label, reports: [report] });
+    }
+
+    const viewAsSender = (report: BugReport) => {
+        startViewAs({ uid: report.uid, name: report.name || report.email || report.uid.slice(0, 8) });
+        navigation.navigate('Home');
+    };
+
+    const renderReport = (report: BugReport, index: number) => {
         const expanded = expandedId === report.id;
         const resolved = report.status === 'resolved';
-        const sender = [report.name, report.email].filter(Boolean).join(' · ') || t('bugReportsScreen.anonymous');
-        const device = [report.platform, report.osVersion, report.appVersion && `v${report.appVersion}`].filter(Boolean).join(' · ');
+        const sender = report.name || report.email || t('bugReportsScreen.anonymous');
+        const device = [report.platform, report.osVersion, report.appVersion && `v${report.appVersion}`].filter(Boolean).join(' ');
+        const time = new Date(report.createdAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+        const meta = [report.screen, device].filter(Boolean).join('  ·  ');
 
         return (
-            <View key={report.id} style={[common.sectionCardCompact, common.mbSm]}>
-                <View style={[common.rowBetween, common.mbXs]}>
-                    <Text style={common.smallText}>{new Date(report.createdAt).toLocaleString(locale)}</Text>
-                    <Text style={[common.badgeText, resolved ? styles.statusResolved : styles.statusNew]}>
-                        {t(`bugReportsScreen.status.${resolved ? 'resolved' : 'new'}`)}
-                    </Text>
-                </View>
-
-                <Text style={[common.text, common.mbSm]} selectable>{report.message}</Text>
-
-                {isAdmin && <Text style={common.textAccent} selectable>{sender}</Text>}
-                <Text style={common.smallText} selectable>
-                    {[report.screen && t('bugReportsScreen.screenLabel', { screen: report.screen }), device].filter(Boolean).join('  ·  ')}
-                </Text>
-
-                {resolved && !!report.resolutionNote && resolvingId !== report.id && (
-                    <View style={styles.noteBox}>
-                        <Text style={[common.sectionLabel, common.mbXs]}>{t('bugReportsScreen.resolutionNote')}</Text>
-                        <LinkifiedText style={common.text} selectable>{report.resolutionNote}</LinkifiedText>
-                    </View>
-                )}
-
-                {/* Details and moderation are admin only; senders just follow their report's status */}
-                {isAdmin && (
-                    <>
-                        <TouchableOpacity onPress={() => setExpandedId(expanded ? null : report.id)} style={styles.detailsToggle}>
-                            <Text style={common.textAccent}>
-                                {expanded ? t('bugReportsScreen.hideDetails') : t('bugReportsScreen.showDetails')}
+            <View key={report.id} style={[styles.report, index > 0 && common.listRowDivider, expanded && styles.reportOpen]}>
+                <TouchableOpacity
+                    onPress={() => setExpandedId(expanded ? null : report.id)}
+                    style={styles.reportHead}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded }}
+                >
+                    <View
+                        style={[common.diamondMark, styles.mark, resolved
+                            ? { borderColor: theme.textSecondary, backgroundColor: 'transparent' }
+                            : { borderColor: theme.accent, backgroundColor: theme.accent }]}
+                        accessibilityLabel={t(`bugReportsScreen.status.${resolved ? 'resolved' : 'new'}`)}
+                    />
+                    <View style={common.flex1}>
+                        <View style={styles.titleLine}>
+                            <Text style={[styles.sender, resolved && styles.muted]} numberOfLines={1}>
+                                {isAdmin ? sender : t(`bugReportsScreen.status.${resolved ? 'resolved' : 'new'}`)}
                             </Text>
-                        </TouchableOpacity>
+                            <Text style={common.smallText}>{time}</Text>
+                        </View>
+                        <Text style={[common.text, resolved && styles.muted]} numberOfLines={expanded ? undefined : 2} selectable={expanded}>
+                            {report.message}
+                        </Text>
+                        {!!meta && <Text style={[common.smallText, styles.meta]} numberOfLines={1}>{meta}</Text>}
+                    </View>
+                </TouchableOpacity>
 
-                        {expanded && (
-                            <View style={common.mbSm}>
+                {expanded && (
+                    <View style={styles.reportBody}>
+                        {resolved && !!report.resolutionNote && resolvingId !== report.id && (
+                            <View style={styles.noteBox}>
+                                <Text style={[common.sectionLabel, common.mbXs]}>{t('bugReportsScreen.resolutionNote')}</Text>
+                                <LinkifiedText style={common.text} selectable>{report.resolutionNote}</LinkifiedText>
+                            </View>
+                        )}
+
+                        {isAdmin && (
+                            <>
+                                <DetailRow label={t('bugReportsScreen.sender')} value={[report.name, report.email].filter(Boolean).join('\n')} />
                                 <DetailRow label={t('bugReportsScreen.deviceModel')} value={report.deviceModel} />
                                 <DetailRow label={t('bugReportsScreen.language')} value={report.language} />
                                 <DetailRow label="UID" value={report.uid} />
                                 <DetailRow label={t('bugReportsScreen.settings')} value={report.settings} mono />
                                 <DetailRow label={t('bugReportsScreen.logs')} value={report.logs || t('bugReportsScreen.noLogs')} mono />
-                            </View>
-                        )}
 
-                        {resolvingId === report.id ? (
-                            <View>
-                                <Text style={[common.sectionLabel, common.mbXs]}>{t('bugReportsScreen.resolutionNote')}</Text>
-                                <TextInput
-                                    style={styles.noteInput}
-                                    placeholder={t('bugReportsScreen.resolutionNotePlaceholder')}
-                                    placeholderTextColor={theme.textSecondary}
-                                    multiline
-                                    value={noteDraft}
-                                    maxLength={MAX_RESOLUTION_NOTE_LENGTH}
-                                    onChangeText={setNoteDraft}
-                                    autoFocus
-                                />
-                                <View style={common.rowGap}>
-                                    <AppButton
-                                        title={t('bugReportsScreen.saveResolved')}
-                                        onPress={() => handleResolve(report.id)}
-                                        loading={saving}
-                                        disabled={saving}
-                                        size="small"
-                                        style={common.flex1}
-                                    />
-                                    <AppButton
-                                        title={t('bugReportsScreen.cancel')}
-                                        onPress={() => setResolvingId(null)}
-                                        variant="outline"
-                                        size="small"
-                                    />
-                                </View>
-                            </View>
-                        ) : (
-                            <View style={common.rowGap}>
-                                <AppButton
-                                    title={resolved ? t('bugReportsScreen.editNote') : t('bugReportsScreen.markResolved')}
-                                    onPress={() => startResolving(report)}
-                                    variant={resolved ? 'outline' : 'primary'}
-                                    size="small"
-                                    style={common.flex1}
-                                />
-                                {resolved && (
-                                    <AppButton
-                                        title={t('bugReportsScreen.reopen')}
-                                        onPress={() => handleReopen(report.id)}
-                                        variant="outline"
-                                        size="small"
-                                    />
+                                {resolvingId === report.id ? (
+                                    <View style={styles.actions}>
+                                        <Text style={[common.sectionLabel, common.mbXs]}>{t('bugReportsScreen.resolutionNote')}</Text>
+                                        <TextInput
+                                            style={styles.noteInput}
+                                            placeholder={t('bugReportsScreen.resolutionNotePlaceholder')}
+                                            placeholderTextColor={theme.textSecondary}
+                                            multiline
+                                            value={noteDraft}
+                                            maxLength={MAX_RESOLUTION_NOTE_LENGTH}
+                                            onChangeText={setNoteDraft}
+                                            autoFocus
+                                        />
+                                        <View style={common.rowGap}>
+                                            <AppButton
+                                                title={t('bugReportsScreen.saveResolved')}
+                                                onPress={() => handleResolve(report.id)}
+                                                loading={saving}
+                                                disabled={saving}
+                                                size="small"
+                                                style={common.flex1}
+                                            />
+                                            <AppButton
+                                                title={t('bugReportsScreen.cancel')}
+                                                onPress={() => setResolvingId(null)}
+                                                variant="outline"
+                                                size="small"
+                                            />
+                                        </View>
+                                    </View>
+                                ) : (
+                                    <View style={[common.rowWrap, styles.actions]}>
+                                        <AppButton
+                                            title={resolved ? t('bugReportsScreen.editNote') : t('bugReportsScreen.markResolved')}
+                                            onPress={() => startResolving(report)}
+                                            variant={resolved ? 'outline' : 'primary'}
+                                            size="small"
+                                            icon={resolved ? undefined : <Check size={16} color={theme.headerText} />}
+                                        />
+                                        {resolved && (
+                                            <AppButton
+                                                title={t('bugReportsScreen.reopen')}
+                                                onPress={() => handleReopen(report.id)}
+                                                variant="outline"
+                                                size="small"
+                                            />
+                                        )}
+                                        {!!report.uid && report.uid !== uid && (
+                                            <AppButton
+                                                title={t('viewAs.start')}
+                                                onPress={() => viewAsSender(report)}
+                                                variant="outline"
+                                                size="small"
+                                                icon={<Eye size={16} color={theme.iconPrimary} />}
+                                            />
+                                        )}
+                                        <AppButton
+                                            title={t('bugReportsScreen.delete')}
+                                            onPress={() => handleDelete(report.id)}
+                                            variant="ghost"
+                                            size="small"
+                                            icon={<Trash2 size={16} color={theme.error} />}
+                                            textStyle={{ color: theme.error }}
+                                        />
+                                    </View>
                                 )}
-                                <AppButton
-                                    title={t('bugReportsScreen.delete')}
-                                    onPress={() => handleDelete(report.id)}
-                                    variant="danger"
-                                    size="small"
-                                />
-                            </View>
+                            </>
                         )}
-                    </>
+                    </View>
                 )}
             </View>
         );
@@ -271,7 +315,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                 >
                     {isAdmin && (
                         <View style={[common.segmented, common.mbMd]} accessibilityRole="tablist">
-                            {(['bugs', 'content'] as const).map(key => {
+                            {(['bugs', 'content', 'users'] as const).map(key => {
                                 const active = tab === key;
                                 return (
                                     <TouchableOpacity
@@ -283,7 +327,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                                         accessibilityState={{ selected: active }}
                                     >
                                         <Text style={[common.segmentText, active && common.segmentTextActive]} numberOfLines={1}>
-                                            {t(key === 'bugs' ? 'contentReports.tabBugs' : 'contentReports.tabContent')}
+                                            {t(key === 'bugs' ? 'contentReports.tabBugs' : key === 'content' ? 'contentReports.tabContent' : 'adminUsers.tab')}
                                         </Text>
                                         {active && <View style={common.segmentGilding} />}
                                     </TouchableOpacity>
@@ -294,14 +338,18 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
 
                     {tab === 'content' ? (
                         <ContentReportsList navigation={navigation} refreshKey={contentRefreshKey} />
+                    ) : tab === 'users' ? (
+                        <AdminUsersList navigation={navigation} refreshKey={contentRefreshKey} />
                     ) : (
                     <>
-                    <AppButton
-                        title={t('bugReportsScreen.newReport')}
-                        onPress={openBugReport}
-                        icon={<Plus size={16} color={theme.headerText} />}
-                        style={common.mbMd}
-                    />
+                    {!isAdmin && (
+                        <AppButton
+                            title={t('bugReportsScreen.newReport')}
+                            onPress={openBugReport}
+                            icon={<Plus size={16} color={theme.headerText} />}
+                            style={common.mbMd}
+                        />
+                    )}
 
                     <View style={[common.rowWrap, common.mbMd]}>
                         {FILTERS.map(f => (
@@ -322,7 +370,12 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                     {visibleReports.length === 0 ? (
                         <Text style={styles.emptyText}>{t('bugReportsScreen.empty')}</Text>
                     ) : (
-                        visibleReports.map(renderReport)
+                        days.map(day => (
+                            <View key={day.label} style={common.mbMd}>
+                                <Text style={common.groupLabel}>{day.label}</Text>
+                                <View style={common.groupCard}>{day.reports.map(renderReport)}</View>
+                            </View>
+                        ))
                     )}
                     </>
                     )}
@@ -363,14 +416,48 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
         backgroundColor: theme.background,
         marginBottom: SPACING.sm,
     },
-    statusNew: {
-        color: theme.primary,
+    report: {
+        paddingHorizontal: SPACING.md,
     },
-    statusResolved: {
+    // The open report sits a shade apart from its neighbours
+    reportOpen: {
+        backgroundColor: theme.primary + '08',
+    },
+    reportHead: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: SPACING.md,
+        paddingVertical: SPACING.md,
+    },
+    mark: {
+        marginTop: 6,
+    },
+    titleLine: {
+        flexDirection: 'row',
+        alignItems: 'baseline',
+        justifyContent: 'space-between',
+        gap: SPACING.sm,
+        marginBottom: 2,
+    },
+    sender: {
+        ...common.text,
+        fontWeight: '600',
+        flex: 1,
+    },
+    muted: {
         color: theme.textSecondary,
     },
-    detailsToggle: {
-        paddingVertical: SPACING.sm,
+    meta: {
+        marginTop: SPACING.xs,
+    },
+    reportBody: {
+        // Lines up with the text column, past the diamond
+        paddingLeft: 10 + SPACING.md,
+        paddingBottom: SPACING.md,
+    },
+    actions: {
+        marginTop: SPACING.md,
+        gap: SPACING.sm,
     },
     detailRow: {
         marginTop: SPACING.sm,
