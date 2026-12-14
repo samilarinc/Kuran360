@@ -34,6 +34,11 @@ describe('getTajweedRuns', () => {
         expect(runs[3]).toEqual([{ text: 'اَحَ', group: null }, { text: 'دٌۚ', group: 'kalkale' }]);
     });
 
+    it('leaves the natural med plain', () => {
+        const [line] = getTajweedRuns('abc', ['abc'], [[0, 1, TAJWEED_GROUPS.indexOf('med')], [2, 3, TAJWEED_GROUPS.indexOf('uzunMed')]]);
+        expect(line).toEqual([{ text: 'ab', group: null }, { text: 'c', group: 'uzunMed' }]);
+    });
+
     it('leaves the spaces added between words uncolored in a spaced line', () => {
         const [line] = getTajweedRuns('abcd', ['ab cd'], [[1, 3, 0]]);
         expect(line).toEqual([

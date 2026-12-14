@@ -10,7 +10,7 @@ import { ArabicText } from '@/components/ArabicText';
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
 
 const EXAMPLE_FONT_SIZE = FONT_SIZES.arabic + 2;
-import { TAJWEED_GROUPS, TajweedGroup } from '@/utils/tajweed';
+import { SHOWN_TAJWEED_GROUPS, TajweedGroup } from '@/utils/tajweed';
 
 // An example word per group in the app's spelling, split into [before, colored part, after]
 const EXAMPLES: Record<TajweedGroup, [string, string, string]> = {
@@ -68,7 +68,7 @@ const TajweedLegendSheet: React.FC<{ visible: boolean; onClose: () => void }> = 
                         </TouchableOpacity>
                     </View>
                     <ScrollView style={common.pickerList} showsVerticalScrollIndicator={false}>
-                        {TAJWEED_GROUPS.map(group => {
+                        {SHOWN_TAJWEED_GROUPS.map(group => {
                             const color = theme.tajweedColors[group];
                             const [before, colored, after] = EXAMPLES[group];
                             return (

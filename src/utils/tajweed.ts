@@ -7,6 +7,13 @@
 export const TAJWEED_GROUPS = ['gunne', 'ihfa', 'iklab', 'idgam', 'kalkale', 'med', 'uzunMed', 'silent'] as const;
 export type TajweedGroup = typeof TAJWEED_GROUPS[number];
 
+/**
+ * The groups painted on screen. The natural med (med-i tabîî, 'med') is left plain, as in Turkish tajweed mushafs:
+ * the source marks it only in some places (a dagger alef here, a written alif there), so painting it looked random.
+ */
+export const SHOWN_TAJWEED_GROUPS: readonly TajweedGroup[] = TAJWEED_GROUPS.filter(group => group !== 'med');
+const SHOWN = new Set<TajweedGroup>(SHOWN_TAJWEED_GROUPS);
+
 /** [start, end, group index]: offsets into the verse's `arabicText` (the source string, without spaces). */
 export type TajweedSpan = [number, number, number];
 
@@ -24,7 +31,9 @@ export interface TajweedRun {
 export const getTajweedRuns = (text: string, parts: string[], spans: TajweedSpan[]): TajweedRun[][] => {
     const groups: (TajweedGroup | null)[] = new Array(text.length).fill(null);
     for (const [start, end, group] of spans) {
-        for (let i = start; i < end && i < text.length; i++) groups[i] = TAJWEED_GROUPS[group] ?? null;
+        const shown = TAJWEED_GROUPS[group];
+        if (!shown || !SHOWN.has(shown)) continue;
+        for (let i = start; i < end && i < text.length; i++) groups[i] = shown;
     }
     let pos = 0;
     return parts.map(part => {
