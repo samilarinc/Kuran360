@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { doc, getDoc, setDoc, updateDoc, arrayUnion } from 'firebase/firestore';
 import { db } from '@/services/firebase';
 import { useAuth } from './AuthContext';
+import { useViewAs } from './ViewAsContext';
 import { Bookmark, LastRead, QuranPagePosition, UserData, DuaItem, DuaRequest } from '@/types';
 import { collection, onSnapshot, query, where, deleteDoc } from 'firebase/firestore';
 import {
@@ -69,6 +70,7 @@ const sameLastRead = (a: LastRead[], b: LastRead[]): boolean =>
 
 export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     const { user } = useAuth();
+    const { viewAs } = useViewAs();
     const queryClient = useQueryClient();
     const userDataKey = ['userData', user?.uid ?? null];
     const duaRequestsKey = ['duaRequests', user?.uid ?? null];
@@ -427,7 +429,60 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         }
     };
 
-    const contextValue: UserDataContextType = {
+    // Admin viewing another user: that user's data, read-only, nothing merged with this device
+    const [viewed, setViewed] = useState<{ uid: string; data: UserData; requests: DuaRequest[] } | null>(null);
+    useEffect(() => {
+        setViewed(null);
+        if (!viewAs) return;
+        const uid = viewAs.uid;
+        const unsubData = onSnapshot(doc(db, 'users', uid, 'data', 'userData'), (snapshot) => {
+            const data = (snapshot.data() as UserData | undefined) ?? EMPTY_USER_DATA;
+            setViewed((current) => ({ uid, requests: current?.uid === uid ? current.requests : [], data }));
+        }, (error) => console.error('Error reading viewed user data:', error));
+        const unsubRequests = onSnapshot(query(collection(db, 'users', uid, 'duaRequests'), where('status', '==', 'pending')), (snapshot) => {
+            const requests: DuaRequest[] = [];
+            snapshot.forEach((d) => requests.push({ id: d.id, ...d.data() } as DuaRequest));
+            requests.sort((a, b) => b.createdAt - a.createdAt);
+            setViewed((current) => ({ uid, data: current?.uid === uid ? current.data : EMPTY_USER_DATA, requests }));
+        }, (error) => console.error('Error reading viewed dua requests:', error));
+        return () => {
+            unsubData();
+            unsubRequests();
+        };
+    }, [viewAs]);
+
+    const viewedValue = useMemo<UserDataContextType | null>(() => {
+        if (!viewAs) return null;
+        const data = viewed?.uid === viewAs.uid ? viewed.data : EMPTY_USER_DATA;
+        const viewedBookmarks = mergeBookmarks(data.bookmarks || []);
+        const byVerse = new Map(viewedBookmarks.map((b) => [bookmarkKey(b), b]));
+        const get = (surahNumber: number, verseNumber: number) => byVerse.get(bookmarkKey({ surahNumber, verseNumber }));
+        const noop = async () => {};
+        return {
+            bookmarks: viewedBookmarks,
+            lastRead: mergeLastRead(data.lastRead || []),
+            duaList: data.duaList || [],
+            duaRequests: viewed?.uid === viewAs.uid ? viewed.requests : [],
+            addBookmark: noop,
+            removeBookmark: noop,
+            restoreBookmark: noop,
+            updateBookmarkNote: noop,
+            getBookmark: get,
+            isBookmarked: (surahNumber, verseNumber) => !!get(surahNumber, verseNumber),
+            quranPage: data.quranPage?.page ?? null,
+            quranPageReady: viewed?.uid === viewAs.uid,
+            saveQuranPage: () => {},
+            addToLastRead: noop,
+            addDua: noop,
+            updateDua: noop,
+            deleteDua: noop,
+            acceptDuaRequest: noop,
+            rejectDuaRequest: noop,
+            loading: viewed?.uid !== viewAs.uid,
+        };
+    }, [viewAs, viewed]);
+
+    const contextValue: UserDataContextType = viewedValue ?? {
         bookmarks,
         lastRead,
         duaList,

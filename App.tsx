@@ -10,6 +10,8 @@ import { AppNavigator } from './src/navigation/AppNavigator';
 import { SettingsProvider } from './src/contexts/SettingsContext';
 import { AuthProvider } from './src/contexts/AuthContext';
 import { UserDataProvider } from './src/contexts/UserDataContext';
+import { ViewAsProvider } from './src/contexts/ViewAsContext';
+import { ViewAsBanner } from './src/components/ViewAsBanner';
 import { ThemeProvider } from './src/contexts/ThemeContext';
 import { DataAvailabilityProvider } from './src/contexts/DataAvailabilityContext';
 import { AudioProvider } from './src/contexts/AudioContext';
@@ -211,6 +213,7 @@ const App: React.FC = () => {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
+          <ViewAsProvider>
           <UserDataProvider>
             <SettingsProvider>
               <MsarincThemeProvider palettes={LIBRARY_PALETTES}>
@@ -225,6 +228,7 @@ const App: React.FC = () => {
                         <DataAvailabilityProvider value={dataAvailability}>
                           {/* Every touch ends here too: a tap outside an open word card closes it */}
                           <View style={ROOT_STYLE} onTouchEnd={onAnyTouchEnd}>
+                            <ViewAsBanner />
                             <AppNavigator isDataAvailable={isDataAvailable} />
                           </View>
                           <DialogHost />
@@ -236,6 +240,7 @@ const App: React.FC = () => {
               </MsarincThemeProvider>
             </SettingsProvider>
           </UserDataProvider>
+          </ViewAsProvider>
         </AuthProvider>
       </QueryClientProvider>
     </SafeAreaProvider>

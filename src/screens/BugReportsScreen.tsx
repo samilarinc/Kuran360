@@ -12,6 +12,7 @@ import { SearchFilterPill } from '@/components/SearchFilterPill';
 import { ContentReportsList } from '@/components/ContentReportsList';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBugReport } from '@/contexts/BugReportContext';
+import { useViewAs } from '@/contexts/ViewAsContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { isAdminUid } from '@/constants/admin';
 import {
@@ -28,6 +29,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     const styles = useThemedStyles(createStyles);
     const { user, loading: authLoading } = useAuth();
     const { openBugReport, submittedCount } = useBugReport();
+    const { startViewAs } = useViewAs();
     const isAdmin = isAdminUid(user?.uid);
     const uid = user?.uid;
 
@@ -178,6 +180,18 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                                 <DetailRow label={t('bugReportsScreen.deviceModel')} value={report.deviceModel} />
                                 <DetailRow label={t('bugReportsScreen.language')} value={report.language} />
                                 <DetailRow label="UID" value={report.uid} />
+                                {!!report.uid && report.uid !== uid && (
+                                    <AppButton
+                                        title={t('viewAs.start')}
+                                        onPress={() => {
+                                            startViewAs({ uid: report.uid, name: report.name || report.email || report.uid.slice(0, 8) });
+                                            navigation.navigate('Home');
+                                        }}
+                                        variant="outline"
+                                        size="small"
+                                        style={common.mbSm}
+                                    />
+                                )}
                                 <DetailRow label={t('bugReportsScreen.settings')} value={report.settings} mono />
                                 <DetailRow label={t('bugReportsScreen.logs')} value={report.logs || t('bugReportsScreen.noLogs')} mono />
                             </View>

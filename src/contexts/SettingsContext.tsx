@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/services/firebase';
 import { useAuth } from './AuthContext';
+import { useViewAs } from './ViewAsContext';
 import { AppSettings, SettingsContextType } from '@/types';
 import { DEFAULT_ARABIC_FONT_ID, DEFAULT_IMAGE_FONT_ID, DEFAULT_SURAH_FONT_SIZE } from '@/constants/fonts';
 import { DEFAULT_TAFSIR_SOURCE } from '@/services/tafsir';
@@ -186,6 +187,12 @@ const persistSettings = async (settings: AppSettings, userId?: string) => {
     }
 };
 
+// Admin viewing another user: their saved settings, read only (nothing is written here or to this device)
+const fetchViewedSettings = async (userId: string): Promise<AppSettings> => {
+    const snap = await getDoc(doc(db, 'users', userId, 'meta', 'settings'));
+    return { ...DEFAULT_SETTINGS, ...(snap.data() as Partial<AppSettings> | undefined) };
+};
+
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
 interface SettingsProviderProps {
@@ -204,7 +211,17 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
         // already loaded instead of falling back to defaults (light theme flash) until Firestore answers.
         placeholderData: previous => previous,
     });
-    const settings = data ?? DEFAULT_SETTINGS;
+    const { viewAs } = useViewAs();
+    const viewedKey = ['settings', 'viewAs', viewAs?.uid ?? null];
+    const { data: viewedData } = useQuery({
+        queryKey: viewedKey,
+        queryFn: () => fetchViewedSettings(viewAs!.uid),
+        enabled: !!viewAs,
+        staleTime: Infinity,
+    });
+    const ownSettings = data ?? DEFAULT_SETTINGS;
+    // Until the viewed user's settings arrive, keep the admin's own on screen
+    const settings = viewAs ? viewedData ?? ownSettings : ownSettings;
 
     const mutation = useMutation({
         mutationFn: ({ updated, userId }: { updated: AppSettings; userId?: string }) => persistSettings(updated, userId),
@@ -224,6 +241,11 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     useEffect(() => flushSave, [user?.uid]);
 
     const updateSettings = (newSettings: Partial<AppSettings>) => {
+        // Viewing another user: changes only last on screen until the view ends
+        if (viewAs) {
+            queryClient.setQueryData(viewedKey, { ...(queryClient.getQueryData<AppSettings>(viewedKey) ?? settings), ...newSettings });
+            return;
+        }
         // Merge into the latest cached settings, not this render's copy, so updates made
         // in between (e.g. from another screen) aren't overwritten
         const updated = { ...(queryClient.getQueryData<AppSettings>(queryKey) ?? settings), ...newSettings };

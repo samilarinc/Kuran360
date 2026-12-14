@@ -950,10 +950,10 @@
       "button": "Screen Saver",
       "title": "Set as the screen saver",
       "steps": [
-      "Open Settings on the TV home screen",
-      "Go to Device Preferences > Screen saver",
-      "Under Screen saver, choose Kuran360",
-      "Set the start time under When to start"
+        "Open Settings on the TV home screen",
+        "Go to Device Preferences > Screen saver",
+        "Under Screen saver, choose Kuran360",
+        "Set the start time under When to start"
       ]
     },
     "untilIftar": "Time to iftar",
@@ -3928,5 +3928,10 @@
   "fastQuestion": {
     "today": "Did you fast today?",
     "yesterday": "Did you fast yesterday?"
+  },
+  "viewAs": {
+    "start": "View as this user",
+    "banner": "Viewing as {{name}}",
+    "exit": "Exit user view"
   }
 }

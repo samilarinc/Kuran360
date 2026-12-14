@@ -946,10 +946,10 @@
       "button": "Ekran Koruyucu",
       "title": "Ekran koruyucu olarak ayarla",
       "steps": [
-      "TV ana ekranında Ayarlar'ı aç",
-      "Cihaz Tercihleri > Ekran koruyucu bölümüne gir",
-      "Ekran koruyucu satırından Kuran360'ı seç",
-      "Başlama zamanından bekleme süresini ayarla"
+        "TV ana ekranında Ayarlar'ı aç",
+        "Cihaz Tercihleri > Ekran koruyucu bölümüne gir",
+        "Ekran koruyucu satırından Kuran360'ı seç",
+        "Başlama zamanından bekleme süresini ayarla"
       ]
     },
     "untilIftar": "İftara kalan",
@@ -3919,5 +3919,10 @@
   "fastQuestion": {
     "today": "Bugün oruç tuttun mu?",
     "yesterday": "Dün oruç tuttun mu?"
+  },
+  "viewAs": {
+    "start": "Bu kullanıcı olarak gör",
+    "banner": "{{name}} olarak görüyorsun",
+    "exit": "Kullanıcı görünümünden çık"
   }
 }
