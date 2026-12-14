@@ -25,13 +25,16 @@ export const useTajweedRuns = (verse: VerseText, parts: string[]): TajweedRun[][
     );
 };
 
-/** Text children: the runs, each in its group's color. Place inside a Text that sets the font. */
-export const TajweedRuns: React.FC<{ runs: TajweedRun[] }> = ({ runs }) => {
+/**
+ * Text children: the runs, each in its group's color. Place inside a Text that sets the font. `plain` drops the
+ * colors but keeps the same spans, so a word that turns plain (hovered, recited) keeps its exact width.
+ */
+export const TajweedRuns: React.FC<{ runs: TajweedRun[]; plain?: boolean }> = ({ runs, plain }) => {
     const { theme } = useTheme();
     return (
         <>
             {runs.map((run, index) => (
-                <Text key={index} style={run.group ? { color: theme.tajweedColors[run.group] } : undefined}>
+                <Text key={index} style={run.group && !plain ? { color: theme.tajweedColors[run.group] } : undefined}>
                     {run.text}
                 </Text>
             ))}

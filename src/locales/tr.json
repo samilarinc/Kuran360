@@ -1861,7 +1861,8 @@
         "bullets": [
           "Profil sayfası yenilendi: adın üstte, son okuduğun ayetler ve kaydedilenler tek bakışta",
           "Yeni kurulumlarda Türkçe okunuş kapalı, kelime meali kelimenin üstüne gelince ya da dokununca çıkıyor",
-          "Renkli tecvit sadeleşti: doğal med artık boyanmıyor, renkler tutarlı"
+          "Renkli tecvit sadeleşti: doğal med artık boyanmıyor, renkler tutarlı",
+          "Renkli tecvitte okunan ya da üstüne gelinen kelime artık yerinden kaymıyor"
         ]
       },
       {

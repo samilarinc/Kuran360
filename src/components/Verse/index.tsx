@@ -110,8 +110,8 @@ const InlineArabicWithHover: React.FC<{
                 style={[wordStyle, isHover && styles.inlineArabicWordHover, activeWord && idx < activeWord.index && styles.recitedWord, activeWord?.index === idx && hiddenWordStyle]}
                 onPress={hasHoverWords && (!CAN_HOVER || (showRoots && segment.root)) ? () => handleWordPress(segment, idx) : undefined}
               >
-                {tajweedRuns && !isHover && !(activeWord && idx <= activeWord.index)
-                  ? <TajweedRuns runs={tajweedRuns[idx]} />
+                {tajweedRuns
+                  ? <TajweedRuns runs={tajweedRuns[idx]} plain={isHover || !!(activeWord && idx <= activeWord.index)} />
                   : segment.arabic}
               </Text>
               {activeWord?.index === idx && (

@@ -1865,7 +1865,8 @@
         "bullets": [
           "The profile page is redesigned: your name on top, your last read verses and saved verses at a glance",
           "On new installs Turkish transliteration is off and a word's meaning shows when you hover or tap it",
-          "Colored tajweed is cleaner: natural madd is no longer painted, so the colors are consistent"
+          "Colored tajweed is cleaner: natural madd is no longer painted, so the colors are consistent",
+          "With colored tajweed, the word being recited or hovered no longer shifts"
         ]
       },
       {
