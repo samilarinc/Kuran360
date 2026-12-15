@@ -87,8 +87,8 @@ export const PHASES: RoadmapPhase[] = [
         number: 5,
         name: { tr: 'Mağazalarda', en: 'In the stores' },
         text: {
-            tr: 'Google Play\'de herkese açık sürüm, sık güncellemeler, yeni mealler ve tefsirler.',
-            en: 'Open to everyone on Google Play, frequent updates, new translations and tafsirs.',
+            tr: 'Google Play\'de herkese açık sürüm, sık güncellemeler, yeni mealler ve tefsirler; üç aylar, Android Auto ve internetsiz dinleme.',
+            en: 'Open to everyone on Google Play, frequent updates, new translations and tafsirs; the three holy months, Android Auto and offline listening.',
         },
         from: '2026-12-01',
         to: '',
@@ -96,6 +96,15 @@ export const PHASES: RoadmapPhase[] = [
 ];
 
 export const PLANS: RoadmapPlan[] = [
+    {
+        status: 'soon',
+        area: 'platform',
+        title: { tr: 'Kuran360 TV', en: 'Kuran360 TV' },
+        detail: {
+            tr: "Android TV uygulaması hazır; Google Play incelemesinde.",
+            en: 'The Android TV app is ready and in Google Play review.',
+        },
+    },
     {
         status: 'soon',
         area: 'platform',
