@@ -1857,6 +1857,12 @@
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
       {
+        "date": "16 Aralık 2026",
+        "bullets": [
+          "Android'de Cuma vaktinde telefon kendiliğinden titreşime alınabiliyor, namazdan sonra sesi geri açılıyor"
+        ]
+      },
+      {
         "date": "14 Aralık 2026",
         "bullets": [
           "Profil sayfası yenilendi: adın üstte, son okuduğun ayetler ve kaydedilenler tek bakışta",
@@ -3224,6 +3230,10 @@
     "errorMessage": "Vakitler yüklenemedi, bildirimler ayarlanamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
     "cumaTitle": "Cuma namazı hatırlatması",
     "cumaBefore": "Hatırlatma zamanı",
+    "cumaSilenceTitle": "Cuma vaktinde sessize al",
+    "cumaSilenceFor": "Sessiz kalma süresi",
+    "cumaSilenceOfferTitle": "Cuma vaktinde telefon titreşime alınsın mı?",
+    "cumaSilenceOfferButton": "Aç",
     "kazaTitle": "Kaza takibi",
     "fastingTitle": "Oruç",
     "ramadanTitle": "Ramazan'da sahur ve iftar bildirimleri",
@@ -3294,6 +3304,7 @@
       "before": "{{minutes}} dk önce",
       "alarmAt": "Alarm {{time}}",
       "cuma": "Cuma {{minutes}} dk önce",
+      "cumaSilence": "Sessiz {{minutes}} dk",
       "off": "Bildirim yok"
     },
     "mySoundsNoteIos": "iPhone bildirim seslerinin yalnızca ilk 30 saniyesini çalar; eklediğiniz ses bu yüzden ilk 30 saniyesiyle kaydedilir.",

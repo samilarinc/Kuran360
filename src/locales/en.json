@@ -1861,6 +1861,12 @@
     "updatesSectionTitle": "Release Notes",
     "updates": [
       {
+        "date": "December 16, 2026",
+        "bullets": [
+          "On Android your phone can switch to vibrate at Friday prayer time and its sound comes back afterwards"
+        ]
+      },
+      {
         "date": "December 14, 2026",
         "bullets": [
           "The profile page is redesigned: your name on top, your last read verses and saved verses at a glance",
@@ -3227,6 +3233,10 @@
     "errorMessage": "Couldn't load the prayer times, so the notifications weren't set. Check your internet connection and try again.",
     "cumaTitle": "Friday prayer reminder",
     "cumaBefore": "Reminder time",
+    "cumaSilenceTitle": "Silence at Friday prayer",
+    "cumaSilenceFor": "Silent for",
+    "cumaSilenceOfferTitle": "Put your phone on vibrate at Friday prayer time?",
+    "cumaSilenceOfferButton": "Turn on",
     "kazaTitle": "Missed prayer tracking",
     "fastingTitle": "Fasting",
     "ramadanTitle": "Suhoor and iftar alerts in Ramadan",
@@ -3297,6 +3307,7 @@
       "before": "{{minutes}} min before",
       "alarmAt": "Alarm {{time}}",
       "cuma": "Friday {{minutes}} min before",
+      "cumaSilence": "Silent {{minutes}} min",
       "off": "No alerts"
     },
     "mySoundsNoteIos": "iPhone plays only the first 30 seconds of a notification sound, so an added sound is saved with its first 30 seconds.",

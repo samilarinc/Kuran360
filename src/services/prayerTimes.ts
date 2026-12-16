@@ -32,6 +32,7 @@ const CACHE_PREFIX = 'prayerTimes.file.';
 const TRAVEL_MODE_KEY = 'prayerTimes.travelMode';
 const TRAVEL_LAST_CHECK_KEY = 'prayerTimes.travelLastCheck';
 const NOTIFICATION_SETTINGS_KEY = 'prayerTimes.notificationSettings';
+const CUMA_SILENCE_OFFERED_KEY = 'prayerTimes.cumaSilenceOffered';
 
 /** Travel mode looks at the location at most this often... */
 export const TRAVEL_CHECK_INTERVAL_MS = 60 * 60 * 1000;
@@ -347,8 +348,8 @@ export interface PrayerNotificationSettings {
     ongoingStyle: OngoingNotificationStyle;
     /** One per prayer, in PRAYER_KEYS order */
     alerts: PrayerAlertSetting[];
-    /** Friday reminder before öğle (Cuma namazı) */
-    cuma: { enabled: boolean; before: number };
+    /** Friday reminder before öğle (Cuma namazı); Android: the phone on vibrate from öğle for `silenceMinutes` */
+    cuma: { enabled: boolean; before: number; silence: boolean; silenceMinutes: number };
     /** "Kıldım" / "Kılmadım" buttons; prayers answered "Kılmadım" go on the kaza list and are reminded the next day */
     kaza: { enabled: boolean };
     /** Sahur (`sahurBefore` minutes before imsak, 0 = off) and iftar alerts: automatic in Ramadan, every day in fasting mode */
@@ -366,6 +367,7 @@ export interface PrayerNotificationSettings {
 /** Choices for the reminder before a prayer time, in minutes (0 = none) */
 export const ALERT_BEFORE_OPTIONS = [0, 5, 10, 15, 30, 45, 60];
 export const CUMA_BEFORE_OPTIONS = [15, 30, 45, 60, 90, 120];
+export const CUMA_SILENCE_OPTIONS = [30, 45, 60, 75, 90];
 export const SAHUR_BEFORE_OPTIONS = [0, 15, 30, 45, 60, 90];
 
 /**
@@ -378,7 +380,7 @@ const DEFAULT_NOTIFICATION_SETTINGS: PrayerNotificationSettings = {
     ongoing: false,
     ongoingStyle: 'simple',
     alerts: PRAYER_KEYS.map(() => ({ atTime: false, before: 0, sound: 'default' })),
-    cuma: { enabled: true, before: 60 },
+    cuma: { enabled: true, before: 60, silence: false, silenceMinutes: 60 },
     kaza: { enabled: false },
     fasting: { ramadan: true, mode: false, sahurBefore: 45 },
     sounds: [],
@@ -421,10 +423,25 @@ export const getNotificationSettings = async (): Promise<PrayerNotificationSetti
 export const saveNotificationSettings = (settings: PrayerNotificationSettings) =>
     AsyncStorage.setItem(NOTIFICATION_SETTINGS_KEY, JSON.stringify(settings));
 
+/** Android: whether to offer Cuma silence, once, on a Friday, to someone who hasn't turned it on */
+export const shouldOfferCumaSilence = async () => {
+    if (Platform.OS !== 'android' || !PrayerNotification || isViewAsActive() || new Date().getDay() !== 5) return false;
+    if (await AsyncStorage.getItem(CUMA_SILENCE_OFFERED_KEY)) return false;
+    return !(await getNotificationSettings()).cuma.silence;
+};
+
+export const markCumaSilenceOffered = () => AsyncStorage.setItem(CUMA_SILENCE_OFFERED_KEY, '1');
+
+export const enableCumaSilence = async () => {
+    const settings = await getNotificationSettings();
+    await saveNotificationSettings({ ...settings, cuma: { ...settings.cuma, silence: true } });
+};
+
 export const hasAnyNotification = (settings: PrayerNotificationSettings) =>
     settings.ongoing ||
     settings.alerts.some(alert => alert.atTime || alert.before > 0) ||
     settings.cuma.enabled ||
+    (settings.cuma.silence && Platform.OS === 'android') ||
     settings.kaza.enabled ||
     settings.fasting.ramadan ||
     settings.fasting.mode ||
@@ -512,7 +529,11 @@ const buildNotificationConfig = (
             ...alert,
             sound: BUILT_IN_SOUNDS.includes(alert.sound) || settings.sounds.some(sound => sound.name === alert.sound) ? alert.sound : 'default',
         })),
-        cuma: settings.cuma,
+        cuma: {
+            enabled: settings.cuma.enabled,
+            before: settings.cuma.before,
+            silence: settings.cuma.silence && Platform.OS === 'android' ? settings.cuma.silenceMinutes : 0,
+        },
         kaza: settings.kaza,
         // Fasting always comes with the iftar alert
         fasting: { ...settings.fasting, iftar: true },
