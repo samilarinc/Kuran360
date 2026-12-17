@@ -1,6 +1,9 @@
 {
   "android": {
-    "runtimes": ["50132f81908b639a401396c958fce98fedc91848"],
+    "runtimes": [
+      "50132f81908b639a401396c958fce98fedc91848",
+      "a8cb30ccb28174d80df7b550aa4b803ac7dcd7b9"
+    ],
     "storeUrl": "market://details?id=com.kuran360"
   }
 }
