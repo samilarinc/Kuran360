@@ -33,12 +33,14 @@
         }
       ],
       "./plugins/withLargeHeap",
-      "./plugins/withDream"
+      "./plugins/withDream",
+      "./plugins/withNoMicrophone"
     ],
     "android": {
       "package": "com.kuran360",
       "blockedPermissions": [
-        "android.permission.ACTIVITY_RECOGNITION"
+        "android.permission.ACTIVITY_RECOGNITION",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "ios": {
