@@ -19,6 +19,10 @@ config.resolver = {
     if (/(^|\/)modules\/prayer-notification$/.test(moduleName)) {
       return { type: 'sourceFile', filePath: path.join(projectRoot, 'src/stubs/prayerNotification.ts') };
     }
+    // No OTA on TV: the shared view-as restart falls back to DevSettings.reload()
+    if (moduleName === 'expo-updates') {
+      return { type: 'sourceFile', filePath: path.join(projectRoot, 'src/stubs/expoUpdates.ts') };
+    }
     // The phone app's '@/' alias points at ../src
     if (moduleName.startsWith('@/')) {
       moduleName = path.join(sharedRoot, 'src', moduleName.slice(2));
