@@ -1,5 +1,6 @@
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useAudioPlayer } from '@/hooks/useAudioPlayer';
+import { useAndroidAutoMirror } from '@/hooks/useAndroidAutoMirror';
 import { Verse as VerseType, AudioState } from '@/types';
 import type { LockScreenCommand } from '@/services/audioPlayer';
 import type { RepeatPlan, RepeatSession } from '@/utils/repeatSequence';
@@ -40,7 +41,8 @@ interface AudioProviderProps {
 }
 
 export const AudioProvider: React.FC<AudioProviderProps> = ({ children }) => {
-    const audioPlayer = useAudioPlayer();
+    // Android Auto's playback shows in (and is controlled from) the same audio state
+    const audioPlayer = useAndroidAutoMirror(useAudioPlayer());
 
     return (
         <AudioContext.Provider value={audioPlayer}>

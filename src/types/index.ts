@@ -48,6 +48,8 @@ export interface AudioState {
    * read when verseKnown, otherwise only the page's first verse.
    */
   page?: { number: number; verseKnown: boolean } | null;
+  /** Set while the audio bar shows Android Auto's playback: its position is estimated, so words are not tracked */
+  fromCar?: boolean;
 }
 
 export interface QuranData {

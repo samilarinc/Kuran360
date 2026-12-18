@@ -45,6 +45,20 @@ export interface AutoCarChanges {
     mode?: AutoPlayMode;
 }
 
+/** What the car is playing: a verse of a surah, playing or paused */
+export interface AutoPlayback {
+    surah: number;
+    verse: number;
+    isPlaying: boolean;
+    /** Milliseconds into the verse when this was sent (not ticking); missing on older builds */
+    position?: number;
+    /** The verse's length in milliseconds; 0 or missing while unknown */
+    duration?: number;
+}
+
+/** Event payload: empty ({}) when the car has nothing queued */
+export type AutoPlaybackEvent = Partial<AutoPlayback>;
+
 interface AndroidAutoModule {
     setState(json: string): Promise<void>;
     /** Stores the translation shown under the verse in the car: { "1": ["verse 1 text", ...], ... } */
@@ -53,6 +67,19 @@ interface AndroidAutoModule {
     takeCarChanges(): string;
     /** True when reciter folders may be absolute URLs; missing on builds that only play from kuran360.com */
     supportsReciterUrls?(): boolean;
+    /** What the car plays now, or null; missing on builds before the phone followed the car */
+    getAutoPlayback?(): AutoPlayback | null;
+    /** Pauses the car's player */
+    pauseAutoPlayback?(): Promise<void>;
+    /** Resumes the car's player */
+    resumeAutoPlayback?(): Promise<void>;
+    /** True while a car is connected: verses started on the phone then play in the car's player */
+    isAutoActive?(): boolean;
+    /** Plays a verse (and its surah on from it) in the car's player */
+    playOnAuto?(surah: number, verse: number): Promise<void>;
+    /** Next (true) or previous verse in the car's queue */
+    skipAutoPlayback?(forward: boolean): Promise<void>;
+    addListener?(event: 'onAutoPlayback', listener: (event: AutoPlaybackEvent) => void): { remove(): void };
 }
 
 /** Android only; null elsewhere */

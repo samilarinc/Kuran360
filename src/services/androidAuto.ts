@@ -6,7 +6,9 @@ import { loadInstalledPacks, withPackTranslations } from '@/services/translation
 import { sqliteHelper } from '@/services/sqliteService';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { KURAN360_COUNTERPART, Reciter, getReciterListName } from '@/constants/reciters';
-import { AndroidAuto, AutoCarChanges, AutoPlayMode, AutoState } from '../../modules/android-auto';
+import { AndroidAuto, AutoCarChanges, AutoPlayback, AutoPlayMode, AutoState } from '../../modules/android-auto';
+
+export type { AutoPlayback };
 
 /**
  * Android Auto (modules/android-auto): the car browses and recites the Quran on its own, from the
@@ -106,4 +108,66 @@ export const takeAndroidAutoChanges = (): AutoCarChanges => {
     } catch {
         return {};
     }
+};
+
+/** What the car plays now (surah, verse, playing or paused), or null; null too on builds without it */
+export const getAndroidAutoPlayback = (): AutoPlayback | null => {
+    if (!isAndroidAutoAvailable || !AndroidAuto?.getAutoPlayback) return null;
+    try {
+        const playback = AndroidAuto.getAutoPlayback();
+        return playback?.surah && playback.verse ? playback : null;
+    } catch {
+        return null;
+    }
+};
+
+/** Calls `listener` whenever what the car plays changes (null: nothing queued); returns the unsubscribe function */
+export const subscribeAndroidAutoPlayback = (listener: (playback: AutoPlayback | null) => void): (() => void) => {
+    if (!isAndroidAutoAvailable || !AndroidAuto?.addListener || !AndroidAuto.getAutoPlayback) return () => { };
+    try {
+        const subscription = AndroidAuto.addListener('onAutoPlayback', event => {
+            listener(event?.surah && event.verse
+                ? { surah: event.surah, verse: event.verse, isPlaying: !!event.isPlaying, position: event.position ?? 0, duration: event.duration ?? 0 }
+                : null);
+        });
+        return () => subscription.remove();
+    } catch {
+        return () => { };
+    }
+};
+
+/** Pauses the car's player (the phone takes over playback) */
+export const pauseAndroidAutoPlayback = () => {
+    if (!isAndroidAutoAvailable || !AndroidAuto?.pauseAutoPlayback) return;
+    AndroidAuto.pauseAutoPlayback().catch(() => { });
+};
+
+/** Resumes the car's player */
+export const resumeAndroidAutoPlayback = () => {
+    if (!isAndroidAutoAvailable || !AndroidAuto?.resumeAutoPlayback) return;
+    AndroidAuto.resumeAutoPlayback().catch(() => { });
+};
+
+/** True while a car is connected to the app (Android Auto): the phone then plays through the car's player */
+export const isAndroidAutoActive = (): boolean => {
+    if (!isAndroidAutoAvailable || !AndroidAuto?.isAutoActive || !AndroidAuto.playOnAuto) return false;
+    try {
+        return AndroidAuto.isAutoActive();
+    } catch {
+        return false;
+    }
+};
+
+/** Plays a verse in the car's player, its surah on from it; false when this build can't */
+export const playOnAndroidAuto = (surah: number, verse: number): boolean => {
+    if (!isAndroidAutoAvailable || !AndroidAuto?.playOnAuto) return false;
+    AndroidAuto.playOnAuto(surah, verse).catch(() => { });
+    return true;
+};
+
+/** Next or previous verse in the car's queue; false when this build can't */
+export const skipAndroidAutoPlayback = (forward: boolean): boolean => {
+    if (!isAndroidAutoAvailable || !AndroidAuto?.skipAutoPlayback) return false;
+    AndroidAuto.skipAutoPlayback(forward).catch(() => { });
+    return true;
 };

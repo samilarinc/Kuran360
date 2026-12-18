@@ -27,7 +27,7 @@ const EXTRAPOLATE_INTERVAL_MS = 40;
 export const useActiveWord = (verse: Verse): ActiveWord | null => {
     const { audioState, subscribeToPosition } = useGlobalAudio();
     const { settings } = useSettings();
-    const isCurrent = audioState.currentVerse?.id === verse.id && settings.wordTrackingEnabled;
+    const isCurrent = audioState.currentVerse?.id === verse.id && settings.wordTrackingEnabled && !audioState.fromCar;
     const [starts, setStarts] = useState<number[] | null>(null);
     const [active, setActive] = useState<Omit<ActiveWord, 'isPlaying'> | null>(null);
 

@@ -1861,6 +1861,15 @@
     "updatesSectionTitle": "Release Notes",
     "updates": [
       {
+        "date": "December 18, 2026",
+        "bullets": [
+          "With Android Auto connected, verses started on the phone play in the car; the verse playing shows on the phone and can be controlled there",
+          "Fixed the app closing while listening with Android Auto connected",
+          "The Android Auto surah list no longer shows the number twice",
+          "The Siyer map no longer flickers while loading on phones"
+        ]
+      },
+      {
         "date": "December 14, 2026",
         "bullets": [
           "The profile page is redesigned: your name on top, your last read verses and saved verses at a glance",

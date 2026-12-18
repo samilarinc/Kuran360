@@ -12,6 +12,43 @@ class AndroidAutoModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("AndroidAuto")
 
+    // What the car plays, on every change of verse or play/pause (and after a setting is picked in the car)
+    Events(PLAYBACK_EVENT)
+
+    OnStartObserving {
+      AutoPlaybackService.playbackListener = { sendEvent(PLAYBACK_EVENT, it) }
+    }
+
+    OnStopObserving {
+      AutoPlaybackService.playbackListener = null
+    }
+
+    /** { surah, verse, isPlaying } of what the car plays, or null */
+    Function("getAutoPlayback") {
+      AutoPlaybackService.currentPlayback()
+    }
+
+    AsyncFunction("pauseAutoPlayback") {
+      AutoPlaybackService.pausePlayback()
+    }
+
+    AsyncFunction("resumeAutoPlayback") {
+      AutoPlaybackService.resumePlayback()
+    }
+
+    /** True while the car is connected: the phone's verse playback then goes to the car's player (playOnAuto) */
+    Function("isAutoActive") {
+      AutoPlaybackService.isCarActive()
+    }
+
+    AsyncFunction("playOnAuto") { surah: Int, verse: Int ->
+      AutoPlaybackService.playOnCar(surah, verse)
+    }
+
+    AsyncFunction("skipAutoPlayback") { forward: Boolean ->
+      AutoPlaybackService.skipVerse(forward)
+    }
+
     AsyncFunction("setState") { json: String ->
       AutoStore.setState(context, json)
       AutoPlaybackService.refresh()
@@ -29,5 +66,9 @@ class AndroidAutoModule : Module() {
     Function("supportsReciterUrls") {
       true
     }
+  }
+
+  companion object {
+    private const val PLAYBACK_EVENT = "onAutoPlayback"
   }
 }

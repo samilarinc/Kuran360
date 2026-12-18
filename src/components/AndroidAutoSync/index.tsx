@@ -3,14 +3,14 @@ import { AppState } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useUserData } from '@/contexts/UserDataContext';
-import { isAndroidAutoAvailable, syncAndroidAutoMeal, syncAndroidAutoState, takeAndroidAutoChanges } from '@/services/androidAuto';
+import { isAndroidAutoAvailable, syncAndroidAutoMeal, syncAndroidAutoState, subscribeAndroidAutoPlayback, takeAndroidAutoChanges } from '@/services/androidAuto';
 
 const MEAL_RETRY_MS = 20000;
 
 /**
  * Keeps Android Auto (modules/android-auto) in step with the app: the reciter, speed, play mode and
  * language are sent when they change, the translation under the verse when the favorite changes, and
- * what was picked in the car is taken over when the app comes to the foreground.
+ * what was picked in the car is taken over when the app comes to the foreground or the car reports a change.
  */
 export const AndroidAutoSync: React.FC = () => {
     const { settings, updateSettings, availableReciters } = useSettings();
@@ -37,7 +37,12 @@ export const AndroidAutoSync: React.FC = () => {
         const subscription = AppState.addEventListener('change', state => {
             if (state === 'active') takeCarChanges();
         });
-        return () => subscription.remove();
+        // The car reports its playback, and a setting picked there, while the app is open too
+        const unsubscribeCar = subscribeAndroidAutoPlayback(() => takeCarChanges());
+        return () => {
+            subscription.remove();
+            unsubscribeCar();
+        };
     }, [selectedReciter, playbackRate, audioPlayMode, availableReciters, bookmarks, t, i18n.language]);
 
     useEffect(() => {

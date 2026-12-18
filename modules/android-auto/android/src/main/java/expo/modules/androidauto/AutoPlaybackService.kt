@@ -47,13 +47,21 @@ class AutoPlaybackService : MediaLibraryService() {
       override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
         refreshCurrentItem()
         parseVerseId(mediaItem?.mediaId)?.let { (surah, verse) -> AutoStore.setLastPosition(this@AutoPlaybackService, surah, verse) }
+        publishPlayback()
+      }
+
+      override fun onIsPlayingChanged(isPlaying: Boolean) {
+        publishPlayback()
       }
 
       override fun onPlaybackStateChanged(playbackState: Int) {
         if (playbackState == Player.STATE_ENDED) playNextSurah()
+        // The duration is known once the verse is ready
+        if (playbackState == Player.STATE_READY) publishPlayback()
       }
     })
-    session = MediaLibrarySession.Builder(this, player, LibraryCallback()).build()
+    // A unique id: expo-audio's lock-screen session uses the default "" and Media3 throws on duplicate ids
+    session = MediaLibrarySession.Builder(this, player, LibraryCallback()).setId("kuran360-auto").build()
     updateButtons()
   }
 
@@ -65,10 +73,28 @@ class AutoPlaybackService : MediaLibraryService() {
 
   override fun onDestroy() {
     instance = null
+    carControllers.clear()
+    carConnected = false
+    lastPlayback = null
+    playbackListener?.invoke(emptyMap())
     session?.release()
     session = null
     player.release()
     super.onDestroy()
+  }
+
+  /** Tells the app (AndroidAutoModule) what the car plays now; runs on the main thread, where the player lives */
+  private fun publishPlayback() {
+    val playback = parseVerseId(player.currentMediaItem?.mediaId)?.let { (surah, verse) ->
+      mapOf(
+        "surah" to surah, "verse" to verse, "isPlaying" to player.isPlaying,
+        // Milliseconds at the time of this change (not ticking); 0 while the duration is unknown
+        "position" to player.currentPosition.coerceAtLeast(0).toDouble(),
+        "duration" to (player.duration.takeIf { it != C.TIME_UNSET && it > 0 }?.toDouble() ?: 0.0),
+      )
+    }
+    lastPlayback = playback
+    playbackListener?.invoke(playback ?: emptyMap())
   }
 
   private fun parseVerseId(id: String?): Pair<Int, Int>? {
@@ -197,7 +223,7 @@ class AutoPlaybackService : MediaLibraryService() {
         add(entry("juz", state.label("juz", "Cüzler"), null, false, gridPlayables = true))
         add(entry("settings", state.label("settings", "Ayarlar"), null, false))
       }
-      "surahs" -> (1..114).map { entry("f:$it", "$it. ${state.surahName(it)}", state.verseCountLabel(AutoStore.VERSE_COUNTS[it - 1]), false, it) }
+      "surahs" -> (1..114).map { entry("f:$it", state.surahName(it), state.verseCountLabel(AutoStore.VERSE_COUNTS[it - 1]), false, it) }
       "recents" -> AutoStore.recentPositions(this@AutoPlaybackService).map { (surah, verse) -> verseEntry(state, surah, verse, showSurah = true) }
       "saved" -> state.bookmarks.take(MAX_SAVED).map { (surah, verse) -> verseEntry(state, surah, verse, showSurah = true) }
       "juz" -> AutoStore.JUZ_STARTS.mapIndexed { i, (surah, verse) ->
@@ -258,6 +284,7 @@ class AutoPlaybackService : MediaLibraryService() {
     }
     applyPlayerSettings()
     refresh()
+    publishPlayback()
     val (surah, verse) = parseVerseId(player.currentMediaItem?.mediaId) ?: AutoStore.lastPosition(this) ?: (1 to 1)
     return surahItems(surah) to verse - 1
   }
@@ -327,10 +354,25 @@ class AutoPlaybackService : MediaLibraryService() {
     applyPlayerSettings()
     refreshCurrentItem()
     refresh()
+    publishPlayback()
+  }
+
+  /** Plays a verse picked on the phone, the way the car plays a verse it picked: its surah, from that verse */
+  private fun playVerse(surah: Int, verse: Int) {
+    val (items, index) = queueFor("v:$surah:$verse") ?: return
+    applyPlayerSettings()
+    player.setMediaItems(items, index, 0)
+    player.prepare()
+    player.play()
   }
 
   private fun notifyChanged() {
     updateButtons()
+    // Speed or play mode changed on the phone: the car's player follows right away
+    if (player.mediaItemCount > 0) {
+      applyPlayerSettings()
+      refreshCurrentItem()
+    }
     val session = session ?: return
     listOf("root", "recents", "saved", "settings", "set:reciter", "set:speed", "set:mode").forEach { session.notifyChildrenChanged(it, Int.MAX_VALUE, null) }
   }
@@ -343,7 +385,16 @@ class AutoPlaybackService : MediaLibraryService() {
         .add(SessionCommand(ACTION_TOGGLE_REPEAT, Bundle.EMPTY))
         .add(SessionCommand(ACTION_CYCLE_SPEED, Bundle.EMPTY))
         .build()
+      if (isCarController(controller)) {
+        carControllers.add(controller.packageName + "#" + controller.uid)
+        carConnected = true
+      }
       return MediaSession.ConnectionResult.AcceptedResultBuilder(session).setAvailableSessionCommands(commands).build()
+    }
+
+    override fun onDisconnected(session: MediaSession, controller: MediaSession.ControllerInfo) {
+      carControllers.remove(controller.packageName + "#" + controller.uid)
+      carConnected = carControllers.isNotEmpty()
     }
 
     override fun onCustomCommand(
@@ -422,9 +473,61 @@ class AutoPlaybackService : MediaLibraryService() {
 
     private var instance: AutoPlaybackService? = null
 
+    /** Android Auto (phone projection) and Android Automotive's media apps */
+    private val CAR_PACKAGES = setOf("com.google.android.projection.gearhead", "com.google.android.carassistant", "com.android.car.media")
+
+    private fun isCarController(controller: MediaSession.ControllerInfo): Boolean =
+      controller.packageName in CAR_PACKAGES || controller.packageName.startsWith("com.android.car.")
+
+    /** Car controllers connected now (package#uid); touched on the main thread only */
+    private val carControllers = HashSet<String>()
+
+    /** A car is connected to the session; read from the expo module queue */
+    @Volatile
+    private var carConnected = false
+
+    /** True while the service runs and a car is connected to it: the phone then plays through the car's player */
+    fun isCarActive(): Boolean = instance != null && carConnected
+
+    private fun onMain(block: AutoPlaybackService.() -> Unit) {
+      android.os.Handler(android.os.Looper.getMainLooper()).post { instance?.block() }
+    }
+
+    /** The phone starts a verse while the car is connected: it plays in the car's player, from that verse on */
+    fun playOnCar(surah: Int, verse: Int) {
+      if (surah !in 1..114 || verse !in 1..AutoStore.VERSE_COUNTS[surah - 1]) return
+      onMain { playVerse(surah, verse) }
+    }
+
+    /** Next or previous verse in the car's queue (the phone's audio bar) */
+    fun skipVerse(forward: Boolean) {
+      onMain { if (forward) player.seekToNextMediaItem() else player.seekToPreviousMediaItem() }
+    }
+
+    /** What the car plays: surah, verse and isPlaying; null when nothing is queued. Written on the main thread. */
+    @Volatile
+    private var lastPlayback: Map<String, Any?>? = null
+
+    /** Set by AndroidAutoModule while JS listens; gets the playback (an empty map when there is none) on every change */
+    @Volatile
+    var playbackListener: ((Map<String, Any?>) -> Unit)? = null
+
+    fun currentPlayback(): Map<String, Any?>? = lastPlayback
+
+    /** The phone starts its own playback: the car's player pauses (on the main thread, where the player lives) */
+    fun pausePlayback() {
+      android.os.Handler(android.os.Looper.getMainLooper()).post { instance?.player?.pause() }
+    }
+
+    /** Play pressed on the phone while it shows what the car plays */
+    fun resumePlayback() {
+      android.os.Handler(android.os.Looper.getMainLooper()).post { instance?.player?.play() }
+    }
+
     /** The app sent a new state: the car's lists are rebuilt */
+    // Called from the expo module queue; Media3 session and player must be touched on the main thread
     fun refresh() {
-      instance?.notifyChanged()
+      android.os.Handler(android.os.Looper.getMainLooper()).post { instance?.notifyChanged() }
     }
   }
 }

@@ -1857,6 +1857,15 @@
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
       {
+        "date": "18 Aralık 2026",
+        "bullets": [
+          "Android Auto bağlıyken telefonda başlatılan ayetler arabada çalıyor; çalan ayet telefonda da görünüyor ve oradan yönetilebiliyor",
+          "Android Auto bağlıyken ses dinlerken uygulamanın kapanması düzeltildi",
+          "Android Auto sure listesinde numara artık iki kez yazmıyor",
+          "Siyer haritası telefonda yüklenirken artık titremiyor"
+        ]
+      },
+      {
         "date": "14 Aralık 2026",
         "bullets": [
           "Profil sayfası yenilendi: adın üstte, son okuduğun ayetler ve kaydedilenler tek bakışta",
