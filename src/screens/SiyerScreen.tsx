@@ -517,7 +517,8 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
         const sheetTop = sheetHeights[Math.min(sheetIndex, sheetHeights.length - 1)];
         return (
             <View style={common.flex1} onLayout={e => setArea(Math.round(e.nativeEvent.layout.height))}>
-                <View style={[styles.phoneMap, { height: Math.max(0, area - sheetTop + RADIUS.lg) }]}>{map}</View>
+                {/* Mounted once the area is measured, so Leaflet never starts in a 0 px box and jumps */}
+                {area > 0 && <View style={[styles.phoneMap, { height: Math.max(0, area - sheetTop + RADIUS.lg) }]}>{map}</View>}
                 {area > 0 && (
                     <SnapSheet
                         heights={sheetHeights}
@@ -526,7 +527,11 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                         // Fully open, the sheet leaves only a strip of map, too little for the controls unless a journey is on
                         above={sheetIndex === SHEET_FULL && !journey ? undefined : player}
                         header={(
-                            <View onLayout={e => setSheetHeader(Math.ceil(e.nativeEvent.layout.height))} style={styles.sheetHeader}>
+                            <View onLayout={e => {
+                                // Ignore sub-pixel jitter so the map above is not resized and redrawn for nothing
+                                const h = Math.ceil(e.nativeEvent.layout.height);
+                                setSheetHeader(prev => (Math.abs(prev - h) > 2 ? h : prev));
+                            }} style={styles.sheetHeader}>
                                 {journey && (
                                     <View style={styles.progress}>
                                         <View style={styles.progressTrack}>

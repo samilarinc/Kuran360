@@ -47,7 +47,7 @@ ${tint ? `.leaflet-tile-pane{filter:${TINTS[tint]}}` : ''}
 // Vector layers are only CSS-scaled while a fly is under way, so markers balloon and shrink back at the end: redraw them each frame instead
 L.SVG.include({_onZoom:function(){this._reset();}});
 function send(m){var s=JSON.stringify(m);if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(s);else window.parent.postMessage({leafletMap:s},'*');}
-var map=L.map('m',{zoomControl:false}).setView([${center.lat},${center.lng}],${zoom});
+var map=L.map('m',{zoomControl:false,fadeAnimation:false}).setView([${center.lat},${center.lng}],${zoom});
 // The "Leaflet" prefix is a courtesy (BSD-2 asks for none); the OpenStreetMap credit stays, as its ODbL requires
 map.attributionControl.setPrefix(false);
 L.tileLayer('https://kuran360.com/tiles/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
