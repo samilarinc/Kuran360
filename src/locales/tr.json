@@ -1857,6 +1857,13 @@
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
       {
+        "date": "21 Aralık 2026",
+        "bullets": [
+          "Ana ekranda her gün bir siyer olayı gösteren \"Günün siyeri\" kartı",
+          "Siyer bölümüne 187 yeni olay eklendi: sahâbe hayatları, inen hükümler, gazveler ve halifeler dönemi"
+        ]
+      },
+      {
         "date": "18 Aralık 2026",
         "bullets": [
           "Android Auto bağlıyken telefonda başlatılan ayetler arabada çalıyor; çalan ayet telefonda da görünüyor ve oradan yönetilebiliyor",
@@ -3566,6 +3573,7 @@
     "source": "TDV İslâm Ansiklopedisi",
     "today": "Bugün siyerde",
     "onThisDay": "Siyerde bu gün",
+    "daily": "Günün siyeri",
     "periods": {
       "origins": "Öncesi: Mekke ve Kureyş",
       "beforeProphethood": "Peygamberlikten önce",
