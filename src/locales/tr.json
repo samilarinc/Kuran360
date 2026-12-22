@@ -619,6 +619,11 @@
     "ready": "Güncelleme hazır",
     "restart": "Yeniden başlat"
   },
+  "readAloud": {
+    "listenTranslation": "Meali dinle",
+    "listenTafsir": "Tefsiri dinle",
+    "stop": "Durdur"
+  },
   "mealReader": {
     "title": "Meal Oku",
     "settings": "Okuma ayarları",
@@ -1860,7 +1865,9 @@
         "date": "22 Aralık 2026",
         "bullets": [
           "Kişisel hatimde bu hızla ne zaman biteceği ve plandan kaç sayfa önde olduğun görünüyor",
-          "Eklediğin şadırvanın ismini sonradan düzenleyebilirsin"
+          "Eklediğin şadırvanın ismini sonradan düzenleyebilirsin",
+          "Web'de Meal Oku ekranında meal sesli okunabiliyor; okunan ayet işaretleniyor ve sayfa bitince sonrakine geçiliyor",
+          "Web'de tefsir ekranında tefsir sesli okunabiliyor"
         ]
       },
       {

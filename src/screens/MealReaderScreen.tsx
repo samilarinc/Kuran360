@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet, Platform } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,8 @@ import { useVerseContextMenu } from '@/components/VerseContextMenu';
 import { TranslationPickerModal, TranslationPickerOption } from '@/components/TranslationPickerModal';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useSettings } from '@/contexts/SettingsContext';
+import { useReadAloud } from '@/hooks/useReadAloud';
+import { translationLanguage } from '@/utils/speechText';
 import { Verse as VerseType } from '@/types';
 import { loadSurah } from '@/data/quranData';
 import { getVerseRangesForPage, TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
@@ -33,6 +35,8 @@ interface Segment {
     isSurahStart: boolean;
     verses: VerseType[];
 }
+
+const verseKey = (surahNumber: number, verseNumber: number) => `meal-verse-${surahNumber}-${verseNumber}`;
 
 interface MealReaderScreenProps {
     navigation: any;
@@ -59,6 +63,8 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
 
     const [segments, setSegments] = useState<Segment[]>([]);
     const [loading, setLoading] = useState(true);
+    // Which page or surah `segments` hold, e.g. "page-12"
+    const [loadedFor, setLoadedFor] = useState('');
     const [pickerVisible, setPickerVisible] = useState(false);
     const [settingsVisible, setSettingsVisible] = useState(false);
     const closeSettings = () => setSettingsVisible(false);
@@ -88,6 +94,7 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
             }
             if (!cancelled) {
                 setSegments(loaded);
+                setLoadedFor(`${mode}-${position}`);
                 setLoading(false);
             }
         };
@@ -96,6 +103,62 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
             cancelled = true;
         };
     }, [mode, position]);
+
+    // Reading the translation aloud, verse by verse; at the end of a page or surah it goes on with the next one
+    const readAloud = useReadAloud();
+    // The page or surah the reading goes on with once it is loaded, e.g. "page-13"
+    const [continueAt, setContinueAt] = useState<string | null>(null);
+    const continueReading = continueAt !== null;
+    const spokenVerses = useMemo(
+        () => segments.flatMap(segment => segment.verses.map(verse => ({ surahNumber: segment.surahNumber, verse }))),
+        [segments],
+    );
+    const speakingKey = readAloud.activeIndex !== null && spokenVerses[readAloud.activeIndex]
+        ? verseKey(spokenVerses[readAloud.activeIndex].surahNumber, spokenVerses[readAloud.activeIndex].verse.number)
+        : null;
+
+    const startReading = () => {
+        readAloud.start(
+            spokenVerses.map(({ verse }) => verse.allTranslations?.[translation] || verse.translation || ''),
+            translationLanguage(translation),
+            () => {
+                if (position < lastPosition) {
+                    setContinueAt(`${mode}-${position + 1}`);
+                    updateSettings(mode === 'page' ? { mealReaderPage: position + 1 } : { mealReaderSurah: position + 1 });
+                }
+            },
+        );
+    };
+
+    useEffect(() => {
+        if (!continueAt || loading || loadedFor !== continueAt) return;
+        setContinueAt(null);
+        startReading();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [continueAt, loading, loadedFor]);
+
+    // The verse being read stays in view (reading aloud is web only, where the ids are element ids)
+    useEffect(() => {
+        if (!speakingKey || Platform.OS !== 'web') return;
+        (globalThis as any).document?.getElementById(speakingKey)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, [speakingKey]);
+
+    const toggleReading = () => {
+        if (readAloud.speaking || continueReading) {
+            setContinueAt(null);
+            readAloud.stop();
+        } else {
+            startReading();
+        }
+    };
+
+    // Another translation or a page turned by hand stops the reading
+    useEffect(() => {
+        if (continueAt === `${mode}-${position}`) return;
+        setContinueAt(null);
+        readAloud.stop();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [translation, mode, position]);
 
     const goTo = (target: number) => {
         const clamped = Math.min(Math.max(target, 1), lastPosition);
@@ -185,7 +248,12 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
                                 {layout === 'flow' ? (
                                     <Text style={textStyle}>
                                         {segment.verses.map(verse => (
-                                            <Text key={verse.number} {...verseMenu.bind(verse)}>
+                                            <Text
+                                                key={verse.number}
+                                                nativeID={verseKey(segment.surahNumber, verse.number)}
+                                                style={speakingKey === verseKey(segment.surahNumber, verse.number) && pageStyles.playingVerse}
+                                                {...verseMenu.bind(verse)}
+                                            >
                                                 <Text style={[styles.inlineNumber, { fontSize: Math.round(fontSize * 0.7) }]}>{verseNumber(verse)}</Text>
                                                 {' '}{verseText(verse)}{' '}
                                             </Text>
@@ -193,7 +261,16 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
                                     </Text>
                                 ) : (
                                     segment.verses.map(verse => (
-                                        <Text key={verse.number} style={[textStyle, styles.verseParagraph]} {...verseMenu.bind(verse)}>
+                                        <Text
+                                            key={verse.number}
+                                            nativeID={verseKey(segment.surahNumber, verse.number)}
+                                            style={[
+                                                textStyle,
+                                                styles.verseParagraph,
+                                                speakingKey === verseKey(segment.surahNumber, verse.number) && pageStyles.playingVerse,
+                                            ]}
+                                            {...verseMenu.bind(verse)}
+                                        >
                                             <Text style={styles.verseNumber}>{verseNumber(verse)}. </Text>
                                             {verseText(verse)}
                                         </Text>
@@ -210,6 +287,12 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
                 onGoTo={goTo}
                 unit={mode}
                 direction="book"
+                play={readAloud.available ? {
+                    playing: readAloud.speaking,
+                    loading: continueReading,
+                    onPress: toggleReading,
+                    labels: { play: t('readAloud.listenTranslation'), stop: t('readAloud.stop') },
+                } : undefined}
                 translationLabel={translation}
                 translationActive
                 onOpenTranslation={() => setPickerVisible(true)}

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, Modal, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronLeft, ChevronRight, Ellipsis, Languages, Maximize2, Minimize2, Pause, Play, SlidersHorizontal, Volume2 } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Ellipsis, Languages, Maximize2, Minimize2, Pause, Play, SlidersHorizontal, Square, Volume2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from '@/components/Scrollable';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -39,6 +39,8 @@ interface MushafPagerProps {
         playing: boolean;
         loading: boolean;
         onPress: () => void;
+        /** For reading other than the page recitation: the button's labels, and while playing it stops (square) instead of pausing */
+        labels?: { play: string; stop: string };
         /** The audio options sheet: a ⋯ button beside play, and a long press on play */
         onOpenOptions?: () => void;
         /** While this page is read: its verse ids in order, and the hairline above becomes its reading progress */
@@ -234,10 +236,14 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
                             onPress={play.onPress}
                             onLongPress={play.onOpenOptions}
                             accessibilityRole="button"
-                            accessibilityLabel={t(play.playing ? 'quranPageScreen.pause' : 'quranPageScreen.playPage')}
+                            accessibilityLabel={play.labels
+                                ? (play.playing ? play.labels.stop : play.labels.play)
+                                : t(play.playing ? 'quranPageScreen.pause' : 'quranPageScreen.playPage')}
                         >
                             {play.loading ? (
                                 <ActivityIndicator size="small" color={theme.headerText} />
+                            ) : play.playing && play.labels ? (
+                                <Square size={16} color={theme.headerText} fill={theme.headerText} />
                             ) : play.playing ? (
                                 <Pause size={18} color={theme.headerText} fill={theme.headerText} />
                             ) : (
