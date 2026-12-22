@@ -217,7 +217,7 @@ service cloud.firestore {
       allow update: if isAdmin() || (isSignedIn()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stats', 'updatedAt'])
         && request.resource.data.updatedAt == request.time
-        && statsFollowRating()))
+        && statsFollowRating())
         // Its creator may rename it
         || (isSignedIn() && resource.data.creatorId == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'updatedAt'])
