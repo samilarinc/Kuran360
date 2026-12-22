@@ -619,6 +619,11 @@
     "ready": "Güncelleme hazır",
     "restart": "Yeniden başlat"
   },
+  "readAloud": {
+    "listenTranslation": "Meali dinle",
+    "listenTafsir": "Tefsiri dinle",
+    "stop": "Durdur"
+  },
   "mealReader": {
     "title": "Meal Oku",
     "settings": "Okuma ayarları",
@@ -1856,6 +1861,13 @@
     "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal, Muhammed Hüseyin (R.A.)'ın âyetlere göre genişletilmiş mealini Arapça metinle birlikte âyet âyet okumanız, kelime kelime incelemeniz ve dinlemeniz için sunuyor; meali başka dillere de çevirmeye devam ediyor. Bu emeği bizimle paylaştıkları için kendilerine çok teşekkür ederiz.\nSite: kuranvemeal.com\nLisans: Yazarın yazılı izniyle kullanılmaktadır.",
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
+      {
+        "date": "22 Aralık 2026",
+        "bullets": [
+          "Web'de Meal Oku ekranında meal sesli okunabiliyor; okunan ayet işaretleniyor ve sayfa bitince sonrakine geçiliyor",
+          "Web'de tefsir ekranında tefsir sesli okunabiliyor"
+        ]
+      },
       {
         "date": "18 Aralık 2026",
         "bullets": [

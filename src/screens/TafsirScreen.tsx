@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, ActivityIndicator, TouchableOpacity, Linking, Platform, StyleSheet } from 'react-native';
 import { FlatList, ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, Play, Square } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { SelectBox } from '@/components/SelectBox';
@@ -15,6 +15,8 @@ import { getSurahsList } from '@/data/quranData';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { SPACING, FONT_SIZES, Theme } from '@/theme';
 import { screenLinkProps } from '@/navigation/webLinks';
+import { useReadAloud } from '@/hooks/useReadAloud';
+import { editionLanguage } from '@/utils/speechText';
 
 interface TafsirScreenProps {
     navigation: any;
@@ -81,6 +83,30 @@ export const TafsirScreen: React.FC<TafsirScreenProps> = ({ navigation, surahNum
         return () => clearTimeout(timer);
     }, [state, targetIndex]);
 
+    // Reading the tafsir aloud block by block, from the verse it was opened at; the block being read is marked
+    const readAloud = useReadAloud();
+    const readFrom = Math.max(targetIndex, 0);
+    const speakingIndex = readAloud.activeIndex === null ? -1 : readFrom + readAloud.activeIndex;
+    const markedIndex = readAloud.speaking ? speakingIndex : targetIndex;
+    const toggleReading = () => {
+        if (readAloud.speaking) readAloud.stop();
+        else readAloud.start(blocks.slice(readFrom).map(b => b.text), editionLanguage(edition));
+    };
+    // Another source or surah stops the reading
+    useEffect(() => {
+        readAloud.stop();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [edition, surahNumber]);
+    // The block being read stays in view
+    useEffect(() => {
+        if (speakingIndex < 0) return;
+        if (Platform.OS === 'web') {
+            (globalThis as any).document?.getElementById(blockId(speakingIndex))?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        } else {
+            listRef.current?.scrollToIndex({ index: speakingIndex, animated: true });
+        }
+    }, [speakingIndex]);
+
     const sourceOptions = useMemo(
         () => TAFSIR_SOURCES.map(s => ({ value: s.id, label: t(`tafsir.sources.${s.id}.name`) })),
         [t],
@@ -98,7 +124,7 @@ export const TafsirScreen: React.FC<TafsirScreenProps> = ({ navigation, surahNum
     };
 
     const renderBlock = ({ item, index }: { item: TafsirBlock; index: number }) => (
-        <View key={`${item.from}-${item.to}`} nativeID={blockId(index)} style={[styles.block, index === targetIndex && styles.blockTarget]}>
+        <View key={`${item.from}-${item.to}`} nativeID={blockId(index)} style={[styles.block, index === markedIndex && styles.blockTarget]}>
             {/* The verse numbers open the verse (the first one of a range) in the surah */}
             <TouchableOpacity
                 style={[common.row, styles.blockVerses]}
@@ -150,6 +176,18 @@ export const TafsirScreen: React.FC<TafsirScreenProps> = ({ navigation, surahNum
                     onChange={id => updateSettings({ tafsirSource: id })}
                 />
                 <SelectBox style={styles.surahPicker} options={surahOptions} value={String(surahNumber)} onChange={selectSurah} />
+                {readAloud.available && state.status === 'done' && blocks.length > 0 && (
+                    <TouchableOpacity
+                        style={styles.listenButton}
+                        onPress={toggleReading}
+                        accessibilityRole="button"
+                        accessibilityLabel={t(readAloud.speaking ? 'readAloud.stop' : 'readAloud.listenTafsir')}
+                    >
+                        {readAloud.speaking
+                            ? <Square size={14} color={theme.headerText} fill={theme.headerText} />
+                            : <Play size={16} color={theme.headerText} fill={theme.headerText} style={styles.listenPlayIcon} />}
+                    </TouchableOpacity>
+                )}
             </View>
 
             {state.status === 'loading' && <ActivityIndicator color={theme.primary} style={common.pLg} />}
@@ -176,6 +214,7 @@ export const TafsirScreen: React.FC<TafsirScreenProps> = ({ navigation, surahNum
                     data={blocks}
                     keyExtractor={item => `${item.from}-${item.to}`}
                     renderItem={renderBlock}
+                    extraData={markedIndex}
                     initialNumToRender={4}
                     windowSize={7}
                     onScrollToIndexFailed={({ index, averageItemLength }) => {
@@ -203,6 +242,19 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
     },
     surahPicker: {
         flex: 2,
+    },
+    listenButton: {
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        backgroundColor: theme.primary,
+        alignItems: 'center',
+        justifyContent: 'center',
+        alignSelf: 'center',
+    },
+    // The play triangle's weight sits left of its box; nudged so it looks centered in the circle
+    listenPlayIcon: {
+        marginLeft: 2,
     },
     content: {
         paddingHorizontal: SPACING.md,
