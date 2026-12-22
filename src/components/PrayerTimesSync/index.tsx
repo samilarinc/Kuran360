@@ -1,11 +1,14 @@
 import { useEffect, useRef } from 'react';
-import { AppState } from 'react-native';
+import { Alert, AppState } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
 import {
     TRAVEL_CHECK_INTERVAL_MS,
     checkTravelLocation,
+    enableCumaSilence,
     findPrayerLocation,
+    markCumaSilenceOffered,
+    shouldOfferCumaSilence,
     syncPrayerNotifications,
 } from '@/services/prayerTimes';
 import { syncVerseWidget } from '@/services/widgets';
@@ -15,6 +18,7 @@ import { syncVerseWidget } from '@/services/widgets';
  * - travel mode: switches the location when the device has moved (at most once an hour)
  * - the notifications (alerts and the ongoing one) and the home screen widgets: re-sent when the
  *   location or language changes, and on every return to the app so a new year's times reach them
+ * - Cuma silence: offered once, on a Friday (Android)
  * - the verse widgets: re-sent when their settings, the favorite translation or the language change, and
  *   on every return to the app (a new verse pool every two weeks, the data once it is downloaded)
  */
@@ -54,6 +58,24 @@ export const PrayerTimesSync: React.FC = () => {
             clearInterval(timer);
         };
     }, [locationId, t, i18n.language]);
+
+    // Asked once on the first Friday: a feature people look for at Cuma time but rarely find in the settings
+    useEffect(() => {
+        shouldOfferCumaSilence().then(offer => {
+            if (!offer) return;
+            markCumaSilenceOffered();
+            Alert.alert(t('prayerNotifications.cumaSilenceOfferTitle'), undefined, [
+                { text: t('prayerNotifications.later'), style: 'cancel' },
+                {
+                    text: t('prayerNotifications.cumaSilenceOfferButton'),
+                    onPress: () => enableCumaSilence()
+                        .then(() => syncPrayerNotifications(findPrayerLocation(locationId), t, i18n.language))
+                        .catch(error => console.warn('Enabling Cuma silence failed:', error)),
+                },
+            ]);
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const { widgetVerseMode, widgetVerseMealOnly, favoriteTranslation } = settings;
     const { surah: fixedSurah, verse: fixedVerse } = settings.widgetFixedVerse;

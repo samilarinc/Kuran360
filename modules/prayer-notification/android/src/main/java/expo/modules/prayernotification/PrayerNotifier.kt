@@ -21,7 +21,7 @@ import java.util.Calendar
 private const val PRAYER_COUNT = 6
 internal const val IMSAK = 0
 internal const val GUNES = 1
-private const val OGLE = 2
+internal const val OGLE = 2
 private const val AKSAM = 4
 
 private const val PREFS = "prayer_notification"
@@ -166,6 +166,8 @@ internal class Config(
   val alertSound: List<String>,
   /** Fridays: remind this many minutes before öğle (0 = off) */
   val cumaBefore: Int,
+  /** Fridays: put the ringer on vibrate from öğle for this many minutes (0 = off), see PrayerCumaSilence */
+  val cumaSilence: Int,
   /** Kaza tracking: "Kıldım" / "Kılmadım" buttons, and a reminder the next day for prayers answered "Kılmadım" */
   val kaza: Boolean,
   /** Sahur (this many minutes before imsak, 0 = off) and iftar reminders, in Ramadan or every day in fasting mode */
@@ -187,7 +189,8 @@ internal class Config(
   val morningAlarm: MorningAlarm?,
 )
 
-private enum class AlertKind { PRAYER, CUMA, SAHUR, IFTAR, KAZA_CHECK, SPECIAL }
+/** CUMA_SILENCE marks the edges of the Cuma silence window: it wakes PrayerCumaSilence and shows nothing. */
+private enum class AlertKind { PRAYER, CUMA, CUMA_SILENCE, SAHUR, IFTAR, KAZA_CHECK, SPECIAL }
 
 /** One scheduled alert, due `at`, about prayer `index` at `time` ("HH:mm") on `date`. */
 private class Alert(
@@ -244,6 +247,7 @@ object PrayerNotifier {
     stopOngoing(context)
     alarmManager(context).cancel(alertIntent(context, null))
     PrayerMorningAlarm.stop(context)
+    PrayerCumaSilence.restore(context)
   }
 
   /** Whether the ongoing notification is on */
@@ -255,8 +259,10 @@ object PrayerNotifier {
       stopOngoing(context)
       alarmManager(context).cancel(alertIntent(context, null))
       PrayerMorningAlarm.schedule(context, null)
+      PrayerCumaSilence.restore(context)
       return
     }
+    PrayerCumaSilence.apply(context, config)
     val notification = if (config.ongoing) currentNotification(context, config) else null
     if (notification == null) {
       // Turned off, or no times stored for today (the year's data ran out); JS sends new ones when the app opens
@@ -385,6 +391,7 @@ object PrayerNotifier {
       alertBefore = IntArray(PRAYER_COUNT) { alerts?.optJSONObject(it)?.optInt("before") ?: 0 },
       alertSound = List(PRAYER_COUNT) { alerts?.optJSONObject(it)?.optString("sound").orEmpty().ifEmpty { "default" } },
       cumaBefore = if (cuma?.optBoolean("enabled") == true) cuma.optInt("before") else 0,
+      cumaSilence = cuma?.optInt("silence")?.coerceIn(0, 180) ?: 0,
       kaza = kaza?.optBoolean("enabled") == true,
       fastingRamadan = fasting?.optBoolean("ramadan") ?: false,
       fastingMode = fasting?.optBoolean("mode") ?: false,
@@ -731,6 +738,11 @@ object PrayerNotifier {
     if (config.cumaBefore > 0 && dayStart.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) {
       result.add(Alert(times[OGLE] - config.cumaBefore * 60_000L, AlertKind.CUMA, OGLE, config.cumaBefore, day.times[OGLE], day.date))
     }
+    if (config.cumaSilence > 0 && dayStart.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) {
+      for (at in listOf(times[OGLE], times[OGLE] + config.cumaSilence * 60_000L)) {
+        result.add(Alert(at, AlertKind.CUMA_SILENCE, OGLE, 0, day.times[OGLE], day.date))
+      }
+    }
     if ((day.ramadan && config.fastingRamadan) || config.fastingMode) {
       if (config.sahurBefore > 0) {
         result.add(Alert(times[IMSAK] - config.sahurBefore * 60_000L, AlertKind.SAHUR, IMSAK, config.sahurBefore, day.times[IMSAK], day.date))
@@ -777,6 +789,8 @@ object PrayerNotifier {
     val config = loadConfig(context) ?: return
     val at = intent.getLongExtra(EXTRA_AT, 0L)
     val now = System.currentTimeMillis()
+    // Before the alerts, so the öğle alert on Friday comes silenced; and even when late, so the sound always comes back
+    PrayerCumaSilence.apply(context, config, now)
     if (now - at < ALERT_MAX_DELAY_MS) {
       for (offset in -1..0) {
         val dayStart = startOfDay(at, offset)
@@ -785,7 +799,7 @@ object PrayerNotifier {
         val due = alertsOf(context, config, dayStart, day).filter { it.at == at }
         // On Fridays the Cuma reminder replaces an öğle reminder set to the same time
         val cuma = due.any { it.kind == AlertKind.CUMA }
-        due.filterNot { cuma && it.kind == AlertKind.PRAYER && it.index == OGLE && it.minutesBefore > 0 }
+        due.filterNot { it.kind == AlertKind.CUMA_SILENCE || (cuma && it.kind == AlertKind.PRAYER && it.index == OGLE && it.minutesBefore > 0) }
           .forEach { showAlert(context, config, it) }
       }
       config.reminders.filter { it.at == at }.forEach { showAlert(context, config, reminderAlert(it)) }
@@ -804,6 +818,7 @@ object PrayerNotifier {
     val (title, notificationId) = when (alert.kind) {
       AlertKind.PRAYER -> (if (alert.minutesBefore > 0) format(texts.alertBefore) else format(texts.alertAt)) to ALERT_NOTIFICATION_ID + alert.index
       AlertKind.CUMA -> format(texts.cuma) to OTHER_NOTIFICATION_ID
+      AlertKind.CUMA_SILENCE -> return // never shown, see onAlert
       AlertKind.SAHUR -> format(texts.sahur) to OTHER_NOTIFICATION_ID + 1
       AlertKind.IFTAR -> format(texts.iftar) to OTHER_NOTIFICATION_ID + 2
       AlertKind.KAZA_CHECK -> format(texts.kaza, texts.kazaLabels[alert.index]) to KAZA_NOTIFICATION_ID + alert.index
