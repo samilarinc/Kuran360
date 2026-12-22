@@ -1,8 +1,9 @@
-• Three holy months: holy nights, khatm plan, fasting calendar, iftar/sahur countdown
-• A page and a shareable greeting card for each holy night
-• Fitra and zakat calculator
-• Personal hatim: read page by page and see your daily target
-• Hatims and main menu redesigned; shortcuts and a Kandil icon
-• Missed prayers tracker for each prayer, the witr and fasting
-• Video notebook: notes and progress for YouTube videos and playlists
-• Free dhikr has no target; reading speed and word card fixes
+• Seerah of the day card; 288 events in the Seerah
+• Rate Mosques: rate and comment on mosques
+• Qibla on the map; tawaf and sa'y drawings for umrah
+• Optional vibrate mode at Friday prayer
+• Android Auto shares playback with the phone; downloads play offline
+• Offline listening: download juz and surahs, on Wi-Fi only if you like
+• Continuous page reading and one-verse mode
+• Khatm forecast, new Hijri calendar and profile
+• Mosque and Crescent app icons

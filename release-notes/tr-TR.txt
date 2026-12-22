@@ -1,8 +1,9 @@
-• Üç aylar: kandil geceleri, hatim planı, oruç takvimi, Ramazan'da iftar/sahur sayacı
-• Her kandile özel sayfa ve paylaşılabilir tebrik kartı
-• Fitre ve zekât hesaplayıcı
-• Şahsi hatim: sayfa sayfa oku, günlük hedefini gör
-• Hatimler ve ana menü yeni görünümde; kısayollar ve Kandil simgesi
-• Kaza takibi: her vakit, vitir ve oruç için
-• Video defteri: YouTube videoları ve playlist'leri için notlar, kaldığın yer, ilerleme
-• Serbest zikirmatik hedefsiz; okuma hızı ve kelime meali düzeltmeleri
+• Günün siyeri kartı; Siyer'de 288 olay
+• Cami Değerlendir: camileri puanla, yorum yaz
+• Kıble artık haritada da; umrede tavaf ve sa'y çizimleri
+• Cuma vaktinde telefonu titreşime alma (istersen)
+• Android Auto telefonla ortak çalıyor, indirilen ayetler internetsiz
+• Çevrimdışı dinleme: cüz ve sure indir, istersen yalnızca Wi-Fi'da
+• Kesintisiz sayfa okuması ve tek ayet modu
+• Hatim tahmini, yeni Hicri takvim ve profil
+• Cami ve Hilal simgeleri
