@@ -40,7 +40,8 @@
     "deleteReportConfirm": "This report will be deleted. The reported content stays as it is.",
     "type": {
       "hatim": "Hatim",
-      "sadirvan": "Ablution fountain"
+      "sadirvan": "Ablution fountain",
+      "mosqueComment": "Mosque comment"
     },
     "delete": "Delete",
     "cancel": "Cancel",
@@ -1764,6 +1765,7 @@
       "quranPage": "Page View",
       "mealReader": "Read Translation",
       "sadirvan": "Ablution Fountains",
+      "mosqueReviews": "Rate Mosques",
       "settings": "Settings",
       "profile": "Profile",
       "hatim": "Hatims",
@@ -1871,7 +1873,8 @@
           "Personal khatms show when you will finish at your pace and how many pages ahead of plan you are",
           "You can now edit the name of a şadırvan you added",
           "On the web, the translation reader can read the translation aloud, marking the verse being read and going on to the next page",
-          "On the web, the tafsir screen can read the tafsir aloud"
+          "On the web, the tafsir screen can read the tafsir aloud",
+          "Rate Mosques: rate the khutbah, sermons, recitation and cleanliness of mosques near you and leave a short comment"
         ]
       },
       {
@@ -3672,9 +3675,59 @@
     "menuMessage": "You can report inappropriate content to us, or block whoever added it to stop seeing their fountains.",
     "blockCreator": "Block whoever added it"
   },
+  "mosqueReviews": {
+    "title": "Rate Mosques",
+    "list": "List",
+    "map": "Map",
+    "empty": "No mosques found nearby",
+    "locationDenied": "Location permission not granted",
+    "loadError": "Couldn't load mosques",
+    "retry": "Try again",
+    "openSettings": "Open settings",
+    "noRatings": "No reviews yet",
+    "ratingValue": "Rating {{value}}",
+    "ratingCount_one": "{{count}} review",
+    "ratingCount": "{{count}} reviews",
+    "criteria": {
+      "khutbah": "Friday khutbah",
+      "sermon": "Sermons (vaaz)",
+      "recitation": "Recitation",
+      "cleanliness": "Cleanliness"
+    },
+    "features": {
+      "women": "Women's section",
+      "wudu": "Ablution area",
+      "parking": "Parking",
+      "accessible": "Wheelchair access"
+    },
+    "yes": "Yes",
+    "no": "No",
+    "unknown": "Don't know",
+    "rate": "Review",
+    "updateRating": "Update your review",
+    "save": "Save",
+    "saveError": "Couldn't save the review",
+    "limitError": "You've reached today's review limit",
+    "tooSoonError": "Wait a moment and try again",
+    "comment": "Comment",
+    "commentPlaceholder": "A short comment (optional)",
+    "comments": "Comments",
+    "yourComment": "Your comment",
+    "directions": "Directions",
+    "notFound": "Mosque not found",
+    "cancel": "Cancel",
+    "signIn": "Sign in",
+    "signInRequired": "Sign in to review mosques.",
+    "commentMenuTitle": "This comment",
+    "commentMenuMessage": "You can report an inappropriate comment to us, or block its author to stop seeing their comments.",
+    "blockAuthor": "Block the author",
+    "deleteComment": "Delete comment",
+    "deleteCommentConfirm": "This comment will be deleted for everyone.",
+    "deleteError": "Couldn't delete the comment"
+  },
   "moderation": {
     "rulesTitle": "Community rules",
-    "rulesMessage": "Public hatims and added ablution fountains are visible to all users. Insults, hate speech, sexual, misleading or offensive content is not allowed. Content that breaks these rules is removed and its owner's account may be closed.",
+    "rulesMessage": "Public hatims, added ablution fountains and mosque comments are visible to all users. Insults, hate speech, sexual, misleading or offensive content is not allowed, nor are comments targeting individuals. Content that breaks these rules is removed and its owner's account may be closed.",
     "rulesAccept": "I agree",
     "report": "Report",
     "menuTitle": "This hatim",

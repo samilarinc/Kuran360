@@ -1,0 +1,89 @@
+import * as Location from 'expo-location';
+import { distanceBetween } from 'geofire-common';
+
+/**
+ * Location helpers shared by the place features (şadırvans, mosque reviews): the device's position, distances,
+ * mosques from OpenStreetMap and directions links.
+ */
+
+export interface LinkedMosque {
+    name: string;
+    osmId: string;
+}
+
+export interface NearbyMosque extends LinkedMosque {
+    lat: number;
+    lng: number;
+    distanceM: number;
+}
+
+/** Mosques this close to the point are listed by default (a şadırvan's pin) */
+const MOSQUE_RADIUS_M = 300;
+const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
+
+/**
+ * The device's position, asking for permission when needed; null when it is refused.
+ * Precise is for pinning a new place; otherwise a recent known position will do.
+ */
+export const getCurrentPoint = async (precise = false): Promise<{ lat: number; lng: number } | null> => {
+    const { status } = await Location.requestForegroundPermissionsAsync();
+    if (status !== 'granted') return null;
+    const known = precise ? null : await Location.getLastKnownPositionAsync({ maxAge: 2 * 60 * 1000 }).catch(() => null);
+    const position = known ?? await Location.getCurrentPositionAsync({ accuracy: precise ? Location.Accuracy.High : Location.Accuracy.Balanced });
+    return { lat: position.coords.latitude, lng: position.coords.longitude };
+};
+
+/** Distance in meters */
+export const distanceM = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) =>
+    distanceBetween([a.lat, a.lng], [b.lat, b.lng]) * 1000;
+
+const runOverpass = async (overpass: string): Promise<any[]> => {
+    const response = await fetch(OVERPASS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `data=${encodeURIComponent(overpass)}`,
+    });
+    if (!response.ok) throw new Error(`overpass ${response.status}`);
+    const json = await response.json();
+    return json.elements ?? [];
+};
+
+/** A named mosque from an Overpass element, or null when it has no name or position */
+const toMosque = (element: any): (LinkedMosque & { lat: number; lng: number }) | null => {
+    const name: string | undefined = element.tags?.name ?? element.tags?.['name:tr'];
+    const lat = element.lat ?? element.center?.lat;
+    const lng = element.lon ?? element.center?.lon;
+    if (!name || typeof lat !== 'number' || typeof lng !== 'number') return null;
+    return { name: name.slice(0, 120), osmId: `${element.type}/${element.id}`, lat, lng };
+};
+
+/** Named mosques near the point from OpenStreetMap, nearest first */
+export const fetchNearbyMosques = async (point: { lat: number; lng: number }, radiusM = MOSQUE_RADIUS_M, max = 30): Promise<NearbyMosque[]> => {
+    const elements = await runOverpass(
+        `[out:json][timeout:15];nwr(around:${Math.round(radiusM)},${point.lat},${point.lng})["amenity"="place_of_worship"]["religion"="muslim"];out center ${max};`,
+    );
+    const mosques: NearbyMosque[] = [];
+    for (const element of elements) {
+        const mosque = toMosque(element);
+        if (mosque) mosques.push({ ...mosque, distanceM: distanceM(point, mosque) });
+    }
+    return mosques.sort((a, b) => a.distanceM - b.distanceM);
+};
+
+/** One mosque by its OpenStreetMap id ("node/123", "way/45"); null when it is gone or isn't a named mosque */
+export const fetchMosqueByOsmId = async (osmId: string): Promise<(LinkedMosque & { lat: number; lng: number }) | null> => {
+    const match = osmId.match(/^(node|way|relation)\/(\d+)$/);
+    if (!match) return null;
+    const elements = await runOverpass(`[out:json][timeout:10];${match[1]}(${match[2]});out center 1;`);
+    return elements.length ? toMosque(elements[0]) : null;
+};
+
+/** A link that opens directions to the point in the device's maps */
+export const directionsUrl = (point: { lat: number; lng: number }) =>
+    `https://www.google.com/maps/dir/?api=1&destination=${point.lat},${point.lng}`;
+
+/** "350 m" or "2,4 km" */
+export const formatDistance = (meters: number, locale: string) =>
+    meters < 1000
+        ? `${Math.round(meters / 10) * 10} m`
+        : `${(meters / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} km`;

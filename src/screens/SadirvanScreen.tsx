@@ -16,7 +16,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { acceptCommunityRules, getBlockedUsers, hasAcceptedCommunityRules } from '@/services/moderation';
 import { fetchNearby, getCurrentPoint, Sadirvan } from '@/services/sadirvan';
-import { RADIUS, SPACING, Theme } from '@/theme';
+import { SPACING, Theme } from '@/theme';
 
 type View_ = 'list' | 'map';
 
@@ -184,7 +184,7 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
                         item={item}
                         locale={locale}
                         onPress={() => openDetail(item.id)}
-                        style={[styles.cell, index === 0 && styles.cellFirst, index === items.length - 1 && styles.cellLast]}
+                        style={[common.listCardCell, index === 0 && common.listCardCellFirst, index === items.length - 1 && common.listCardCellLast]}
                     />
                 )}
                 ListEmptyComponent={
@@ -238,7 +238,7 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
     );
 };
 
-const createStyles = (theme: Theme, _common: CommonStyles) =>
+const createStyles = (_theme: Theme, _common: CommonStyles) =>
     StyleSheet.create({
         toolbar: {
             marginHorizontal: SPACING.lg,
@@ -257,23 +257,5 @@ const createStyles = (theme: Theme, _common: CommonStyles) =>
         // Close under the list / map switch
         list: {
             paddingTop: SPACING.sm,
-        },
-        // The rows read as one card: side borders on every row, hairlines between them, the card's ends on the first and last
-        cell: {
-            backgroundColor: theme.cardBackground,
-            borderColor: theme.border,
-            borderLeftWidth: 1,
-            borderRightWidth: 1,
-            borderTopWidth: StyleSheet.hairlineWidth,
-        },
-        cellFirst: {
-            borderTopWidth: 1,
-            borderTopLeftRadius: RADIUS.lg,
-            borderTopRightRadius: RADIUS.lg,
-        },
-        cellLast: {
-            borderBottomWidth: 1,
-            borderBottomLeftRadius: RADIUS.lg,
-            borderBottomRightRadius: RADIUS.lg,
         },
     });

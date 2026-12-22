@@ -439,6 +439,26 @@ export const createCommonStyles = (theme: Theme) => {
         fabClearance: {
             paddingBottom: 96,
         },
+
+        // Rows of a list that read as one card: side borders on every row, hairlines between them, the card's ends on
+        // the first and last (pass index === 0 / index === length - 1)
+        listCardCell: {
+            backgroundColor: theme.cardBackground,
+            borderColor: theme.border,
+            borderLeftWidth: 1,
+            borderRightWidth: 1,
+            borderTopWidth: StyleSheet.hairlineWidth,
+        },
+        listCardCellFirst: {
+            borderTopWidth: 1,
+            borderTopLeftRadius: RADIUS.lg,
+            borderTopRightRadius: RADIUS.lg,
+        },
+        listCardCellLast: {
+            borderBottomWidth: 1,
+            borderBottomLeftRadius: RADIUS.lg,
+            borderBottomRightRadius: RADIUS.lg,
+        },
     });
 };
 

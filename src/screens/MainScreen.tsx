@@ -36,7 +36,7 @@ const hasSpeech = HAS_SPEECH;
 let dataUpdatePromptShown = false;
 
 interface MainScreenProps {
-    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'Kandil' | 'PrayerTimes' | 'QuranPage' | 'MealReader' | 'Sadirvan' | 'Siyer' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Talks', params?: any) => void;
+    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'Kandil' | 'PrayerTimes' | 'QuranPage' | 'MealReader' | 'Sadirvan' | 'MosqueReviews' | 'Siyer' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Talks', params?: any) => void;
 }
 
 export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
@@ -101,7 +101,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
         {
             // Prayer and its times, and the pilgrimage
             title: t('mainScreen.sections.worship'),
-            items: [tile('prayer-times'), tile('qibla'), tile('sadirvan'), tile('kaza'), tile('hijri-calendar'), tile('umrah'), tile('zakat')],
+            items: [tile('prayer-times'), tile('qibla'), tile('sadirvan'), tile('mosque-reviews'), tile('kaza'), tile('hijri-calendar'), tile('umrah'), tile('zakat')],
         },
         {
             title: t('mainScreen.sections.duaZikir'),
