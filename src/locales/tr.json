@@ -1857,6 +1857,12 @@
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
       {
+        "date": "22 Aralık 2026",
+        "bullets": [
+          "Eklediğin şadırvanın ismini sonradan düzenleyebilirsin"
+        ]
+      },
+      {
         "date": "18 Aralık 2026",
         "bullets": [
           "Android Auto bağlıyken telefonda başlatılan ayetler arabada çalıyor; çalan ayet telefonda da görünüyor ve oradan yönetilebiliyor",
@@ -3624,6 +3630,8 @@
     "delete": "Sil",
     "deleteConfirm": "Bu şadırvan herkes için silinecek.",
     "deleteError": "Şadırvan silinemedi",
+    "rename": "İsmi düzenle",
+    "renameError": "İsim kaydedilemedi",
     "notFound": "Şadırvan bulunamadı",
     "cancel": "Vazgeç",
     "signIn": "Giriş yap",

@@ -217,7 +217,12 @@ service cloud.firestore {
       allow update: if isAdmin() || (isSignedIn()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stats', 'updatedAt'])
         && request.resource.data.updatedAt == request.time
-        && statsFollowRating());
+        && statsFollowRating()))
+        // Its creator may rename it
+        || (isSignedIn() && resource.data.creatorId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'updatedAt'])
+          && isShortString(request.resource.data.name, 80)
+          && request.resource.data.updatedAt == request.time);
       allow delete: if isSignedIn() && (resource.data.creatorId == request.auth.uid || isAdmin());
 
       // One rating per user, changed at most every 10 seconds, always together with the şadırvan's sums

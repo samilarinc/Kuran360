@@ -1,6 +1,6 @@
 import {
     collection, deleteDoc, doc, endAt, getDoc, getDocs, limit, orderBy, query, runTransaction, serverTimestamp, startAt, Timestamp,
-    writeBatch,
+    updateDoc, writeBatch,
 } from '@/services/firestore';
 import * as Location from 'expo-location';
 import { distanceBetween, geohashForLocation, geohashQueryBounds } from 'geofire-common';
@@ -160,6 +160,10 @@ export const rateSadirvan = (id: string, uid: string, rating: SadirvanRating) =>
         transaction.set(ratingRef, { ...ratingDocument(rating), updatedAt: serverTimestamp() });
         transaction.update(ref, { stats: next, updatedAt: serverTimestamp() });
     });
+
+/** Renames a şadırvan (its creator or the admin) */
+export const renameSadirvan = (id: string, name: string) =>
+    updateDoc(doc(db, COLLECTION, id), { name: name.trim().slice(0, MAX_NAME_LENGTH), updatedAt: serverTimestamp() });
 
 /** Deletes a şadırvan and its ratings (its creator or the admin) */
 export const deleteSadirvan = async (id: string) => {

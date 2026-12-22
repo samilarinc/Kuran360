@@ -9,6 +9,7 @@ import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
 import { LeafletMap } from '@/components/LeafletMap';
 import { SadirvanRateSheet } from '@/components/SadirvanRateSheet';
+import { SadirvanRenameModal } from '@/components/SadirvanRenameModal';
 import { StarRating } from '@/components/StarRating';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
@@ -16,7 +17,7 @@ import { isAdminUid } from '@/constants/admin';
 import { blockUser, reportContent } from '@/services/moderation';
 import {
     average, deleteSadirvan, directionsUrl, FEATURES, featureVerdict, fetchMyRating, fetchSadirvan, overallAverage, rateSadirvan,
-    Sadirvan, SadirvanRating, STAR_CRITERIA,
+    renameSadirvan, Sadirvan, SadirvanRating, STAR_CRITERIA,
 } from '@/services/sadirvan';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 
@@ -39,6 +40,8 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
     const [loading, setLoading] = useState(true);
     const [sheetVisible, setSheetVisible] = useState(false);
     const [saving, setSaving] = useState(false);
+    const [renameVisible, setRenameVisible] = useState(false);
+    const [renaming, setRenaming] = useState(false);
 
     const load = useCallback(async () => {
         try {
@@ -90,6 +93,20 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
             Alert.alert(t('sadirvan.rate'), t('sadirvan.rateError'));
         } finally {
             setSaving(false);
+        }
+    };
+
+    const rename = async (name: string) => {
+        setRenaming(true);
+        try {
+            await renameSadirvan(sadirvanId, name);
+            setRenameVisible(false);
+            await load();
+        } catch (e) {
+            console.error('Error renaming şadırvan:', e);
+            Alert.alert(t('sadirvan.rename'), t('sadirvan.renameError'));
+        } finally {
+            setRenaming(false);
         }
     };
 
@@ -229,12 +246,14 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
                         icon={<Navigation size={16} color={theme.headerText} />}
                     />
                     <AppButton title={t(myRating ? 'sadirvan.updateRating' : 'sadirvan.rate')} onPress={openRating} variant="outline" />
+                    {canDelete && <AppButton title={t('sadirvan.rename')} onPress={() => setRenameVisible(true)} variant="ghost" size="small" />}
                     {canDelete && <AppButton title={t('sadirvan.delete')} onPress={remove} variant="danger" size="small" />}
                     {!isCreator && <AppButton title={t('moderation.report')} onPress={openReportMenu} variant="ghost" size="small" />}
                 </View>
             </ScrollView>
 
             <SadirvanRateSheet visible={sheetVisible} initial={myRating} saving={saving} onClose={() => setSheetVisible(false)} onSave={save} />
+            <SadirvanRenameModal visible={renameVisible} name={sadirvan.name} saving={renaming} onClose={() => setRenameVisible(false)} onSave={rename} />
         </SafeAreaView>
     );
 };

@@ -1861,6 +1861,12 @@
     "updatesSectionTitle": "Release Notes",
     "updates": [
       {
+        "date": "December 22, 2026",
+        "bullets": [
+          "You can now edit the name of a şadırvan you added"
+        ]
+      },
+      {
         "date": "December 18, 2026",
         "bullets": [
           "With Android Auto connected, verses started on the phone play in the car; the verse playing shows on the phone and can be controlled there",
@@ -3629,6 +3635,8 @@
     "delete": "Delete",
     "deleteConfirm": "This fountain will be deleted for everyone.",
     "deleteError": "Couldn't delete the fountain",
+    "rename": "Edit name",
+    "renameError": "Couldn't save the name",
     "notFound": "Fountain not found",
     "cancel": "Cancel",
     "signIn": "Sign in",
