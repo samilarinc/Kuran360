@@ -1,4 +1,4 @@
-const KAABA = { latitude: 21.422487, longitude: 39.826206 };
+export const KAABA = { latitude: 21.422487, longitude: 39.826206 };
 const EARTH_RADIUS_KM = 6371;
 
 const toRad = (deg: number) => (deg * Math.PI) / 180;
@@ -31,6 +31,28 @@ export const getDistanceKm = (
         Math.sin(dPhi / 2) ** 2 +
         Math.cos(toRad(from.latitude)) * Math.cos(toRad(to.latitude)) * Math.sin(dLambda / 2) ** 2;
     return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(a));
+};
+
+/**
+ * Points along the great circle from a point to the Kaaba, closest together near the start so the line leaves in the
+ * true qibla direction. Longitudes run on past ±180 rather than jumping, as a map line needs.
+ */
+export const getQiblaPath = (latitude: number, longitude: number, steps = 64) => {
+    const distance = getKaabaDistanceKm(latitude, longitude) / EARTH_RADIUS_KM;
+    if (distance === 0) return [{ lat: latitude, lng: longitude }];
+    const phi = toRad(latitude);
+    const bearing = toRad(getQiblaBearing(latitude, longitude));
+    let lng = longitude;
+    return Array.from({ length: steps + 1 }, (_, i) => {
+        const d = distance * (i / steps) ** 2;
+        const lat = Math.asin(Math.sin(phi) * Math.cos(d) + Math.cos(phi) * Math.sin(d) * Math.cos(bearing));
+        const raw = longitude + toDeg(Math.atan2(
+            Math.sin(bearing) * Math.sin(d) * Math.cos(phi),
+            Math.cos(d) - Math.sin(phi) * Math.sin(lat),
+        ));
+        lng += shortestAngleDelta(lng, raw);
+        return { lat: toDeg(lat), lng };
+    });
 };
 
 /** Great-circle distance from a point to the Kaaba, in kilometres. */

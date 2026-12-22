@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Platform } from 'react-native';
 import { HijriPalette } from '@/utils/hijriRing';
+import { MoonShadow } from '@/components/MoonShadow';
 
 interface HijriMoonDiskProps {
     r: number;
@@ -11,7 +12,6 @@ interface HijriMoonDiskProps {
 }
 
 export const HijriMoonDisk: React.FC<HijriMoonDiskProps> = ({ r, phase, P, glow, dim }) => {
-    const shadowX = (phase.wax ? -1 : 1) * phase.illum * r * 2;
     const web = Platform.OS === 'web';
     return (
         <View style={[
@@ -32,10 +32,10 @@ export const HijriMoonDisk: React.FC<HijriMoonDiskProps> = ({ r, phase, P, glow,
             <View style={{ position: 'absolute', left: '50%', top: '22%', width: '14%', height: '12%', borderRadius: 99, backgroundColor: 'rgba(78,64,40,0.10)' }} />
             <View style={{ position: 'absolute', left: '26%', top: '50%', width: '24%', height: '19%', borderRadius: 99, backgroundColor: 'rgba(78,64,40,0.12)' }} />
             <View style={{ position: 'absolute', left: '60%', top: '56%', width: '11%', height: '9%', borderRadius: 99, backgroundColor: 'rgba(78,64,40,0.09)' }} />
-            <View style={[
-                { position: 'absolute', width: r * 2, height: r * 2, borderRadius: r, backgroundColor: P.moonDark, transform: [{ translateX: shadowX }] },
-                web ? ({ filter: 'blur(1.5px)' } as any) : {},
-            ]} />
+            {/* Centred by the wrapper, as the shadow is larger than the disc */}
+            <View style={{ position: 'absolute', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}>
+                <MoonShadow r={r} phase={phase} color={P.moonDark} blur={1.5} />
+            </View>
         </View>
     );
 };

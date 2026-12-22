@@ -9,8 +9,7 @@ interface DayGeometry {
     d: number;
     lx: number;
     ly: number;
-    shadowX: number;
-    illum: number;
+    phase: { illum: number; wax: boolean };
 }
 
 /** A gilded stretch of the ring between two days, e.g. from today to the next special day */
@@ -134,7 +133,7 @@ export const HijriCarousel: React.FC<HijriCarouselProps> = ({
                                         <Text numberOfLines={1} style={{ color: P.gold, fontSize: labelFont, fontFamily: RING_FONT.latinBold }}>{arc?.label}</Text>
                                     </Animated.View>
                                 )}
-                                {days.map(({ d, lx, ly, shadowX, illum }) => {
+                                {days.map(({ d, lx, ly, phase }) => {
                                     const dayIsToday = isDayToday(d);
                                     const isSel = d === selDay;
                                     const dayHasEvent = hasEvent(d);
@@ -147,10 +146,9 @@ export const HijriCarousel: React.FC<HijriCarouselProps> = ({
                                             gx={outerR + lx}
                                             gy={outerR + ly}
                                             r={r}
-                                            shadowX={shadowX}
+                                            phase={phase}
                                             isSel={isSel}
                                             isToday={dayIsToday}
-                                            centerBright={illum >= 0.5}
                                             hasEvent={dayHasEvent}
                                             hasNote={hasNote(d)}
                                             a11yLabel={dayA11yLabel(d)}

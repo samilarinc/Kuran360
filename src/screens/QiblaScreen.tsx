@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { View, Text, Platform, useWindowDimensions } from 'react-native';
+import { View, Text, TouchableOpacity, Platform, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import * as Location from 'expo-location';
 import Svg, { Circle, Line, Rect, Polygon, G, Text as SvgText } from 'react-native-svg';
@@ -8,14 +8,19 @@ import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
+import { LeafletMap, MAP_AVAILABLE } from '@/components/LeafletMap';
+import { LocateButton } from '@/components/LocateButton';
 import { useCompassHeading } from '@/hooks/useCompassHeading';
-import { getQiblaBearing, getKaabaDistanceKm, shortestAngleDelta } from '@/utils/qibla';
+import { getQiblaBearing, getKaabaDistanceKm, getQiblaPath, shortestAngleDelta } from '@/utils/qibla';
 import { createStyles } from './QiblaScreen.styles';
 
 const ALIGNED_TOLERANCE_DEG = 3;
 const MAX_COMPASS_SIZE = 320;
 const NEAR_KAABA_KM = 1.5;
 
+const MAP_ZOOM = 16;
+
+type QiblaView = 'compass' | 'map';
 type LocationState = 'loading' | 'denied' | 'error' | 'ready';
 
 // iOS Safari only hands out orientation data after a tap
@@ -31,6 +36,10 @@ export const QiblaScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     const { heading, status: compassStatus, needsCalibration, start: startCompass } = useCompassHeading();
     const [locationState, setLocationState] = useState<LocationState>('loading');
     const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+
+    const [chosenView, setChosenView] = useState<QiblaView | null>(null);
+    // Bumped by the locate button to bring the map back to the user
+    const [recenter, setRecenter] = useState(0);
 
     const locate = useCallback(async () => {
         setLocationState('loading');
@@ -50,6 +59,18 @@ export const QiblaScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
         }
     }, [startCompass]);
 
+    // Refreshes the position in place: the map stays open while it looks
+    const relocate = async () => {
+        try {
+            const { coords: now } = await Location.getCurrentPositionAsync({});
+            setCoords({ latitude: now.latitude, longitude: now.longitude });
+            setRecenter(n => n + 1);
+            return true;
+        } catch {
+            return false;
+        }
+    };
+
     useEffect(() => {
         locate();
     }, [locate]);
@@ -62,6 +83,15 @@ export const QiblaScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
         () => (coords ? getKaabaDistanceKm(coords.latitude, coords.longitude) : null),
         [coords],
     );
+
+    const here = useMemo(() => (coords ? { lat: coords.latitude, lng: coords.longitude } : null), [coords]);
+    const path = useMemo(() => (coords ? getQiblaPath(coords.latitude, coords.longitude) : []), [coords]);
+    const kaaba = useMemo(
+        () => (path.length ? [{ id: 'kaaba', label: t('qiblaScreen.kaaba'), selected: true, ...path[path.length - 1] }] : []),
+        [path, t],
+    );
+    // Without a compass sensor the map is what helps, so it opens first there
+    const view: QiblaView = !MAP_AVAILABLE ? 'compass' : chosenView ?? (compassStatus === 'unsupported' ? 'map' : 'compass');
 
     const compassSize = Math.min(width - 64, MAX_COMPASS_SIZE);
     const isAligned =
@@ -170,7 +200,7 @@ export const QiblaScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                 onHomePress={() => navigation.navigate('Main')}
             />
 
-            <ScrollView contentContainerStyle={common.pMd}>
+            <View style={[common.pMd, common.gapMd]}>
                 {bearing !== null && distanceKm !== null && locationState === 'ready' && (
                     <View style={styles.infoCard}>
                         <Text style={styles.infoTitle}>
@@ -188,10 +218,46 @@ export const QiblaScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                     </View>
                 )}
 
-                {showDial && bearing !== null && renderDial(bearing)}
+                {showDial && MAP_AVAILABLE && (
+                    <View style={common.segmented} accessibilityRole="radiogroup">
+                        {(['compass', 'map'] as QiblaView[]).map(option => {
+                            const selected = view === option;
+                            return (
+                                <TouchableOpacity
+                                    key={option}
+                                    style={[common.segment, selected && common.segmentActive]}
+                                    onPress={() => setChosenView(option)}
+                                    accessibilityRole="radio"
+                                    accessibilityState={{ selected }}
+                                >
+                                    <Text style={[common.segmentText, selected && common.segmentTextActive]}>{t(`qiblaScreen.${option}`)}</Text>
+                                    {selected && <View style={common.segmentGilding} />}
+                                </TouchableOpacity>
+                            );
+                        })}
+                    </View>
+                )}
+            </View>
 
-                {renderStatus()}
-            </ScrollView>
+            {showDial && view === 'map' && here ? (
+                <View style={common.flex1}>
+                    <LeafletMap
+                        center={here}
+                        recenter={recenter}
+                        zoom={MAP_ZOOM}
+                        user={here}
+                        path={path}
+                        markers={kaaba}
+                        style={common.flex1}
+                    />
+                    <LocateButton onLocate={relocate} style={styles.locate} />
+                </View>
+            ) : (
+                <ScrollView contentContainerStyle={common.pMd}>
+                    {showDial && bearing !== null && renderDial(bearing)}
+                    {renderStatus()}
+                </ScrollView>
+            )}
         </View>
     );
 };

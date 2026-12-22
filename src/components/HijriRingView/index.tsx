@@ -193,16 +193,14 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
     const days = useMemo(() => Array.from({ length: len }, (_, i) => {
         const d = i + 1;
         const angle = (i / len) * 2 * Math.PI;
-        const ph = moonPhase(h2jd(year, month, d));
         return {
             d,
             lx: ringR * Math.sin(angle),
             ly: -ringR * Math.cos(angle),
-            shadowX: (ph.wax ? -1 : 1) * ph.illum * glyphR * 2,
-            illum: ph.illum,
+            phase: moonPhase(h2jd(year, month, d)),
         };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }), [year, month, len, ringR, glyphR, calendarVersion]);
+    }), [year, month, len, ringR, calendarVersion]);
 
     // ── Ring rotation: the selected day turns to the top ──────────────────────
     const rotationDeg = useRef(0);

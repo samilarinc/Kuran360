@@ -318,6 +318,9 @@
     "travelModeTitle": "Travel mode"
   },
   "qiblaScreen": {
+    "compass": "Compass",
+    "map": "Map",
+    "kaaba": "Kaaba",
     "north": "N",
     "east": "E",
     "south": "S",
@@ -420,6 +423,11 @@
     "header": "Tools for Your Umrah"
   },
   "umrahProgressScreen": {
+    "safa": "Safa",
+    "merve": "Marwa",
+    "greenLights": "Green lights",
+    "blackStone": "Black Stone",
+    "yemeniCorner": "Yemeni Corner",
     "tawaf": "Tawaf",
     "tawafDuas": "Tawaf Duas →",
     "say": "Sa'y",
@@ -1867,6 +1875,14 @@
     "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal offers Muhammed Hüseyin (R.A.)'s verse-by-verse expanded Turkish translation alongside the Arabic text, to read verse by verse, study word by word and listen to, and keeps translating it into other languages. Thank you very much for sharing this work with us.\nWebsite: kuranvemeal.com\nLicense: Used with the author's written permission.",
     "updatesSectionTitle": "Release Notes",
     "updates": [
+      {
+        "date": "December 23, 2026",
+        "bullets": [
+          "Qibla: a line on the map from where you are to the Kaaba",
+          "Umrah: drawings of the tawaf and sa'y showing the direction and the lap you are on",
+          "The moon in the Hijri calendar is drawn in its true shape for the night"
+        ]
+      },
       {
         "date": "December 22, 2026",
         "bullets": [

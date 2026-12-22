@@ -1,6 +1,8 @@
 import React from 'react';
 import { Animated, View, Text, TouchableOpacity, Platform } from 'react-native';
 import { RING_FONT, HijriPalette, toArabicDigits } from '@/utils/hijriRing';
+import { MoonPhaseInfo } from '@/utils/hijriCalendar';
+import { MoonShadow } from '@/components/MoonShadow';
 
 interface HijriDayGlyphProps {
     P: HijriPalette;
@@ -8,10 +10,9 @@ interface HijriDayGlyphProps {
     gx: number;
     gy: number;
     r: number;
-    shadowX: number;
+    phase: MoonPhaseInfo;
     isSel: boolean;
     isToday: boolean;
-    centerBright: boolean;
     hasEvent: boolean;
     hasNote: boolean;
     /** What a screen reader says for the day: both dates, today, the special day and the notes */
@@ -29,13 +30,14 @@ interface HijriDayGlyphProps {
 
 /** One night of the month on the ring: a small moon in that night's phase with the day number */
 export const HijriDayGlyph: React.FC<HijriDayGlyphProps> = ({
-    P, d, gx, gy, r, shadowX, isSel, isToday, centerBright, hasEvent, hasNote, a11yLabel, hitSlop, counterRotate, pulse,
+    P, d, gx, gy, r, phase, isSel, isToday, hasEvent, hasNote, a11yLabel, hitSlop, counterRotate, pulse,
     onPress, onLongPress, onPressOut,
 }) => {
     const web = Platform.OS === 'web';
     // Special days (kandils, bayrams…) get a gilded halo around the moon so they stand out on the ring
     const haloR = r * 1.55;
     const lit = isSel || isToday;
+    const centerBright = phase.illum >= 0.5;
 
     return (
         <>
@@ -87,10 +89,7 @@ export const HijriDayGlyph: React.FC<HijriDayGlyphProps> = ({
                     ]}
                 >
                     {/* Moon shadow */}
-                    <View style={[
-                        { position: 'absolute', width: r * 2, height: r * 2, borderRadius: r, backgroundColor: P.moonDark, transform: [{ translateX: shadowX }] },
-                        web ? ({ filter: 'blur(0.8px)' } as any) : {},
-                    ]} />
+                    <MoonShadow r={r} phase={phase} color={P.moonDark} blur={0.8} />
                     <Text style={{
                         position: 'absolute',
                         fontSize: Math.max(10, r * (d >= 10 ? 0.62 : 0.72)),

@@ -1,4 +1,4 @@
-import { getQiblaBearing, getKaabaDistanceKm, normalizeDegrees, shortestAngleDelta } from '@/utils/qibla';
+import { getQiblaBearing, getKaabaDistanceKm, getQiblaPath, normalizeDegrees, shortestAngleDelta } from '@/utils/qibla';
 
 describe('qibla', () => {
     it('points to the published qibla angles of Turkish cities', () => {
@@ -16,5 +16,22 @@ describe('qibla', () => {
         expect(normalizeDegrees(-30)).toBe(330);
         expect(shortestAngleDelta(350, 10)).toBe(20);
         expect(shortestAngleDelta(10, 350)).toBe(-20);
+    });
+
+    it('draws the line along the qibla, from the user to the Kaaba', () => {
+        const path = getQiblaPath(41.0082, 28.9784);
+        const [a, b] = path;
+        const end = path[path.length - 1];
+        expect(a.lat).toBeCloseTo(41.0082, 6);
+        expect(end.lat).toBeCloseTo(21.422487, 4);
+        expect(end.lng).toBeCloseTo(39.826206, 4);
+        // The first stretch leaves in the qibla direction
+        const drawn = (Math.atan2((b.lng - a.lng) * Math.cos((a.lat * Math.PI) / 180), b.lat - a.lat) * 180) / Math.PI;
+        expect(drawn).toBeCloseTo(getQiblaBearing(41.0082, 28.9784), 0);
+    });
+
+    it('never jumps across the date line', () => {
+        const path = getQiblaPath(-18, -179);
+        path.slice(1).forEach((p, i) => expect(Math.abs(p.lng - path[i].lng)).toBeLessThan(30));
     });
 });

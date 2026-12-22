@@ -315,6 +315,9 @@
     "travelModeTitle": "Seyahat modu"
   },
   "qiblaScreen": {
+    "compass": "Pusula",
+    "map": "Harita",
+    "kaaba": "Kâbe",
     "north": "K",
     "east": "D",
     "south": "G",
@@ -416,6 +419,11 @@
     "header": "Umre İbadetiniz İçin Araçlar"
   },
   "umrahProgressScreen": {
+    "safa": "Safa",
+    "merve": "Merve",
+    "greenLights": "Yeşil ışıklar",
+    "blackStone": "Hacerülesved",
+    "yemeniCorner": "Rükn-i Yemânî",
     "tawaf": "Tavaf",
     "tawafDuas": "Tavaf Duaları →",
     "say": "Sa'y",
@@ -1863,6 +1871,14 @@
     "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal, Muhammed Hüseyin (R.A.)'ın âyetlere göre genişletilmiş mealini Arapça metinle birlikte âyet âyet okumanız, kelime kelime incelemeniz ve dinlemeniz için sunuyor; meali başka dillere de çevirmeye devam ediyor. Bu emeği bizimle paylaştıkları için kendilerine çok teşekkür ederiz.\nSite: kuranvemeal.com\nLisans: Yazarın yazılı izniyle kullanılmaktadır.",
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
+      {
+        "date": "23 Aralık 2026",
+        "bullets": [
+          "Kıble: haritada bulunduğun yerden Kâbe'ye uzanan kıble çizgisi",
+          "Umre: tavaf ve sa'yda yönü ve kaçıncı şavtta olduğunu gösteren çizimler",
+          "Hicri takvimde ayın şekli o geceki evresine uygun çiziliyor"
+        ]
+      },
       {
         "date": "22 Aralık 2026",
         "bullets": [

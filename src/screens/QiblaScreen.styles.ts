@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Theme, FONT_SIZES, RADIUS } from '@/theme';
+import { Theme, FONT_SIZES, RADIUS, SPACING } from '@/theme';
 import type { CommonStyles } from '@/contexts/ThemeContext';
 import { shadow } from '@msarinc/ui';
 
@@ -25,7 +25,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             opacity: 0.9,
         },
         nearNotice: {
-            marginTop: 16,
             padding: 16,
             borderRadius: RADIUS.md,
             borderWidth: 1,
@@ -57,6 +56,10 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             fontSize: FONT_SIZES.medium,
             color: theme.textSecondary,
             textAlign: 'center',
+        },
+        locate: {
+            top: SPACING.md,
+            right: SPACING.md,
         },
         statusBox: {
             gap: 12,

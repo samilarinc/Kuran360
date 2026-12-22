@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
+import { TawafDiagram } from '@/components/TawafDiagram';
+import { SayDiagram } from '@/components/SayDiagram';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createStyles } from './UmrahProgressScreen.styles';
@@ -17,7 +19,6 @@ interface UmrahProgressScreenProps {
 interface UmrahState {
     tawafCount: number;
     sayCount: number;
-    sayDirection: 'Safa' | 'Merve';
     isIhram: boolean;
 }
 
@@ -29,7 +30,6 @@ export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavi
     const [progress, setProgress] = useState<UmrahState>({
         tawafCount: 0,
         sayCount: 0,
-        sayDirection: 'Safa',
         isIhram: false,
     });
 
@@ -72,17 +72,13 @@ export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavi
 
     const incrementSay = () => {
         if (progress.sayCount < 7) {
-            const newCount = progress.sayCount + 1;
-            const newDirection = progress.sayDirection === 'Safa' ? 'Merve' : 'Safa';
-            saveProgress({ ...progress, sayCount: newCount, sayDirection: newDirection });
+            saveProgress({ ...progress, sayCount: progress.sayCount + 1 });
         }
     };
 
     const decrementSay = () => {
         if (progress.sayCount > 0) {
-            const newCount = progress.sayCount - 1;
-            const newDirection = progress.sayDirection === 'Safa' ? 'Merve' : 'Safa';
-            saveProgress({ ...progress, sayCount: newCount, sayDirection: newDirection });
+            saveProgress({ ...progress, sayCount: progress.sayCount - 1 });
         }
     };
 
@@ -91,6 +87,10 @@ export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavi
     };
 
     const styles = useThemedStyles(createStyles);
+    const { width } = useWindowDimensions();
+    const diagramWidth = Math.min(width - 96, 300);
+    // Odd walks go from Safa to Marwa; after the seventh the direction stays on that last one
+    const toMerve = Math.min(progress.sayCount, 6) % 2 === 0;
 
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
@@ -108,6 +108,7 @@ export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavi
                         <Text style={styles.icon}>🕋</Text>
                         <Text style={[common.titleLarge, common.mb0]}>{t('umrahProgressScreen.tawaf')}</Text>
                     </View>
+                    <TawafDiagram count={progress.tawafCount} size={diagramWidth} />
                     <Text style={styles.progressCount}>
                         {progress.tawafCount} / 7
                     </Text>
@@ -149,8 +150,9 @@ export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavi
                         <Text style={[common.titleLarge, common.mb0]}>{t('umrahProgressScreen.say')}</Text>
                     </View>
                     <Text style={styles.directionText}>
-                        {progress.sayDirection === 'Safa' ? t('umrahProgressScreen.safaToMerve') : t('umrahProgressScreen.merveToSafa')}
+                        {toMerve ? t('umrahProgressScreen.safaToMerve') : t('umrahProgressScreen.merveToSafa')}
                     </Text>
+                    <SayDiagram count={progress.sayCount} width={diagramWidth} />
                     <Text style={styles.progressCount}>
                         {progress.sayCount} / 7
                     </Text>
