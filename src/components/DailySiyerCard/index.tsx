@@ -1,0 +1,59 @@
+import React, { useMemo } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { ChevronRight, History } from 'lucide-react-native';
+import { useTheme } from '@/contexts/ThemeContext';
+import { SIYER_EVENTS, siyerEventsOn, type SiyerEvent } from '@/data/siyer';
+import { getTodayH } from '@/utils/hijriCalendar';
+import { screenLinkProps } from '@/navigation/webLinks';
+import { SPACING } from '@/theme';
+
+/** Days since the epoch in local time, so the pick changes at local midnight */
+const localDayNumber = (date: Date) => Math.floor((date.getTime() - date.getTimezoneOffset() * 60_000) / 86_400_000);
+
+/** Today's event: one that fell on today's Hijri day, otherwise the next one in the timeline's order, a new one each day */
+export const pickDailySiyer = (date: Date = new Date()): SiyerEvent => {
+    const { m, d } = getTodayH();
+    const onThisDay = siyerEventsOn(m, d);
+    if (onThisDay.length > 0) return onThisDay[0];
+    return SIYER_EVENTS[localDayNumber(date) % SIYER_EVENTS.length];
+};
+
+interface DailySiyerCardProps {
+    onOpen: (eventId: string) => void;
+}
+
+/** The main menu's daily Seerah card: a title, when and where, and the start of its text; opens the Siyer page at it */
+export const DailySiyerCard: React.FC<DailySiyerCardProps> = ({ onOpen }) => {
+    const { t, i18n } = useTranslation();
+    const { theme, common } = useTheme();
+    const lang = i18n.language === 'en' ? 'en' : 'tr';
+    const event = useMemo(() => pickDailySiyer(), []);
+    const year = event.year ? (event.approx ? t('siyer.approx', { year: event.year }) : event.year) : null;
+    const meta = [year, event.place[lang]].filter(Boolean).join(' · ');
+
+    return (
+        <TouchableOpacity
+            style={[common.sectionCardCompact, styles.card]}
+            onPress={() => onOpen(event.id)}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            {...screenLinkProps}
+        >
+            <View style={styles.head}>
+                <History size={16} color={theme.accent} />
+                <Text style={[common.sectionLabel, common.flex1]}>{t('siyer.daily')}</Text>
+                <ChevronRight size={16} color={theme.textSecondary} />
+            </View>
+            <Text style={common.textStrong}>{event.title[lang]}</Text>
+            {meta ? <Text style={common.smallText}>{meta}</Text> : null}
+            <Text style={[common.text, styles.body]} numberOfLines={3}>{event.body[lang]}</Text>
+        </TouchableOpacity>
+    );
+};
+
+const styles = StyleSheet.create({
+    card: { marginBottom: SPACING.lg, gap: SPACING.xs },
+    head: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
+    body: { marginTop: SPACING.xs },
+});

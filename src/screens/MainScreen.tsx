@@ -27,6 +27,7 @@ import { openHutbe } from '@/services/hutbe';
 import { screenLinkProps } from '@/navigation/webLinks';
 import { ThreeMonthsCard } from '@/components/ThreeMonthsCard';
 import { FastQuestionCard } from '@/components/FastQuestionCard';
+import { DailySiyerCard } from '@/components/DailySiyerCard';
 import { UpdateReadyBanner } from '@/components/UpdateReadyBanner';
 
 const hasSpeech = HAS_SPEECH;
@@ -176,6 +177,9 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
 
                 {/* After iftar on a fasting day: did you fast? */}
                 <FastQuestionCard />
+
+                {/* A Seerah event a day, opening the Siyer page at it */}
+                <DailySiyerCard onOpen={eventId => onNavigate('Siyer', { eventId })} />
 
                 {/* Shortcuts: pinned tools, or while none is pinned the most opened; any tool, submenus' included */}
                 {shortcuts.hidden ? null : shortcuts.shown.length === 0 ? (

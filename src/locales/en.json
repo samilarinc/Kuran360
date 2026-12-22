@@ -1867,6 +1867,13 @@
         ]
       },
       {
+        "date": "December 21, 2026",
+        "bullets": [
+          "A \"Seerah of the day\" card on the main screen shows one event from the Prophet's life each day",
+          "187 new events in the Seerah: Companions' lives, rulings revealed, campaigns and the caliphs' era"
+        ]
+      },
+      {
         "date": "December 18, 2026",
         "bullets": [
           "With Android Auto connected, verses started on the phone play in the car; the verse playing shows on the phone and can be controlled there",
@@ -3576,6 +3583,7 @@
     "source": "TDV Encyclopedia of Islam",
     "today": "Today in the Seerah",
     "onThisDay": "On this day in the Seerah",
+    "daily": "Seerah of the day",
     "periods": {
       "origins": "Before: Mecca and Quraysh",
       "beforeProphethood": "Before prophethood",
