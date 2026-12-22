@@ -3,7 +3,7 @@ jest.mock('@/services/kazaTracker', () => ({ updateKaza: jest.fn() }));
 
 import {
     createPersonalHatim, deletePersonalHatim, getPersonalHatims, getPersonalHatimsState, markPersonalHatimPage, mergeRemotePersonalHatims,
-    onPersonalHatimsWrite, personalHatimNextPage, personalHatimProgress, setPersonalHatimRead,
+    onPersonalHatimsWrite, personalHatimForecast, personalHatimNextPage, personalHatimProgress, setPersonalHatimRead,
 } from '@/services/personalHatim';
 
 const find = async (id: string) => (await getPersonalHatims()).find(h => h.id === id)!;
@@ -27,6 +27,21 @@ describe('personal hatim', () => {
         await setPersonalHatimRead(hatim.id, 0);
         const progress = personalHatimProgress(await find(hatim.id), start)!;
         expect(progress.pagesPerDay).toBe(Math.ceil(604 / 86));
+    });
+});
+
+describe('personal hatim forecast', () => {
+    const hatim = (read: number) => ({ id: 'f', title: 'F', startedAt: '2026-12-01', read } as any);
+
+    it('projects the finish from the pace so far', () => {
+        // 10 days (1st to 10th) and 100 pages: 10 a day, 504 left, 51 more days
+        expect(personalHatimForecast(hatim(100), new Date(2026, 11, 10))).toEqual(new Date(2027, 0, 30));
+    });
+
+    it('says nothing before a pace exists or once done', () => {
+        expect(personalHatimForecast(hatim(0), new Date(2026, 11, 10))).toBeNull();
+        expect(personalHatimForecast(hatim(20), new Date(2026, 11, 1))).toBeNull();
+        expect(personalHatimForecast(hatim(604), new Date(2026, 11, 10))).toBeNull();
     });
 });
 

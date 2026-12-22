@@ -1863,6 +1863,7 @@
       {
         "date": "December 22, 2026",
         "bullets": [
+          "Personal khatms show when you will finish at your pace and how many pages ahead of plan you are",
           "You can now edit the name of a şadırvan you added"
         ]
       },
@@ -3858,6 +3859,7 @@
     "planTitle": "Khatm",
     "planStart": "Start",
     "planPage": "Page {{page}} / {{total}}",
+    "planAhead": "{{count}} pages ahead",
     "planOnTrack": "On track",
     "planBehind": "{{count}} pages behind",
     "planDone": "Khatm complete",
@@ -3952,6 +3954,7 @@
     "rateUp": "Raise the rate"
   },
   "personalHatim": {
+    "forecast": "At this pace, khatm by {{date}}",
     "deleteTitle": "Delete hatim",
     "delete": "Delete",
     "pagesRead": "Pages read",

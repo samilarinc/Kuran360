@@ -1859,6 +1859,7 @@
       {
         "date": "22 Aralık 2026",
         "bullets": [
+          "Kişisel hatimde bu hızla ne zaman biteceği ve plandan kaç sayfa önde olduğun görünüyor",
           "Eklediğin şadırvanın ismini sonradan düzenleyebilirsin"
         ]
       },
@@ -3849,6 +3850,7 @@
     "planTitle": "Hatim",
     "planStart": "Başla",
     "planPage": "{{page}} / {{total}}. sayfa",
+    "planAhead": "{{count}} sayfa öndesin",
     "planOnTrack": "Plandasın",
     "planBehind": "{{count}} sayfa geridesin",
     "planDone": "Hatim tamam",
@@ -3943,6 +3945,7 @@
     "rateUp": "Oranı artır"
   },
   "personalHatim": {
+    "forecast": "Bu hızla {{date}} hatim",
     "deleteTitle": "Hatmi sil",
     "delete": "Sil",
     "pagesRead": "Okunan sayfa",

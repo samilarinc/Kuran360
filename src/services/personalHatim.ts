@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
-import { dateKey, planProgress, PlanProgress } from './threeMonths';
+import { dateKey, dayDiff, planProgress, PlanProgress } from './threeMonths';
 import {
     mergePersonalHatims, normalizePersonalHatims, PersonalHatim, PersonalHatimsState,
 } from './personalHatimMerge';
@@ -149,6 +149,20 @@ export const personalHatimDeadline = (hatim: PersonalHatim): Date | undefined =>
 export const personalHatimProgress = (hatim: PersonalHatim, now = new Date()): PlanProgress | undefined => {
     const deadline = personalHatimDeadline(hatim);
     return deadline ? planProgress({ startedAt: hatim.startedAt }, hatim.read, deadline, now) : undefined;
+};
+
+/**
+ * When the hatim ends if reading goes on at the pace so far (pages read over the days since it started, today
+ * included); null before the first page, once done, or when it started today and the pace says nothing yet.
+ */
+export const personalHatimForecast = (hatim: PersonalHatim, now = new Date()): Date | null => {
+    if (hatim.read <= 0 || hatim.read >= TOTAL_MUSHAF_PAGES || !hatim.startedAt) return null;
+    const days = dayDiff(parseKey(hatim.startedAt), now) + 1;
+    if (days < 2) return null;
+    const perDay = hatim.read / days;
+    const finish = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    finish.setDate(finish.getDate() + Math.ceil((TOTAL_MUSHAF_PAGES - hatim.read) / perDay));
+    return finish;
 };
 
 /** The page to open when reading on */

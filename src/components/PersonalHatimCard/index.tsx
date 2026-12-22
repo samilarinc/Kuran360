@@ -7,7 +7,7 @@ import { getJuzStartPage, TOTAL_JUZ, TOTAL_MUSHAF_PAGES } from '@/data/pageMappi
 import { TRANSLATION_FONT_FAMILY, TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 import {
-    deletePersonalHatim, PersonalHatim, personalHatimDeadline, personalHatimNextPage, personalHatimProgress, setPersonalHatimRead,
+    deletePersonalHatim, PersonalHatim, personalHatimDeadline, personalHatimForecast, personalHatimNextPage, personalHatimProgress, setPersonalHatimRead,
 } from '@/services/personalHatim';
 import { screenLinkProps } from '@/navigation/webLinks';
 
@@ -37,6 +37,7 @@ export const PersonalHatimCard: React.FC<PersonalHatimCardProps> = ({ hatim, nav
 
     const deadline = personalHatimDeadline(hatim);
     const progress = personalHatimProgress(hatim);
+    const forecast = personalHatimForecast(hatim);
     const done = hatim.read >= TOTAL_MUSHAF_PAGES;
 
     const commitRead = () => {
@@ -106,10 +107,19 @@ export const PersonalHatimCard: React.FC<PersonalHatimCardProps> = ({ hatim, nav
                 </View>
                 {progress && !done && (
                     <Text style={[styles.status, progress.ahead < 0 && styles.behind]}>
-                        {progress.ahead >= 0 ? t('threeMonths.planOnTrack') : t('threeMonths.planBehind', { count: -progress.ahead })}
+                        {progress.ahead > 0
+                            ? t('threeMonths.planAhead', { count: progress.ahead })
+                            : progress.ahead === 0 ? t('threeMonths.planOnTrack') : t('threeMonths.planBehind', { count: -progress.ahead })}
                     </Text>
                 )}
             </View>
+
+            {/* At the pace so far: when the hatim ends, and against the deadline whether that is in time */}
+            {forecast && (
+                <Text style={[styles.forecast, deadline && forecast > deadline && styles.behind]}>
+                    {t('personalHatim.forecast', { date: forecast.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: forecast.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined }) })}
+                </Text>
+            )}
 
             {!done && (
                 <TouchableOpacity
@@ -204,6 +214,11 @@ const createStyles = (theme: Theme, _common: CommonStyles) => StyleSheet.create(
     status: {
         fontSize: FONT_SIZES.small,
         fontWeight: '600',
+        color: theme.featuredMuted,
+    },
+    forecast: {
+        marginTop: SPACING.xs,
+        fontSize: FONT_SIZES.small,
         color: theme.featuredMuted,
     },
     behind: {
