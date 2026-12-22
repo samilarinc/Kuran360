@@ -74,6 +74,38 @@ def kandil(gold, flame, glass, glow):
         f'<path d="M512 786 L540 830 L512 874 L484 830 Z" fill="{gold}"/>'
     )
 
+def mosque(gold, bg, glass):
+    """Cami: a great dome with two half domes and two minarets, a crescent on its finial, a lit door."""
+    def minaret(x):
+        return (f'<rect x="{x - 22}" y="430" width="44" height="380" fill="{gold}"/>'
+                f'<path d="M{x - 26} 430 L{x} 340 L{x + 26} 430 Z" fill="{gold}"/>'
+                f'<rect x="{x - 36}" y="506" width="72" height="12" rx="6" fill="{gold}"/>'
+                f'<rect x="{x - 3}" y="312" width="6" height="34" fill="{gold}"/>')
+    windows = ''.join(f'<path d="M{x - 18} 690 L{x - 18} 668 A18 18 0 0 1 {x + 18} 668 L{x + 18} 690 Z" fill="{glass}"/>' for x in (352, 672))
+    return (
+        '<defs><mask id="moon2"><rect width="1024" height="1024" fill="white"/><circle cx="526" cy="236" r="22" fill="black"/></mask></defs>'
+        '<g transform="translate(0,-22)">'
+        + minaret(196) + minaret(828) +
+        f'<path d="M282 640 A60 60 0 0 1 402 640 Z" fill="{gold}"/><path d="M622 640 A60 60 0 0 1 742 640 Z" fill="{gold}"/>'
+        f'<path d="M322 640 C322 470 412 372 512 372 C612 372 702 470 702 640 Z" fill="{gold}"/>'
+        f'<rect x="512" y="290" width="6" height="86" transform="translate(-3,0)" fill="{gold}"/>'
+        f'<circle cx="512" cy="252" r="30" fill="{gold}" mask="url(#moon2)"/>'
+        f'<rect x="262" y="640" width="500" height="170" fill="{gold}"/>'
+        f'<path d="M472 810 L472 714 A40 40 0 0 1 552 714 L552 810 Z" fill="{bg}"/>'
+        + windows +
+        f'<rect x="110" y="808" width="804" height="30" rx="15" fill="{gold}"/>'
+        '</g>'
+    )
+
+
+def crescent(gold, star):
+    """Hilal: a gilded crescent holding an eight-pointed star."""
+    return (
+        '<defs><mask id="cut"><rect width="1024" height="1024" fill="white"/><circle cx="600" cy="452" r="262" fill="black"/></mask></defs>'
+        f'<circle cx="470" cy="532" r="318" fill="{gold}" mask="url(#cut)"/>'
+        + star8(646, 408, 96, star)
+    )
+
 ICONS = {
     # name: (background, mark); the default is the original mark, drawn clean, in its colors
     'default': ('#10422C', book_mark('#7DB36F')),
@@ -86,6 +118,8 @@ ICONS = {
                 + star8(512, 372, 56, '#D2A857')
                 + scaled(pages('#E6EAE5') + stand('#E6EAE5'), 0.6, 512, 650)),
     'kandil':  ('#101A30', kandil('#D2A857', '#FBE7B0', '#1B2A48', '#E8A93E')),
+    'cami':    ('#0F3B3A', mosque('#D2A857', '#0F3B3A', '#0F3B3A')),
+    'hilal':   ('#10422C', crescent('#D2A857', '#F3E2B3')),
 }
 
 

@@ -1870,7 +1870,8 @@
       {
         "date": "December 23, 2026",
         "bullets": [
-          "On Android your phone can switch to vibrate at Friday prayer time and its sound comes back afterwards"
+          "On Android your phone can switch to vibrate at Friday prayer time and its sound comes back afterwards",
+          "Two more app icons to pick from: Mosque and Crescent"
         ]
       },
       {
@@ -3367,7 +3368,9 @@
       "gold": "Gold",
       "hatem": "Star",
       "mihrab": "Mihrab",
-      "kandil": "Kandil"
+      "kandil": "Kandil",
+      "cami": "Mosque",
+      "hilal": "Crescent"
     }
   },
   "androidAuto": {

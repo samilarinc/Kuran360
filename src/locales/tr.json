@@ -1866,7 +1866,8 @@
       {
         "date": "23 Aralık 2026",
         "bullets": [
-          "Android'de Cuma vaktinde telefon kendiliğinden titreşime alınabiliyor, namazdan sonra sesi geri açılıyor"
+          "Android'de Cuma vaktinde telefon kendiliğinden titreşime alınabiliyor, namazdan sonra sesi geri açılıyor",
+          "Uygulama simgesi seçeneklerine Cami ve Hilal eklendi"
         ]
       },
       {
@@ -3363,7 +3364,9 @@
       "gold": "Altın",
       "hatem": "Hatem",
       "mihrab": "Mihrap",
-      "kandil": "Kandil"
+      "kandil": "Kandil",
+      "cami": "Cami",
+      "hilal": "Hilal"
     }
   },
   "androidAuto": {

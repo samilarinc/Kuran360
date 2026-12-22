@@ -110,6 +110,8 @@ const ALTERNATE_APP_ICONS = [
     ["Hatem", "hatem", "#1E4A38"],
     ["Mihrab", "mihrab", "#0E1512"],
     ["Kandil", "kandil", "#101A30"],
+    ["Cami", "cami", "#0F3B3A"],
+    ["Hilal", "hilal", "#10422C"],
 ];
 
 export default ({ config }) => ({
