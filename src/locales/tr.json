@@ -1867,7 +1867,9 @@
         "date": "23 Aralık 2026",
         "bullets": [
           "Android'de Cuma vaktinde telefon kendiliğinden titreşime alınabiliyor, namazdan sonra sesi geri açılıyor",
-          "Uygulama simgesi seçeneklerine Cami ve Hilal eklendi"
+          "Uygulama simgesi seçeneklerine Cami ve Hilal eklendi",
+          "Çevrimdışı dinleme indirmeleri istersen yalnızca Wi-Fi'da yapılıyor",
+          "Android Auto indirilen ayetleri internet olmadan da çalıyor"
         ]
       },
       {
@@ -3020,6 +3022,8 @@
     "cancel": "İptal",
     "downloading": "{{unit}} iniyor",
     "paused": "Duraklatıldı",
+    "wifiOnly": "Yalnızca Wi-Fi ile indir",
+    "waitingWifi": "Wi-Fi bekleniyor",
     "queued": "{{count}} indirme sırada",
     "cancelTitle": "Silinsin mi?",
     "cancelMessage": "Bu indirmede inen sesler silinsin mi?",
@@ -3370,6 +3374,7 @@
     }
   },
   "androidAuto": {
+    "offline": "İnternet bağlantısı yok",
     "recents": "Son dinlenenler",
     "saved": "Kaydedilenler",
     "playAll": "Baştan çal",

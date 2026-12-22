@@ -1871,7 +1871,9 @@
         "date": "December 23, 2026",
         "bullets": [
           "On Android your phone can switch to vibrate at Friday prayer time and its sound comes back afterwards",
-          "Two more app icons to pick from: Mosque and Crescent"
+          "Two more app icons to pick from: Mosque and Crescent",
+          "Offline listening downloads can be limited to Wi-Fi",
+          "Android Auto plays downloaded verses without internet too"
         ]
       },
       {
@@ -3023,6 +3025,8 @@
     "cancel": "Cancel",
     "downloading": "Downloading {{unit}}",
     "paused": "Paused",
+    "wifiOnly": "Download on Wi-Fi only",
+    "waitingWifi": "Waiting for Wi-Fi",
     "queued": "{{count}} downloads queued",
     "cancelTitle": "Delete?",
     "cancelMessage": "Delete the recitations this download saved?",
@@ -3374,6 +3378,7 @@
     }
   },
   "androidAuto": {
+    "offline": "No internet connection",
     "recents": "Recently played",
     "saved": "Saved",
     "playAll": "Play from the start",

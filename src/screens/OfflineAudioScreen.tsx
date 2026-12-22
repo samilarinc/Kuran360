@@ -55,6 +55,7 @@ export const OfflineAudioScreen: React.FC<OfflineAudioScreenProps> = ({ navigati
     const current = mine ? queue.current : null;
     const pending = mine ? queue.pending : [];
     const paused = mine ? queue.paused : [];
+    const waitingForWifi = mine && queue.waitingForWifi;
 
     const unitName = (unit: AudioUnit) =>
         unit.kind === 'all' ? reciter.name
@@ -124,6 +125,10 @@ export const OfflineAudioScreen: React.FC<OfflineAudioScreenProps> = ({ navigati
             { text: t('offlineAudio.delete'), style: 'destructive', onPress: () => { deleteReciterAudio(reciterId); } },
         ]);
 
+    // Downloading, or held until Wi-Fi: both pause
+    const running = !!current || waitingForWifi;
+    // While waiting for Wi-Fi the first pending unit is the one held back
+    const queuedCount = current ? pending.length : waitingForWifi ? pending.length - 1 : 0;
     const currentState = current ? downloads.get(audioDownloadKey(reciterId, current)) : null;
     const pausedError = paused[0] ? downloads.errorOf(audioDownloadKey(reciterId, paused[0])) : null;
     const totalMb = toMb(whole.bytes);
@@ -147,7 +152,7 @@ export const OfflineAudioScreen: React.FC<OfflineAudioScreenProps> = ({ navigati
                     <View style={[common.groupCard, styles.summary]}>
                         <View style={[common.rowBetween, common.gapSm]}>
                             <Text style={styles.used}>{t('offlineAudio.usedOfTotal', { used: toMb(usedBytes), total })}</Text>
-                            {!allDone && !current && paused.length === 0 && wholeAllowed && (
+                            {!allDone && !running && paused.length === 0 && wholeAllowed && (
                                 <AppButton title={t('offlineAudio.downloadAll')} size="small" onPress={() => start({ kind: 'all' })} />
                             )}
                         </View>
@@ -156,26 +161,28 @@ export const OfflineAudioScreen: React.FC<OfflineAudioScreenProps> = ({ navigati
                             height={6}
                             fillColor={current ? theme.accent : theme.primary}
                         />
-                        {(current || paused.length > 0) && (
+                        {(current || paused.length > 0 || waitingForWifi) && (
                             <View style={[common.rowBetween, common.gapSm]}>
                                 <View style={common.flex1}>
                                     <Text style={common.textStrong} numberOfLines={1}>
-                                        {current ? t('offlineAudio.downloading', { unit: unitName(current) }) : t('offlineAudio.paused')}
+                                        {current
+                                            ? t('offlineAudio.downloading', { unit: unitName(current) })
+                                            : waitingForWifi ? t('offlineAudio.waitingWifi') : t('offlineAudio.paused')}
                                     </Text>
-                                    {current && pending.length > 0 && (
-                                        <Text style={common.smallText}>{t('offlineAudio.queued', { count: pending.length })}</Text>
+                                    {queuedCount > 0 && (
+                                        <Text style={common.smallText}>{t('offlineAudio.queued', { count: queuedCount })}</Text>
                                     )}
-                                    {!current && !!pausedError && <Text style={styles.error}>{pausedError}</Text>}
+                                    {!current && !waitingForWifi && !!pausedError && <Text style={styles.error}>{pausedError}</Text>}
                                 </View>
                                 {!!currentState?.running && (
                                     <Text style={styles.percent}>{t('downloadPill.percent', { percent: currentState.progress })}</Text>
                                 )}
                                 <AppButton
-                                    icon={current ? <Pause size={16} color={theme.primary} /> : <Play size={16} color={theme.primary} />}
-                                    title={current ? t('offlineAudio.pause') : t('offlineAudio.resume')}
+                                    icon={running ? <Pause size={16} color={theme.primary} /> : <Play size={16} color={theme.primary} />}
+                                    title={running ? t('offlineAudio.pause') : t('offlineAudio.resume')}
                                     variant="outline"
                                     size="small"
-                                    onPress={current ? pauseAudioQueue : resumeAudioQueue}
+                                    onPress={running ? pauseAudioQueue : resumeAudioQueue}
                                 />
                                 <AppButton
                                     icon={<X size={16} color={theme.error} />}
