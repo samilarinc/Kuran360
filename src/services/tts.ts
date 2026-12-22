@@ -3,8 +3,7 @@ import { splitIntoChunks, SpeechLanguage, SPEECH_LOCALES } from '@/utils/speechT
 
 /*
  * Text to speech for reading the translation and the tafsir aloud. The web uses the browser's Web Speech API.
- * Native has no engine yet (a new native module would change the OTA fingerprint), so isTtsAvailable() is false
- * there and the listen buttons stay hidden; a native engine only has to implement speakChunk/cancel below.
+ * Native has no engine yet; one only has to implement speakChunk/cancel below.
  */
 
 interface SpeakCallbacks {
@@ -65,8 +64,11 @@ const webEngine: Engine = {
 
 const engine: Engine | null = synth() ? webEngine : null;
 
-/** Whether reading aloud works on this device */
-export const isTtsAvailable = (): boolean => engine !== null;
+// The device voices read Turkish too poorly to offer, so the listen buttons stay hidden until there is a better voice
+const READ_ALOUD_ENABLED = false;
+
+/** Whether reading aloud is offered and works on this device */
+export const isTtsAvailable = (): boolean => READ_ALOUD_ENABLED && engine !== null;
 
 // Each speakTexts call is a session; stopping or starting another one makes the old one's callbacks no-ops
 let session = 0;
