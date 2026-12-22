@@ -13,7 +13,14 @@ export interface AutoState {
     mode: AutoPlayMode;
     /** Verses saved in the app, newest first: [surah, verse] */
     bookmarks: [number, number][];
+    /**
+     * Where the offline verse files are (services/offlineAudio.ts, a file:// URI): <audioDir><reciter id>/<SSSAAA>.mp3.
+     * A verse found there plays from the file instead of the network.
+     */
+    audioDir?: string;
     labels: {
+        /** The error shown when a verse that isn't downloaded can't be reached */
+        offline: string;
         resume: string;
         recents: string;
         saved: string;

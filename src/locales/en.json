@@ -1880,7 +1880,11 @@
         "bullets": [
           "Qibla: a line on the map from where you are to the Kaaba",
           "Umrah: drawings of the tawaf and sa'y showing the direction and the lap you are on",
-          "The moon in the Hijri calendar is drawn in its true shape for the night"
+          "The moon in the Hijri calendar is drawn in its true shape for the night",
+          "On Android your phone can switch to vibrate at Friday prayer time and its sound comes back afterwards",
+          "Two more app icons to pick from: Mosque and Crescent",
+          "Offline listening downloads can be limited to Wi-Fi",
+          "Android Auto plays downloaded verses without internet too"
         ]
       },
       {
@@ -3032,6 +3036,8 @@
     "cancel": "Cancel",
     "downloading": "Downloading {{unit}}",
     "paused": "Paused",
+    "wifiOnly": "Download on Wi-Fi only",
+    "waitingWifi": "Waiting for Wi-Fi",
     "queued": "{{count}} downloads queued",
     "cancelTitle": "Delete?",
     "cancelMessage": "Delete the recitations this download saved?",
@@ -3274,6 +3280,10 @@
     "errorMessage": "Couldn't load the prayer times, so the notifications weren't set. Check your internet connection and try again.",
     "cumaTitle": "Friday prayer reminder",
     "cumaBefore": "Reminder time",
+    "cumaSilenceTitle": "Silence at Friday prayer",
+    "cumaSilenceFor": "Silent for",
+    "cumaSilenceOfferTitle": "Put your phone on vibrate at Friday prayer time?",
+    "cumaSilenceOfferButton": "Turn on",
     "kazaTitle": "Missed prayer tracking",
     "fastingTitle": "Fasting",
     "ramadanTitle": "Suhoor and iftar alerts in Ramadan",
@@ -3344,6 +3354,7 @@
       "before": "{{minutes}} min before",
       "alarmAt": "Alarm {{time}}",
       "cuma": "Friday {{minutes}} min before",
+      "cumaSilence": "Silent {{minutes}} min",
       "off": "No alerts"
     },
     "mySoundsNoteIos": "iPhone plays only the first 30 seconds of a notification sound, so an added sound is saved with its first 30 seconds.",
@@ -3372,10 +3383,13 @@
       "gold": "Gold",
       "hatem": "Star",
       "mihrab": "Mihrab",
-      "kandil": "Kandil"
+      "kandil": "Kandil",
+      "cami": "Mosque",
+      "hilal": "Crescent"
     }
   },
   "androidAuto": {
+    "offline": "No internet connection",
     "recents": "Recently played",
     "saved": "Saved",
     "playAll": "Play from the start",

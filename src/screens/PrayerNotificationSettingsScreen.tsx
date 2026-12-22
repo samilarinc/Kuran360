@@ -5,7 +5,7 @@ import { View, Text, TouchableOpacity, Alert, AppState, Platform } from 'react-n
 import { ScrollView } from '@/components/Scrollable';
 import {
     AlarmClock, Bell, CalendarClock, BellOff, BellRing, CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Landmark,
-    MapPin, Maximize2, Moon, MoonStar, Music, Plane, Play, Plus, Square, Timer, Trash2, UtensilsCrossed, Vibrate,
+    MapPin, Maximize2, Moon, MoonStar, Music, Plane, Play, Plus, Square, Timer, Trash2, UtensilsCrossed, Vibrate, VolumeX,
     type LucideIcon,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +25,7 @@ import {
     ALERT_BEFORE_OPTIONS,
     BUILT_IN_SOUNDS,
     CUMA_BEFORE_OPTIONS,
+    CUMA_SILENCE_OPTIONS,
     MORNING_ALARM_OFFSETS,
     MORNING_ALARM_SNOOZE_OPTIONS,
     MorningAlarmSettings,
@@ -352,6 +353,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                 : t('prayerNotifications.morningAlarm.title'));
         }
         if (index === OGLE && settings.cuma.enabled) parts.push(t('prayerNotifications.summary.cuma', { minutes: settings.cuma.before }));
+        if (index === OGLE && IS_ANDROID && settings.cuma.silence) parts.push(t('prayerNotifications.summary.cumaSilence', { minutes: settings.cuma.silenceMinutes }));
         return parts.length ? parts.join(', ') : null;
     };
 
@@ -531,6 +533,30 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                                             options={CUMA_BEFORE_OPTIONS}
                                             value={s.cuma.before}
                                             onChange={before => update({ ...s, cuma: { ...s.cuma, before } })}
+                                            format={String}
+                                        />
+                                    </Choice>
+                                )}
+                                {IS_ANDROID && (
+                                    <SettingItem
+                                        title={t('prayerNotifications.cumaSilenceTitle')}
+                                        value={s.cuma.silence}
+                                        onValueChange={silence => update({ ...s, cuma: { ...s.cuma, silence } })}
+                                        icon={<VolumeX size={16} color={iconColor} />}
+                                        iconColor={iconColor}
+                                        theme={theme}
+                                    />
+                                )}
+                                {IS_ANDROID && s.cuma.silence && (
+                                    <Choice
+                                        icon={Timer}
+                                        label={t('prayerNotifications.cumaSilenceFor')}
+                                        value={t('prayerNotifications.choice.minutes', { minutes: s.cuma.silenceMinutes })}
+                                    >
+                                        <Pills
+                                            options={CUMA_SILENCE_OPTIONS}
+                                            value={s.cuma.silenceMinutes}
+                                            onChange={silenceMinutes => update({ ...s, cuma: { ...s.cuma, silenceMinutes } })}
                                             format={String}
                                         />
                                     </Choice>

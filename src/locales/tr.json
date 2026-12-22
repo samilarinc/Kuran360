@@ -1876,7 +1876,11 @@
         "bullets": [
           "Kıble: haritada bulunduğun yerden Kâbe'ye uzanan kıble çizgisi",
           "Umre: tavaf ve sa'yda yönü ve kaçıncı şavtta olduğunu gösteren çizimler",
-          "Hicri takvimde ayın şekli o geceki evresine uygun çiziliyor"
+          "Hicri takvimde ayın şekli o geceki evresine uygun çiziliyor",
+          "Android'de Cuma vaktinde telefon kendiliğinden titreşime alınabiliyor, namazdan sonra sesi geri açılıyor",
+          "Uygulama simgesi seçeneklerine Cami ve Hilal eklendi",
+          "Çevrimdışı dinleme indirmeleri istersen yalnızca Wi-Fi'da yapılıyor",
+          "Android Auto indirilen ayetleri internet olmadan da çalıyor"
         ]
       },
       {
@@ -3029,6 +3033,8 @@
     "cancel": "İptal",
     "downloading": "{{unit}} iniyor",
     "paused": "Duraklatıldı",
+    "wifiOnly": "Yalnızca Wi-Fi ile indir",
+    "waitingWifi": "Wi-Fi bekleniyor",
     "queued": "{{count}} indirme sırada",
     "cancelTitle": "Silinsin mi?",
     "cancelMessage": "Bu indirmede inen sesler silinsin mi?",
@@ -3271,6 +3277,10 @@
     "errorMessage": "Vakitler yüklenemedi, bildirimler ayarlanamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
     "cumaTitle": "Cuma namazı hatırlatması",
     "cumaBefore": "Hatırlatma zamanı",
+    "cumaSilenceTitle": "Cuma vaktinde sessize al",
+    "cumaSilenceFor": "Sessiz kalma süresi",
+    "cumaSilenceOfferTitle": "Cuma vaktinde telefon titreşime alınsın mı?",
+    "cumaSilenceOfferButton": "Aç",
     "kazaTitle": "Kaza takibi",
     "fastingTitle": "Oruç",
     "ramadanTitle": "Ramazan'da sahur ve iftar bildirimleri",
@@ -3341,6 +3351,7 @@
       "before": "{{minutes}} dk önce",
       "alarmAt": "Alarm {{time}}",
       "cuma": "Cuma {{minutes}} dk önce",
+      "cumaSilence": "Sessiz {{minutes}} dk",
       "off": "Bildirim yok"
     },
     "mySoundsNoteIos": "iPhone bildirim seslerinin yalnızca ilk 30 saniyesini çalar; eklediğiniz ses bu yüzden ilk 30 saniyesiyle kaydedilir.",
@@ -3368,10 +3379,13 @@
       "gold": "Altın",
       "hatem": "Hatem",
       "mihrab": "Mihrap",
-      "kandil": "Kandil"
+      "kandil": "Kandil",
+      "cami": "Cami",
+      "hilal": "Hilal"
     }
   },
   "androidAuto": {
+    "offline": "İnternet bağlantısı yok",
     "recents": "Son dinlenenler",
     "saved": "Kaydedilenler",
     "playAll": "Baştan çal",

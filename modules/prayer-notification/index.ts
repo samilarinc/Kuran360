@@ -24,8 +24,8 @@ export interface PrayerNotificationConfig {
      * iftar alerts use öğle's, imsak's and akşam's sound.
      */
     alerts: { atTime: boolean; before: number; sound: string }[];
-    /** Fridays: remind `before` minutes before öğle */
-    cuma: { enabled: boolean; before: number };
+    /** Fridays: remind `before` minutes before öğle; Android: put the ringer on vibrate from öğle for `silence` minutes (0 = off) */
+    cuma: { enabled: boolean; before: number; silence?: number };
     /** Kaza tracking: "Kıldım" / "Kılmadım" buttons, and a reminder the next day for prayers answered "Kılmadım" */
     kaza: { enabled: boolean };
     /** Sahur (`sahurBefore` minutes before imsak, 0 = off) and iftar alerts: in Ramadan (`ramadan`) or every day (`mode`) */

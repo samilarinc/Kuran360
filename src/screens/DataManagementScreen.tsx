@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, Alert, Platform, StyleSheet, TouchableOpacity } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, Wifi } from 'lucide-react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
+import { SettingItem } from '@/components/SettingItem';
+import { useSettings } from '@/contexts/SettingsContext';
 import { ACTION_WIDTH, DownloadItem } from '@/components/DownloadItem';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { useDataAvailability } from '@/contexts/DataAvailabilityContext';
@@ -62,6 +64,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
     const [support, setSupport] = useState<DeviceSupport | null>(null);
     const downloads = useDownloads();
     const { goToOfflineAudio } = useNavigationHelpers();
+    const { settings, updateSettings } = useSettings();
     useOfflineAudioVersion();
     const audioQueue = useAudioQueue();
     useEffect(() => { loadOfflineAudio(); }, []);
@@ -222,9 +225,22 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                         {audioBytes > 0 && <Text style={styles.sectionSize}>{sizeText(audioBytes)}</Text>}
                     </View>
                     <View style={common.groupCard}>
+                        {/* The web has no reliable connection type */}
+                        {Platform.OS !== 'web' && (
+                            <SettingItem
+                                title={t('offlineAudio.wifiOnly')}
+                                value={!!settings.audioDownloadsWifiOnly}
+                                onValueChange={audioDownloadsWifiOnly => updateSettings({ audioDownloadsWifiOnly })}
+                                icon={<Wifi size={16} color={theme.iconPrimary} />}
+                                iconColor={theme.iconPrimary}
+                                theme={theme}
+                            />
+                        )}
                         {DOWNLOADABLE_RECITERS.map((reciter, index) => {
-                            const current = audioQueue.reciterId === reciter.id ? audioQueue.current : null;
+                            const mine = audioQueue.reciterId === reciter.id;
+                            const current = mine ? audioQueue.current : null;
                             const progress = current ? downloads.progressOf(audioDownloadKey(reciter.id, current)) : null;
+                            const waiting = mine && audioQueue.waitingForWifi;
                             const used = audioSizes[index];
                             return (
                                 <TouchableOpacity
@@ -237,6 +253,8 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                                     <Text style={[common.text, common.flex1]} numberOfLines={1}>{reciter.name}</Text>
                                     {progress !== null ? (
                                         <Text style={styles.audioMeta}>{t('downloadPill.percent', { percent: progress })}</Text>
+                                    ) : waiting ? (
+                                        <Text style={styles.audioMeta}>{t('offlineAudio.waitingWifi')}</Text>
                                     ) : used > 0 ? (
                                         <Text style={styles.audioMeta}>{sizeText(used)}</Text>
                                     ) : null}
