@@ -34,6 +34,7 @@ const pickVoice = (language: SpeechLanguage): SpeechSynthesisVoice | undefined =
 };
 
 // Chrome drops the end event of an utterance that was garbage collected, so the current one is kept here
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- only held so it is not collected
 let currentUtterance: SpeechSynthesisUtterance | null = null;
 
 const webEngine: Engine = {
