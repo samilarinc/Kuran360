@@ -34,6 +34,8 @@ const TITLE_KEYS: Record<string, string> = {
     Siyer: 'siyer.title',
     Sadirvan: 'mainScreen.menu.sadirvan',
     SadirvanDetail: 'mainScreen.menu.sadirvan',
+    MosqueReviews: 'mosqueReviews.title',
+    MosqueReviewDetail: 'mosqueReviews.title',
     VerseFinder: 'verseFinder.title',
     Memorization: 'memorization.title',
     Zikirmatik: 'zikirmatik.title',

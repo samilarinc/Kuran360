@@ -18,6 +18,8 @@ import { SiyerScreen } from '@/screens/SiyerScreen';
 import { MosquesScreen } from '@/screens/MosquesScreen';
 import { SadirvanScreen } from '@/screens/SadirvanScreen';
 import { SadirvanDetailScreen } from '@/screens/SadirvanDetailScreen';
+import { MosqueReviewsScreen } from '@/screens/MosqueReviewsScreen';
+import { MosqueReviewDetailScreen } from '@/screens/MosqueReviewDetailScreen';
 import { DataManagementScreen } from '@/screens/DataManagementScreen';
 import { OfflineAudioScreen } from '@/screens/OfflineAudioScreen';
 import { DownloadPill } from '@/components/DownloadPill';
@@ -107,6 +109,8 @@ export type RootStackParamList = {
   Siyer: { eventId?: string } | undefined;
   Sadirvan: undefined;
   SadirvanDetail: { sadirvanId: string; rate?: boolean };
+  MosqueReviews: undefined;
+  MosqueReviewDetail: { mosqueId: string; mosque?: { name: string; lat: number; lng: number } };
   Hatim: undefined;
   HatimDetail: { hatimId: string };
   PrayerTimes: undefined;
@@ -142,7 +146,7 @@ export type RootStackParamList = {
 };
 
 type NavigationHistoryItem = {
-  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'Siyer' | 'Mosques';
+  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques';
   params?: {
     surah?: Surah;
     verseIndex?: number;
@@ -151,6 +155,8 @@ type NavigationHistoryItem = {
     hatimId?: string;
     eventId?: string;
     sadirvanId?: string;
+    mosqueId?: string;
+    mosque?: { name: string; lat: number; lng: number };
     rate?: boolean;
     seriesId?: string;
     kandilId?: string;
@@ -274,6 +280,10 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
         return '/sadirvan';
       case 'SadirvanDetail':
         return route.params?.sadirvanId ? `/sadirvan/${route.params.sadirvanId}` : '/sadirvan';
+      case 'MosqueReviews':
+        return '/camiler';
+      case 'MosqueReviewDetail':
+        return route.params?.mosqueId ? `/camiler/${route.params.mosqueId}` : '/camiler';
       case 'VerseFinder':
         return '/verse-finder';
       case 'Memorization':
@@ -522,6 +532,15 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
       return { screen: 'SadirvanDetail', params: { sadirvanId: sadirvanMatch[1] } };
     }
 
+    if (pathname === '/camiler') {
+      return { screen: 'MosqueReviews' };
+    }
+
+    const mosqueMatch = pathname.match(/^\/camiler\/([a-z]+_\d+)$/);
+    if (mosqueMatch) {
+      return { screen: 'MosqueReviewDetail', params: { mosqueId: mosqueMatch[1] } };
+    }
+
     const pageMatch = pathname.match(/^\/page\/(\d+)$/);
     if (pageMatch) {
       return { screen: 'QuranPage', params: { pageNumber: parseInt(pageMatch[1], 10) } };
@@ -697,7 +716,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
   }, [user, pendingRedirect, navigateToRoute]);
 
   const navigation = useMemo(() => ({
-    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'Siyer' | 'Mosques', params?: any) => {
+    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques', params?: any) => {
       const route: NavigationHistoryItem = { screen, params };
 
       // Auth protection for Hatim screens (a new tab, or a right click asking for the address, asks in its own tab)
@@ -1021,6 +1040,14 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
                 key={`sadirvan-${currentRoute.params.sadirvanId}`}
                 navigation={navigation}
                 route={{ params: { sadirvanId: currentRoute.params.sadirvanId, rate: currentRoute.params.rate } }}
+              />
+            ) : currentRoute.screen === 'MosqueReviews' ? (
+              <MosqueReviewsScreen navigation={navigation} />
+            ) : currentRoute.screen === 'MosqueReviewDetail' && currentRoute.params?.mosqueId ? (
+              <MosqueReviewDetailScreen
+                key={`mosque-${currentRoute.params.mosqueId}`}
+                navigation={navigation}
+                route={{ params: { mosqueId: currentRoute.params.mosqueId, mosque: currentRoute.params.mosque } }}
               />
             ) : currentRoute.screen === 'QuranPage' ? (
               <QuranPageScreen

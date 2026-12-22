@@ -2,12 +2,13 @@ import {
     collection, deleteDoc, doc, endAt, getDoc, getDocs, limit, orderBy, query, runTransaction, serverTimestamp, startAt, Timestamp,
     writeBatch,
 } from '@/services/firestore';
-import * as Location from 'expo-location';
-import { distanceBetween, geohashForLocation, geohashQueryBounds } from 'geofire-common';
+import { geohashForLocation, geohashQueryBounds } from 'geofire-common';
 import { db } from '@/services/firebase';
+import { distanceM, LinkedMosque } from '@/services/places';
 import { initialStats, nextStats, normalizeStats, ratingDocument, SadirvanRating, SadirvanStats } from '@/utils/sadirvanStats';
 
 export * from '@/utils/sadirvanStats';
+export * from '@/services/places';
 
 /**
  * Şadırvans (ablution fountains) added and rated by users. A rating is one document per user under the şadırvan,
@@ -24,15 +25,8 @@ export const MAX_NAME_LENGTH = 80;
 export const NEARBY_RADIUS_M = 10_000;
 /** Closer than this to an existing one, a new şadırvan is probably the same */
 export const DUPLICATE_RADIUS_M = 40;
-/** Mosques this close to the pin are offered to link */
-const MOSQUE_RADIUS_M = 300;
 /** Matches sadirvanQuota in firestore.rules: additions per rolling day, at least a minute apart */
 const MAX_ADDS_PER_DAY = 10;
-
-export interface LinkedMosque {
-    name: string;
-    osmId: string;
-}
 
 export interface Sadirvan {
     id: string;
@@ -45,12 +39,6 @@ export interface Sadirvan {
     stats: SadirvanStats;
 }
 
-export interface NearbyMosque extends LinkedMosque {
-    lat: number;
-    lng: number;
-    distanceM: number;
-}
-
 const toSadirvan = (id: string, data: any): Sadirvan => ({
     id,
     name: data.name,
@@ -61,22 +49,6 @@ const toSadirvan = (id: string, data: any): Sadirvan => ({
     createdAt: data.createdAt instanceof Timestamp ? data.createdAt.toMillis() : 0,
     stats: normalizeStats(data.stats),
 });
-
-/**
- * The device's position, asking for permission when needed; null when it is refused.
- * Precise is for pinning a new şadırvan; otherwise a recent known position will do.
- */
-export const getCurrentPoint = async (precise = false): Promise<{ lat: number; lng: number } | null> => {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== 'granted') return null;
-    const known = precise ? null : await Location.getLastKnownPositionAsync({ maxAge: 2 * 60 * 1000 }).catch(() => null);
-    const position = known ?? await Location.getCurrentPositionAsync({ accuracy: precise ? Location.Accuracy.High : Location.Accuracy.Balanced });
-    return { lat: position.coords.latitude, lng: position.coords.longitude };
-};
-
-/** Distance in meters */
-export const distanceM = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) =>
-    distanceBetween([a.lat, a.lng], [b.lat, b.lng]) * 1000;
 
 /** Şadırvans within radiusM of the point, nearest first */
 export const fetchNearby = async (center: { lat: number; lng: number }, radiusM = NEARBY_RADIUS_M): Promise<(Sadirvan & { distanceM: number })[]> => {
@@ -172,34 +144,3 @@ export const deleteSadirvan = async (id: string) => {
     }
     await deleteDoc(doc(db, COLLECTION, id));
 };
-
-/** Named mosques near the point from OpenStreetMap, nearest first */
-export const fetchNearbyMosques = async (point: { lat: number; lng: number }): Promise<NearbyMosque[]> => {
-    const overpass = `[out:json][timeout:10];nwr(around:${MOSQUE_RADIUS_M},${point.lat},${point.lng})["amenity"="place_of_worship"]["religion"="muslim"];out center 30;`;
-    const response = await fetch('https://overpass-api.de/api/interpreter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: `data=${encodeURIComponent(overpass)}`,
-    });
-    if (!response.ok) throw new Error(`overpass ${response.status}`);
-    const json = await response.json();
-    const mosques: NearbyMosque[] = [];
-    for (const element of json.elements ?? []) {
-        const name: string | undefined = element.tags?.name ?? element.tags?.['name:tr'];
-        const lat = element.lat ?? element.center?.lat;
-        const lng = element.lon ?? element.center?.lon;
-        if (!name || typeof lat !== 'number' || typeof lng !== 'number') continue;
-        mosques.push({ name: name.slice(0, 120), osmId: `${element.type}/${element.id}`, lat, lng, distanceM: distanceM(point, { lat, lng }) });
-    }
-    return mosques.sort((a, b) => a.distanceM - b.distanceM);
-};
-
-/** A link that opens directions to the point in the device's maps */
-export const directionsUrl = (point: { lat: number; lng: number }) =>
-    `https://www.google.com/maps/dir/?api=1&destination=${point.lat},${point.lng}`;
-
-/** "350 m" or "2,4 km" */
-export const formatDistance = (meters: number, locale: string) =>
-    meters < 1000
-        ? `${Math.round(meters / 10) * 10} m`
-        : `${(meters / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} km`;

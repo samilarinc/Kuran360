@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 import {
     AudioLines, BookCheck, Droplets, BookText, Coins, BookHeart, Bookmark, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
     HandHeart, Landmark, Lightbulb, ListChecks, LucideIcon, MonitorPlay, Moon, MoonStar, Navigation, Navigation2, Scroll, Search,
-    Sparkle, Sparkles,
+    Sparkle, Sparkles, Star,
 } from 'lucide-react-native';
 import { RoseIcon } from '@/components/Rose/Rose';
 import { QuranSpeech } from '../../modules/quran-speech';
@@ -48,6 +48,7 @@ const TOOLS = {
     'prayer-times': { titleKey: 'mainScreen.menu.prayerTimes', Icon: Landmark, tone: 'worship', screen: 'PrayerTimes' },
     qibla: { titleKey: 'mainScreen.menu.qibla', Icon: Navigation2, tone: 'worship', screen: 'Qibla' },
     sadirvan: { titleKey: 'mainScreen.menu.sadirvan', Icon: Droplets, tone: 'worship', screen: 'Sadirvan' },
+    'mosque-reviews': { titleKey: 'mainScreen.menu.mosqueReviews', Icon: Star, tone: 'worship', screen: 'MosqueReviews' },
     duas: { titleKey: 'duas.title', Icon: BookHeart, tone: 'worship', screen: 'Duas' },
     kaza: { titleKey: 'kaza.title', Icon: CalendarCheck, tone: 'worship', screen: 'Kaza' },
     zikirmatik: { titleKey: 'mainScreen.menu.zikirmatik', Icon: CircleDot, tone: 'worship', screen: 'Zikirmatik' },

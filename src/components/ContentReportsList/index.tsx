@@ -8,12 +8,32 @@ import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext
 import { ContentReport, ContentReportStatus, fetchContentReports, setContentReportStatus, deleteContentReport } from '@/services/moderation';
 import { HatimService } from '@/services/HatimService';
 import { deleteSadirvan } from '@/services/sadirvan';
+import { deleteMosqueComment, parseCommentReportId } from '@/services/mosqueReviews';
 import { SPACING, Theme } from '@/theme';
 
 type Filter = ContentReportStatus | 'all';
 const FILTERS: Filter[] = ['new', 'resolved', 'all'];
 
 /** Asks before a destructive step: an alert with cancel and confirm buttons */
+/** Takes the reported content down: deletes the hatim, şadırvan or mosque comment */
+const deleteTarget = (report: ContentReport): Promise<unknown> => {
+    if (report.type === 'sadirvan') return deleteSadirvan(report.targetId);
+    if (report.type === 'mosqueComment') {
+        const comment = parseCommentReportId(report.targetId);
+        return comment ? deleteMosqueComment(comment.mosqueId, comment.authorId) : Promise.reject(new Error('bad target'));
+    }
+    return HatimService.deleteHatim(report.targetId);
+};
+
+/** Opens the reported content */
+const openTarget = (navigation: any, report: ContentReport) => {
+    if (report.type === 'sadirvan') navigation.navigate('SadirvanDetail', { sadirvanId: report.targetId });
+    else if (report.type === 'mosqueComment') {
+        const comment = parseCommentReportId(report.targetId);
+        if (comment) navigation.navigate('MosqueReviewDetail', { mosqueId: comment.mosqueId });
+    } else navigation.navigate('HatimDetail', { hatimId: report.targetId });
+};
+
 const confirmThen = (title: string, message: string, actionLabel: string, cancelLabel: string, onConfirm: () => void) => {
     Alert.alert(title, message, [
         { text: cancelLabel, style: 'cancel' },
@@ -22,7 +42,7 @@ const confirmThen = (title: string, message: string, actionLabel: string, cancel
 };
 
 /**
- * Admin list of reported hatims and şadırvans (App Store guideline 1.2 promises a look within 24 hours): open the hatim, mark the
+ * Admin list of reported hatims, şadırvans and mosque comments (App Store guideline 1.2 promises a look within 24 hours): open the hatim, mark the
  * report reviewed, take the hatim down or delete the report.
  */
 export const ContentReportsList: React.FC<{ navigation: any; refreshKey: number }> = ({ navigation, refreshKey }) => {
@@ -76,7 +96,7 @@ export const ContentReportsList: React.FC<{ navigation: any; refreshKey: number 
             run(
                 report.id,
                 async () => {
-                    await (report.type === 'sadirvan' ? deleteSadirvan(report.targetId) : HatimService.deleteHatim(report.targetId));
+                    await deleteTarget(report);
                     const related = reports.filter(r => r.targetId === report.targetId && r.status !== 'resolved');
                     await Promise.all(related.map(r => setContentReportStatus(r.id, 'resolved')));
                 },
@@ -123,7 +143,7 @@ export const ContentReportsList: React.FC<{ navigation: any; refreshKey: number 
                                     {t(`contentReports.status.${resolved ? 'resolved' : 'new'}`)}
                                 </Text>
                             </View>
-                            <Text style={common.smallText}>{t(`contentReports.type.${report.type === 'sadirvan' ? 'sadirvan' : 'hatim'}`)}</Text>
+                            <Text style={common.smallText}>{t(`contentReports.type.${report.type === 'sadirvan' || report.type === 'mosqueComment' ? report.type : 'hatim'}`)}</Text>
                             <Text style={[common.textStrong, common.mbXs]} selectable>{report.title}</Text>
                             <Text style={common.smallText} selectable>{t('contentReports.owner', { uid: report.ownerId })}</Text>
                             <Text style={[common.smallText, common.mbSm]} selectable>
@@ -132,9 +152,7 @@ export const ContentReportsList: React.FC<{ navigation: any; refreshKey: number 
                             <View style={[common.rowWrap, styles.actions]}>
                                 <AppButton
                                     title={t('contentReports.openHatim')}
-                                    onPress={() => report.type === 'sadirvan'
-                                        ? navigation.navigate('SadirvanDetail', { sadirvanId: report.targetId })
-                                        : navigation.navigate('HatimDetail', { hatimId: report.targetId })}
+                                    onPress={() => openTarget(navigation, report)}
                                     variant="outline"
                                     size="small"
                                 />

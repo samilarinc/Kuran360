@@ -40,7 +40,8 @@
     "deleteReportConfirm": "Bu şikâyet kaydı silinecek. Şikâyet edilen içerik olduğu gibi kalır.",
     "type": {
       "hatim": "Hatim",
-      "sadirvan": "Şadırvan"
+      "sadirvan": "Şadırvan",
+      "mosqueComment": "Cami yorumu"
     },
     "delete": "Sil",
     "cancel": "Vazgeç",
@@ -1755,6 +1756,7 @@
       "quranPage": "Sayfa Görünümü",
       "mealReader": "Meal Oku",
       "sadirvan": "Şadırvan Bul",
+      "mosqueReviews": "Cami Değerlendir",
       "settings": "Ayarlar",
       "profile": "Profil",
       "hatim": "Hatimler",
@@ -1856,6 +1858,12 @@
     "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal, Muhammed Hüseyin (R.A.)'ın âyetlere göre genişletilmiş mealini Arapça metinle birlikte âyet âyet okumanız, kelime kelime incelemeniz ve dinlemeniz için sunuyor; meali başka dillere de çevirmeye devam ediyor. Bu emeği bizimle paylaştıkları için kendilerine çok teşekkür ederiz.\nSite: kuranvemeal.com\nLisans: Yazarın yazılı izniyle kullanılmaktadır.",
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
+      {
+        "date": "22 Aralık 2026",
+        "bullets": [
+          "Cami Değerlendir: yakındaki camilerin hutbe, vaaz, kıraat ve temizliğini puanlayıp kısa bir yorum bırakabilirsin"
+        ]
+      },
       {
         "date": "18 Aralık 2026",
         "bullets": [
@@ -3643,9 +3651,58 @@
     "menuMessage": "Uygunsuz içeriği bize bildirebilir veya ekleyen kişinin şadırvanlarını artık görmemek için engelleyebilirsin.",
     "blockCreator": "Ekleyen kişiyi engelle"
   },
+  "mosqueReviews": {
+    "title": "Cami Değerlendir",
+    "list": "Liste",
+    "map": "Harita",
+    "empty": "Yakında cami bulunamadı",
+    "locationDenied": "Konum izni verilmedi",
+    "loadError": "Camiler yüklenemedi",
+    "retry": "Tekrar dene",
+    "openSettings": "Ayarları aç",
+    "noRatings": "Henüz değerlendirme yok",
+    "ratingValue": "Puan {{value}}",
+    "ratingCount": "{{count}} değerlendirme",
+    "criteria": {
+      "khutbah": "Hutbe",
+      "sermon": "Vaaz",
+      "recitation": "Kıraat",
+      "cleanliness": "Temizlik"
+    },
+    "features": {
+      "women": "Kadınlar bölümü",
+      "wudu": "Abdest alanı",
+      "parking": "Otopark",
+      "accessible": "Engelli erişimi"
+    },
+    "yes": "Var",
+    "no": "Yok",
+    "unknown": "Bilmiyorum",
+    "rate": "Değerlendir",
+    "updateRating": "Değerlendirmeni güncelle",
+    "save": "Kaydet",
+    "saveError": "Değerlendirme kaydedilemedi",
+    "limitError": "Bugünlük değerlendirme sınırına ulaştın",
+    "tooSoonError": "Biraz bekleyip tekrar dene",
+    "comment": "Yorum",
+    "commentPlaceholder": "Kısa bir yorum (isteğe bağlı)",
+    "comments": "Yorumlar",
+    "yourComment": "Senin yorumun",
+    "directions": "Yol tarifi",
+    "notFound": "Cami bulunamadı",
+    "cancel": "Vazgeç",
+    "signIn": "Giriş yap",
+    "signInRequired": "Camileri değerlendirmek için giriş yapmalısın.",
+    "commentMenuTitle": "Bu yorum",
+    "commentMenuMessage": "Uygunsuz yorumu bize bildirebilir veya yazan kişinin yorumlarını artık görmemek için engelleyebilirsin.",
+    "blockAuthor": "Yazan kişiyi engelle",
+    "deleteComment": "Yorumu sil",
+    "deleteCommentConfirm": "Bu yorum herkes için silinecek.",
+    "deleteError": "Yorum silinemedi"
+  },
   "moderation": {
     "rulesTitle": "Topluluk kuralları",
-    "rulesMessage": "Herkese açık hatimleri ve eklenen şadırvanları tüm kullanıcılar görür. Hakaret, nefret söylemi, müstehcen, yanıltıcı veya rahatsız edici içeriğe izin verilmez. Kurallara uymayan içerikler kaldırılır ve sahiplerinin hesapları kapatılabilir.",
+    "rulesMessage": "Herkese açık hatimleri, eklenen şadırvanları ve cami yorumlarını tüm kullanıcılar görür. Hakaret, nefret söylemi, müstehcen, yanıltıcı veya rahatsız edici içeriğe izin verilmez. Kişileri hedef alan yorumlar da yasaktır. Kurallara uymayan içerikler kaldırılır ve sahiplerinin hesapları kapatılabilir.",
     "rulesAccept": "Kabul ediyorum",
     "report": "Bildir",
     "menuTitle": "Bu hatim",

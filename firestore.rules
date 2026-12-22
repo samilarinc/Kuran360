@@ -86,11 +86,11 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // Reports of public content (hatims) for the admin: anyone may send one, only the admin reads and handles them.
+    // Reports of public content (hatims, şadırvans, mosque comments) for the admin: anyone may send one, only the admin reads and handles them.
     // Fields match src/services/moderation.ts
     match /contentReports/{reportId} {
       allow create: if request.resource.data.keys().hasOnly(['type', 'targetId', 'ownerId', 'title', 'reporterId', 'status', 'createdAt'])
-        && request.resource.data.type in ['hatim', 'sadirvan']
+        && request.resource.data.type in ['hatim', 'sadirvan', 'mosqueComment']
         && isShortString(request.resource.data.targetId, 100)
         && isStringUpTo(request.resource.data.ownerId, 100)
         && isStringUpTo(request.resource.data.title, 200)
@@ -245,6 +245,155 @@ service cloud.firestore {
         allow update: if isSignedIn() && request.auth.uid == uid && validRating()
           && request.time > resource.data.updatedAt + duration.value(10, 's');
         allow delete: if isSignedIn() && (isAdmin() || get(sadirvanPath()).data.creatorId == request.auth.uid);
+      }
+    }
+
+    // Mosque reviews: anyone reads the sums and comments, signed-in users rate a mosque's services and leave one short
+    // comment each, rate limited. A review is keyed by the mosque's OpenStreetMap id and holds no free text of its own;
+    // no person is named or rated. Fields match src/services/mosqueReviews.ts and src/utils/mosqueReviewStats.ts
+    function mosqueReviewQuotaPath() {
+      return /databases/$(database)/documents/mosqueReviewQuota/$(request.auth.uid);
+    }
+
+    match /mosqueReviewQuota/{uid} {
+      // A rolling 24-hour window of at most 30 saves, at least 10 seconds apart; written in the same transaction as each save
+      function quotaStepOk() {
+        let q = request.resource.data;
+        return q.keys().hasOnly(['windowStart', 'saves', 'lastAt'])
+          && q.lastAt == request.time
+          && (resource == null
+            ? (q.windowStart == request.time && q.saves == 1)
+            : (request.time > resource.data.lastAt + duration.value(10, 's')
+              && (request.time < resource.data.windowStart + duration.value(1, 'd')
+                ? (q.windowStart == resource.data.windowStart && q.saves == resource.data.saves + 1 && q.saves <= 30)
+                : (q.windowStart == request.time && q.saves == 1))));
+      }
+
+      allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
+      allow create, update: if isSignedIn() && request.auth.uid == uid && quotaStepOk();
+    }
+
+    match /mosqueReviews/{mosqueId} {
+      function ratingPath() {
+        return /databases/$(database)/documents/mosqueReviews/$(mosqueId)/ratings/$(request.auth.uid);
+      }
+
+      // Stars are optional per criterion: an unrated one is null and moves neither its sum nor its count
+      function starsOf(r, k) {
+        return r.get(k, null) == null ? 0 : r[k];
+      }
+
+      function ratedOf(r, k) {
+        return r.get(k, null) == null ? 0 : 1;
+      }
+
+      function yesOf(r, k) {
+        return r.get(k, null) == true ? 1 : 0;
+      }
+
+      function noOf(r, k) {
+        return r.get(k, null) == false ? 1 : 0;
+      }
+
+      function starMoved(s0, s1, before, after, k) {
+        return s1[k + 'Sum'] == s0[k + 'Sum'] + starsOf(after, k) - starsOf(before, k)
+          && s1[k + 'Count'] == s0[k + 'Count'] + ratedOf(after, k) - ratedOf(before, k);
+      }
+
+      function featureMoved(s0, s1, before, after, k) {
+        return s1[k + 'Yes'] == s0[k + 'Yes'] + yesOf(after, k) - yesOf(before, k)
+          && s1[k + 'No'] == s0[k + 'No'] + noOf(after, k) - noOf(before, k);
+      }
+
+      function statsKeys() {
+        return ['count', 'khutbahSum', 'khutbahCount', 'sermonSum', 'sermonCount', 'recitationSum', 'recitationCount',
+          'cleanlinessSum', 'cleanlinessCount', 'womenYes', 'womenNo', 'wuduYes', 'wuduNo', 'parkingYes', 'parkingNo',
+          'accessibleYes', 'accessibleNo'];
+      }
+
+      function emptyStats() {
+        return {'count': 0, 'khutbahSum': 0, 'khutbahCount': 0, 'sermonSum': 0, 'sermonCount': 0, 'recitationSum': 0,
+          'recitationCount': 0, 'cleanlinessSum': 0, 'cleanlinessCount': 0, 'womenYes': 0, 'womenNo': 0, 'wuduYes': 0,
+          'wuduNo': 0, 'parkingYes': 0, 'parkingNo': 0, 'accessibleYes': 0, 'accessibleNo': 0};
+      }
+
+      // The sums move by exactly the difference between the caller's old rating and the one written in the same transaction
+      function statsFollowRating(s0) {
+        let had = exists(ratingPath());
+        let before = had ? get(ratingPath()).data : {};
+        let after = getAfter(ratingPath()).data;
+        let s1 = request.resource.data.stats;
+        return s1.keys().hasOnly(statsKeys()) && s1.keys().hasAll(statsKeys())
+          && s1.count == s0.count + (had ? 0 : 1)
+          && starMoved(s0, s1, before, after, 'khutbah')
+          && starMoved(s0, s1, before, after, 'sermon')
+          && starMoved(s0, s1, before, after, 'recitation')
+          && starMoved(s0, s1, before, after, 'cleanliness')
+          && featureMoved(s0, s1, before, after, 'women')
+          && featureMoved(s0, s1, before, after, 'wudu')
+          && featureMoved(s0, s1, before, after, 'parking')
+          && featureMoved(s0, s1, before, after, 'accessible');
+      }
+
+      allow read: if true;
+      // Made by the first rating, under an OpenStreetMap id ("node/123" stored as "node_123")
+      allow create: if isSignedIn()
+        && mosqueId.matches('^(node|way|relation)_[0-9]{1,20}$')
+        && request.resource.data.keys().hasOnly(['stats', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && statsFollowRating(emptyStats());
+      allow update: if isSignedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stats', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && statsFollowRating(resource.data.stats);
+      allow delete: if isAdmin();
+
+      // One rating per user, always written together with the mosque's sums and a quota step
+      match /ratings/{uid} {
+        function mosquePath() {
+          return /databases/$(database)/documents/mosqueReviews/$(mosqueId);
+        }
+
+        function starOk(r, k) {
+          return r[k] == null || (r[k] is int && r[k] >= 1 && r[k] <= 5);
+        }
+
+        function featureOk(r, k) {
+          return r[k] == null || r[k] is bool;
+        }
+
+        function validRating() {
+          let r = request.resource.data;
+          let keys = ['khutbah', 'sermon', 'recitation', 'cleanliness', 'women', 'wudu', 'parking', 'accessible', 'updatedAt'];
+          return r.keys().hasOnly(keys) && r.keys().hasAll(keys)
+            && starOk(r, 'khutbah') && starOk(r, 'sermon') && starOk(r, 'recitation') && starOk(r, 'cleanliness')
+            && (r.khutbah != null || r.sermon != null || r.recitation != null || r.cleanliness != null)
+            && featureOk(r, 'women') && featureOk(r, 'wudu') && featureOk(r, 'parking') && featureOk(r, 'accessible')
+            && r.updatedAt == request.time
+            && getAfter(mosquePath()).data.updatedAt == request.time
+            && getAfter(mosqueReviewQuotaPath()).data.lastAt == request.time;
+        }
+
+        allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+        allow create, update: if isSignedIn() && request.auth.uid == uid && validRating();
+        allow delete: if isAdmin();
+      }
+
+      // One short comment per user, only beside their rating; its author or the admin removes it
+      match /comments/{uid} {
+        function validComment() {
+          let c = request.resource.data;
+          return c.keys().hasOnly(['text', 'createdAt', 'updatedAt'])
+            && isShortString(c.text, 300) && c.text.trim().size() > 0
+            && c.updatedAt == request.time
+            && (resource == null ? c.createdAt == request.time : c.createdAt == resource.data.createdAt)
+            && existsAfter(/databases/$(database)/documents/mosqueReviews/$(mosqueId)/ratings/$(uid))
+            && getAfter(mosqueReviewQuotaPath()).data.lastAt == request.time;
+        }
+
+        allow read: if true;
+        allow create, update: if isSignedIn() && request.auth.uid == uid && validComment();
+        allow delete: if isSignedIn() && (request.auth.uid == uid || isAdmin());
       }
     }
 
