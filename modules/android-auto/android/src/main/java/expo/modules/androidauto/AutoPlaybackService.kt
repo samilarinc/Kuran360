@@ -114,7 +114,7 @@ class AutoPlaybackService : MediaLibraryService() {
     if (parts.size != 3 || parts[0] != "v") return null
     val surah = parts[1].toIntOrNull() ?: return null
     val verse = parts[2].toIntOrNull() ?: return null
-    return surah to verse
+    return if (surah in 1..114 && verse in 1..AutoStore.VERSE_COUNTS[surah - 1]) surah to verse else null
   }
 
   /** The title shows the speed, so a verse queued at another speed gets its title renewed when it plays (or the speed changes) */
@@ -296,9 +296,10 @@ class AutoPlaybackService : MediaLibraryService() {
   private fun applySetting(id: String): Pair<List<MediaItem>, Int> {
     val (kind, value) = id.split(":", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
     when (kind) {
-      "r" -> AutoStore.applyCarChange(this, "reciterId", value)
-      "p" -> value.toDoubleOrNull()?.let { AutoStore.applyCarChange(this, "speed", it) }
-      "m" -> AutoStore.applyCarChange(this, "mode", value)
+      // Only what the lists offer
+      "r" -> if (AutoStore.state(this).reciters.any { it.id == value }) AutoStore.applyCarChange(this, "reciterId", value)
+      "p" -> value.toFloatOrNull()?.takeIf { speed -> AutoStore.SPEEDS.any { it == speed } }?.let { AutoStore.applyCarChange(this, "speed", it.toDouble()) }
+      "m" -> if (value in AutoStore.MODES) AutoStore.applyCarChange(this, "mode", value)
     }
     applyPlayerSettings()
     refresh()
@@ -395,8 +396,21 @@ class AutoPlaybackService : MediaLibraryService() {
     listOf("root", "recents", "saved", "settings", "set:reciter", "set:speed", "set:mode").forEach { session.notifyChildrenChanged(it, Int.MAX_VALUE, null) }
   }
 
+  /**
+   * The service is exported for Android Auto, so any app on the phone can ask to connect, and would then read the saved
+   * verses and listening history. Only the app itself, the system (trusted controllers: Bluetooth, the lock screen)
+   * and the car and assistant apps may.
+   */
+  private fun mayConnect(session: MediaSession, controller: MediaSession.ControllerInfo): Boolean {
+    if (controller.packageName == packageName || controller.isTrusted || session.isMediaNotificationController(controller)) return true
+    if (!isCarController(controller) && controller.packageName != ASSISTANT_PACKAGE) return false
+    // The name is what the caller says it is; its uid tells whose it really is (absent on some older connections)
+    return controller.uid < 0 || packageManager.getPackagesForUid(controller.uid)?.contains(controller.packageName) == true
+  }
+
   private inner class LibraryCallback : MediaLibrarySession.Callback {
     override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
+      if (!mayConnect(session, controller)) return MediaSession.ConnectionResult.reject()
       val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
         .add(SessionCommand(ACTION_PREV_SURAH, Bundle.EMPTY))
         .add(SessionCommand(ACTION_NEXT_SURAH, Bundle.EMPTY))
@@ -497,6 +511,8 @@ class AutoPlaybackService : MediaLibraryService() {
 
     /** Android Auto (phone projection) and Android Automotive's media apps */
     private val CAR_PACKAGES = setOf("com.google.android.projection.gearhead", "com.google.android.carassistant", "com.android.car.media")
+
+    private const val ASSISTANT_PACKAGE = "com.google.android.googlequicksearchbox"
 
     private fun isCarController(controller: MediaSession.ControllerInfo): Boolean =
       controller.packageName in CAR_PACKAGES || controller.packageName.startsWith("com.android.car.")

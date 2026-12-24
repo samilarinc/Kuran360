@@ -10,6 +10,7 @@ export type { MapFit, MapMarker, MapPoint, MapTrail } from './types';
 
 // OpenStreetMap tiles want a referring site, so the page claims kuran360.com
 const ORIGIN = 'https://kuran360.com';
+const OSM_CREDIT = 'https://www.openstreetmap.org/';
 const DEFAULT_ZOOM = 15;
 
 /** An update reaching an app built without the WebView has no map; screens then fall back to the list */
@@ -50,8 +51,8 @@ export const LeafletMap: React.FC<LeafletMapProps> = props => {
                 javaScriptEnabled
                 // The OpenStreetMap credit is a link: it opens in the browser instead of replacing the map
                 onShouldStartLoadWithRequest={request => {
-                    if (request.url.startsWith(ORIGIN) || request.url.startsWith('about:')) return true;
-                    Linking.openURL(request.url).catch(() => { });
+                    if (request.url === ORIGIN || request.url === `${ORIGIN}/` || request.url.startsWith('about:')) return true;
+                    if (request.url.startsWith(OSM_CREDIT)) Linking.openURL(request.url).catch(() => { });
                     return false;
                 }}
                 // The WebView paints white until the page loads

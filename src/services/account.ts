@@ -1,18 +1,25 @@
 import { collection, deleteDoc, doc, getDocs, query, where } from '@/services/firestore';
 import { db } from '@/services/firebase';
+import { deleteMyMosqueReviews } from '@/services/mosqueReviews';
+import { leaveSadirvans } from '@/services/sadirvan';
 
 const HATIMS_COLLECTION = 'hatims';
 
 /**
  * Deletes everything stored for a user before their auth account is removed (App Store guideline 5.1.1(v)):
- * profile, synced data and settings, received dua requests and the hatims they created.
+ * profile, synced data and settings, activity log, received dua requests, the hatims they created, their mosque
+ * comments and all their ratings. Şadırvans they added stay, without their id.
  * Bug reports stay (only the admin may delete them) and parts claimed in others' hatims keep the name shown there.
+ * Call setDeletingAccount(true) first, or the running syncs send the data back.
  */
 export const deleteUserData = async (uid: string): Promise<void> => {
     const requests = await getDocs(collection(db, 'users', uid, 'duaRequests'));
+    const activity = await getDocs(collection(db, 'users', uid, 'activity'));
     const hatims = await getDocs(query(collection(db, HATIMS_COLLECTION), where('creatorId', '==', uid)));
+    await Promise.all([leaveSadirvans(uid), deleteMyMosqueReviews(uid)]);
     await Promise.all([
         ...requests.docs.map(d => deleteDoc(d.ref)),
+        ...activity.docs.map(d => deleteDoc(d.ref)),
         ...hatims.docs.map(d => deleteDoc(d.ref)),
         deleteDoc(doc(db, 'users', uid, 'data', 'userData')),
         deleteDoc(doc(db, 'users', uid, 'data', 'talks')),

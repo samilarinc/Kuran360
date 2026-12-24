@@ -21,6 +21,10 @@
     "successMessage": "Your report has reached us.",
     "close": "Close"
   },
+  "errorBoundary": {
+    "message": "Something went wrong.",
+    "restart": "Restart"
+  },
   "contentReports": {
     "tabBugs": "Bug reports",
     "tabContent": "Content reports",
@@ -34,6 +38,9 @@
     "openHatim": "Open",
     "markReviewed": "Reviewed",
     "reopen": "Reopen",
+    "loadMore": "Show More",
+    "targetGone": "The content could not be found; it may already be deleted.",
+    "targetMismatch": "The owner in the report doesn't match the content's owner, so it was not taken down. Actual content: \"{{title}}\"",
     "takeDown": "Take down",
     "takeDownConfirm": "\"{{title}}\" will be deleted for everyone and the reports about it marked reviewed.",
     "deleteReport": "Delete report",
@@ -362,6 +369,8 @@
     "shareLinkTitle": "Dua Request Link",
     "ok": "OK",
     "rejectConfirm": "Are you sure you want to reject this dua request?",
+    "rejectAll": "Reject All",
+    "rejectAllConfirm": "{{count}} dua requests will be deleted.",
     "rejectTitle": "Reject",
     "giveUp": "Cancel",
     "reject": "Reject",
@@ -1875,6 +1884,17 @@
     "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal offers Muhammed Hüseyin (R.A.)'s verse-by-verse expanded Turkish translation alongside the Arabic text, to read verse by verse, study word by word and listen to, and keeps translating it into other languages. Thank you very much for sharing this work with us.\nWebsite: kuranvemeal.com\nLicense: Used with the author's written permission.",
     "updatesSectionTitle": "Release Notes",
     "updates": [
+      {
+        "date": "December 24, 2026",
+        "bullets": [
+          "Your account and what you share are better protected",
+          "Signing out removes your worship records from the device; they come back from your account when you sign in",
+          "Deleting your account also deletes your mosque comments, ratings and activity log",
+          "Other users can no longer see the ratings you gave to ablution fountains",
+          "Searching for nearby mosques sends your approximate location instead of the exact one",
+          "All dua requests can be rejected at once"
+        ]
+      },
       {
         "date": "December 23, 2026",
         "bullets": [

@@ -18,16 +18,18 @@ export const fetchUserDirectory = async (): Promise<DirectoryUser[]> => {
     const snapshot = await getDocs(collectionGroup(db, 'profile'));
     const users = new Map<string, DirectoryUser>();
     snapshot.forEach((d) => {
-        const uid = d.ref.parent.parent?.id;
-        if (!uid) return;
-        const data = d.data() as { displayName?: string; email?: string; updatedAt?: number };
+        // Users can write anything under their own path, so a deeper "profile" collection may name someone else's uid
+        const [root, uid, , id, ...rest] = d.ref.path.split('/');
+        if (root !== 'users' || rest.length || (id !== 'info' && id !== 'public')) return;
+        const data = d.data();
+        const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
         const current = users.get(uid) ?? { uid, name: '', email: '', updatedAt: 0 };
         // profile/info carries the email and date; profile/public only the name
         users.set(uid, {
             uid,
-            name: current.name || data.displayName || '',
-            email: current.email || data.email || '',
-            updatedAt: Math.max(current.updatedAt, data.updatedAt ?? 0),
+            name: current.name || text(data.displayName),
+            email: current.email || text(data.email),
+            updatedAt: Math.max(current.updatedAt, Number.isFinite(data.updatedAt) ? data.updatedAt : 0),
         });
     });
     return [...users.values()].sort((a, b) => b.updatedAt - a.updatedAt);

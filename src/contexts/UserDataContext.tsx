@@ -5,11 +5,13 @@ import { doc, getDoc, setDoc, updateDoc, arrayUnion } from '@/services/firestore
 import { db } from '@/services/firebase';
 import { useAuth } from './AuthContext';
 import { Bookmark, LastRead, QuranPagePosition, UserData, DuaItem, DuaRequest } from '@/types';
-import { collection, onSnapshot, query, where, deleteDoc } from '@/services/firestore';
+import { collection, limit, onSnapshot, orderBy, query, deleteDoc } from '@/services/firestore';
 import {
     bookmarkKey, mergeBookmarks, VerseInfo, withBookmark, withNote, withoutBookmark, withRestoredBookmark,
 } from '@/utils/bookmarks';
+import { inChunks } from '@/utils/inChunks';
 import { startFastingKazaSync } from '@/services/fastingKazaSync';
+import { onSignOutFlush } from '@/services/deviceAccount';
 import { startPersonalHatimSync } from '@/services/personalHatimSync';
 
 type UserDataContextType = {
@@ -40,6 +42,8 @@ type UserDataContextType = {
     deleteDua: (duaId: string) => Promise<void>;
     acceptDuaRequest: (request: DuaRequest) => Promise<void>;
     rejectDuaRequest: (requestId: string) => Promise<void>;
+    /** Rejects every request loaded */
+    rejectAllDuaRequests: () => Promise<void>;
     loading: boolean;
 };
 
@@ -51,6 +55,23 @@ const LAST_READ_STORAGE_KEY = 'quran_app_last_read';
 const BOOKMARKS_STORAGE_KEY = 'quran_app_bookmarks';
 const QURAN_PAGE_STORAGE_KEY = 'quranPageLastPage';
 const MAX_LAST_READ = 5;
+// Anyone with the link can send requests, so only the newest are loaded
+const MAX_DUA_REQUESTS = 100;
+
+/** The list's entries that are usable: the account's document can hold anything, and a broken entry would crash the app */
+const cleanList = <T extends object>(value: unknown, valid: (item: T) => boolean): T[] =>
+    (Array.isArray(value) ? value : []).filter((item): item is T => !!item && typeof item === 'object' && valid(item as T));
+
+const isVerse = (item: { surahNumber: number; verseNumber: number; surahName: string }) =>
+    Number.isFinite(item.surahNumber) && Number.isFinite(item.verseNumber) && typeof item.surahName === 'string';
+const optionalText = (value: unknown) => value == null || typeof value === 'string';
+
+const cleanUserData = (data: Partial<UserData>): UserData => ({
+    bookmarks: cleanList<Bookmark>(data.bookmarks, item => isVerse(item) && optionalText(item.verseText) && optionalText(item.note)),
+    lastRead: cleanList<LastRead>(data.lastRead, item => isVerse(item) && optionalText(item.verseText)),
+    ...(Number.isFinite(data.quranPage?.page) && Number.isFinite(data.quranPage?.timestamp) && { quranPage: data.quranPage }),
+    duaList: cleanList<DuaItem>(data.duaList, item => typeof item.id === 'string' && optionalText(item.person) && optionalText(item.topic)),
+});
 
 // Union of the lists: each verse keeps its newest timestamp, newest verses first, capped
 const mergeLastRead = (...lists: LastRead[][]): LastRead[] => {
@@ -166,16 +187,16 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         }
 
         const userDocRef = doc(db, 'users', user.uid, 'data', 'userData');
+        // Whether the document has been seen, to tell a deleted one from one never made
+        let seen = false;
         const unsubUserData = onSnapshot(userDocRef, (snapshot) => {
             if (snapshot.exists()) {
-                const data = snapshot.data() as UserData;
-                queryClient.setQueryData(userDataKey, {
-                    bookmarks: data.bookmarks || [],
-                    lastRead: data.lastRead || [],
-                    quranPage: data.quranPage,
-                    duaList: data.duaList || [],
-                });
+                seen = true;
+                queryClient.setQueryData(userDataKey, cleanUserData(snapshot.data()));
                 setRemoteReadyUid(user.uid);
+            } else if (seen) {
+                // The account is being deleted (deleteUserData): stop syncing, so nothing is sent back
+                setRemoteReadyUid(null);
             } else if (!snapshot.metadata.fromCache) {
                 setDoc(userDocRef, EMPTY_USER_DATA);
                 setRemoteReadyUid(user.uid);
@@ -185,12 +206,11 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         });
 
         const requestsRef = collection(db, 'users', user.uid, 'duaRequests');
-        // Equality plus orderBy on another field would need a composite index, so sort on the client instead
-        const q = query(requestsRef, where('status', '==', 'pending'));
+        // Every stored request is pending: accepting or rejecting one deletes it
+        const q = query(requestsRef, orderBy('createdAt', 'desc'), limit(MAX_DUA_REQUESTS));
         const unsubRequests = onSnapshot(q, (snapshot) => {
             const requests: DuaRequest[] = [];
             snapshot.forEach((d) => requests.push({ id: d.id, ...d.data() } as DuaRequest));
-            requests.sort((a, b) => b.createdAt - a.createdAt);
             queryClient.setQueryData(duaRequestsKey, requests);
         }, (error) => {
             console.error('Error listening to dua requests:', error);
@@ -275,6 +295,9 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
             console.error('Error saving bookmarks:', error);
         }
     }, [user?.uid, remoteReadyUid, queryClient]);
+
+    // Signing out: the device's bookmarks must have been moved, and the account's copy read, before the copies go
+    useEffect(() => (user?.uid ? onSignOutFlush(async () => remoteReady && localBookmarksRef.current.length === 0) : undefined), [user?.uid, remoteReady]);
 
     // Signed in with bookmarks saved on the device: move them into the account once its data has loaded
     // Tried once per sign-in: a failed write restores the device list, which must not re-trigger the move
@@ -427,6 +450,11 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         }
     };
 
+    const rejectAllDuaRequests = async () => {
+        if (!user?.uid) return;
+        await inChunks(duaRequests, request => rejectDuaRequest(request.id));
+    };
+
     const contextValue: UserDataContextType = {
         bookmarks,
         lastRead,
@@ -447,6 +475,7 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         deleteDua,
         acceptDuaRequest,
         rejectDuaRequest,
+        rejectAllDuaRequests,
         loading: !!user?.uid && isLoading,
     };
 

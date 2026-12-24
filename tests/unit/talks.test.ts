@@ -2,7 +2,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: jest.fn
 jest.mock('firebase/firestore', () => ({ doc: jest.fn(), getDoc: jest.fn(), setDoc: jest.fn() }));
 jest.mock('@/services/firebase', () => ({ db: {} }));
 
-import { formatClock, parseYouTubeLink } from '@/services/talks';
+import { EMPTY_TALKS, formatClock, normalizeTalks, parseYouTubeLink } from '@/services/talks';
 
 describe('parseYouTubeLink', () => {
     it('reads the start time and the video a playlist link names', () => {
@@ -78,5 +78,30 @@ describe('seriesProgress', () => {
         const series = { id: 'PL2', kind: 'playlist', title: 'B', items: [item('a', 0), item('b', 0)], complete: true, addedAt: 1 };
         const state = { ...EMPTY_TALKS, series: [series], watched: { b: 1 }, positions: {} };
         expect(seriesProgress(series, state)).toEqual({ done: 1, count: 2, share: 0.5, left: null });
+    });
+});
+
+describe('normalizeTalks', () => {
+    const item = { videoId: 'x7kSZNt5Jdw', title: 'Ders', thumbnail: '', seconds: 60 };
+    const series = { id: 'PLabcdef123', kind: 'playlist', title: 'Seri', items: [item], complete: true, addedAt: 1 };
+
+    it('keeps a good state as it is', () => {
+        const state = {
+            series: [series], watched: { [item.videoId]: 5 }, positions: {}, updatedAt: 9,
+            notes: { [item.videoId]: [{ id: 'n', at: 3, text: 'not', createdAt: 1 }] },
+        };
+        expect(normalizeTalks(state)).toEqual(state);
+    });
+
+    it('drops video ids that would break out of the player page, and broken entries', () => {
+        const bad = '</script><script>alert(1)</script>';
+        const state = normalizeTalks({
+            series: [{ ...series, items: [{ ...item, videoId: bad }, item, null] }, null, { id: 'x' }],
+            watched: { [bad]: 1 }, notes: { [item.videoId]: [null] }, updatedAt: 'x',
+        });
+        expect(state.series).toEqual([series]);
+        expect(state.watched).toEqual({});
+        expect(state.notes).toEqual({ [item.videoId]: [] });
+        expect(normalizeTalks(null)).toBe(EMPTY_TALKS);
     });
 });

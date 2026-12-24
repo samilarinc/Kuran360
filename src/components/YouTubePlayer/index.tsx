@@ -1,6 +1,7 @@
 import React, { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 import { View, Text, StyleSheet, UIManager, Linking } from 'react-native';
 import { WebView } from 'react-native-webview';
+import { isVideoId } from '@/services/talks';
 import type { YouTubePlayerHandle, YouTubePlayerProps } from './types';
 
 export type { YouTubePlayerHandle } from './types';
@@ -32,7 +33,7 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
     const webView = useRef<WebView>(null);
     // The start only matters when the video changes; later seeks go through the handle
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    const html = useMemo(() => page(videoId, start), [videoId]);
+    const html = useMemo(() => page(isVideoId(videoId) ? videoId : '', start), [videoId]);
 
     useImperativeHandle(ref, () => ({
         seekTo: (seconds: number) =>

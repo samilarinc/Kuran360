@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
-import { collection, addDoc, getDocs, query, where, orderBy, limit, doc, updateDoc, deleteDoc } from '@/services/firestore';
+import { collection, addDoc, getDocs, query, where, orderBy, limit, startAfter, doc, updateDoc, deleteDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
 import { getRecentLogs } from '@/services/logBuffer';
 import {
@@ -17,7 +17,7 @@ const MAX_LOGS_LENGTH = 16000;
 const clip = (value: string, max: number) => (value.length > max ? value.slice(0, max) : value);
 
 const BUG_REPORTS_COLLECTION = 'bugReports';
-const LIST_LIMIT = 200;
+export const BUG_REPORTS_PAGE = 200;
 
 export type BugReportStatus = 'new' | 'resolved';
 
@@ -84,12 +84,13 @@ export const submitBugReport = async (input: BugReportInput) => {
     });
 };
 
-// Admin: every report. Others: only their own (see firestore.rules). Newest first.
-export const fetchBugReports = async (uid: string, all: boolean): Promise<BugReport[]> => {
+// Admin: a page of every report, older than `before` when given. Others: only their own (see firestore.rules). Newest first.
+export const fetchBugReports = async (uid: string, all: boolean, before?: number): Promise<BugReport[]> => {
     // A user's own reports are sorted in memory: (uid, createdAt) would need a composite index
+    const older = before === undefined ? [] : [startAfter(before)];
     const q = all
-        ? query(collection(db, BUG_REPORTS_COLLECTION), orderBy('createdAt', 'desc'), limit(LIST_LIMIT))
-        : query(collection(db, BUG_REPORTS_COLLECTION), where('uid', '==', uid), limit(LIST_LIMIT));
+        ? query(collection(db, BUG_REPORTS_COLLECTION), orderBy('createdAt', 'desc'), ...older, limit(BUG_REPORTS_PAGE))
+        : query(collection(db, BUG_REPORTS_COLLECTION), where('uid', '==', uid), limit(BUG_REPORTS_PAGE));
     const snapshot = await getDocs(q);
     return snapshot.docs
         .map(d => ({ id: d.id, ...d.data() } as BugReport))

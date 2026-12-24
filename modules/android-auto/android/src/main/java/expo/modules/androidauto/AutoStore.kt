@@ -20,8 +20,9 @@ class AutoState(private val json: JSONObject) {
   } ?: listOf(AutoReciter("sudais", "Abdul Rahman Al-Sudais", "sudais_all_verse"))
 
   val reciter: AutoReciter = reciters.firstOrNull { it.id == json.optString("reciterId") } ?: reciters.first()
-  val speed: Float = json.optDouble("speed", 1.0).toFloat()
-  val mode: String = json.optString("mode", "nextSurah")
+  // The player throws on a speed of 0 or below, and what is stored may come from before values were checked
+  val speed: Float = json.optDouble("speed", 1.0).toFloat().takeIf { it in 0.25f..4f } ?: 1f
+  val mode: String = json.optString("mode", "nextSurah").takeIf { it in AutoStore.MODES } ?: "nextSurah"
 
   fun surahName(surah: Int): String = json.optJSONArray("surahs")?.optString(surah - 1)?.takeIf { it.isNotEmpty() } ?: "Sure $surah"
   fun label(key: String, fallback: String): String = labels.optString(key, fallback)

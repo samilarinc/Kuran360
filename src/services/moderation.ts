@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { addDoc, collection, deleteDoc, doc, getDocs, limit, orderBy, query, updateDoc } from '@/services/firestore';
+import { addDoc, collection, deleteDoc, doc, getDocs, limit, orderBy, query, startAfter, updateDoc } from '@/services/firestore';
 import { db, auth } from '@/services/firebase';
 
 /**
@@ -30,7 +30,7 @@ export interface ContentReport {
     createdAt: number;
 }
 
-const REPORTS_LIST_LIMIT = 200;
+export const REPORTS_PAGE = 200;
 
 export const getBlockedUsers = async (): Promise<string[]> => {
     try {
@@ -63,9 +63,10 @@ export const hasAcceptedCommunityRules = async (): Promise<boolean> =>
 
 export const acceptCommunityRules = () => AsyncStorage.setItem(RULES_ACCEPTED_KEY, '1');
 
-/** The newest reports first; firestore.rules lets only the admin read them */
-export const fetchContentReports = async (): Promise<ContentReport[]> => {
-    const snapshot = await getDocs(query(collection(db, REPORTS_COLLECTION), orderBy('createdAt', 'desc'), limit(REPORTS_LIST_LIMIT)));
+/** A page of reports, newest first, older than `before` when given; firestore.rules lets only the admin read them */
+export const fetchContentReports = async (before?: number): Promise<ContentReport[]> => {
+    const older = before === undefined ? [] : [startAfter(before)];
+    const snapshot = await getDocs(query(collection(db, REPORTS_COLLECTION), orderBy('createdAt', 'desc'), ...older, limit(REPORTS_PAGE)));
     return snapshot.docs.map(item => ({ id: item.id, ...(item.data() as Omit<ContentReport, 'id'>) }));
 };
 

@@ -76,6 +76,7 @@ export const ForumThreadScreen: React.FC<{ navigation: any; route: any }> = ({ n
                 style={[styles.compactInput, styles.textArea]}
                 value={body}
                 onChangeText={setBody}
+                maxLength={10000}
                 placeholder={t('forumThreadScreen.replyPlaceholder')}
                 placeholderTextColor={theme.textSecondary}
                 multiline

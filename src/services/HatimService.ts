@@ -8,7 +8,8 @@ import {
     query,
     deleteDoc,
     where,
-    or,
+    orderBy,
+    limit,
     runTransaction
 } from '@/services/firestore';
 import { db } from './firebase';
@@ -20,6 +21,29 @@ export const canManageHatim = (hatim: Hatim, userId?: string | null) =>
     !!userId && (hatim.creatorId === userId || isAdminUid(userId));
 
 const HATIMS_COLLECTION = 'hatims';
+
+/** Longest title and description firestore.rules accepts */
+export const HATIM_TITLE_MAX = 200;
+export const HATIM_DESCRIPTION_MAX = 5000;
+/** Newest hatims fetched for the list; each one is a few KB */
+const LIST_LIMIT = 300;
+/** Parts renamed in one write, as firestore.rules allows */
+const RENAME_BATCH = 8;
+
+/** A hatim as stored, or null when it is too broken to show (documents from before firestore.rules checked them) */
+const toHatim = (id: string, data: any): Hatim | null => {
+    if (!Array.isArray(data?.parts) || data.parts.length !== 30 || !data.parts.every((part: any) => typeof part?.partNumber === 'number')) return null;
+    const text = (value: unknown) => (typeof value === 'string' ? value : '');
+    return {
+        ...data,
+        id,
+        title: text(data.title),
+        description: text(data.description),
+        creatorName: text(data.creatorName),
+        createdAt: Number(data.createdAt) || 0,
+        parts: data.parts.map((part: any) => ({ ...part, claimedByName: typeof part.claimedByName === 'string' ? part.claimedByName : null })),
+    };
+};
 
 /** Error whose message is an i18n key under `hatimErrors`, so screens can show it translated. */
 export class HatimError extends Error {
@@ -89,43 +113,30 @@ export const HatimService = {
     },
 
     async getHatims(userId?: string): Promise<Hatim[]> {
-        let q;
-
-        if (isAdminUid(userId)) {
-            // The admin sees every hatim, private ones included
-            q = query(collection(db, HATIMS_COLLECTION));
-        } else if (userId) {
-            // Logged in users can see public hatims and their own hatims
-            // We use an 'or' query to satisfy security rules while getting both types
-            q = query(
-                collection(db, HATIMS_COLLECTION),
-                or(
-                    where('isPrivate', '==', false),
-                    where('creatorId', '==', userId)
-                )
-            );
-        } else {
-            // Guests only see public hatims
-            q = query(collection(db, HATIMS_COLLECTION), where('isPrivate', '==', false));
+        const hatims = collection(db, HATIMS_COLLECTION);
+        const newest = [orderBy('createdAt', 'desc'), limit(LIST_LIMIT)] as const;
+        // The admin sees every hatim, private ones included; everyone else the public ones and their own.
+        // The public query needs the (isPrivate, createdAt) index in firestore.indexes.json.
+        const queries = isAdminUid(userId)
+            ? [query(hatims, ...newest)]
+            : [
+                query(hatims, where('isPrivate', '==', false), ...newest),
+                ...(userId ? [query(hatims, where('creatorId', '==', userId), limit(LIST_LIMIT))] : []),
+            ];
+        const found = new Map<string, Hatim>();
+        for (const snapshot of await Promise.all(queries.map(q => getDocs(q)))) {
+            for (const item of snapshot.docs) {
+                const hatim = toHatim(item.id, item.data());
+                if (hatim) found.set(item.id, hatim);
+            }
         }
-
-        const querySnapshot = await getDocs(q);
-        const allHatims = querySnapshot.docs.map((docSnapshot) => ({
-            id: docSnapshot.id,
-            ...docSnapshot.data()
-        } as Hatim));
-
-        // We sort in memory to avoid requiring composite indexes for (isPrivate, createdAt) or (creatorId, createdAt)
-        return allHatims.sort((a: Hatim, b: Hatim) => (b.createdAt || 0) - (a.createdAt || 0));
+        return [...found.values()].sort((a: Hatim, b: Hatim) => (b.createdAt || 0) - (a.createdAt || 0));
     },
 
     async getHatimById(id: string): Promise<Hatim | null> {
         const docRef = doc(db, HATIMS_COLLECTION, id);
         const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-            return { id: docSnap.id, ...docSnap.data() } as Hatim;
-        }
-        return null;
+        return docSnap.exists() ? toHatim(docSnap.id, docSnap.data()) : null;
     },
 
     claimPart(hatimId: string, partNumber: number, userId: string, userName: string): Promise<void> {
@@ -159,11 +170,17 @@ export const HatimService = {
     },
 
     async syncUserName(hatimId: string, userId: string, newName: string): Promise<void> {
+        let left = false;
         await updatePartsInTransaction(hatimId, hatim => {
-            let changed = false;
+            let changed = 0;
+            left = false;
             const parts = hatim.parts.map(part => {
                 if (part.claimedById === userId && part.claimedByName !== newName) {
-                    changed = true;
+                    if (changed === RENAME_BATCH) {
+                        left = true;
+                        return part;
+                    }
+                    changed += 1;
                     return { ...part, claimedByName: newName };
                 }
                 return part;
@@ -174,7 +191,9 @@ export const HatimService = {
         }).catch(error => {
             // Deleted meanwhile: nothing to sync
             if (!(error instanceof HatimError)) throw error;
+            left = false;
         });
+        if (left) await HatimService.syncUserName(hatimId, userId, newName);
     },
 
     async updateHatim(hatimId: string, updates: { title?: string; description?: string; deadline?: number | null; isPrivate?: boolean; isLocked?: boolean }): Promise<void> {

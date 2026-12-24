@@ -56,7 +56,8 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
         updateDua,
         deleteDua,
         acceptDuaRequest,
-        rejectDuaRequest
+        rejectDuaRequest,
+        rejectAllDuaRequests,
     } = useUserData();
 
     const [newPerson, setNewPerson] = useState('');
@@ -161,6 +162,13 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
         );
     };
 
+    const handleRejectAll = () => {
+        Alert.alert(t('duaListScreen.rejectAll'), t('duaListScreen.rejectAllConfirm', { count: duaRequests.length }), [
+            { text: t('duaListScreen.giveUp'), style: 'cancel' },
+            { text: t('duaListScreen.reject'), style: 'destructive', onPress: rejectAllDuaRequests },
+        ]);
+    };
+
     const personalDuas = duaList.filter(d => d.isPersonal);
     const othersDuas = duaList.filter(d => !d.isPersonal);
 
@@ -198,6 +206,9 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                             <Text style={[common.title, common.mb0]}>
                                 {t('duaListScreen.newRequests', { count: duaRequests.length })}
                             </Text>
+                            {duaRequests.length > 1 && (
+                                <AppButton title={t('duaListScreen.rejectAll')} onPress={handleRejectAll} variant="ghost" size="small" />
+                            )}
                         </View>
                         {duaRequests.map(request => (
                             <View

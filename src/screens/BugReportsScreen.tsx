@@ -17,7 +17,7 @@ import { useViewAs } from '@/contexts/ViewAsContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { isAdminUid } from '@/constants/admin';
 import {
-    BugReport, BugReportStatus, fetchBugReports, resolveBugReport, reopenBugReport, deleteBugReport, MAX_RESOLUTION_NOTE_LENGTH,
+    BugReport, BugReportStatus, fetchBugReports, resolveBugReport, reopenBugReport, deleteBugReport, MAX_RESOLUTION_NOTE_LENGTH, BUG_REPORTS_PAGE,
 } from '@/services/bugReport';
 import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 
@@ -37,6 +37,8 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     const [reports, setReports] = useState<BugReport[]>([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
+    const [hasMore, setHasMore] = useState(false);
+    const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState('');
     const [filter, setFilter] = useState<Filter>('new');
     const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -52,7 +54,9 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
         if (!uid) return;
         setError('');
         try {
-            setReports(await fetchBugReports(uid, isAdmin));
+            const page = await fetchBugReports(uid, isAdmin);
+            setReports(page);
+            setHasMore(isAdmin && page.length === BUG_REPORTS_PAGE);
         } catch (e) {
             console.error('Error loading bug reports:', e);
             setError(t('bugReportsScreen.loadError'));
@@ -77,6 +81,21 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
         setRefreshing(true);
         await load();
         setRefreshing(false);
+    };
+
+    const loadMore = async () => {
+        if (!uid) return;
+        setLoadingMore(true);
+        try {
+            const page = await fetchBugReports(uid, isAdmin, reports[reports.length - 1]?.createdAt);
+            setReports(prev => [...prev, ...page]);
+            setHasMore(page.length === BUG_REPORTS_PAGE);
+        } catch (e) {
+            console.error('Error loading more bug reports:', e);
+            setError(t('bugReportsScreen.loadError'));
+        } finally {
+            setLoadingMore(false);
+        }
     };
 
     const updateLocal = (id: string, changes: Partial<BugReport>) =>
@@ -377,6 +396,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                             </View>
                         ))
                     )}
+                    {hasMore && <AppButton title={t('contentReports.loadMore')} onPress={loadMore} variant="outline" size="small" loading={loadingMore} />}
                     </>
                     )}
                 </ScrollView>

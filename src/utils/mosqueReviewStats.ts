@@ -68,17 +68,17 @@ const rated = (value: unknown) => (stars(value) ? 1 : 0);
 const yes = (value: unknown) => (value === true ? 1 : 0);
 const no = (value: unknown) => (value === false ? 1 : 0);
 
-/** The stats after the user's rating replaces their previous one (null when they had none) */
-export const nextMosqueStats = (stored: Partial<MosqueStats> | undefined | null, old: StoredRating | null, rating: MosqueRating): MosqueStats => {
+/** The stats after the user's rating replaces their previous one (null when they had none); a null rating takes theirs back */
+export const nextMosqueStats = (stored: Partial<MosqueStats> | undefined | null, old: StoredRating | null, rating: MosqueRating | null): MosqueStats => {
     const stats = normalizeMosqueStats(stored);
-    const next: MosqueStats = { ...stats, count: stats.count + (old ? 0 : 1) };
+    const next: MosqueStats = { ...stats, count: stats.count + (rating ? 1 : 0) - (old ? 1 : 0) };
     for (const c of MOSQUE_STAR_CRITERIA) {
-        next[`${c}Sum`] = stats[`${c}Sum`] + stars(rating[c]) - stars(old?.[c]);
-        next[`${c}Count`] = stats[`${c}Count`] + rated(rating[c]) - rated(old?.[c]);
+        next[`${c}Sum`] = stats[`${c}Sum`] + stars(rating?.[c]) - stars(old?.[c]);
+        next[`${c}Count`] = stats[`${c}Count`] + rated(rating?.[c]) - rated(old?.[c]);
     }
     for (const f of MOSQUE_FEATURES) {
-        next[`${f}Yes`] = stats[`${f}Yes`] + yes(rating[f]) - yes(old?.[f]);
-        next[`${f}No`] = stats[`${f}No`] + no(rating[f]) - no(old?.[f]);
+        next[`${f}Yes`] = stats[`${f}Yes`] + yes(rating?.[f]) - yes(old?.[f]);
+        next[`${f}No`] = stats[`${f}No`] + no(rating?.[f]) - no(old?.[f]);
     }
     return next;
 };

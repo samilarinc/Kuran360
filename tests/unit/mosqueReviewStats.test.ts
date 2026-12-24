@@ -63,4 +63,10 @@ describe('mosqueReviewStats', () => {
         expect(osmIdFromDocId('../x')).toBeNull();
         expect(osmIdFromDocId('node_12a')).toBeNull();
     });
+
+    it('takes a rating back out of the sums', () => {
+        const mine = rating({ khutbah: 4, women: true });
+        const others = nextMosqueStats(null, null, rating({ khutbah: 2, wudu: false }));
+        expect(nextMosqueStats(nextMosqueStats(others, null, mine), mine, null)).toEqual(others);
+    });
 });
