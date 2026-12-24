@@ -164,8 +164,8 @@ export default ({ config }) => ({
             // Recitations keep playing with the screen locked (src/services/audioMode.ts)
             UIBackgroundModes: ["audio"],
             // English texts are in src/locales/native/en.json (see `locales` below)
-            NSLocationWhenInUseUsageDescription: "Bulunduğun yerin namaz vakitlerini ve kıble yönünü göstermek için konumun kullanılır.",
-            NSLocationAlwaysAndWhenInUseUsageDescription: "Bulunduğun yerin namaz vakitlerini ve kıble yönünü göstermek için konumun kullanılır.",
+            NSLocationWhenInUseUsageDescription: "Bulunduğun yerin namaz vakitlerini, kıble yönünü ve yakındaki cami ve şadırvanları göstermek için konumun kullanılır.",
+            NSLocationAlwaysAndWhenInUseUsageDescription: "Bulunduğun yerin namaz vakitlerini, kıble yönünü ve yakındaki cami ve şadırvanları göstermek için konumun kullanılır.",
             NSMicrophoneUsageDescription: "Okuduğun ayeti tanımak ve zikirleri sesle saymak için mikrofon kullanılır.",
             NSMotionUsageDescription: "Hata bildirmek için telefonu sallamayı algılamak amacıyla hareket sensörü kullanılır.",
             NSPhotoLibraryAddUsageDescription: "Paylaştığın ayet görsellerini fotoğraflarına kaydetmek için kullanılır.",

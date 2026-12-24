@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import java.io.File
+import java.util.UUID
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.functions.Coroutine
 import kotlinx.coroutines.Dispatchers
@@ -52,7 +53,7 @@ class PrayerNotificationModule : Module() {
       withContext(Dispatchers.IO) {
         val dir = PrayerSoundProvider.soundsDir(context).apply { mkdirs() }
         val ext = extension.lowercase().filter { it.isLetterOrDigit() }.take(5).ifEmpty { "mp3" }
-        val file = File(dir, "sound_${System.currentTimeMillis()}.$ext")
+        val file = File(dir, "sound_${UUID.randomUUID()}.$ext")
         val input = context.contentResolver.openInputStream(Uri.parse(uri)) ?: throw IllegalArgumentException("Can't open $uri")
         input.use { source -> file.outputStream().use { source.copyTo(it) } }
         file.name

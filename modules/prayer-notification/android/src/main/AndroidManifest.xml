@@ -12,7 +12,7 @@
   <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
   <application>
-    <!-- Exported without a permission so the system can play the user's alert sound; read only, see PrayerSoundProvider -->
+    <!-- Exported without a permission so the system can play the user's alert sound; PrayerSoundProvider turns other apps away -->
     <provider
         android:name="expo.modules.prayernotification.PrayerSoundProvider"
         android:authorities="${applicationId}.prayersounds"
