@@ -52,6 +52,7 @@ export const ForumScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
         style={styles.compactInput}
         value={title}
         onChangeText={setTitle}
+        maxLength={200}
         placeholder={t('forumScreen.titlePlaceholder')}
         placeholderTextColor={theme.textSecondary}
       />
@@ -60,6 +61,7 @@ export const ForumScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
         style={[styles.compactInput, styles.textArea]}
         value={body}
         onChangeText={setBody}
+        maxLength={10000}
         placeholder={t('forumScreen.bodyPlaceholder')}
         placeholderTextColor={theme.textSecondary}
         multiline

@@ -3,6 +3,7 @@ import { View, Text, Modal, TextInput, TouchableOpacity, Platform, StyleSheet, K
 import { ScrollView } from '@/components/Scrollable';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
+import { HATIM_DESCRIPTION_MAX, HATIM_TITLE_MAX } from '@/services/HatimService';
 import { useTheme, CommonStyles, useThemedStyles } from '@/contexts/ThemeContext';
 import { ModernSwitch } from '@/components/ModernSwitch';
 import { SPACING, RADIUS, Theme } from '@/theme';
@@ -89,6 +90,7 @@ export const HatimEditModal: React.FC<HatimEditModalProps> = ({
                             placeholderTextColor={theme.textSecondary}
                             value={title}
                             onChangeText={onChangeTitle}
+                            maxLength={HATIM_TITLE_MAX}
                         />
 
                         <TextInput
@@ -97,6 +99,7 @@ export const HatimEditModal: React.FC<HatimEditModalProps> = ({
                             placeholderTextColor={theme.textSecondary}
                             value={description}
                             onChangeText={onChangeDescription}
+                            maxLength={HATIM_DESCRIPTION_MAX}
                             multiline
                             numberOfLines={3}
                         />

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { auth, googleProvider } from '@/services/firebase';
 import {
@@ -22,10 +22,13 @@ import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import * as AuthSession from 'expo-auth-session';
 import { Platform } from 'react-native';
-import { doc, getDoc, setDoc } from '@/services/firestore';
+import { doc, getDoc, setDeletingAccount, setDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
 import { isAdminUid } from '@/constants/admin';
-import { exitViewAs, getViewAsTarget, ViewAsTarget } from '@/services/viewAsMode';
+import { claimDevice, flushBeforeSignOut, noteSignOutWipe } from '@/services/deviceAccount';
+import { flushActivityLog } from '@/services/activityLog';
+import { pushNewerTalks } from '@/services/talks';
+import { exitViewAs, getViewAsTarget, restartApp, ViewAsTarget } from '@/services/viewAsMode';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -57,6 +60,12 @@ type AuthContextType = {
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+/** Sends the talks and the activity counts to the account; false when they could not be, or not in time (offline) */
+const pushTalksAndActivity = (uid: string): Promise<boolean> => Promise.race([
+    Promise.all([pushNewerTalks(uid), flushActivityLog()]).then(() => true, () => false),
+    new Promise<boolean>(resolve => setTimeout(() => resolve(false), 4000)),
+]);
 
 const fetchOrCreateUserProfile = async (user: User): Promise<UserProfile> => {
     try {
@@ -97,6 +106,8 @@ const fetchOrCreateUserProfile = async (user: User): Promise<UserProfile> => {
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     const [realUser, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
+    // This tab is signing out or deleting the account itself
+    const endingSession = useRef(false);
     // Decided at app start; only the admin may use it, anyone else is sent back to their own app
     const savedTarget = getViewAsTarget();
     const viewAs = savedTarget && realUser && isAdminUid(realUser.uid) ? savedTarget : null;
@@ -160,7 +171,24 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const [_request, response, promptAsync] = Google.useAuthRequest(config);
 
     useEffect(() => {
-        const unsub = onAuthStateChanged(auth, (u) => {
+        let latest = 0;
+        let signedIn = false;
+        const unsub = onAuthStateChanged(auth, async (u) => {
+            const turn = ++latest;
+            if (u) {
+                // Another account's copies on this device go before anything syncs them
+                const own = await claimDevice(u.uid).catch(() => true);
+                if (turn !== latest) return;
+                if (!own) {
+                    await restartApp();
+                    return;
+                }
+            } else if (signedIn && Platform.OS === 'web' && !endingSession.current) {
+                // Signed out in another tab: this one still holds the account's data in memory
+                await restartApp();
+                return;
+            }
+            signedIn = !!u;
             setUser(u);
             setLoading(false);
         });
@@ -231,7 +259,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const signOutUser = async () => {
         if (viewAs) return exitViewAs();
-        await signOut(auth);
+        const uid = auth.currentUser?.uid;
+        if (!uid) return;
+        endingSession.current = true;
+        try {
+            const [talksSent, sent] = await Promise.all([pushTalksAndActivity(uid), flushBeforeSignOut()]);
+            // Changes that didn't reach the account stay on the device for its next sign-in
+            const wipe = talksSent && sent;
+            if (wipe) await noteSignOutWipe(uid);
+            await signOut(auth);
+            if (wipe) await restartApp();
+        } finally {
+            endingSession.current = false;
+        }
     };
 
     /** Asks Apple for a sign-in; returns the Firebase credential and the one-time authorization code (null if cancelled). */
@@ -296,14 +336,22 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         const { claims } = await current.getIdTokenResult(true);
         const authTime = Number(claims.auth_time) * 1000;
         if (!(Date.now() - authTime < 4 * 60 * 1000)) return 'reauth';
-        await deleteUserData(current.uid);
+        const { uid } = current;
+        endingSession.current = true;
+        setDeletingAccount(true);
         try {
+            await deleteUserData(uid);
             await deleteUser(current);
         } catch (error: any) {
+            endingSession.current = false;
             // Only a clock-skew edge case now; the data is gone, so a fresh sign-in and retry finishes the deletion
             if (error?.code === 'auth/requires-recent-login') return 'reauth';
             throw error;
+        } finally {
+            setDeletingAccount(false);
         }
+        // The device copies go at the restart that follows the "deleted" message
+        await noteSignOutWipe(uid);
         queryClient.clear();
         return 'deleted';
     };

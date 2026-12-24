@@ -8,6 +8,7 @@ import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserData } from '@/contexts/UserDataContext';
+import { restartApp } from '@/services/viewAsMode';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { isAdminUid } from '@/constants/admin';
 import { Bookmark, Bug, ChevronRight, CloudUpload, MapPin, Pencil } from 'lucide-react-native';
@@ -66,7 +67,10 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
         try {
             const result = await deleteAccount();
             if (result === 'deleted') {
-                Alert.alert(t('profileScreen.deleteAccountDoneTitle'), t('profileScreen.deleteAccountDoneMessage'));
+                Alert.alert(t('profileScreen.deleteAccountDoneTitle'), t('profileScreen.deleteAccountDoneMessage'), [
+                    // Removes the account's copies from the device too (services/deviceAccount.ts)
+                    { text: t('common.ok'), onPress: restartApp },
+                ]);
             } else if (result === 'reauth') {
                 Alert.alert(t('profileScreen.deleteAccountReauthTitle'), t('profileScreen.deleteAccountReauthMessage'), [
                     { text: t('profileScreen.cancel'), style: 'cancel' },

@@ -1,10 +1,12 @@
 import {
-    collection, deleteDoc, doc, endAt, getDoc, getDocs, limit, orderBy, query, runTransaction, serverTimestamp, startAt, Timestamp,
+    collection, deleteDoc, doc, endAt, getDoc, getDocs, limit, orderBy, query, runTransaction, serverTimestamp, startAfter, startAt, Timestamp, where,
     updateDoc, writeBatch,
 } from '@/services/firestore';
 import { geohashForLocation, geohashQueryBounds } from 'geofire-common';
-import { db } from '@/services/firebase';
+import { isAdminUid } from '@/constants/admin';
+import { auth, db } from '@/services/firebase';
 import { distanceM, LinkedMosque } from '@/services/places';
+import { inChunks } from '@/utils/inChunks';
 import { initialStats, nextStats, normalizeStats, ratingDocument, SadirvanRating, SadirvanStats } from '@/utils/sadirvanStats';
 
 export * from '@/utils/sadirvanStats';
@@ -50,19 +52,33 @@ const toSadirvan = (id: string, data: any): Sadirvan => ({
     stats: normalizeStats(data.stats),
 });
 
+const NEARBY_PAGE = 300;
+const NEARBY_MAX_PAGES = 5;
+
+/** Every şadırvan in a geohash range, page by page: cut at one page, a crowded corner would hide the rest */
+const fetchRange = async (start: string, end: string) => {
+    const found: { id: string; data: any }[] = [];
+    let from = startAt(start);
+    for (let page = 0; page < NEARBY_MAX_PAGES; page++) {
+        const { docs } = await getDocs(query(collection(db, COLLECTION), orderBy('geohash'), from, endAt(end), limit(NEARBY_PAGE)));
+        found.push(...docs.map(item => ({ id: item.id, data: item.data() })));
+        if (docs.length < NEARBY_PAGE) break;
+        from = startAfter(docs[docs.length - 1]);
+    }
+    return found;
+};
+
 /** Şadırvans within radiusM of the point, nearest first */
 export const fetchNearby = async (center: { lat: number; lng: number }, radiusM = NEARBY_RADIUS_M): Promise<(Sadirvan & { distanceM: number })[]> => {
     const bounds = geohashQueryBounds([center.lat, center.lng], radiusM);
-    const snapshots = await Promise.all(bounds.map(([start, end]) =>
-        getDocs(query(collection(db, COLLECTION), orderBy('geohash'), startAt(start), endAt(end), limit(300))),
-    ));
+    const ranges = await Promise.all(bounds.map(([start, end]) => fetchRange(start, end)));
     const seen = new Set<string>();
     const found: (Sadirvan & { distanceM: number })[] = [];
-    for (const snapshot of snapshots) {
-        for (const item of snapshot.docs) {
+    for (const range of ranges) {
+        for (const item of range) {
             if (seen.has(item.id)) continue;
             seen.add(item.id);
-            const sadirvan = toSadirvan(item.id, item.data());
+            const sadirvan = toSadirvan(item.id, item.data);
             const distance = distanceM(center, sadirvan);
             if (distance <= radiusM) found.push({ ...sadirvan, distanceM: distance });
         }
@@ -137,8 +153,12 @@ export const rateSadirvan = (id: string, uid: string, rating: SadirvanRating) =>
 export const renameSadirvan = (id: string, name: string) =>
     updateDoc(doc(db, COLLECTION, id), { name: name.trim().slice(0, MAX_NAME_LENGTH), updatedAt: serverTimestamp() });
 
-/** Deletes a şadırvan and its ratings (its creator or the admin) */
+/** Deletes a şadırvan (its creator or the admin). Only the admin may see its ratings, so only then are they deleted too. */
 export const deleteSadirvan = async (id: string) => {
+    if (!isAdminUid(auth.currentUser?.uid)) {
+        await deleteDoc(doc(db, COLLECTION, id));
+        return;
+    }
     const ratings = await getDocs(collection(db, COLLECTION, id, 'ratings'));
     // A batch holds at most 500 writes: delete the ratings in chunks, the şadırvan last
     for (let i = 0; i < ratings.docs.length; i += 400) {
@@ -147,4 +167,24 @@ export const deleteSadirvan = async (id: string) => {
         await chunk.commit();
     }
     await deleteDoc(doc(db, COLLECTION, id));
+};
+
+/**
+ * Takes the user out of every şadırvan (account deletion): their ratings leave the sums, and the ones they added stay
+ * for everyone but no longer say who added them. Ratings carry no list of who rated where, so every şadırvan is asked.
+ */
+export const leaveSadirvans = async (uid: string) => {
+    const sadirvans = await getDocs(collection(db, COLLECTION));
+    await inChunks(sadirvans.docs, async ({ ref }) => {
+        const ratingRef = doc(db, COLLECTION, ref.id, 'ratings', uid);
+        if (!(await getDoc(ratingRef)).exists()) return;
+        await runTransaction(db, async transaction => {
+            const [sadirvan, own] = await Promise.all([transaction.get(ref), transaction.get(ratingRef)]);
+            if (!own.exists()) return;
+            transaction.delete(ratingRef);
+            if (sadirvan.exists()) transaction.update(ref, { stats: nextStats(sadirvan.data().stats, own.data(), null), updatedAt: serverTimestamp() });
+        }).catch(error => console.error('Error taking back a şadırvan rating:', error));
+    });
+    const added = await getDocs(query(collection(db, COLLECTION), where('creatorId', '==', uid)));
+    await inChunks(added.docs, ({ ref }) => updateDoc(ref, { creatorId: '', updatedAt: serverTimestamp() }));
 };

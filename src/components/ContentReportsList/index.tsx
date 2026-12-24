@@ -5,16 +5,15 @@ import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
 import { SearchFilterPill } from '@/components/SearchFilterPill';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
-import { ContentReport, ContentReportStatus, fetchContentReports, setContentReportStatus, deleteContentReport } from '@/services/moderation';
+import { ContentReport, ContentReportStatus, fetchContentReports, REPORTS_PAGE, setContentReportStatus, deleteContentReport } from '@/services/moderation';
 import { HatimService } from '@/services/HatimService';
-import { deleteSadirvan } from '@/services/sadirvan';
-import { deleteMosqueComment, parseCommentReportId } from '@/services/mosqueReviews';
+import { deleteSadirvan, fetchSadirvan } from '@/services/sadirvan';
+import { deleteMosqueComment, fetchMosqueComment, parseCommentReportId } from '@/services/mosqueReviews';
 import { SPACING, Theme } from '@/theme';
 
 type Filter = ContentReportStatus | 'all';
 const FILTERS: Filter[] = ['new', 'resolved', 'all'];
 
-/** Asks before a destructive step: an alert with cancel and confirm buttons */
 /** Takes the reported content down: deletes the hatim, şadırvan or mosque comment */
 const deleteTarget = (report: ContentReport): Promise<unknown> => {
     if (report.type === 'sadirvan') return deleteSadirvan(report.targetId);
@@ -34,6 +33,24 @@ const openTarget = (navigation: any, report: ContentReport) => {
     } else navigation.navigate('HatimDetail', { hatimId: report.targetId });
 };
 
+/** What the report points at as it is now; null when it is gone. The report's own title and owner are the reporter's words. */
+const loadTarget = async (report: ContentReport): Promise<{ title: string; ownerId: string } | null> => {
+    if (report.type === 'sadirvan') {
+        const sadirvan = await fetchSadirvan(report.targetId);
+        return sadirvan && { title: sadirvan.name, ownerId: sadirvan.creatorId };
+    }
+    if (report.type === 'mosqueComment') {
+        const comment = parseCommentReportId(report.targetId);
+        const review = comment && await fetchMosqueComment(comment.mosqueId, comment.authorId);
+        return review ? { title: review, ownerId: comment!.authorId } : null;
+    }
+    const hatim = await HatimService.getHatimById(report.targetId);
+    return hatim && { title: [hatim.title, hatim.description].filter(Boolean).join('\n'), ownerId: hatim.creatorId };
+};
+
+const sameTarget = (a: ContentReport, b: ContentReport) => a.type === b.type && a.targetId === b.targetId;
+
+/** Asks before a destructive step: an alert with cancel and confirm buttons */
 const confirmThen = (title: string, message: string, actionLabel: string, cancelLabel: string, onConfirm: () => void) => {
     Alert.alert(title, message, [
         { text: cancelLabel, style: 'cancel' },
@@ -53,12 +70,16 @@ export const ContentReportsList: React.FC<{ navigation: any; refreshKey: number 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [filter, setFilter] = useState<Filter>('new');
+    const [hasMore, setHasMore] = useState(false);
+    const [loadingMore, setLoadingMore] = useState(false);
     const [busyId, setBusyId] = useState<string | null>(null);
 
     const load = useCallback(async () => {
         setError('');
         try {
-            setReports(await fetchContentReports());
+            const page = await fetchContentReports();
+            setReports(page);
+            setHasMore(page.length === REPORTS_PAGE);
         } catch (e) {
             console.error('Error loading content reports:', e);
             setError(t('contentReports.loadError'));
@@ -68,6 +89,20 @@ export const ContentReportsList: React.FC<{ navigation: any; refreshKey: number 
     useEffect(() => {
         load().finally(() => setLoading(false));
     }, [load, refreshKey]);
+
+    const loadMore = async () => {
+        setLoadingMore(true);
+        try {
+            const page = await fetchContentReports(reports[reports.length - 1]?.createdAt);
+            setReports(list => [...list, ...page]);
+            setHasMore(page.length === REPORTS_PAGE);
+        } catch (e) {
+            console.error('Error loading more content reports:', e);
+            setError(t('contentReports.loadError'));
+        } finally {
+            setLoadingMore(false);
+        }
+    };
 
     const run = async (id: string, action: () => Promise<unknown>, apply: (list: ContentReport[]) => ContentReport[]) => {
         setBusyId(id);
@@ -90,19 +125,41 @@ export const ContentReportsList: React.FC<{ navigation: any; refreshKey: number 
             run(report.id, () => deleteContentReport(report.id), list => list.filter(r => r.id !== report.id)),
         );
 
-    // Deletes the hatim and closes every report about it
-    const takeDown = (report: ContentReport) =>
-        confirmThen(t('contentReports.takeDown'), t('contentReports.takeDownConfirm', { title: report.title }), t('contentReports.takeDown'), t('contentReports.cancel'), () =>
+    // Deletes the reported content and closes every report about it. The confirmation shows the content itself.
+    const takeDown = async (report: ContentReport) => {
+        setBusyId(report.id);
+        setError('');
+        let target: Awaited<ReturnType<typeof loadTarget>>;
+        try {
+            target = await loadTarget(report);
+        } catch (e) {
+            console.error('Error loading reported content:', e);
+            setError(t('contentReports.loadError'));
+            return;
+        } finally {
+            setBusyId(null);
+        }
+        if (!target) {
+            setError(t('contentReports.targetGone'));
+            return;
+        }
+        // A şadırvan whose creator deleted their account has no owner any more
+        if (target.ownerId && target.ownerId !== report.ownerId) {
+            setError(t('contentReports.targetMismatch', { title: target.title }));
+            return;
+        }
+        confirmThen(t('contentReports.takeDown'), t('contentReports.takeDownConfirm', { title: target.title }), t('contentReports.takeDown'), t('contentReports.cancel'), () =>
             run(
                 report.id,
                 async () => {
                     await deleteTarget(report);
-                    const related = reports.filter(r => r.targetId === report.targetId && r.status !== 'resolved');
+                    const related = reports.filter(r => sameTarget(r, report) && r.status !== 'resolved');
                     await Promise.all(related.map(r => setContentReportStatus(r.id, 'resolved')));
                 },
-                list => list.map(r => (r.targetId === report.targetId ? { ...r, status: 'resolved' } : r)),
+                list => list.map(r => (sameTarget(r, report) ? { ...r, status: 'resolved' } : r)),
             ),
         );
+    };
 
     if (loading) return <LoadingView />;
 
@@ -172,6 +229,7 @@ export const ContentReportsList: React.FC<{ navigation: any; refreshKey: number 
                     );
                 })
             )}
+            {hasMore && <AppButton title={t('contentReports.loadMore')} onPress={loadMore} variant="outline" size="small" loading={loadingMore} />}
         </View>
     );
 };

@@ -9,13 +9,20 @@ export * from 'firebase/firestore';
 
 const skipped = (name: string) => console.info(`View as: ${name} skipped (read-only)`);
 
+// While an account is being deleted its data must not be sent back by a sync that still runs
+let deletingAccount = false;
+export const setDeletingAccount = (deleting: boolean) => { deletingAccount = deleting; };
+const writesUserData = (reference: { path: string }) => deletingAccount && reference.path.startsWith('users/');
+
 export const setDoc: typeof fs.setDoc = ((...args: Parameters<typeof fs.setDoc>) => {
     if (isViewAsActive()) { skipped('setDoc'); return Promise.resolve(); }
+    if (writesUserData(args[0])) return Promise.resolve();
     return (fs.setDoc as any)(...args);
 }) as typeof fs.setDoc;
 
 export const updateDoc: typeof fs.updateDoc = ((...args: Parameters<typeof fs.updateDoc>) => {
     if (isViewAsActive()) { skipped('updateDoc'); return Promise.resolve(); }
+    if (writesUserData(args[0])) return Promise.resolve();
     return (fs.updateDoc as any)(...args);
 }) as typeof fs.updateDoc;
 

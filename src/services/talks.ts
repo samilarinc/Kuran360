@@ -73,6 +73,7 @@ const parseStart = (value: string | null): number | undefined => {
 };
 
 const ID = /^[A-Za-z0-9_-]{6,64}$/;
+export const isVideoId = (id: unknown): id is string => typeof id === 'string' && ID.test(id);
 
 /** A YouTube link (watch, youtu.be, shorts, embed, playlist) read as a playlist or a single video; null if it isn't one */
 export const parseYouTubeLink = (text: string): ParsedLink | null => {
@@ -123,10 +124,41 @@ export const fetchSeries = async (link: ParsedLink): Promise<TalkSeries> => {
     };
 };
 
+const isRecord = (value: unknown): value is Record<string, any> => !!value && typeof value === 'object' && !Array.isArray(value);
+
+/** A stored state with broken entries left out: a video id goes into the player's page, so only real ones pass */
+export const normalizeTalks = (value: unknown): TalksState => {
+    if (!isRecord(value)) return EMPTY_TALKS;
+    const text = (v: unknown) => (typeof v === 'string' ? v : '');
+    const byVideo = <T,>(record: unknown, valid: (v: any) => boolean) =>
+        Object.fromEntries(Object.entries(isRecord(record) ? record : {}).filter(([id, v]) => isVideoId(id) && valid(v))) as Record<string, T>;
+    const series = (Array.isArray(value.series) ? value.series : [])
+        .filter((s: unknown) => isRecord(s) && typeof s.id === 'string' && Array.isArray(s.items))
+        .map((s: any): TalkSeries => ({
+            ...s,
+            title: text(s.title),
+            items: s.items
+                .filter((item: unknown) => isRecord(item) && isVideoId(item.videoId))
+                .map((item: any) => ({ ...item, title: text(item.title), thumbnail: text(item.thumbnail), seconds: Number(item.seconds) || 0 })),
+        }))
+        .filter((s: TalkSeries) => s.items.length > 0);
+    const notes = byVideo<TalkNote[]>(value.notes, Array.isArray);
+    for (const id of Object.keys(notes)) {
+        notes[id] = notes[id].filter(n => isRecord(n) && typeof n.id === 'string' && typeof n.text === 'string' && typeof n.at === 'number');
+    }
+    return {
+        series,
+        watched: byVideo(value.watched, v => typeof v === 'number'),
+        positions: byVideo(value.positions, v => typeof v === 'number'),
+        notes,
+        updatedAt: Number(value.updatedAt) || 0,
+    };
+};
+
 export const loadLocalTalks = async (): Promise<TalksState> => {
     try {
         const stored = await AsyncStorage.getItem(STORAGE_KEY);
-        if (stored) return { ...EMPTY_TALKS, ...JSON.parse(stored) };
+        if (stored) return normalizeTalks(JSON.parse(stored));
     } catch { }
     return EMPTY_TALKS;
 };
@@ -138,10 +170,16 @@ const remoteRef = (uid: string) => doc(db, 'users', uid, 'data', 'talks');
 
 export const loadRemoteTalks = async (uid: string): Promise<TalksState | null> => {
     const snapshot = await getDoc(remoteRef(uid));
-    return snapshot.exists() ? { ...EMPTY_TALKS, ...(snapshot.data() as Partial<TalksState>) } : null;
+    return snapshot.exists() ? normalizeTalks(snapshot.data()) : null;
 };
 
 export const saveRemoteTalks = (uid: string, state: TalksState) => setDoc(remoteRef(uid), state);
+
+/** Sends the device's talks to the account when they are the newer copy */
+export const pushNewerTalks = async (uid: string) => {
+    const [local, remote] = await Promise.all([loadLocalTalks(), loadRemoteTalks(uid)]);
+    if (local.updatedAt > (remote?.updatedAt ?? 0)) await saveRemoteTalks(uid, local);
+};
 
 /** Removes a series, with the notes, watched marks and positions of its videos that no other series holds */
 export const removeSeries = (state: TalksState, seriesId: string): TalksState => {

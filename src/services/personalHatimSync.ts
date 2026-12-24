@@ -13,6 +13,7 @@ import { db } from '@/services/firebase';
 import { getPersonalHatimsState, mergeRemotePersonalHatims, onPersonalHatimsWrite } from '@/services/personalHatim';
 import { normalizePersonalHatims, PersonalHatimsState } from '@/services/personalHatimMerge';
 import { stableJson } from '@/services/fastingKazaMerge';
+import { onSignOutFlush } from '@/services/deviceAccount';
 import { createSerialQueue } from '@/utils/serialQueue';
 
 const PAGE_PUSH_DELAY_MS = 20_000;
@@ -89,7 +90,13 @@ export const startPersonalHatimSync = (uid: string | null) => {
         if (next !== 'active' && timer) push().catch(() => { });
     });
 
+    const stopFlush = onSignOutFlush(async () => {
+        await push();
+        return active && ready && remoteJson !== null;
+    });
+
     return () => {
+        stopFlush();
         active = false;
         if (timer) clearTimeout(timer);
         timer = null;

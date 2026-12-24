@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { addDoc, collection, doc, getDoc, getDocs, increment, limit, orderBy, query, updateDoc, where } from '@/services/firestore';
+import { addDoc, collection, doc, getDoc, getDocs, increment, limit, orderBy, query, where, writeBatch } from '@/services/firestore';
 import { db } from '@/services/firebase';
 import { useAuth } from './AuthContext';
 import { Post, Thread, VerseMention } from '@/types';
@@ -33,11 +33,17 @@ const useForumRateLimit = () => {
   return ctx;
 };
 
+// Rows from before firestore.rules checked their shape may hold anything, and a map in place of text crashes the page
+const text = (value: unknown) => (typeof value === 'string' ? value : '');
+const toThread = (id: string, data: any): Thread =>
+  ({ ...data, id, title: text(data.title), body: text(data.body), authorName: text(data.authorName), replyCount: Number(data.replyCount) || 0 });
+const toPost = (id: string, data: any): Post => ({ ...data, id, body: text(data.body), authorName: text(data.authorName) });
+
 const fetchThreads = async (pageSize: number): Promise<Thread[]> => {
   const q = query(collection(db, 'threads'), orderBy('updatedAt', 'desc'), limit(pageSize));
   const snap = await getDocs(q);
   const out: Thread[] = [];
-  snap.forEach(d => out.push({ id: d.id, ...(d.data() as any) } as Thread));
+  snap.forEach(d => out.push(toThread(d.id, d.data())));
   return out;
 };
 
@@ -45,7 +51,7 @@ const fetchPosts = async (threadId: string, pageSize: number): Promise<Post[]> =
   const q = query(collection(db, 'posts'), where('threadId', '==', threadId), orderBy('createdAt', 'asc'), limit(pageSize));
   const snap = await getDocs(q);
   const out: Post[] = [];
-  snap.forEach(d => out.push({ id: d.id, ...(d.data() as any) } as Post));
+  snap.forEach(d => out.push(toPost(d.id, d.data())));
   return out;
 };
 
@@ -59,7 +65,7 @@ export const useThreads = (pageSize: number = 20) => {
 
 const fetchThread = async (threadId: string): Promise<Thread | null> => {
   const snap = await getDoc(doc(db, 'threads', threadId));
-  return snap.exists() ? ({ id: snap.id, ...(snap.data() as any) } as Thread) : null;
+  return snap.exists() ? toThread(snap.id, snap.data()) : null;
 };
 
 /** One thread, for its page (also opened straight from a /forum/... link, where the list isn't loaded) */
@@ -92,7 +98,6 @@ export const useCreateThread = () => {
       const payload = {
         authorId: user.uid,
         authorName: userProfile?.displayName || user.displayName || 'User',
-        authorPhotoURL: user.photoURL || null,
         title: title.trim(),
         body: body.trim(),
         mentions: (mentions || []).map(m => ({ surahNumber: m.surahNumber, verseNumber: m.verseNumber })),
@@ -123,14 +128,16 @@ export const useCreatePost = () => {
         threadId,
         authorId: user.uid,
         authorName: userProfile?.displayName || user.displayName || 'User',
-        authorPhotoURL: user.photoURL || null,
         body: body.trim(),
         mentions: (mentions || []).map(m => ({ surahNumber: m.surahNumber, verseNumber: m.verseNumber })),
         createdAt: Date.now(),
       };
-      const ref = await addDoc(collection(db, 'posts'), payload);
-      const threadRef = doc(db, 'threads', threadId);
-      await updateDoc(threadRef, { updatedAt: Date.now(), replyCount: increment(1) });
+      // One commit: firestore.rules lets a thread move up only together with the new post it names
+      const ref = doc(collection(db, 'posts'));
+      const batch = writeBatch(db);
+      batch.set(ref, payload);
+      batch.update(doc(db, 'threads', threadId), { updatedAt: Date.now(), replyCount: increment(1), lastPostId: ref.id });
+      await batch.commit();
       markNow();
       return ref.id;
     },

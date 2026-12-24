@@ -61,4 +61,10 @@ describe('sadirvanStats', () => {
         expect(ratingDocument(rating({ towel: false })).towel).toBe(false);
         expect(ratingDocument(rating()).women).toBeNull();
     });
+
+    it('takes a rating back out of the sums', () => {
+        const once = nextStats(OLD_STATS, null, rating());
+        const twice = nextStats(once, null, rating({ cleanliness: 2, towel: true }));
+        expect(nextStats(twice, rating({ cleanliness: 2, towel: true }), null)).toEqual({ ...once, towelYes: 0, towelNo: 0 });
+    });
 });
