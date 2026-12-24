@@ -1,6 +1,7 @@
 import {
     collection, deleteDoc, doc, documentId, getDoc, getDocs, limit, orderBy, query, runTransaction, serverTimestamp, Timestamp, where,
 } from '@/services/firestore';
+import { ensureAuthorKeys } from '@/services/authorKeys';
 import { db } from '@/services/firebase';
 import {
     MAX_COMMENT_LENGTH, MosqueRating, mosqueRatingDocument, mosqueRatingFromDocument, MosqueStats, nextMosqueStats, normalizeMosqueStats,
@@ -28,8 +29,9 @@ const COMMENTS_LIMIT = 100;
 const IN_CHUNK = 30;
 
 export interface MosqueComment {
-    /** The author's uid: one comment per user */
-    authorId: string;
+    id: string;
+    /** Random key of the author (services/authorKeys.ts), to block them by */
+    authorKey: string;
     text: string;
     updatedAt: number;
 }
@@ -37,6 +39,8 @@ export interface MosqueComment {
 export interface MyMosqueReview {
     rating: MosqueRating;
     comment: string;
+    /** Which of the mosque's comments is the user's own; the rating holds it, since comments don't say who wrote them */
+    commentId: string | null;
 }
 
 const millis = (value: unknown) => (value instanceof Timestamp ? value.toMillis() : 0);
@@ -66,24 +70,25 @@ export const fetchMosqueStatsOne = async (id: string): Promise<MosqueStats | nul
 };
 
 export const fetchMyMosqueReview = async (id: string, uid: string): Promise<MyMosqueReview | null> => {
-    const [rating, comment] = await Promise.all([
-        getDoc(doc(db, COLLECTION, id, 'ratings', uid)),
-        getDoc(doc(db, COLLECTION, id, 'comments', uid)),
-    ]);
+    const rating = await getDoc(doc(db, COLLECTION, id, 'ratings', uid));
     if (!rating.exists()) return null;
-    return { rating: mosqueRatingFromDocument(rating.data()), comment: comment.exists() ? comment.data().text ?? '' : '' };
+    const commentId: string | null = rating.data().commentId ?? null;
+    const comment = commentId ? await fetchMosqueComment(id, commentId) : null;
+    return { rating: mosqueRatingFromDocument(rating.data()), comment: comment?.text ?? '', commentId: comment && commentId };
 };
+
+const toComment = (id: string, data: any): MosqueComment =>
+    ({ id, authorKey: data.authorKey ?? '', text: data.text ?? '', updatedAt: millis(data.updatedAt) });
 
 /** The newest comments first */
 export const fetchMosqueComments = async (id: string): Promise<MosqueComment[]> => {
     const snapshot = await getDocs(query(collection(db, COLLECTION, id, 'comments'), orderBy('updatedAt', 'desc'), limit(COMMENTS_LIMIT)));
-    return snapshot.docs.map(item => ({ authorId: item.id, text: item.data().text ?? '', updatedAt: millis(item.data().updatedAt) }));
+    return snapshot.docs.map(item => toComment(item.id, item.data()));
 };
 
-/** One user's comment on a mosque, or null */
-export const fetchMosqueComment = async (id: string, authorId: string): Promise<string | null> => {
-    const snapshot = await getDoc(doc(db, COLLECTION, id, 'comments', authorId));
-    return snapshot.exists() ? snapshot.data().text ?? '' : null;
+export const fetchMosqueComment = async (id: string, commentId: string): Promise<MosqueComment | null> => {
+    const snapshot = await getDoc(doc(db, COLLECTION, id, 'comments', commentId));
+    return snapshot.exists() ? toComment(snapshot.id, snapshot.data()) : null;
 };
 
 /**
@@ -91,15 +96,20 @@ export const fetchMosqueComment = async (id: string, authorId: string): Promise<
  * from their previous one (the mosque document is made with the first rating), the comment written, changed or
  * removed when emptied, and one step of the quota. Throws 'limit' or 'too-soon' when the quota says no.
  */
-export const saveMosqueReview = (id: string, uid: string, rating: MosqueRating, commentText: string) =>
-    runTransaction(db, async transaction => {
+export const saveMosqueReview = async (id: string, uid: string, rating: MosqueRating, commentText: string) => {
+    const text = cleanComment(commentText);
+    const authorKey = text ? (await ensureAuthorKeys(uid)).mosque : '';
+    await runTransaction(db, async transaction => {
         const mosqueRef = doc(db, COLLECTION, id);
         const ratingRef = doc(db, COLLECTION, id, 'ratings', uid);
-        const commentRef = doc(db, COLLECTION, id, 'comments', uid);
         const quotaRef = doc(db, QUOTA_COLLECTION, uid);
-        const [mosque, previous, comment, quota] = await Promise.all([
-            transaction.get(mosqueRef), transaction.get(ratingRef), transaction.get(commentRef), transaction.get(quotaRef),
+        const [mosque, previous, quota] = await Promise.all([
+            transaction.get(mosqueRef), transaction.get(ratingRef), transaction.get(quotaRef),
         ]);
+        const comments = collection(db, COLLECTION, id, 'comments');
+        const oldId: string | null = previous.data()?.commentId ?? null;
+        const found = oldId ? await transaction.get(doc(comments, oldId)) : null;
+        const comment = found?.exists() ? found : null;
 
         // The same limits firestore.rules enforces, checked first so the user gets a clear reason
         const q = quota.exists() ? quota.data() : null;
@@ -116,16 +126,18 @@ export const saveMosqueReview = (id: string, uid: string, rating: MosqueRating, 
         transaction.set(quotaRef, inWindow
             ? { windowStart, saves: (q!.saves as number) + 1, lastAt: serverTimestamp(), lastId: id }
             : { windowStart: serverTimestamp(), saves: 1, lastAt: serverTimestamp(), lastId: id });
-        transaction.set(ratingRef, { ...stored, updatedAt: serverTimestamp() });
+        // A removed comment's id is never used again (firestore.rules), so a new comment gets a new one
+        const commentRef = comment?.ref ?? doc(comments);
+        transaction.set(ratingRef, { ...stored, commentId: text ? commentRef.id : null, updatedAt: serverTimestamp() });
         if (mosque.exists()) transaction.update(mosqueRef, { stats, updatedAt: serverTimestamp() });
         else transaction.set(mosqueRef, { stats, updatedAt: serverTimestamp() });
 
-        const text = cleanComment(commentText);
-        const before = comment.exists() ? comment.data().text : '';
-        if (!text && comment.exists()) transaction.delete(commentRef);
-        else if (text && !comment.exists()) transaction.set(commentRef, { text, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-        else if (text && text !== before) transaction.update(commentRef, { text, updatedAt: serverTimestamp() });
+        if (!comment) {
+            if (text) transaction.set(commentRef, { text, authorKey, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+        } else if (!text) transaction.delete(commentRef);
+        else if (text !== comment.data()?.text) transaction.update(commentRef, { text, updatedAt: serverTimestamp() });
     });
+};
 
 /**
  * Takes back everything the user wrote on mosques (account deletion). Reviews carry no list of who wrote where, so
@@ -135,10 +147,11 @@ export const deleteMyMosqueReviews = async (uid: string) => {
     const mosques = await getDocs(collection(db, COLLECTION));
     await inChunks(mosques.docs, async mosque => {
         const ratingRef = doc(db, COLLECTION, mosque.id, 'ratings', uid);
-        const commentRef = doc(db, COLLECTION, mosque.id, 'comments', uid);
-        const [rating, comment] = await Promise.all([getDoc(ratingRef), getDoc(commentRef)]);
-        if (comment.exists()) await deleteDoc(commentRef);
+        const rating = await getDoc(ratingRef);
         if (!rating.exists()) return;
+        // The comment first: only the rating says whose it is
+        const commentId = rating.data().commentId;
+        if (commentId) await deleteMosqueComment(mosque.id, commentId);
         await runTransaction(db, async transaction => {
             const [current, own] = await Promise.all([transaction.get(mosque.ref), transaction.get(ratingRef)]);
             if (!own.exists()) return;
@@ -149,11 +162,11 @@ export const deleteMyMosqueReviews = async (uid: string) => {
 };
 
 /** Deletes a comment (its author or the admin); the rating stays */
-export const deleteMosqueComment = (id: string, authorId: string) => deleteDoc(doc(db, COLLECTION, id, 'comments', authorId));
+export const deleteMosqueComment = (id: string, commentId: string) => deleteDoc(doc(db, COLLECTION, id, 'comments', commentId));
 
 /** Report target id of a comment, and back */
-export const commentReportId = (mosqueId: string, authorId: string) => `${mosqueId}/${authorId}`;
-export const parseCommentReportId = (targetId: string): { mosqueId: string; authorId: string } | null => {
-    const [mosqueId, authorId, ...rest] = targetId.split('/');
-    return mosqueId && authorId && !rest.length ? { mosqueId, authorId } : null;
+export const commentReportId = (mosqueId: string, commentId: string) => `${mosqueId}/${commentId}`;
+export const parseCommentReportId = (targetId: string): { mosqueId: string; commentId: string } | null => {
+    const [mosqueId, commentId, ...rest] = targetId.split('/');
+    return mosqueId && commentId && !rest.length ? { mosqueId, commentId } : null;
 };

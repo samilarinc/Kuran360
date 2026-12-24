@@ -182,14 +182,24 @@ service cloud.firestore {
       allow delete: if isSignedIn() && (resource.data.authorId == request.auth.uid || isAdmin());
     }
 
-    // Quota steps name the document they are for (lastId), so one step can't cover several. App versions from before
-    // that send none; they are let through until this date.
-    function quotaIdRequired() {
-      return request.time >= timestamp.date(2027, 2, 1);
+    // Random ids that stand for a user on their public şadırvans and mosque comments, so others can block the author
+    // without learning the uid, which leads to a name (users/{uid}/profile/public). One for each kind, so the two can't
+    // be matched. Fields match src/services/authorKeys.ts
+    match /authorKeys/{uid} {
+      function isKey(k) {
+        return k is string && k.matches('^[A-Za-z0-9]{20}$');
+      }
+
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if isSignedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['sadirvan', 'mosque'])
+        && isKey(request.resource.data.sadirvan) && isKey(request.resource.data.mosque)
+        && request.resource.data.sadirvan != request.resource.data.mosque;
+      allow delete: if isSignedIn() && request.auth.uid == uid;
     }
 
-    function quotaStepIsFor(quota, id) {
-      return ('lastId' in quota) ? quota.lastId == id : !quotaIdRequired();
+    function authorKeysPath() {
+      return /databases/$(database)/documents/authorKeys/$(request.auth.uid);
     }
 
     // Şadırvans: anyone reads them, signed-in users add (rate limited) and rate them.
@@ -198,9 +208,9 @@ service cloud.firestore {
       // A rolling 24-hour window of at most 10 additions, at least a minute apart; written in the same batch as the şadırvan
       function quotaStepOk() {
         let q = request.resource.data;
-        // lastId is optional until quotaIdRequired(), for app versions from before it
+        // lastId names the şadırvan the step is for, so one step can't cover several
         return q.keys().hasOnly(['windowStart', 'adds', 'lastAt', 'lastId'])
-          && (!('lastId' in q) || q.lastId is string)
+          && q.lastId is string
           && q.lastAt == request.time
           && (resource == null
             ? (q.windowStart == request.time && q.adds == 1)
@@ -221,6 +231,15 @@ service cloud.firestore {
 
       function ratingPath() {
         return /databases/$(database)/documents/sadirvans/$(sadirvanId)/ratings/$(request.auth.uid);
+      }
+
+      // Who added it is private: the uid would lead to a name, and with the place and time say where people have been
+      function ownerPath() {
+        return /databases/$(database)/documents/sadirvans/$(sadirvanId)/private/owner;
+      }
+
+      function isCreator() {
+        return isSignedIn() && get(ownerPath()).data.uid == request.auth.uid;
       }
 
       function yesOf(r, k) {
@@ -300,37 +319,51 @@ service cloud.firestore {
 
       allow read: if true;
       allow create: if isSignedIn()
-        && request.resource.data.keys().hasOnly(['name', 'lat', 'lng', 'geohash', 'mosque', 'creatorId', 'createdAt', 'updatedAt', 'stats'])
+        && request.resource.data.keys().hasOnly(['name', 'lat', 'lng', 'geohash', 'mosque', 'authorKey', 'createdAt', 'updatedAt', 'stats'])
         && isShortString(request.resource.data.name, 80)
         && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
         && request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
         && geohashMatches(request.resource.data.geohash, request.resource.data.lat, request.resource.data.lng)
         && validMosque(request.resource.data.mosque)
-        && request.resource.data.creatorId == request.auth.uid
+        && request.resource.data.authorKey == get(authorKeysPath()).data.sadirvan
+        && getAfter(ownerPath()).data.uid == request.auth.uid
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
         && (request.resource.data.stats == {'count': 0, 'cleanlinessSum': 0, 'comfortSum': 0, 'hotWaterYes': 0, 'hotWaterNo': 0, 'womenYes': 0, 'womenNo': 0, 'indoorYes': 0, 'indoorNo': 0}
           || request.resource.data.stats == {'count': 0, 'cleanlinessSum': 0, 'comfortSum': 0, 'hotWaterYes': 0, 'hotWaterNo': 0, 'womenYes': 0, 'womenNo': 0, 'indoorYes': 0, 'indoorNo': 0, 'towelYes': 0, 'towelNo': 0})
         && getAfter(quotaPath()).data.lastAt == request.time
         // One quota step covers exactly one şadırvan: the step records which one
-        && quotaStepIsFor(getAfter(quotaPath()).data, sadirvanId);
+        && getAfter(quotaPath()).data.lastId == sadirvanId;
       allow update: if isAdmin() || (isSignedIn()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stats', 'updatedAt'])
         && request.resource.data.updatedAt == request.time
         && statsFollowRating()))
         // Its creator may rename it
-        || (isSignedIn() && resource.data.creatorId == request.auth.uid
+        || (isCreator()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'updatedAt'])
           && isShortString(request.resource.data.name, 80)
           && request.resource.data.updatedAt == request.time
           && ratingUntouched())
         // Its creator may take their name off it (account deletion): the şadırvan stays for everyone
-        || (isSignedIn() && resource.data.creatorId == request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['creatorId', 'updatedAt'])
-          && request.resource.data.creatorId == ''
+        || (isCreator()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['authorKey', 'updatedAt'])
+          && request.resource.data.authorKey == ''
           && request.resource.data.updatedAt == request.time
           && ratingUntouched());
-      allow delete: if isSignedIn() && (resource.data.creatorId == request.auth.uid || isAdmin());
+      allow delete: if isAdmin() || isCreator();
+
+      match /private/owner {
+        function sadirvanPath() {
+          return /databases/$(database)/documents/sadirvans/$(sadirvanId);
+        }
+
+        allow read, delete: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+        // Only together with the şadırvan itself, or anyone could claim one whose creator left
+        allow create: if isSignedIn()
+          && request.resource.data.keys().hasOnly(['uid'])
+          && request.resource.data.uid == request.auth.uid
+          && !exists(sadirvanPath()) && existsAfter(sadirvanPath());
+      }
 
       // One rating per user, changed at most every 10 seconds, always together with the şadırvan's sums
       match /ratings/{uid} {
@@ -375,7 +408,7 @@ service cloud.firestore {
       function quotaStepOk() {
         let q = request.resource.data;
         return q.keys().hasOnly(['windowStart', 'saves', 'lastAt', 'lastId'])
-          && (!('lastId' in q) || q.lastId is string)
+          && q.lastId is string
           && q.lastAt == request.time
           && (resource == null
             ? (q.windowStart == request.time && q.saves == 1)
@@ -473,6 +506,21 @@ service cloud.firestore {
           return /databases/$(database)/documents/mosqueReviews/$(mosqueId);
         }
 
+        function commentPath(id) {
+          return /databases/$(database)/documents/mosqueReviews/$(mosqueId)/comments/$(id);
+        }
+
+        // The rating names its author's comment (null: none), which is how the comment's owner is known. A new name must
+        // come with a new comment, or someone else's could be taken over, and the old comment must be gone.
+        function commentIdOk() {
+          let id = request.resource.data.commentId;
+          let old = resource == null ? null : resource.data.get('commentId', null);
+          return id == old
+            || ((old == null || !existsAfter(commentPath(old)))
+              && (id == null || (id is string && id.matches('^[A-Za-z0-9]{20}$')
+                && !exists(commentPath(id)) && existsAfter(commentPath(id)))));
+        }
+
         function starOk(r, k) {
           return r[k] == null || (r[k] is int && r[k] >= 1 && r[k] <= 5);
         }
@@ -483,15 +531,16 @@ service cloud.firestore {
 
         function validRating() {
           let r = request.resource.data;
-          let keys = ['khutbah', 'sermon', 'recitation', 'cleanliness', 'women', 'wudu', 'parking', 'accessible', 'updatedAt'];
+          let keys = ['khutbah', 'sermon', 'recitation', 'cleanliness', 'women', 'wudu', 'parking', 'accessible', 'commentId', 'updatedAt'];
           return r.keys().hasOnly(keys) && r.keys().hasAll(keys)
             && starOk(r, 'khutbah') && starOk(r, 'sermon') && starOk(r, 'recitation') && starOk(r, 'cleanliness')
             && (r.khutbah != null || r.sermon != null || r.recitation != null || r.cleanliness != null)
             && featureOk(r, 'women') && featureOk(r, 'wudu') && featureOk(r, 'parking') && featureOk(r, 'accessible')
+            && commentIdOk()
             && r.updatedAt == request.time
             && getAfter(mosquePath()).data.updatedAt == request.time
             && getAfter(mosqueReviewQuotaPath()).data.lastAt == request.time
-            && quotaStepIsFor(getAfter(mosqueReviewQuotaPath()).data, mosqueId);
+            && getAfter(mosqueReviewQuotaPath()).data.lastId == mosqueId;
         }
 
         allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
@@ -501,22 +550,30 @@ service cloud.firestore {
           && (!existsAfter(mosquePath()) || getAfter(mosquePath()).data.updatedAt == request.time));
       }
 
-      // One short comment per user, only beside their rating; its author or the admin removes it
-      match /comments/{uid} {
+      // One short comment per user, only beside their rating, which names it; its author or the admin removes it.
+      // Neither the comment nor its id says who wrote it.
+      match /comments/{commentId} {
         function validComment() {
           let c = request.resource.data;
-          return c.keys().hasOnly(['text', 'createdAt', 'updatedAt'])
+          return c.keys().hasOnly(['text', 'authorKey', 'createdAt', 'updatedAt'])
             && isShortString(c.text, 300) && c.text.trim().size() > 0
             && c.updatedAt == request.time
-            && (resource == null ? c.createdAt == request.time : c.createdAt == resource.data.createdAt)
-            && existsAfter(/databases/$(database)/documents/mosqueReviews/$(mosqueId)/ratings/$(uid))
+            && getAfter(ratingPath()).data.commentId == commentId
             && getAfter(mosqueReviewQuotaPath()).data.lastAt == request.time
-            && quotaStepIsFor(getAfter(mosqueReviewQuotaPath()).data, mosqueId);
+            && getAfter(mosqueReviewQuotaPath()).data.lastId == mosqueId;
         }
 
         allow read: if true;
-        allow create, update: if isSignedIn() && request.auth.uid == uid && validComment();
-        allow delete: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+        // A name used before can't come back: after a deletion someone else may have taken it
+        allow create: if isSignedIn() && validComment()
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.authorKey == get(authorKeysPath()).data.mosque
+          && (!exists(ratingPath()) || get(ratingPath()).data.get('commentId', null) != commentId);
+        allow update: if isSignedIn() && validComment()
+          && get(ratingPath()).data.commentId == commentId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.authorKey == resource.data.authorKey;
+        allow delete: if isAdmin() || (isSignedIn() && get(ratingPath()).data.commentId == commentId);
       }
     }
 
