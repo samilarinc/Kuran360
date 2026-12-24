@@ -16,8 +16,8 @@ import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext
 import { isAdminUid } from '@/constants/admin';
 import { blockUser, reportContent } from '@/services/moderation';
 import {
-    average, deleteSadirvan, directionsUrl, FEATURES, featureVerdict, fetchMyRating, fetchSadirvan, overallAverage, rateSadirvan,
-    renameSadirvan, Sadirvan, SadirvanRating, STAR_CRITERIA,
+    average, deleteSadirvan, directionsUrl, FEATURES, featureVerdict, fetchMyRating, fetchSadirvan, isSadirvanCreator, overallAverage,
+    rateSadirvan, renameSadirvan, Sadirvan, SadirvanRating, STAR_CRITERIA,
 } from '@/services/sadirvan';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 
@@ -42,15 +42,18 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
     const [saving, setSaving] = useState(false);
     const [renameVisible, setRenameVisible] = useState(false);
     const [renaming, setRenaming] = useState(false);
+    const [isCreator, setIsCreator] = useState(false);
 
     const load = useCallback(async () => {
         try {
-            const [found, mine] = await Promise.all([
+            const [found, mine, added] = await Promise.all([
                 fetchSadirvan(sadirvanId),
                 user ? fetchMyRating(sadirvanId, user.uid).catch(() => null) : Promise.resolve(null),
+                user ? isSadirvanCreator(sadirvanId, user.uid) : Promise.resolve(false),
             ]);
             setSadirvan(found);
             setMyRating(mine);
+            setIsCreator(added);
             return found;
         } catch (e) {
             console.error('Error loading şadırvan:', e);
@@ -137,7 +140,7 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
         if (!sadirvan) return;
         const report = async () => {
             try {
-                await reportContent({ type: 'sadirvan', id: sadirvan.id, ownerId: sadirvan.creatorId, title: sadirvan.name });
+                await reportContent({ type: 'sadirvan', id: sadirvan.id, ownerId: sadirvan.authorKey, title: sadirvan.name });
                 Alert.alert(t('moderation.reportedTitle'), t('moderation.reportedMessage'));
             } catch (e) {
                 console.error('Error reporting şadırvan:', e);
@@ -145,12 +148,12 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
             }
         };
         const block = async () => {
-            await blockUser(sadirvan.creatorId);
+            await blockUser(sadirvan.authorKey);
             navigation.goBack();
         };
         Alert.alert(t('sadirvan.menuTitle'), t('sadirvan.menuMessage'), [
             { text: t('moderation.report'), onPress: report },
-            { text: t('sadirvan.blockCreator'), style: 'destructive', onPress: block },
+            ...(sadirvan.authorKey ? [{ text: t('sadirvan.blockCreator'), style: 'destructive' as const, onPress: block }] : []),
             { text: t('sadirvan.cancel'), style: 'cancel' },
         ]);
     };
@@ -186,7 +189,6 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
     }
 
     const { stats } = sadirvan;
-    const isCreator = user?.uid === sadirvan.creatorId;
     const canDelete = isCreator || isAdminUid(user?.uid);
 
     return (
