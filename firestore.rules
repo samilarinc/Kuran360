@@ -16,6 +16,21 @@ service cloud.firestore {
       return value is string && value.size() > 0 && value.size() <= maxLength;
     }
 
+    // Clients stamp createdAt with their own clock. A future date would pin a document to the top of a newest-first list,
+    // a past one would bury the replies of a thread, so it must be near the server's time. Two hours, since phones with
+    // an outdated time zone table run an hour or more off.
+    function clockMargin() {
+      return 2 * 60 * 60 * 1000;
+    }
+
+    function notInFuture(millis) {
+      return millis is int && millis > 0 && millis <= request.time.toMillis() + clockMargin();
+    }
+
+    function aboutNow(millis) {
+      return notInFuture(millis) && millis >= request.time.toMillis() - clockMargin();
+    }
+
     // User data and profiles
     match /users/{userId} {
       allow read, write: if isSignedIn() && request.auth.uid == userId;
@@ -33,7 +48,7 @@ service cloud.firestore {
           && isShortString(request.resource.data.requesterName, 100)
           && isShortString(request.resource.data.topic, 1000)
           && request.resource.data.status == 'pending'
-          && request.resource.data.createdAt is int;
+          && notInFuture(request.resource.data.createdAt);
         allow read, write: if isSignedIn() && request.auth.uid == userId;
         allow read: if isAdmin();
       }
@@ -80,7 +95,7 @@ service cloud.firestore {
         && isStringUpTo(request.resource.data.settings, 4000)
         && isStringUpTo(request.resource.data.logs, 16000)
         && request.resource.data.status == 'new'
-        && request.resource.data.createdAt is int;
+        && notInFuture(request.resource.data.createdAt);
       // Signed-in senders can see their own reports (anonymous ones carry no uid, so they can't be listed back)
       allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
       allow update, delete: if isAdmin();
@@ -97,28 +112,84 @@ service cloud.firestore {
         && ((request.auth == null && request.resource.data.reporterId == '')
           || (request.auth != null && request.resource.data.reporterId == request.auth.uid))
         && request.resource.data.status == 'new'
-        && request.resource.data.createdAt is int;
+        && notInFuture(request.resource.data.createdAt);
       allow read, update, delete: if isAdmin();
     }
 
-    // Forum threads
+    function validMentions(mentions) {
+      return mentions is list && mentions.size() <= 10
+        && (mentions.size() == 0 || (mentions[0] is map && mentions[0].keys().hasOnly(['surahNumber', 'verseNumber'])));
+    }
+
+    // Forum threads. authorPhotoURL is refused: the app never shows it and anyone could read it here.
     match /threads/{threadId} {
+      function validThread(d) {
+        return d.keys().hasOnly(['authorId', 'authorName', 'authorPhotoURL', 'title', 'body', 'mentions', 'createdAt', 'updatedAt', 'replyCount', 'lastPostId'])
+          && d.get('authorPhotoURL', null) == null
+          && isShortString(d.authorName, 100)
+          && isShortString(d.title, 200)
+          && isShortString(d.body, 10000)
+          && validMentions(d.mentions);
+      }
+
+      // A reply moves the thread up by one, in the same commit as the new post it names
+      function countsNewReply() {
+        let postPath = /databases/$(database)/documents/posts/$(request.resource.data.lastPostId);
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updatedAt', 'replyCount', 'lastPostId'])
+          && request.resource.data.lastPostId is string
+          && aboutNow(request.resource.data.updatedAt)
+          && request.resource.data.replyCount == resource.data.replyCount + 1
+          && !exists(postPath)
+          && getAfter(postPath).data.threadId == threadId
+          && getAfter(postPath).data.authorId == request.auth.uid;
+      }
+
       allow read: if true;
       allow create: if isSignedIn()
         && request.resource.data.authorId == request.auth.uid
-        && request.resource.data.replyCount == 0;
-      // The author may edit their thread (but not hand it to someone else);
-      // everyone else may only bump its activity time when replying
+        && request.resource.data.replyCount == 0
+        && !('lastPostId' in request.resource.data)
+        && aboutNow(request.resource.data.createdAt)
+        && aboutNow(request.resource.data.updatedAt)
+        && validThread(request.resource.data);
       allow update: if isSignedIn() && (
-        (resource.data.authorId == request.auth.uid && request.resource.data.authorId == resource.data.authorId) ||
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updatedAt', 'replyCount'])
+        // The author may edit what they wrote
+        (resource.data.authorId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'body', 'mentions', 'updatedAt', 'authorPhotoURL'])
+          && aboutNow(request.resource.data.updatedAt)
+          && validThread(request.resource.data))
+        || countsNewReply()
       );
+      allow delete: if isAdmin();
     }
 
     // Forum posts
     match /posts/{postId} {
+      function validPost(d) {
+        return d.keys().hasOnly(['threadId', 'authorId', 'authorName', 'authorPhotoURL', 'body', 'mentions', 'createdAt'])
+          && d.get('authorPhotoURL', null) == null
+          && isShortString(d.threadId, 100)
+          && isShortString(d.authorName, 100)
+          && isShortString(d.body, 10000)
+          && validMentions(d.mentions)
+          && aboutNow(d.createdAt);
+      }
+
       allow read: if true;
-      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid
+        && validPost(request.resource.data)
+        && exists(/databases/$(database)/documents/threads/$(request.resource.data.threadId));
+      allow delete: if isSignedIn() && (resource.data.authorId == request.auth.uid || isAdmin());
+    }
+
+    // Quota steps name the document they are for (lastId), so one step can't cover several. App versions from before
+    // that send none; they are let through until this date.
+    function quotaIdRequired() {
+      return request.time >= timestamp.date(2027, 2, 1);
+    }
+
+    function quotaStepIsFor(quota, id) {
+      return ('lastId' in quota) ? quota.lastId == id : !quotaIdRequired();
     }
 
     // Şadırvans: anyone reads them, signed-in users add (rate limited) and rate them.
@@ -127,7 +198,7 @@ service cloud.firestore {
       // A rolling 24-hour window of at most 10 additions, at least a minute apart; written in the same batch as the şadırvan
       function quotaStepOk() {
         let q = request.resource.data;
-        // lastId is optional while app versions from before it are still around (added 2026-12-11)
+        // lastId is optional until quotaIdRequired(), for app versions from before it
         return q.keys().hasOnly(['windowStart', 'adds', 'lastAt', 'lastId'])
           && (!('lastId' in q) || q.lastId is string)
           && q.lastAt == request.time
@@ -178,19 +249,48 @@ service cloud.firestore {
       // The sums move by exactly the difference between the caller's old rating and the one written in the same transaction
       function statsFollowRating() {
         let had = exists(ratingPath());
+        let has = existsAfter(ratingPath());
         let before = had ? get(ratingPath()).data : {};
-        let after = getAfter(ratingPath()).data;
+        // A rating taken back (account deletion) leaves the sums
+        let after = has ? getAfter(ratingPath()).data : {};
         let s0 = resource.data.stats;
         let s1 = request.resource.data.stats;
         return s1.keys().hasOnly(['count', 'cleanlinessSum', 'comfortSum', 'hotWaterYes', 'hotWaterNo', 'womenYes', 'womenNo', 'indoorYes', 'indoorNo', 'towelYes', 'towelNo'])
           && towelKeysPaired(s1)
-          && s1.count == s0.count + (had ? 0 : 1)
-          && s1.cleanlinessSum == s0.cleanlinessSum + after.cleanliness - before.get('cleanliness', 0)
-          && s1.comfortSum == s0.comfortSum + after.comfort - before.get('comfort', 0)
+          && (had || has)
+          && s1.count == s0.count + (has ? 1 : 0) - (had ? 1 : 0)
+          && s1.cleanlinessSum == s0.cleanlinessSum + after.get('cleanliness', 0) - before.get('cleanliness', 0)
+          && s1.comfortSum == s0.comfortSum + after.get('comfort', 0) - before.get('comfort', 0)
           && featureMoved(s0, s1, before, after, 'hotWater')
           && featureMoved(s0, s1, before, after, 'women')
           && featureMoved(s0, s1, before, after, 'indoor')
           && featureMoved(towelOf(s0), towelOf(s1), before, after, 'towel');
+      }
+
+      // A write that leaves the sums alone can't come with a rating change: ratings only check that the şadırvan
+      // was updated in the same commit
+      function ratingUntouched() {
+        return exists(ratingPath())
+          ? (existsAfter(ratingPath()) && getAfter(ratingPath()).data == get(ratingPath()).data)
+          : !existsAfter(ratingPath());
+      }
+
+      function bit(n, divisor) {
+        return int(n / divisor) % 2;
+      }
+
+      // The first four characters of a geohash (a cell of about 39 x 20 km) must be the ones of the coordinates, or
+      // entries placed elsewhere could fill the results of an area without showing up in it
+      function geohashMatches(hash, lat, lng) {
+        let x = int(math.floor((lng + 180.0) / 360.0 * 1024.0));
+        let y = int(math.floor((lat + 90.0) / 180.0 * 1024.0));
+        let base32 = '0123456789bcdefghjkmnpqrstuvwxyz';
+        let c1 = bit(x, 512) * 16 + bit(y, 512) * 8 + bit(x, 256) * 4 + bit(y, 256) * 2 + bit(x, 128);
+        let c2 = bit(y, 128) * 16 + bit(x, 64) * 8 + bit(y, 64) * 4 + bit(x, 32) * 2 + bit(y, 32);
+        let c3 = bit(x, 16) * 16 + bit(y, 16) * 8 + bit(x, 8) * 4 + bit(y, 8) * 2 + bit(x, 4);
+        let c4 = bit(y, 4) * 16 + bit(x, 2) * 8 + bit(y, 2) * 4 + bit(x, 1) * 2 + bit(y, 1);
+        return hash.matches('^[0-9b-hjkmnp-z]{10}$')
+          && hash[0:4] == base32[c1:c1 + 1] + base32[c2:c2 + 1] + base32[c3:c3 + 1] + base32[c4:c4 + 1];
       }
 
       function validMosque(m) {
@@ -204,7 +304,7 @@ service cloud.firestore {
         && isShortString(request.resource.data.name, 80)
         && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
         && request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
-        && isShortString(request.resource.data.geohash, 12)
+        && geohashMatches(request.resource.data.geohash, request.resource.data.lat, request.resource.data.lng)
         && validMosque(request.resource.data.mosque)
         && request.resource.data.creatorId == request.auth.uid
         && request.resource.data.createdAt == request.time
@@ -213,7 +313,7 @@ service cloud.firestore {
           || request.resource.data.stats == {'count': 0, 'cleanlinessSum': 0, 'comfortSum': 0, 'hotWaterYes': 0, 'hotWaterNo': 0, 'womenYes': 0, 'womenNo': 0, 'indoorYes': 0, 'indoorNo': 0, 'towelYes': 0, 'towelNo': 0})
         && getAfter(quotaPath()).data.lastAt == request.time
         // One quota step covers exactly one şadırvan: the step records which one
-        && getAfter(quotaPath()).data.get('lastId', sadirvanId) == sadirvanId;
+        && quotaStepIsFor(getAfter(quotaPath()).data, sadirvanId);
       allow update: if isAdmin() || (isSignedIn()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stats', 'updatedAt'])
         && request.resource.data.updatedAt == request.time
@@ -222,7 +322,14 @@ service cloud.firestore {
         || (isSignedIn() && resource.data.creatorId == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'updatedAt'])
           && isShortString(request.resource.data.name, 80)
-          && request.resource.data.updatedAt == request.time);
+          && request.resource.data.updatedAt == request.time
+          && ratingUntouched())
+        // Its creator may take their name off it (account deletion): the şadırvan stays for everyone
+        || (isSignedIn() && resource.data.creatorId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['creatorId', 'updatedAt'])
+          && request.resource.data.creatorId == ''
+          && request.resource.data.updatedAt == request.time
+          && ratingUntouched());
       allow delete: if isSignedIn() && (resource.data.creatorId == request.auth.uid || isAdmin());
 
       // One rating per user, changed at most every 10 seconds, always together with the şadırvan's sums
@@ -245,11 +352,14 @@ service cloud.firestore {
             && getAfter(sadirvanPath()).data.updatedAt == request.time;
         }
 
-        allow read: if isSignedIn();
+        // Who rated which place when says where people have been: only the rater and the admin see it
+        allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
         allow create: if isSignedIn() && request.auth.uid == uid && validRating();
         allow update: if isSignedIn() && request.auth.uid == uid && validRating()
           && request.time > resource.data.updatedAt + duration.value(10, 's');
-        allow delete: if isSignedIn() && (isAdmin() || get(sadirvanPath()).data.creatorId == request.auth.uid);
+        // Taken back together with the sums, or left over from a deleted şadırvan
+        allow delete: if isAdmin() || (isSignedIn() && request.auth.uid == uid
+          && (!existsAfter(sadirvanPath()) || getAfter(sadirvanPath()).data.updatedAt == request.time));
       }
     }
 
@@ -264,7 +374,8 @@ service cloud.firestore {
       // A rolling 24-hour window of at most 30 saves, at least 10 seconds apart; written in the same transaction as each save
       function quotaStepOk() {
         let q = request.resource.data;
-        return q.keys().hasOnly(['windowStart', 'saves', 'lastAt'])
+        return q.keys().hasOnly(['windowStart', 'saves', 'lastAt', 'lastId'])
+          && (!('lastId' in q) || q.lastId is string)
           && q.lastAt == request.time
           && (resource == null
             ? (q.windowStart == request.time && q.saves == 1)
@@ -325,11 +436,14 @@ service cloud.firestore {
       // The sums move by exactly the difference between the caller's old rating and the one written in the same transaction
       function statsFollowRating(s0) {
         let had = exists(ratingPath());
+        let has = existsAfter(ratingPath());
         let before = had ? get(ratingPath()).data : {};
-        let after = getAfter(ratingPath()).data;
+        // A rating taken back (account deletion) leaves the sums
+        let after = has ? getAfter(ratingPath()).data : {};
         let s1 = request.resource.data.stats;
         return s1.keys().hasOnly(statsKeys()) && s1.keys().hasAll(statsKeys())
-          && s1.count == s0.count + (had ? 0 : 1)
+          && (had || has)
+          && s1.count == s0.count + (has ? 1 : 0) - (had ? 1 : 0)
           && starMoved(s0, s1, before, after, 'khutbah')
           && starMoved(s0, s1, before, after, 'sermon')
           && starMoved(s0, s1, before, after, 'recitation')
@@ -376,12 +490,15 @@ service cloud.firestore {
             && featureOk(r, 'women') && featureOk(r, 'wudu') && featureOk(r, 'parking') && featureOk(r, 'accessible')
             && r.updatedAt == request.time
             && getAfter(mosquePath()).data.updatedAt == request.time
-            && getAfter(mosqueReviewQuotaPath()).data.lastAt == request.time;
+            && getAfter(mosqueReviewQuotaPath()).data.lastAt == request.time
+            && quotaStepIsFor(getAfter(mosqueReviewQuotaPath()).data, mosqueId);
         }
 
         allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
         allow create, update: if isSignedIn() && request.auth.uid == uid && validRating();
-        allow delete: if isAdmin();
+        // Taken back together with the sums
+        allow delete: if isAdmin() || (isSignedIn() && request.auth.uid == uid
+          && (!existsAfter(mosquePath()) || getAfter(mosquePath()).data.updatedAt == request.time));
       }
 
       // One short comment per user, only beside their rating; its author or the admin removes it
@@ -393,7 +510,8 @@ service cloud.firestore {
             && c.updatedAt == request.time
             && (resource == null ? c.createdAt == request.time : c.createdAt == resource.data.createdAt)
             && existsAfter(/databases/$(database)/documents/mosqueReviews/$(mosqueId)/ratings/$(uid))
-            && getAfter(mosqueReviewQuotaPath()).data.lastAt == request.time;
+            && getAfter(mosqueReviewQuotaPath()).data.lastAt == request.time
+            && quotaStepIsFor(getAfter(mosqueReviewQuotaPath()).data, mosqueId);
         }
 
         allow read: if true;
@@ -404,43 +522,160 @@ service cloud.firestore {
 
     // Hatims
     match /hatims/{hatimId} {
-      // A part may change only if it stays untouched, or if both its old and new owner are
-      // "nobody" or the caller: claim a free part, release/update your own, never someone else's
-      function partChangeAllowed(i) {
-        let before = resource.data.parts[i];
-        let after = request.resource.data.parts[i];
-        return after == before || (
-          // An unclaimed part may only be claimed: it can't arrive already read or completed
-          (before.claimedById == request.auth.uid
+      // Firestore evaluates at most 1000 expressions a request, too few to look into all 30 parts. So the checks run on
+      // the parts that differ: their old and new versions, both in part order.
+      function partsBefore() {
+        return resource.data.parts.removeAll(request.resource.data.parts);
+      }
+
+      function partsAfter() {
+        return request.resource.data.parts.removeAll(resource.data.parts);
+      }
+
+      function numberOrNone(part, k) {
+        return part.get(k, null) == null || part[k] is number;
+      }
+
+      function partShapeOk(part) {
+        return part.keys().hasOnly(['partNumber', 'claimedById', 'claimedByName', 'claimedAt', 'isCompleted', 'completedAt', 'pagesRead', 'totalPages'])
+          && (part.claimedById == null || isShortString(part.claimedById, 128))
+          && (part.claimedByName == null || isStringUpTo(part.claimedByName, 100))
+          && part.isCompleted is bool
+          && numberOrNone(part, 'claimedAt') && numberOrNone(part, 'completedAt') && numberOrNone(part, 'pagesRead');
+      }
+
+      // Both the old and new owner must be "nobody" or the caller: claim a free part, release/update your own, never
+      // someone else's
+      function ownPartChange(before, after) {
+        return (before.claimedById == request.auth.uid
+            // An unclaimed part may only be claimed: it can't arrive already read or completed
             || (before.claimedById == null && after.claimedById == request.auth.uid
-              && after.isCompleted == false && after.get('pagesRead', 0) == 0)) &&
-          (after.claimedById == null || after.claimedById == request.auth.uid) &&
-          after.partNumber == before.partNumber
+              && after.isCompleted == false && after.get('pagesRead', 0) == 0))
+          && (after.claimedById == null || after.claimedById == request.auth.uid);
+      }
+
+      function partChangeOk(k, before, after, manages) {
+        return k >= after.size() || (
+          after[k].partNumber == before[k].partNumber
+          && after[k].get('totalPages', null) == before[k].get('totalPages', null)
+          && partShapeOk(after[k])
+          && (manages || ownPartChange(before[k], after[k]))
         );
       }
 
-      function onlyOwnPartsChanged() {
-        return request.resource.data.parts.size() == 30
-          && partChangeAllowed(0) && partChangeAllowed(1) && partChangeAllowed(2) && partChangeAllowed(3)
-          && partChangeAllowed(4) && partChangeAllowed(5) && partChangeAllowed(6) && partChangeAllowed(7)
-          && partChangeAllowed(8) && partChangeAllowed(9) && partChangeAllowed(10) && partChangeAllowed(11)
-          && partChangeAllowed(12) && partChangeAllowed(13) && partChangeAllowed(14) && partChangeAllowed(15)
-          && partChangeAllowed(16) && partChangeAllowed(17) && partChangeAllowed(18) && partChangeAllowed(19)
-          && partChangeAllowed(20) && partChangeAllowed(21) && partChangeAllowed(22) && partChangeAllowed(23)
-          && partChangeAllowed(24) && partChangeAllowed(25) && partChangeAllowed(26) && partChangeAllowed(27)
-          && partChangeAllowed(28) && partChangeAllowed(29);
+      // The caller's new name on a part of theirs (HatimService.syncUserName)
+      function partRenamed(k, before, after) {
+        return k >= after.size() || (
+          after[k].claimedById == request.auth.uid
+          && after[k].claimedByName == after[0].claimedByName
+          && after[k].diff(before[k]).affectedKeys().hasOnly(['claimedByName'])
+        );
+      }
+
+      function partsInOrder(parts) {
+        return parts[0].partNumber == 1
+          && parts[1].partNumber == 2 && parts[2].partNumber == 3 && parts[3].partNumber == 4 && parts[4].partNumber == 5
+          && parts[5].partNumber == 6 && parts[6].partNumber == 7 && parts[7].partNumber == 8 && parts[8].partNumber == 9 && parts[9].partNumber == 10
+          && parts[10].partNumber == 11 && parts[11].partNumber == 12 && parts[12].partNumber == 13 && parts[13].partNumber == 14 && parts[14].partNumber == 15
+          && parts[15].partNumber == 16 && parts[16].partNumber == 17 && parts[17].partNumber == 18 && parts[18].partNumber == 19 && parts[19].partNumber == 20
+          && parts[20].partNumber == 21 && parts[21].partNumber == 22 && parts[22].partNumber == 23 && parts[23].partNumber == 24 && parts[24].partNumber == 25
+          && parts[25].partNumber == 26 && parts[26].partNumber == 27 && parts[27].partNumber == 28 && parts[28].partNumber == 29 && parts[29].partNumber == 30;
+      }
+
+      // The app changes one part at a time, except for a new name, which goes on the caller's parts 8 at a time
+      // (RENAME_BATCH in HatimService.ts)
+      function partsChangeOk(manages) {
+        let before = partsBefore();
+        let after = partsAfter();
+        return request.resource.data.parts is list && request.resource.data.parts.size() == 30
+          && before.size() == after.size()
+          && partsInOrder(request.resource.data.parts)
+          && (after.size() <= 4
+            ? (partChangeOk(0, before, after, manages) && partChangeOk(1, before, after, manages)
+              && partChangeOk(2, before, after, manages) && partChangeOk(3, before, after, manages))
+            : (after.size() <= 8 && isStringUpTo(after[0].claimedByName, 100)
+              && partRenamed(0, before, after) && partRenamed(1, before, after) && partRenamed(2, before, after) && partRenamed(3, before, after)
+              && partRenamed(4, before, after) && partRenamed(5, before, after) && partRenamed(6, before, after) && partRenamed(7, before, after)));
+      }
+
+      // A new hatim starts with 30 free parts, exactly as HatimService.createHatim makes them
+      function allPartsFree() {
+        return request.resource.data.parts == [
+          {'partNumber': 1, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 21},
+          {'partNumber': 2, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 3, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 4, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 5, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 6, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 7, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 8, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 9, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 10, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 11, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 12, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 13, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 14, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 15, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 16, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 17, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 18, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 19, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 20, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 21, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 22, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 23, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 24, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 25, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 26, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 27, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 28, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 29, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 20},
+          {'partNumber': 30, 'claimedById': null, 'claimedByName': null, 'claimedAt': 0, 'isCompleted': false, 'completedAt': 0, 'pagesRead': 0, 'totalPages': 23}
+        ];
+      }
+
+      function validHatim(d) {
+        return d.keys().hasOnly(['title', 'description', 'creatorId', 'creatorName', 'createdAt', 'parts', 'isCompleted', 'deadline', 'isPrivate', 'isLocked'])
+          && isShortString(d.title, 200)
+          && isStringUpTo(d.description, 5000)
+          && isShortString(d.creatorName, 100)
+          && aboutNow(d.createdAt)
+          && d.isCompleted == false
+          && (d.deadline == null || d.deadline is number)
+          && d.isPrivate is bool
+          && d.isLocked is bool;
+      }
+
+      // Only what changed is checked, so hatims from before these limits can still be managed
+      function managedChangeOk() {
+        let d = request.resource.data;
+        let changed = d.diff(resource.data).affectedKeys();
+        return changed.hasOnly(['title', 'description', 'creatorName', 'parts', 'isCompleted', 'deadline', 'isPrivate', 'isLocked'])
+          && (!changed.hasAny(['title']) || isShortString(d.title, 200))
+          && (!changed.hasAny(['description']) || isStringUpTo(d.description, 5000))
+          && (!changed.hasAny(['creatorName']) || isShortString(d.creatorName, 100))
+          && (!changed.hasAny(['deadline']) || d.deadline == null || d.deadline is number)
+          && (!changed.hasAny(['isPrivate']) || d.isPrivate is bool)
+          && (!changed.hasAny(['isLocked']) || d.isLocked is bool)
+          && (!changed.hasAny(['isCompleted']) || d.isCompleted is bool)
+          && (!changed.hasAny(['parts']) || partsChangeOk(true));
       }
 
       // The hatim's own isCompleted flag must match its parts
-      function allPartsCompleted() {
-        return request.resource.data.parts.size() == 30
-          && request.resource.data.parts[0].isCompleted == true && request.resource.data.parts[1].isCompleted == true && request.resource.data.parts[2].isCompleted == true && request.resource.data.parts[3].isCompleted == true && request.resource.data.parts[4].isCompleted == true
-          && request.resource.data.parts[5].isCompleted == true && request.resource.data.parts[6].isCompleted == true && request.resource.data.parts[7].isCompleted == true && request.resource.data.parts[8].isCompleted == true && request.resource.data.parts[9].isCompleted == true && request.resource.data.parts[10].isCompleted == true && request.resource.data.parts[11].isCompleted == true && request.resource.data.parts[12].isCompleted == true && request.resource.data.parts[13].isCompleted == true && request.resource.data.parts[14].isCompleted == true && request.resource.data.parts[15].isCompleted == true && request.resource.data.parts[16].isCompleted == true && request.resource.data.parts[17].isCompleted == true && request.resource.data.parts[18].isCompleted == true && request.resource.data.parts[19].isCompleted == true && request.resource.data.parts[20].isCompleted == true && request.resource.data.parts[21].isCompleted == true && request.resource.data.parts[22].isCompleted == true && request.resource.data.parts[23].isCompleted == true && request.resource.data.parts[24].isCompleted == true && request.resource.data.parts[25].isCompleted == true && request.resource.data.parts[26].isCompleted == true && request.resource.data.parts[27].isCompleted == true && request.resource.data.parts[28].isCompleted == true && request.resource.data.parts[29].isCompleted == true;
+      function allPartsCompleted(parts) {
+        return parts.size() == 30
+          && parts[0].isCompleted && parts[1].isCompleted && parts[2].isCompleted && parts[3].isCompleted && parts[4].isCompleted
+          && parts[5].isCompleted && parts[6].isCompleted && parts[7].isCompleted && parts[8].isCompleted && parts[9].isCompleted
+          && parts[10].isCompleted && parts[11].isCompleted && parts[12].isCompleted && parts[13].isCompleted && parts[14].isCompleted
+          && parts[15].isCompleted && parts[16].isCompleted && parts[17].isCompleted && parts[18].isCompleted && parts[19].isCompleted
+          && parts[20].isCompleted && parts[21].isCompleted && parts[22].isCompleted && parts[23].isCompleted && parts[24].isCompleted
+          && parts[25].isCompleted && parts[26].isCompleted && parts[27].isCompleted && parts[28].isCompleted && parts[29].isCompleted;
       }
 
       function completedFlagHonest() {
-        return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isCompleted'])
-          || request.resource.data.isCompleted == allPartsCompleted();
+        // Only names change in more than four parts at once (partsChangeOk)
+        return (partsAfter().size() > 4 && request.resource.data.get('isCompleted', false) == resource.data.get('isCompleted', false))
+          || request.resource.data.get('isCompleted', false) == allPartsCompleted(request.resource.data.parts);
       }
 
       allow read: if resource.data.get('isPrivate', false) == false
@@ -448,13 +683,16 @@ service cloud.firestore {
         || isAdmin();
       allow create: if isSignedIn()
         && request.resource.data.creatorId == request.auth.uid
-        && request.resource.data.parts.size() == 30;
-      // Creator and admin: anything except ownership. Others: only their own parts, and only while unlocked.
+        && validHatim(request.resource.data)
+        && allPartsFree();
+      // Admin: anything except ownership. Creator: the same, in the shapes the app can show. Others: only their own
+      // parts, and only while the hatim is public and unlocked.
       allow update: if isSignedIn() && request.resource.data.creatorId == resource.data.creatorId && (
-        resource.data.creatorId == request.auth.uid || isAdmin() || (
+        isAdmin() || (resource.data.creatorId == request.auth.uid && managedChangeOk()) || (
           !resource.data.get('isLocked', false)
+          && resource.data.get('isPrivate', false) == false
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parts', 'isCompleted'])
-          && onlyOwnPartsChanged()
+          && partsChangeOk(false)
           && completedFlagHonest()
         )
       );
