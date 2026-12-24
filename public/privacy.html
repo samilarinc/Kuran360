@@ -99,7 +99,7 @@
       <li><strong>Kullanıcı içerikleri:</strong> Forumda paylaştığınız gönderiler, dua istekleri, oluşturduğunuz veya katıldığınız hatimler, eşitlenen favori ve ayarlarınız ile profilinizde girdiğiniz bilgiler Firebase Cloud Firestore'da saklanır.</li>
       <li><strong>Hata bildirimleri:</strong> Uygulama içinden hata bildirdiğinizde yazdığınız mesaj, girdiğiniz ad ve e-posta, cihaz modeli, işletim sistemi ve uygulama sürümü, uygulama ayarlarınız ve son uygulama kayıtları gönderilir. Bunlar yalnızca sorunu çözmek için kullanılır.</li>
       <li><strong>Şikayetler:</strong> Bir içeriği şikayet ettiğinizde şikayet edilen içerik, sahibinin kimliği ve sizin kullanıcı kimliğiniz incelenmek üzere kaydedilir.</li>
-      <li><strong>Konum bilgisi:</strong> Namaz vakitlerini ve kıble yönünü hesaplayabilmek için, izin verirseniz cihazınızın konumu alınır. Şehir/ilçe adını bulmak amacıyla bu konum OpenStreetMap (Nominatim) servisine gönderilir; tarafımızca sunucularda saklanmaz.</li>
+      <li><strong>Konum bilgisi:</strong> Namaz vakitlerini ve kıble yönünü hesaplayabilmek için, izin verirseniz cihazınızın konumu alınır. Şehir/ilçe adını bulmak amacıyla bu konum OpenStreetMap (Nominatim) servisine, yakındaki camileri bulmak amacıyla yuvarlanmış hâli OpenStreetMap (Overpass) servisine gönderilir; tarafımızca sunucularda saklanmaz. Eklediğiniz şadırvanların konumu ise herkese açık olarak saklanır.</li>
       <li><strong>Mikrofon:</strong> Ayet tanıma, ezber kontrolü ve sesli zikir özellikleri mikrofonu yalnızca siz başlattığınızda kullanır. Ses kaydı cihazınızda işlenir, hiçbir sunucuya gönderilmez ve saklanmaz.</li>
       <li><strong>Cihazda saklanan veriler:</strong> Kur'an metni, ses dosyaları ve uygulama ayarlarınız çevrimdışı kullanım için cihazınızda (yerel depolama) tutulur, sunucuya gönderilmez.</li>
     </ul>
@@ -123,6 +123,7 @@
       <li><strong>Google Firebase</strong> (Authentication, Cloud Firestore) — hesap ve içerik verileri için</li>
       <li><strong>Google Sign-In</strong> ve <strong>Sign in with Apple</strong> — oturum açma için</li>
       <li><strong>OpenStreetMap Nominatim</strong> — konumdan şehir/ilçe adı bulmak için</li>
+      <li><strong>OpenStreetMap Overpass</strong> (overpass-api.de) — yaklaşık konumdan yakındaki camileri bulmak için</li>
     </ul>
   </div>
 
@@ -143,8 +144,8 @@
 
   <div class="card">
     <h2>8. Verilerin Saklanması ve Silinmesi</h2>
-    <p>Hesabınız ve ilişkili verileriniz, hesabınızı silene kadar saklanır. Hesabınızı uygulama içinden istediğiniz zaman silebilirsiniz: <strong>Profil → Hesabı Sil</strong>. Bu işlem hesabınızı ve sunucudaki profilinizi, eşitlenen favori ve ayarlarınızı, size gelen dua isteklerini ve oluşturduğunuz hatimleri kalıcı olarak siler; geri alınamaz.</p>
-    <p>Forum gönderileriniz, başkalarının hatimlerinde aldığınız cüzlerde görünen adınız ve gönderdiğiniz hata bildirimleri hesap silindikten sonra kalabilir. Bunların da silinmesini isterseniz ya da uygulamaya erişemiyorsanız aşağıdaki e-posta adresinden bize yazmanız yeterlidir. Cihazınızdaki veriler uygulamayı kaldırdığınızda silinir.</p>
+    <p>Hesabınız ve ilişkili verileriniz, hesabınızı silene kadar saklanır. Hesabınızı uygulama içinden istediğiniz zaman silebilirsiniz: <strong>Profil → Hesabı Sil</strong>. Bu işlem hesabınızı ve sunucudaki profilinizi, eşitlenen favori ve ayarlarınızı, etkinlik kayıtlarınızı, size gelen dua isteklerini, oluşturduğunuz hatimleri, cami yorumlarınızı ve verdiğiniz puanları kalıcı olarak siler; geri alınamaz.</p>
+    <p>Eklediğiniz şadırvanlar, sizinle bağlantısı kaldırılarak haritada kalır. Forum gönderileriniz, başkalarının hatimlerinde aldığınız cüzlerde görünen adınız ve gönderdiğiniz hata bildirimleri hesap silindikten sonra kalabilir. Bunların da silinmesini isterseniz ya da uygulamaya erişemiyorsanız aşağıdaki e-posta adresinden bize yazmanız yeterlidir. Cihazınızdaki veriler uygulamayı kaldırdığınızda silinir.</p>
   </div>
 
   <div class="card">

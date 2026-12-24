@@ -19,7 +19,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = props => {
     // Dark themes darken the tiles too unless the screen picks its own wash
     const tint = props.tint ?? (isDarkMode ? 'night' : undefined);
     const frame = useRef<HTMLIFrameElement>(null);
-    const post = (command: MapCommand) => (frame.current?.contentWindow as any)?.__receive?.(command);
+    const post = (command: MapCommand) => frame.current?.contentWindow?.postMessage({ leafletCommand: JSON.stringify(command) }, '*');
     const onEvent = useMapSync(props, post);
     const onEventRef = useRef(onEvent);
     onEventRef.current = onEvent;
@@ -51,7 +51,14 @@ export const LeafletMap: React.FC<LeafletMapProps> = props => {
 
     return (
         <View style={[styles.frame, { backgroundColor: theme.background }, props.style]}>
-            <iframe ref={frame} srcDoc={html} title="map" style={{ ...FRAME_STYLE, background: theme.background }} />
+            {/* Sandboxed without allow-same-origin: nothing in the map page can reach the site's storage or sign-in */}
+            <iframe
+                ref={frame}
+                srcDoc={html}
+                title="map"
+                sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+                style={{ ...FRAME_STYLE, background: theme.background }}
+            />
         </View>
     );
 };

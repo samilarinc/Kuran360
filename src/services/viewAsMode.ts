@@ -54,7 +54,7 @@ export const getViewAsTarget = (): ViewAsTarget | null => target;
 export const isViewAsActive = (): boolean => target !== null;
 
 // Loaded on use: this module sits under every Firestore import, plain unit tests included
-const restartApp = async () => {
+export const restartApp = async () => {
     const { DevSettings, Platform } = require('react-native') as typeof import('react-native');
     const Updates = require('expo-updates') as typeof import('expo-updates');
     if (Platform.OS === 'web') {
@@ -109,6 +109,9 @@ export const enterViewAs = async (next: ViewAsTarget) => {
     await AsyncStorage.setItem(TARGET_KEY, JSON.stringify(next));
     await restartApp();
 };
+
+/** Forgets the viewed user without restarting: after a crash their data must not load again at the next start */
+export const forgetViewAs = () => AsyncStorage.removeItem(TARGET_KEY);
 
 /** Also used when the saved target is not allowed (the signed-in account is not the admin) */
 export const exitViewAs = async () => {

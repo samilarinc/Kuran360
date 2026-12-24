@@ -17,7 +17,7 @@ export interface MapColors {
     border: string;
 }
 
-/** Leaflet with OpenStreetMap tiles, driven through window.__receive and answering through send() */
+/** Leaflet with OpenStreetMap tiles, driven through window.__receive (or posted commands) and answering through send() */
 export const mapPage = (
     center: MapPoint,
     zoom: number,
@@ -26,7 +26,7 @@ export const mapPage = (
     tint?: MapTint,
 ) => `<!DOCTYPE html><html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 <style>
 html,body,#m{margin:0;height:100%;width:100%;background:${colors.background}}
 .leaflet-container{background:${colors.background}}
@@ -42,7 +42,7 @@ ${tint ? `.leaflet-tile-pane{filter:${TINTS[tint]}}` : ''}
 .pin:after{content:'';position:absolute;left:9px;top:30px;width:4px;height:4px;border-radius:2px;background:rgba(0,0,0,.4)}
 </style>
 </head><body><div id="m"></div>${picking ? '<div class="pin"></div>' : ''}
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 <script>
 // Vector layers are only CSS-scaled while a fly is under way, so markers balloon and shrink back at the end: redraw them each frame instead
 L.SVG.include({_onZoom:function(){this._reset();}});
@@ -51,6 +51,8 @@ var map=L.map('m',{zoomControl:false,fadeAnimation:false}).setView([${center.lat
 // The "Leaflet" prefix is a courtesy (BSD-2 asks for none); the OpenStreetMap credit stays, as its ODbL requires
 map.attributionControl.setPrefix(false);
 L.tileLayer('https://kuran360.com/tiles/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+// Labels are written by users and Leaflet reads a string as HTML: hand it a text node instead
+function label(t){var s=document.createElement('span');s.textContent=t;return s;}
 var layer=L.layerGroup().addTo(map),me=null,line=null,trail=null,trailPts=[],grow=0;
 map.on('moveend',function(){var c=map.getCenter();send({type:'move',lat:c.lat,lng:c.lng});});
 window.__receive=function(m){
@@ -58,7 +60,7 @@ window.__receive=function(m){
     m.markers.slice().sort(function(a,b){return (a.selected?2:a.dim?0:1)-(b.selected?2:b.dim?0:1);}).forEach(function(k){
     var c=L.circleMarker([k.lat,k.lng],{radius:k.selected?12:k.dim?6:10,color:'#fff',weight:k.dim?2:3,
       fillColor:k.selected?'${colors.accent}':'${colors.primary}',fillOpacity:k.dim?.45:1,opacity:k.dim?.6:1})
-      .bindTooltip(k.label,{direction:'top',offset:[0,-8],permanent:!!k.selected,className:k.selected?'sel':''})
+      .bindTooltip(label(k.label),{direction:'top',offset:[0,-8],permanent:!!k.selected,className:k.selected?'sel':''})
       .on('click',function(){send({type:'marker',id:k.id});}).addTo(layer);});}
   if(m.type==='path'){if(line){map.removeLayer(line);line=null;}
     if(m.points.length>1)line=L.polyline(m.points.map(function(p){return [p.lat,p.lng];}),{color:'${colors.accent}',weight:3,dashArray:'6 8',opacity:.9}).addTo(map);}
@@ -80,5 +82,7 @@ window.__receive=function(m){
     if(m.point)me=L.circleMarker([m.point.lat,m.point.lng],{radius:7,color:'#fff',weight:2,fillColor:'#2F80ED',fillOpacity:1}).addTo(map);}
   if(m.type==='center'){map.setView([m.point.lat,m.point.lng],m.zoom||map.getZoom());}
 };
+// On web the frame is sandboxed, so the app can't call __receive and posts its commands
+window.addEventListener('message',function(e){if(e.source===window.parent&&e.data&&typeof e.data.leafletCommand==='string')window.__receive(JSON.parse(e.data.leafletCommand));});
 send({type:'ready'});
 </script></body></html>`;

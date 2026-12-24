@@ -57,17 +57,29 @@ const toMosque = (element: any): (LinkedMosque & { lat: number; lng: number }) |
     return { name: name.slice(0, 120), osmId: `${element.type}/${element.id}`, lat, lng };
 };
 
+/**
+ * Rounds the point before it goes to OpenStreetMap's server, so it isn't told exactly where the user is, and widens
+ * the search by how far the rounding may move it. Three decimals are about 110 m, two about 1.1 km.
+ */
+export const coarseSearch = (point: { lat: number; lng: number }, radiusM: number) => {
+    const wide = radiusM >= 2000;
+    const round = (value: number) => Number(value.toFixed(wide ? 2 : 3));
+    return { lat: round(point.lat), lng: round(point.lng), radiusM: Math.round(radiusM) + (wide ? 800 : 80) };
+};
+
 /** Named mosques near the point from OpenStreetMap, nearest first */
 export const fetchNearbyMosques = async (point: { lat: number; lng: number }, radiusM = MOSQUE_RADIUS_M, max = 30): Promise<NearbyMosque[]> => {
+    const search = coarseSearch(point, radiusM);
     const elements = await runOverpass(
-        `[out:json][timeout:15];nwr(around:${Math.round(radiusM)},${point.lat},${point.lng})["amenity"="place_of_worship"]["religion"="muslim"];out center ${max};`,
+        `[out:json][timeout:15];nwr(around:${search.radiusM},${search.lat},${search.lng})["amenity"="place_of_worship"]["religion"="muslim"];out center ${max * 2};`,
     );
     const mosques: NearbyMosque[] = [];
     for (const element of elements) {
         const mosque = toMosque(element);
-        if (mosque) mosques.push({ ...mosque, distanceM: distanceM(point, mosque) });
+        const distance = mosque ? distanceM(point, mosque) : Infinity;
+        if (mosque && distance <= radiusM) mosques.push({ ...mosque, distanceM: distance });
     }
-    return mosques.sort((a, b) => a.distanceM - b.distanceM);
+    return mosques.sort((a, b) => a.distanceM - b.distanceM).slice(0, max);
 };
 
 /** One mosque by its OpenStreetMap id ("node/123", "way/45"); null when it is gone or isn't a named mosque */

@@ -1,9 +1,6 @@
-const CACHE_NAME = 'kuran360-v2';
+const CACHE_NAME = 'kuran360-v3';
 // Offline reciter downloads (src/services/offlineAudio.ts): the app manages this cache itself
 const AUDIO_CACHE_NAME = 'kuran360-audio-v1';
-const MODEL_HOSTS = ['huggingface.co', 'hf.co', 'cdn.jsdelivr.net'];
-// Reciter audio (gigabytes when downloaded for offline use) goes to the app's own audio cache, never this one
-const AUDIO_HOSTS = ['everyayah.com'];
 
 // Install event
 self.addEventListener('install', () => {
@@ -30,6 +27,12 @@ self.addEventListener('activate', (event) => {
   return self.clients.claim();
 });
 
+const keep = (request, response) => {
+  if (!response.ok) return;
+  const copy = response.clone();
+  caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+};
+
 // Fetch event.
 // Navigations and the app shell (index.html) must always go to the network
 // first, so a new deploy is picked up immediately instead of being served
@@ -43,9 +46,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   const url = new URL(request.url);
-  // The verse finder's speech models (100+ MB each) are kept in their own 'transformers-cache';
-  // copying them into this cache too would double the storage and slow the download.
-  if ([...MODEL_HOSTS, ...AUDIO_HOSTS].some((host) => url.hostname === host || url.hostname.endsWith('.' + host))) {
+  // Only the site's own files are kept. Other hosts answer with the signed-in user's data (Firestore) or carry where
+  // they are in the address (map lookups), and the speech models and reciters' audio have caches of their own.
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) {
     return;
   }
   const isNavigation = request.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html';
@@ -55,8 +58,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const responseToCache = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, responseToCache));
+          keep(request, response);
           return response;
         })
         .catch(() => caches.match(request))
@@ -71,8 +73,7 @@ self.addEventListener('fetch', (event) => {
           return cached;
         }
         return fetch(request).then((response) => {
-          const responseToCache = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, responseToCache));
+          keep(request, response);
           return response;
         });
       })
@@ -84,8 +85,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(request)
       .then((response) => {
-        const responseToCache = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, responseToCache));
+        keep(request, response);
         return response;
       })
       .catch(() => caches.match(request))

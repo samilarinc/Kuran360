@@ -5,7 +5,7 @@ import { CURRENT_VERSION, getSurahsList } from '@/data/quranData';
 import { loadInstalledPacks, withPackTranslations } from '@/services/translationPacks';
 import { sqliteHelper } from '@/services/sqliteService';
 import { getSurahNameByNumber } from '@/utils/surahName';
-import { KURAN360_COUNTERPART, Reciter, getReciterListName } from '@/constants/reciters';
+import { AVAILABLE_RECITERS, KURAN360_COUNTERPART, Reciter, getReciterListName } from '@/constants/reciters';
 import { AndroidAuto, AutoCarChanges, AutoPlayback, AutoPlayMode, AutoState } from '../../modules/android-auto';
 
 export type { AutoPlayback };
@@ -100,11 +100,18 @@ export const syncAndroidAutoMeal = async (translation: string): Promise<boolean>
     return true;
 };
 
-/** Settings changed in the car since the last call; empty when none */
+const CAR_MODES: AutoPlayMode[] = ['nextSurah', 'loopSurah', 'loopVerse', 'stopAtEnd'];
+
+/** Settings changed in the car since the last call; empty when none. Other apps can reach the car's player, so only values the app knows pass. */
 export const takeAndroidAutoChanges = (): AutoCarChanges => {
     if (!AndroidAuto) return {};
     try {
-        return JSON.parse(AndroidAuto.takeCarChanges());
+        const changes = JSON.parse(AndroidAuto.takeCarChanges()) as AutoCarChanges;
+        return {
+            ...(AVAILABLE_RECITERS.some(reciter => reciter.id === changes.reciterId) && { reciterId: changes.reciterId }),
+            ...(typeof changes.speed === 'number' && changes.speed >= 0.5 && changes.speed <= 2 && { speed: changes.speed }),
+            ...(changes.mode && CAR_MODES.includes(changes.mode) && { mode: changes.mode }),
+        };
     } catch {
         return {};
     }

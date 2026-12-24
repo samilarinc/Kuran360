@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { doc, getDoc, setDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
+import { releaseSettings } from '@/services/deviceAccount';
 import { useAuth } from './AuthContext';
 import { AppSettings, SettingsContextType } from '@/types';
 import { DEFAULT_ARABIC_FONT_ID, DEFAULT_IMAGE_FONT_ID, DEFAULT_SURAH_FONT_SIZE } from '@/constants/fonts';
@@ -231,6 +232,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
         if (newSettings.prayerLocation) {
             AsyncStorage.setItem(LOCAL_PRAYER_LOCATION_KEY, JSON.stringify(newSettings.prayerLocation))
                 .catch(error => console.error('Error saving the prayer location:', error));
+            if (!user) releaseSettings().catch(() => { });
         }
 
         const userId = user?.uid;

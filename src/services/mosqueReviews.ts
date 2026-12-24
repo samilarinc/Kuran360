@@ -6,6 +6,8 @@ import {
     MAX_COMMENT_LENGTH, MosqueRating, mosqueRatingDocument, mosqueRatingFromDocument, MosqueStats, nextMosqueStats, normalizeMosqueStats,
 } from '@/utils/mosqueReviewStats';
 
+import { inChunks } from '@/utils/inChunks';
+
 export * from '@/utils/mosqueReviewStats';
 
 /**
@@ -78,6 +80,12 @@ export const fetchMosqueComments = async (id: string): Promise<MosqueComment[]> 
     return snapshot.docs.map(item => ({ authorId: item.id, text: item.data().text ?? '', updatedAt: millis(item.data().updatedAt) }));
 };
 
+/** One user's comment on a mosque, or null */
+export const fetchMosqueComment = async (id: string, authorId: string): Promise<string | null> => {
+    const snapshot = await getDoc(doc(db, COLLECTION, id, 'comments', authorId));
+    return snapshot.exists() ? snapshot.data().text ?? '' : null;
+};
+
 /**
  * Saves the user's rating and comment in one transaction: the rating, the mosque's sums moved by the difference
  * from their previous one (the mosque document is made with the first rating), the comment written, changed or
@@ -106,8 +114,8 @@ export const saveMosqueReview = (id: string, uid: string, rating: MosqueRating, 
         const stats = nextMosqueStats(mosque.exists() ? mosque.data().stats : null, old, mosqueRatingFromDocument(stored));
 
         transaction.set(quotaRef, inWindow
-            ? { windowStart, saves: (q!.saves as number) + 1, lastAt: serverTimestamp() }
-            : { windowStart: serverTimestamp(), saves: 1, lastAt: serverTimestamp() });
+            ? { windowStart, saves: (q!.saves as number) + 1, lastAt: serverTimestamp(), lastId: id }
+            : { windowStart: serverTimestamp(), saves: 1, lastAt: serverTimestamp(), lastId: id });
         transaction.set(ratingRef, { ...stored, updatedAt: serverTimestamp() });
         if (mosque.exists()) transaction.update(mosqueRef, { stats, updatedAt: serverTimestamp() });
         else transaction.set(mosqueRef, { stats, updatedAt: serverTimestamp() });
@@ -118,6 +126,27 @@ export const saveMosqueReview = (id: string, uid: string, rating: MosqueRating, 
         else if (text && !comment.exists()) transaction.set(commentRef, { text, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
         else if (text && text !== before) transaction.update(commentRef, { text, updatedAt: serverTimestamp() });
     });
+
+/**
+ * Takes back everything the user wrote on mosques (account deletion). Reviews carry no list of who wrote where, so
+ * every reviewed mosque is asked.
+ */
+export const deleteMyMosqueReviews = async (uid: string) => {
+    const mosques = await getDocs(collection(db, COLLECTION));
+    await inChunks(mosques.docs, async mosque => {
+        const ratingRef = doc(db, COLLECTION, mosque.id, 'ratings', uid);
+        const commentRef = doc(db, COLLECTION, mosque.id, 'comments', uid);
+        const [rating, comment] = await Promise.all([getDoc(ratingRef), getDoc(commentRef)]);
+        if (comment.exists()) await deleteDoc(commentRef);
+        if (!rating.exists()) return;
+        await runTransaction(db, async transaction => {
+            const [current, own] = await Promise.all([transaction.get(mosque.ref), transaction.get(ratingRef)]);
+            if (!own.exists()) return;
+            transaction.delete(ratingRef);
+            if (current.exists()) transaction.update(mosque.ref, { stats: nextMosqueStats(current.data().stats, own.data(), null), updatedAt: serverTimestamp() });
+        }).catch(error => console.error('Error taking back a mosque rating:', error));
+    });
+};
 
 /** Deletes a comment (its author or the admin); the rating stays */
 export const deleteMosqueComment = (id: string, authorId: string) => deleteDoc(doc(db, COLLECTION, id, 'comments', authorId));

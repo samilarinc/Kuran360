@@ -21,6 +21,10 @@
     "successMessage": "Raporunuz bize ulaştı.",
     "close": "Kapat"
   },
+  "errorBoundary": {
+    "message": "Beklenmedik bir hata oluştu.",
+    "restart": "Yeniden Başlat"
+  },
   "contentReports": {
     "tabBugs": "Hata bildirimleri",
     "tabContent": "İçerik şikâyetleri",
@@ -34,6 +38,9 @@
     "openHatim": "Aç",
     "markReviewed": "İncelendi",
     "reopen": "Yeniden aç",
+    "loadMore": "Daha Fazla Göster",
+    "targetGone": "İçerik bulunamadı, zaten silinmiş olabilir.",
+    "targetMismatch": "Şikâyetteki sahip, içeriğin sahibiyle uyuşmuyor, kaldırılmadı. Gerçek içerik: \"{{title}}\"",
     "takeDown": "Kaldır",
     "takeDownConfirm": "\"{{title}}\" herkes için silinecek ve bununla ilgili şikâyetler incelendi olarak işaretlenecek.",
     "deleteReport": "Şikâyeti sil",
@@ -359,6 +366,8 @@
     "shareLinkTitle": "Dua İsteme Linki",
     "ok": "Tamam",
     "rejectConfirm": "Bu dua isteğini reddetmek istediğinizden emin misiniz?",
+    "rejectAll": "Tümünü Reddet",
+    "rejectAllConfirm": "{{count}} dua isteği silinecek.",
     "rejectTitle": "Reddet",
     "giveUp": "Vazgeç",
     "reject": "Reddet",
@@ -1871,6 +1880,17 @@
     "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal, Muhammed Hüseyin (R.A.)'ın âyetlere göre genişletilmiş mealini Arapça metinle birlikte âyet âyet okumanız, kelime kelime incelemeniz ve dinlemeniz için sunuyor; meali başka dillere de çevirmeye devam ediyor. Bu emeği bizimle paylaştıkları için kendilerine çok teşekkür ederiz.\nSite: kuranvemeal.com\nLisans: Yazarın yazılı izniyle kullanılmaktadır.",
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
+      {
+        "date": "24 Aralık 2026",
+        "bullets": [
+          "Hesabının ve paylaştıklarının güvenliği artırıldı",
+          "Çıkış yapınca ibadet kayıtların cihazdan siliniyor, giriş yapınca hesabından geri geliyor",
+          "Hesabını silince cami yorumların, puanların ve etkinlik kayıtların da siliniyor",
+          "Şadırvanlara verdiğin puanları artık senden başka kullanıcılar göremiyor",
+          "Yakındaki camiler aranırken tam konumun yerine yaklaşık konumun gönderiliyor",
+          "Dua isteklerinin hepsi tek seferde reddedilebiliyor"
+        ]
+      },
       {
         "date": "23 Aralık 2026",
         "bullets": [

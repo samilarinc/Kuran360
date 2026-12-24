@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ModernSwitch } from '@/components/ModernSwitch';
 import { useAuth } from '@/contexts/AuthContext';
-import { HatimService } from '@/services/HatimService';
+import { HATIM_DESCRIPTION_MAX, HATIM_TITLE_MAX, HatimService } from '@/services/HatimService';
 import { Hatim } from '@/types';
 import { AppHeader } from '@/components/AppHeader';
 import { EyeOff, Plus } from 'lucide-react-native';
@@ -256,6 +256,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                                 placeholderTextColor={theme.textSecondary}
                                 value={newTitle}
                                 onChangeText={setNewTitle}
+                                maxLength={HATIM_TITLE_MAX}
                             />
                             {!isPrivate && <TextInput
                                 style={[common.input, common.textArea]}
@@ -263,6 +264,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                                 placeholderTextColor={theme.textSecondary}
                                 value={newDesc}
                                 onChangeText={setNewDesc}
+                                maxLength={HATIM_DESCRIPTION_MAX}
                                 multiline
                                 numberOfLines={3}
                             />}

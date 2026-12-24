@@ -75,22 +75,22 @@ const no = (value: boolean | null | undefined) => (value === false ? 1 : 0);
 type StoredRating = Partial<Record<keyof SadirvanRating, any>>;
 
 /**
- * The stats after the user's rating replaces their previous one (null when they had none).
+ * The stats after the user's rating replaces their previous one (null when they had none); a null rating takes theirs back.
  * stored is the map as read; optional features stay absent while they were absent and still hold no answer.
  */
-export const nextStats = (stored: Partial<SadirvanStats> | undefined | null, old: StoredRating | null, rating: SadirvanRating): Partial<SadirvanStats> => {
+export const nextStats = (stored: Partial<SadirvanStats> | undefined | null, old: StoredRating | null, rating: SadirvanRating | null): Partial<SadirvanStats> => {
     const stats = normalizeStats(stored);
     const next: Partial<SadirvanStats> = {
         ...stats,
-        count: stats.count + (old ? 0 : 1),
-        cleanlinessSum: stats.cleanlinessSum + rating.cleanliness - (old?.cleanliness ?? 0),
-        comfortSum: stats.comfortSum + rating.comfort - (old?.comfort ?? 0),
+        count: stats.count + (rating ? 1 : 0) - (old ? 1 : 0),
+        cleanlinessSum: stats.cleanlinessSum + (rating?.cleanliness ?? 0) - (old?.cleanliness ?? 0),
+        comfortSum: stats.comfortSum + (rating?.comfort ?? 0) - (old?.comfort ?? 0),
     };
     for (const feature of FEATURES) {
         const yesKey = `${feature}Yes` as const;
         const noKey = `${feature}No` as const;
-        next[yesKey] = stats[yesKey] + yes(rating[feature]) - yes(old?.[feature]);
-        next[noKey] = stats[noKey] + no(rating[feature]) - no(old?.[feature]);
+        next[yesKey] = stats[yesKey] + yes(rating?.[feature]) - yes(old?.[feature]);
+        next[noKey] = stats[noKey] + no(rating?.[feature]) - no(old?.[feature]);
         const wasAbsent = !stored || !(yesKey in stored || noKey in stored);
         if (OPTIONAL_FEATURES.includes(feature) && wasAbsent && next[yesKey] === 0 && next[noKey] === 0) {
             delete next[yesKey];

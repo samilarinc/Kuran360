@@ -15,6 +15,7 @@ import { loadKazaTally, mergeRemoteKaza } from '@/services/kazaTracker';
 import { mergeRemoteFastLog } from '@/services/fastLog';
 import { KazaTally, normalizeKazaTally, stableJson } from '@/services/fastingKazaMerge';
 import { onFastingKazaWrite } from '@/services/fastingKazaSignal';
+import { onSignOutFlush } from '@/services/deviceAccount';
 import { createSerialQueue } from '@/utils/serialQueue';
 
 export interface FastingKazaDoc {
@@ -84,7 +85,13 @@ export const startFastingKazaSync = (uid: string | null) => {
 
     onFastingKazaWrite(() => { push().catch(() => { }); });
 
+    const stopFlush = onSignOutFlush(async () => {
+        await push();
+        return active && ready && remoteJson !== null;
+    });
+
     return () => {
+        stopFlush();
         active = false;
         unsubscribe();
         onFastingKazaWrite(null);
