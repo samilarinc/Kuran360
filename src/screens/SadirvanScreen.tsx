@@ -58,7 +58,7 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
             }
             setHere(point);
             const [found, blocked] = await Promise.all([fetchNearby(point), getBlockedUsers()]);
-            setItems(found.filter(item => !blocked.includes(item.creatorId)));
+            setItems(found.filter(item => !blocked.includes(item.authorKey)));
         } catch (e) {
             console.error('Error loading şadırvans:', e);
             setError(true);
@@ -84,7 +84,7 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
                 if (!point) return;
                 const [found, blocked] = await Promise.all([fetchNearby(point), getBlockedUsers()]);
                 setHere(point);
-                setItems(found.filter(item => !blocked.includes(item.creatorId)));
+                setItems(found.filter(item => !blocked.includes(item.authorKey)));
             } catch (e) {
                 console.error('Error refreshing şadırvans:', e);
             }

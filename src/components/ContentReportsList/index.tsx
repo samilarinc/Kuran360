@@ -19,7 +19,7 @@ const deleteTarget = (report: ContentReport): Promise<unknown> => {
     if (report.type === 'sadirvan') return deleteSadirvan(report.targetId);
     if (report.type === 'mosqueComment') {
         const comment = parseCommentReportId(report.targetId);
-        return comment ? deleteMosqueComment(comment.mosqueId, comment.authorId) : Promise.reject(new Error('bad target'));
+        return comment ? deleteMosqueComment(comment.mosqueId, comment.commentId) : Promise.reject(new Error('bad target'));
     }
     return HatimService.deleteHatim(report.targetId);
 };
@@ -37,12 +37,12 @@ const openTarget = (navigation: any, report: ContentReport) => {
 const loadTarget = async (report: ContentReport): Promise<{ title: string; ownerId: string } | null> => {
     if (report.type === 'sadirvan') {
         const sadirvan = await fetchSadirvan(report.targetId);
-        return sadirvan && { title: sadirvan.name, ownerId: sadirvan.creatorId };
+        return sadirvan && { title: sadirvan.name, ownerId: sadirvan.authorKey };
     }
     if (report.type === 'mosqueComment') {
         const comment = parseCommentReportId(report.targetId);
-        const review = comment && await fetchMosqueComment(comment.mosqueId, comment.authorId);
-        return review ? { title: review, ownerId: comment!.authorId } : null;
+        const review = comment && await fetchMosqueComment(comment.mosqueId, comment.commentId);
+        return review ? { title: review.text, ownerId: review.authorKey } : null;
     }
     const hatim = await HatimService.getHatimById(report.targetId);
     return hatim && { title: [hatim.title, hatim.description].filter(Boolean).join('\n'), ownerId: hatim.creatorId };

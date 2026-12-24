@@ -63,7 +63,7 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
         ]);
         setStats(found ?? EMPTY_MOSQUE_STATS);
         setMine(own);
-        setComments(list.filter(c => !blocked.includes(c.authorId)));
+        setComments(list.filter(c => !blocked.includes(c.authorKey)));
     }, [mosqueId, user]);
 
     useEffect(() => {
@@ -126,9 +126,9 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
                 style: 'destructive',
                 onPress: async () => {
                     try {
-                        await deleteMosqueComment(mosqueId, comment.authorId);
-                        setComments(list => list.filter(c => c.authorId !== comment.authorId));
-                        if (comment.authorId === user?.uid) setMine(m => (m ? { ...m, comment: '' } : m));
+                        await deleteMosqueComment(mosqueId, comment.id);
+                        setComments(list => list.filter(c => c.id !== comment.id));
+                        if (comment.id === mine?.commentId) setMine(m => (m ? { ...m, comment: '', commentId: null } : m));
                     } catch (e) {
                         console.error('Error deleting mosque comment:', e);
                         Alert.alert(t('mosqueReviews.deleteComment'), t('mosqueReviews.deleteError'));
@@ -140,14 +140,14 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
 
     // Report a comment or block its author (App Store guideline 1.2); its author and the admin may delete it
     const openCommentMenu = (comment: MosqueComment) => {
-        const own = comment.authorId === user?.uid;
+        const own = comment.id === mine?.commentId;
         if (own) {
             removeComment(comment);
             return;
         }
         const report = async () => {
             try {
-                await reportContent({ type: 'mosqueComment', id: commentReportId(mosqueId, comment.authorId), ownerId: comment.authorId, title: comment.text });
+                await reportContent({ type: 'mosqueComment', id: commentReportId(mosqueId, comment.id), ownerId: comment.authorKey, title: comment.text });
                 Alert.alert(t('moderation.reportedTitle'), t('moderation.reportedMessage'));
             } catch (e) {
                 console.error('Error reporting mosque comment:', e);
@@ -155,8 +155,8 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
             }
         };
         const block = async () => {
-            await blockUser(comment.authorId);
-            setComments(list => list.filter(c => c.authorId !== comment.authorId));
+            await blockUser(comment.authorKey);
+            setComments(list => list.filter(c => c.authorKey !== comment.authorKey));
         };
         Alert.alert(t('mosqueReviews.commentMenuTitle'), t('mosqueReviews.commentMenuMessage'), [
             { text: t('moderation.report'), onPress: report },
@@ -262,10 +262,10 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
                     <View style={common.sectionCardCompact}>
                         <Text style={[common.sectionLabel, common.mbXs]}>{t('mosqueReviews.comments')}</Text>
                         {comments.map((comment, index) => (
-                            <View key={comment.authorId} style={[styles.comment, index > 0 && styles.commentDivider]}>
+                            <View key={comment.id} style={[styles.comment, index > 0 && styles.commentDivider]}>
                                 <View style={common.flex1}>
                                     <Text style={common.smallText}>
-                                        {comment.authorId === user?.uid ? `${t('mosqueReviews.yourComment')} · ` : ''}
+                                        {comment.id === mine?.commentId ? `${t('mosqueReviews.yourComment')} · ` : ''}
                                         {comment.updatedAt ? new Date(comment.updatedAt).toLocaleDateString(locale) : ''}
                                     </Text>
                                     <Text style={common.text} selectable>{comment.text}</Text>
@@ -273,7 +273,7 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
                                 <RowIconButton
                                     icon={EllipsisVertical}
                                     onPress={() => openCommentMenu(comment)}
-                                    accessibilityLabel={t(comment.authorId === user?.uid ? 'mosqueReviews.deleteComment' : 'mosqueReviews.commentMenuTitle')}
+                                    accessibilityLabel={t(comment.id === mine?.commentId ? 'mosqueReviews.deleteComment' : 'mosqueReviews.commentMenuTitle')}
                                     color={theme.textSecondary}
                                 />
                             </View>

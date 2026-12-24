@@ -14,6 +14,7 @@ const REPORTS_COLLECTION = 'contentReports';
 
 export type ReportType = 'hatim' | 'sadirvan' | 'mosqueComment';
 
+/** ownerId: the creator's uid for a hatim, the author key (services/authorKeys.ts) for a şadırvan or comment */
 export type ReportTarget = { type: ReportType; id: string; ownerId: string; title: string };
 
 export type ContentReportStatus = 'new' | 'resolved';
@@ -41,6 +42,7 @@ export const getBlockedUsers = async (): Promise<string[]> => {
     }
 };
 
+/** Blocks an author by what their content carries: a uid (hatims) or an author key (şadırvans, comments) */
 export const blockUser = async (uid: string): Promise<void> => {
     const blocked = await getBlockedUsers();
     if (!blocked.includes(uid)) await AsyncStorage.setItem(BLOCKED_USERS_KEY, JSON.stringify([...blocked, uid]));

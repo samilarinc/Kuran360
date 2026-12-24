@@ -1,9 +1,10 @@
 import {
-    collection, deleteDoc, doc, endAt, getDoc, getDocs, limit, orderBy, query, runTransaction, serverTimestamp, startAfter, startAt, Timestamp, where,
+    collection, doc, endAt, getDoc, getDocs, limit, orderBy, query, runTransaction, serverTimestamp, startAfter, startAt, Timestamp, where,
     updateDoc, writeBatch,
 } from '@/services/firestore';
 import { geohashForLocation, geohashQueryBounds } from 'geofire-common';
 import { isAdminUid } from '@/constants/admin';
+import { ensureAuthorKeys, fetchAuthorKeys } from '@/services/authorKeys';
 import { auth, db } from '@/services/firebase';
 import { distanceM, LinkedMosque } from '@/services/places';
 import { inChunks } from '@/utils/inChunks';
@@ -36,7 +37,8 @@ export interface Sadirvan {
     lat: number;
     lng: number;
     mosque: LinkedMosque | null;
-    creatorId: string;
+    /** Random key of whoever added it (services/authorKeys.ts); empty when they deleted their account */
+    authorKey: string;
     createdAt: number;
     stats: SadirvanStats;
 }
@@ -47,10 +49,19 @@ const toSadirvan = (id: string, data: any): Sadirvan => ({
     lat: data.lat,
     lng: data.lng,
     mosque: data.mosque ?? null,
-    creatorId: data.creatorId,
+    authorKey: data.authorKey ?? '',
     createdAt: data.createdAt instanceof Timestamp ? data.createdAt.toMillis() : 0,
     stats: normalizeStats(data.stats),
 });
+
+/** Who added a şadırvan: only they and the admin may read it */
+const ownerRef = (id: string) => doc(db, COLLECTION, id, 'private', 'owner');
+
+/** Whether this user added the şadırvan; firestore.rules refuses the read to everyone else */
+export const isSadirvanCreator = async (id: string, uid: string): Promise<boolean> => {
+    const owner = await getDoc(ownerRef(id)).catch(() => null);
+    return owner?.data()?.uid === uid;
+};
 
 const NEARBY_PAGE = 300;
 const NEARBY_MAX_PAGES = 5;
@@ -115,6 +126,7 @@ export const addSadirvan = async (uid: string, name: string, point: { lat: numbe
     const lastAt = quota.exists() ? (quota.data().lastAt as Timestamp | undefined) : undefined;
     if (lastAt && Date.now() - lastAt.toMillis() < 60 * 1000) throw new Error('too-soon');
 
+    const { sadirvan: authorKey } = await ensureAuthorKeys(uid);
     const ref = doc(collection(db, COLLECTION));
     const batch = writeBatch(db);
     batch.set(quotaRef, inWindow
@@ -126,11 +138,12 @@ export const addSadirvan = async (uid: string, name: string, point: { lat: numbe
         lng: point.lng,
         geohash: geohashForLocation([point.lat, point.lng]),
         mosque,
-        creatorId: uid,
+        authorKey,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
         stats: initialStats(),
     });
+    batch.set(ownerRef(ref.id), { uid });
     await batch.commit();
     return ref.id;
 };
@@ -155,8 +168,9 @@ export const renameSadirvan = (id: string, name: string) =>
 
 /** Deletes a şadırvan (its creator or the admin). Only the admin may see its ratings, so only then are they deleted too. */
 export const deleteSadirvan = async (id: string) => {
+    const removal = writeBatch(db).delete(ownerRef(id)).delete(doc(db, COLLECTION, id));
     if (!isAdminUid(auth.currentUser?.uid)) {
-        await deleteDoc(doc(db, COLLECTION, id));
+        await removal.commit();
         return;
     }
     const ratings = await getDocs(collection(db, COLLECTION, id, 'ratings'));
@@ -166,7 +180,7 @@ export const deleteSadirvan = async (id: string) => {
         ratings.docs.slice(i, i + 400).forEach(item => chunk.delete(item.ref));
         await chunk.commit();
     }
-    await deleteDoc(doc(db, COLLECTION, id));
+    await removal.commit();
 };
 
 /**
@@ -185,6 +199,9 @@ export const leaveSadirvans = async (uid: string) => {
             if (sadirvan.exists()) transaction.update(ref, { stats: nextStats(sadirvan.data().stats, own.data(), null), updatedAt: serverTimestamp() });
         }).catch(error => console.error('Error taking back a şadırvan rating:', error));
     });
-    const added = await getDocs(query(collection(db, COLLECTION), where('creatorId', '==', uid)));
-    await inChunks(added.docs, ({ ref }) => updateDoc(ref, { creatorId: '', updatedAt: serverTimestamp() }));
+    const keys = await fetchAuthorKeys(uid);
+    if (!keys) return;
+    const added = await getDocs(query(collection(db, COLLECTION), where('authorKey', '==', keys.sadirvan)));
+    await inChunks(added.docs, ({ ref }) =>
+        writeBatch(db).update(ref, { authorKey: '', updatedAt: serverTimestamp() }).delete(ownerRef(ref.id)).commit());
 };

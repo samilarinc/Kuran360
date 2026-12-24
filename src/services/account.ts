@@ -1,5 +1,6 @@
 import { collection, deleteDoc, doc, getDocs, query, where } from '@/services/firestore';
 import { db } from '@/services/firebase';
+import { deleteAuthorKeys } from '@/services/authorKeys';
 import { deleteMyMosqueReviews } from '@/services/mosqueReviews';
 import { leaveSadirvans } from '@/services/sadirvan';
 
@@ -17,6 +18,7 @@ export const deleteUserData = async (uid: string): Promise<void> => {
     const activity = await getDocs(collection(db, 'users', uid, 'activity'));
     const hatims = await getDocs(query(collection(db, HATIMS_COLLECTION), where('creatorId', '==', uid)));
     await Promise.all([leaveSadirvans(uid), deleteMyMosqueReviews(uid)]);
+    await deleteAuthorKeys(uid);
     await Promise.all([
         ...requests.docs.map(d => deleteDoc(d.ref)),
         ...activity.docs.map(d => deleteDoc(d.ref)),

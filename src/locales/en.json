@@ -1891,6 +1891,7 @@
           "Signing out removes your worship records from the device; they come back from your account when you sign in",
           "Deleting your account also deletes your mosque comments, ratings and activity log",
           "Other users can no longer see the ratings you gave to ablution fountains",
+          "The fountains you add and your mosque comments can no longer be matched to your account",
           "Searching for nearby mosques sends your approximate location instead of the exact one",
           "All dua requests can be rejected at once"
         ]
