@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { addDoc, collection, deleteDoc, doc, getDocs, limit, orderBy, query, startAfter, updateDoc } from '@/services/firestore';
+import { collection, deleteDoc, doc, getDocs, limit, orderBy, query, startAfter, updateDoc } from '@/services/firestore';
 import { db, auth } from '@/services/firebase';
+import { createWithQuota } from '@/services/quota';
 
 /**
  * Moderation for content other users publish (public hatims, şadırvans, mosque comments), as App Store guideline 1.2 requires:
@@ -50,7 +51,7 @@ export const blockUser = async (uid: string): Promise<void> => {
 
 export const reportContent = (target: ReportTarget): Promise<unknown> =>
     // Limits match the contentReports rule in firestore.rules
-    addDoc(collection(db, REPORTS_COLLECTION), {
+    createWithQuota('contentReport', auth.currentUser?.uid, doc(collection(db, REPORTS_COLLECTION)), {
         type: target.type,
         targetId: target.id,
         ownerId: target.ownerId,

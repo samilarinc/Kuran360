@@ -31,6 +31,52 @@ service cloud.firestore {
       return notInFuture(millis) && millis >= request.time.toMillis() - clockMargin();
     }
 
+    // Daily limits on dua requests, reports and hatims: a counter that moves in the same commit as each new document.
+    // Signed-in senders have their own; signed-out ones share one (for dua requests, one for each receiver), so filling
+    // it can't stop the signed-in. Values match src/services/quota.ts
+    match /quotas/{kind}/{scope}/{id} {
+      function maxPerDay() {
+        return {
+          'dua': {'user': 20, 'shared': 100},
+          'bugReport': {'user': 20, 'shared': 200},
+          'contentReport': {'user': 30, 'shared': 200},
+          'hatim': {'user': 10}
+        }[kind][scope];
+      }
+
+      function quotaStepOk() {
+        let q = request.resource.data;
+        return q.keys().hasOnly(['windowStart', 'count', 'lastAt', 'lastId'])
+          && isShortString(q.lastId, 300)
+          && q.lastAt == request.time
+          && (resource != null && request.time < resource.data.windowStart + duration.value(1, 'd')
+            ? (q.windowStart == resource.data.windowStart && q.count == resource.data.count + 1 && q.count <= maxPerDay())
+            : (q.windowStart == request.time && q.count == 1 && maxPerDay() > 0));
+      }
+
+      function mayUse() {
+        return scope == 'user'
+          ? (request.auth != null && request.auth.uid == id)
+          : (scope == 'shared' && request.auth == null && (kind == 'dua' || id == 'all'));
+      }
+
+      allow get: if mayUse() || isAdmin();
+      allow create, update: if mayUse() && quotaStepOk();
+    }
+
+    // The App Store's 1.2.0 can't be updated over the air and sends without a counter. Return true once 1.3.0 replaced it.
+    function quotaRequired() {
+      return false;
+    }
+
+    // The counter moved in this commit, for the document `stepId` names
+    function counted(kind, sharedId, stepId) {
+      let quota = getAfter(request.auth != null
+        ? /databases/$(database)/documents/quotas/$(kind)/user/$(request.auth.uid)
+        : /databases/$(database)/documents/quotas/$(kind)/shared/$(sharedId));
+      return quota != null && quota.data.lastAt == request.time && quota.data.lastId == stepId;
+    }
+
     // User data and profiles
     match /users/{userId} {
       allow read, write: if isSignedIn() && request.auth.uid == userId;
@@ -48,7 +94,9 @@ service cloud.firestore {
           && isShortString(request.resource.data.requesterName, 100)
           && isShortString(request.resource.data.topic, 1000)
           && request.resource.data.status == 'pending'
-          && notInFuture(request.resource.data.createdAt);
+          && notInFuture(request.resource.data.createdAt)
+          && (!quotaRequired() || (exists(/databases/$(database)/documents/users/$(userId)/profile/public)
+            && counted('dua', userId, userId + '/' + requestId)));
         allow read, write: if isSignedIn() && request.auth.uid == userId;
         allow read: if isAdmin();
       }
@@ -95,7 +143,8 @@ service cloud.firestore {
         && isStringUpTo(request.resource.data.settings, 4000)
         && isStringUpTo(request.resource.data.logs, 16000)
         && request.resource.data.status == 'new'
-        && notInFuture(request.resource.data.createdAt);
+        && notInFuture(request.resource.data.createdAt)
+        && (!quotaRequired() || counted('bugReport', 'all', reportId));
       // Signed-in senders can see their own reports (anonymous ones carry no uid, so they can't be listed back)
       allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
       allow update, delete: if isAdmin();
@@ -112,7 +161,8 @@ service cloud.firestore {
         && ((request.auth == null && request.resource.data.reporterId == '')
           || (request.auth != null && request.resource.data.reporterId == request.auth.uid))
         && request.resource.data.status == 'new'
-        && notInFuture(request.resource.data.createdAt);
+        && notInFuture(request.resource.data.createdAt)
+        && (!quotaRequired() || counted('contentReport', 'all', reportId));
       allow read, update, delete: if isAdmin();
     }
 
@@ -741,7 +791,8 @@ service cloud.firestore {
       allow create: if isSignedIn()
         && request.resource.data.creatorId == request.auth.uid
         && validHatim(request.resource.data)
-        && allPartsFree();
+        && allPartsFree()
+        && (!quotaRequired() || counted('hatim', '', hatimId));
       // Admin: anything except ownership. Creator: the same, in the shapes the app can show. Others: only their own
       // parts, and only while the hatim is public and unlocked.
       allow update: if isSignedIn() && request.resource.data.creatorId == resource.data.creatorId && (

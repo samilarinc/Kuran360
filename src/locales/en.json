@@ -391,6 +391,7 @@
     "unknownUser": "Unknown User",
     "errorTitle": "Error",
     "fillAllFields": "Please fill in all fields",
+    "limitError": "Today's limit for dua requests has been reached",
     "submitError": "Couldn't send the dua request. Please try again.",
     "successTitle": "Your Dua Request Was Sent",
     "successMessage": "Your dua request was successfully sent to {{name}}. May Allah accept your prayers.",
@@ -758,6 +759,7 @@
     "create": "Create",
     "selectDate": "Pick a date",
     "newHatim": "New hatim",
+    "limitError": "You've reached today's limit for new hatims",
     "createError": "Couldn't create the hatim. Check your connection and try again."
   },
   "hutbeScreen": {
@@ -1884,6 +1886,12 @@
     "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal offers Muhammed Hüseyin (R.A.)'s verse-by-verse expanded Turkish translation alongside the Arabic text, to read verse by verse, study word by word and listen to, and keeps translating it into other languages. Thank you very much for sharing this work with us.\nWebsite: kuranvemeal.com\nLicense: Used with the author's written permission.",
     "updatesSectionTitle": "Release Notes",
     "updates": [
+      {
+        "date": "December 25, 2026",
+        "bullets": [
+          "Dua requests, reports and new hatims are protected from spam with a daily limit"
+        ]
+      },
       {
         "date": "December 24, 2026",
         "bullets": [

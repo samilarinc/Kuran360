@@ -1,7 +1,8 @@
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
-import { collection, addDoc, getDocs, query, where, orderBy, limit, startAfter, doc, updateDoc, deleteDoc } from '@/services/firestore';
+import { collection, getDocs, query, where, orderBy, limit, startAfter, doc, updateDoc, deleteDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
+import { createWithQuota } from '@/services/quota';
 import { getRecentLogs } from '@/services/logBuffer';
 import {
     BUG_REPORT_MAX_MESSAGE_LENGTH as MAX_MESSAGE_LENGTH,
@@ -65,7 +66,7 @@ export const submitBugReport = async (input: BugReportInput) => {
     const settings: Partial<AppSettings> = { ...input.settings };
     delete settings.prayerLocation;
 
-    await addDoc(collection(db, BUG_REPORTS_COLLECTION), {
+    await createWithQuota('bugReport', input.uid, doc(collection(db, BUG_REPORTS_COLLECTION)), {
         message: clip(input.message.trim(), MAX_MESSAGE_LENGTH),
         name: clip(input.name.trim(), MAX_NAME_LENGTH),
         email: clip(input.email.trim(), MAX_EMAIL_LENGTH),
