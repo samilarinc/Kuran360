@@ -1,7 +1,6 @@
 import {
     collection,
     doc,
-    addDoc,
     getDocs,
     getDoc,
     updateDoc,
@@ -13,6 +12,7 @@ import {
     runTransaction
 } from '@/services/firestore';
 import { db } from './firebase';
+import { createWithQuota } from './quota';
 import { Hatim, HatimPart } from '@/types';
 import { isAdminUid } from '@/constants/admin';
 
@@ -108,7 +108,8 @@ export const HatimService = {
             isLocked: false
         };
 
-        const docRef = await addDoc(collection(db, HATIMS_COLLECTION), hatimData);
+        const docRef = doc(collection(db, HATIMS_COLLECTION));
+        await createWithQuota('hatim', creatorId, docRef, hatimData);
         return docRef.id;
     },
 
