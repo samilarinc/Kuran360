@@ -1,19 +1,24 @@
 import { PixelRatio, Platform, StyleProp, StyleSheet, TextStyle } from 'react-native';
-import {
-  ScheherazadeNew_400Regular,
-  ScheherazadeNew_700Bold,
-} from '@expo-google-fonts/scheherazade-new';
-import { Amiri_400Regular, Amiri_700Bold } from '@expo-google-fonts/amiri';
 import { ArefRuqaa_400Regular, ArefRuqaa_700Bold } from '@expo-google-fonts/aref-ruqaa';
-import { NotoNaskhArabic_400Regular, NotoNaskhArabic_700Bold } from '@expo-google-fonts/noto-naskh-arabic';
-import { Lateef_400Regular, Lateef_700Bold } from '@expo-google-fonts/lateef';
 import { MarkaziText_400Regular, MarkaziText_700Bold } from '@expo-google-fonts/markazi-text';
 import { ReemKufi_400Regular, ReemKufi_700Bold } from '@expo-google-fonts/reem-kufi';
 import { ElMessiri_400Regular, ElMessiri_700Bold } from '@expo-google-fonts/el-messiri';
-import { Harmattan_400Regular, Harmattan_700Bold } from '@expo-google-fonts/harmattan';
-import { Mirza_400Regular, Mirza_700Bold } from '@expo-google-fonts/mirza';
 import { Lora_400Regular, Lora_600SemiBold } from '@expo-google-fonts/lora';
 import { wholePixels } from '@/utils/wholePixels';
+
+// Changed copies of the Google fonts, with Diyanet's annotation signs (scripts/build_quran_fonts.py)
+const ScheherazadeNew_400Regular = require('@/assets/fonts/ScheherazadeNew_400Regular.ttf');
+const ScheherazadeNew_700Bold = require('@/assets/fonts/ScheherazadeNew_700Bold.ttf');
+const Amiri_400Regular = require('@/assets/fonts/Amiri_400Regular.ttf');
+const Amiri_700Bold = require('@/assets/fonts/Amiri_700Bold.ttf');
+const NotoNaskhArabic_400Regular = require('@/assets/fonts/NotoNaskhArabic_400Regular.ttf');
+const NotoNaskhArabic_700Bold = require('@/assets/fonts/NotoNaskhArabic_700Bold.ttf');
+const Lateef_400Regular = require('@/assets/fonts/Lateef_400Regular.ttf');
+const Lateef_700Bold = require('@/assets/fonts/Lateef_700Bold.ttf');
+const Harmattan_400Regular = require('@/assets/fonts/Harmattan_400Regular.ttf');
+const Harmattan_700Bold = require('@/assets/fonts/Harmattan_700Bold.ttf');
+const Mirza_400Regular = require('@/assets/fonts/Mirza_400Regular.ttf');
+const Mirza_700Bold = require('@/assets/fonts/Mirza_700Bold.ttf');
 
 export interface ArabicFontOption {
   id: string;
@@ -29,14 +34,14 @@ export interface ArabicFontOption {
 /**
  * Vertical font metrics in em, the larger of the regular and bold files: the line ascent and descent the font
  * declares (hhea), and how far its glyphs actually reach above and below the baseline (marks stacked on letters,
- * tall ligatures). Reach in the fonts with Quran marks: every Quran word shaped with HarfBuzz, the lowest one for the
- * bottom, 99.9% of the words for the top (the few taller ones stack two stop signs; more room would cover the taps
- * of the line above).
+ * tall ligatures). Reach in the fonts with Quran marks: every Quran word shaped with HarfBuzz. `topStacked` is for the
+ * few words with two stop signs on top of each other.
  */
 export interface ArabicFontMetrics {
   ascent: number;
   descent: number;
   top: number;
+  topStacked?: number;
   bottom: number;
 }
 
@@ -47,7 +52,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'شهرزاد جديد',
     regularFamily: 'ScheherazadeNew_400Regular',
     boldFamily: 'ScheherazadeNew_700Bold',
-    metrics: { ascent: 1.34, descent: 0.7, top: 1.63, bottom: 1.07 },
+    metrics: { ascent: 1.34, descent: 0.7, top: 1.69, topStacked: 2.12, bottom: 1.49 },
   },
   {
     id: 'amiri',
@@ -55,7 +60,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'أميري',
     regularFamily: 'Amiri_400Regular',
     boldFamily: 'Amiri_700Bold',
-    metrics: { ascent: 1.12, descent: 0.63, top: 1.83, bottom: 1.02 },
+    metrics: { ascent: 1.12, descent: 0.63, top: 1.87, topStacked: 2.63, bottom: 1.02 },
   },
   {
     id: 'aref-ruqaa',
@@ -72,7 +77,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'نوتو نسخ',
     regularFamily: 'NotoNaskhArabic_400Regular',
     boldFamily: 'NotoNaskhArabic_700Bold',
-    metrics: { ascent: 1.07, descent: 0.63, top: 1.41, bottom: 0.76 },
+    metrics: { ascent: 1.07, descent: 0.63, top: 1.41, topStacked: 1.84, bottom: 0.8 },
   },
   {
     id: 'lateef',
@@ -80,7 +85,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'لطيف',
     regularFamily: 'Lateef_400Regular',
     boldFamily: 'Lateef_700Bold',
-    metrics: { ascent: 0.95, descent: 0.5, top: 1.17, bottom: 0.65 },
+    metrics: { ascent: 0.95, descent: 0.5, top: 1.21, topStacked: 1.29, bottom: 0.97 },
   },
   {
     id: 'markazi',
@@ -115,7 +120,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'هرمتان',
     regularFamily: 'Harmattan_400Regular',
     boldFamily: 'Harmattan_700Bold',
-    metrics: { ascent: 1.06, descent: 0.65, top: 1.17, bottom: 0.82 },
+    metrics: { ascent: 1.06, descent: 0.65, top: 1.31, topStacked: 1.49, bottom: 1 },
   },
   {
     id: 'mirza',
@@ -123,7 +128,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'ميرزا',
     regularFamily: 'Mirza_400Regular',
     boldFamily: 'Mirza_700Bold',
-    metrics: { ascent: 0.55, descent: 0.45, top: 1.1, bottom: 0.71 },
+    metrics: { ascent: 0.55, descent: 0.45, top: 1.22, topStacked: 1.32, bottom: 0.84 },
   },
 ];
 
@@ -146,14 +151,16 @@ const firstNumber = (...values: unknown[]) => {
  * splits the leading evenly above and below the font's ascent and descent, and a Text view clips its first line's
  * top and its last line's bottom to that line box, so tall marks (shadda with fatha, stacked marks, small letters)
  * are cut at the top and kasra or tanwin at the bottom. This pads the text by how far the font's glyphs reach past
- * the line box and takes the same amount back with negative margins, so the layout stays as it was.
+ * the line box and takes the same amount back with negative margins, so the layout stays as it was. Word by word,
+ * pass whether the word stacks two stop signs: the room lies over the line above and would take its taps.
  */
-export const withArabicMarkRoom = (style: StyleProp<TextStyle>, font: ArabicFontOption): StyleProp<TextStyle> => {
+export const withArabicMarkRoom = (style: StyleProp<TextStyle>, font: ArabicFontOption, stackedSigns = true): StyleProp<TextStyle> => {
   if (Platform.OS !== 'android') return style;
   const flat = StyleSheet.flatten(style) ?? {};
   const { fontSize = 14, lineHeight } = flat;
   if (!lineHeight) return style;
-  const { ascent, descent, top, bottom } = font.metrics;
+  const { ascent, descent, bottom } = font.metrics;
+  const top = (stackedSigns && font.metrics.topStacked) || font.metrics.top;
   const halfLeading = (lineHeight / fontSize - ascent - descent) / 2;
   const ratio = PixelRatio.get();
   const roomTop = Math.ceil(fontSize * (Math.max(0, top - ascent - halfLeading) + MARK_ROOM_SLACK));
