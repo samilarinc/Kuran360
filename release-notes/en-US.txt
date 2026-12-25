@@ -1,9 +1,8 @@
-• Seerah of the day card; 288 events in the Seerah
-• Rate Mosques: rate and comment on mosques
-• Qibla on the map; tawaf and sa'y drawings for umrah
-• Optional vibrate mode at Friday prayer
-• Android Auto shares playback with the phone; downloads play offline
-• Offline listening: download juz and surahs, on Wi-Fi only if you like
-• Continuous page reading and one-verse mode
-• Khatm forecast, new Hijri calendar and profile
-• Mosque and Crescent app icons
+• Prayer times for 2027; times and alerts carry on over New Year
+• Late prayer alerts are no longer lost
+• Yozgat and Zonguldak city centres added
+• Share a month of fasts as a picture
+• Verse images reach other apps as pictures
+• Downloaded audio plays offline
+• Bookmarks and settings changed offline are kept
+• Security improvements and many bug fixes

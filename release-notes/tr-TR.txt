@@ -1,9 +1,8 @@
-• Günün siyeri kartı; Siyer'de 288 olay
-• Cami Değerlendir: camileri puanla, yorum yaz
-• Kıble artık haritada da; umrede tavaf ve sa'y çizimleri
-• Cuma vaktinde telefonu titreşime alma (istersen)
-• Android Auto telefonla ortak çalıyor, indirilen ayetler internetsiz
-• Çevrimdışı dinleme: cüz ve sure indir, istersen yalnızca Wi-Fi'da
-• Kesintisiz sayfa okuması ve tek ayet modu
-• Hatim tahmini, yeni Hicri takvim ve profil
-• Cami ve Hilal simgeleri
+• 2027 namaz vakitleri; yılbaşında vakitler ve bildirimler kesilmiyor
+• Geciken namaz bildirimleri kaybolmuyor
+• Yozgat ve Zonguldak il merkezleri eklendi
+• Bir ayın oruçlarını resim olarak paylaşma
+• Ayet resimleri diğer uygulamalara resim olarak gidiyor
+• İndirilen sesler internetsiz de çalıyor
+• İnternetsiz eklenen yer imleri ve ayarlar kaybolmuyor
+• Güvenlik iyileştirmeleri ve pek çok hata düzeltmesi
