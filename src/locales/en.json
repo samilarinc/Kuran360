@@ -1884,6 +1884,7 @@
       {
         "date": "December 25, 2026",
         "bullets": [
+          "On Android the marks below the letters are no longer cut off in verses, and the last two words no longer run together",
           "The stop signs ط and ز now look as they do in the mushaf",
           "More space between the Arabic lines in the verse list",
           "Swiping between verses always opens the verse from its top",

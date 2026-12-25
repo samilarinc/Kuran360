@@ -61,9 +61,10 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
     flexWrap: 'wrap',
     alignItems: 'flex-start',
   },
+  // Reversed like the row: the space after a word sits on its left
   inlineArabicWordWrap: {
     position: 'relative',
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     alignItems: 'center',
   },
   inlineArabicWordWrapActive: {

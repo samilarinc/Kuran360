@@ -1,4 +1,4 @@
-import { Platform, StyleProp, StyleSheet, TextStyle } from 'react-native';
+import { PixelRatio, Platform, StyleProp, StyleSheet, TextStyle } from 'react-native';
 import {
   ScheherazadeNew_400Regular,
   ScheherazadeNew_700Bold,
@@ -13,6 +13,7 @@ import { ElMessiri_400Regular, ElMessiri_700Bold } from '@expo-google-fonts/el-m
 import { Harmattan_400Regular, Harmattan_700Bold } from '@expo-google-fonts/harmattan';
 import { Mirza_400Regular, Mirza_700Bold } from '@expo-google-fonts/mirza';
 import { Lora_400Regular, Lora_600SemiBold } from '@expo-google-fonts/lora';
+import { wholePixels } from '@/utils/wholePixels';
 
 export interface ArabicFontOption {
   id: string;
@@ -28,7 +29,9 @@ export interface ArabicFontOption {
 /**
  * Vertical font metrics in em, the larger of the regular and bold files: the line ascent and descent the font
  * declares (hhea), and how far its glyphs actually reach above and below the baseline (marks stacked on letters,
- * tall ligatures). Measured with fontTools from the bundled .ttf files.
+ * tall ligatures). Reach in the fonts with Quran marks: every Quran word shaped with HarfBuzz, the lowest one for the
+ * bottom, 99.9% of the words for the top (the few taller ones stack two stop signs; more room would cover the taps
+ * of the line above).
  */
 export interface ArabicFontMetrics {
   ascent: number;
@@ -44,7 +47,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'شهرزاد جديد',
     regularFamily: 'ScheherazadeNew_400Regular',
     boldFamily: 'ScheherazadeNew_700Bold',
-    metrics: { ascent: 1.34, descent: 0.7, top: 1.41, bottom: 0.78 },
+    metrics: { ascent: 1.34, descent: 0.7, top: 1.63, bottom: 1.07 },
   },
   {
     id: 'amiri',
@@ -52,7 +55,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'أميري',
     regularFamily: 'Amiri_400Regular',
     boldFamily: 'Amiri_700Bold',
-    metrics: { ascent: 1.12, descent: 0.63, top: 1.82, bottom: 0.9 },
+    metrics: { ascent: 1.12, descent: 0.63, top: 1.83, bottom: 1.02 },
   },
   {
     id: 'aref-ruqaa',
@@ -69,7 +72,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'نوتو نسخ',
     regularFamily: 'NotoNaskhArabic_400Regular',
     boldFamily: 'NotoNaskhArabic_700Bold',
-    metrics: { ascent: 1.07, descent: 0.63, top: 1.41, bottom: 0.59 },
+    metrics: { ascent: 1.07, descent: 0.63, top: 1.41, bottom: 0.76 },
   },
   {
     id: 'lateef',
@@ -77,7 +80,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'لطيف',
     regularFamily: 'Lateef_400Regular',
     boldFamily: 'Lateef_700Bold',
-    metrics: { ascent: 0.95, descent: 0.5, top: 1.05, bottom: 0.52 },
+    metrics: { ascent: 0.95, descent: 0.5, top: 1.17, bottom: 0.65 },
   },
   {
     id: 'markazi',
@@ -112,7 +115,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'هرمتان',
     regularFamily: 'Harmattan_400Regular',
     boldFamily: 'Harmattan_700Bold',
-    metrics: { ascent: 1.06, descent: 0.65, top: 1.05, bottom: 0.65 },
+    metrics: { ascent: 1.06, descent: 0.65, top: 1.17, bottom: 0.82 },
   },
   {
     id: 'mirza',
@@ -120,7 +123,7 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
     labelAr: 'ميرزا',
     regularFamily: 'Mirza_400Regular',
     boldFamily: 'Mirza_700Bold',
-    metrics: { ascent: 0.55, descent: 0.45, top: 1.02, bottom: 0.6 },
+    metrics: { ascent: 0.55, descent: 0.45, top: 1.1, bottom: 0.71 },
   },
 ];
 
@@ -152,11 +155,12 @@ export const withArabicMarkRoom = (style: StyleProp<TextStyle>, font: ArabicFont
   if (!lineHeight) return style;
   const { ascent, descent, top, bottom } = font.metrics;
   const halfLeading = (lineHeight / fontSize - ascent - descent) / 2;
+  const ratio = PixelRatio.get();
   const roomTop = Math.ceil(fontSize * (Math.max(0, top - ascent - halfLeading) + MARK_ROOM_SLACK));
   const roomBottom = Math.ceil(fontSize * (Math.max(0, bottom - descent - halfLeading) + MARK_ROOM_SLACK));
   return [style, {
-    paddingTop: firstNumber(flat.paddingTop, flat.paddingVertical, flat.padding) + roomTop,
-    paddingBottom: firstNumber(flat.paddingBottom, flat.paddingVertical, flat.padding) + roomBottom,
+    paddingTop: wholePixels(firstNumber(flat.paddingTop, flat.paddingVertical, flat.padding) + roomTop, ratio),
+    paddingBottom: wholePixels(firstNumber(flat.paddingBottom, flat.paddingVertical, flat.padding) + roomBottom, ratio),
     marginTop: firstNumber(flat.marginTop, flat.marginVertical, flat.margin) - roomTop,
     marginBottom: firstNumber(flat.marginBottom, flat.marginVertical, flat.margin) - roomBottom,
   }];
