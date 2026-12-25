@@ -25,6 +25,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { formatVerseNumber } from '@/utils/numerals';
 import { formatRoot, getWordSegments } from '@/utils/arabicText';
+import { hasStackedStopSigns } from '@/utils/stopSigns';
 import { markWordCardTap, registerOpenWordCard, unregisterWordCard } from '@/utils/wordCard';
 import { createStyles } from './index.styles';
 import type { CommonStyles } from '@/theme/common.styles';
@@ -60,7 +61,10 @@ const InlineArabicWithHover: React.FC<{
   // In that case it mimics a plain paragraph: no word padding and a real Arabic space.
   const hasHoverWords = inlineWordTranslations && verse.wordTranslations.length > 0;
   const arabicLineStyle = { fontFamily: arabicFontFamily, fontSize: surahFontSize, lineHeight: surahFontSize * 2 };
-  const wordStyle = withArabicMarkRoom([common.arabicText, arabicLineStyle, hasHoverWords && styles.inlineArabicWord], getFontOption(settings.arabicFont));
+  const wordStyleFor = (stackedSigns: boolean) =>
+    withArabicMarkRoom([common.arabicText, arabicLineStyle, hasHoverWords && styles.inlineArabicWord], getFontOption(settings.arabicFont), stackedSigns);
+  const plainWordStyle = wordStyleFor(false);
+  const stackedWordStyle = wordStyleFor(true);
 
   // Source text has no spaces; each segment is one listed word plus any particle folded into its translation
   const segments = getWordSegments(verse);
@@ -94,6 +98,7 @@ const InlineArabicWithHover: React.FC<{
       {segments.map((segment, idx) => {
         const tr = segment.translation;
         const isHover = hasHoverWords && hoveredIndex === idx && !!tr;
+        const wordStyle = hasStackedStopSigns(segment.arabic) ? stackedWordStyle : plainWordStyle;
         return (
           <View
             key={idx}
