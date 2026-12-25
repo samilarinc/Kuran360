@@ -2647,6 +2647,7 @@
     "appLinksTitle": "Kuran360"
   },
   "common": {
+    "delete": "Sil",
     "ok": "Tamam",
     "close": "Kapat",
     "error": "Hata",

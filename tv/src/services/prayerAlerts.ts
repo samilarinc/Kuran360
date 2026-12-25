@@ -29,10 +29,17 @@ export async function ensureAlertPermission(): Promise<boolean> {
   return (await Notifications.requestPermissionsAsync()).granted;
 }
 
-export const cancelPrayerAlerts = () => Notifications.cancelAllScheduledNotificationsAsync();
+// Bumped by every new plan and by cancelling, so a loop still scheduling an older plan stops
+let currentPlan = 0;
+
+export const cancelPrayerAlerts = () => {
+  currentPlan++;
+  return Notifications.cancelAllScheduledNotificationsAsync();
+};
 
 /** Replaces all scheduled notifications with the coming days' prayer times */
 export async function schedulePrayerAlerts(times: PrayerTime[], labelOf: (key: string) => string, place: string, body: (prayer: string) => string) {
+  const plan = ++currentPlan;
   await Notifications.cancelAllScheduledNotificationsAsync();
   const now = new Date();
   for (let d = 0; d < DAYS_AHEAD; d++) {
@@ -43,6 +50,7 @@ export async function schedulePrayerAlerts(times: PrayerTime[], labelOf: (key: s
       const [h, m] = entry[key].split(':').map(Number);
       const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m, 0, 0);
       if (at <= now) continue;
+      if (plan !== currentPlan) return;
       await Notifications.scheduleNotificationAsync({
         content: { title: labelOf(key), body: `${body(labelOf(key))} · ${place}` },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL_ID },

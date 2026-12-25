@@ -5,6 +5,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getMissedPrayers, makeUpMissedPrayer } from '@/services/prayerTimes';
+import { isViewAsActive } from '@/services/viewAsMode';
 import {
     KazaTally, kazaCountsOf, normalizeKazaTally, mergeKazaTally, stableJson, tallyFromCounts, withKazaCounts,
 } from '@/services/fastingKazaMerge';
@@ -75,6 +76,8 @@ const serial = createSerialQueue();
 /** The stored tally with the prayers newly answered "Kılmadım" on a notification added (and saved) */
 const readWithNotifications = async (): Promise<Local> => {
     const stored = await read();
+    // The notification's kaza list is the device owner's, not the viewed user's
+    if (isViewAsActive()) return stored;
     const missed = getMissedPrayers().map(entry => `${entry.date}:${entry.index}`);
     const fresh = missed.filter(entry => !stored.imported.includes(entry));
     const tally: KazaTally = { owed: { ...stored.tally.owed }, madeUp: { ...stored.tally.madeUp } };
@@ -112,7 +115,7 @@ export const makeUpOne = (key: KazaKey) => serial(async () => {
     const tally: KazaTally = { owed: local.tally.owed, madeUp: { ...local.tally.madeUp } };
     if (kazaCountsOf(tally)[key] > 0) tally.madeUp[key] += 1;
     const index = NOTIFICATION_INDEX[key];
-    const oldest = index === undefined
+    const oldest = index === undefined || isViewAsActive()
         ? undefined
         : getMissedPrayers().filter(entry => entry.index === index).sort((a, b) => a.date.localeCompare(b.date))[0];
     // Already taken off the count here, so loading must not subtract it again

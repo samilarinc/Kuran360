@@ -2650,6 +2650,7 @@
     "appLinksTitle": "Kuran360"
   },
   "common": {
+    "delete": "Delete",
     "ok": "OK",
     "close": "Close",
     "error": "Error",

@@ -107,9 +107,12 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
     const activeDeadline = plan ? planDeadline(season, plan.target) : undefined;
     const progress = plan && activeDeadline ? planProgress(plan, currentPage, activeDeadline, today) : null;
     // Choosing a plan: the deadline picked, and the pages a day it asks for from today
-    const chosenDeadline = planDeadline(season, planTarget);
+    // A deadline is open through its own day
+    const isOpen = (deadline?: Date) => !!deadline && dayDiff(today, deadline) >= 0;
+    const effectiveTarget: PlanTarget = planTarget === 'qadr' && !isOpen(planDeadline(season, 'qadr')) ? 'ramadanEnd' : planTarget;
+    const chosenDeadline = planDeadline(season, effectiveTarget);
     const chosenDays = chosenDeadline ? dayDiff(today, chosenDeadline) + 1 : 0;
-    const planOpen = (planDeadline(season, 'ramadanEnd') ?? today) >= today;
+    const planOpen = isOpen(planDeadline(season, 'ramadanEnd'));
     const targetName = (target: PlanTarget = 'qadr') =>
         t(target === 'qadr' ? 'specialDays.names.qadr' : 'threeMonths.ramadanEnd');
     const shortDate = (d: Date) => d.toLocaleDateString(locale, { day: 'numeric', month: 'long' });
@@ -128,9 +131,9 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
     };
 
     const startPlan = async () => {
-        if (!state || !chosenDeadline) return;
-        const hatim = await createPersonalHatim(t(`threeMonths.planHatim.${planTarget}`), chosenDeadline, today);
-        update(current => ({ ...current, plans: { ...current.plans, [season.hijriYear]: { startedAt: dateKey(today), target: planTarget, hatimId: hatim.id } } }));
+        if (!state || !chosenDeadline || chosenDays <= 0) return;
+        const hatim = await createPersonalHatim(t(`threeMonths.planHatim.${effectiveTarget}`), chosenDeadline, today);
+        update(current => ({ ...current, plans: { ...current.plans, [season.hijriYear]: { startedAt: dateKey(today), target: effectiveTarget, hatimId: hatim.id } } }));
     };
     const endPlan = () => {
         if (!state) return;
@@ -281,9 +284,8 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                                 <>
                                     <View style={common.segmented} accessibilityRole="radiogroup">
                                         {(['qadr', 'ramadanEnd'] as PlanTarget[]).map(target => {
-                                            const selected = target === planTarget;
-                                            const deadline = planDeadline(season, target);
-                                            const open = !!deadline && deadline >= today;
+                                            const selected = target === effectiveTarget;
+                                            const open = isOpen(planDeadline(season, target));
                                             return (
                                                 <TouchableOpacity
                                                     key={target}
@@ -307,7 +309,11 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                                             <Text style={styles.pitchDate}>{t('threeMonths.pitchUntil', { date: shortDate(chosenDeadline) })}</Text>
                                         </View>
                                     )}
-                                    <TouchableOpacity style={[common.button, common.buttonPrimary, styles.panelButton]} onPress={startPlan}>
+                                    <TouchableOpacity
+                                        style={[common.button, common.buttonPrimary, styles.panelButton, chosenDays <= 0 && common.disabled]}
+                                        onPress={startPlan}
+                                        disabled={chosenDays <= 0}
+                                    >
                                         <Text style={common.buttonTextPrimary}>{t('threeMonths.planStart')}</Text>
                                     </TouchableOpacity>
                                 </>
