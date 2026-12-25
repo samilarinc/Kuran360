@@ -457,7 +457,7 @@ const createStyles = (theme: Theme, _common: CommonStyles) =>
             marginBottom: SPACING.xs,
         },
         radius: {
-            width: 112,
+            width: 132,
         },
         laterGroup: {
             marginTop: SPACING.md,
