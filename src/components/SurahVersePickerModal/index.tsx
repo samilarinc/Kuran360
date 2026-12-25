@@ -9,6 +9,7 @@ import { getSurahsList } from '@/data/quranData';
 import { getSurahName } from '@/utils/surahName';
 import { useTheme, useThemedStyles, Theme, CommonStyles } from '@/contexts/ThemeContext';
 import { FONT_SIZES, RADIUS, SPACING } from '@/theme';
+import { foldForSearch } from '@/utils/searchFold';
 
 /** One verse, a run of verses, or the whole surah, read in order. */
 export type MemorizationScope = 'single' | 'range' | 'surah';
@@ -154,8 +155,8 @@ export const SurahVersePickerModal: React.FC<SurahVersePickerModalProps> = ({
             : { scope });
     };
 
-    const query = search.trim().toLocaleLowerCase('tr');
-    const filtered = surahs.filter(s => !query || String(s.number).startsWith(query) || getSurahName(t, s).toLocaleLowerCase('tr').includes(query));
+    const query = foldForSearch(search);
+    const filtered = surahs.filter(s => !query || String(s.number).startsWith(query) || foldForSearch(getSurahName(t, s)).includes(query));
 
     return (
         <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={onClose}>
