@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Mic, Square, Play, RotateCcw, Boxes, TriangleAlert, ChevronLeft, ChevronRight, Eye, EyeOff, ChevronDown, Flag, Volume2, Lightbulb, Info, ChevronsLeft } from 'lucide-react-native';
+import { Mic, Square, Play, RotateCcw, Boxes, TriangleAlert, ChevronLeft, ChevronRight, Eye, EyeOff, ChevronDown, Flag, Volume2, Lightbulb, Info, ChevronsLeft, AudioLines } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { ArabicText } from '@/components/ArabicText';
@@ -19,13 +19,16 @@ import { SpeechStatusRows, getSpeechEngineRows } from '@/components/SpeechStatus
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useDownloadData } from '@/hooks/useDownloadData';
+import { useLiveRecitation } from '@/hooks/useLiveRecitation';
 import { useSpeechRecognizer } from '@/hooks/useSpeechRecognizer';
 import { getSurahsList, loadSurah } from '@/data/quranData';
 import { getSurahName } from '@/utils/surahName';
 import { getWordSegments } from '@/utils/arabicText';
-import { checkRecitation, isFlawless, WordStatus } from '@/utils/recitationCheck';
+import { checkRecitation, isFlawless, WordResult, WordStatus } from '@/utils/recitationCheck';
 import { toSkeleton } from '@/utils/verseMatcher';
+import { isLiveRecitationSupported, LIVE_MODEL_MB } from '@/services/liveRecitationEngine';
 import { MAX_RECORDING_SECONDS } from '@/services/verseFinder';
+import type { LiveRecitation } from '@/utils/liveRecitation';
 import { loadMemorizationSession, saveMemorizationSession } from '@/services/memorizationSession';
 import { createStyles as createFinderStyles } from './VerseFinderScreen.styles';
 import { createStyles } from './MemorizationScreen.styles';
@@ -60,6 +63,11 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
     const [autoAdvance, setAutoAdvance] = useState(false);
     // The user's switch: move on by itself after a flawless read
     const [autoAdvanceEnabled, setAutoAdvanceEnabled] = useState(true);
+    // Follow the recitation word by word across verses instead of checking one recording per verse (web only)
+    const [liveMode, setLiveMode] = useState(false);
+    // The current verse's words while it is being followed
+    const [liveWords, setLiveWords] = useState<WordResult[] | null>(null);
+    const [liveHeardNothing, setLiveHeardNothing] = useState(false);
     // The saved session is loaded before anything is shown or saved
     const [restored, setRestored] = useState(false);
     const [pickerVisible, setPickerVisible] = useState(false);
@@ -85,14 +93,15 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                 setFinished(!!saved.finished);
             }
             if (typeof saved?.autoAdvance === 'boolean') setAutoAdvanceEnabled(saved.autoAdvance);
+            setLiveMode(isLiveRecitationSupported && !!saved?.liveMode);
             setRestored(true);
         });
     }, []);
 
     useEffect(() => {
         if (!restored) return;
-        saveMemorizationSession({ selection, verseNumber, queue, attempts, finished, autoAdvance: autoAdvanceEnabled });
-    }, [restored, selection, verseNumber, queue, attempts, finished, autoAdvanceEnabled]);
+        saveMemorizationSession({ selection, verseNumber, queue, attempts, finished, autoAdvance: autoAdvanceEnabled, liveMode });
+    }, [restored, selection, verseNumber, queue, attempts, finished, autoAdvanceEnabled, liveMode]);
 
     const handleTranscript = useCallback((text: string) => {
         const { words: verseWords, verseNumber: verse, sequential: inSession, hintCount: hints, autoAdvanceEnabled: auto, surahVerseCount: lastVerse } = current.current;
@@ -109,6 +118,72 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
 
     const recognizer = useSpeechRecognizer(handleTranscript);
     const { support, activeModel, modelState, phase, elapsed, error, lastAudio, playing, canRecord, busy, modelProgress, modelDownloadError } = recognizer;
+
+    /** Stores the checks of the given verses of a live recitation. */
+    const saveLiveResults = (recitation: LiveRecitation, verses: number[]) => {
+        if (verses.length === 0) return;
+        setAttempts(previous => ({
+            ...previous,
+            ...Object.fromEntries(verses.map(verse => [verse, { result: recitation.getResult(verse, true), transcript: '', hints: previous[verse]?.hints ?? 0 }])),
+        }));
+    };
+
+    const live = useLiveRecitation({
+        onUpdate: recitation => {
+            const place = recitation.current;
+            if (!place) return;
+            saveLiveResults(recitation, recitation.reachedVerses.filter(verse => verse < place.verse));
+            setLiveWords(recitation.getResult(place.verse, false).words);
+            if (place.verse !== verseNumber) {
+                setVerseNumber(place.verse);
+                setRevealed(false);
+                setHintCount(0);
+            }
+        },
+        onEnd: recitation => {
+            setLiveWords(null);
+            if (!recitation) {
+                setLiveHeardNothing(true);
+                return;
+            }
+            const reached = recitation.reachedVerses;
+            const last = reached[reached.length - 1];
+            saveLiveResults(recitation, reached);
+            setVerseNumber(last);
+            if (!recitation.completed) return;
+            if (sequential) {
+                const next = queue.find(verse => verse > last);
+                if (next) goToVerse(next);
+                else finish();
+            } else if (autoAdvanceEnabled && last < surahVerseCount && isFlawless(recitation.getResult(last, true))) {
+                setAutoAdvance(true);
+            }
+        },
+    });
+    const liveListening = live.phase === 'listening';
+    const recording = phase === 'recording' || liveListening;
+    const recognizing = phase === 'recognizing' || live.phase === 'finishing' || live.phase === 'downloading';
+    const screenBusy = busy || live.phase !== 'idle';
+
+    const toggleLiveRecording = () => {
+        if (liveListening) {
+            live.stop();
+            return;
+        }
+        if (!live.downloaded) {
+            live.download();
+            return;
+        }
+        // Up to where the session's verses run on without a gap ("retry mistakes" leaves gaps)
+        let toVerse = verseNumber;
+        while (sequential && queue.includes(toVerse + 1)) toVerse++;
+        setAttempts(previous => Object.fromEntries(Object.entries(previous).filter(([verse]) => Number(verse) < verseNumber || Number(verse) > toVerse)));
+        setLiveHeardNothing(false);
+        setLiveWords([]);
+        recognizer.reset();
+        live.start(selection.surahNumber, verseNumber, toVerse);
+    };
+
     const audio = useGlobalAudio();
     const listening = (audio.audioState.isPlaying || audio.audioState.isLoading)
         && audio.audioState.currentVerse?.surahNumber === selection.surahNumber
@@ -207,6 +282,13 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
         if (!enabled) setAutoAdvance(false);
     };
 
+    const toggleLiveMode = (enabled: boolean) => {
+        if (screenBusy) return;
+        setLiveMode(enabled);
+        setLiveHeardNothing(false);
+        recognizer.reset();
+    };
+
     const header = (
         <AppHeader
             showReciter
@@ -256,9 +338,20 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
         { status: 'missed', color: theme.error + '55' },
     ];
 
+    // While followed live, a hidden verse opens up word by word; a hint or "show" opens the rest
+    const shownLiveWords = liveWords?.filter((word, i) => revealed || i < hintCount || word.status !== 'unread') ?? [];
+
     const engineRows = getSpeechEngineRows(t, theme, support, activeModel, modelState);
 
-    const micHint = !activeModel
+    const liveHint = live.phase === 'downloading'
+        ? t('verseFinder.modelDownload.progress', { percent: live.progress })
+        : live.phase === 'listening'
+            ? t('memorization.liveListening')
+            : live.phase === 'finishing'
+                ? t('memorization.checking')
+                : live.downloaded ? t('memorization.liveTapToStart') : t('verseFinder.noModel', { size: LIVE_MODEL_MB });
+
+    const micHint = liveMode ? liveHint : !activeModel
         ? recognizer.noModelHint
         : phase === 'recording'
             ? t('verseFinder.listening', { seconds: elapsed, max: MAX_RECORDING_SECONDS })
@@ -266,12 +359,14 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                 ? modelState.status === 'loading' ? t('verseFinder.loadingModel') : t('memorization.checking')
                 : t('memorization.tapToStart');
 
+    const micDisabled = recognizing || !(liveMode ? support?.microphone && support.worker : canRecord);
+
     const selectionCard = (
         <View style={common.sectionCard}>
             <TouchableOpacity
-                style={[styles.selectionChip, busy && common.disabled]}
+                style={[styles.selectionChip, screenBusy && common.disabled]}
                 onPress={() => setPickerVisible(true)}
-                disabled={busy}
+                disabled={screenBusy}
                 activeOpacity={0.7}
                 accessibilityLabel={t('memorization.change')}
             >
@@ -288,7 +383,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                             shape="circle"
                             size="small"
                             onPress={() => goToVerse(verseNumber + 1)}
-                            disabled={busy || verseNumber >= lastVerse}
+                            disabled={screenBusy || verseNumber >= lastVerse}
                             accessibilityLabel={t('memorization.nextVerse')}
                         />
                         <View style={styles.navCenter}>
@@ -303,7 +398,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                             shape="circle"
                             size="small"
                             onPress={() => goToVerse(verseNumber - 1)}
-                            disabled={busy || verseNumber <= firstVerse}
+                            disabled={screenBusy || verseNumber <= firstVerse}
                             accessibilityLabel={t('memorization.previousVerse')}
                         />
                     </View>
@@ -316,6 +411,20 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                         </View>
                         <ModernSwitch value={autoAdvanceEnabled} onValueChange={toggleAutoAdvance} theme={theme} />
                     </View>
+                    {isLiveRecitationSupported && (
+                        <View style={styles.autoRow}>
+                            <AudioLines size={20} color={theme.accent} />
+                            <Text style={[common.text, common.flex1]}>{t('memorization.liveSwitch')}</Text>
+                            <ModernSwitch value={liveMode} onValueChange={toggleLiveMode} theme={theme} accessibilityLabel={t('memorization.liveSwitch')} />
+                        </View>
+                    )}
+                    {/* The model's licence wants this shown before first use, in Arabic too; afterwards it stays in About */}
+                    {liveMode && !live.downloaded && (
+                        <View style={styles.liveNotice}>
+                            <Text style={common.text}>{t('memorization.liveNotice')}</Text>
+                            <Text style={[common.text, styles.liveNoticeArabic]}>{t('memorization.liveNoticeArabic')}</Text>
+                        </View>
+                    )}
                 </>
             )}
         </View>
@@ -356,7 +465,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                             canPrevious={verseNumber > firstVerse}
                             onNext={() => goToVerse(verseNumber + 1)}
                             onPrevious={() => goToVerse(verseNumber - 1)}
-                            disabled={busy}
+                            disabled={screenBusy}
                             countdownMs={autoAdvance ? AUTO_ADVANCE_MS : null}
                         >
                             <View style={styles.verseActions}>
@@ -366,7 +475,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                                     variant="ghost"
                                     size="small"
                                     onPress={toggleListen}
-                                    disabled={phase === 'recording'}
+                                    disabled={recording}
                                 />
                                 {!result && (
                                     <View style={common.row}>
@@ -388,7 +497,9 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                                     </View>
                                 )}
                             </View>
-                            {result ? (
+                            {liveListening && shownLiveWords.length > 0 ? (
+                                <RecitedVerse result={{ words: shownLiveWords }} />
+                            ) : result ? (
                                 <>
                                     <RecitedVerse result={result} />
                                     <View style={styles.legendRow}>
@@ -438,14 +549,19 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                                         />
                                     </View>
                                 )}
-                                <Text style={[common.sectionLabel, common.mtMd, common.mbXs]}>{t('verseFinder.heard')}</Text>
-                                <ArabicText style={styles.transcript}>{attempt.transcript}</ArabicText>
+                                {!!attempt.transcript && (
+                                    <>
+                                        <Text style={[common.sectionLabel, common.mtMd, common.mbXs]}>{t('verseFinder.heard')}</Text>
+                                        <ArabicText style={styles.transcript}>{attempt.transcript}</ArabicText>
+                                    </>
+                                )}
                             </View>
                         )}
 
-                        {phase === 'done' && !error && !result && (
+                        {(liveMode ? liveHeardNothing : phase === 'done' && !error) && !result && !recording && (
                             <Text style={[common.note, common.textCenter]}>{t('memorization.nothingHeard')}</Text>
                         )}
+                        {live.error && <Text style={[common.note, common.textCenter]}>{live.error}</Text>}
                         {error && <Text style={[common.note, common.textCenter]}>{error}</Text>}
                         <TouchableOpacity
                             style={[micStyles.infoButton, detailsVisible && micStyles.infoButtonActive]}
@@ -467,7 +583,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                                         variant="outline"
                                         size="small"
                                         onPress={() => setManagerVisible(true)}
-                                        disabled={busy}
+                                        disabled={screenBusy}
                                     />
                                 </View>
                             </View>
@@ -475,18 +591,19 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
 
                         <View style={micStyles.micArea}>
                             <TouchableOpacity
-                                style={[micStyles.micButton, phase === 'recording' && micStyles.micButtonRecording, (!canRecord || phase === 'recognizing') && common.disabled]}
+                                style={[micStyles.micButton, recording && micStyles.micButtonRecording, micDisabled && common.disabled]}
                                 onPress={() => {
                                     setAutoAdvance(false);
                                     // The microphone would hear the reciter
                                     stopListening();
-                                    recognizer.toggleRecording();
+                                    if (liveMode) toggleLiveRecording();
+                                    else recognizer.toggleRecording();
                                 }}
-                                disabled={!canRecord || phase === 'recognizing'}
+                                disabled={micDisabled}
                                 activeOpacity={0.85}
-                                accessibilityLabel={phase === 'recording' ? t('verseFinder.stop') : t('verseFinder.start')}
+                                accessibilityLabel={recording ? t('verseFinder.stop') : t('verseFinder.start')}
                             >
-                                {phase === 'recording'
+                                {recording
                                     ? <Square size={40} color={theme.headerText} fill={theme.headerText} />
                                     : <Mic size={48} color={theme.headerText} />}
                             </TouchableOpacity>
@@ -494,6 +611,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                             {phase === 'recording' && (
                                 <ProgressBar progress={(elapsed / MAX_RECORDING_SECONDS) * 100} style={micStyles.recordingProgress} />
                             )}
+                            {live.phase === 'downloading' && <ProgressBar progress={live.progress} style={micStyles.recordingProgress} />}
                             {modelProgress !== null && <ProgressBar progress={modelProgress} style={micStyles.recordingProgress} />}
                             {modelDownloadError && <Text style={[common.smallText, common.textCenter]}>{t('verseFinder.modelDownload.error', { message: modelDownloadError })}</Text>}
                             <View style={styles.buttonRow}>
@@ -504,7 +622,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                                         variant="outline"
                                         size="small"
                                         onPress={recognizer.play}
-                                        disabled={playing || phase === 'recording'}
+                                        disabled={playing || recording}
                                     />
                                 )}
                                 {(phase === 'done' || result) && (
@@ -514,7 +632,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                                         variant="outline"
                                         size="small"
                                         onPress={handleRetry}
-                                        disabled={busy}
+                                        disabled={screenBusy}
                                     />
                                 )}
                                 {result && !autoAdvance && (sequential || verseNumber < verseCount) && (
@@ -523,7 +641,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                                         icon={<ChevronLeft size={16} color={theme.headerText} />}
                                         size="small"
                                         onPress={sequential ? advance : () => goToVerse(verseNumber + 1)}
-                                        disabled={busy}
+                                        disabled={screenBusy}
                                     />
                                 )}
                                 {sequential && !(result && isLastInSession) && (
@@ -533,7 +651,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                                         variant="ghost"
                                         size="small"
                                         onPress={finish}
-                                        disabled={busy}
+                                        disabled={screenBusy}
                                     />
                                 )}
                             </View>

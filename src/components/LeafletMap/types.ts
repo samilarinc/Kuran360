@@ -18,6 +18,8 @@ export interface MapMarker extends MapPoint {
 export interface MapFit {
     points: MapPoint[];
     maxZoom: number;
+    /** Change it to fly to the same points again (after the user panned away) */
+    turn?: number;
     /** Seconds the flight takes; 1.4 when not given */
     duration?: number;
 }

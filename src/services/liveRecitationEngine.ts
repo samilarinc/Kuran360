@@ -1,0 +1,165 @@
+import { Platform } from 'react-native';
+import type { SurahSounds } from '@/utils/liveRecitation';
+import type { HeardSound } from '@/utils/phonemeAligner';
+
+/**
+ * Live recitation following (web only): streams the microphone to the Quran Muaalem model in
+ * public/workers/muaalem-worker.js, which writes down the sounds it hears. The engine stays loaded across screen visits.
+ */
+
+export const LIVE_MODEL_MB = 122;
+export const isLiveRecitationSupported = Platform.OS === 'web';
+
+const MODEL_CACHE = 'muaalem-v1';
+/** The model and its audio front end. */
+const MODEL_FILE_COUNT = 2;
+/** Samples sent to the worker at once: about a tenth of a second. */
+const CHUNK_SAMPLES = 4800;
+
+const g = globalThis as any;
+
+const MIC_WORKLET = `registerProcessor('mic-tap', class extends AudioWorkletProcessor {
+    process([input]) { if (input && input[0]) this.port.postMessage(input[0].slice(0)); return true; }
+});`;
+
+export const isLiveModelDownloaded = async (): Promise<boolean> => {
+    if (!isLiveRecitationSupported || !g.caches) return false;
+    const cache = await g.caches.open(MODEL_CACHE);
+    return (await cache.keys()).length >= MODEL_FILE_COUNT;
+};
+
+interface Listener {
+    onSounds: (sounds: HeardSound[]) => void;
+    onError: (error: Error) => void;
+}
+
+let worker: any = null;
+let sessionId = 0;
+let listener: Listener | null = null;
+let ended: (() => void) | null = null;
+let loading: { resolve: () => void; reject: (error: Error) => void; onProgress: (fraction: number) => void } | null = null;
+
+const fail = (error: Error) => {
+    // A broken engine is started afresh next time
+    worker?.terminate();
+    worker = null;
+    loading?.reject(error);
+    loading = null;
+    listener?.onError(error);
+    listener = null;
+    ended?.();
+    ended = null;
+};
+
+const getWorker = () => {
+    if (worker) return worker;
+    // The CDN keeps workers for hours: raise the version with every change
+    worker = new g.Worker('/workers/muaalem-worker.js?v=1');
+    worker.onerror = (event: any) => fail(new Error(event?.message || 'Worker error'));
+    worker.onmessage = ({ data }: any) => {
+        if (data.type === 'progress') loading?.onProgress(data.fraction);
+        else if (data.type === 'ready') {
+            loading?.resolve();
+            loading = null;
+        } else if (data.type === 'error') fail(new Error(data.message));
+        // Messages of a session that was cancelled are dropped
+        else if (data.id !== sessionId) return;
+        else if (data.type === 'sounds') listener?.onSounds(data.sounds);
+        else if (data.type === 'ended') {
+            ended?.();
+            ended = null;
+        }
+    };
+    return worker;
+};
+
+/** Downloads (first time) and starts the engine. */
+export const loadLiveEngine = (onProgress: (fraction: number) => void): Promise<void> =>
+    new Promise((resolve, reject) => {
+        loading = { resolve, reject, onProgress };
+        getWorker().postMessage({ type: 'load' });
+    });
+
+export interface LiveSession {
+    /** Stops the microphone and resolves once everything said has been judged. */
+    stop: () => Promise<void>;
+    cancel: () => void;
+}
+
+const openMicrophone = async (onAudio: (samples: Float32Array, sampleRate: number) => void): Promise<() => void> => {
+    // Created before anything is awaited: Safari only lets a tap start audio
+    const context = new g.AudioContext();
+    let stream: any = null;
+    const close = () => {
+        stream?.getTracks().forEach((track: any) => track.stop());
+        context.close().catch(() => { });
+    };
+    try {
+        context.resume();
+        stream = await g.navigator.mediaDevices.getUserMedia({
+            audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        });
+        const url = g.URL.createObjectURL(new g.Blob([MIC_WORKLET], { type: 'application/javascript' }));
+        await context.audioWorklet.addModule(url);
+        g.URL.revokeObjectURL(url);
+    } catch (error) {
+        close();
+        throw error;
+    }
+    const tap = new g.AudioWorkletNode(context, 'mic-tap');
+    let chunk = new Float32Array(CHUNK_SAMPLES);
+    let filled = 0;
+    const flush = () => {
+        if (filled > 0) onAudio(chunk.slice(0, filled), context.sampleRate);
+        filled = 0;
+    };
+    tap.port.onmessage = ({ data }: { data: Float32Array }) => {
+        if (filled + data.length > CHUNK_SAMPLES) flush();
+        chunk.set(data, filled);
+        filled += data.length;
+    };
+    context.createMediaStreamSource(stream).connect(tap);
+    // A node that leads nowhere isn't run; it outputs silence
+    tap.connect(context.destination);
+    return () => {
+        tap.port.onmessage = null;
+        flush();
+        close();
+    };
+};
+
+/** How the surah's words sound (scripts/build_phonemes.py). */
+export const loadSurahSounds = async (surah: number): Promise<SurahSounds> => {
+    const response = await fetch(`/phonemes/${surah}.json`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+};
+
+/** Starts listening; rejects if the microphone can't be opened. */
+export const startLiveSession = async (callbacks: Listener): Promise<LiveSession> => {
+    const id = ++sessionId;
+    const send = (message: object, transfer?: any[]) => {
+        if (id === sessionId) worker?.postMessage({ ...message, id }, transfer);
+    };
+    const closeMicrophone = await openMicrophone((samples, sampleRate) => send({ type: 'audio', samples, sampleRate }, [samples.buffer]));
+    listener = callbacks;
+    getWorker();
+    send({ type: 'start' });
+    return {
+        stop: () => {
+            closeMicrophone();
+            if (!worker || id !== sessionId) return Promise.resolve();
+            return new Promise<void>(resolve => {
+                ended = resolve;
+                send({ type: 'end' });
+            }).then(() => { listener = null; });
+        },
+        cancel: () => {
+            closeMicrophone();
+            if (id !== sessionId) return;
+            send({ type: 'cancel' });
+            sessionId++;
+            listener = null;
+        },
+    };
+};

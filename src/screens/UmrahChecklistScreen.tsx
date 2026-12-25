@@ -5,16 +5,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { ExternalLink, TrainFront } from 'lucide-react-native';
+import { BookHeart, ExternalLink, TrainFront } from 'lucide-react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
+import { FlightDaysCard } from '@/components/FlightDaysCard';
 import { TravelPlannerCard } from '@/components/TravelPlannerCard';
 import { ChecklistSection, ChecklistGroup, ChecklistLink, customKey } from '@/components/ChecklistSection';
 import { CityOption } from '@/components/CityPickerModal';
 import {
     HolyCity, UmrahTripData, buildSkyscannerUrl, buildBookingUrl,
     HARAMAIN_TRAIN_URL, SAUDI_EVISA_URL, NUSUK_PLAY_URL, NUSUK_APP_STORE_URL,
+    DIYANET_GUIDE_APP_STORE_URL, DIYANET_UMRAH_URL, fromIsoDate, toIsoDate,
 } from '@/utils/umrahTrip';
+import type { FlightTrip } from '@/utils/flightDays';
 import { SPACING } from '@/theme';
 
 const CHECKLIST_GROUPS: ChecklistGroup[] = [
@@ -126,6 +129,21 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
         else Alert.alert(t('umrahChecklistScreen.missingInfoTitle'), t('umrahChecklistScreen.missingInfoMessage'));
     };
 
+    const selectFlightDays = ({ outboundDate, inboundDate, outboundTo, inboundFrom }: FlightTrip) =>
+        update(prev => {
+            const home = TURKISH_CITIES.find(city => city.code === prev.outboundFrom) ?? TURKISH_CITIES[0];
+            return {
+                outboundFrom: home.code, outboundFromName: home.name, inboundTo: home.code, inboundToName: home.name,
+                outboundTo, inboundFrom, outboundDate: fromIsoDate(outboundDate), inboundDate: fromIsoDate(inboundDate),
+                // The old transfer day may fall outside the new dates
+                transferDate: null,
+            };
+        });
+
+    const isFlightDaysSelected = (days: FlightTrip) =>
+        toIsoDate(trip.outboundDate) === days.outboundDate && toIsoDate(trip.inboundDate) === days.inboundDate
+        && trip.outboundTo === days.outboundTo && trip.inboundFrom === days.inboundFrom;
+
     const openHotel = (city: HolyCity, checkin: Date, checkout: Date) =>
         openLink(buildBookingUrl(city, checkin, checkout), 'Booking.com');
 
@@ -156,6 +174,35 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
                         onPress={() => openLink(HARAMAIN_TRAIN_URL, t('umrahChecklistScreen.trainLabel'))}
                     />
                 );
+            case 'duaListPrepared':
+            case 'duaShareReady':
+                return (
+                    <ChecklistLink
+                        label={t('screenTitles.duaList')}
+                        icon={<BookHeart size={12} color={theme.iconPrimary} />}
+                        onPress={() => navigation.navigate('DuaList')}
+                    />
+                );
+            case 'umrahGuideSaved': {
+                const app = (
+                    <ChecklistLink
+                        key="app"
+                        label={t('umrahChecklistScreen.diyanetGuide')}
+                        icon={<Ionicons name="logo-apple-appstore" size={12} color={theme.iconPrimary} />}
+                        onPress={() => openLink(DIYANET_GUIDE_APP_STORE_URL, t('umrahChecklistScreen.diyanetGuide'))}
+                    />
+                );
+                const site = (
+                    <ChecklistLink
+                        key="site"
+                        label={t('umrahChecklistScreen.diyanetSite')}
+                        icon={linkIcon}
+                        onPress={() => openLink(DIYANET_UMRAH_URL, t('umrahChecklistScreen.diyanetSite'))}
+                    />
+                );
+                if (Platform.OS === 'android') return site;
+                return <View style={common.gapXs}>{app}{site}</View>;
+            }
             case 'nusukReady': {
                 const play = (
                     <ChecklistLink
@@ -196,7 +243,16 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
             />
 
             <ScrollView style={common.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-                <Text style={[common.groupLabel, { marginTop: SPACING.sm }]}>{t('umrahChecklistScreen.travelPlan')}</Text>
+                <Text style={[common.groupLabel, { marginTop: SPACING.sm }]}>{t('flightDays.title')}</Text>
+                <FlightDaysCard
+                    cities={TURKISH_CITIES}
+                    airport={trip.outboundFrom}
+                    onChangeAirport={({ code, name }) => update({ outboundFrom: code, outboundFromName: name })}
+                    onSelect={selectFlightDays}
+                    isSelected={isFlightDaysSelected}
+                />
+
+                <Text style={common.groupLabel}>{t('umrahChecklistScreen.travelPlan')}</Text>
                 <TravelPlannerCard
                     trip={trip}
                     cities={TURKISH_CITIES}

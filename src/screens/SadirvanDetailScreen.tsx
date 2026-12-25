@@ -16,7 +16,7 @@ import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext
 import { isAdminUid } from '@/constants/admin';
 import { blockUser, reportContent } from '@/services/moderation';
 import {
-    average, deleteSadirvan, directionsUrl, FEATURES, featureVerdict, fetchMyRating, fetchSadirvan, isSadirvanCreator, overallAverage,
+    criterionScore, deleteSadirvan, directionsUrl, FEATURES, featureVerdict, fetchMyRating, fetchSadirvan, isSadirvanCreator, overallScore,
     rateSadirvan, renameSadirvan, Sadirvan, SadirvanRating, STAR_CRITERIA,
 } from '@/services/sadirvan';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
@@ -189,6 +189,27 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
     }
 
     const { stats } = sadirvan;
+    const overall = overallScore(stats, false);
+    const women = overallScore(stats, true);
+    const summary = ({ average, count }: typeof overall) => (
+        <View style={[common.row, common.gapSm]}>
+            <Text style={styles.score}>{format(average)}</Text>
+            <StarRating value={average} size={18} />
+            <Text style={common.smallText}>{t('sadirvan.ratingCount', { count })}</Text>
+        </View>
+    );
+    const criteria = (ofWomen: boolean) => STAR_CRITERIA.map(criterion => {
+        const { average } = criterionScore(stats, criterion, ofWomen);
+        return (
+            <View key={criterion} style={[common.rowBetween, styles.line]}>
+                <Text style={common.text}>{t(`sadirvan.criteria.${criterion}`)}</Text>
+                <View style={[common.row, common.gapSm]}>
+                    <StarRating value={average} />
+                    <Text style={common.smallText}>{format(average)}</Text>
+                </View>
+            </View>
+        );
+    });
     const canDelete = isCreator || isAdminUid(user?.uid);
 
     return (
@@ -206,11 +227,7 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
                         </View>
                     )}
                     {stats.count ? (
-                        <View style={[common.row, common.gapSm]}>
-                            <Text style={styles.score}>{format(overallAverage(stats))}</Text>
-                            <StarRating value={overallAverage(stats)} size={18} />
-                            <Text style={common.smallText}>{t('sadirvan.ratingCount', { count: stats.count })}</Text>
-                        </View>
+                        summary(overall)
                     ) : (
                         <Text style={common.smallText}>{t('sadirvan.noRatings')}</Text>
                     )}
@@ -218,15 +235,7 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
 
                 {stats.count > 0 && (
                     <View style={common.sectionCardCompact}>
-                        {STAR_CRITERIA.map(criterion => (
-                            <View key={criterion} style={[common.rowBetween, styles.line]}>
-                                <Text style={common.text}>{t(`sadirvan.criteria.${criterion}`)}</Text>
-                                <View style={[common.row, common.gapSm]}>
-                                    <StarRating value={average(stats, criterion)} />
-                                    <Text style={common.smallText}>{format(average(stats, criterion))}</Text>
-                                </View>
-                            </View>
-                        ))}
+                        {criteria(false)}
                         {FEATURES.map(feature => {
                             const verdict = featureVerdict(stats, feature);
                             return (
@@ -238,6 +247,14 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
                                 </View>
                             );
                         })}
+                    </View>
+                )}
+
+                {women.count > 0 && (
+                    <View style={common.sectionCardCompact}>
+                        <Text style={[common.textStrong, common.mbXs]}>{t('sadirvan.filters.women')}</Text>
+                        {summary(women)}
+                        {criteria(true)}
                     </View>
                 )}
 

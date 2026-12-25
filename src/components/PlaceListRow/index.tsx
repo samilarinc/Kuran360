@@ -8,8 +8,8 @@ import { FONT_SIZES, SPACING, Theme } from '@/theme';
 
 interface PlaceListRowProps {
     name: string;
-    /** "350 m", the list's order */
-    distance: string;
+    /** "350 m"; left out when the user's position isn't known */
+    distance?: string;
     /** A mosque the place belongs to, shown small under the name */
     mosqueName?: string | null;
     average: number;
@@ -38,7 +38,7 @@ export const PlaceListRow: React.FC<PlaceListRowProps> = ({
             accessibilityLabel={accessibilityLabel}
             {...screenLinkProps}
         >
-            <Text style={styles.distance} numberOfLines={1}>{distance}</Text>
+            {!!distance && <Text style={styles.distance} numberOfLines={1}>{distance}</Text>}
             <View style={styles.text}>
                 <Text style={styles.name} numberOfLines={2}>{name}</Text>
                 {!!mosqueName && (
@@ -72,7 +72,7 @@ const createStyles = (theme: Theme) =>
         },
         // Fixed width so the names line up; the sort key reads down the left edge
         distance: {
-            width: 48,
+            width: 54,
             fontSize: FONT_SIZES.small + 1,
             fontWeight: '700',
             color: theme.iconPrimary,

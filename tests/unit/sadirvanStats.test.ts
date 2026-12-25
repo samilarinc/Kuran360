@@ -1,5 +1,5 @@
 import {
-    EMPTY_STATS, featureVerdict, initialStats, nextStats, normalizeStats, ratingDocument, SadirvanRating,
+    criterionScore, EMPTY_STATS, featureVerdict, initialStats, nextStats, normalizeStats, overallScore, ratingDocument, SadirvanRating,
 } from '@/utils/sadirvanStats';
 
 /** Stats as app versions before the towel feature stored them */
@@ -8,7 +8,7 @@ const OLD_STATS = {
 };
 
 const rating = (overrides: Partial<SadirvanRating> = {}): SadirvanRating => ({
-    cleanliness: 4, comfort: 3, hotWater: true, women: null, indoor: false, towel: null, ...overrides,
+    cleanliness: 4, comfort: 3, hotWater: true, women: null, indoor: false, towel: null, womenCleanliness: null, womenComfort: null, ...overrides,
 });
 
 describe('sadirvanStats', () => {
@@ -60,6 +60,27 @@ describe('sadirvanStats', () => {
         expect(ratingDocument(rating())).not.toHaveProperty('towel');
         expect(ratingDocument(rating({ towel: false })).towel).toBe(false);
         expect(ratingDocument(rating()).women).toBeNull();
+    });
+
+    it("scores the women's section on its own, from the raters who gave it stars", () => {
+        const women = rating({ women: true, womenCleanliness: 2, womenComfort: 1 });
+        const once = nextStats(OLD_STATS, null, rating());
+        expect(once).not.toHaveProperty('womenCount');
+        const twice = nextStats(once, null, women);
+        expect(twice).toMatchObject({ count: 2, cleanlinessSum: 8, womenCount: 1, womenCleanlinessSum: 2, womenComfortSum: 1 });
+        expect(criterionScore(normalizeStats(twice), 'cleanliness', true)).toEqual({ average: 2, count: 1 });
+        expect(overallScore(normalizeStats(twice), true)).toEqual({ average: 1.5, count: 1 });
+        expect(overallScore(normalizeStats(twice), false)).toEqual({ average: 3.5, count: 2 });
+        expect(overallScore(normalizeStats(once), true)).toEqual({ average: 0, count: 0 });
+        expect(nextStats(twice, women, rating())).toMatchObject({ count: 2, womenCount: 0, womenCleanlinessSum: 0, womenComfortSum: 0 });
+    });
+
+    it("stores the women's stars only as a pair and with a women's section", () => {
+        const given = { women: true, womenCleanliness: 4, womenComfort: 5 };
+        expect(ratingDocument(rating(given))).toMatchObject(given);
+        expect(ratingDocument(rating({ ...given, women: false }))).not.toHaveProperty('womenCleanliness');
+        expect(ratingDocument(rating({ ...given, womenComfort: null }))).not.toHaveProperty('womenCleanliness');
+        expect(nextStats(OLD_STATS, null, rating({ ...given, women: false }))).not.toHaveProperty('womenCount');
     });
 
     it('takes a rating back out of the sums', () => {

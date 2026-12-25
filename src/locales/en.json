@@ -557,7 +557,22 @@
       }
     }
   },
+  "flightDays": {
+    "title": "Cheapest Days to Fly",
+    "nights": "{{range}} nights",
+    "anyRoute": "Any Route",
+    "onlyCity": "{{city}} both ways",
+    "route": "Into {{from}}, home from {{to}}",
+    "anyMonth": "Any Month",
+    "noPrices": "No prices for this airport yet.",
+    "noTrips": "No flights match these choices.",
+    "error": "The prices couldn't be loaded.",
+    "updatedDirect": "Direct flights, two one-way fares added up. Prices from {{date}}",
+    "updated": "Including connections, two one-way fares added up. Prices from {{date}}"
+  },
   "umrahChecklistScreen": {
+    "diyanetGuide": "Diyanet Umrah Guide",
+    "diyanetSite": "Diyanet Hajj and Umrah",
     "items": {
       "planeTicketPurchased": "Bought plane ticket",
       "trainTicketPurchased": "Bought train ticket (Makkah-Madinah) / No train ticket needed",
@@ -1873,6 +1888,8 @@
     ],
     "creditsSectionTitle": "Models Used",
     "creditsSectionBullets": [
+      "Live Tracking · Quran Muaalem FastConformer by obadx (huggingface.co/obadx/muaalem-fastconformer-base-v1). License: Quran Muaalem License (QML) 1.0. Runtime: LiteRT.js by Google (Apache 2.0). Pronunciations: quran-transcript by obadx (MIT).",
+      "This Quranic Teacher is an artificial-intelligence model that may make mistakes. It is intended for assistance only and must not be relied upon. It is not a replacement for a proficient, authorized teacher, because the Quran is only received through oral transmission (mushafahah). هذا المعلّم القرآني نموذج ذكاء اصطناعي قد يخطئ؛ فهو للإعانة فقط ولا يُعتمد عليه، وليس بديلاً عن معلّمٍ مُتقِنٍ مُجاز؛ لأنّ القرآن لا يُؤخذ إلا بالمشافهة.",
       "Verse Shazam · FastConformer: \"fastconformer-quran-ar\" by mohammed (huggingface.co/mohammed/fastconformer-quran-ar). Based on NVIDIA NeMo FastConformer, trained on tarteel-ai/everyayah. License: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Used without modification.",
       "Tajweed data: cpfair/quran-tajweed (github.com/cpfair/quran-tajweed). License: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Adapted to the app's Arabic spelling, with the rules merged into color groups.",
       "Verse timings in the surah recordings: VerseByVerseQuran.com (versebyversequran.com), via EveryAyah. License: versebyversequran.com/site/license"
@@ -1881,6 +1898,18 @@
     "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal offers Muhammed Hüseyin (R.A.)'s verse-by-verse expanded Turkish translation alongside the Arabic text, to read verse by verse, study word by word and listen to, and keeps translating it into other languages. Thank you very much for sharing this work with us.\nWebsite: kuranvemeal.com\nLicense: Used with the author's written permission.",
     "updatesSectionTitle": "Release Notes",
     "updates": [
+      {
+        "date": "December 26, 2026",
+        "bullets": [
+          "See the cheapest days to fly for umrah and put the ones you pick into your trip plan",
+          "The umrah checklist links to your dua list and Diyanet's umrah guide",
+          "Live Tracking uses a new model that catches misread letters, vowels and words far better",
+          "You can rate a fountain's women's section separately",
+          "You can choose how far counts as nearby in the ablution fountain finder",
+          "The ablution fountain finder now shows every fountain, even without the location permission",
+          "You can search fountains and filter them by hot water, women's section, indoor, towels and rating"
+        ]
+      },
       {
         "date": "December 25, 2026",
         "bullets": [
@@ -1892,6 +1921,7 @@
           "The stop signs ط and ز now look as they do in the mushaf",
           "More space between the Arabic lines in the verse list",
           "Swiping between verses always opens the verse from its top",
+          "Memorization Check on the web now has Live Tracking (beta): words open up as you recite, and you can go on through the verses without stopping",
           "Dua requests, reports and new hatims are protected from spam with a daily limit",
           "In the three holy months you can share each month's fasts as a picture, with a gold star on every day you fasted",
           "On Android the verse image now reaches other apps as a picture",
@@ -3048,6 +3078,11 @@
     "progress": "{{read}} / {{count}} verses read",
     "autoAdvance": "Flawless! Moving to the next verse…",
     "autoFinish": "Flawless! Preparing the summary…",
+    "liveSwitch": "Live Tracking (Beta)",
+    "liveNotice": "This Quranic Teacher is an artificial-intelligence model that may make mistakes. It is intended for assistance only and must not be relied upon. It is not a replacement for a proficient, authorized teacher, because the Quran is only received through oral transmission (mushafahah).",
+    "liveNoticeArabic": "هذا المعلّم القرآني نموذج ذكاء اصطناعي قد يخطئ؛ فهو للإعانة فقط ولا يُعتمد عليه، وليس بديلاً عن معلّمٍ مُتقِنٍ مُجاز؛ لأنّ القرآن لا يُؤخذ إلا بالمشافهة.",
+    "liveTapToStart": "Tap the microphone and start reciting.",
+    "liveListening": "Listening… Tap the microphone when you're done.",
     "autoAdvanceSwitch": "Auto-advance",
     "autoAdvanceSwitchHint": "Moves to the next verse after a flawless read",
     "stay": "Stay on this verse",
@@ -3706,7 +3741,7 @@
     "list": "List",
     "map": "Map",
     "add": "Add fountain",
-    "empty": "No ablution fountains nearby",
+    "empty": "No ablution fountains yet",
     "locationDenied": "Location permission not granted",
     "loadError": "Couldn't load the fountains",
     "retry": "Try again",
@@ -3717,7 +3752,9 @@
     "ratingCount": "{{count}} ratings",
     "criteria": {
       "cleanliness": "Cleanliness",
-      "comfort": "Ease of ablution"
+      "comfort": "Ease of ablution",
+      "womenCleanliness": "Cleanliness of the women's section",
+      "womenComfort": "Ease of wudu in the women's section"
     },
     "features": {
       "hotWater": "Hot water",
@@ -3755,7 +3792,28 @@
     "tooSoonError": "Wait a moment and try again",
     "menuTitle": "This fountain",
     "menuMessage": "You can report inappropriate content to us, or block whoever added it to stop seeing their fountains.",
-    "blockCreator": "Block whoever added it"
+    "blockCreator": "Block whoever added it",
+    "near": "Nearby",
+    "far": "Farther Away",
+    "search": "Search fountains or mosques",
+    "clearSearch": "Clear Search",
+    "noMatch": "No matching fountains",
+    "clearFilters": "Clear Filters",
+    "showAll": "Show All",
+    "filters": {
+      "hotWater": "Hot Water",
+      "women": "Women's Section",
+      "indoor": "Indoor",
+      "towel": "Paper Towels",
+      "goodRating": "4 and Up"
+    },
+    "sort": {
+      "distance": "Nearest First",
+      "rating": "Best Rated",
+      "name": "By Name"
+    },
+    "all": "All Fountains",
+    "nearEmpty": "No fountains within this distance"
   },
   "mosqueReviews": {
     "title": "Rate Mosques",
