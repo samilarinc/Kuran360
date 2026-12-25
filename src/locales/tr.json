@@ -553,7 +553,22 @@
       }
     }
   },
+  "flightDays": {
+    "title": "En Uygun Uçuş Günleri",
+    "nights": "{{range}} gece",
+    "anyRoute": "Güzergâh Fark Etmez",
+    "onlyCity": "{{city}} gidiş dönüş",
+    "route": "{{from}} varış, {{to}} dönüş",
+    "anyMonth": "Bütün Aylar",
+    "noPrices": "Bu havalimanı için henüz fiyat yok.",
+    "noTrips": "Bu seçimlere uyan uçuş yok.",
+    "error": "Fiyatlar yüklenemedi.",
+    "updatedDirect": "Direkt uçuşlar, iki tek yön toplamı. Fiyatlar: {{date}}",
+    "updated": "Aktarmalı uçuşlar dahil, iki tek yön toplamı. Fiyatlar: {{date}}"
+  },
   "umrahChecklistScreen": {
+    "diyanetGuide": "Diyanet Umre Rehberi",
+    "diyanetSite": "Diyanet Hac ve Umre",
     "items": {
       "planeTicketPurchased": "Uçak bileti aldım",
       "trainTicketPurchased": "Tren bileti aldım (Mekke-Medine) / Tren biletine gerek yok",
@@ -1880,6 +1895,8 @@
       {
         "date": "26 Aralık 2026",
         "bullets": [
+          "Umre hazırlığında en ucuz uçuş günlerini görebilir, seçtiğin günleri yolculuk planına aktarabilirsin",
+          "Umre hazırlık listesinden dua listene ve Diyanet'in umre rehberine gidebilirsin",
           "Şadırvanların kadınlar bölümüne ayrı puan verebilirsin",
           "Şadırvan Bul'da yakın sayılacak mesafeyi kendin seçebilirsin",
           "Şadırvan Bul'da artık bütün şadırvanlar görünüyor, konum izni vermeden de bakabilirsin",

@@ -72,3 +72,6 @@ export const HARAMAIN_TRAIN_URL = 'https://sar.hhr.sa/home#/';
 export const SAUDI_EVISA_URL = 'https://visa.visitsaudi.com/';
 export const NUSUK_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.moh.nusukapp&hl=tr';
 export const NUSUK_APP_STORE_URL = 'https://apps.apple.com/tr/app/nusuk-%D9%86%D8%B3%D9%83/id6469515422?l=tr';
+/** Diyanet's guide: an app on the App Store, its hajj and umrah site elsewhere. */
+export const DIYANET_GUIDE_APP_STORE_URL = 'https://apps.apple.com/tr/app/diyanet-hac-ve-umre-rehberi/id1586814369';
+export const DIYANET_UMRAH_URL = 'https://hacumre.diyanet.gov.tr/';
