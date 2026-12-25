@@ -1,6 +1,7 @@
 import {
     APPROX_RECITER_BYTES, DOWNLOADABLE_RECITERS, downloadedBytes, formatAudioSize, juzOfVerse, localVersePath, parseUnitKey, parseVerseAudioUrl,
     parseVerseFileId, unitFileIds, unitFraction, unitKey, unitPageShare, unitSize, unitVerses, verseFileId,
+    pageSurahFileIds,
 } from '../../src/utils/offlineAudioUnits';
 
 describe('offline audio units', () => {
@@ -102,5 +103,14 @@ describe('offline audio units', () => {
         expect(formatAudioSize(412.4e6, 'en')).toEqual({ unit: 'mb', size: '412' });
         expect(formatAudioSize(2.94e9, 'en')).toEqual({ unit: 'gb', size: '2.9' });
         expect(formatAudioSize(4.26e6, 'en')).toEqual({ unit: 'mb', size: '4.3' });
+    });
+});
+
+describe('pageSurahFileIds', () => {
+    it('takes only the surah being read on a shared page', () => {
+        const ids = pageSurahFileIds(440, 36, 1);
+        expect(ids).toHaveLength(12);
+        expect(ids[0]).toBe('036001');
+        expect(pageSurahFileIds(440, 36, 11)).toEqual(['036011', '036012']);
     });
 });

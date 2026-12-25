@@ -15,3 +15,11 @@ describe('surah ends on mushaf pages', () => {
         expect(pageEndsSurah(604)).toBe(true);
     });
 });
+
+describe('pageEndsSurah from a verse', () => {
+    it('ignores a surah that ended before the reading started', () => {
+        expect(pageEndsSurah(106)).toBe(true);
+        expect(pageEndsSurah(106, { surahNumber: 4, number: 176 })).toBe(true);
+        expect(pageEndsSurah(106, { surahNumber: 5, number: 1 })).toBe(false);
+    });
+});
