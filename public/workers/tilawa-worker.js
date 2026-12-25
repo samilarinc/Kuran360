@@ -1,6 +1,6 @@
 // Follows a recitation word by word with Tilawa (@tilawa/core, MIT) on the CPU. The model files are downloaded from
 // tilawa.dev on first use and kept in the 'tilawa-models-v3' browser cache.
-import { cacheStorage, createTilawa } from './tilawa-engine.js';
+import { cacheStorage, createTilawa } from './tilawa-engine.js?v=2.5.1';
 
 const ORT_WASM = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/';
 const CACHE = 'tilawa-models-v3';

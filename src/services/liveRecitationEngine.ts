@@ -53,7 +53,8 @@ const fail = (error: Error) => {
 
 const getWorker = () => {
     if (worker) return worker;
-    worker = new g.Worker('/workers/tilawa-worker.js', { type: 'module' });
+    // The CDN keeps workers for hours: raise the version here and in the worker's import with every change
+    worker = new g.Worker('/workers/tilawa-worker.js?v=2.5.1', { type: 'module' });
     worker.onerror = (event: any) => fail(new Error(event?.message || 'Worker error'));
     worker.onmessage = ({ data }: any) => {
         if (data.type === 'progress') loading?.onProgress(data.fraction);
