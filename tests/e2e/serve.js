@@ -12,7 +12,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '../../dist');
 const PORT = Number(process.argv[2] || 4173);
 const REMOTE = 'https://kuran360.com';
-const REMOTE_DIRS = ['/2025_ezan/', '/sudais_all_verse/', '/abdulsamad_all_verse/'];
+const REMOTE_DIRS = ['/2025_ezan/', '/2027_ezan/', '/sudais_all_verse/', '/abdulsamad_all_verse/'];
 
 const TYPES = {
     '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css',

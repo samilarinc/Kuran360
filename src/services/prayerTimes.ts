@@ -46,42 +46,67 @@ export const findPrayerLocation = (id?: string): PrayerLocation =>
 
 const memoryCache = new Map<string, PrayerTime[]>();
 
-/** The location's times for the year; falls back to the last downloaded copy when offline. */
+const rowYear = (row?: PrayerTime) => Number(row?.miladi.match(/\d{4}/)?.[0]);
+
+/** Each year has its own folder on the server; 2025_ezan, the only one older app versions read, holds the running year */
+const yearFolders = (year: number) => (year > 2026 ? [`${year}_ezan`, '2025_ezan'] : ['2025_ezan']);
+
+const downloadYear = async (location: PrayerLocation, folder: string): Promise<PrayerTime[]> => {
+    const baseUrl = Platform.OS === 'web' ? '' : 'https://kuran360.com';
+    const response = await fetch(`${baseUrl}/${folder}/${location.fileName}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+};
+
+const downloadTimes = async (location: PrayerLocation, now: Date): Promise<PrayerTime[]> => {
+    const year = now.getFullYear();
+    const [folder, fallback] = yearFolders(year);
+    const times = await downloadYear(location, folder)
+        .catch(error => { if (!fallback) throw error; return downloadYear(location, fallback); });
+    if (now.getMonth() !== 11 || dataYear(times) !== year) return times;
+    // In December next year's times come along, so the new year also starts right without a connection
+    const next = await downloadYear(location, yearFolders(year + 1)[0]).catch(() => []);
+    return rowYear(next[0]) === year + 1 ? [...times, ...next] : times;
+};
+
+/** Without the rows of a finished year, once the following year's are there too */
+const fromThisYear = (times: PrayerTime[]) => {
+    const current = times.filter(row => rowYear(row) >= new Date().getFullYear());
+    return current.length > 0 ? current : times;
+};
+
+/** The location's times for the year (and in December the next one); falls back to the last downloaded copy when offline. */
 export const fetchPrayerTimes = async (location: PrayerLocation): Promise<PrayerTime[]> => {
     // A copy of another year is fetched again: the app can stay in memory over New Year
     const cached = memoryCache.get(location.fileName);
     if (cached && dataYear(cached) === new Date().getFullYear()) return cached;
     const cacheKey = CACHE_PREFIX + location.fileName;
+    const keep = (times: PrayerTime[]) => {
+        memoryCache.set(location.fileName, times);
+        learnHijriMonths(times);
+        return times;
+    };
     try {
-        const baseUrl = Platform.OS === 'web' ? '' : 'https://kuran360.com';
-        const response = await fetch(`${baseUrl}/2025_ezan/${location.fileName}`);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const data: PrayerTime[] = await response.json();
-        memoryCache.set(location.fileName, data);
-        learnHijriMonths(data);
+        const data = await downloadTimes(location, new Date());
         AsyncStorage.setItem(cacheKey, JSON.stringify(data)).catch(() => { });
-        return data;
+        return keep(data);
     } catch (error) {
         const stored = await AsyncStorage.getItem(cacheKey);
         if (!stored) throw error;
-        const data: PrayerTime[] = JSON.parse(stored);
-        memoryCache.set(location.fileName, data);
-        learnHijriMonths(data);
-        return data;
+        return keep(fromThisYear(JSON.parse(stored)));
     }
 };
 
 /** How many days past either end of the data's year are approximated */
 const APPROXIMATE_DAYS = 31;
 
-/** The data covers one calendar year; its year is read from the Gregorian date text ("03 Ekim 2026 Cumartesi"). */
-export const dataYear = (times: PrayerTime[]) => Number(times[0]?.miladi.match(/\d{4}/)?.[0]);
+/** The data's (first) calendar year, read from the Gregorian date text ("03 Ekim 2026 Cumartesi"). */
+export const dataYear = (times: PrayerTime[]) => rowYear(times[0]);
 
 /** Teaches the Hijri calendar Diyanet's month starts from the Hijri date of each day */
 const learnHijriMonths = (times: PrayerTime[]) => {
-    const year = dataYear(times);
-    if (!year) return;
-    learnMonthStarts(times.map(day => ({ date: new Date(year, 0, day.date_index), hicri: day.hicri })));
+    if (!dataYear(times)) return;
+    learnMonthStarts(times.map(day => ({ date: new Date(rowYear(day), 0, day.date_index), hicri: day.hicri })));
 };
 
 const dayOfYear = (date: Date) =>
@@ -93,6 +118,9 @@ const dayOfYear = (date: Date) =>
  * by a minute or two from year to year, with the Hijri date computed.
  */
 export const findPrayerDay = (times: PrayerTime[], date: Date): PrayerTime | undefined => {
+    const exactIndex = dayOfYear(date);
+    const exact = times.find(row => row.date_index === exactIndex && rowYear(row) === date.getFullYear());
+    if (exact) return exact;
     const year = dataYear(times);
     const offset = date.getFullYear() - year;
     const sameDate = offset === 0 ? date : new Date(year, date.getMonth(), date.getDate());
@@ -482,7 +510,7 @@ const buildTimesData = (location: PrayerLocation, times: PrayerTime[], t: TFunct
     // December before it is for next year's data being published early
     const dates = [
         ...Array.from({ length: APPROXIMATE_DAYS }, (_, i) => new Date(year - 1, 11, i + 1)),
-        ...times.map(day => new Date(year, 0, day.date_index)),
+        ...times.filter(day => rowYear(day) === year).map(day => new Date(year, 0, day.date_index)),
         ...Array.from({ length: APPROXIMATE_DAYS }, (_, i) => new Date(year + 1, 0, i + 1)),
     ];
     const days = dates
