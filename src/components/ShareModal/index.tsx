@@ -8,7 +8,7 @@ import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import { NativeVerseImageDesign } from '../NativeVerseImageDesign';
 import { VerseShareData, ImageSize } from '@/types';
-import { ShareService } from '@/utils/shareUtils';
+import { ShareService, SharePlatform } from '@/utils/shareUtils';
 import { ImagePreviewModal } from '../ImagePreviewModal';
 import { PlatformIcon } from '../PlatformIcon';
 import { ImageSizePicker } from '../ImageSizePicker';
@@ -44,6 +44,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   const [generatedImageUrl, setGeneratedImageUrl] = useState('');
   const [selectedSize, setSelectedSize] = useState<ImageSize>(getDefaultImageSize());
   const viewShotRef = React.useRef<any>(null);
+  const busyRef = React.useRef(false);
   const [captureOptions, setCaptureOptions] = useState({ themeMode: 'light' as 'light' | 'dark', size: selectedSize });
 
   // Verse range: the tapped verse is the start, the user picks the last verse
@@ -60,6 +61,8 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   useEffect(() => {
     if (endVerse <= startVerse) {
       setVerseData(baseVerseData);
+      // A range still loading was cancelled, so nothing else ends its loading state
+      setIsLoadingRange(false);
       return;
     }
     let cancelled = false;
@@ -71,90 +74,60 @@ export const ShareModal: React.FC<ShareModalProps> = ({
     return () => { cancelled = true; };
   }, [baseVerseData, endVerse, startVerse, translationKey, settings.favoriteTranslation]);
 
-  const handlePlatformShare = async (platformId: string) => {
-    if (isLoadingRange) return;
-    try {
-      console.log('Platform seçildi:', platformId);
+  /** Phones: the hidden design as a picture, once it has re-rendered with the capture options */
+  const captureDesign = async (themeMode: 'light' | 'dark'): Promise<string> => {
+    setCaptureOptions({ themeMode, size: selectedSize });
+    await new Promise(resolve => setTimeout(resolve, 150));
+    if (!viewShotRef.current) throw new Error('ViewShot ref is not attached');
+    return captureRef(viewShotRef.current, { format: 'png', quality: 0.9 });
+  };
 
+  const createImage = async (themeMode: 'light' | 'dark'): Promise<string | null> => {
+    try {
+      if (Platform.OS !== 'web') return await captureDesign(themeMode);
+      return await ShareService.generateVerseImageForSharing(verseData, {
+        themeMode,
+        size: selectedSize,
+        arabicFontCss: imageFontCss,
+      });
+    } catch (error) {
+      console.error('Verse image error:', error);
+      return null;
+    }
+  };
+
+  const handlePlatformShare = async (platformId: string) => {
+    if (isLoadingRange || busyRef.current) return;
+    busyRef.current = true;
+    try {
       if (platformId === 'image_light' || platformId === 'image_dark') {
         const themeMode = platformId === 'image_dark' ? 'dark' : 'light';
-        // Resim oluştur ve önizleme modalı aç
         setCaptureOptions({ themeMode, size: selectedSize });
-        if (Platform.OS === 'web') {
-          const imageUrl = await ShareService.generateVerseImageForSharing(verseData, {
-            themeMode,
-            size: selectedSize,
-            arabicFontCss: imageFontCss,
-          });
-          if (imageUrl) {
-            setGeneratedImageUrl(imageUrl);
-            setImagePreviewVisible(true);
-            return;
-          }
+        const imageUrl = await createImage(themeMode);
+        if (imageUrl) {
+          setGeneratedImageUrl(imageUrl);
+          setImagePreviewVisible(true);
         } else {
-          // Native version
-          setCaptureOptions({ themeMode, size: selectedSize });
-          setTimeout(async () => {
-            try {
-              if (!viewShotRef.current) {
-                throw new Error('ViewShot ref is not attached');
-              }
-              const uri = await captureRef(viewShotRef.current, { format: 'png', quality: 0.9 });
-              setGeneratedImageUrl(uri);
-              setImagePreviewVisible(true);
-            } catch (err) {
-              console.error('Capture error:', err);
-              Alert.alert(t('common.error'), t('share.imageCreateFailed'));
-            }
-          }, 150);
-          return;
+          Alert.alert(t('common.error'), t('share.imageCreateFailed'));
         }
-      } else if (platformId === 'generic') {
-        // Metin olarak genel paylaşım
-        await ShareService.shareVerse(verseData);
-      } else if (['twitter', 'whatsapp', 'facebook', 'telegram'].includes(platformId)) {
-        // Spesifik platform - resim oluşturup o platforma gönder
-        if (Platform.OS === 'web') {
-          const imageUrl = await ShareService.generateVerseImageForSharing(verseData, {
-            size: selectedSize,
-            arabicFontCss: imageFontCss,
-          });
-          if (imageUrl) {
-            const url = ShareService.generateVerseUrl(verseData.surahNumber, verseData.verseNumber);
-            ShareService.shareToSocialPlatform(platformId, imageUrl, url);
-          } else {
-            await ShareService.shareToSpecificPlatform(verseData, platformId as any);
-          }
-        } else {
-          // Native version for specific platform
-          setCaptureOptions({ themeMode: 'light', size: selectedSize });
-          setTimeout(async () => {
-            try {
-              if (!viewShotRef.current) {
-                throw new Error('ViewShot ref is not attached');
-              }
-              const uri = await captureRef(viewShotRef.current, { format: 'png', quality: 0.9 });
-              const url = ShareService.generateVerseUrl(verseData.surahNumber, verseData.verseNumber);
-              ShareService.shareToSocialPlatform(platformId, uri, url);
-            } catch (err) {
-              await ShareService.shareToSpecificPlatform(verseData, platformId as any);
-            }
-            // Close only after the capture: the ViewShot lives inside this modal
-            onClose();
-          }, 150);
-          return;
-        }
-      } else {
-        await ShareService.shareToSpecificPlatform(
-          verseData,
-          platformId as any
-        );
+        return;
       }
+      if (platformId === 'generic') {
+        await ShareService.shareVerse(verseData);
+      } else {
+        const platform = platformId as SharePlatform;
+        const imageUrl = await createImage('light');
+        if (imageUrl) await ShareService.shareToSocialPlatform(platform, imageUrl, verseData);
+        else await ShareService.shareTextToPlatform(platform, verseData);
+      }
+      // Only after the share sheet is done: on iOS it sits on top of this modal and would close with it
       onClose();
-    } catch (error) {
-      console.error('Paylaşım hatası:', error);
+    } finally {
+      busyRef.current = false;
     }
-  }; const platforms = ShareService.getAvailablePlatforms();
+  };
+
+  const platforms = ShareService.getAvailablePlatforms();
 
   return (
     <Modal

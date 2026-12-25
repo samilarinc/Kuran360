@@ -1841,20 +1841,11 @@
     "generating": "Resim oluşturuluyor...",
     "imageActions": "Resim İşlemleri",
     "openInNewTab": "Yeni Sekmede Aç",
-    "choosePlatform": "Paylaşım Platformu Seçin",
-    "choosePlatformMessage": "Resmi hangi platformda paylaşmak istiyorsunuz?",
-    "instagramHint": "Instagram için resmi indirip manuel olarak paylaşmanız gerekiyor.",
-    "notSupported": "Paylaşım desteklenmiyor.",
     "failed": "Paylaşım sırasında bir hata oluştu.",
     "platformFailed": "{{platform}} paylaşımı başarısız oldu.",
     "downloadedAs": "Resim \"{{filename}}\" olarak indirildi.",
     "verseTextCopied": "Ayet metni panoya kopyalandı.",
     "shareText": "Paylaşım Metni",
-    "shareLink": "Paylaşım Linki",
-    "openLinkToShare": "Paylaşmak için aşağıdaki linki açın",
-    "linkCopied": "Link kopyalandı!",
-    "appNotFound": "Uygulama Bulunamadı",
-    "appNotFoundMessage": "{{platform}} uygulaması bulunamadı. Genel paylaşım seçeneklerini kullanmak ister misiniz?",
     "fontSize": "Yazı Boyutu (%{{percent}})",
     "background": "Arka Plan",
     "backdrops": {
@@ -1862,7 +1853,11 @@
       "night": "Gece",
       "dawn": "Seher",
       "pattern": "Desen"
-    }
+    },
+    "imageLight": "Resim (Açık)",
+    "imageDark": "Resim (Koyu)",
+    "textGeneric": "Metin (Genel)",
+    "downloadFailed": "Resim indirilemedi."
   },
   "about": {
     "role": "Tasarımcı",
@@ -1885,7 +1880,11 @@
       {
         "date": "25 Aralık 2026",
         "bullets": [
-          "Dua istekleri, raporlar ve yeni hatimler günlük bir sınırla spama karşı korunuyor"
+          "Dua istekleri, raporlar ve yeni hatimler günlük bir sınırla spama karşı korunuyor",
+          "Üç aylarda her ayın oruçlarını, tuttuğun günler altın yıldızla işaretli bir resim olarak paylaşabilirsin",
+          "Ayet resmi Android'de artık diğer uygulamalara resim olarak gidiyor",
+          "Paylaşılan metin hep seçtiğin ayete ait, link de bir kez geçiyor",
+          "Uzun ayetlerde resimdeki yazılar başlığın üstüne binmiyor ve alttan kesilmiyor"
         ]
       },
       {
@@ -3981,7 +3980,8 @@
     "mark_missed": "tutulamadı",
     "mark_none": "işaretsiz",
     "share": "Paylaş",
-    "fastShare": "Bu üç aylarda {{count}} gün oruç tuttum.",
+    "fastCardTitle_one": "{{count}} gün oruç tuttum",
+    "fastCardTitle_other": "{{count}} gün oruç tuttum",
     "verses": "Bu gecenin ayetleri",
     "verseRef": "{{surah}} Suresi, {{verse}}. ayet",
     "qadrDuaTitle": "Kadir Gecesi duası",

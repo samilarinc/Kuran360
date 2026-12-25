@@ -17,7 +17,7 @@ declare const ClipboardItem: any;
 import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { VerseShareData, ImageSize, IconSpec } from '@/types';
-import { ShareService } from '@/utils/shareUtils';
+import { ShareService, SharePlatform } from '@/utils/shareUtils';
 import { getDefaultImageSize } from '@/utils/imageSizes';
 import { useSettings } from '@/contexts/SettingsContext';
 import { getVerseLabel } from '@/utils/verseRange';
@@ -55,6 +55,7 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
     const [isGenerating, setIsGenerating] = React.useState(false);
     const [backdrop, setBackdrop] = React.useState<ShareBackdropId>('plain');
     const viewShotRef = React.useRef<any>(null);
+    const sharingRef = React.useRef(false);
     const selectedFont = getFontOption(selectedFontId);
     // A new image from ShareModal: reset controls to the options it was generated with
     React.useEffect(() => {
@@ -160,16 +161,13 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
     };
 
     const handlePlatformShare = async (platformId: string) => {
+        if (isGenerating || sharingRef.current) return;
+        sharingRef.current = true;
         try {
-            const url = ShareService.generateVerseUrl(verseData.surahNumber, verseData.verseNumber);
-
-            if (platformId === 'generic') {
-                await ShareService.shareVerse(verseData);
-            } else {
-                ShareService.shareToSocialPlatform(platformId, currentImage, url);
-            }
-        } catch (error) {
-            console.error('Paylaşım hatası:', error);
+            if (platformId === 'generic') await ShareService.shareVerseImage(currentImage, verseData);
+            else await ShareService.shareToSocialPlatform(platformId as SharePlatform, currentImage, verseData);
+        } finally {
+            sharingRef.current = false;
         }
     };
 

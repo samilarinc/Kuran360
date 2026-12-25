@@ -60,13 +60,13 @@ export const NativeVerseImageDesign: React.FC<NativeVerseImageDesignProps> = ({
                 {/* The app's mark and address, below the story app's top bar */}
                 <View style={[styles.storyMark, { top: layout.mark.top }]}>
                     <ShareMark size={layout.mark.size} color={palette.gilding} />
-                    <Text style={[styles.storyMarkLabel, { color: palette.footerText, fontSize: layout.mark.labelSize, marginTop: (layout.mark.labelY - layout.mark.top) - layout.mark.size * MARK_ASPECT - layout.mark.labelSize * 0.6, fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD }]}>
+                    <Text allowFontScaling={false} style={[styles.storyMarkLabel, { color: palette.footerText, fontSize: layout.mark.labelSize, marginTop: (layout.mark.labelY - layout.mark.top) - layout.mark.size * MARK_ASPECT - layout.mark.labelSize * 0.6, fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD }]}>
                         kuran360.com
                     </Text>
                 </View>
                 {/* The verse block, centred in the free space */}
                 <View style={[styles.storyContent, { top: layout.content.top, height: layout.content.bottom - layout.content.top, paddingHorizontal: (size.width - layout.content.maxWidth) / 2 }]}>
-                    <Text style={[
+                    <Text allowFontScaling={false} style={[
                         styles.arabicText,
                         !plain && styles.onDarkShadow,
                         { color: palette.text, fontSize: layout.arabic.size, lineHeight: layout.arabic.lineHeight },
@@ -81,14 +81,14 @@ export const NativeVerseImageDesign: React.FC<NativeVerseImageDesignProps> = ({
                         </View>
                         <View style={[styles.ornamentRule, { width: o.rule, backgroundColor: palette.gilding }]} />
                     </View>
-                    <Text style={[
+                    <Text allowFontScaling={false} style={[
                         styles.storyTranslation,
                         !plain && styles.onDarkShadow,
                         { color: palette.translation, fontSize: layout.translation.size, lineHeight: layout.translation.lineHeight, fontFamily: TRANSLATION_FONT_FAMILY },
                     ]}>
                         {text.translation}
                     </Text>
-                    <Text style={[
+                    <Text allowFontScaling={false} style={[
                         styles.storyReference,
                         !plain && styles.onDarkShadow,
                         { color: palette.accent, fontSize: layout.reference.size, marginTop: layout.reference.size * 1.4, fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD },
@@ -138,7 +138,7 @@ export const NativeVerseImageDesign: React.FC<NativeVerseImageDesignProps> = ({
             <View style={[styles.content, { marginBottom: Math.max(0, size.height - scene.textBottom - 40 * scale) }]}>
                 {/* Title */}
                 <View style={styles.titleContainer}>
-                    <Text style={[styles.title, { color: palette.accent, fontSize: titleFontSize }]}>
+                    <Text allowFontScaling={false} style={[styles.title, { color: palette.accent, fontSize: titleFontSize }]}>
                         {label}
                     </Text>
                     <View style={[styles.titleLine, { backgroundColor: palette.gilding, width: Math.min(300, size.width * 0.4) }]} />
@@ -146,7 +146,7 @@ export const NativeVerseImageDesign: React.FC<NativeVerseImageDesignProps> = ({
 
                 {/* Arabic Text */}
                 <View style={styles.textBlock}>
-                    <Text style={[
+                    <Text allowFontScaling={false} style={[
                         styles.arabicText,
                         !plain && styles.onDarkShadow,
                         {
@@ -166,7 +166,7 @@ export const NativeVerseImageDesign: React.FC<NativeVerseImageDesignProps> = ({
 
                 {/* Translation */}
                 <View style={styles.textBlock}>
-                    <Text style={[
+                    <Text allowFontScaling={false} style={[
                         styles.translationText,
                         !plain && styles.onDarkShadow,
                         {
@@ -182,7 +182,7 @@ export const NativeVerseImageDesign: React.FC<NativeVerseImageDesignProps> = ({
 
             {/* Footer */}
             <View style={styles.footer}>
-                <Text style={[styles.footerText, { color: palette.footerText, fontSize: footerFontSize }]}>
+                <Text allowFontScaling={false} style={[styles.footerText, { color: palette.footerText, fontSize: footerFontSize }]}>
                     kuran360.com
                 </Text>
             </View>
