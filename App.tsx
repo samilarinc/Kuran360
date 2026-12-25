@@ -22,6 +22,7 @@ import { RepeatSheetProvider } from './src/contexts/RepeatSheetContext';
 import { StatusBarManager } from './src/components/StatusBarManager';
 import { ThemeSyncBridge } from './src/components/ThemeSyncBridge';
 import { PrayerTimesSync } from './src/components/PrayerTimesSync';
+import { OfflineAudioSync } from './src/components/OfflineAudioSync';
 import { AndroidAutoSync } from './src/components/AndroidAutoSync';
 import { LIGHT_COLORS as COLORS, LIBRARY_PALETTES } from './src/theme';
 import { hasAnyData } from './src/data/quranData';
@@ -226,6 +227,7 @@ const App: React.FC = () => {
                   <ThemeSyncBridge />
                   {/* Notifications, widgets and the car belong to this device's owner: left alone while viewing as someone else */}
                   {!isViewAsActive() && <PrayerTimesSync />}
+                  {!isViewAsActive() && <OfflineAudioSync />}
                   {!isViewAsActive() && <AndroidAutoSync />}
                   <ThemeProvider>
                     <AudioProvider>

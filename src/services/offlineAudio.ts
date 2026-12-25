@@ -3,11 +3,10 @@ import { useSyncExternalStore } from 'react';
 import * as FileSystem from 'expo-file-system/legacy';
 import i18n from '@/i18n';
 import { getReciter } from '@/constants/reciters';
-import { getVerseRangesForPage } from '@/data/pageMapping';
 import { cancelDownload, DOWNLOAD_KEYS, getDownloadState, startDownload } from '@/services/downloads';
 import {
-    AudioUnit, DOWNLOADABLE_RECITERS, downloadedBytes, localVersePath, parseVerseAudioUrl, toMb, unitFileIds, unitKey, unitSize,
-    verseFileId,
+    AudioUnit, DOWNLOADABLE_RECITERS, downloadedBytes, localVersePath, pageSurahFileIds, parseVerseAudioUrl, toMb, unitFileIds,
+    unitKey, unitSize,
 } from '@/utils/offlineAudioUnits';
 
 /**
@@ -118,15 +117,11 @@ export const getDownloadedFiles = (reciterId: string): ReadonlySet<string> => in
 /** Bytes a reciter's downloaded files take */
 export const getReciterUsedBytes = (reciterId: string): number => downloadedBytes(reciterId, getDownloadedFiles(reciterId));
 
-/** True when every verse of the mushaf page is downloaded for the reciter */
-export const isPageDownloaded = (reciterId: string, pageNumber: number): boolean => {
-    const files = index.get(reciterId);
-    if (!files || files.size === 0) return false;
-    const ranges = getVerseRangesForPage(pageNumber);
-    return ranges.length > 0 && ranges.every(([surah, from, to]) => {
-        for (let verse = from; verse <= to; verse++) if (!files.has(verseFileId(surah, verse))) return false;
-        return true;
-    });
+/** True when the surah's verses on the mushaf page, from `fromVerse` on, are downloaded for the reciter */
+export const hasPageSurahDownloaded = (reciterId: string, pageNumber: number, surah: number, fromVerse: number): boolean => {
+    const files = getDownloadedFiles(reciterId);
+    const ids = pageSurahFileIds(pageNumber, surah, fromVerse);
+    return ids.length > 0 && ids.every(id => files.has(id));
 };
 
 // ---------------------------------------------------------------------------------------------------------------------

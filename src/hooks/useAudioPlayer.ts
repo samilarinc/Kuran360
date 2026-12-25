@@ -9,7 +9,9 @@ import { getPageAudioUrl, getSurahAudioUrl, getVerseAudioUrl } from '@/utils/aud
 import { getPageVerseIndex, getPageVerseStarts } from '@/utils/pageAudio';
 import { getPageVerseShares } from '@/services/pageAudio';
 import { getSurahVerseTimings } from '@/services/surahAudio';
-import { isPageDownloaded, resolveVerseAudio } from '@/services/offlineAudio';
+import { getDownloadedFiles, hasPageSurahDownloaded, loadOfflineAudio, resolveVerseAudio } from '@/services/offlineAudio';
+import { createListenMeter } from '@/utils/listenMeter';
+import { verseFileId } from '@/utils/offlineAudioUnits';
 import { getPageForVerse, getSurahVerseCount, getVerseRangesForPage, pageEndsSurah, TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
 import { hasContinuousPageAudio } from '@/constants/reciters';
 import { getSurahNameByNumber } from '@/utils/surahName';
@@ -86,6 +88,10 @@ export const useAudioPlayer = () => {
   const pendingSurahRef = useRef<number | null>(null);
   // Cancel token for current playback session; increment to invalidate pending timers/callbacks
   const playTokenRef = useRef(0);
+  // A surah's verses loaded only for a verse asked for on its own; such a verse still ends playback when replayed
+  const singleListRef = useRef<VerseType[] | null>(null);
+  // Pause pressed while the next sound was still loading: it is attached without being started
+  const pausedRef = useRef(false);
 
   // Current sound as a ref, so audio callbacks never see a stale `sound` state
   const soundRef = useRef<AudioPlayer | null>(null);
@@ -267,7 +273,7 @@ export const useAudioPlayer = () => {
     try {
       rearmRef.current?.();
       await current.seekTo(0);
-      current.play();
+      if (!pausedRef.current) current.play();
       preloadUpcoming(verse);
     } catch {
       await playVerse(verse);
@@ -359,14 +365,17 @@ export const useAudioPlayer = () => {
             (async () => {
               try {
                 // Keep UI visible while fetching next surah
-                setAudioState(prev => ({ ...prev, isLoading: true }));
+                const myToken = playTokenRef.current;
+                pausedRef.current = false;
+                setAudioState(prev => ({ ...prev, isPlaying: true, isLoading: true }));
                 logger.debug('Loading next surah', nextSurah, 'for continuous playback');
                 pendingSurahRef.current = nextSurah;
                 const loaded = await loadSurah(nextSurah);
+                if (myToken !== playTokenRef.current) return;
                 if (loaded && loaded.verses.length > 0) {
                   setAllVerses(loaded.verses);
                   allVersesRef.current = loaded.verses;
-                  await playVerse(loaded.verses[0]);
+                  await playVerse(loaded.verses[0], { keepPause: true });
                   pendingSurahRef.current = null;
                 } else {
                   logger.debug('Failed to load next surah or no verses; stopping');
@@ -397,13 +406,18 @@ export const useAudioPlayer = () => {
     }
   };
 
-  const playVerse = async (verse: VerseType) => {
+  /**
+   * `keepPause`: this goes on with a load already under way, so a pause pressed during it still holds.
+   * `single`: the verse was asked for on its own; when its surah's verses aren't the loaded list, playback ends with it.
+   */
+  const playVerse = async (verse: VerseType, { keepPause = false, single = false } = {}) => {
     try {
       // Start a new play session; invalidate previous timers/callbacks
       const myToken = ++playTokenRef.current;
       clearGap();
       pageRef.current = null;
-      setAudioState(prev => ({ ...prev, isLoading: true, loadError: false, page: null }));
+      if (!keepPause) pausedRef.current = false;
+      setAudioState(prev => ({ ...prev, isPlaying: !pausedRef.current, isLoading: true, loadError: false, page: null }));
 
       // Stop the previous sound without waiting for it; the next one starts loading right away.
       // When started early (overlap), the previous verse plays its last few ms to the end first.
@@ -447,6 +461,20 @@ export const useAudioPlayer = () => {
         const audioUri = getAudioUri(verse);
         const rate = settingsRef.current.playbackRate;
 
+        // Autoplay, repeats and the lock screen's next/previous go through the verse's surah
+        const inList = allVersesRef.current.some(v => v.id === verse.id);
+        const listed = inList && allVersesRef.current !== singleListRef.current;
+        if (!inList) {
+          const surah = await loadSurah(verse.surahNumber).catch(() => null);
+          if (myToken !== playTokenRef.current) return;
+          if (surah) {
+            setAllVerses(surah.verses);
+            allVersesRef.current = surah.verses;
+            if (single) singleListRef.current = surah.verses;
+          }
+        }
+        const endsHere = () => single && !listed && !repeatRef.current && settingsRef.current.audioPlayMode !== 'loopVerse';
+
         // Preloaded (or still preloading) sound for this verse, if any
         let newSound = await takePreloaded(verse);
         if (myToken !== playTokenRef.current) {
@@ -458,7 +486,7 @@ export const useAudioPlayer = () => {
           logger.debug(`Using preloaded audio for verse: ${audioUri}`);
           try {
             newSound.setPlaybackRate(rate);
-            newSound.play();
+            if (!pausedRef.current) newSound.play();
           } catch (error) {
             // The preloaded player broke while waiting (e.g. its connection dropped); load the file again
             logger.debug(`Preloaded audio unusable, reloading: ${audioUri} ${error}`);
@@ -489,7 +517,7 @@ export const useAudioPlayer = () => {
             releasePlayer(newSound);
             return;
           }
-          newSound.play();
+          if (!pausedRef.current) newSound.play();
         }
 
         soundRef.current = newSound;
@@ -507,6 +535,14 @@ export const useAudioPlayer = () => {
         let startedEarly = false;
         let earlyTimer: ReturnType<typeof setTimeout> | null = null;
         let buffering = false;
+        let durationMillis = 0;
+        // Once per play-through, whether the end or the early start of the next verse gets there first
+        let logged = false;
+        const logOnce = () => {
+          if (logged) return;
+          logged = true;
+          logListen(verse.surahNumber, durationMillis / 1000);
+        };
         const clearEarlyTimer = () => {
           if (earlyTimer) clearTimeout(earlyTimer);
           earlyTimer = null;
@@ -517,11 +553,13 @@ export const useAudioPlayer = () => {
           // A pause between repeat plays must follow the end, not overlap it
           if (repeatRef.current && repeatRef.current.plan.gapMs > 0) return;
           // Only for a different verse; repeats replay this same sound after it finishes
+          if (endsHere()) return;
           const upcoming = getUpcomingVerse(verse);
           if (!upcoming || upcoming.id === verse.id) return;
           // Stalled on the network: the next status update re-arms it once the sound is moving again
           if (buffering) return;
           startedEarly = true;
+          logOnce();
           overlapNextRef.current = true;
           handleFinished().finally(() => { overlapNextRef.current = false; });
         };
@@ -575,7 +613,11 @@ export const useAudioPlayer = () => {
           // Determine if this was the last verse of current surah buffer
           const versesArr = allVersesRef.current;
           const idx = versesArr.findIndex(v => v.id === verse.id);
-          const isLastVerse = idx !== -1 && idx === versesArr.length - 1;
+          if (idx === -1 || endsHere()) {
+            setAudioState(prev => ({ ...prev, isPlaying: false, currentVerse: null }));
+            return;
+          }
+          const isLastVerse = idx === versesArr.length - 1;
 
           if (!isLastVerse) {
             // Not last verse: follow autoplay toggle for next-verse behavior
@@ -599,22 +641,25 @@ export const useAudioPlayer = () => {
             try {
               const nextSurah = verse.surahNumber + 1;
               if (nextSurah <= 114) {
+                pausedRef.current = false;
+                setAudioState(prev => ({ ...prev, isPlaying: true, isLoading: true }));
                 const loaded = await loadSurah(nextSurah);
+                if (myToken !== playTokenRef.current) return;
                 if (loaded && loaded.verses.length > 0) {
                   // CRITICAL: Update allVerses BEFORE playing to avoid index -1 lookup
                   setAllVerses(loaded.verses);
                   allVersesRef.current = loaded.verses;
                   logger.debug('Updated allVerses to next surah in finish handler, length:', loaded.verses.length);
-                  await playVerse(loaded.verses[0]);
+                  await playVerse(loaded.verses[0], { keepPause: true });
                 } else {
-                  setAudioState(prev => ({ ...prev, isPlaying: false, currentVerse: null }));
+                  setAudioState(prev => ({ ...prev, isPlaying: false, isLoading: false, currentVerse: null }));
                 }
               } else {
                 setAudioState(prev => ({ ...prev, isPlaying: false, currentVerse: null }));
               }
             } catch (e) {
               console.error('Error loading next surah on finish:', e);
-              setAudioState(prev => ({ ...prev, isPlaying: false, currentVerse: null }));
+              setAudioState(prev => ({ ...prev, isPlaying: false, isLoading: false, currentVerse: null }));
             }
             return;
           }
@@ -647,6 +692,7 @@ export const useAudioPlayer = () => {
             failPlayback(verse);
             return;
           }
+          if (status.playing && !status.didJustFinish) pausedRef.current = false;
           // Play pressed on the lock screen during a pause between repeats: go on right away
           const gap = gapRef.current;
           if (gap && status.playing && !status.didJustFinish) {
@@ -654,8 +700,10 @@ export const useAudioPlayer = () => {
             gap.proceed();
             return;
           }
+          // Repeated end events would undo the loading state of what comes next
+          if (status.didJustFinish && finishHandled) return;
           const positionMillis = (status.currentTime || 0) * 1000;
-          const durationMillis = (status.duration || 0) * 1000;
+          durationMillis = (status.duration || 0) * 1000;
           positionListenersRef.current.forEach(listener => listener(verse.id, positionMillis));
           // Position ticks alone don't touch audioState (nothing reads it; see subscribeToPosition)
           setAudioState(prev => {
@@ -670,11 +718,11 @@ export const useAudioPlayer = () => {
             rearmPending = false;
             finishHandled = false;
             startedEarly = false;
+            logged = false;
           }
           if (status.didJustFinish) {
-            if (finishHandled) return;
             finishHandled = true;
-            logListen(verse.surahNumber, durationMillis / 1000);
+            logOnce();
             if (!startedEarly) handleFinished();
             return;
           }
@@ -695,14 +743,14 @@ export const useAudioPlayer = () => {
         setAudioState(prev => ({
           ...prev,
           currentVerse: verse,
-          isPlaying: true,
+          isPlaying: !pausedRef.current,
           isLoading: false,
         }));
 
         logger.debug(`Successfully loaded and playing verse: ${verse.id}`);
 
         // Start downloading whatever plays next while this verse plays
-        preloadUpcoming(verse);
+        if (!endsHere()) preloadUpcoming(verse);
       } finally {
         releasePrevious();
       }
@@ -778,6 +826,7 @@ export const useAudioPlayer = () => {
     }
     if (verse.surahNumber >= 114) return;
     const myToken = playTokenRef.current;
+    pausedRef.current = false;
     pendingSurahRef.current = verse.surahNumber + 1;
     loadSurah(verse.surahNumber + 1)
       .then(loaded => {
@@ -785,7 +834,7 @@ export const useAudioPlayer = () => {
         if (!loaded?.verses.length || myToken !== playTokenRef.current) return;
         setAllVerses(loaded.verses);
         allVersesRef.current = loaded.verses;
-        playVerse(loaded.verses[0]);
+        playVerse(loaded.verses[0], { keepPause: true });
       })
       .catch(() => { pendingSurahRef.current = null; });
   };
@@ -821,6 +870,7 @@ export const useAudioPlayer = () => {
         clearTimeout(gapRef.current.timer);
         gapRef.current.timer = null;
       }
+      pausedRef.current = true;
       soundRef.current?.pause();
       setAudioState(prev => ({ ...prev, isPlaying: false }));
     } catch (error) {
@@ -830,6 +880,7 @@ export const useAudioPlayer = () => {
 
   const resume = async () => {
     try {
+      pausedRef.current = false;
       if (gapRef.current) {
         gapRef.current.proceed();
         return;
@@ -845,6 +896,7 @@ export const useAudioPlayer = () => {
     try {
       // Invalidate current session to cancel pending timers/callbacks
       playTokenRef.current++;
+      pausedRef.current = false;
       endRepeat();
       const current = soundRef.current;
       if (current) {
@@ -876,7 +928,7 @@ export const useAudioPlayer = () => {
   };
 
   // A verse the user chose to play: inside the repeat range the session goes on from there, otherwise it ends
-  const playVerseFromUser = async (verse: VerseType) => {
+  const playVerseFromUser = async (verse: VerseType, options?: { single?: boolean }) => {
     const repeat = repeatRef.current;
     if (repeat) {
       const jump = verse.surahNumber === repeat.surah ? getJumpPosition(repeat.plan, repeat.position, verse.number) : null;
@@ -887,7 +939,7 @@ export const useAudioPlayer = () => {
         endRepeat();
       }
     }
-    await playVerse(verse);
+    await playVerse(verse, options);
   };
 
   // Verse play button: stops the verse if it's the one playing, otherwise plays it
@@ -898,7 +950,7 @@ export const useAudioPlayer = () => {
     if (isThisVersePlaying) {
       await stop();
     } else {
-      await playVerseFromUser(verse);
+      await playVerseFromUser(verse, { single: true });
     }
   };
 
@@ -953,7 +1005,7 @@ export const useAudioPlayer = () => {
       // Nothing loaded for this verse (its audio failed): try it again (a repeat session the same way)
       if (repeatRef.current) await playVerse(audioState.currentVerse);
       else await playFromVerse(audioState.currentVerse);
-    } else if (audioState.currentVerse) {
+    } else if (audioState.currentVerse || audioState.isLoading) {
       await resume();
     }
   };
@@ -975,6 +1027,7 @@ export const useAudioPlayer = () => {
    */
   const startRepeat = async (surahNumber: number, options: RepeatPlan) => {
     try {
+      pausedRef.current = false;
       // Ensure we have the correct surah verses loaded
       if (!allVersesRef.current.length || allVersesRef.current[0].surahNumber !== surahNumber) {
         pendingSurahRef.current = surahNumber;
@@ -1000,7 +1053,7 @@ export const useAudioPlayer = () => {
       clearGap();
       repeatRef.current = { surah: surahNumber, plan, position: getFirstRepeatPosition(plan) };
       publishRepeat();
-      await playVerse(startVerse);
+      await playVerse(startVerse, { keepPause: true });
     } catch (error) {
       console.error('Error starting verse repeat:', error);
     }
@@ -1089,13 +1142,17 @@ export const useAudioPlayer = () => {
     endRepeat();
     pageRef.current = pageNumber;
     pageStartMsRef.current = 0;
-    setAudioState(prev => ({ ...prev, isLoading: true, loadError: false, page: { number: pageNumber, verseKnown: false } }));
+    pausedRef.current = false;
+    setAudioState(prev => ({ ...prev, isPlaying: true, isLoading: true, loadError: false, page: { number: pageNumber, verseKnown: false } }));
     const releasePrevious = takeOverPrevious();
 
     try {
       const folder = reciter?.pageAudioFolder;
       const verses = await loadPageVerses(pageNumber);
-      if (myToken !== playTokenRef.current) return;
+      if (myToken !== playTokenRef.current) {
+        releasePrevious();
+        return;
+      }
       if (!folder || !verses.length) {
         // The reciter was changed to one without page files: nothing to read
         releasePrevious();
@@ -1114,15 +1171,18 @@ export const useAudioPlayer = () => {
       if (!player) {
         releasePrevious();
         if (failed) {
-          // Offline, but the page's verses are downloaded: read it verse by verse from those files instead
-          if (reciter && isPageDownloaded(reciter.id, pageNumber)) {
-            const surah = await loadSurah(verses[fromIndex].surahNumber);
+          // Offline, but the verses to read are downloaded: read them verse by verse from those files instead
+          const { surahNumber, number } = verses[fromIndex];
+          if (reciter) await loadOfflineAudio();
+          if (myToken !== playTokenRef.current) return;
+          if (reciter && hasPageSurahDownloaded(reciter.id, pageNumber, surahNumber, number)) {
+            const surah = await loadSurah(surahNumber);
             if (myToken !== playTokenRef.current) return;
             if (surah) {
               setAllVerses(surah.verses);
               allVersesRef.current = surah.verses;
             }
-            playVerse(verses[fromIndex]);
+            playVerse(verses[fromIndex], { keepPause: true });
             return;
           }
           failPlayback(verses[fromIndex]);
@@ -1159,7 +1219,10 @@ export const useAudioPlayer = () => {
         sharesPending.then(result => { shares = result; }).catch(() => { });
       }
       const startVerse = verses[startIndex];
-      player.play();
+      // The surah being read: one that ended on this page before the reading started doesn't count
+      const surahEndsOnPage = pageEndsSurah(pageNumber, verses[fromIndex]);
+      const meter = createListenMeter(logListen);
+      if (!pausedRef.current) player.play();
 
       soundRef.current = player;
       currentVerseRef.current = startVerse;
@@ -1172,7 +1235,7 @@ export const useAudioPlayer = () => {
         const mode = settingsRef.current.pagePlayMode;
         if (mode === 'loopPage') playPage(pageNumber);
         else if (mode === 'continue' && pageNumber < TOTAL_MUSHAF_PAGES) playPage(pageNumber + 1);
-        else if (mode === 'stopAtSurah' && !pageEndsSurah(pageNumber) && pageNumber < TOTAL_MUSHAF_PAGES) playPage(pageNumber + 1);
+        else if (mode === 'stopAtSurah' && !surahEndsOnPage && pageNumber < TOTAL_MUSHAF_PAGES) playPage(pageNumber + 1);
         else stop();
       };
       // Index of the verse read at the last status update, to notice a surah ending mid-page
@@ -1207,6 +1270,8 @@ export const useAudioPlayer = () => {
         const verseStart = starts ? starts[index] : 0;
         const verseEnd = starts ? (starts[index + 1] ?? pageDurationMillis) : pageDurationMillis;
         const verseKnown = !!starts;
+        if (status.playing) pausedRef.current = false;
+        meter.tick(verse.surahNumber, positionMillis, !!status.playing);
         // Stop at the end of the surah: one that ends mid-page ends when the next surah's first verse begins
         const previousVerse = verses[lastIndex];
         lastIndex = index;
@@ -1236,18 +1301,19 @@ export const useAudioPlayer = () => {
       });
       const commandSubscription = onLockScreenCommand(player, command => lockCommandRef.current(command));
       detachRef.current = () => {
+        meter.flush();
         statusSubscription.remove();
         commandSubscription.remove();
       };
 
       setAudioState(prev => {
         if (fromVerse) {
-          return { ...prev, currentVerse: startVerse, isPlaying: true, isLoading: false, page: { number: pageNumber, verseKnown: !!starts } };
+          return { ...prev, currentVerse: startVerse, isPlaying: !pausedRef.current, isLoading: false, page: { number: pageNumber, verseKnown: !!starts } };
         }
         return {
           ...prev,
           currentVerse: prev.page?.number === pageNumber && prev.currentVerse && verses.includes(prev.currentVerse) ? prev.currentVerse : firstVerse,
-          isPlaying: true,
+          isPlaying: !pausedRef.current,
           isLoading: false,
           page: prev.page?.number === pageNumber ? prev.page : { number: pageNumber, verseKnown: false },
         };
@@ -1255,7 +1321,7 @@ export const useAudioPlayer = () => {
 
       // Download the page that follows while this one plays
       const mode = settingsRef.current.pagePlayMode;
-      const pageFollows = mode === 'continue' || (mode === 'stopAtSurah' && !pageEndsSurah(pageNumber));
+      const pageFollows = mode === 'continue' || (mode === 'stopAtSurah' && !surahEndsOnPage);
       if (pageFollows && pageNumber < TOTAL_MUSHAF_PAGES) {
         preloadUri(getPageAudioUrl(pageNumber + 1, folder));
       }
@@ -1278,7 +1344,8 @@ export const useAudioPlayer = () => {
     endRepeat();
     const startPage = getPageForVerse(surahNumber, fromVerse) ?? 1;
     pageRef.current = startPage;
-    setAudioState(prev => ({ ...prev, isLoading: true, loadError: false, page: { number: startPage, verseKnown: false } }));
+    pausedRef.current = false;
+    setAudioState(prev => ({ ...prev, isPlaying: true, isLoading: true, loadError: false, page: { number: startPage, verseKnown: false } }));
     const releasePrevious = takeOverPrevious();
 
     try {
@@ -1306,7 +1373,7 @@ export const useAudioPlayer = () => {
         pageRef.current = null;
         setAllVerses(verses);
         allVersesRef.current = verses;
-        await playVerse(firstVerse);
+        await playVerse(firstVerse, { keepPause: true });
         return;
       }
 
@@ -1314,7 +1381,18 @@ export const useAudioPlayer = () => {
       const { player, failed } = await loadLongFile(uri, myToken);
       if (!player) {
         releasePrevious();
-        if (failed) failPlayback(firstVerse);
+        if (!failed) return;
+        // Offline, but the verse is downloaded: read the surah verse by verse from those files instead
+        if (reciter) await loadOfflineAudio();
+        if (myToken !== playTokenRef.current) return;
+        if (reciter && getDownloadedFiles(reciter.id).has(verseFileId(surahNumber, firstVerse.number))) {
+          pageRef.current = null;
+          setAllVerses(verses);
+          allVersesRef.current = verses;
+          await playVerse(firstVerse, { keepPause: true });
+          return;
+        }
+        failPlayback(firstVerse);
         return;
       }
 
@@ -1345,7 +1423,8 @@ export const useAudioPlayer = () => {
         releasePrevious();
         return;
       }
-      player.play();
+      if (!pausedRef.current) player.play();
+      const meter = createListenMeter(logListen);
       soundRef.current = player;
       currentVerseRef.current = firstVerse;
       setSound(player);
@@ -1361,7 +1440,7 @@ export const useAudioPlayer = () => {
         }
         surahEndHandled = false;
         seekTo(timings.starts[pageFirstVerse - 1] ?? 0).then(() => {
-          if (myToken === playTokenRef.current) player.play();
+          if (myToken === playTokenRef.current && !pausedRef.current) player.play();
         });
       };
 
@@ -1400,6 +1479,8 @@ export const useAudioPlayer = () => {
           pendingSeek = null;
         }
 
+        if (status.playing) pausedRef.current = false;
+        meter.tick(surahNumber, positionMillis, !!status.playing);
         const index = getPageVerseIndex(timings.starts, positionMillis);
         const verse = verses[index];
         const versePage = getPageForVerse(surahNumber, verse.number) ?? page;
@@ -1438,6 +1519,7 @@ export const useAudioPlayer = () => {
       });
       const commandSubscription = onLockScreenCommand(player, command => lockCommandRef.current(command));
       detachRef.current = () => {
+        meter.flush();
         statusSubscription.remove();
         commandSubscription.remove();
       };
@@ -1445,7 +1527,7 @@ export const useAudioPlayer = () => {
       setAudioState(prev => ({
         ...prev,
         currentVerse: firstVerse,
-        isPlaying: true,
+        isPlaying: !pausedRef.current,
         isLoading: false,
         page: { number: startPage, verseKnown: true },
       }));
@@ -1460,7 +1542,9 @@ export const useAudioPlayer = () => {
   const playPreviewWithReciter = async (verse: VerseType, reciterId: string) => {
     try {
       // Stop any current audio
-      await stop();
+      stop();
+      // Another preview, a verse or a stop takes a newer token; this one then gives up
+      const myToken = ++playTokenRef.current;
 
       const reciter = availableReciters.find(r => r.id === reciterId);
       if (!reciter) {
@@ -1473,10 +1557,12 @@ export const useAudioPlayer = () => {
       // Check if audio file exists
       try {
         const response = await fetch(audioUri, { method: 'HEAD' });
+        if (myToken !== playTokenRef.current) return;
         if (!response.ok) {
           throw new Error(`Audio file not found: ${audioUri}`);
         }
       } catch (error) {
+        if (myToken !== playTokenRef.current) return;
         logger.debug(`Preview audio file not available: ${audioUri}. Using simulation mode.`);
         // Show preview as playing but with simulation
         setAudioState(prev => ({
@@ -1487,7 +1573,8 @@ export const useAudioPlayer = () => {
         }));
 
         // Simulate playback duration (3 seconds for preview)
-        setTimeout(async () => {
+        setTimeout(() => {
+          if (myToken !== playTokenRef.current) return;
           setAudioState(prev => ({
             ...prev,
             isPlaying: false,
@@ -1497,23 +1584,28 @@ export const useAudioPlayer = () => {
         return;
       }
 
-      setAudioState(prev => ({ ...prev, isLoading: true, currentVerse: verse }));
+      setAudioState(prev => ({ ...prev, isPlaying: true, isLoading: true, currentVerse: verse }));
 
       // Create and play the preview sound
       const previewSound = await createSoundWithTimeout(audioUri, settings.playbackRate);
-      previewSound.play();
+      if (myToken !== playTokenRef.current) {
+        releasePlayer(previewSound);
+        return;
+      }
+      if (!pausedRef.current) previewSound.play();
 
       soundRef.current = previewSound;
       setSound(previewSound);
       setAudioState(prev => ({
         ...prev,
-        isPlaying: true,
+        isPlaying: !pausedRef.current,
         isLoading: false,
         currentVerse: verse,
       }));
 
       // Set up playback status update for preview
       const previewSubscription = onStatus(previewSound, (status) => {
+        if (myToken !== playTokenRef.current) return;
         if (status.didJustFinish) {
           previewSubscription.remove();
           detachRef.current = null;
