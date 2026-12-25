@@ -44,6 +44,14 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             borderTopWidth: 1,
             borderTopColor: theme.border,
         },
+        liveNotice: {
+            gap: SPACING.sm,
+            marginTop: SPACING.md,
+        },
+        liveNoticeArabic: {
+            textAlign: 'right',
+            writingDirection: 'rtl',
+        },
         // "Flawless, moving on" with the button that stays on this verse
         autoNotice: {
             ...common.rowBetween,

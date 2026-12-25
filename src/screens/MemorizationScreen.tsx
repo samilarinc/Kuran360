@@ -418,6 +418,13 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                             <ModernSwitch value={liveMode} onValueChange={toggleLiveMode} theme={theme} accessibilityLabel={t('memorization.liveSwitch')} />
                         </View>
                     )}
+                    {/* The model's licence wants this shown before first use, in Arabic too */}
+                    {liveMode && (
+                        <View style={styles.liveNotice}>
+                            <Text style={common.text}>{t('memorization.liveNotice')}</Text>
+                            <Text style={[common.text, styles.liveNoticeArabic]}>{t('memorization.liveNoticeArabic')}</Text>
+                        </View>
+                    )}
                 </>
             )}
         </View>

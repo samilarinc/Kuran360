@@ -1,17 +1,18 @@
 import { Platform } from 'react-native';
-import type { LiveRecitationEvent } from '@/utils/liveRecitation';
+import type { SurahSounds } from '@/utils/liveRecitation';
+import type { HeardSound } from '@/utils/phonemeAligner';
 
 /**
- * Live recitation following (web only): streams the microphone to the Tilawa engine in public/workers/tilawa-worker.js,
- * which reports word by word where the reciter is and what they got wrong. The engine stays loaded across screen visits.
+ * Live recitation following (web only): streams the microphone to the Quran Muaalem model in
+ * public/workers/muaalem-worker.js, which writes down the sounds it hears. The engine stays loaded across screen visits.
  */
 
-export const LIVE_MODEL_MB = 79;
+export const LIVE_MODEL_MB = 122;
 export const isLiveRecitationSupported = Platform.OS === 'web';
 
-const MODEL_CACHE = 'tilawa-models-v3';
-/** Model, word verifier and reference text. */
-const MODEL_FILE_COUNT = 3;
+const MODEL_CACHE = 'muaalem-v1';
+/** The model and its audio front end. */
+const MODEL_FILE_COUNT = 2;
 /** Samples sent to the worker at once: about a tenth of a second. */
 const CHUNK_SAMPLES = 4800;
 
@@ -28,8 +29,7 @@ export const isLiveModelDownloaded = async (): Promise<boolean> => {
 };
 
 interface Listener {
-    onStarted: (verses: Record<number, string[]>) => void;
-    onEvent: (event: LiveRecitationEvent) => void;
+    onSounds: (sounds: HeardSound[]) => void;
     onError: (error: Error) => void;
 }
 
@@ -53,8 +53,8 @@ const fail = (error: Error) => {
 
 const getWorker = () => {
     if (worker) return worker;
-    // The CDN keeps workers for hours: raise the version here and in the worker's import with every change
-    worker = new g.Worker('/workers/tilawa-worker.js?v=2.5.1-2', { type: 'module' });
+    // The CDN keeps workers for hours: raise the version with every change
+    worker = new g.Worker('/workers/muaalem-worker.js?v=1');
     worker.onerror = (event: any) => fail(new Error(event?.message || 'Worker error'));
     worker.onmessage = ({ data }: any) => {
         if (data.type === 'progress') loading?.onProgress(data.fraction);
@@ -64,8 +64,7 @@ const getWorker = () => {
         } else if (data.type === 'error') fail(new Error(data.message));
         // Messages of a session that was cancelled are dropped
         else if (data.id !== sessionId) return;
-        else if (data.type === 'started') listener?.onStarted(data.verses);
-        else if (data.type === 'event') listener?.onEvent(data.event);
+        else if (data.type === 'sounds') listener?.onSounds(data.sounds);
         else if (data.type === 'ended') {
             ended?.();
             ended = null;
@@ -129,11 +128,15 @@ const openMicrophone = async (onAudio: (samples: Float32Array, sampleRate: numbe
     };
 };
 
-/** Starts following a recitation of the given verses; rejects if the microphone can't be opened. */
-export const startLiveSession = async (
-    passage: { surah: number; fromVerse: number; toVerse: number },
-    callbacks: Listener,
-): Promise<LiveSession> => {
+/** How the surah's words sound (scripts/build_phonemes.py). */
+export const loadSurahSounds = async (surah: number): Promise<SurahSounds> => {
+    const response = await fetch(`/phonemes/${surah}.json`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+};
+
+/** Starts listening; rejects if the microphone can't be opened. */
+export const startLiveSession = async (callbacks: Listener): Promise<LiveSession> => {
     const id = ++sessionId;
     const send = (message: object, transfer?: any[]) => {
         if (id === sessionId) worker?.postMessage({ ...message, id }, transfer);
@@ -141,7 +144,7 @@ export const startLiveSession = async (
     const closeMicrophone = await openMicrophone((samples, sampleRate) => send({ type: 'audio', samples, sampleRate }, [samples.buffer]));
     listener = callbacks;
     getWorker();
-    send({ type: 'start', ...passage });
+    send({ type: 'start' });
     return {
         stop: () => {
             closeMicrophone();

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { loadSurah } from '@/data/quranData';
-import { isLiveModelDownloaded, loadLiveEngine, LiveSession, startLiveSession } from '@/services/liveRecitationEngine';
+import { isLiveModelDownloaded, loadLiveEngine, LiveSession, loadSurahSounds, startLiveSession } from '@/services/liveRecitationEngine';
 import { getWordSegments } from '@/utils/arabicText';
 import { LiveRecitation } from '@/utils/liveRecitation';
+import type { HeardSound } from '@/utils/phonemeAligner';
 
 /** Time after the passage's last word before listening stops by itself, so the word can be finished. */
 const END_DELAY_MS = 2000;
@@ -28,6 +29,8 @@ export const useLiveRecitation = (handlers: LiveRecitationHandlers) => {
     handlersRef.current = handlers;
     const sessionRef = useRef<LiveSession | null>(null);
     const recitationRef = useRef<LiveRecitation | null>(null);
+    /** Sounds that came before the reference was loaded. */
+    const heardRef = useRef<HeardSound[]>([]);
     const endTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const startingRef = useRef(false);
     const unmountedRef = useRef(false);
@@ -78,34 +81,32 @@ export const useLiveRecitation = (handlers: LiveRecitationHandlers) => {
     const start = useCallback(async (surah: number, fromVerse: number, toVerse: number) => {
         if (startingRef.current || sessionRef.current) return;
         startingRef.current = true;
+        const fail = (failed: LiveSession | null, e: Error) => {
+            failed?.cancel();
+            sessionRef.current = null;
+            clearEndTimer();
+            setPhase('idle');
+            setError(t('verseFinder.errors.recognition', { message: e.message }));
+        };
         setError(null);
         recitationRef.current = null;
+        heardRef.current = [];
+        // Loaded while the microphone opens: Safari only lets the tap itself start audio
+        const reference = Promise.all([loadSurahSounds(surah), loadSurah(surah)]);
+        reference.catch(() => { });
         let session: LiveSession;
         try {
-            session = await startLiveSession({ surah, fromVerse, toVerse }, {
-                onStarted: async reference => {
-                    const verses = (await loadSurah(surah))?.verses ?? [];
-                    const displayed: Record<number, string[]> = {};
-                    for (let verse = fromVerse; verse <= toVerse; verse++) {
-                        displayed[verse] = verses[verse - 1] ? getWordSegments(verses[verse - 1]).map(segment => segment.arabic) : [];
-                    }
-                    recitationRef.current = new LiveRecitation(surah, fromVerse, toVerse, reference, displayed);
-                },
-                onEvent: event => {
+            session = await startLiveSession({
+                onSounds: sounds => {
+                    heardRef.current.push(...sounds);
                     const recitation = recitationRef.current;
                     if (!recitation) return;
-                    recitation.apply(event);
+                    recitation.push(heardRef.current.splice(0));
                     if (!sessionRef.current) return;
                     handlersRef.current.onUpdate(recitation);
                     if (recitation.completed && !endTimerRef.current) endTimerRef.current = setTimeout(stop, END_DELAY_MS);
                 },
-                onError: e => {
-                    sessionRef.current?.cancel();
-                    sessionRef.current = null;
-                    clearEndTimer();
-                    setPhase('idle');
-                    setError(t('verseFinder.errors.recognition', { message: e.message }));
-                },
+                onError: e => fail(sessionRef.current, e),
             });
         } catch {
             if (!unmountedRef.current) setError(t('verseFinder.errors.microphone'));
@@ -119,6 +120,18 @@ export const useLiveRecitation = (handlers: LiveRecitationHandlers) => {
         }
         sessionRef.current = session;
         setPhase('listening');
+        try {
+            const [sounds, data] = await reference;
+            if (sessionRef.current !== session) return;
+            const displayed: Record<number, string[]> = {};
+            for (let verse = fromVerse; verse <= toVerse; verse++) {
+                const text = data?.verses[verse - 1];
+                displayed[verse] = text ? getWordSegments(text).map(segment => segment.arabic) : [];
+            }
+            recitationRef.current = new LiveRecitation(fromVerse, toVerse, sounds, displayed);
+        } catch (e: any) {
+            fail(session, e);
+        }
     }, [stop, t]);
 
     return { phase, downloaded, progress, error, download, start, stop };

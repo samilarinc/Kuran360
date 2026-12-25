@@ -1873,7 +1873,8 @@
     ],
     "creditsSectionTitle": "Models Used",
     "creditsSectionBullets": [
-      "Live Tracking · Tilawa v3 by yazinsai (github.com/yazinsai/tilawa). License: MIT. Quran text: Tanzil Project (tanzil.net), CC BY 3.0.",
+      "Live Tracking · Quran Muaalem FastConformer by obadx (huggingface.co/obadx/muaalem-fastconformer-base-v1). License: Quran Muaalem License (QML) 1.0. Runtime: LiteRT.js by Google (Apache 2.0). Pronunciations: quran-transcript by obadx (MIT).",
+      "This Quranic Teacher is an artificial-intelligence model that may make mistakes. It is intended for assistance only and must not be relied upon. It is not a replacement for a proficient, authorized teacher, because the Quran is only received through oral transmission (mushafahah). هذا المعلّم القرآني نموذج ذكاء اصطناعي قد يخطئ؛ فهو للإعانة فقط ولا يُعتمد عليه، وليس بديلاً عن معلّمٍ مُتقِنٍ مُجاز؛ لأنّ القرآن لا يُؤخذ إلا بالمشافهة.",
       "Verse Shazam · FastConformer: \"fastconformer-quran-ar\" by mohammed (huggingface.co/mohammed/fastconformer-quran-ar). Based on NVIDIA NeMo FastConformer, trained on tarteel-ai/everyayah. License: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Used without modification.",
       "Tajweed data: cpfair/quran-tajweed (github.com/cpfair/quran-tajweed). License: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Adapted to the app's Arabic spelling, with the rules merged into color groups.",
       "Verse timings in the surah recordings: VerseByVerseQuran.com (versebyversequran.com), via EveryAyah. License: versebyversequran.com/site/license"
@@ -1885,6 +1886,7 @@
       {
         "date": "December 26, 2026",
         "bullets": [
+          "Live Tracking uses a new model that catches misread letters, vowels and words far better",
           "You can rate a fountain's women's section separately",
           "You can choose how far counts as nearby in the ablution fountain finder",
           "The ablution fountain finder now shows every fountain, even without the location permission",
@@ -3060,6 +3062,8 @@
     "autoAdvance": "Flawless! Moving to the next verse…",
     "autoFinish": "Flawless! Preparing the summary…",
     "liveSwitch": "Live Tracking (Beta)",
+    "liveNotice": "This Quranic Teacher is an artificial-intelligence model that may make mistakes. It is intended for assistance only and must not be relied upon. It is not a replacement for a proficient, authorized teacher, because the Quran is only received through oral transmission (mushafahah).",
+    "liveNoticeArabic": "هذا المعلّم القرآني نموذج ذكاء اصطناعي قد يخطئ؛ فهو للإعانة فقط ولا يُعتمد عليه، وليس بديلاً عن معلّمٍ مُتقِنٍ مُجاز؛ لأنّ القرآن لا يُؤخذ إلا بالمشافهة.",
     "liveTapToStart": "Tap the microphone and start reciting.",
     "liveListening": "Listening… Tap the microphone when you're done.",
     "autoAdvanceSwitch": "Auto-advance",

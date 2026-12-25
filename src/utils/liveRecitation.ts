@@ -1,33 +1,18 @@
 /**
- * Turns the events of the live recitation engine (public/workers/tilawa-worker.js) into the state of each displayed
- * word. The engine counts the words of its own reference text; the app splits verses differently (see
- * getWordSegments), so both are laid over each other by their consonant skeletons.
+ * Follows a recitation of several verses from the sounds the model hears: PhonemeAligner lays them over the words of
+ * the reference (public/phonemes), and each of those is judged here. The app splits verses differently (see
+ * getWordSegments), so its words are laid over the reference's by their consonant skeletons.
  */
 
+import { AlignedWord, HeardSound, PhonemeAligner } from '@/utils/phonemeAligner';
 import { toSkeleton } from '@/utils/verseMatcher';
 import type { RecitationResult, WordStatus } from '@/utils/recitationCheck';
 
-export interface EngineWordRef {
-    surah: number;
-    ayah: number;
-    word: number;
+export interface SurahSounds {
+    /** "Eûzü" and besmele: often read first, never judged. */
+    intro: string[];
+    verses: { words: string[]; sounds: string[] }[];
 }
-
-export type LiveRecitationEvent =
-    | {
-        type: 'position';
-        state: 'acquiring' | 'locked' | 'ambiguous' | 'lost';
-        observed: { word: EngineWordRef; span: { start: EngineWordRef; end: EngineWordRef } }[];
-        /** Words shown as read earlier that turned out to be read somewhere else. */
-        withdrawn?: EngineWordRef[];
-    }
-    | {
-        type: 'checker';
-        id: string;
-        state: 'suspected' | 'confirmed' | 'resolved' | 'uncertain';
-        errorClass: string;
-        location: EngineWordRef;
-    };
 
 // The two texts write some long vowels differently (إبراهيم / إبرٰهـم)
 const skeletonLength = (word: string) => toSkeleton(word).replace(/ي/g, '').length;
@@ -59,80 +44,89 @@ export const mapReferenceWords = (reference: string[], displayed: string[]): num
 
 const SEVERITY: Record<WordStatus, number> = { ok: 0, unread: 1, missed: 2, wrong: 3 };
 
+/** One wrong vowel costs 0.8. */
+const WRONG_ERRORS = 0.7;
+/** Sounds to hear past a word before it is called wrong or skipped: what follows can still change the reading. */
+const SETTLE_SOUNDS = 5;
+/** Words of "Eûzü". */
+const ISTIADHA_WORDS = 5;
+
 export class LiveRecitation {
-    private heard = new Set<string>();
-    private issues = new Map<string, { status: WordStatus; key: string }>();
+    private aligner: PhonemeAligner;
     private wordMaps: Record<number, number[][]> = {};
+    private readings = new Map<number, AlignedWord>();
+    /** Verse and word (both from 1) of every aligned word; null for the introduction. */
+    private places: ({ verse: number; word: number } | null)[];
+    private firstIndex: Record<number, number> = {};
     /** Where the reciter is now. */
     current: { verse: number; word: number } | null = null;
 
-    /** `reference` and `displayed` hold the words of every verse from `fromVerse` to `toVerse`. */
+    /** `displayed` holds the app's words of every verse from `fromVerse` to `toVerse`. */
     constructor(
-        private surah: number,
         private fromVerse: number,
         private toVerse: number,
-        private reference: Record<number, string[]>,
+        reference: SurahSounds,
         private displayed: Record<number, string[]>,
     ) {
+        const { intro } = reference;
+        const sounds = [...intro];
+        this.places = intro.map(() => null);
         for (let verse = fromVerse; verse <= toVerse; verse++) {
-            this.wordMaps[verse] = mapReferenceWords(reference[verse] ?? [], displayed[verse] ?? []);
+            const { words, sounds: forms } = reference.verses[verse - 1];
+            this.firstIndex[verse] = sounds.length;
+            forms.forEach((form, i) => {
+                sounds.push(form);
+                this.places.push({ verse, word: i + 1 });
+            });
+            this.wordMaps[verse] = mapReferenceWords(words, displayed[verse] ?? []);
         }
+        this.aligner = new PhonemeAligner(sounds, [0, Math.min(ISTIADHA_WORDS, intro.length), intro.length]);
     }
 
-    apply(event: LiveRecitationEvent) {
-        if (event.type === 'checker') {
-            const { id, state, errorClass, location } = event;
-            if (location.surah !== this.surah) return;
-            // Only confirmed ones: suspicions, even of words read on past, are often taken back
-            if (state === 'confirmed') {
-                const skipped = errorClass === 'omitted_word' || errorClass === 'skipped_passage';
-                this.issues.set(id, { status: skipped ? 'missed' : 'wrong', key: `${location.ayah}:${location.word}` });
-            } else if (state !== 'suspected') {
-                this.issues.delete(id);
-            }
-            return;
-        }
-        event.withdrawn?.forEach(({ ayah, word }) => this.heard.delete(`${ayah}:${word}`));
-        const place = event.observed[0];
-        if (event.state !== 'locked' || !place || place.word.surah !== this.surah) return;
-        const { start } = place.span;
-        const from = start.surah === this.surah ? start : { ayah: 1, word: 1 };
-        for (let verse = Math.max(from.ayah, this.fromVerse); verse <= Math.min(place.word.ayah, this.toVerse); verse++) {
-            const first = verse === from.ayah ? from.word : 1;
-            const last = verse === place.word.ayah ? place.word.word : this.reference[verse].length;
-            for (let word = first; word <= last; word++) this.heard.add(`${verse}:${word}`);
-        }
-        // Reading on past the passage leaves the place at its end
-        if (place.word.ayah > this.toVerse) this.current = { verse: this.toVerse, word: this.reference[this.toVerse].length };
-        else if (place.word.ayah >= this.fromVerse) this.current = { verse: place.word.ayah, word: place.word.word };
+    push(sounds: HeardSound[]) {
+        this.aligner.push(sounds);
+        const { words, current } = this.aligner.getWords();
+        this.readings = words;
+        this.current = current === null ? null : this.places[current];
+    }
+
+    /** The word's reading; mostly unheard ones count as skipped, a neighbour's sound may have landed on them. */
+    private read(index: number): AlignedWord | undefined {
+        const reading = this.readings.get(index);
+        return reading && !reading.partial && reading.heard > reading.missing ? reading : undefined;
     }
 
     /** The last word of the passage was heard. */
     get completed(): boolean {
-        return this.heard.has(`${this.toVerse}:${this.reference[this.toVerse]?.length}`);
+        return !!this.read(this.places.length - 1);
     }
 
     /** Verses with at least one word heard, plus the ones skipped before them. */
     get reachedVerses(): number[] {
-        const last = Math.max(0, ...Array.from(this.heard, key => Number(key.split(':')[0])));
+        let last = 0;
+        this.places.forEach((place, index) => {
+            if (place && this.read(index)) last = place.verse;
+        });
         return Array.from({ length: Math.max(0, last - this.fromVerse + 1) }, (_, i) => this.fromVerse + i);
     }
 
     /** The verse's displayed words; `final` counts what wasn't read as skipped. */
     getResult(verse: number, final: boolean): RecitationResult {
-        const issueOf = new Map<string, WordStatus>();
-        for (const { key, status } of this.issues.values()) {
-            if (issueOf.get(key) !== 'wrong') issueOf.set(key, status);
-        }
+        const settledBefore = this.aligner.heardCount - (final ? 0 : SETTLE_SOUNDS);
+        let passed = -1;
+        this.readings.forEach((reading, index) => {
+            if (index > passed && !reading.partial && reading.end < settledBefore) passed = index;
+        });
         const statuses: (WordStatus | undefined)[] = [];
         this.wordMaps[verse].forEach((covered, i) => {
-            const key = `${verse}:${i + 1}`;
-            const passed = this.current !== null
-                && (verse < this.current.verse || (verse === this.current.verse && i + 1 < this.current.word));
-            const status = issueOf.get(key) ?? (this.heard.has(key) ? 'ok' : final || passed ? 'missed' : 'unread');
-            for (const index of covered) {
-                const previous = statuses[index];
-                if (!previous || SEVERITY[status] > SEVERITY[previous]) statuses[index] = status;
+            const index = this.firstIndex[verse] + i;
+            const reading = this.read(index);
+            const status: WordStatus = !reading
+                ? final || index < passed ? 'missed' : 'unread'
+                : reading.errors >= WRONG_ERRORS && reading.end < settledBefore ? 'wrong' : 'ok';
+            for (const at of covered) {
+                const previous = statuses[at];
+                if (!previous || SEVERITY[status] > SEVERITY[previous]) statuses[at] = status;
             }
         });
         const words = this.displayed[verse].map((text, i) => ({ text, status: statuses[i] ?? ('ok' as const) }));
