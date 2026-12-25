@@ -45,6 +45,7 @@ describe('the turn of the year', () => {
     });
 
     it('fetches again once the cached year is over', async () => {
+        jest.setSystemTime(new Date(2026, 9, 1));
         const fetchMock = jest.fn(async () => ({ ok: true, json: async () => yearFile(new Date().getFullYear()) }));
         global.fetch = fetchMock as unknown as typeof fetch;
         const { fetchPrayerTimes, findPrayerLocation, dataYear } = load();
@@ -67,6 +68,48 @@ describe('the turn of the year', () => {
             expect(days.at(-1).date).toBe('2027-01-31');
             expect(days.at(-1).info).toMatch(/^\d+ Şaban 1448$/);
         });
+});
+
+describe('the year folders', () => {
+    /** The server: each folder's year, everything else missing */
+    const serve = (folders: Record<string, number>) => {
+        global.fetch = jest.fn(async (url: string) => {
+            const year = folders[url.split('/').at(-2)!];
+            return { ok: !!year, status: 404, json: async () => yearFile(year).map(row => ({ ...row, ogle: `13:${year % 100}` })) };
+        }) as unknown as typeof fetch;
+    };
+    const noon = async (date: Date) => {
+        const { fetchPrayerTimes, findPrayerDay, findPrayerLocation } = load();
+        return findPrayerDay(await fetchPrayerTimes(findPrayerLocation()), date)?.ogle;
+    };
+
+    it('brings next year\'s real times along in December', async () => {
+        serve({ '2025_ezan': 2026, '2027_ezan': 2027 });
+        expect(await noon(new Date(2026, 11, 31))).toBe('13:26');
+        expect(await noon(new Date(2027, 0, 1))).toBe('13:27');
+        expect(await noon(new Date(2027, 5, 1))).toBe('13:27');
+    });
+
+    it('reads the stored next year when the new year starts offline', async () => {
+        serve({ '2025_ezan': 2026, '2027_ezan': 2027 });
+        const storage = require('@react-native-async-storage/async-storage');
+        await noon(new Date());
+        const stored = storage.setItem.mock.calls.at(-1)[1];
+        jest.resetModules();
+        jest.setSystemTime(new Date(2027, 0, 1, 9, 0));
+        global.fetch = jest.fn(async () => { throw new Error('offline'); }) as unknown as typeof fetch;
+        require('@react-native-async-storage/async-storage').getItem.mockImplementation(async () => stored);
+        const { fetchPrayerTimes, findPrayerLocation, dataYear } = load();
+        const times = await fetchPrayerTimes(findPrayerLocation());
+        expect(dataYear(times)).toBe(2027);
+        expect(times).toHaveLength(365);
+    });
+
+    it('falls back to the running year\'s folder', async () => {
+        jest.setSystemTime(new Date(2027, 0, 1, 9, 0));
+        serve({ '2025_ezan': 2027 });
+        expect(await noon(new Date())).toBe('13:27');
+    });
 });
 
 describe('next year\'s data published early', () => {
