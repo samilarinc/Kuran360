@@ -1,5 +1,14 @@
 import { Verse, WordTranslation } from '@/types';
 
+// Two particles in a row that the word-by-word list skips: they come out of the source text as one piece
+const PARTICLE_PAIRS = new Map([
+    'لِمَا بَيْنَ', 'مِنْ عِنْدِ', 'اِلَّٓا اَنْ', 'مَا لَمْ', 'الَّذٖينَ مِنْ', 'وَلَا فِي', 'الَّذٖينَ فٖي',
+    'بِهٖ مِنْ', 'فَمِنْ مَا', 'اِذْ لَمْ', 'كَانَ عَلٰى', 'مِنْ بَيْنِ', 'قُرْبٰى مِنْ', 'مِنْ بَعْدِ',
+    'وَمَا كَانُوا', 'كَانُوا لَا', 'عَلٰى مَٓا', 'اِلٰى مَا', 'عَلٰى مَا', 'عَنِ الَّذٖٓي', 'عَلٰٓى اَنْ',
+    'الَّذٖي لَمْ', 'مَنْ كَانَ', 'مَا قَدْ', 'اَنْ لَا', 'اِلٰٓى اَنْ', 'اَنْ لَنْ', 'اَنْ لَمْ',
+].map(pair => [pair.replace(' ', ''), pair]));
+const splitPair = (text: string) => PARTICLE_PAIRS.get(text) ?? text;
+
 /**
  * The source `arabic_text` has no spaces between words, and the word-by-word list skips
  * particles like اَلَمْ, لَا, مِنْ: their meaning is folded into the next word's translation
@@ -14,11 +23,11 @@ export const getWordSegments = (verse: Pick<Verse, 'arabicText' | 'wordTranslati
         if (!word.arabic) continue;
         const index = text.indexOf(word.arabic, pos);
         if (index < 0) continue;
-        const skipped = text.slice(pos, index).trim();
+        const skipped = splitPair(text.slice(pos, index).trim());
         segments.push({ ...word, arabic: skipped ? `${skipped} ${word.arabic}` : word.arabic });
         pos = index + word.arabic.length;
     }
-    const rest = text.slice(pos).trim();
+    const rest = splitPair(text.slice(pos).trim());
     if (rest) segments.push({ arabic: rest, translation: '' });
     return segments;
 };
