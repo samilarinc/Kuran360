@@ -1879,6 +1879,13 @@
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
       {
+        "date": "26 Aralık 2026",
+        "bullets": [
+          "Şadırvan Bul'da artık bütün şadırvanlar görünüyor, konum izni vermeden de bakabilirsin",
+          "Şadırvanları arayabilir, sıcak su, kadınlar bölümü, kapalı alan, havlu ve puana göre süzebilirsin"
+        ]
+      },
+      {
         "date": "25 Aralık 2026",
         "bullets": [
           "Scheherazade New ve Lateef yazı tiplerinin adı Kuran360 Nesih ve Kuran360 Lahor oldu",
@@ -3707,7 +3714,7 @@
     "list": "Liste",
     "map": "Harita",
     "add": "Şadırvan ekle",
-    "empty": "Yakında kayıtlı şadırvan yok",
+    "empty": "Henüz kayıtlı şadırvan yok",
     "locationDenied": "Konum izni verilmedi",
     "loadError": "Şadırvanlar yüklenemedi",
     "retry": "Tekrar dene",
@@ -3755,7 +3762,26 @@
     "tooSoonError": "Biraz bekleyip tekrar dene",
     "menuTitle": "Bu şadırvan",
     "menuMessage": "Uygunsuz içeriği bize bildirebilir veya ekleyen kişinin şadırvanlarını artık görmemek için engelleyebilirsin.",
-    "blockCreator": "Ekleyen kişiyi engelle"
+    "blockCreator": "Ekleyen kişiyi engelle",
+    "near": "Yakında",
+    "far": "Daha Uzakta",
+    "search": "Şadırvan veya cami ara",
+    "clearSearch": "Aramayı Temizle",
+    "noMatch": "Uyan şadırvan yok",
+    "clearFilters": "Filtreleri Temizle",
+    "showAll": "Hepsini Göster",
+    "filters": {
+      "hotWater": "Sıcak Su",
+      "women": "Kadınlar Bölümü",
+      "indoor": "Kapalı Alan",
+      "towel": "Peçete/Havlu",
+      "goodRating": "4 ve Üstü"
+    },
+    "sort": {
+      "distance": "Yakından Uzağa",
+      "rating": "Puana Göre",
+      "name": "İsme Göre"
+    }
   },
   "mosqueReviews": {
     "title": "Cami Değerlendir",

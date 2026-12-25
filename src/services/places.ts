@@ -94,8 +94,8 @@ export const fetchMosqueByOsmId = async (osmId: string): Promise<(LinkedMosque &
 export const directionsUrl = (point: { lat: number; lng: number }) =>
     `https://www.google.com/maps/dir/?api=1&destination=${point.lat},${point.lng}`;
 
-/** "350 m" or "2,4 km" */
+/** "350 m", "2,4 km" or "412 km" */
 export const formatDistance = (meters: number, locale: string) =>
     meters < 1000
         ? `${Math.round(meters / 10) * 10} m`
-        : `${(meters / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} km`;
+        : `${(meters / 1000).toLocaleString(locale, { maximumFractionDigits: meters < 10_000 ? 1 : 0 })} km`;

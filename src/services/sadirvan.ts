@@ -24,7 +24,7 @@ const COLLECTION = 'sadirvans';
 const QUOTA_COLLECTION = 'sadirvanQuota';
 
 export const MAX_NAME_LENGTH = 80;
-/** Nearby şadırvans are listed within this radius */
+/** Şadırvans within this radius count as nearby */
 export const NEARBY_RADIUS_M = 10_000;
 /** Closer than this to an existing one, a new şadırvan is probably the same */
 export const DUPLICATE_RADIUS_M = 40;
@@ -77,6 +77,17 @@ const fetchRange = async (start: string, end: string) => {
         from = startAfter(docs[docs.length - 1]);
     }
     return found;
+};
+
+/** Every şadırvan, however far. Past the page limit the ones around the point are added, so those are never missing. */
+export const fetchAllSadirvans = async (here: { lat: number; lng: number } | null): Promise<(Sadirvan & { distanceM: number | null })[]> => {
+    const all = (await fetchRange('0', '~')).map(({ id, data }) => {
+        const sadirvan = toSadirvan(id, data);
+        return { ...sadirvan, distanceM: here && distanceM(here, sadirvan) };
+    });
+    if (!here || all.length < NEARBY_PAGE * NEARBY_MAX_PAGES) return all;
+    const known = new Set(all.map(item => item.id));
+    return [...all, ...(await fetchNearby(here)).filter(item => !known.has(item.id))];
 };
 
 /** Şadırvans within radiusM of the point, nearest first */
