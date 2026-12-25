@@ -1881,6 +1881,7 @@
       {
         "date": "26 Aralık 2026",
         "bullets": [
+          "Şadırvanların kadınlar bölümüne ayrı puan verebilirsin",
           "Şadırvan Bul'da artık bütün şadırvanlar görünüyor, konum izni vermeden de bakabilirsin",
           "Şadırvanları arayabilir, sıcak su, kadınlar bölümü, kapalı alan, havlu ve puana göre süzebilirsin"
         ]
@@ -3724,7 +3725,9 @@
     "ratingCount": "{{count}} değerlendirme",
     "criteria": {
       "cleanliness": "Temizlik",
-      "comfort": "Abdest rahatlığı"
+      "comfort": "Abdest rahatlığı",
+      "womenCleanliness": "Kadınlar bölümünün temizliği",
+      "womenComfort": "Kadınlar bölümünde abdest rahatlığı"
     },
     "features": {
       "hotWater": "Sıcak su",
@@ -3781,7 +3784,8 @@
       "distance": "Yakından Uzağa",
       "rating": "Puana Göre",
       "name": "İsme Göre"
-    }
+    },
+    "all": "Bütün Şadırvanlar"
   },
   "mosqueReviews": {
     "title": "Cami Değerlendir",

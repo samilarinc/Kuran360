@@ -1885,6 +1885,7 @@
       {
         "date": "December 26, 2026",
         "bullets": [
+          "You can rate a fountain's women's section separately",
           "The ablution fountain finder now shows every fountain, even without the location permission",
           "You can search fountains and filter them by hot water, women's section, indoor, towels and rating"
         ]
@@ -3729,7 +3730,9 @@
     "ratingCount": "{{count}} ratings",
     "criteria": {
       "cleanliness": "Cleanliness",
-      "comfort": "Ease of ablution"
+      "comfort": "Ease of ablution",
+      "womenCleanliness": "Cleanliness of the women's section",
+      "womenComfort": "Ease of wudu in the women's section"
     },
     "features": {
       "hotWater": "Hot water",
@@ -3786,7 +3789,8 @@
       "distance": "Nearest First",
       "rating": "Best Rated",
       "name": "By Name"
-    }
+    },
+    "all": "All Fountains"
   },
   "mosqueReviews": {
     "title": "Rate Mosques",
