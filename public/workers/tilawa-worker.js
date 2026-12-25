@@ -1,11 +1,14 @@
 // Follows a recitation word by word with Tilawa (@tilawa/core, MIT) on the CPU. The model files are downloaded from
 // tilawa.dev on first use and kept in the 'tilawa-models-v3' browser cache.
-import { cacheStorage, createTilawa } from './tilawa-engine.js?v=2.5.1';
+import { cacheStorage, createTilawa } from './tilawa-engine.js?v=2.5.1-2';
 
 const ORT_WASM = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/';
 const CACHE = 'tilawa-models-v3';
 /** The key the library keeps the reference under. */
 const REFERENCE_URL = 'https://tilawa.models/reference/ref-v3.json';
+
+/** Single wrong vowels and letters too; tajweed and shadda aren't judged, as good reciters get warnings there. */
+const POLICY = { pronunciation: { classes: ['short_vowel', 'wrong_word'] } };
 
 let tilawaPromise = null;
 let session = null;
@@ -16,8 +19,6 @@ const load = () => {
   caches.delete('tilawa-models-v6').catch(() => {});
   tilawaPromise ??= createTilawa({
     tier: 'full',
-    // Only judges pronunciation, which isn't used
-    wordVerifier: false,
     storage: cacheStorage(CACHE),
     // The library reports usage to its authors unless told not to
     telemetry: false,
@@ -58,7 +59,7 @@ const handlers = {
     const verses = {};
     for (let verse = fromVerse; verse <= toVerse; verse++) verses[verse] = words.get(`${surah}:${verse}`) ?? [];
     self.postMessage({ type: 'started', id, verses });
-    session = tilawa.startMemorization({ surah, fromAyah: fromVerse, toAyah: toVerse });
+    session = tilawa.startMemorization({ surah, fromAyah: fromVerse, toAyah: toVerse }, POLICY);
     session.subscribe(event => {
       if (event.type !== 'capabilities') self.postMessage({ type: 'event', id, event });
     });

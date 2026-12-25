@@ -6,12 +6,12 @@ import type { LiveRecitationEvent } from '@/utils/liveRecitation';
  * which reports word by word where the reciter is and what they got wrong. The engine stays loaded across screen visits.
  */
 
-export const LIVE_MODEL_MB = 77;
+export const LIVE_MODEL_MB = 79;
 export const isLiveRecitationSupported = Platform.OS === 'web';
 
 const MODEL_CACHE = 'tilawa-models-v3';
-/** Model and reference text. */
-const MODEL_FILE_COUNT = 2;
+/** Model, word verifier and reference text. */
+const MODEL_FILE_COUNT = 3;
 /** Samples sent to the worker at once: about a tenth of a second. */
 const CHUNK_SAMPLES = 4800;
 
@@ -54,7 +54,7 @@ const fail = (error: Error) => {
 const getWorker = () => {
     if (worker) return worker;
     // The CDN keeps workers for hours: raise the version here and in the worker's import with every change
-    worker = new g.Worker('/workers/tilawa-worker.js?v=2.5.1', { type: 'module' });
+    worker = new g.Worker('/workers/tilawa-worker.js?v=2.5.1-2', { type: 'module' });
     worker.onerror = (event: any) => fail(new Error(event?.message || 'Worker error'));
     worker.onmessage = ({ data }: any) => {
         if (data.type === 'progress') loading?.onProgress(data.fraction);
