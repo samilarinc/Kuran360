@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AppState, View, Text, TouchableOpacity, Share } from 'react-native';
+import { AppState, View, Text, TouchableOpacity } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,8 @@ import { BellRing, BookOpen, Check, ChevronRight, Coins, Headphones, Share2, X }
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
 import { SettingItem } from '@/components/SettingItem';
+import { CardShareSheet } from '@/components/CardShareSheet';
+import { FastMonthStars } from '@/components/FastMonthStars';
 import { getJuzStartPage, TOTAL_JUZ, TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import {
@@ -60,6 +62,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
     // Before the season Recep is ahead; on bayram the Ramazan just ended is the month to look back on
     const currentMonth: SeasonMonth = !season ? 7 : season.phase === 'season' ? (season.month as SeasonMonth) : season.phase === 'bayram' ? 9 : 7;
     const [month, setMonth] = useState<SeasonMonth>(currentMonth);
+    const [sharingFasts, setSharingFasts] = useState(false);
     const [planTarget, setPlanTarget] = useState<PlanTarget>('qadr');
 
     // The fasting log is shared: the daily question (main menu, iftar notification) writes to it as well
@@ -115,7 +118,6 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
     const fasts = state?.fasts ?? {};
     const fasted = countFasts(fasts, days);
     const missed = countFasts(fasts, days, 'missed');
-    const seasonFasted = SEASON_MONTHS.reduce((sum, m) => sum + countFasts(fasts, monthDays(season.hijriYear, m)), 0);
 
     const toggleFast = (day: Date) => {
         if (!state) return;
@@ -138,10 +140,6 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
             return { ...current, plans };
         });
         if (planHatim) deletePersonalHatim(planHatim.id);
-    };
-
-    const shareFasts = () => {
-        Share.share({ message: t('threeMonths.fastShare', { count: seasonFasted }) + '\n\nkuran360.com' }).catch(() => { });
     };
 
     const headline = season.phase === 'soon'
@@ -425,8 +423,8 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                                 ? t('threeMonths.ramadanCount', { count: fasted, missed })
                                 : t('threeMonths.fastCount', { count: fasted })}
                         </Text>
-                        {seasonFasted > 0 && (
-                            <TouchableOpacity style={styles.share} onPress={shareFasts} accessibilityRole="button" accessibilityLabel={t('threeMonths.share')}>
+                        {fasted > 0 && (
+                            <TouchableOpacity style={styles.share} onPress={() => setSharingFasts(true)} accessibilityRole="button" accessibilityLabel={t('threeMonths.share')}>
                                 <Share2 size={18} color={theme.iconPrimary} />
                             </TouchableOpacity>
                         )}
@@ -442,6 +440,16 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                     </TouchableOpacity>
                 </View>
             </ScrollView>
+            {/* Only the fasted days are shown: the missed ones are the user's own business */}
+            <CardShareSheet
+                visible={sharingFasts}
+                onClose={() => setSharingFasts(false)}
+                arabic={ARABIC_MONTHS[month]}
+                title={t('threeMonths.fastCardTitle', { count: fasted })}
+                message={`${months[month - 1]} ${season.hijriYear}`}
+                middle={u => <FastMonthStars days={days.map(day => fasts[dateKey(day)] === 'fasted')} u={u} />}
+                fileName={`oruc-${season.hijriYear}-${month}`}
+            />
         </SafeAreaView>
     );
 };
