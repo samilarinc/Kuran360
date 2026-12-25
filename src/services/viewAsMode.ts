@@ -25,7 +25,7 @@ const USER_DATA_KEYS = new Set([
     'quran_search_history',
     'zakat.inputs.v1',
     'prayerTimes.travelMode',
-    'prayerTimes.travelLastCheck',
+    'prayerTimes.travelLastCheck.v2',
     'prayerTimes.notificationSettings',
     'personalHatims.v1',
     'personalHatims.deleted.v1',

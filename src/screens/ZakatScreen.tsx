@@ -11,6 +11,7 @@ import {
     fetchGoldPrice, FITRE_AMOUNTS, seasonFor, ZAKAT_RATE, ZAKAT_RATE_STEP, zakatFor, ZakatInput,
 } from '@/services/threeMonths';
 import { getTodayH } from '@/utils/hijriCalendar';
+import { parseAmount } from '@/utils/parseAmount';
 import { TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 
@@ -22,11 +23,6 @@ type Mode = 'fitre' | 'zakat';
 
 // The numbers typed stay on the device for next time
 const STORE_KEY = 'zakat.inputs.v1';
-
-const toNumber = (text: string) => {
-    const n = parseFloat(text.replace(/\./g, '').replace(',', '.'));
-    return Number.isFinite(n) && n > 0 ? n : 0;
-};
 
 /** Fitre for the household, and zekat on what is owned against the gold nisab */
 export const ZakatScreen: React.FC<ZakatScreenProps> = ({ navigation }) => {
@@ -61,13 +57,14 @@ export const ZakatScreen: React.FC<ZakatScreenProps> = ({ navigation }) => {
         AsyncStorage.setItem(STORE_KEY, JSON.stringify({ people, rate, fields })).catch(() => { });
     }, [people, rate, fields]);
 
+    const goldGrams = parseAmount(fields.goldGrams, i18n.language === 'en' ? '.' : ',');
     const fitreTotal = (known ?? 0) * people;
     const zakat = zakatFor({
-        cash: toNumber(fields.cash),
-        goldGrams: toNumber(fields.goldGrams),
-        goldPrice: goldPrice ?? toNumber(fields.goldPrice),
-        other: toNumber(fields.other),
-        debts: toNumber(fields.debts),
+        cash: parseAmount(fields.cash),
+        goldGrams,
+        goldPrice: goldPrice ?? parseAmount(fields.goldPrice),
+        other: parseAmount(fields.other),
+        debts: parseAmount(fields.debts),
     }, rate);
 
     // One ledger row: label on the left, the number typed on the right with its unit
@@ -183,7 +180,7 @@ export const ZakatScreen: React.FC<ZakatScreenProps> = ({ navigation }) => {
                                 <Text style={styles.resultValue}>{money(zakat.amount)}</Text>
                             </View>
                             {/* Only the one thing worth saying: that nothing is due below the nisab */}
-                            {(goldPrice ?? toNumber(fields.goldPrice)) > 0 && !zakat.due && zakat.net > 0 && (
+                            {(goldPrice ?? parseAmount(fields.goldPrice)) > 0 && !zakat.due && zakat.net > 0 && (
                                 <Text style={styles.resultNote}>{t('zakat.belowNisab', { nisab: money(zakat.nisab) })}</Text>
                             )}
                         </View>

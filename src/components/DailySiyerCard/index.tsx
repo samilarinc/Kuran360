@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { ChevronRight, History } from 'lucide-react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { SIYER_EVENTS, siyerEventsOn, type SiyerEvent } from '@/data/siyer';
-import { getTodayH } from '@/utils/hijriCalendar';
+import { g2jd, jd2h } from '@/utils/hijriCalendar';
+import { useToday } from '@/hooks/useToday';
 import { screenLinkProps } from '@/navigation/webLinks';
 import { SPACING } from '@/theme';
 
@@ -13,7 +14,7 @@ const localDayNumber = (date: Date) => Math.floor((date.getTime() - date.getTime
 
 /** Today's event: one that fell on today's Hijri day, otherwise the next one in the timeline's order, a new one each day */
 export const pickDailySiyer = (date: Date = new Date()): SiyerEvent => {
-    const { m, d } = getTodayH();
+    const [, m, d] = jd2h(g2jd(date.getFullYear(), date.getMonth() + 1, date.getDate()));
     const onThisDay = siyerEventsOn(m, d);
     if (onThisDay.length > 0) return onThisDay[0];
     return SIYER_EVENTS[localDayNumber(date) % SIYER_EVENTS.length];
@@ -28,7 +29,8 @@ export const DailySiyerCard: React.FC<DailySiyerCardProps> = ({ onOpen }) => {
     const { t, i18n } = useTranslation();
     const { theme, common } = useTheme();
     const lang = i18n.language === 'en' ? 'en' : 'tr';
-    const event = useMemo(() => pickDailySiyer(), []);
+    const today = useToday();
+    const event = useMemo(() => pickDailySiyer(today), [today]);
     const year = event.year ? (event.approx ? t('siyer.approx', { year: event.year }) : event.year) : null;
     const meta = [year, event.place[lang]].filter(Boolean).join(' · ');
 

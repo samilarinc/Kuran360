@@ -9,7 +9,7 @@ import { PrayerTime } from '@/types';
 import locations from '@/data/locations.json';
 import { getDistanceKm } from '@/utils/qibla';
 import { PlannedReminder, SpecialDayReminderSettings, planSpecialDayReminders } from '@/utils/specialDayReminders';
-import { learnMonthStarts } from '@/utils/hijriCalendar';
+import { diyanetHijriText, learnMonthStarts } from '@/utils/hijriCalendar';
 import { isFastingDay, isRamadanDay } from '@/utils/fasting';
 import { PrayerNotification, PrayerNotificationConfig, PrayerWidgetData } from '../../modules/prayer-notification';
 
@@ -30,7 +30,8 @@ export type PrayerKey = typeof PRAYER_KEYS[number];
 
 const CACHE_PREFIX = 'prayerTimes.file.';
 const TRAVEL_MODE_KEY = 'prayerTimes.travelMode';
-const TRAVEL_LAST_CHECK_KEY = 'prayerTimes.travelLastCheck';
+// v2: Yozgat and Zonguldak centres were added, so the place is looked up again instead of keeping a district picked for them
+const TRAVEL_LAST_CHECK_KEY = 'prayerTimes.travelLastCheck.v2';
 const NOTIFICATION_SETTINGS_KEY = 'prayerTimes.notificationSettings';
 const CUMA_SILENCE_OFFERED_KEY = 'prayerTimes.cumaSilenceOffered';
 
@@ -48,8 +49,9 @@ const memoryCache = new Map<string, PrayerTime[]>();
 
 /** The location's times for the year; falls back to the last downloaded copy when offline. */
 export const fetchPrayerTimes = async (location: PrayerLocation): Promise<PrayerTime[]> => {
+    // A copy of another year is fetched again: the app can stay in memory over New Year
     const cached = memoryCache.get(location.fileName);
-    if (cached) return cached;
+    if (cached && dataYear(cached) === new Date().getFullYear()) return cached;
     const cacheKey = CACHE_PREFIX + location.fileName;
     try {
         const baseUrl = Platform.OS === 'web' ? '' : 'https://kuran360.com';
@@ -70,8 +72,11 @@ export const fetchPrayerTimes = async (location: PrayerLocation): Promise<Prayer
     }
 };
 
+/** How many days past either end of the data's year are approximated */
+const APPROXIMATE_DAYS = 31;
+
 /** The data covers one calendar year; its year is read from the Gregorian date text ("03 Ekim 2026 Cumartesi"). */
-const dataYear = (times: PrayerTime[]) => Number(times[0]?.miladi.match(/\d{4}/)?.[0]);
+export const dataYear = (times: PrayerTime[]) => Number(times[0]?.miladi.match(/\d{4}/)?.[0]);
 
 /** Teaches the Hijri calendar Diyanet's month starts from the Hijri date of each day */
 const learnHijriMonths = (times: PrayerTime[]) => {
@@ -83,10 +88,21 @@ const learnHijriMonths = (times: PrayerTime[]) => {
 const dayOfYear = (date: Date) =>
     Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 0)) / 86400000);
 
+/**
+ * The data's row for `date`. The first days of the following year (and the last ones of the previous
+ * year) are approximated until that year's data loads: the times of the same calendar date, which move
+ * by a minute or two from year to year, with the Hijri date computed.
+ */
 export const findPrayerDay = (times: PrayerTime[], date: Date): PrayerTime | undefined => {
-    if (date.getFullYear() !== dataYear(times)) return undefined;
-    const index = dayOfYear(date);
-    return times.find(pt => pt.date_index === index);
+    const year = dataYear(times);
+    const offset = date.getFullYear() - year;
+    const sameDate = offset === 0 ? date : new Date(year, date.getMonth(), date.getDate());
+    const index = dayOfYear(sameDate);
+    const row = times.find(pt => pt.date_index === index);
+    if (offset === 0) return row;
+    const nearNewYear = (offset === 1 && dayOfYear(date) <= APPROXIMATE_DAYS)
+        || (offset === -1 && date.getMonth() === 11);
+    return row && nearNewYear ? { ...row, hicri: diyanetHijriText(date) } : undefined;
 };
 
 const addDays = (date: Date, days: number) => {
@@ -448,6 +464,23 @@ export const hasAnyNotification = (settings: PrayerNotificationSettings) =>
     settings.morningAlarm.enabled ||
     (settings.specialDays.enabled && Object.values(settings.specialDays.categories).some(Boolean));
 
+/** The switches that make the app post a notification, for asking permission when one is turned on */
+const postingSwitches = (settings: PrayerNotificationSettings) => [
+    settings.ongoing,
+    ...settings.alerts.flatMap(alert => [alert.atTime, alert.before > 0]),
+    settings.cuma.enabled,
+    settings.kaza.enabled,
+    settings.fasting.ramadan,
+    settings.fasting.mode,
+    settings.morningAlarm.enabled,
+    settings.specialDays.enabled,
+];
+
+export const turnsOnNotification = (before: PrayerNotificationSettings, after: PrayerNotificationSettings) => {
+    const was = postingSwitches(before);
+    return postingSwitches(after).some((on, i) => on && !was[i]);
+};
+
 export const formatLocationName = (location: { cityName: string; districtName?: string | null }) =>
     location.districtName ? `${location.cityName}, ${location.districtName}` : location.cityName;
 
@@ -460,19 +493,28 @@ const isoDate = (date: Date) =>
  */
 const buildTimesData = (location: PrayerLocation, times: PrayerTime[], t: TFunction, fastingMode: boolean): PrayerWidgetData => {
     const year = dataYear(times);
-    const todayIndex = dayOfYear(new Date());
-    const days = times
-        .filter(day => new Date().getFullYear() < year || day.date_index >= todayIndex - 1)
-        .map(day => {
-            const date = new Date(year, 0, day.date_index);
-            return {
+    const yesterday = addDays(new Date(), -1);
+    const firstDate = isoDate(yesterday);
+    // On into January, so alerts and widgets carry on over New Year until the app is opened again;
+    // December before it is for next year's data being published early
+    const dates = [
+        ...Array.from({ length: APPROXIMATE_DAYS }, (_, i) => new Date(year - 1, 11, i + 1)),
+        ...times.map(day => new Date(year, 0, day.date_index)),
+        ...Array.from({ length: APPROXIMATE_DAYS }, (_, i) => new Date(year + 1, 0, i + 1)),
+    ];
+    const days = dates
+        .filter(date => isoDate(date) >= firstDate)
+        .flatMap(date => {
+            const day = findPrayerDay(times, date);
+            if (!day) return [];
+            return [{
                 date: isoDate(date),
                 times: PRAYER_KEYS.map(key => day[key]),
                 // Only the Hijri date: the phone already shows the Gregorian one
                 info: day.hicri,
                 ramadan: isRamadanDay(day.hicri),
                 fasting: isFastingDay(day.hicri, fastingMode),
-            };
+            }];
         });
     return {
         location: formatLocationName(location),
