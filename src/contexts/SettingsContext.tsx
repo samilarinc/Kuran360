@@ -9,6 +9,10 @@ import { AppSettings, SettingsContextType } from '@/types';
 import { DEFAULT_ARABIC_FONT_ID, DEFAULT_IMAGE_FONT_ID, DEFAULT_SURAH_FONT_SIZE } from '@/constants/fonts';
 import { DEFAULT_TAFSIR_SOURCE } from '@/services/tafsir';
 import { AVAILABLE_RECITERS, DEFAULT_RECITER_ID } from '@/constants/reciters';
+import {
+    addPendingSettings, CloudSettings, newerThanCloud, PendingSettings, settingsWrite, withoutSent,
+} from '@/utils/settingsPending';
+import { createSerialQueue } from '@/utils/serialQueue';
 
 const ASYNC_STORAGE_KEY = 'quran_app_settings';
 // Rapid changes (toggles, font size steps) are saved once, after they settle
@@ -133,6 +137,27 @@ const AVAILABLE_TRANSLATIONS = [
 // its own key, written at once, and wins over the copy in the cloud: that one can be another device's,
 // or older than a change the debounced save didn't get to the cloud (offline, app closed)
 const LOCAL_PRAYER_LOCATION_KEY = 'quran_app_prayer_location';
+// Changes the account may not have yet: phones lose Firestore's queued writes when the app closes
+const PENDING_SETTINGS_KEY = 'quran_app_settings_pending';
+const pendingQueue = createSerialQueue();
+
+const readPending = async (): Promise<PendingSettings | null> => {
+    const raw = await AsyncStorage.getItem(PENDING_SETTINGS_KEY);
+    return raw ? JSON.parse(raw) : null;
+};
+
+const updatePending = (change: (pending: PendingSettings | null) => PendingSettings | null) => pendingQueue(async () => {
+    const next = change(await readPending());
+    if (next) await AsyncStorage.setItem(PENDING_SETTINGS_KEY, JSON.stringify(next));
+    else await AsyncStorage.removeItem(PENDING_SETTINGS_KEY);
+    return next;
+});
+
+/** Sends the pending fields and forgets them once the account has them; offline it settles only much later */
+const pushPending = async (pending: PendingSettings) => {
+    await setDoc(doc(db, 'users', pending.uid, 'meta', 'settings'), settingsWrite(pending), { merge: true });
+    await updatePending(current => withoutSent(current, pending));
+};
 
 const readLocalSettings = async (): Promise<AppSettings> => {
     const localSettings = await AsyncStorage.getItem(ASYNC_STORAGE_KEY);
@@ -156,10 +181,19 @@ const fetchSettings = async (userId?: string): Promise<AppSettings> => {
         const ref = doc(db, 'users', userId, 'meta', 'settings');
         const snap = await getDoc(ref);
         if (snap.exists()) {
-            const cloud = snap.data() as Partial<AppSettings>;
+            const { changedAt, ...cloud } = snap.data() as CloudSettings;
             const localLocation = await readLocalPrayerLocation();
-            const merged = { ...DEFAULT_SETTINGS, ...cloud, ...(localLocation && { prayerLocation: localLocation }) };
+            const stored = await readPending();
+            const unsent = newerThanCloud(stored, userId, { ...cloud, changedAt });
+            const merged = {
+                ...DEFAULT_SETTINGS, ...cloud, ...unsent?.values, ...(localLocation && { prayerLocation: localLocation }),
+            };
             await AsyncStorage.setItem(ASYNC_STORAGE_KEY, JSON.stringify(merged));
+            // A cached copy may be behind the server's: only compared with the server's are they dropped or sent
+            if (!snap.metadata.fromCache && stored?.uid === userId) {
+                await updatePending(current => newerThanCloud(current, userId, { ...cloud, changedAt }));
+                if (unsent) pushPending(unsent).catch(error => console.error('Error saving settings to Firestore:', error));
+            }
             return merged;
         }
         const initialSettings = await readLocalSettings();
@@ -177,11 +211,10 @@ const persistSettings = async (settings: AppSettings, userId?: string) => {
     await AsyncStorage.setItem(ASYNC_STORAGE_KEY, JSON.stringify(settings));
     if (userId) {
         try {
-            const ref = doc(db, 'users', userId, 'meta', 'settings');
-            await setDoc(ref, settings, { merge: true });
+            const pending = await pendingQueue(readPending);
+            if (pending?.uid === userId) await pushPending(pending);
         } catch (error) {
-            // Offline — the AsyncStorage write above already succeeded, Firestore
-            // will pick up the latest local value next time updateSettings runs online.
+            // The changes stay pending and are sent at the next start
             console.error('Error saving settings to Firestore:', error);
         }
     }
@@ -229,6 +262,12 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
         // in between (e.g. from another screen) aren't overwritten
         const updated = { ...(queryClient.getQueryData<AppSettings>(queryKey) ?? settings), ...newSettings };
         queryClient.setQueryData(queryKey, updated);
+        const uid = user?.uid;
+        // Noted at once: the app may be closed before the delayed save
+        if (uid) {
+            updatePending(pending => addPendingSettings(pending, uid, newSettings, Date.now()))
+                .catch(error => console.error('Error noting the changed settings:', error));
+        }
         if (newSettings.prayerLocation) {
             AsyncStorage.setItem(LOCAL_PRAYER_LOCATION_KEY, JSON.stringify(newSettings.prayerLocation))
                 .catch(error => console.error('Error saving the prayer location:', error));
