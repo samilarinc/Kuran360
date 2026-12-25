@@ -59,7 +59,7 @@ const InlineArabicWithHover: React.FC<{
   // spacing is the same whether or not the verse plays (the recited word's marker needs the room under it).
   // In that case it mimics a plain paragraph: no word padding and a real Arabic space.
   const hasHoverWords = inlineWordTranslations && verse.wordTranslations.length > 0;
-  const arabicLineStyle = { fontFamily: arabicFontFamily, fontSize: surahFontSize, lineHeight: surahFontSize * 1.5 };
+  const arabicLineStyle = { fontFamily: arabicFontFamily, fontSize: surahFontSize, lineHeight: surahFontSize * 2 };
   const wordStyle = withArabicMarkRoom([common.arabicText, arabicLineStyle, hasHoverWords && styles.inlineArabicWord], getFontOption(settings.arabicFont));
 
   // Source text has no spaces; each segment is one listed word plus any particle folded into its translation
