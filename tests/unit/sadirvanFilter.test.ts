@@ -36,6 +36,13 @@ describe('sortSadirvans', () => {
         expect(names(sortSadirvans(all, 'rating'))).toEqual(['Çarşı', 'Meydan', 'Avlu']);
     });
 
+    it("goes by the women's section's score when asked", () => {
+        const stats = { womenCount: 1, womenCleanlinessSum: 5, womenComfortSum: 5, womenYes: 1 };
+        const items = [good, item('Han', 50, { count: 1, cleanlinessSum: 1, comfortSum: 1, ...stats })];
+        expect(names(sortSadirvans(items, 'rating', true))).toEqual(['Han', 'Çarşı']);
+        expect(names(filterSadirvans(items, { ...NO_FILTER, features: ['women'], goodRating: true }))).toEqual(['Han']);
+    });
+
     it('falls back to the name without a position', () => {
         const unknown = all.map(i => ({ ...i, distanceM: null }));
         expect(names(sortSadirvans(unknown, 'distance'))).toEqual(['Avlu', 'Çarşı', 'Meydan']);
