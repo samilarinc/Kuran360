@@ -45,11 +45,12 @@ export interface ArabicFontMetrics {
   bottom: number;
 }
 
+// Nesih is Scheherazade New and Lahor is Lateef: their licenses reserve the original names for unchanged copies
 export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
   {
     id: 'scheherazade',
-    label: 'Scheherazade New',
-    labelAr: 'شهرزاد جديد',
+    label: 'Kuran360 Nesih',
+    labelAr: 'قرآن ٣٦٠ نسخ',
     regularFamily: 'ScheherazadeNew_400Regular',
     boldFamily: 'ScheherazadeNew_700Bold',
     metrics: { ascent: 1.34, descent: 0.7, top: 1.69, topStacked: 2.12, bottom: 1.49 },
@@ -81,8 +82,8 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
   },
   {
     id: 'lateef',
-    label: 'Lateef',
-    labelAr: 'لطيف',
+    label: 'Kuran360 Lahor',
+    labelAr: 'قرآن ٣٦٠ لاهور',
     regularFamily: 'Lateef_400Regular',
     boldFamily: 'Lateef_700Bold',
     metrics: { ascent: 0.95, descent: 0.5, top: 1.21, topStacked: 1.29, bottom: 0.97 },
