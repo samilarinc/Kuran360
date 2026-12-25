@@ -478,8 +478,10 @@ const buildTimesData = (location: PrayerLocation, times: PrayerTime[], t: TFunct
     const year = dataYear(times);
     const yesterday = addDays(new Date(), -1);
     const firstDate = isoDate(yesterday);
-    // On into January, so alerts and widgets carry on over New Year until the app is opened again
+    // On into January, so alerts and widgets carry on over New Year until the app is opened again;
+    // December before it is for next year's data being published early
     const dates = [
+        ...Array.from({ length: APPROXIMATE_DAYS }, (_, i) => new Date(year - 1, 11, i + 1)),
         ...times.map(day => new Date(year, 0, day.date_index)),
         ...Array.from({ length: APPROXIMATE_DAYS }, (_, i) => new Date(year + 1, 0, i + 1)),
     ];
