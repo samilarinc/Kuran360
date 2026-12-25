@@ -1,6 +1,6 @@
 import { PermissionsAndroid, Platform } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
-import { loadSurah, quranData } from '@/data/quranData';
+import { loadSurah, onQuranDataChanged, quranData } from '@/data/quranData';
 import { buildVerseIndex, findVerses, MatcherVerse, VerseIndex, VerseMatch } from '@/utils/verseMatcher';
 import { getModelDir, VerseModel, VerseModelId } from '@/services/verseModels';
 import { QuranSpeech, takeSamples } from '../../modules/quran-speech';
@@ -327,6 +327,7 @@ export const playRecording = async (audio: Float32Array): Promise<void> => {
 };
 
 let indexPromise: Promise<VerseIndex> | null = null;
+onQuranDataChanged(() => { indexPromise = null; });
 
 /** Builds the search index over every verse once; later calls reuse it. */
 const getVerseIndex = (): Promise<VerseIndex> => {

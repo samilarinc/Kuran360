@@ -18,6 +18,8 @@ import { useSettings } from '@/contexts/SettingsContext';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { Verse as VerseType, WordTranslation } from '@/types';
 import { loadSurah } from '@/data/quranData';
+import { useDataAvailability } from '@/contexts/DataAvailabilityContext';
+import { QuranDataRequired } from '@/components/QuranDataRequired';
 import { getPageForVerse, getVerseRangesForPage, TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
 import { hasContinuousPageAudio } from '@/constants/reciters';
 import { getSurahNameByNumber } from '@/utils/surahName';
@@ -258,6 +260,8 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route.params.pageNumber]);
 
+  const { isDataAvailable } = useDataAvailability();
+
   useEffect(() => {
     let cancelled = false;
 
@@ -295,19 +299,20 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [pageNumber, updatePageUrl]);
+  }, [pageNumber, updatePageUrl, isDataAvailable]);
 
   // Reading for a personal hatim: a page counts once turned past, or after a minute on it
   const hatimId = route.params.hatimId;
   const previousPageRef = useRef(pageNumber);
   useEffect(() => {
-    if (!hatimId) return;
+    // Nothing to read, nothing to count
+    if (!hatimId || !isDataAvailable) return;
     const previous = previousPageRef.current;
     previousPageRef.current = pageNumber;
     if (pageNumber === previous + 1) markPersonalHatimPage(hatimId, previous);
     const timer = setTimeout(() => markPersonalHatimPage(hatimId, pageNumber), HATIM_PAGE_READ_MS);
     return () => clearTimeout(timer);
-  }, [hatimId, pageNumber]);
+  }, [hatimId, pageNumber, isDataAvailable]);
 
   const goToPage = (target: number) => {
     const clamped = Math.min(Math.max(target, 1), TOTAL_MUSHAF_PAGES);
@@ -334,6 +339,8 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
     : favoriteTranslation;
   const decreaseFontSize = () => updateSettings({ quranPageFontSize: Math.max(MIN_FONT_SIZE, fontSize - FONT_SIZE_STEP) });
   const increaseFontSize = () => updateSettings({ quranPageFontSize: Math.min(MAX_FONT_SIZE, fontSize + FONT_SIZE_STEP) });
+
+  if (!isDataAvailable) return <QuranDataRequired navigation={navigation} />;
 
   return (
     <SafeAreaView edges={['left', 'right']} style={common.container}>
