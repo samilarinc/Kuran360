@@ -22,6 +22,20 @@ describe('verse search', () => {
         expect(find(text, 'الرحمن')).not.toBeNull();
     });
 
+    it('finds everyday Arabic spelling in the mushaf spelling', () => {
+        const found = (text: string, query: string) => find(text, query) !== null;
+        expect(found('دَاوُ۫دُ', 'داود')).toBe(true);
+        expect(found('اِبْرٰه۪يمَ', 'إبراهيم')).toBe(true);
+        expect(found('السَّمٰوَاتِ', 'السماوات')).toBe(true);
+        expect(found('السَّمٰوَاتِ', 'السموات')).toBe(true);
+        expect(found('الصَّلٰوةَ', 'الصلاة')).toBe(true);
+        expect(found('الْمَلٰٓئِكَةِ', 'الملائكة')).toBe(true);
+        expect(found('اٰمَنُوا', 'آمنوا')).toBe(true);
+        expect(found('قُلْ', 'قال')).toBe(false);
+        expect(hit('وَاَقٖيمُوا الصَّلٰوةَ', 'الصلاة')).toBe('الصَّلٰوة');
+        expect(hit('وَاَقٖيمُوا الصَّلٰوةَ', 'الصلاه', true)).not.toBeNull();
+    });
+
     it('matches transliteration hyphens and apostrophes', () => {
         expect(hit('Bismillâhir-rahmânir-rahîm', 'bismillahirrahmanirrahim')).toBe('Bismillâhir-rahmânir-rahîm');
         expect(find('er-Rahmân', 'er rahman')).not.toBeNull();

@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { SurahList } from '@/components/SurahList';
 import { AppHeader } from '@/components/AppHeader';
 import { DownloadRequired } from '@/components/DownloadRequired';
+import { foldForSearch } from '@/utils/searchFold';
 import { SearchInput } from '@/components/SearchInput';
 import { quranData } from '@/data/quranData';
 import { Surah } from '@/types';
@@ -43,11 +44,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     if (!searchQuery.trim()) {
       return surahs;
     }
-    const query = searchQuery.toLocaleLowerCase('tr').trim();
+    const query = foldForSearch(searchQuery);
     return surahs.filter(surah =>
-      getSurahName(t, surah).toLocaleLowerCase('tr').includes(query) ||
-      surah.arabicName.toLocaleLowerCase('tr').includes(query) ||
-      surah.name.toLocaleLowerCase('tr').includes(query) ||
+      foldForSearch(getSurahName(t, surah)).includes(query) ||
+      foldForSearch(surah.arabicName).includes(query) ||
+      foldForSearch(surah.name).includes(query) ||
       surah.number.toString() === query
     );
   }, [surahs, searchQuery, t]);

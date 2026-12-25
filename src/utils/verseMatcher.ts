@@ -128,6 +128,43 @@ export const markMatchedWords = (words: string[], range: MatchRange): boolean[] 
     });
 };
 
+// What is recited before a surah but is no part of its text: seeking refuge and the Basmala
+const ISTIADHA = toSkeleton('أعوذ بالله من الشيطان الرجيم');
+const BASMALA = toSkeleton('بسم الله الرحمن الرحيم');
+/** Letters the speech model may get wrong in them */
+const PRELUDE_SLACK = 2;
+
+const editDistance = (a: string, b: string): number => {
+    let previous = Array.from({ length: a.length + 1 }, (_, i) => i);
+    for (let j = 1; j <= b.length; j += 1) {
+        const current = [j];
+        for (let i = 1; i <= a.length; i += 1) {
+            current[i] = Math.min(current[i - 1] + 1, previous[i] + 1, previous[i - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        }
+        previous = current;
+    }
+    return previous[a.length];
+};
+
+/** The query without a leading isti'adha and Basmala; unchanged when nothing would be left after them */
+const withoutPrelude = (query: string): string => {
+    let rest = query;
+    for (const prelude of [ISTIADHA, BASMALA]) {
+        let cut = 0;
+        let best = PRELUDE_SLACK + 1;
+        for (let length = prelude.length - PRELUDE_SLACK; length <= prelude.length + PRELUDE_SLACK; length++) {
+            if (length >= rest.length - 1) break;
+            const distance = editDistance(rest.slice(0, length), prelude);
+            if (distance < best || (distance === best && length === prelude.length)) {
+                best = distance;
+                cut = length;
+            }
+        }
+        if (best <= PRELUDE_SLACK) rest = rest.slice(cut);
+    }
+    return rest;
+};
+
 /**
  * Edit distance of `query` against the best-matching substring of text[from, to).
  * Returns the distance and the matched substring's bounds.
@@ -171,6 +208,15 @@ const alignInWindow = (query: string, text: string, from: number, to: number) =>
 
 export const findVerses = (index: VerseIndex, transcript: string): VerseMatch[] => {
     const query = toSkeleton(transcript);
+    const whole = searchVerses(index, query);
+    const rest = withoutPrelude(query);
+    if (rest === query) return whole;
+    // Only when it matches better: the Basmala is also the text of 1:1 and part of 27:30
+    const without = searchVerses(index, rest);
+    return (without[0]?.score ?? 0) > (whole[0]?.score ?? 0) ? without : whole;
+};
+
+const searchVerses = (index: VerseIndex, query: string): VerseMatch[] => {
     if (query.length < 2) return [];
 
     const exactHits = (index.exact.get(query) ?? []).map(i => ({
@@ -206,10 +252,17 @@ export const findVerses = (index: VerseIndex, transcript: string): VerseMatch[] 
         const { distance, start, end } = alignInWindow(query, index.text, from, to);
         const score = 1 - distance / query.length;
         if (score < MIN_SCORE || end <= start) continue;
-        const first = verseAt(index, start);
-        const surahNumber = index.verses[first].surahNumber;
+        // A match never spans two surahs: one that crosses a boundary belongs to the surah holding most of it
+        // (a stray word before a surah aligns onto the end of the one before)
+        const heard = new Map<number, { first: number; length: number }>();
+        for (let i = verseAt(index, start); i < index.verses.length && index.starts[i] < end; i++) {
+            const length = Math.min(end, index.starts[i + 1]) - Math.max(start, index.starts[i]);
+            const share = heard.get(index.verses[i].surahNumber);
+            if (share) share.length += length;
+            else heard.set(index.verses[i].surahNumber, { first: i, length });
+        }
+        const [surahNumber, { first, length: heardLength }] = [...heard].reduce((a, b) => (b[1].length > a[1].length ? b : a));
         const ranges: MatchRange[] = [];
-        // A match never runs past the end of its surah into the next one
         for (let i = first; i < index.verses.length && index.verses[i].surahNumber === surahNumber && index.starts[i] < end; i++) {
             ranges.push({
                 verse: index.verses[i].verseNumber,
@@ -219,7 +272,7 @@ export const findVerses = (index: VerseIndex, transcript: string): VerseMatch[] 
         }
         // Share of the covered verses that was heard: on a tie, a whole verse beats a phrase inside a longer one
         const last = first + ranges.length - 1;
-        const coverage = (end - start) / (index.starts[last + 1] - index.starts[first]);
+        const coverage = heardLength / (index.starts[last + 1] - index.starts[first]);
         matches.push({
             firstVerse: first,
             coverage,
