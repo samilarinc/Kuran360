@@ -3762,7 +3762,8 @@
       "distance": "Yakından Uzağa",
       "rating": "Puana Göre",
       "name": "İsme Göre"
-    }
+    },
+    "all": "Bütün Şadırvanlar"
   },
   "mosqueReviews": {
     "title": "Cami Değerlendir",

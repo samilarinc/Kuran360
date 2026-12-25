@@ -3767,7 +3767,8 @@
       "distance": "Nearest First",
       "rating": "Best Rated",
       "name": "By Name"
-    }
+    },
+    "all": "All Fountains"
   },
   "mosqueReviews": {
     "title": "Rate Mosques",
