@@ -1873,7 +1873,7 @@
     ],
     "creditsSectionTitle": "Models Used",
     "creditsSectionBullets": [
-      "Live Tracking · Tilawa v6 by yazinsai (github.com/yazinsai/tilawa). License: MIT. Quran text: Tanzil Project (tanzil.net), CC BY 3.0.",
+      "Live Tracking · Tilawa v3 by yazinsai (github.com/yazinsai/tilawa). License: MIT. Quran text: Tanzil Project (tanzil.net), CC BY 3.0.",
       "Verse Shazam · FastConformer: \"fastconformer-quran-ar\" by mohammed (huggingface.co/mohammed/fastconformer-quran-ar). Based on NVIDIA NeMo FastConformer, trained on tarteel-ai/everyayah. License: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Used without modification.",
       "Tajweed data: cpfair/quran-tajweed (github.com/cpfair/quran-tajweed). License: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Adapted to the app's Arabic spelling, with the rules merged into color groups.",
       "Verse timings in the surah recordings: VerseByVerseQuran.com (versebyversequran.com), via EveryAyah. License: versebyversequran.com/site/license"

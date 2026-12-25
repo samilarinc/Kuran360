@@ -1,16 +1,24 @@
 // Follows a recitation word by word with Tilawa (@tilawa/core, MIT) on the CPU. The model files are downloaded from
-// tilawa.dev on first use and kept in the 'tilawa-models-v6' browser cache.
-import { createTilawa } from './tilawa-engine.js';
+// tilawa.dev on first use and kept in the 'tilawa-models-v3' browser cache.
+import { cacheStorage, createTilawa } from './tilawa-engine.js';
 
 const ORT_WASM = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/';
-const REFERENCE_URL = 'https://tilawa.models/reference/ref-v6-45.json';
+const CACHE = 'tilawa-models-v3';
+/** The key the library keeps the reference under. */
+const REFERENCE_URL = 'https://tilawa.models/reference/ref-v3.json';
 
 let tilawaPromise = null;
 let session = null;
 let wordsPromise = null;
 
 const load = () => {
+  // The models of the first trial
+  caches.delete('tilawa-models-v6').catch(() => {});
   tilawaPromise ??= createTilawa({
+    tier: 'full',
+    // Only judges pronunciation, which isn't used
+    wordVerifier: false,
+    storage: cacheStorage(CACHE),
     // The library reports usage to its authors unless told not to
     telemetry: false,
     wasmPaths: ORT_WASM,
@@ -27,10 +35,10 @@ const load = () => {
 /** The reference's own words of every verse: the engine's word numbers count these, not the app's words. */
 const loadWords = () => {
   wordsPromise ??= (async () => {
-    const response = await caches.match(REFERENCE_URL, { cacheName: 'tilawa-models-v6' })
-      ?? await fetch('https://tilawa.dev/v6/reference/ref-v6-45.json');
-    const { dict, packedAyahs } = await response.json();
-    return new Map(packedAyahs.map(([surah, verse, ids]) => [`${surah}:${verse}`, ids.map(id => dict[id][0])]));
+    const response = await caches.match(REFERENCE_URL, { cacheName: CACHE })
+      ?? await fetch('https://tilawa.dev/v3/reference/ref-v3.json');
+    const { ayahs } = await response.json();
+    return new Map(ayahs.map(({ s, a, w }) => [`${s}:${a}`, w]));
   })().catch(error => {
     wordsPromise = null;
     throw error;
@@ -50,7 +58,7 @@ const handlers = {
     const verses = {};
     for (let verse = fromVerse; verse <= toVerse; verse++) verses[verse] = words.get(`${surah}:${verse}`) ?? [];
     self.postMessage({ type: 'started', id, verses });
-    session = tilawa.startMemorization({ surah, fromAyah: fromVerse, toAyah: toVerse }, { confirm: { after: 'next-word' } });
+    session = tilawa.startMemorization({ surah, fromAyah: fromVerse, toAyah: toVerse });
     session.subscribe(event => {
       if (event.type !== 'capabilities') self.postMessage({ type: 'event', id, event });
     });

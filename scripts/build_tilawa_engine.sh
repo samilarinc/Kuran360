@@ -2,7 +2,8 @@
 # Bundles @tilawa/core (MIT) into public/workers/tilawa-engine.js for tilawa-worker.js.
 # onnxruntime-web comes from the same CDN build the FastConformer worker uses, so its wasm is downloaded once.
 set -e
-VERSION=3.0.0
+# 3.x hears real phone audio worse and withholds more of the mistakes it suspects
+VERSION=2.5.1
 OUT="$(cd "$(dirname "$0")/.." && pwd)/public/workers/tilawa-engine.js"
 ESBUILD="$(cd "$(dirname "$0")/.." && pwd)/node_modules/.bin/esbuild"
 DIR="$(mktemp -d)"

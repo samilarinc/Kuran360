@@ -27,8 +27,6 @@ export type LiveRecitationEvent =
         state: 'suspected' | 'confirmed' | 'resolved' | 'uncertain';
         errorClass: string;
         location: EngineWordRef;
-        /** A skipped word the reciter has read on past; may still be resolved if they go back. */
-        due?: true;
     };
 
 // The two texts write some long vowels differently (إبراهيم / إبرٰهـم)
@@ -85,7 +83,8 @@ export class LiveRecitation {
         if (event.type === 'checker') {
             const { id, state, errorClass, location } = event;
             if (location.surah !== this.surah) return;
-            if (state === 'confirmed' || event.due) {
+            // Only confirmed ones: suspicions, even of words read on past, are often taken back
+            if (state === 'confirmed') {
                 const skipped = errorClass === 'omitted_word' || errorClass === 'skipped_passage';
                 this.issues.set(id, { status: skipped ? 'missed' : 'wrong', key: `${location.ayah}:${location.word}` });
             } else if (state !== 'suspected') {

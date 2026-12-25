@@ -1869,7 +1869,7 @@
     ],
     "creditsSectionTitle": "Kullanılan Modeller",
     "creditsSectionBullets": [
-      "Canlı Takip · Tilawa v6, yazinsai (github.com/yazinsai/tilawa). Lisans: MIT. Kur'an metni: Tanzil Project (tanzil.net), CC BY 3.0.",
+      "Canlı Takip · Tilawa v3, yazinsai (github.com/yazinsai/tilawa). Lisans: MIT. Kur'an metni: Tanzil Project (tanzil.net), CC BY 3.0.",
       "Ayet Shazam · FastConformer: \"fastconformer-quran-ar\", mohammed (huggingface.co/mohammed/fastconformer-quran-ar). NVIDIA NeMo FastConformer tabanlı, tarteel-ai/everyayah ile eğitilmiş. Lisans: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Değiştirilmeden kullanılmıştır.",
       "Tecvit verisi: cpfair/quran-tajweed (github.com/cpfair/quran-tajweed). Lisans: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Uygulamanın Arapça yazımına uyarlanmış, kurallar renk gruplarında birleştirilmiştir.",
       "Sure ses dosyalarındaki ayet zamanlamaları: VerseByVerseQuran.com (versebyversequran.com), EveryAyah üzerinden. Lisans: versebyversequran.com/site/license"

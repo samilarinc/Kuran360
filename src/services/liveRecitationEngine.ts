@@ -6,12 +6,12 @@ import type { LiveRecitationEvent } from '@/utils/liveRecitation';
  * which reports word by word where the reciter is and what they got wrong. The engine stays loaded across screen visits.
  */
 
-export const LIVE_MODEL_MB = 42;
+export const LIVE_MODEL_MB = 77;
 export const isLiveRecitationSupported = Platform.OS === 'web';
 
-const MODEL_CACHE = 'tilawa-models-v6';
-/** Stream model, verifier and reference text. */
-const MODEL_FILE_COUNT = 3;
+const MODEL_CACHE = 'tilawa-models-v3';
+/** Model and reference text. */
+const MODEL_FILE_COUNT = 2;
 /** Samples sent to the worker at once: about a tenth of a second. */
 const CHUNK_SAMPLES = 4800;
 

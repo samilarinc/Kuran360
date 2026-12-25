@@ -15,8 +15,8 @@ const at = (ayah: number, word: number) => ({ surah: 93, ayah, word });
 const position = (from: [number, number], to: [number, number]): LiveRecitationEvent => ({
     type: 'position', state: 'locked', observed: [{ word: at(...to), span: { start: at(...from), end: at(...to) } }],
 });
-const checker = (state: 'suspected' | 'confirmed' | 'resolved', errorClass: string, ayah: number, word: number, due?: true): LiveRecitationEvent =>
-    ({ type: 'checker', id: `${ayah}:${word}`, state, errorClass, location: at(ayah, word), due });
+const checker = (state: 'suspected' | 'confirmed' | 'resolved', errorClass: string, ayah: number, word: number): LiveRecitationEvent =>
+    ({ type: 'checker', id: `${ayah}:${word}`, state, errorClass, location: at(ayah, word) });
 const statuses = (recitation: LiveRecitation, verse: number, final = false) =>
     recitation.getResult(verse, final).words.map(word => word.status);
 const start = () => new LiveRecitation(93, 4, 6, reference, displayed);
@@ -49,12 +49,12 @@ describe('LiveRecitation', () => {
         expect(recitation.reachedVerses).toEqual([4, 5, 6]);
     });
 
-    it('shows a skipped word once it is due and clears it when it is recovered', () => {
+    it('shows a skipped word once it is confirmed and clears it when it is recovered', () => {
         const recitation = start();
         recitation.apply(position([4, 1], [5, 4]));
         recitation.apply(checker('suspected', 'omitted_word', 5, 2));
         expect(statuses(recitation, 5)[1]).toBe('ok');
-        recitation.apply(checker('suspected', 'omitted_word', 5, 2, true));
+        recitation.apply(checker('confirmed', 'omitted_word', 5, 2));
         expect(statuses(recitation, 5)[1]).toBe('missed');
         recitation.apply(checker('resolved', 'omitted_word', 5, 2));
         expect(statuses(recitation, 5)[1]).toBe('ok');
