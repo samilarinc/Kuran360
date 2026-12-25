@@ -55,7 +55,7 @@ const MAX_RESULTS = 50;
 const CONFIDENT_SCORE = 0.8;
 const MAX_WEAK_RESULTS = 5;
 
-const MARKS = /[ً-ٰٟ۔ۖ-ۭـ‌‍\s]/g;
+const MARKS = /[\u0610-\u061Aً-ٰٟ۔ۖ-ۭـ‌‍\s]/g;
 const DROPPED = /[اأإآٱءٔ]/g;
 
 /** Reduces Arabic text to a comparable consonant skeleton. */
