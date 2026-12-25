@@ -843,7 +843,8 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
 
   if (isLoadingRoute) {
     return (
-      <NavigationContainer>
+      // No screen in it yet: React Navigation would put "undefined" in the tab title
+      <NavigationContainer documentTitle={{ enabled: false }}>
         <LoadingView />
       </NavigationContainer>
     );
