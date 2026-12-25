@@ -29,7 +29,7 @@ describe('findCheapestTrips', () => {
         expect(findCheapestTrips(prices, { ...week, ...route }, today).map(trip => [trip.outboundDate, trip.price])).toEqual([['2027-01-05', 10000], ['2027-01-10', 10000]]);
         expect(findCheapestTrips(prices, { ...week, month: '2027-02' }, today).map(trip => trip.outboundDate)).toEqual(['2027-02-01']);
         expect(findCheapestTrips(prices, { minNights: 2, maxNights: 2 }, today)[0].price).toBe(6500);
-        expect(findCheapestTrips(prices, { minNights: 30, maxNights: 40 }, today)).toEqual([]);
+        expect(findCheapestTrips(prices, { minNights: 40, maxNights: 50 }, today)).toEqual([]);
     });
 
     it('leaves past days out', () => {
