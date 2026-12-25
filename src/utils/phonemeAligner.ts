@@ -44,8 +44,13 @@ const LIGHT = new Set(idsOf('اۦۥ۪ـٲڇؙۜ'));
 const NASAL = new Set(idsOf('نںم۾'));
 /** A short vowel and its long counterpart. */
 const SAME_VOWEL = [idsOf('َا'), idsOf('ُۥ'), idsOf('ِۦ')];
+/** Letters told apart only by where they are formed, which an accent blurs: one of them doesn't make a word wrong. */
+const NEAR = ['حه', 'حخ', 'خه', 'عء', 'ثس', 'صس', 'ثص', 'ذز', 'ظز', 'ذظ', 'ضد', 'ضظ', 'ضز', 'ذد', 'طت', 'قك'].map(idsOf);
+/** Throat sounds an accent leaves out. */
+const WEAK = new Set(idsOf('ءعه'));
 
 const LIGHT_COST = 0.15;
+const NEAR_COST = 0.3;
 const INSERT_COST = 0.8;
 const DELETE_COST = 1;
 /** A repeated or skipped passage; a shorter gap is cheaper as missing sounds. */
@@ -55,9 +60,9 @@ const MID_WORD_JUMP_COST = 1;
 /** Sounds before the passage starts and after it ends belong to nothing. */
 const OUTSIDE_COST = 0.45;
 /** An expected sound this much less likely than the heard one (natural log) counts as a full error. */
-const FULL_ERROR_LOG_RATIO = 5;
+const FULL_ERROR_LOG_RATIO = 8;
 /** Below this the model barely chose between the two sounds. */
-const FREE_LOG_RATIO = 1.5;
+const FREE_LOG_RATIO = 2;
 
 /** How many heard sounds stay open to correction: about half a minute. */
 const WINDOW = 320;
@@ -133,13 +138,16 @@ export class PhonemeAligner {
         if (SAME_VOWEL.some(pair => pair.includes(expected) && pair.includes(sound.id))) return LIGHT_COST;
         const ratio = sound.scores[sound.id] - sound.scores[expected];
         const certainty = Math.min(1, Math.max(0, (ratio - FREE_LOG_RATIO) / (FULL_ERROR_LOG_RATIO - FREE_LOG_RATIO)));
-        return Math.max(LIGHT_COST, certainty);
+        const near = NEAR.some(pair => pair.includes(expected) && pair.includes(sound.id));
+        return Math.max(LIGHT_COST, near ? certainty * NEAR_COST : certainty);
     }
 
     private deletion(state: number, previousSound: number): number {
         const id = this.sound[state];
         // Two equal sounds in a row across words are heard as one
-        return LIGHT.has(id) || id === previousSound ? LIGHT_COST : DELETE_COST;
+        if (LIGHT.has(id) || id === previousSound) return LIGHT_COST;
+        // Not at the start: a wrong ending of the word before would pass for this one's opening vowel
+        return WEAK.has(id) && !this.first[state] ? NEAR_COST : DELETE_COST;
     }
 
     push(sounds: HeardSound[]) {

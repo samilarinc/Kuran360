@@ -71,8 +71,18 @@ describe('LiveRecitation', () => {
         expect(wrong('رَبُكَ', 'سَمِيعُ')).toEqual(third);
     });
 
+    it('forgives a letter an accent blurs, but not a different one', () => {
+        const second = (from: string, to: string) => {
+            expect(said(4, 2, 2)).toContain(from);
+            return statuses(follow(said(4, 1, 1), said(4, 2, 2).replace(from, to), said(4, 3)), 4, true)[1];
+        };
+        expect(second('خ', 'ه')).toBe('ok');
+        expect(second('خ', 'ح')).toBe('ok');
+        expect(second('خ', 'س')).toBe('wrong');
+    });
+
     it('waits for what follows before calling a word wrong', () => {
-        const text = said(4, 1, 2).replace('خَي', 'حَي');
+        const text = said(4, 1, 2).replace('خَي', 'سَي');
         expect(statuses(follow(text), 4)[1]).toBe('ok');
         expect(statuses(follow(text, said(4, 3)), 4)[1]).toBe('wrong');
     });
