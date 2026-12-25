@@ -30,8 +30,10 @@ const PRIVATE_KEYS = [
     'personalHatims.deleted.v1',
     'threeMonths.v1',
     'talks.v1',
+    'userData.copy.v1',
+    'userData.pending.v1',
 ];
-const SETTINGS_KEYS = ['quran_app_settings', 'quran_app_prayer_location'];
+const SETTINGS_KEYS = ['quran_app_settings', 'quran_app_prayer_location', 'quran_app_settings_pending'];
 
 /** How long signing out waits for the last changes to reach the account */
 const FLUSH_TIMEOUT_MS = 4000;

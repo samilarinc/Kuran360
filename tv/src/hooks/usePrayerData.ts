@@ -37,6 +37,18 @@ export function usePrayerData() {
     return () => clearInterval(timer);
   }, []);
 
+  // A TV stays on for days: fetch again on a new day (free unless the year turned), keeping what is on screen
+  const day = now.toDateString();
+  const dayRef = React.useRef(day);
+  React.useEffect(() => {
+    if (dayRef.current === day || locationId === undefined) return;
+    dayRef.current = day;
+    const request = requestRef.current;
+    fetchPrayerTimes(findPrayerLocation(locationId))
+      .then(result => { if (request === requestRef.current) { setTimes(result); setFailed(false); } })
+      .catch(() => { });
+  }, [day, locationId]);
+
   // The screen saver (a native service) reads the times from a file
   React.useEffect(() => {
     if (times) writeDreamData(times, findPrayerLocation(locationId), t).catch(() => { });

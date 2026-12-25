@@ -208,3 +208,13 @@ export const toMb = (bytes: number): number => {
 /** Juz numbers 1–30 and surah numbers 1–114, for the grids */
 export const JUZ_NUMBERS = Array.from({ length: TOTAL_JUZ }, (_, i) => i + 1);
 export const SURAH_NUMBERS = Array.from({ length: TOTAL_SURAHS }, (_, i) => i + 1);
+
+/** The files of the surah's verses on a mushaf page, from `fromVerse` on */
+export const pageSurahFileIds = (pageNumber: number, surah: number, fromVerse: number): string[] => {
+    const ids: string[] = [];
+    for (const [rangeSurah, from, to] of getVerseRangesForPage(pageNumber)) {
+        if (rangeSurah !== surah) continue;
+        for (let verse = Math.max(from, fromVerse); verse <= to; verse++) ids.push(verseFileId(surah, verse));
+    }
+    return ids;
+};

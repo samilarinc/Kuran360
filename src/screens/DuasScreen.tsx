@@ -128,7 +128,11 @@ const DuaReader: React.FC<{ dua: Dua; onBack: () => void; onHome: () => void }> 
     ], arabicFont);
 
     // Back to the start once it ends, which also clears the highlights
-    const player = useDhikrAudio(dua.audio?.url ?? null, rate, () => { }, () => player.seek(0), {
+    const player = useDhikrAudio(dua.audio?.url ?? null, rate, () => { }, () => {
+        // Android would play on after seeking back from the end
+        player.pause();
+        player.seek(0);
+    }, {
         title: t(`duas.items.${dua.id}.title`),
         artist: dua.audio?.reciter,
     });

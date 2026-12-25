@@ -1,10 +1,18 @@
 import type { RefObject } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, Share, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
 
-/** A captured card goes out as a picture: the share sheet on phones, Web Share or a download in the browser */
-export const shareImage = async (uri: string, fileName: string) => {
+/**
+ * A captured card goes out as a picture: the share sheet on phones, Web Share or a download in the browser.
+ * `text` goes with it where the platform can send both (not Android: React Native's Share drops the file there,
+ * and expo-sharing takes no text).
+ */
+export const shareImage = async (uri: string, fileName: string, text?: string) => {
+    if (Platform.OS === 'ios' && text) {
+        await Share.share({ url: uri, message: text });
+        return;
+    }
     if (Platform.OS !== 'web') {
         if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png' });
         return;
@@ -13,7 +21,7 @@ export const shareImage = async (uri: string, fileName: string) => {
     const file = new File([blob], fileName, { type: 'image/png' });
     const nav = globalThis.navigator as Navigator | undefined;
     if (nav?.canShare?.({ files: [file] })) {
-        await nav.share({ files: [file] });
+        await nav.share({ files: [file], ...(text && { text }) });
         return;
     }
     const link = document.createElement('a');

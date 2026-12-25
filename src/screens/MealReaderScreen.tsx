@@ -15,6 +15,8 @@ import { useReadAloud } from '@/hooks/useReadAloud';
 import { translationLanguage } from '@/utils/speechText';
 import { Verse as VerseType } from '@/types';
 import { loadSurah } from '@/data/quranData';
+import { useDataAvailability } from '@/contexts/DataAvailabilityContext';
+import { QuranDataRequired } from '@/components/QuranDataRequired';
 import { getVerseRangesForPage, TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { formatVerseNumber } from '@/utils/numerals';
@@ -69,6 +71,7 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
     const [settingsVisible, setSettingsVisible] = useState(false);
     const closeSettings = () => setSettingsVisible(false);
     const insets = useSafeAreaInsets();
+    const { isDataAvailable } = useDataAvailability();
 
     useEffect(() => {
         let cancelled = false;
@@ -102,7 +105,7 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
         return () => {
             cancelled = true;
         };
-    }, [mode, position]);
+    }, [mode, position, isDataAvailable]);
 
     // Reading the translation aloud, verse by verse; at the end of a page or surah it goes on with the next one
     const readAloud = useReadAloud();
@@ -209,6 +212,8 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
             })}
         </View>
     );
+
+    if (!isDataAvailable) return <QuranDataRequired navigation={navigation} />;
 
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>

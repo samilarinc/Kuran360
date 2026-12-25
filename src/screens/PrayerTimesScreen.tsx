@@ -17,6 +17,7 @@ import {
     PRAYER_KEYS,
     PrayerLocation,
     PrayerStatus,
+    dataYear,
     detectPrayerLocation,
     fetchPrayerTimes,
     findPrayerDay,
@@ -91,9 +92,11 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
         }
     }, [location]);
 
+    // Again on a new day: the year may have turned (or its data been published) while the screen stayed open
+    const dayKey = now.toDateString();
     useEffect(() => {
         loadTimes();
-    }, [loadTimes]);
+    }, [loadTimes, dayKey]);
 
     // The current/next prayer only changes at prayer times; the countdown ticks on its own
     useEffect(() => {
@@ -159,6 +162,8 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
     }
 
     const today = status?.today;
+    // Times missing, or only approximated from last year's data: offer to load them again
+    const needsRetry = times ? !today || dataYear(times) < now.getFullYear() : loadFailed;
 
     return (
         <View style={common.container}>
@@ -211,7 +216,7 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
                     {status && <Countdown status={status} label={countdownLabel} />}
                 </View>
 
-                {loadFailed && !times && (
+                {needsRetry && (
                     <View style={[common.card, common.center]}>
                         <Text style={[common.text, common.textCenter, common.mbMd]}>{t('prayerTimesScreen.loadErrorMessage')}</Text>
                         <AppButton title={t('prayerTimesScreen.retry')} onPress={loadTimes} />

@@ -6,6 +6,7 @@ import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext
 import { useSettings } from '@/contexts/SettingsContext';
 import { fetchPrayerTimes, findPrayerDay, findPrayerLocation, formatCountdown } from '@/services/prayerTimes';
 import { seasonFor } from '@/services/threeMonths';
+import { monthStartsVersion } from '@/utils/hijriCalendar';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 import { screenLinkProps } from '@/navigation/webLinks';
 import type { PrayerTime } from '@/types';
@@ -47,8 +48,10 @@ export const ThreeMonthsCard: React.FC<ThreeMonthsCardProps> = ({ onPress, onSen
     const [times, setTimes] = useState<PrayerTime[] | null>(null);
 
     const dayKey = now.toDateString();
+    // Also again when the prayer data teaches the calendar a different month start
+    const monthStarts = monthStartsVersion();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    const season = useMemo(() => seasonFor(now), [dayKey]);
+    const season = useMemo(() => seasonFor(now), [dayKey, monthStarts]);
     const ramadan = season?.phase === 'season' && season.month === 9;
 
     // The countdown ticks each second in Ramazan; otherwise the day is all the card needs

@@ -113,6 +113,8 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
     const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    const startingRef = useRef(false);
+    const unmountedRef = useRef(false);
 
     // The model the mic uses: the selected one, if it's downloaded and runs on this device
     const activeModel = selectedId && downloaded.has(selectedId) && (!support || isModelSupported(getVerseModel(selectedId), support))
@@ -128,6 +130,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
     useDownloadFinished(refreshDownloaded);
 
     useEffect(() => {
+        unmountedRef.current = false;
         (async () => {
             const [deviceSupport, saved, available] = await Promise.all([
                 checkDeviceSupport(),
@@ -141,6 +144,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
             setSelectedId(saved && usable.some(m => m.id === saved) ? saved : DEFAULT_MODEL_ID);
         })();
         return () => {
+            unmountedRef.current = true;
             if (timerRef.current) clearInterval(timerRef.current);
             recordingRef.current?.cancel();
         };
@@ -224,7 +228,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
             stopRecording();
             return;
         }
-        if (phase === 'recognizing') return;
+        if (phase === 'recognizing' || startingRef.current) return;
         if (!activeModel) {
             handleDownloadModel();
             return;
@@ -233,12 +237,23 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
         setTranscript('');
         setResults([]);
         setFileTruncated(false);
+        startingRef.current = true;
+        let recording: Recording;
         try {
-            recordingRef.current = await startRecording();
+            recording = await startRecording();
         } catch {
-            setError(t('verseFinder.errors.microphone'));
+            if (!unmountedRef.current) setError(t('verseFinder.errors.microphone'));
+            return;
+        } finally {
+            startingRef.current = false;
+        }
+        // The screen was left while the mic was starting: don't keep it live
+        if (unmountedRef.current) {
+            recording.cancel();
             return;
         }
+        recordingRef.current = recording;
+        if (timerRef.current) clearInterval(timerRef.current);
         // Start the model while the user is reciting, so it's ready when they stop
         loadModel().catch(() => { /* shown in the status card */ });
         setPhase('recording');

@@ -1,4 +1,4 @@
-import { loadSurah, quranData } from '@/data/quranData';
+import { loadSurah, onQuranDataChanged, quranData } from '@/data/quranData';
 import {
     buildKeywordIndex,
     denseScores,
@@ -186,6 +186,7 @@ interface VerseTable {
 }
 
 let tablePromise: Promise<VerseTable> | null = null;
+onQuranDataChanged(() => { tablePromise = null; });
 
 /** Builds the keyword index over every verse once; later calls reuse it. */
 const getVerseTable = (): Promise<VerseTable> => {

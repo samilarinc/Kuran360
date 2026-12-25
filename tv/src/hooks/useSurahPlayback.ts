@@ -33,6 +33,8 @@ export function useSurahPlayback(surahNumber: number, verseCount: number, recite
   // Bumped on every start/stop so callbacks of an older run do nothing
   const runRef = React.useRef(0);
   const positionRef = React.useRef<PlaybackPosition | null>(null);
+  // Pause pressed while the next verse was still loading
+  const pausedRef = React.useRef(false);
 
   const releaseAll = React.useCallback(() => {
     unsubscribeRef.current?.();
@@ -66,8 +68,8 @@ export function useSurahPlayback(surahNumber: number, verseCount: number, recite
       unsubscribeRef.current?.();
       playerRef.current = player;
       setLoading(false);
-      setPlaying(true);
-      player.play();
+      setPlaying(!pausedRef.current);
+      if (!pausedRef.current) player.play();
 
       if (verse < verseCount) {
         const promise = load(surahNumber, verse + 1, reciterFolder);
@@ -92,14 +94,16 @@ export function useSurahPlayback(surahNumber: number, verseCount: number, recite
   /** Starts at `verse`, or pauses/resumes when that verse is already the current one */
   const toggleFrom = React.useCallback((verse: number) => {
     const player = playerRef.current;
-    if (player && current === verse) {
-      if (playing) { player.pause(); setPlaying(false); } else { player.play(); setPlaying(true); }
+    if ((player || loading) && current === verse) {
+      pausedRef.current = playing;
+      if (playing) { player?.pause(); setPlaying(false); } else { player?.play(); setPlaying(true); }
       return;
     }
+    pausedRef.current = false;
     runRef.current += 1;
     releaseAll();
     configureAudioMode().finally(() => playVerse(verse, runRef.current));
-  }, [current, playing, releaseAll, playVerse]);
+  }, [current, playing, loading, releaseAll, playVerse]);
 
   /** The remote's play/pause key: pauses or resumes, or starts from `fallbackVerse` when nothing is playing */
   const togglePlayPause = React.useCallback((fallbackVerse: number) => {

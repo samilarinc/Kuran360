@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AppState, View, Text, TouchableOpacity, Share } from 'react-native';
+import { AppState, View, Text, TouchableOpacity } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,8 @@ import { BellRing, BookOpen, Check, ChevronRight, Coins, Headphones, Share2, X }
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
 import { SettingItem } from '@/components/SettingItem';
+import { CardShareSheet } from '@/components/CardShareSheet';
+import { FastMonthStars } from '@/components/FastMonthStars';
 import { getJuzStartPage, TOTAL_JUZ, TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import {
@@ -60,6 +62,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
     // Before the season Recep is ahead; on bayram the Ramazan just ended is the month to look back on
     const currentMonth: SeasonMonth = !season ? 7 : season.phase === 'season' ? (season.month as SeasonMonth) : season.phase === 'bayram' ? 9 : 7;
     const [month, setMonth] = useState<SeasonMonth>(currentMonth);
+    const [sharingFasts, setSharingFasts] = useState(false);
     const [planTarget, setPlanTarget] = useState<PlanTarget>('qadr');
 
     // The fasting log is shared: the daily question (main menu, iftar notification) writes to it as well
@@ -104,9 +107,12 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
     const activeDeadline = plan ? planDeadline(season, plan.target) : undefined;
     const progress = plan && activeDeadline ? planProgress(plan, currentPage, activeDeadline, today) : null;
     // Choosing a plan: the deadline picked, and the pages a day it asks for from today
-    const chosenDeadline = planDeadline(season, planTarget);
+    // A deadline is open through its own day
+    const isOpen = (deadline?: Date) => !!deadline && dayDiff(today, deadline) >= 0;
+    const effectiveTarget: PlanTarget = planTarget === 'qadr' && !isOpen(planDeadline(season, 'qadr')) ? 'ramadanEnd' : planTarget;
+    const chosenDeadline = planDeadline(season, effectiveTarget);
     const chosenDays = chosenDeadline ? dayDiff(today, chosenDeadline) + 1 : 0;
-    const planOpen = (planDeadline(season, 'ramadanEnd') ?? today) >= today;
+    const planOpen = isOpen(planDeadline(season, 'ramadanEnd'));
     const targetName = (target: PlanTarget = 'qadr') =>
         t(target === 'qadr' ? 'specialDays.names.qadr' : 'threeMonths.ramadanEnd');
     const shortDate = (d: Date) => d.toLocaleDateString(locale, { day: 'numeric', month: 'long' });
@@ -115,7 +121,6 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
     const fasts = state?.fasts ?? {};
     const fasted = countFasts(fasts, days);
     const missed = countFasts(fasts, days, 'missed');
-    const seasonFasted = SEASON_MONTHS.reduce((sum, m) => sum + countFasts(fasts, monthDays(season.hijriYear, m)), 0);
 
     const toggleFast = (day: Date) => {
         if (!state) return;
@@ -126,9 +131,9 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
     };
 
     const startPlan = async () => {
-        if (!state || !chosenDeadline) return;
-        const hatim = await createPersonalHatim(t(`threeMonths.planHatim.${planTarget}`), chosenDeadline, today);
-        update(current => ({ ...current, plans: { ...current.plans, [season.hijriYear]: { startedAt: dateKey(today), target: planTarget, hatimId: hatim.id } } }));
+        if (!state || !chosenDeadline || chosenDays <= 0) return;
+        const hatim = await createPersonalHatim(t(`threeMonths.planHatim.${effectiveTarget}`), chosenDeadline, today);
+        update(current => ({ ...current, plans: { ...current.plans, [season.hijriYear]: { startedAt: dateKey(today), target: effectiveTarget, hatimId: hatim.id } } }));
     };
     const endPlan = () => {
         if (!state) return;
@@ -138,10 +143,6 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
             return { ...current, plans };
         });
         if (planHatim) deletePersonalHatim(planHatim.id);
-    };
-
-    const shareFasts = () => {
-        Share.share({ message: t('threeMonths.fastShare', { count: seasonFasted }) + '\n\nkuran360.com' }).catch(() => { });
     };
 
     const headline = season.phase === 'soon'
@@ -283,9 +284,8 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                                 <>
                                     <View style={common.segmented} accessibilityRole="radiogroup">
                                         {(['qadr', 'ramadanEnd'] as PlanTarget[]).map(target => {
-                                            const selected = target === planTarget;
-                                            const deadline = planDeadline(season, target);
-                                            const open = !!deadline && deadline >= today;
+                                            const selected = target === effectiveTarget;
+                                            const open = isOpen(planDeadline(season, target));
                                             return (
                                                 <TouchableOpacity
                                                     key={target}
@@ -309,7 +309,11 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                                             <Text style={styles.pitchDate}>{t('threeMonths.pitchUntil', { date: shortDate(chosenDeadline) })}</Text>
                                         </View>
                                     )}
-                                    <TouchableOpacity style={[common.button, common.buttonPrimary, styles.panelButton]} onPress={startPlan}>
+                                    <TouchableOpacity
+                                        style={[common.button, common.buttonPrimary, styles.panelButton, chosenDays <= 0 && common.disabled]}
+                                        onPress={startPlan}
+                                        disabled={chosenDays <= 0}
+                                    >
                                         <Text style={common.buttonTextPrimary}>{t('threeMonths.planStart')}</Text>
                                     </TouchableOpacity>
                                 </>
@@ -425,8 +429,8 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                                 ? t('threeMonths.ramadanCount', { count: fasted, missed })
                                 : t('threeMonths.fastCount', { count: fasted })}
                         </Text>
-                        {seasonFasted > 0 && (
-                            <TouchableOpacity style={styles.share} onPress={shareFasts} accessibilityRole="button" accessibilityLabel={t('threeMonths.share')}>
+                        {fasted > 0 && (
+                            <TouchableOpacity style={styles.share} onPress={() => setSharingFasts(true)} accessibilityRole="button" accessibilityLabel={t('threeMonths.share')}>
                                 <Share2 size={18} color={theme.iconPrimary} />
                             </TouchableOpacity>
                         )}
@@ -442,6 +446,16 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                     </TouchableOpacity>
                 </View>
             </ScrollView>
+            {/* Only the fasted days are shown: the missed ones are the user's own business */}
+            <CardShareSheet
+                visible={sharingFasts}
+                onClose={() => setSharingFasts(false)}
+                arabic={ARABIC_MONTHS[month]}
+                title={t('threeMonths.fastCardTitle', { count: fasted })}
+                message={`${months[month - 1]} ${season.hijriYear}`}
+                middle={u => <FastMonthStars days={days.map(day => fasts[dateKey(day)] === 'fasted')} u={u} />}
+                fileName={`oruc-${season.hijriYear}-${month}`}
+            />
         </SafeAreaView>
     );
 };

@@ -16,6 +16,7 @@ import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONObject
 import java.util.Calendar
+import java.util.Locale
 
 /** Number of prayer times in a day: imsak, güneş, öğle, ikindi, akşam, yatsı. */
 private const val PRAYER_COUNT = 6
@@ -32,6 +33,8 @@ private const val KEY_ANSWERED = "answered"
 private const val KEY_MISSED = "missed"
 /** The fasting question on the iftar alert, answered and not yet taken by the app: "yyyy-MM-dd:1" fasted, ":0" not */
 private const val KEY_FAST_ANSWERS = "fast_answers"
+/** When the alert alarm that is set is due */
+private const val KEY_PENDING_ALERT = "pending_alert"
 private const val CHANNEL_ID = "prayer_times_ongoing"
 /** Alert channels are per sound ("prayer_alerts_<sound>"), since a channel's sound can't change after it is created */
 private const val ALERT_CHANNEL_PREFIX = "prayer_alerts_"
@@ -243,7 +246,7 @@ object PrayerNotifier {
   }
 
   fun stop(context: Context) {
-    prefs(context).edit().remove(KEY_CONFIG).apply()
+    prefs(context).edit().remove(KEY_CONFIG).remove(KEY_PENDING_ALERT).apply()
     stopOngoing(context)
     alarmManager(context).cancel(alertIntent(context, null))
     PrayerMorningAlarm.stop(context)
@@ -258,6 +261,7 @@ object PrayerNotifier {
     val config = loadConfig(context) ?: run {
       stopOngoing(context)
       alarmManager(context).cancel(alertIntent(context, null))
+      prefs(context).edit().remove(KEY_PENDING_ALERT).apply()
       PrayerMorningAlarm.schedule(context, null)
       PrayerCumaSilence.restore(context)
       return
@@ -272,7 +276,11 @@ object PrayerNotifier {
       if (!PrayerForegroundService.isRunning) startService(context)
     }
     removeUnusedAlertChannels(context, config)
-    scheduleNextAlert(context, config, System.currentTimeMillis())
+    // An inexact alarm that is overdue would be replaced below before it arrives: show its alert now
+    val now = System.currentTimeMillis()
+    val pendingAt = prefs(context).getLong(KEY_PENDING_ALERT, 0L)
+    if (pendingAt <= now && now - pendingAt < ALERT_MAX_DELAY_MS) showAlerts(context, config, pendingAt, now)
+    scheduleNextAlert(context, config, now)
     PrayerMorningAlarm.schedule(context, config)
   }
 
@@ -434,7 +442,7 @@ object PrayerNotifier {
   }
 
   internal fun dateKey(cal: Calendar) =
-    "%04d-%02d-%02d".format(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
+    String.format(Locale.ROOT, "%04d-%02d-%02d", cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
 
   internal fun startOfDay(millis: Long, offsetDays: Int = 0) = Calendar.getInstance().apply {
     timeInMillis = millis
@@ -773,8 +781,10 @@ object PrayerNotifier {
     val manager = alarmManager(context)
     val alert = nextAlert(context, config, from) ?: run {
       manager.cancel(alertIntent(context, null))
+      prefs(context).edit().remove(KEY_PENDING_ALERT).apply()
       return
     }
+    prefs(context).edit().putLong(KEY_PENDING_ALERT, alert.at).apply()
     val pending = alertIntent(context, alert)
     // Alerts have to sound on time even while the phone sleeps, unlike the ongoing notification's refresh
     if (canScheduleExactAlarms(context)) {
@@ -791,7 +801,17 @@ object PrayerNotifier {
     val now = System.currentTimeMillis()
     // Before the alerts, so the öğle alert on Friday comes silenced; and even when late, so the sound always comes back
     PrayerCumaSilence.apply(context, config, now)
-    if (now - at < ALERT_MAX_DELAY_MS) {
+    // A later pending alarm means a refresh has already shown this one
+    if (now - at < ALERT_MAX_DELAY_MS && at >= prefs(context).getLong(KEY_PENDING_ALERT, at)) {
+      showAlerts(context, config, at, maxOf(now, at))
+    }
+    scheduleNextAlert(context, config, maxOf(now, at))
+  }
+
+  /** Shows the alerts of every alert time from `first` through `until`. */
+  private fun showAlerts(context: Context, config: Config, first: Long, until: Long) {
+    var at = first
+    while (at <= until) {
       for (offset in -1..0) {
         val dayStart = startOfDay(at, offset)
         val day = config.days[dateKey(dayStart)] ?: continue
@@ -803,8 +823,8 @@ object PrayerNotifier {
           .forEach { showAlert(context, config, it) }
       }
       config.reminders.filter { it.at == at }.forEach { showAlert(context, config, reminderAlert(it)) }
+      at = nextAlert(context, config, at)?.at ?: break
     }
-    scheduleNextAlert(context, config, maxOf(now, at))
   }
 
   private fun showAlert(context: Context, config: Config, alert: Alert) {

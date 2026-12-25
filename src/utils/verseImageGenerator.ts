@@ -435,9 +435,12 @@ export class VerseImageGenerator {
 
     console.log(`Layout hesaplaması: Arapça font ${fontSizes.arabic}px ayarlandı`);
     const arabicLines = this.wrapText(ctx, arabicText, imageSize.width - (padding * 2), true);
-    // Satır aralığını biraz artır: tek satırda +12, birden fazla satırda +14
-    const arabicLineHeight = fontSizes.arabic + (arabicLines.length > 1 ? 20 : 12);
-    const actualArabicHeight = arabicLines.length * arabicLineHeight;
+    // The added space shrinks with small fonts, so long texts don't lose their height to it
+    const arabicLineHeight = Math.round(Math.min(fontSizes.arabic + 20, fontSizes.arabic * 1.55));
+    // What the glyphs really cover: marks and tall ligatures reach far above the baseline in some fonts
+    const arabicAscent = this.inkExtent(ctx, arabicLines[0], 'actualBoundingBoxAscent', fontSizes.arabic);
+    const arabicDescent = this.inkExtent(ctx, arabicLines[arabicLines.length - 1], 'actualBoundingBoxDescent', fontSizes.arabic * 0.4);
+    const actualArabicHeight = arabicAscent + (arabicLines.length - 1) * arabicLineHeight + arabicDescent;
 
     // Çeviri için doğru font ayarla ve hesapla  
     ctx.font = `${fontSizes.translation}px "Georgia", serif`;
@@ -447,7 +450,8 @@ export class VerseImageGenerator {
     console.log(`Layout hesaplaması: Çeviri font ${fontSizes.translation}px ayarlandı`);
     const translationLines = this.wrapText(ctx, `"${translation}"`, imageSize.width - (padding * 2.5));
     const translationLineHeight = fontSizes.translation + 4; // daha sıkı
-    const actualTranslationHeight = translationLines.length * translationLineHeight;
+    const translationAscent = fontSizes.translation * 0.8;
+    const actualTranslationHeight = translationAscent + (translationLines.length - 1) * translationLineHeight + fontSizes.translation * 0.25;
 
     console.log(`DOĞRU Layout: Arapça ${arabicLines.length} satır (${actualArabicHeight}px), Çeviri ${translationLines.length} satır (${actualTranslationHeight}px)`);
     // Başlık sabit; sadece Arapça + çeviri bloğunu arada ortala
@@ -462,8 +466,10 @@ export class VerseImageGenerator {
       offset = (availableAfterTitle - blockHeight) / 2; // sadece aşağı kaydır
     }
 
-    const arabicY = spaceAboveBlock + offset;
-    const translationY = arabicY + actualArabicHeight + dynamicGap;
+    // Text is drawn from its baseline, so each block starts one ascent below its top
+    const blockTop = spaceAboveBlock + offset;
+    const arabicY = blockTop + arabicAscent;
+    const translationY = blockTop + actualArabicHeight + dynamicGap + translationAscent;
 
     console.log(`Layout (title fixed): titleY=${titleYFixed}, arabicY=${arabicY}, translationY=${translationY}, offset=${offset}`);
 
@@ -477,6 +483,11 @@ export class VerseImageGenerator {
       translationLineHeight,
       fits: blockHeight <= availableAfterTitle,
     };
+  }
+
+  /** How far a line's glyphs reach above or below the baseline, in the current font */
+  private static inkExtent(ctx: any, line: string, side: 'actualBoundingBoxAscent' | 'actualBoundingBoxDescent', fallback: number): number {
+    return ctx.measureText(line)[side] ?? fallback;
   }
 
   /**

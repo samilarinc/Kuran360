@@ -6,6 +6,7 @@ import { Verse } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { useVerseActions } from '@/hooks/useVerseActions';
+import { getSpacedArabicText } from '@/utils/arabicText';
 import { absoluteUrl, captureNavigation, copyToClipboard, keepNativeContextMenu } from '@/navigation/webLinks';
 import { ContextMenu, ContextMenuAnchor, ContextMenuItem } from '../ContextMenu';
 import { NoteSheet } from '../NoteSheet';
@@ -67,7 +68,7 @@ const VerseContextMenu: React.FC<VerseContextMenuProps> = ({
     const copy: ContextMenuItem[] = [
         {
             key: 'copy', icon: Copy, label: t('verseActions.copy'),
-            onPress: () => copyToClipboard([verse.arabicText, translationText, saved.reference].filter(Boolean).join('\n\n')),
+            onPress: () => copyToClipboard([getSpacedArabicText(verse), translationText, saved.reference].filter(Boolean).join('\n\n')),
         },
         ...(verseUrl ? [{
             key: 'copyLink', icon: Link, label: t('contextMenu.copyLink'), onPress: () => copyToClipboard(absoluteUrl(verseUrl)),

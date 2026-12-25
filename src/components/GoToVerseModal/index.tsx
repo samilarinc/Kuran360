@@ -120,7 +120,7 @@ export const GoToVerseModal: React.FC<GoToVerseModalProps> = ({
                                         <Text style={[
                                             common.textAccent,
                                         ]}>
-                                            Ayet {verse.number}
+                                            {t('pagedView.verse', { number: verse.number })}
                                         </Text>
                                         {isCurrentVerse && (
                                             <Text style={styles.currentLabel}>{t('goToVerse.current')}</Text>

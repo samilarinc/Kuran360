@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Share2, X } from 'lucide-react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
-import { KandilCard, KandilCardFormat, KANDIL_CARD_SIZES } from '@/components/KandilCard';
+import { KandilCard, KandilCardFormat, KandilCardProps, KANDIL_CARD_SIZES } from '@/components/KandilCard';
 import { ShareBackdropPicker } from '@/components/ShareBackdropPicker';
 import { ShareBackdropId } from '@/utils/shareBackdrops';
 import { captureAndShareCard } from '@/utils/shareImage';
@@ -18,12 +18,14 @@ interface CardShareSheetProps {
     arabic?: string;
     title: string;
     message: string;
+    /** Drawn between the Arabic and the title in place of the ornament */
+    middle?: KandilCardProps['middle'];
     /** The picture's file name, without extension */
     fileName: string;
 }
 
-/** A full-screen preview of a text card with its format and background to pick, shared as a picture (Esmaül Hüsna) */
-export const CardShareSheet: React.FC<CardShareSheetProps> = ({ visible, onClose, arabic, title, message, fileName }) => {
+/** A full-screen preview of a text card with its format and background to pick, shared as a picture (Esmaül Hüsna, a month's fasts) */
+export const CardShareSheet: React.FC<CardShareSheetProps> = ({ visible, onClose, arabic, title, message, middle, fileName }) => {
     const { t } = useTranslation();
     const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
@@ -62,7 +64,7 @@ export const CardShareSheet: React.FC<CardShareSheetProps> = ({ visible, onClose
                     >
                         {cardWidth > 0 && (
                             <View style={styles.cardClip}>
-                                <KandilCard ref={cardRef} format={format} backdrop={backdrop} arabic={arabic} name={title} message={message} width={cardWidth} />
+                                <KandilCard ref={cardRef} format={format} backdrop={backdrop} arabic={arabic} name={title} message={message} middle={middle} width={cardWidth} />
                             </View>
                         )}
                     </View>

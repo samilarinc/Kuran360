@@ -48,8 +48,11 @@ const BUNDLED_MONTH_STARTS: Record<string, string> = {
     '1447-8': '2026-01-20', '1447-9': '2026-02-19', '1447-10': '2026-03-20', '1447-11': '2026-04-18',
     '1447-12': '2026-05-18', '1448-1': '2026-06-16', '1448-2': '2026-07-15', '1448-3': '2026-08-14',
     '1448-4': '2026-09-12', '1448-5': '2026-10-12', '1448-6': '2026-11-10', '1448-7': '2026-12-10',
-    // From the 2027 calendar: Berat 15 Şaban = 23 Jan, Bayram 1 Şevval = 9 Mar, Kurban 10 Zilhicce = 16 May, Mevlid 12 Rebiülevvel = 14 Aug
-    '1448-8': '2027-01-09', '1448-10': '2027-03-09', '1448-12': '2027-05-07', '1449-3': '2027-08-03',
+    // From Diyanet's 2027 yearly table (namazvakitleri.diyanet.gov.tr)
+    '1448-8': '2027-01-09', '1448-9': '2027-02-08', '1448-10': '2027-03-09', '1448-11': '2027-04-08',
+    '1448-12': '2027-05-07', '1449-1': '2027-06-06', '1449-2': '2027-07-05', '1449-3': '2027-08-03',
+    '1449-4': '2027-09-02', '1449-5': '2027-10-01', '1449-6': '2027-10-31', '1449-7': '2027-11-29',
+    '1449-8': '2027-12-29',
 };
 
 const monthIndex = (y: number, m: number) => y * 12 + (m - 1);
@@ -74,6 +77,18 @@ const foldTurkish = (s: string) => s.toLocaleLowerCase('tr-TR')
     .replace(/ş/g, 's').replace(/ı/g, 'i').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/ğ/g, 'g')
     .replace(/[âà]/g, 'a').replace(/[îì]/g, 'i').replace(/[ûù]/g, 'u');
 
+/** Month names spelled as in the prayer time data */
+const DIYANET_HICRI_MONTHS = [
+    'Muharrem', 'Safer', 'Rebiulevvel', 'Rebiulahir', 'Cemaziyelevvel', 'Cemaziyelahir',
+    'Recep', 'Şaban', 'Ramazan', 'Şevval', 'Zilkade', 'Zilhicce',
+];
+
+/** A Gregorian day's Hijri date written like the prayer time data does ("12 Ramazan 1448") */
+export function diyanetHijriText(date: Date) {
+    const [y, m, d] = jd2h(g2jd(date.getFullYear(), date.getMonth() + 1, date.getDate()));
+    return `${d} ${DIYANET_HICRI_MONTHS[m - 1]} ${y}`;
+}
+
 /**
  * Learns Diyanet's month starts from prayer time days: a day whose Hijri text is "1 <month> <year>"
  * starts that month on its Gregorian date. Returns whether anything new was learned.
@@ -96,6 +111,11 @@ export function learnMonthStarts(days: { date: Date; hicri: string }[]) {
     return learned;
 }
 
+const tabularMonthLength = (index: number) => {
+    const at = (i: number) => tabularH2jd(Math.floor(i / 12), mod(i, 12) + 1, 1);
+    return at(index + 1) - at(index);
+};
+
 /**
  * Julian day of a Hijri month's first day: Diyanet's when known, otherwise the tabular date
  * shifted by how far the tabular calendar was off at the nearest month that is known.
@@ -104,14 +124,26 @@ function monthStartJD(y: number, m: number) {
     const known = monthStarts[`${y}-${m}`];
     if (known !== undefined) return known;
     const target = monthIndex(y, m);
-    let nearest: { distance: number; shift: number } | undefined;
+    let prev: { index: number; jd: number } | undefined;
+    let next: { index: number; jd: number } | undefined;
     for (const [key, jd] of Object.entries(monthStarts)) {
         const [ky, km] = key.split('-').map(Number);
-        const distance = Math.abs(monthIndex(ky, km) - target);
-        if (!nearest || distance < nearest.distance) nearest = { distance, shift: jd - tabularH2jd(ky, km, 1) };
+        const index = monthIndex(ky, km);
+        if (index < target && (!prev || index > prev.index)) prev = { index, jd };
+        if (index > target && (!next || index < next.index)) next = { index, jd };
     }
-    // Far from any known month the drift is unknown, so the tabular date is used as is
-    const shift = nearest && nearest.distance <= 12 ? nearest.shift : 0;
+    // Between two known months the two shifts may differ, so the gap is filled month by month with 29 or 30 days
+    if (prev && next) {
+        let jd = prev.jd;
+        for (let i = prev.index + 1; i <= target; i++) {
+            const left = next.index - i;
+            const wanted = Math.max(jd + tabularMonthLength(i - 1), jd + 29, next.jd - 30 * left);
+            jd = Math.min(wanted, jd + 30, next.jd - 29 * left);
+        }
+        return jd;
+    }
+    const nearest = (prev ?? next)!;
+    const shift = nearest.jd - tabularH2jd(Math.floor(nearest.index / 12), mod(nearest.index, 12) + 1, 1);
     return tabularH2jd(y, m, 1) + shift;
 }
 
