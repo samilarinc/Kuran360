@@ -45,6 +45,8 @@ export interface Theme {
     prayerColors: readonly string[];
     /** Colored tajweed, one color per rule group (utils/tajweed.ts), in the colored mushafs' tradition */
     tajweedColors: Record<TajweedGroup, string>;
+    /** The name Allah in the verses, red as in Turkish mushafs */
+    divineName: string;
 }
 
 // Palette: ink green (mushaf binding) + gilding gold, on a paper tone in light and a binding tone in dark
@@ -73,6 +75,7 @@ export const LIGHT_COLORS: Theme = {
     featuredIconBackground: '#2C5E49',
     prayerColors: ['#3E5C76', '#A87A26', '#B8902F', '#A8642A', '#9C4F55', '#4B4F7A'],
     // Gunne green, kalkale blue, meds in reds, silent letters faded; at least 3.9:1 on paper except the silent gray
+    divineName: '#C4261D',
     tajweedColors: {
         gunne: '#15803D',
         ihfa: '#C2560C',
@@ -109,6 +112,7 @@ export const LIGHTS_OUT_COLORS: Theme = {
     featuredIcon: '#B8913F',
     featuredIconBackground: '#183A2D',
     prayerColors: ['#8FAAC4', '#D2A857', '#DDBB66', '#D9925E', '#CF8A90', '#9A9ED0'],
+    divineName: '#DE6257',
     tajweedColors: {
         gunne: '#4FB46F',
         ihfa: '#D98642',
@@ -145,6 +149,7 @@ export const DARK_COLORS: Theme = {
     featuredIcon: '#D2A857',
     featuredIconBackground: '#21503D',
     prayerColors: ['#8FAAC4', '#D2A857', '#DDBB66', '#D9925E', '#CF8A90', '#9A9ED0'],
+    divineName: '#FF7A6E',
     tajweedColors: {
         gunne: '#5BCB7E',
         ihfa: '#F0954A',
