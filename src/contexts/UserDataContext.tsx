@@ -1,14 +1,20 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { doc, getDoc, setDoc, updateDoc, arrayUnion } from '@/services/firestore';
+import { doc, setDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
 import { useAuth } from './AuthContext';
 import { Bookmark, LastRead, QuranPagePosition, UserData, DuaItem, DuaRequest } from '@/types';
 import { collection, limit, onSnapshot, orderBy, query, deleteDoc } from '@/services/firestore';
 import {
-    bookmarkKey, mergeBookmarks, VerseInfo, withBookmark, withNote, withoutBookmark, withRestoredBookmark,
+    bookmarkKey, cleanNote, createBookmark, mergeBookmarks, VerseInfo,
 } from '@/utils/bookmarks';
+import {
+    addBookmarkChanges, applyUserDataOps, bookmarkStamp, duaFromRequest, UserDataChange, UserDataLists, UserDataOp,
+} from '@/utils/userDataOps';
+import {
+    loadPendingOps, loadUserDataCopy, queueUserDataChanges, saveUserDataCopy, sendPendingOps,
+} from '@/services/userDataPending';
 import { inChunks } from '@/utils/inChunks';
 import { startFastingKazaSync } from '@/services/fastingKazaSync';
 import { onSignOutFlush } from '@/services/deviceAccount';
@@ -66,7 +72,7 @@ const isVerse = (item: { surahNumber: number; verseNumber: number; surahName: st
     Number.isFinite(item.surahNumber) && Number.isFinite(item.verseNumber) && typeof item.surahName === 'string';
 const optionalText = (value: unknown) => value == null || typeof value === 'string';
 
-const cleanUserData = (data: Partial<UserData>): UserData => ({
+const cleanUserData = (data: Partial<UserData>): UserData & UserDataLists => ({
     bookmarks: cleanList<Bookmark>(data.bookmarks, item => isVerse(item) && optionalText(item.verseText) && optionalText(item.note)),
     lastRead: cleanList<LastRead>(data.lastRead, item => isVerse(item) && optionalText(item.verseText)),
     ...(Number.isFinite(data.quranPage?.page) && Number.isFinite(data.quranPage?.timestamp) && { quranPage: data.quranPage }),
@@ -114,7 +120,12 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
     // Both sides are merged by timestamp, and whichever side is behind is brought up to date.
     const [localLastRead, setLocalLastRead] = useState<LastRead[]>([]);
     const [localLoaded, setLocalLoaded] = useState(false);
+    // A snapshot has been seen, a cached one included: enough to show the account's data
     const [remoteReadyUid, setRemoteReadyUid] = useState<string | null>(null);
+    // The server's copy has been seen: only then may the device copies be compared with it and sent
+    const [serverReadyUid, setServerReadyUid] = useState<string | null>(null);
+    // The account's copy kept on the device, shown until a snapshot arrives, and the changes it doesn't have yet
+    const [stored, setStored] = useState<{ uid: string; copy: UserDataLists | null; ops: UserDataOp[] } | null>(null);
 
     useEffect(() => {
         AsyncStorage.getItem(LAST_READ_STORAGE_KEY)
@@ -179,27 +190,83 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
     useEffect(() => startFastingKazaSync(user?.uid ?? null), [user?.uid]);
     useEffect(() => startPersonalHatimSync(user?.uid ?? null), [user?.uid]);
 
+    const setOps = useCallback((uid: string, ops: UserDataOp[]) => {
+        setStored((current) => ({ uid, copy: current?.uid === uid ? current.copy : null, ops }));
+    }, []);
+
+    /** Sends the waiting changes; false when some are still waiting (offline) */
+    const sendChanges = useCallback(async (uid: string): Promise<boolean> => {
+        try {
+            const sent = await sendPendingOps(uid, cleanUserData);
+            if (!sent) return (await loadPendingOps(uid)).length === 0;
+            // Shown before the snapshot with it arrives, so the sent changes don't blink away
+            queryClient.setQueryData<UserData>(['userData', uid], (old) => old && { ...old, ...sent.lists });
+            queryClient.setQueryData<DuaRequest[]>(['duaRequests', uid], (old) => old?.filter(r => !sent.requestIds.includes(r.id)));
+            setStored({ uid, copy: sent.lists, ops: sent.pending });
+            return sent.pending.length === 0;
+        } catch (error) {
+            console.error('Error saving user data:', error);
+            return false;
+        }
+    }, [queryClient]);
+
+    const queueChanges = useCallback(async (uid: string, changes: UserDataChange[]) => {
+        setOps(uid, await queueUserDataChanges(uid, changes));
+        // Not awaited: offline it only settles much later, and the change is already saved
+        sendChanges(uid);
+    }, [setOps, sendChanges]);
+
+    useEffect(() => {
+        const uid = user?.uid;
+        if (!uid) {
+            setStored(null);
+            return;
+        }
+        let active = true;
+        Promise.all([loadUserDataCopy(uid), loadPendingOps(uid)]).then(([copy, ops]) => {
+            if (active) setStored({ uid, copy, ops });
+        });
+        return () => { active = false; };
+    }, [user?.uid]);
+
     useEffect(() => {
         if (!user?.uid) {
             queryClient.setQueryData(userDataKey, EMPTY_USER_DATA);
             queryClient.setQueryData(duaRequestsKey, []);
+            setRemoteReadyUid(null);
+            setServerReadyUid(null);
             return;
         }
 
-        const userDocRef = doc(db, 'users', user.uid, 'data', 'userData');
+        const uid = user.uid;
+        const userDocRef = doc(db, 'users', uid, 'data', 'userData');
         // Whether the document has been seen, to tell a deleted one from one never made
         let seen = false;
-        const unsubUserData = onSnapshot(userDocRef, (snapshot) => {
+        // Metadata changes too: without them a cached copy equal to the server's is never reported as the server's
+        const unsubUserData = onSnapshot(userDocRef, { includeMetadataChanges: true }, (snapshot) => {
             if (snapshot.exists()) {
                 seen = true;
-                queryClient.setQueryData(userDataKey, cleanUserData(snapshot.data()));
-                setRemoteReadyUid(user.uid);
+                const data = cleanUserData(snapshot.data());
+                queryClient.setQueryData(userDataKey, data);
+                setRemoteReadyUid(uid);
+                if (snapshot.metadata.fromCache) return;
+                setServerReadyUid(uid);
+                saveUserDataCopy(uid, data);
+                // Back online (or started): send what is waiting
+                loadPendingOps(uid).then((ops) => {
+                    setOps(uid, ops);
+                    if (ops.length > 0) sendChanges(uid);
+                });
+            } else if (snapshot.metadata.fromCache) {
+                return;
             } else if (seen) {
                 // The account is being deleted (deleteUserData): stop syncing, so nothing is sent back
                 setRemoteReadyUid(null);
-            } else if (!snapshot.metadata.fromCache) {
+                setServerReadyUid(null);
+            } else {
                 setDoc(userDocRef, EMPTY_USER_DATA);
-                setRemoteReadyUid(user.uid);
+                setRemoteReadyUid(uid);
+                setServerReadyUid(uid);
             }
         }, (error) => {
             console.error('Error listening to user data:', error);
@@ -223,21 +290,33 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user?.uid]);
 
-    const { duaList = [] } = userData;
-    const remoteBookmarks = userData.bookmarks;
     const remoteLastRead = userData.lastRead;
     const remoteReady = !!user?.uid && remoteReadyUid === user.uid;
+    const serverReady = !!user?.uid && serverReadyUid === user.uid;
+    const own = stored && stored.uid === user?.uid ? stored : null;
+    // The account's bookmarks and duas (the device's copy until a snapshot arrives) with the changes still waiting
+    const account = useMemo(
+        () => applyUserDataOps((remoteReady ? { bookmarks: userData.bookmarks, duaList: userData.duaList ?? [] } : own?.copy) ?? { bookmarks: [], duaList: [] }, own?.ops ?? []),
+        [remoteReady, userData, own],
+    );
+    const duaList = account.duaList;
+    const remoteBookmarks = account.bookmarks;
+    const acceptedIds = useMemo(
+        () => new Set((own?.ops ?? []).flatMap(op => (op.type === 'addDua' && op.requestId ? [op.requestId] : []))),
+        [own],
+    );
+    const openDuaRequests = useMemo(() => duaRequests.filter(r => !acceptedIds.has(r.id)), [duaRequests, acceptedIds]);
     const lastRead = useMemo(() => mergeLastRead(localLastRead, remoteLastRead), [localLastRead, remoteLastRead]);
 
     useEffect(() => {
         if (!localLoaded) return;
         if (!sameLastRead(lastRead, localLastRead)) setLocalLastRead(lastRead);
-        // Wait for the first Firestore snapshot so the device copy never overwrites newer cloud data
-        if (user?.uid && remoteReady && !sameLastRead(lastRead, remoteLastRead)) {
+        // Wait for the server's copy so the device copy never overwrites newer cloud data
+        if (user?.uid && serverReady && !sameLastRead(lastRead, remoteLastRead)) {
             setDoc(doc(db, 'users', user.uid, 'data', 'userData'), { lastRead }, { merge: true })
                 .catch((error) => console.error('Error syncing last read:', error));
         }
-    }, [lastRead, localLastRead, remoteLastRead, localLoaded, remoteReady, user?.uid]);
+    }, [lastRead, localLastRead, remoteLastRead, localLoaded, serverReady, user?.uid]);
 
     const remotePage = userData.quranPage ?? null;
     const newestPage = (remotePage?.timestamp ?? -1) > (localPage?.timestamp ?? -1) ? remotePage : localPage;
@@ -246,11 +325,11 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         if (!localPageLoaded || !remoteReady || !user?.uid) return;
         if (remotePage && remotePage.timestamp >= (localPage?.timestamp ?? 0)) {
             if (remotePage.timestamp > (localPage?.timestamp ?? -1)) setLocalPage(remotePage);
-        } else if (localPage && localPage.timestamp > 0) {
+        } else if (serverReady && localPage && localPage.timestamp > 0) {
             setDoc(doc(db, 'users', user.uid, 'data', 'userData'), { quranPage: localPage }, { merge: true })
                 .catch((error) => console.error('Error syncing quran page:', error));
         }
-    }, [localPage, remotePage, localPageLoaded, remoteReady, user?.uid]);
+    }, [localPage, remotePage, localPageLoaded, remoteReady, serverReady, user?.uid]);
 
     const saveQuranPage = useCallback((page: number) => {
         setLocalPage((current) => (current?.page === page ? current : { page, timestamp: Date.now() }));
@@ -264,79 +343,76 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
     );
     const bookmarksByVerse = useMemo(() => new Map(bookmarks.map((b) => [bookmarkKey(b), b])), [bookmarks]);
 
-    /**
-     * Applies a change to the bookmark list. Signed out it changes the device copy. Signed in it rewrites the account's
-     * `bookmarks` array from the cached snapshot (works offline, unlike a transaction), folding in the device's
-     * bookmarks, which are then cleared.
-     */
-    const changeBookmarks = useCallback(async (change: (list: Bookmark[]) => Bookmark[]) => {
+    // Signing out: the waiting changes must reach the account before the device copies go
+    useEffect(() => {
+        const uid = user?.uid;
+        if (!uid) return undefined;
+        return onSignOutFlush(async () => (await sendChanges(uid)) && serverReady && localBookmarksRef.current.length === 0);
+    }, [user?.uid, serverReady, sendChanges]);
+
+    // Signed in with bookmarks saved on the device: they become changes to the account
+    useEffect(() => {
+        const uid = user?.uid;
+        if (!uid || !localBookmarksLoaded || localBookmarks.length === 0) return;
+        const moved = localBookmarks;
+        queueChanges(uid, addBookmarkChanges(moved))
+            .then(() => setLocalBookmarks((current) => current.filter(b => !moved.includes(b))))
+            .catch((error) => console.error('Error moving bookmarks:', error));
+    }, [user?.uid, localBookmarksLoaded, localBookmarks, queueChanges]);
+
+    /** Signed out a change goes to the device's list; signed in it is queued for the account */
+    const changeBookmarks = async (changes: UserDataChange[]) => {
         const uid = user?.uid;
         if (!uid) {
-            setLocalBookmarks((current) => change(mergeBookmarks(current)));
+            setLocalBookmarks((current) => applyUserDataOps(
+                { bookmarks: mergeBookmarks(current), duaList: [] },
+                changes.map((change, i) => ({ ...change, id: `${i}` })),
+            ).bookmarks);
             return;
         }
-        const userDocRef = doc(db, 'users', uid, 'data', 'userData');
-        const key = ['userData', uid];
         try {
-            // Before the first snapshot the cache is empty: read the document so cloud bookmarks are never overwritten
-            const remote = remoteReadyUid === uid
-                ? queryClient.getQueryData<UserData>(key)?.bookmarks ?? []
-                : ((await getDoc(userDocRef)).data() as UserData | undefined)?.bookmarks ?? [];
-            const moved = localBookmarksRef.current;
-            const next = change(mergeBookmarks(remote, moved));
-            queryClient.setQueryData<UserData>(key, (old) => ({ ...(old ?? EMPTY_USER_DATA), bookmarks: next }));
-            if (moved.length > 0) setLocalBookmarks([]);
-            await setDoc(userDocRef, { bookmarks: next }, { merge: true }).catch((error) => {
-                // Not saved: keep the device's bookmarks so nothing is lost
-                if (moved.length > 0) setLocalBookmarks((current) => mergeBookmarks(current, moved));
-                throw error;
-            });
+            await queueChanges(uid, changes);
         } catch (error) {
             console.error('Error saving bookmarks:', error);
         }
-    }, [user?.uid, remoteReadyUid, queryClient]);
-
-    // Signing out: the device's bookmarks must have been moved, and the account's copy read, before the copies go
-    useEffect(() => (user?.uid ? onSignOutFlush(async () => remoteReady && localBookmarksRef.current.length === 0) : undefined), [user?.uid, remoteReady]);
-
-    // Signed in with bookmarks saved on the device: move them into the account once its data has loaded
-    // Tried once per sign-in: a failed write restores the device list, which must not re-trigger the move
-    const bookmarkMoveUidRef = useRef<string | null>(null);
-    useEffect(() => {
-        if (!user?.uid) {
-            bookmarkMoveUidRef.current = null;
-            return;
-        }
-        if (remoteReady && localBookmarksLoaded && localBookmarks.length > 0 && bookmarkMoveUidRef.current !== user.uid) {
-            bookmarkMoveUidRef.current = user.uid;
-            changeBookmarks((list) => list);
-        }
-    }, [user?.uid, remoteReady, localBookmarksLoaded, localBookmarks.length, changeBookmarks]);
+    };
 
     const addBookmark = async (surahNumber: number, verseNumber: number, surahName: string, verseText: string, note?: string) => {
         if (!surahNumber || !verseNumber || !surahName) {
             console.error('Invalid bookmark data:', { surahNumber, verseNumber, surahName });
             return;
         }
+        if (bookmarksByVerse.has(bookmarkKey({ surahNumber, verseNumber }))) return;
         const verse = { surahNumber, verseNumber, surahName, verseText };
-        await changeBookmarks((list) => withBookmark(list, verse, Date.now(), note));
+        await changeBookmarks([{ type: 'addBookmark', bookmark: createBookmark(verse, Date.now(), note) }]);
     };
+
+    const removeChange = (bookmark: Bookmark): UserDataChange => ({
+        type: 'removeBookmark', surahNumber: bookmark.surahNumber, verseNumber: bookmark.verseNumber, seen: bookmarkStamp(bookmark),
+    });
 
     const removeBookmark = async (bookmarkId: string) => {
         const bookmark = bookmarks.find((b) => b.id === bookmarkId);
         if (!bookmark) return;
-        await changeBookmarks((list) => withoutBookmark(list, bookmark.surahNumber, bookmark.verseNumber));
+        await changeBookmarks([removeChange(bookmark)]);
     };
 
     const restoreBookmark = async (bookmark: Bookmark) => {
-        await changeBookmarks((list) => withRestoredBookmark(list, bookmark));
+        const current = bookmarksByVerse.get(bookmarkKey(bookmark));
+        await changeBookmarks([...(current ? [removeChange(current)] : []), { type: 'addBookmark', bookmark }]);
     };
 
     const updateBookmarkNote = async (
         surahNumber: number, verseNumber: number, note: string, verse?: Pick<VerseInfo, 'surahName' | 'verseText'>,
     ) => {
-        const info = verse ? { surahNumber, verseNumber, ...verse } : undefined;
-        await changeBookmarks((list) => withNote(list, surahNumber, verseNumber, note, Date.now(), info));
+        const existing = bookmarksByVerse.get(bookmarkKey({ surahNumber, verseNumber }));
+        if (existing) {
+            if (cleanNote(existing.note) === cleanNote(note)) return;
+            await changeBookmarks([{ type: 'setNote', surahNumber, verseNumber, note, seen: bookmarkStamp(existing), at: Date.now() }]);
+        } else if (verse) {
+            const bookmark = createBookmark({ surahNumber, verseNumber, ...verse }, Date.now(), note);
+            await changeBookmarks([{ type: 'addBookmark', bookmark }]);
+        }
     };
 
     const getBookmark = (surahNumber: number, verseNumber: number): Bookmark | undefined =>
@@ -362,16 +438,16 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         setLocalLastRead((current) => mergeLastRead([newLastRead], current));
     }, []);
 
-    const addDuaMutation = useMutation({
-        mutationFn: async (newDua: DuaItem) => {
-            if (!user?.uid) return;
-            const userDocRef = doc(db, 'users', user.uid, 'data', 'userData');
-            await updateDoc(userDocRef, { duaList: arrayUnion(newDua) });
-        },
-    });
+    const changeDuas = async (change: UserDataChange, errorText: string) => {
+        if (!user?.uid) return;
+        try {
+            await queueChanges(user.uid, [change]);
+        } catch (error) {
+            console.error(errorText, error);
+        }
+    };
 
     const addDua = async (person: string, topic: string, isPersonal: boolean) => {
-        if (!user?.uid) return;
         const newDua: DuaItem = {
             id: Date.now().toString(),
             person,
@@ -380,39 +456,15 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
             isPersonal,
             createdAt: Date.now(),
         };
-        try {
-            await addDuaMutation.mutateAsync(newDua);
-        } catch (error) {
-            console.error('Error adding dua:', error);
-        }
+        await changeDuas({ type: 'addDua', dua: newDua }, 'Error adding dua:');
     };
 
-    const setDuaListMutation = useMutation({
-        mutationFn: async (updatedDuaList: DuaItem[]) => {
-            if (!user?.uid) return;
-            const userDocRef = doc(db, 'users', user.uid, 'data', 'userData');
-            await updateDoc(userDocRef, { duaList: updatedDuaList });
-        },
-    });
-
     const updateDua = async (duaId: string, updates: Partial<DuaItem>) => {
-        if (!user?.uid) return;
-        const updatedDuaList = duaList.map(dua => dua.id === duaId ? { ...dua, ...updates } : dua);
-        try {
-            await setDuaListMutation.mutateAsync(updatedDuaList);
-        } catch (error) {
-            console.error('Error updating dua:', error);
-        }
+        await changeDuas({ type: 'updateDua', duaId, updates }, 'Error updating dua:');
     };
 
     const deleteDua = async (duaId: string) => {
-        if (!user?.uid) return;
-        const updatedDuaList = duaList.filter(dua => dua.id !== duaId);
-        try {
-            await setDuaListMutation.mutateAsync(updatedDuaList);
-        } catch (error) {
-            console.error('Error deleting dua:', error);
-        }
+        await changeDuas({ type: 'deleteDua', duaId }, 'Error deleting dua:');
     };
 
     const rejectDuaRequestMutation = useMutation({
@@ -423,22 +475,9 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         },
     });
 
+    // Adding the dua and removing the request are one transaction
     const acceptDuaRequest = async (request: DuaRequest) => {
-        if (!user?.uid) return;
-        try {
-            // Call the mutation directly so a failed save throws and the request is kept
-            await addDuaMutation.mutateAsync({
-                id: Date.now().toString(),
-                person: request.requesterName,
-                topic: request.topic,
-                isChecked: false,
-                isPersonal: false,
-                createdAt: Date.now(),
-            });
-            await rejectDuaRequestMutation.mutateAsync(request.id);
-        } catch (error) {
-            console.error('Error accepting dua request:', error);
-        }
+        await changeDuas({ type: 'addDua', dua: duaFromRequest(request, Date.now()), requestId: request.id }, 'Error accepting dua request:');
     };
 
     const rejectDuaRequest = async (requestId: string) => {
@@ -452,14 +491,14 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
 
     const rejectAllDuaRequests = async () => {
         if (!user?.uid) return;
-        await inChunks(duaRequests, request => rejectDuaRequest(request.id));
+        await inChunks(openDuaRequests, request => rejectDuaRequest(request.id));
     };
 
     const contextValue: UserDataContextType = {
         bookmarks,
         lastRead,
         duaList,
-        duaRequests,
+        duaRequests: openDuaRequests,
         addBookmark,
         removeBookmark,
         restoreBookmark,
