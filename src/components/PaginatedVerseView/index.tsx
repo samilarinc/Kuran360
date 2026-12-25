@@ -62,6 +62,15 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [currentVerseIndex, screenWidth]);
 
+    // The neighbours stay mounted and keep their scroll position, so a verse left halfway down would come back there.
+    // Send every verse off screen to its top, so the next swipe always opens a verse from its beginning.
+    const scrollRefs = useRef(new Map<number, ScrollView>()).current;
+    useEffect(() => {
+        scrollRefs.forEach((scroll, index) => {
+            if (index !== currentVerseIndex) scroll.scrollTo({ y: 0, animated: false });
+        });
+    }, [currentVerseIndex, scrollRefs]);
+
     useEffect(() => {
         // Listen for dimension changes (web resize, device rotation)
         const subscription = Dimensions.addEventListener('change', ({ window }) => {
@@ -384,6 +393,10 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
                         return (
                             <View key={`verse-${verse.id}`} style={slotStyle}>
                                 <ScrollView
+                                    ref={(scroll: ScrollView | null) => {
+                                        if (scroll) scrollRefs.set(index, scroll);
+                                        else scrollRefs.delete(index);
+                                    }}
                                     style={common.flex1}
                                     showsVerticalScrollIndicator={false}
                                     contentContainerStyle={styles.scrollContent}
