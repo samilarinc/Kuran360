@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { PlaceListRow } from '@/components/PlaceListRow';
 import { Feature, FEATURES, featureVerdict, formatDistance, overallAverage, Sadirvan } from '@/services/sadirvan';
 
-const FEATURE_ICONS: Record<Feature, typeof House> = {
+/** The features' icons, in the rows and on the filters */
+export const FEATURE_ICONS: Record<Feature, typeof House> = {
     hotWater: ThermometerSun,
     women: Venus,
     indoor: House,
@@ -13,17 +14,17 @@ const FEATURE_ICONS: Record<Feature, typeof House> = {
 };
 
 interface SadirvanListRowProps {
-    item: Sadirvan & { distanceM: number };
+    item: Sadirvan & { distanceM: number | null };
     locale: string;
     onPress: () => void;
     style?: StyleProp<ViewStyle>;
 }
 
-/** One şadırvan in the nearby list */
+/** One şadırvan in the list */
 export const SadirvanListRow: React.FC<SadirvanListRowProps> = ({ item, locale, onPress, style }) => {
     const { t } = useTranslation();
 
-    const distance = formatDistance(item.distanceM, locale);
+    const distance = item.distanceM === null ? undefined : formatDistance(item.distanceM, locale);
     const average = overallAverage(item.stats);
     const features = FEATURES.filter(feature => featureVerdict(item.stats, feature) === true);
     const rating = item.stats.count

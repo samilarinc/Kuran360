@@ -1882,6 +1882,13 @@
     "updatesSectionTitle": "Release Notes",
     "updates": [
       {
+        "date": "December 26, 2026",
+        "bullets": [
+          "The ablution fountain finder now shows every fountain, even without the location permission",
+          "You can search fountains and filter them by hot water, women's section, indoor, towels and rating"
+        ]
+      },
+      {
         "date": "December 25, 2026",
         "bullets": [
           "The Scheherazade New and Lateef fonts are now called Kuran360 Nesih and Kuran360 Lahor",
@@ -3692,7 +3699,7 @@
     "list": "List",
     "map": "Map",
     "add": "Add fountain",
-    "empty": "No ablution fountains nearby",
+    "empty": "No ablution fountains yet",
     "locationDenied": "Location permission not granted",
     "loadError": "Couldn't load the fountains",
     "retry": "Try again",
@@ -3741,7 +3748,26 @@
     "tooSoonError": "Wait a moment and try again",
     "menuTitle": "This fountain",
     "menuMessage": "You can report inappropriate content to us, or block whoever added it to stop seeing their fountains.",
-    "blockCreator": "Block whoever added it"
+    "blockCreator": "Block whoever added it",
+    "near": "Nearby",
+    "far": "Farther Away",
+    "search": "Search fountains or mosques",
+    "clearSearch": "Clear Search",
+    "noMatch": "No matching fountains",
+    "clearFilters": "Clear Filters",
+    "showAll": "Show All",
+    "filters": {
+      "hotWater": "Hot Water",
+      "women": "Women's Section",
+      "indoor": "Indoor",
+      "towel": "Paper Towels",
+      "goodRating": "4 and Up"
+    },
+    "sort": {
+      "distance": "Nearest First",
+      "rating": "Best Rated",
+      "name": "By Name"
+    }
   },
   "mosqueReviews": {
     "title": "Rate Mosques",
