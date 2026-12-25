@@ -1882,6 +1882,7 @@
         "date": "26 Aralık 2026",
         "bullets": [
           "Şadırvanların kadınlar bölümüne ayrı puan verebilirsin",
+          "Şadırvan Bul'da yakın sayılacak mesafeyi kendin seçebilirsin",
           "Şadırvan Bul'da artık bütün şadırvanlar görünüyor, konum izni vermeden de bakabilirsin",
           "Şadırvanları arayabilir, sıcak su, kadınlar bölümü, kapalı alan, havlu ve puana göre süzebilirsin"
         ]
@@ -3785,7 +3786,8 @@
       "rating": "Puana Göre",
       "name": "İsme Göre"
     },
-    "all": "Bütün Şadırvanlar"
+    "all": "Bütün Şadırvanlar",
+    "nearEmpty": "Bu mesafede şadırvan yok"
   },
   "mosqueReviews": {
     "title": "Cami Değerlendir",
