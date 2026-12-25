@@ -5052,6 +5052,12 @@
     "fileName": "9934_yalova_termal.json"
   },
   {
+    "id": "9949",
+    "cityName": "Yozgat",
+    "districtName": null,
+    "fileName": "9949_yozgat.json"
+  },
+  {
     "id": "9936",
     "cityName": "Yozgat",
     "districtName": "Akdagmadeni",
@@ -5128,6 +5134,12 @@
     "cityName": "Yozgat",
     "districtName": "Yerkoy",
     "fileName": "9948_yozgat_yerkoy.json"
+  },
+  {
+    "id": "9955",
+    "cityName": "Zonguldak",
+    "districtName": null,
+    "fileName": "9955_zonguldak.json"
   },
   {
     "id": "9950",
