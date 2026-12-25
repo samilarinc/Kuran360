@@ -33,6 +33,8 @@ const LEGACY_VERSION_KEY = 'quran_verses_version';
 // Bump whenever public/allVerses.json changes so users re-download it
 export const CURRENT_VERSION = '3.3';
 const META_VERSION_KEY = 'data_version';
+// A save that was interrupted leaves fewer: that is not downloaded data
+const TOTAL_VERSES = 6236;
 
 // Where the verse data is downloaded from. EXPO_PUBLIC_DATA_URL overrides the default (e.g. to test a local allVerses.json).
 export const VERSES_URL = process.env.EXPO_PUBLIC_DATA_URL
@@ -363,8 +365,7 @@ export const isDataCached = async (): Promise<boolean> => {
 export const hasAnyData = async (): Promise<boolean> => {
   try {
     if (Platform.OS === 'web') {
-      const firstVerse = await idbHelper.getVerse(1, 1);
-      return !!firstVerse;
+      return (await idbHelper.getVerseCount()) >= TOTAL_VERSES;
     } else {
       return await sqliteHelper.hasData();
     }
@@ -373,8 +374,7 @@ export const hasAnyData = async (): Promise<boolean> => {
   }
 };
 
-// Load all verses - now migrates to per-verse storage
-export const loadAllVerses = async (progressCallback?: ProgressCallback): Promise<void> => {
+const saveAllVerses = async (progressCallback?: ProgressCallback): Promise<void> => {
   try {
     progressCallback?.(5, i18n.t('download.checkingFormat'));
 
@@ -470,7 +470,8 @@ export const loadAllVerses = async (progressCallback?: ProgressCallback): Promis
 
       logger.debug(`📥 Downloaded ${versesArray.length} verses`);
 
-      // Clear existing databases only once the new data is in hand, so a failed download keeps the old data
+      // Old databases go only once the new data is in hand. The current one is overwritten in place (same keys):
+      // deleting it waits for every open connection, this tab's and other tabs', and the save would hang behind it
       progressCallback?.(88, i18n.t('download.clearingOld'));
       logger.debug('🧹 Clearing any existing databases...');
 
@@ -491,16 +492,6 @@ export const loadAllVerses = async (progressCallback?: ProgressCallback): Promis
             req2.onerror = () => resolve();
             req2.onblocked = () => resolve();
           });
-
-          await new Promise<void>((resolve) => {
-            const req3 = globalObj.indexedDB.deleteDatabase(DB_NAME);
-            req3.onsuccess = () => resolve();
-            req3.onerror = () => resolve();
-            req3.onblocked = () => resolve();
-          });
-
-          // Reset db connection
-          idbHelper.resetConnection();
 
           logger.debug('✅ Old databases deleted');
         }
@@ -718,6 +709,9 @@ const SURAH_METADATA = [
 
 // Cache for loaded surahs
 const loadedSurahs = new Map<number, Surah>();
+const dataListeners = new Set<() => void>();
+/** Called after the verses were downloaded or updated: whatever was built from them is stale */
+export const onQuranDataChanged = (listener: () => void) => { dataListeners.add(listener); };
 // A pack installed or removed changes every verse's translations
 onPacksChanged(() => loadedSurahs.clear());
 
@@ -759,7 +753,8 @@ export async function loadSurah(surahNumber: number): Promise<Surah | null> {
     verses: verses
   };
 
-  loadedSurahs.set(surahNumber, surah);
+  // Not downloaded yet (or a read error): read again next time
+  if (verses.length >= surahMeta.verseCount) loadedSurahs.set(surahNumber, surah);
   return surah;
 }
 
@@ -811,6 +806,16 @@ export const quranData: QuranData = {
   surahs: getSurahsList(),
   totalSurahs: 114,
   totalVerses: 6236
+};
+
+// Load all verses - now migrates to per-verse storage
+export const loadAllVerses = async (progressCallback?: ProgressCallback): Promise<void> => {
+  try {
+    await saveAllVerses(progressCallback);
+  } finally {
+    loadedSurahs.clear();
+    dataListeners.forEach(listener => listener());
+  }
 };
 
 // Clear cached data version to force a re-download

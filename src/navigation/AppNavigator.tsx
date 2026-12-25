@@ -562,7 +562,8 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
 
       const surah = await loadSurah(surahNumber);
 
-      if (surah && verseNumber >= 1 && verseNumber <= surah.verses.length) {
+      // By the surah's verse count: a visitor without the verses still gets the screen, which asks to download them
+      if (surah && verseNumber >= 1 && verseNumber <= surah.verseCount) {
         return {
           screen: 'SurahDetail',
           params: { surah, verseIndex: verseNumber - 1 } // Convert to 0-based index

@@ -19,6 +19,8 @@ import { useTranslation } from 'react-i18next';
 import { Surah, Verse as VerseType } from '@/types';
 import { SURAH_FONT_SIZE } from '@/constants/fonts';
 import { loadSurah } from '@/data/quranData';
+import { useDataAvailability } from '@/contexts/DataAvailabilityContext';
+import { QuranDataRequired } from '@/components/QuranDataRequired';
 import logger from '@/utils/logger';
 import { getSurahName } from '@/utils/surahName';
 
@@ -52,6 +54,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
   const { settings, updateSettings } = useSettings();
   const { common } = useTheme();
   const { t } = useTranslation();
+  const { isDataAvailable } = useDataAvailability();
   const { addToLastRead } = useUserData();
   const { audioState, playFromVerse, stop, setVersesForAutoplay } = useGlobalAudio();
   const flatListRef = useRef<FlatList>(null);
@@ -109,7 +112,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
     };
     // We only want to react to surah changes (by number). Avoid function-identity churn.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [basicSurah.number]);
+  }, [basicSurah.number, isDataAvailable]);
 
   // Update URL when component mounts or verse index changes
   useEffect(() => {
@@ -298,6 +301,8 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
   const fontSize = settings.surahFontSize;
   const decreaseFontSize = () => updateSettings({ surahFontSize: Math.max(SURAH_FONT_SIZE.min, fontSize - SURAH_FONT_SIZE.step) });
   const increaseFontSize = () => updateSettings({ surahFontSize: Math.min(SURAH_FONT_SIZE.max, fontSize + SURAH_FONT_SIZE.step) });
+
+  if (!isDataAvailable) return <QuranDataRequired navigation={navigation} />;
 
   return (
     <SafeAreaView edges={['left', 'right']} style={common.container}>
