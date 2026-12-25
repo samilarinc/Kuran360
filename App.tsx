@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { installLogBuffer } from './src/services/logBuffer';
-import './src/i18n';
+import { restoreLanguage } from './src/i18n';
 import { useFonts } from 'expo-font';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -60,6 +60,7 @@ const App: React.FC = () => {
         await applyPendingWipe();
         // Before any provider reads the device's data: an admin viewing as someone else must not see or change their own
         await initViewAsMode();
+        await restoreLanguage();
         const available = await hasAnyData();
         setIsDataAvailable(available);
         setIsAppReady(true);
