@@ -62,9 +62,11 @@ export const startPersonalHatimSync = (uid: string | null) => {
         timer ??= setTimeout(() => { push().catch(() => { }); }, PAGE_PUSH_DELAY_MS);
     };
 
-    const unsubscribe = onSnapshot(personalHatimsRef(uid), snapshot => {
+    const unsubscribe = onSnapshot(personalHatimsRef(uid), { includeMetadataChanges: true }, snapshot => {
         // A cached copy may be behind the server's; wait for the server before merging and sending
         if (snapshot.metadata.fromCache) return;
+        // This device's own write on its way (a deletion is still looked at)
+        if (snapshot.metadata.hasPendingWrites && snapshot.exists()) return;
         const remote = snapshot.exists() ? normalizePersonalHatims(snapshot.data()) : null;
         serial(async () => {
             if (!active) return;
@@ -74,6 +76,8 @@ export const startPersonalHatimSync = (uid: string | null) => {
                 return;
             }
             seen ||= !!remote;
+            // Only the metadata changed: already merged
+            if (ready && remote && stableJson(remote) === remoteJson) return;
             remoteJson = remote ? stableJson(remote) : null;
             if (remote) await mergeRemotePersonalHatims(remote);
             ready = true;
