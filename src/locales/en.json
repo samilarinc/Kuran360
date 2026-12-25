@@ -1885,6 +1885,7 @@
         "date": "December 26, 2026",
         "bullets": [
           "You can rate a fountain's women's section separately",
+          "You can choose how far counts as nearby in the ablution fountain finder",
           "The ablution fountain finder now shows every fountain, even without the location permission",
           "You can search fountains and filter them by hot water, women's section, indoor, towels and rating"
         ]
@@ -3771,7 +3772,8 @@
       "rating": "Best Rated",
       "name": "By Name"
     },
-    "all": "All Fountains"
+    "all": "All Fountains",
+    "nearEmpty": "No fountains within this distance"
   },
   "mosqueReviews": {
     "title": "Rate Mosques",

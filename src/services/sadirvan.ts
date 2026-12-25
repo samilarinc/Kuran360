@@ -24,8 +24,8 @@ const COLLECTION = 'sadirvans';
 const QUOTA_COLLECTION = 'sadirvanQuota';
 
 export const MAX_NAME_LENGTH = 80;
-/** Şadırvans within this radius count as nearby */
-export const NEARBY_RADIUS_M = 10_000;
+/** How far fetchNearby looks unless told otherwise */
+const NEARBY_RADIUS_M = 10_000;
 /** Closer than this to an existing one, a new şadırvan is probably the same */
 export const DUPLICATE_RADIUS_M = 40;
 /** Matches sadirvanQuota in firestore.rules: additions per rolling day, at least a minute apart */
