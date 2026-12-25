@@ -37,3 +37,5 @@ Both deploys stop before uploading if the typecheck, the unit tests or the brows
   service (`kuran360-youtube.service`, port 8790, `~/kuran360-youtube`) behind the `location /api/youtube/` block in
   the `quran` site, with its per-visitor limits in `/etc/nginx/conf.d/youtube-limit.conf`. Put `YOUTUBE_API_KEY=...` in `~/kuran360-youtube/youtube.env` and restart it for whole playlists;
   without a key it reads YouTube's RSS feed, which only lists a playlist's newest 15 videos.
+- `kuran360.com/flights/{airport}.json` (cheapest days to fly on the umrah checklist) is written daily by
+  `server/flight-prices/fetch_flights.py`; its key and airports are in `~/.serpapi.env`, see the top of the script.

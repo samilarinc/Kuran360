@@ -557,7 +557,22 @@
       }
     }
   },
+  "flightDays": {
+    "title": "Cheapest Days to Fly",
+    "nights": "{{range}} nights",
+    "anyRoute": "Any Route",
+    "onlyCity": "{{city}} both ways",
+    "route": "Into {{from}}, home from {{to}}",
+    "anyMonth": "Any Month",
+    "noPrices": "No prices for this airport yet.",
+    "noTrips": "No flights match these choices.",
+    "error": "The prices couldn't be loaded.",
+    "updatedDirect": "Direct flights, two one-way fares added up. Prices from {{date}}",
+    "updated": "Including connections, two one-way fares added up. Prices from {{date}}"
+  },
   "umrahChecklistScreen": {
+    "diyanetGuide": "Diyanet Umrah Guide",
+    "diyanetSite": "Diyanet Hajj and Umrah",
     "items": {
       "planeTicketPurchased": "Bought plane ticket",
       "trainTicketPurchased": "Bought train ticket (Makkah-Madinah) / No train ticket needed",
@@ -1886,6 +1901,8 @@
       {
         "date": "December 26, 2026",
         "bullets": [
+          "See the cheapest days to fly for umrah and put the ones you pick into your trip plan",
+          "The umrah checklist links to your dua list and Diyanet's umrah guide",
           "Live Tracking uses a new model that catches misread letters, vowels and words far better",
           "You can rate a fountain's women's section separately",
           "You can choose how far counts as nearby in the ablution fountain finder",
