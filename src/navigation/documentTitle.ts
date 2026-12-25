@@ -26,6 +26,7 @@ const TITLE_KEYS: Record<string, string> = {
     UmrahProgress: 'screenTitles.umrahProgress',
     DuaList: 'screenTitles.duaList',
     UmrahDuas: 'screenTitles.umrahDuas',
+    UmrahGuide: 'screenTitles.umrahGuide',
     UmrahChecklist: 'screenTitles.umrahChecklist',
     DuaRequest: 'screenTitles.duaRequest',
     HijriCalendar: 'hijriCalendar.title',

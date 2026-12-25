@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { ListChecks, Navigation, BookHeart } from 'lucide-react-native';
+import { Footprints, ListChecks, Navigation, BookHeart } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { MenuTileGrid, type MenuTile } from '@/components/MenuTileGrid';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -19,9 +19,16 @@ export const UmrahMenuScreen: React.FC<UmrahMenuScreenProps> = ({ navigation }) 
 
     const menuItems: MenuTile[] = [
         {
-            id: 'umrah-checklist',
-            // Headline item, full width above the other two
+            id: 'umrah-guide',
+            // Headline item, full width above the others
             featured: true,
+            title: t('umrahMenuScreen.guideTitle'),
+            Icon: Footprints,
+            color: theme.accent,
+            onPress: () => navigation.navigate('UmrahGuide'),
+        },
+        {
+            id: 'umrah-checklist',
             title: t('umrahMenuScreen.checklistTitle'),
             Icon: ListChecks,
             color: theme.accent,

@@ -207,7 +207,8 @@
     "bugReports": "Hata Raporları",
     "myBugReports": "Hata Raporlarım",
     "bookmarks": "Kaydedilenler",
-    "roadmap": "Yol haritası"
+    "roadmap": "Yol haritası",
+    "umrahGuide": "Adım Adım Umre"
   },
   "allTranslationsScreen": {
     "noTranslationsFound": "Bu ayet için meal bulunamadı.",
@@ -423,6 +424,7 @@
     "threadMissing": "Bu konu bulunamadı."
   },
   "umrahMenuScreen": {
+    "guideTitle": "Adım Adım Umre",
     "checklistTitle": "Hazırlık Listesi",
     "progressTitle": "Şu an neredeyim?",
     "duasTitle": "Umre Duaları",
@@ -553,6 +555,351 @@
       }
     }
   },
+  "umrahGuideScreen": {
+    "schools": {
+      "hanafi": "Hanefî",
+      "shafii": "Şâfiî"
+    },
+    "source": "Kaynak: Din İşleri Yüksek Kurulu, Hac ve Umre ile İlgili Fetvalar (2025). Ceza gerektiren bir durumda kafile görevlinize veya Alo 190 Fetva Hattı'na danışın.",
+    "steps": {
+      "prepare": {
+        "title": "Yola Çıkmadan",
+        "points": [
+          {
+            "text": "Tırnaklarınızı kesin, koltuk altı ve kasık temizliğini yapın, gerekiyorsa saç ve sakalınızı düzeltin. İhrama girince bunlar yasak olur."
+          },
+          {
+            "text": "Gusül alın. Su bulamazsanız ya da vaktiniz yoksa abdest de yeter, gusül sünnettir."
+          },
+          {
+            "text": "Erkekler ihram örtülerini ve arkası kayışlı, üstü açık terliklerini el bagajına koysun. Uçak bagajına verirseniz ihrama girerken yanınızda olmaz."
+          },
+          {
+            "text": "Önce Medine'ye gidiyorsanız yola normal kıyafetle çıkın. İhrama Medine'den Mekke'ye geçerken girersiniz."
+          }
+        ]
+      },
+      "ihram": {
+        "title": "İhrama Girin",
+        "ruling": {
+          "hanafi": "Farz",
+          "shafii": "Rükün"
+        },
+        "points": [
+          {
+            "title": "Doğrudan Cidde'ye uçuyorsanız",
+            "text": "Örtüleri havalimanında giyin. Niyet ve telbiyeyi uçakta, mikat (Cuhfe) hizası geçilmeden yapın. Uçuş ekibi genelde önceden duyurur, duyuruyu kaçırmamak için erken davranın. Cidde'de ihrama girilmez, orası mikatın içindedir."
+          },
+          {
+            "title": "Medine'den gidiyorsanız",
+            "text": "Mikat Zülhuleyfe'dir (Âbâr-ı Ali). Medine'den çıkınca orada durulur, ihrama orada girilir."
+          },
+          {
+            "title": "Kıyafet",
+            "text": "Erkekler elbise ve iç çamaşırlarını çıkarıp iki parça örtüye bürünür, başları ve ayaklarının üstü açık kalır. Kadınların özel bir kıyafeti yoktur, normal örtülü kıyafetleriyle girerler ve yüzlerini açık tutarlar."
+          },
+          {
+            "text": "Kerahet vakti değilse iki rekât ihram namazı kılın. İlk rekâtta Kâfirûn, ikincide İhlâs okumak faziletlidir. Vaktin farz namazı da bunun yerine geçer."
+          },
+          {
+            "hanafi": "Umreye niyet edin ve telbiye getirin. İkisi birlikte ihramı başlatır, telbiye getirmeden ihrama girmiş olmazsınız.",
+            "shafii": "Umreye niyet edin. İhram niyetle başlar, telbiye getirmek sünnettir."
+          },
+          {
+            "text": "Bundan sonra ihram yasakları başlar. Tavafa başlayana kadar telbiyeyi sık sık tekrarlayın."
+          }
+        ]
+      },
+      "haram": {
+        "title": "Harem'e Girin",
+        "points": [
+          {
+            "text": "Otele yerleşin, dinlenin, abdest alın. İhramdan çıkmadığınız için yasaklar sürer."
+          },
+          {
+            "text": "Mescid-i Haram'a sağ ayakla ve duayla girin. Kâbe'yi görünce tekbir ve tehlil getirip içinizden geldiği gibi dua edin."
+          },
+          {
+            "text": "Kafilenizle buluşma yerinizi ve girdiğiniz kapının numarasını tavaftan önce belirleyin."
+          }
+        ]
+      },
+      "tawaf": {
+        "title": "Umre Tavafını Yapın",
+        "ruling": {
+          "hanafi": "Farz",
+          "shafii": "Rükün"
+        },
+        "points": [
+          {
+            "hanafi": "Abdestli olun. Tavafta abdest vaciptir.",
+            "shafii": "Abdestli olun. Tavafta abdest farzdır, abdestsiz tavaf geçersizdir. Bedeniniz ve elbiseniz de temiz olmalıdır."
+          },
+          {
+            "text": "Erkekler sağ omuzlarını açar (ıztıbâ). Örtüyü sağ koltuk altından geçirip sol omzun üstüne atın."
+          },
+          {
+            "text": "Hacerülesved hizasında durup umre tavafına niyet edin. Telbiyeyi burada bırakın."
+          },
+          {
+            "text": "Ellerinizi Hacerülesved'e doğru kaldırıp \"Bismillâhi Allâhü ekber\" diyerek selamlayın. Kalabalıkta öpmek için kimseye eziyet etmeyin, dokunamamak tavafı eksiltmez."
+          },
+          {
+            "text": "Kâbe'yi solunuza alıp dönün. Hicr'in (Hatîm, yarım ay şeklindeki duvar) dışından geçin. İçinden geçerseniz o şavtı yeniden yapın."
+          },
+          {
+            "text": "Hacerülesved'den başlayıp yine oraya varmak bir şavttır. Yedi şavt yapın, her hizaya gelişte yeniden selamlayın."
+          },
+          {
+            "text": "Erkekler ilk üç şavtta kısa ve çabuk adımlarla yürür (remel). Kalabalıksa normal yürüyün, ceza gerekmez."
+          },
+          {
+            "text": "Belli bir duayı okumak şart değildir. Türkçe, içinizden geldiği gibi dua edebilirsiniz."
+          }
+        ]
+      },
+      "tawafPrayer": {
+        "title": "Tavaf Namazı ve Zemzem",
+        "ruling": {
+          "hanafi": "Vacip",
+          "shafii": "Sünnet"
+        },
+        "points": [
+          {
+            "text": "Omzunuzu örtün. Omuz açık namaz kılmak mekruhtur."
+          },
+          {
+            "text": "İki rekât tavaf namazı kılın. Makâm-ı İbrâhim'in arkası en faziletli yerdir ama orada tavaf edenleri engellemeyin, Mescid-i Haram'ın her yerinde kılınır."
+          },
+          {
+            "hanafi": "Kerahet vaktindeyseniz namazı vakit çıkınca kılın.",
+            "shafii": "Kerahet vaktinde de kılabilirsiniz. Tavaftan sonra kıldığınız farz namaz bunun yerine geçer."
+          },
+          {
+            "text": "Kana kana zemzem için, dua edin."
+          }
+        ]
+      },
+      "say": {
+        "title": "Sa'yi Yapın",
+        "ruling": {
+          "hanafi": "Vacip",
+          "shafii": "Rükün"
+        },
+        "points": [
+          {
+            "text": "Safa'ya çıkın, Kâbe'ye dönüp niyet ve dua edin."
+          },
+          {
+            "text": "Safa'dan Merve'ye gidiş bir şavt, Merve'den Safa'ya dönüş ikinci şavttır. Yedi şavt Merve'de biter."
+          },
+          {
+            "text": "Erkekler iki yeşil ışık arasında çabuk ve canlı yürür (hervele). Kadınlar hep normal yürür."
+          },
+          {
+            "hanafi": "Abdestli olmak sünnettir. Sa'yde omuz örtülü olur.",
+            "shafii": "Abdestli olmak sünnettir. Omzunuzu açık tutabilirsiniz."
+          },
+          {
+            "text": "Tavaftan sonra ara vermeden yapmak sünnettir. Yorulduysanız dinlenip devam edebilirsiniz."
+          },
+          {
+            "text": "Sa'yden sonra kılınması gereken bir namaz yoktur."
+          }
+        ]
+      },
+      "haircut": {
+        "title": "Tıraş Olun, İhramdan Çıkın",
+        "ruling": {
+          "hanafi": "Vacip",
+          "shafii": "Rükün"
+        },
+        "points": [
+          {
+            "hanafi": "Erkekler saçını kazıtır ya da kısaltır, kazıtmak daha faziletlidir. Kısaltırken başın en az dörtte birinden parmak boğumu kadar kesilir.",
+            "shafii": "Erkekler saçını kazıtır ya da kısaltır, kazıtmak daha faziletlidir. En az üç tel kesmek yeterlidir."
+          },
+          {
+            "hanafi": "Kadınlar saçlarının en az dörtte birinin ucundan parmak boğumu kadar keser.",
+            "shafii": "Kadınlar saçlarından en az üç tel keser."
+          },
+          {
+            "text": "Sakal tıraşı ihramdan çıkarmaz, saçtan kesmek gerekir."
+          },
+          {
+            "text": "Tavaf ve sa'yi bitirdiyseniz kendi saçınızı kesebilir, birbirinizi tıraş edebilirsiniz."
+          },
+          {
+            "text": "Umreniz tamamlandı, ihram yasakları kalktı. Allah kabul etsin."
+          }
+        ]
+      }
+    },
+    "topics": {
+      "prohibitions": {
+        "title": "İhram Yasakları",
+        "points": [
+          {
+            "title": "Elbise, iç çamaşırı, ayakkabı (erkekler)",
+            "hanafi": "Bir gündüz ya da bir gece giyilirse dem (koyun veya keçi), daha azında bir fitre miktarı sadaka gerekir.",
+            "shafii": "Süresi ne olursa olsun dem, üç gün oruç veya altı fakire sadakadan biri gerekir."
+          },
+          {
+            "title": "Başı veya yüzü örtmek",
+            "text": "Erkekler başını, kadınlar yüzünü örtmez. Vücudunuza battaniye örtebilirsiniz, başınız ve yüzünüz açık kalsın."
+          },
+          {
+            "title": "Saç, sakal ve vücut tıraşı",
+            "hanafi": "Saçın veya sakalın dörtte birinden fazlasında dem, azında sadaka gerekir. Kendiliğinden dökülen saç için bir şey gerekmez.",
+            "shafii": "Üç kıl ve fazlasında dem, üç gün oruç veya altı fakire sadakadan biri gerekir. Kendiliğinden dökülen saç için bir şey gerekmez."
+          },
+          {
+            "title": "Tırnak kesmek",
+            "hanafi": "Bir el ya da bir ayağın bütün tırnaklarında dem, azında her tırnak için sadaka gerekir. Kırılan tırnağı koparabilirsiniz.",
+            "shafii": "Bir seferde üç ve fazlasında dem, üç gün oruç veya altı fakire sadakadan biri, bir iki tırnakta sadaka gerekir."
+          },
+          {
+            "title": "Koku, krem, saç boyası",
+            "text": "Parfüm ve süslenmek için krem, jöle kullanılmaz. Tedavi için ilaç ve merhem serbesttir. Kokulu sabunla temizlenmek ceza gerektirmez ama kokusuzu daha iyidir."
+          },
+          {
+            "title": "Cinsel ilişki",
+            "hanafi": "Tavafın ilk dört şavtından önce olursa umre bozulur. Umre tamamlanır, sonra kaza edilir, eşlerin her birine dem gerekir. Dört şavttan sonra, tıraştan önceyse umre geçerlidir, yine dem gerekir.",
+            "shafii": "İhramdan çıkana kadar yasaktır. Olursa hemen kafile görevlinize danışın."
+          },
+          {
+            "title": "Serbest olanlar",
+            "text": "Duş almak, gözlük, saat, kemer, tıbbi maske, bandaj, battaniye ve kadınlar için kıyafet değiştirmek."
+          },
+          {
+            "title": "Unutarak yaparsanız",
+            "hanafi": "Unutmak veya bilmemek cezayı kaldırmaz.",
+            "shafii": "Elbise ve kokuda unutmak veya bilmemek mazerettir, ceza gerekmez. Saç ve tırnakta mazeret değildir."
+          }
+        ]
+      },
+      "problems": {
+        "title": "Bir Aksilik Olursa",
+        "points": [
+          {
+            "title": "Tavafta abdestim bozuldu",
+            "text": "Abdest alıp kaldığınız yerden devam edin. İsterseniz baştan da başlayabilirsiniz."
+          },
+          {
+            "title": "Kaç şavt yaptığımı unuttum",
+            "hanafi": "Umre tavafındaysanız tavafı yeniden yapın. Sık sık şüpheye düşen biriyseniz emin olduğunuz az sayıyı esas alın. Sa'yde de az sayıdan devam edin. Bitirdikten sonra gelen şüpheye bakılmaz.",
+            "shafii": "Emin olduğunuz az sayıyı esas alıp tamamlayın. Bitirdikten sonra gelen şüpheye bakılmaz."
+          },
+          {
+            "title": "Tavafı eksik yapmışım",
+            "hanafi": "İlk dört şavt yapılmadıysa tavaf geçersizdir. Üç veya daha azı eksikse dem gerekir. Eksikleri sonradan tamamlarsanız ceza düşer.",
+            "shafii": "Yedi şavt tamamlanmadan tavaf geçerli olmaz, eksiği tamamlayın."
+          },
+          {
+            "title": "Namaz vakti girdi",
+            "text": "Durup cemaatle namazı kılın, sonra kaldığınız yerden devam edin. Tavafı da sa'yi de bozmaz."
+          },
+          {
+            "title": "Kalabalıkta karşı cinse elim değdi",
+            "hanafi": "Abdestiniz bozulmaz.",
+            "shafii": "Abdest bozulur. Ancak bu konuda Hanefî mezhebini taklit edip devam edebilirsiniz."
+          },
+          {
+            "title": "Tavafta bir yerim kanadı",
+            "hanafi": "Abdest bozulur, yenileyip devam edin. Hastalık, yaşlılık veya aşırı kalabalık yüzünden bu çok zorsa Şâfiî mezhebini taklit ederek sürdürebilirsiniz.",
+            "shafii": "Abdestiniz bozulmaz. Kanı temizleyip devam edin."
+          },
+          {
+            "title": "Sa'yde abdestim bozuldu",
+            "text": "Devam edin, sa'yiniz geçerlidir."
+          },
+          {
+            "title": "Tekerlekli sandalye kullanacağım",
+            "hanafi": "Yürüyemeyenler için sakınca yoktur. Yürüyebilen biri tekerlekli sandalye kullanırsa dem gerekir.",
+            "shafii": "Yürümek sünnettir. Yürüyebilenin sandalye kullanması mekruhtur, ceza gerekmez."
+          },
+          {
+            "title": "Sa'yden önce tıraş oldum",
+            "hanafi": "İhramdan çıkmış olursunuz. Sa'yi yine yapın, sırayı bozduğunuz için dem gerekir.",
+            "shafii": "İhramdan çıkmış olmazsınız. Tekrar ihram örtülerine bürünüp sa'yi yapın ve saçınızı kesin. Erken tıraş, giydiyseniz elbise için de ayrıca ceza gerekir."
+          },
+          {
+            "title": "Tıraş olmayı unuttum",
+            "text": "Hatırladığınız anda olun. O zamana kadar ihramlısınız, arada çiğnediğiniz yasakların cezası gerekir."
+          },
+          {
+            "title": "Mikatı ihramsız geçtim",
+            "text": "Umreye başlamadan bir mikata dönüp ihrama girerseniz ceza gerekmez. Dönmezseniz bulunduğunuz yerden ihrama girin, dem gerekir."
+          }
+        ]
+      },
+      "women": {
+        "title": "Kadınlar İçin",
+        "points": [
+          {
+            "title": "Âdetliyken ihrama girmek",
+            "text": "Girebilirsiniz ve mikatı ihramsız geçmemelisiniz. İhram namazını kılmadan niyet edip telbiye getirin."
+          },
+          {
+            "title": "Âdetliyken yapamayacağınız",
+            "text": "Tavaf. Temizlenene kadar ihramda bekleyin, sonra gusül alıp tavafı yapın. Bu sırada dua ve zikir serbesttir."
+          },
+          {
+            "title": "Tavaftan sonra âdet başlarsa",
+            "text": "Sa'yi yapıp saçınızı kesebilirsiniz. Umreniz geçerlidir, ceza gerekmez."
+          },
+          {
+            "title": "Kafile dönüyor, hâlâ âdetliyim",
+            "hanafi": "Temizlenmeyi beklemek mümkün değilse tavafı bu hâlde yapıp dem kesersiniz. Sonradan iade ederseniz ceza düşer. Karar vermeden önce kafile görevlinize danışın, kurulun kabul ettiği başka görüşler de var.",
+            "shafii": "Şâfiî mezhebinde âdetliyken yapılan tavaf geçerli değildir. Kafile görevlinize danışın, kurul bu durumda diğer mezheplerin görüşleriyle amel edilebileceğini söylüyor."
+          },
+          {
+            "title": "Âdet geciktirici ilaç",
+            "text": "Kullanmamak daha uygundur, düzensizliğe yol açabilir. Kullanırsanız ibadetiniz geçerlidir."
+          },
+          {
+            "title": "Farklar",
+            "text": "Remel, ıztıbâ ve hervele yapmazsınız. Kıyafetinizi istediğiniz gibi değiştirebilirsiniz."
+          }
+        ]
+      },
+      "after": {
+        "title": "Umreden Sonra Mekke'de",
+        "points": [
+          {
+            "title": "Yeniden umre",
+            "text": "Harem sınırının dışına, en bilineni Ten'îm'e (Hz. Âişe Mescidi) çıkıp ihrama girin. Mikata dönmeniz gerekmez."
+          },
+          {
+            "title": "Umre mi, tavaf mı?",
+            "text": "Kalan günlerde nafile tavaf yapmak yeni umre yapmaktan daha faziletlidir. Nafile tavafta ihram gerekmez, ama abdest gerekir ve ardından tavaf namazı kılınır."
+          },
+          {
+            "title": "Namazları kısaltmak",
+            "hanafi": "On beş günden az kalacaksanız dört rekâtlı farzları iki kılarsınız. İmama uyunca tam kılarsınız.",
+            "shafii": "Giriş ve çıkış günleri hariç dört günden az kalacaksanız seferîsiniz. İmama uyunca tam kılarsınız."
+          }
+        ]
+      },
+      "medina": {
+        "title": "Medine Ziyareti",
+        "points": [
+          {
+            "text": "Medine ziyareti umrenin parçası değildir, yapılmaması umreyi eksiltmez. Ama Peygamberimizin kabrini ziyaret en faziletli işlerdendir."
+          },
+          {
+            "text": "Mescid-i Nebevî'de bir namaz, Mescid-i Haram dışındaki mescitlerde kılınan bin namazdan faziletlidir. Bu, mescidin her yeri için geçerlidir."
+          },
+          {
+            "text": "Ravza'da yer bulamazsanız mescidin herhangi bir yerinde kılın."
+          },
+          {
+            "text": "Kırk vakit namaz kılmak şart değildir. Süreniz yetmezse eksik kalan bir şey olmaz."
+          }
+        ]
+      }
+    }
+  },
   "flightDays": {
     "title": "En Uygun Uçuş Günleri",
     "nights": "{{range}} gece",
@@ -567,8 +914,6 @@
     "updated": "Aktarmalı uçuşlar dahil, iki tek yön toplamı. Fiyatlar: {{date}}"
   },
   "umrahChecklistScreen": {
-    "diyanetGuide": "Diyanet Umre Rehberi",
-    "diyanetSite": "Diyanet Hac ve Umre",
     "items": {
       "planeTicketPurchased": "Uçak bileti aldım",
       "trainTicketPurchased": "Tren bileti aldım (Mekke-Medine) / Tren biletine gerek yok",
@@ -586,7 +931,7 @@
       "mapsDownloaded": "Offline haritaları indirdim",
       "duaListPrepared": "Dua listemi hazırladım",
       "zikirmatikReady": "Zikirmatik / tesbih hazır",
-      "umrahGuideSaved": "Umre rehberi (PDF/video) kaydettim",
+      "umrahGuideSaved": "Umre rehberini okudum",
       "bagForHaram": "Harem için küçük çanta/omuz çantası hazır",
       "personalMedications": "Kendi ilaçlarımı hazırladım",
       "hygieneKit": "Kişisel bakım ve hijyen malzemeleri hazır"
@@ -1897,8 +2242,10 @@
       {
         "date": "26 Aralık 2026",
         "bullets": [
+          "Adım Adım Umre: ihramdan tıraşa kadar umrenin her adımı, okunacak dualar ve Hanefî ile Şâfiî farkları tek sayfada",
+          "Umrede bir aksilik olursa ne yapacağını ve kadınlara özel durumları aynı sayfada bulabilirsin",
+          "Umre hazırlık listesinden dua listene ve umre rehberine gidebilirsin",
           "Umre hazırlığında en ucuz uçuş günlerini görebilir, seçtiğin günleri yolculuk planına aktarabilirsin",
-          "Umre hazırlık listesinden dua listene ve Diyanet'in umre rehberine gidebilirsin",
           "Canlı Takip yeni bir modele geçti, yanlış okunan harfi, harekeyi ve kelimeyi çok daha iyi yakalıyor",
           "Şadırvanların kadınlar bölümüne ayrı puan verebilirsin",
           "Şadırvan Bul'da yakın sayılacak mesafeyi kendin seçebilirsin",

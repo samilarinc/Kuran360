@@ -210,7 +210,8 @@
     "bugReports": "Bug Reports",
     "myBugReports": "My Bug Reports",
     "bookmarks": "Saved verses",
-    "roadmap": "Roadmap"
+    "roadmap": "Roadmap",
+    "umrahGuide": "Umrah Step by Step"
   },
   "allTranslationsScreen": {
     "noTranslationsFound": "No translations found for this verse.",
@@ -427,6 +428,7 @@
     "threadMissing": "This thread was not found."
   },
   "umrahMenuScreen": {
+    "guideTitle": "Umrah Step by Step",
     "checklistTitle": "Checklist",
     "progressTitle": "Where am I now?",
     "duasTitle": "Umrah Duas",
@@ -557,6 +559,351 @@
       }
     }
   },
+  "umrahGuideScreen": {
+    "schools": {
+      "hanafi": "Hanafi",
+      "shafii": "Shafi'i"
+    },
+    "source": "Source: Türkiye's High Board of Religious Affairs, Fatwas on Hajj and Umrah (2025, in Turkish). If something calls for a penalty, ask your group's guide or a scholar.",
+    "steps": {
+      "prepare": {
+        "title": "Before You Leave",
+        "points": [
+          {
+            "text": "Cut your nails, remove underarm and pubic hair, and trim your hair and beard if needed. These are not allowed once you are in ihram."
+          },
+          {
+            "text": "Take a full bath (ghusl). It is a sunnah, so wudu is enough if you have no water or time."
+          },
+          {
+            "text": "Men should pack the ihram cloths and open sandals with a back strap in their hand luggage. In checked bags they won't be at hand when you enter ihram."
+          },
+          {
+            "text": "If you go to Medina first, travel in normal clothes. You enter ihram on the way from Medina to Mecca."
+          }
+        ]
+      },
+      "ihram": {
+        "title": "Enter Ihram",
+        "ruling": {
+          "hanafi": "Fard",
+          "shafii": "Rukn"
+        },
+        "points": [
+          {
+            "title": "Flying straight to Jeddah",
+            "text": "Put on the cloths at the airport. Make the intention and say the talbiyah on the plane, before it passes the miqat (Juhfah). The crew usually announces it, but be early so you do not miss it. You cannot enter ihram in Jeddah, which is already inside the miqat."
+          },
+          {
+            "title": "Going from Medina",
+            "text": "The miqat is Dhul Hulayfah (Abyar Ali). You stop there after leaving Medina and enter ihram there."
+          },
+          {
+            "title": "Clothing",
+            "text": "Men take off their clothes and underwear and wrap themselves in two cloths, with the head and the top of the feet bare. Women have no special clothing: they wear their usual covering clothes and keep the face uncovered."
+          },
+          {
+            "text": "Unless it is a disliked time, pray two rakats for ihram. Reciting al-Kafirun in the first and al-Ikhlas in the second is recommended. The fard prayer of the time also counts for it."
+          },
+          {
+            "hanafi": "Make the intention for umrah and say the talbiyah. The two together start ihram: without the talbiyah you have not entered it.",
+            "shafii": "Make the intention for umrah. Ihram starts with the intention, and the talbiyah is a sunnah."
+          },
+          {
+            "text": "The ihram prohibitions start now. Repeat the talbiyah often until you begin the tawaf."
+          }
+        ]
+      },
+      "haram": {
+        "title": "Go to the Haram",
+        "points": [
+          {
+            "text": "Settle in at the hotel, rest and make wudu. You are still in ihram, so the prohibitions continue."
+          },
+          {
+            "text": "Enter al-Masjid al-Haram with your right foot and a dua. When you see the Kaaba, say the takbir and tahlil and pray as your heart leads you."
+          },
+          {
+            "text": "Before the tawaf, agree on a meeting point with your group and note the number of your gate."
+          }
+        ]
+      },
+      "tawaf": {
+        "title": "Perform the Umrah Tawaf",
+        "ruling": {
+          "hanafi": "Fard",
+          "shafii": "Rukn"
+        },
+        "points": [
+          {
+            "hanafi": "Have wudu. It is wajib for tawaf.",
+            "shafii": "Have wudu. It is fard, and tawaf without it is not valid. Your body and clothes must be clean too."
+          },
+          {
+            "text": "Men bare the right shoulder (idtiba): pass the cloth under the right arm and throw it over the left shoulder."
+          },
+          {
+            "text": "Stop in line with the Black Stone and make the intention for the umrah tawaf. Stop the talbiyah here."
+          },
+          {
+            "text": "Raise your hands towards the Black Stone and greet it with \"Bismillahi Allahu akbar\". Do not hurt anyone to kiss it in a crowd: not touching it takes nothing from your tawaf."
+          },
+          {
+            "text": "Walk with the Kaaba on your left and pass outside the Hijr (Hatim, the half-circle wall). If you cut through it, do that round again."
+          },
+          {
+            "text": "From the Black Stone back to the Black Stone is one round. Do seven, greeting the stone each time you reach its line."
+          },
+          {
+            "text": "Men walk the first three rounds with short, brisk steps (ramal). If it is crowded, walk normally: there is no penalty."
+          },
+          {
+            "text": "No set dua is required. Pray in your own language, as your heart leads you."
+          }
+        ]
+      },
+      "tawafPrayer": {
+        "title": "Tawaf Prayer and Zamzam",
+        "ruling": {
+          "hanafi": "Wajib",
+          "shafii": "Sunnah"
+        },
+        "points": [
+          {
+            "text": "Cover your shoulder. Praying with it bare is disliked."
+          },
+          {
+            "text": "Pray the two rakats of tawaf. Behind Maqam Ibrahim is the best place, but do not block people in tawaf: anywhere in al-Masjid al-Haram will do."
+          },
+          {
+            "hanafi": "At a disliked time, wait until it has passed.",
+            "shafii": "You can pray it at a disliked time too. A fard prayer after the tawaf counts for it."
+          },
+          {
+            "text": "Drink your fill of zamzam and make dua."
+          }
+        ]
+      },
+      "say": {
+        "title": "Perform the Sa'y",
+        "ruling": {
+          "hanafi": "Wajib",
+          "shafii": "Rukn"
+        },
+        "points": [
+          {
+            "text": "Go up Safa, face the Kaaba, make the intention and dua."
+          },
+          {
+            "text": "Safa to Marwah is one length, and Marwah back to Safa is the second. The seventh ends at Marwah."
+          },
+          {
+            "text": "Men walk fast between the two green lights (harwala). Women walk normally all the way."
+          },
+          {
+            "hanafi": "Having wudu is a sunnah. The shoulder stays covered in sa'y.",
+            "shafii": "Having wudu is a sunnah. You may keep the shoulder bare."
+          },
+          {
+            "text": "Doing it right after the tawaf is a sunnah. If you are tired, rest and carry on."
+          },
+          {
+            "text": "There is no prayer to perform after sa'y."
+          }
+        ]
+      },
+      "haircut": {
+        "title": "Cut Your Hair and Leave Ihram",
+        "ruling": {
+          "hanafi": "Wajib",
+          "shafii": "Rukn"
+        },
+        "points": [
+          {
+            "hanafi": "Men shave or shorten their hair, and shaving is better. When shortening, cut about a fingertip's length from at least a quarter of the head.",
+            "shafii": "Men shave or shorten their hair, and shaving is better. Cutting at least three hairs is enough."
+          },
+          {
+            "hanafi": "Women cut about a fingertip's length from the ends of at least a quarter of their hair.",
+            "shafii": "Women cut at least three hairs."
+          },
+          {
+            "text": "Shaving the beard does not end ihram: hair from the head must be cut."
+          },
+          {
+            "text": "Once you have finished the tawaf and sa'y you may cut your own hair or each other's."
+          },
+          {
+            "text": "Your umrah is complete and the ihram prohibitions are over. May Allah accept it."
+          }
+        ]
+      }
+    },
+    "topics": {
+      "prohibitions": {
+        "title": "Ihram Prohibitions",
+        "points": [
+          {
+            "title": "Clothes, underwear, shoes (men)",
+            "hanafi": "Worn for a whole day or a whole night: a dam (a sheep or goat). Less than that: charity equal to one fitr.",
+            "shafii": "However long it is worn: a dam, three days of fasting, or charity to six poor people."
+          },
+          {
+            "title": "Covering the head or face",
+            "text": "Men do not cover the head, women do not cover the face. You may put a blanket over your body as long as your head and face stay uncovered."
+          },
+          {
+            "title": "Shaving the head, beard or body",
+            "hanafi": "A quarter or more of the hair or beard: a dam. Less: charity. Hair that falls out by itself needs nothing.",
+            "shafii": "Three hairs or more: a dam, three days of fasting, or charity to six poor people. Hair that falls out by itself needs nothing."
+          },
+          {
+            "title": "Cutting nails",
+            "hanafi": "All the nails of one hand or foot: a dam. Fewer: charity for each nail. You may pull off a broken nail.",
+            "shafii": "Three or more at once: a dam, three days of fasting, or charity to six poor people. One or two: charity."
+          },
+          {
+            "title": "Perfume, cream, hair dye",
+            "text": "No perfume, and no cream or gel for looks. Medicine and ointment are fine. Washing with scented soap brings no penalty, but unscented is better."
+          },
+          {
+            "title": "Sexual intercourse",
+            "hanafi": "Before the first four rounds of tawaf it breaks the umrah: complete it, make it up later, and each spouse owes a dam. After four rounds but before the haircut the umrah is valid, and each still owes a dam.",
+            "shafii": "It is forbidden until you leave ihram. If it happens, ask your group's guide at once."
+          },
+          {
+            "title": "What is allowed",
+            "text": "Showering, glasses, a watch, a belt, a medical mask, bandages, a blanket, and for women changing clothes."
+          },
+          {
+            "title": "If you do it by mistake",
+            "hanafi": "Forgetting or not knowing does not lift the penalty.",
+            "shafii": "For clothes and perfume, forgetting or not knowing is an excuse and there is no penalty. For hair and nails it is not."
+          }
+        ]
+      },
+      "problems": {
+        "title": "If Something Goes Wrong",
+        "points": [
+          {
+            "title": "I lost my wudu during tawaf",
+            "text": "Make wudu and carry on from where you stopped. You may also start again."
+          },
+          {
+            "title": "I forgot how many rounds I did",
+            "hanafi": "In the umrah tawaf, do the tawaf again. If you often have such doubts, go by the lower number you are sure of. In sa'y, also continue from the lower number. A doubt that comes after you finish is ignored.",
+            "shafii": "Go by the lower number you are sure of and complete it. A doubt that comes after you finish is ignored."
+          },
+          {
+            "title": "My tawaf was short",
+            "hanafi": "If the first four rounds were not done, the tawaf is not valid. If three or fewer are missing, a dam is due. Completing them later lifts it.",
+            "shafii": "The tawaf is not valid until all seven rounds are done. Complete what is missing."
+          },
+          {
+            "title": "It is prayer time",
+            "text": "Stop and pray with the congregation, then carry on from where you were. It breaks neither tawaf nor sa'y."
+          },
+          {
+            "title": "I touched someone of the opposite sex in the crowd",
+            "hanafi": "Your wudu is not broken.",
+            "shafii": "Wudu is broken. You may follow the Hanafi school on this and carry on."
+          },
+          {
+            "title": "I started bleeding during tawaf",
+            "hanafi": "Wudu is broken: renew it and carry on. If illness, age or a heavy crowd makes that very hard, you may follow the Shafi'i school and continue.",
+            "shafii": "Your wudu is not broken. Clean the blood and carry on."
+          },
+          {
+            "title": "I lost my wudu during sa'y",
+            "text": "Carry on, your sa'y is valid."
+          },
+          {
+            "title": "I will use a wheelchair",
+            "hanafi": "It is fine for those who cannot walk. If someone who can walk uses a wheelchair, a dam is due.",
+            "shafii": "Walking is a sunnah. Using a chair when you can walk is disliked, with no penalty."
+          },
+          {
+            "title": "I cut my hair before sa'y",
+            "hanafi": "You have left ihram. Still do the sa'y, and a dam is due for breaking the order.",
+            "shafii": "You have not left ihram. Put the ihram cloths back on, do the sa'y and cut your hair. There is a penalty for the early cut, and another if you put on clothes."
+          },
+          {
+            "title": "I forgot to cut my hair",
+            "text": "Do it as soon as you remember. Until then you are in ihram, and any prohibition you broke has its penalty."
+          },
+          {
+            "title": "I passed the miqat without ihram",
+            "text": "If you go back to a miqat and enter ihram before starting the umrah, there is no penalty. If you do not, enter ihram where you are, and a dam is due."
+          }
+        ]
+      },
+      "women": {
+        "title": "For Women",
+        "points": [
+          {
+            "title": "Entering ihram while menstruating",
+            "text": "You can, and you should not pass the miqat without it. Skip the ihram prayer, make the intention and say the talbiyah."
+          },
+          {
+            "title": "What you cannot do while menstruating",
+            "text": "Tawaf. Stay in ihram until your period ends, then take a ghusl and do the tawaf. Dua and dhikr are allowed meanwhile."
+          },
+          {
+            "title": "If your period starts after the tawaf",
+            "text": "You can do the sa'y and cut your hair. Your umrah is valid, with no penalty."
+          },
+          {
+            "title": "The group is leaving and I still have my period",
+            "hanafi": "If waiting is impossible, you do the tawaf as you are and offer a dam. Repeating it later lifts the penalty. Ask your group's guide before deciding: the board accepts other views too.",
+            "shafii": "In the Shafi'i school, tawaf during menstruation is not valid. Ask your group's guide: the board says the views of the other schools may be followed in this case."
+          },
+          {
+            "title": "Medicine that delays periods",
+            "text": "It is better not to use it, as it can cause irregular bleeding. If you do, your worship is valid."
+          },
+          {
+            "title": "Differences",
+            "text": "You do not do ramal, idtiba or harwala. You may change your clothes as you like."
+          }
+        ]
+      },
+      "after": {
+        "title": "In Mecca After the Umrah",
+        "points": [
+          {
+            "title": "Another umrah",
+            "text": "Go outside the Haram boundary, best known at Tan'im (the Mosque of Aisha), and enter ihram there. You do not need to go back to the miqat."
+          },
+          {
+            "title": "Umrah or tawaf?",
+            "text": "In the days you have left, voluntary tawaf is better than another umrah. It needs no ihram, but it does need wudu and the tawaf prayer afterwards."
+          },
+          {
+            "title": "Shortening prayers",
+            "hanafi": "If you stay less than fifteen days, you pray the four-rakat fard prayers as two. Behind an imam you pray them in full.",
+            "shafii": "If you stay less than four days, not counting the days you arrive and leave, you are a traveller. Behind an imam you pray in full."
+          }
+        ]
+      },
+      "medina": {
+        "title": "Visiting Medina",
+        "points": [
+          {
+            "text": "Visiting Medina is not part of umrah, and missing it takes nothing from it. Still, visiting the Prophet's grave is among the most virtuous acts."
+          },
+          {
+            "text": "One prayer in the Prophet's Mosque is better than a thousand in other mosques, except al-Masjid al-Haram. This holds for the whole mosque."
+          },
+          {
+            "text": "If there is no room in the Rawdah, pray anywhere in the mosque."
+          },
+          {
+            "text": "Praying forty prayers there is not required. If your time is too short, nothing is missing."
+          }
+        ]
+      }
+    }
+  },
   "flightDays": {
     "title": "Cheapest Days to Fly",
     "nights": "{{range}} nights",
@@ -571,8 +918,6 @@
     "updated": "Including connections, two one-way fares added up. Prices from {{date}}"
   },
   "umrahChecklistScreen": {
-    "diyanetGuide": "Diyanet Umrah Guide",
-    "diyanetSite": "Diyanet Hajj and Umrah",
     "items": {
       "planeTicketPurchased": "Bought plane ticket",
       "trainTicketPurchased": "Bought train ticket (Makkah-Madinah) / No train ticket needed",
@@ -590,7 +935,7 @@
       "mapsDownloaded": "Downloaded offline maps",
       "duaListPrepared": "Prepared my dua list",
       "zikirmatikReady": "Tasbih / dhikr counter ready",
-      "umrahGuideSaved": "Saved an umrah guide (PDF/video)",
+      "umrahGuideSaved": "I have read the umrah guide",
       "bagForHaram": "Small bag ready for the Haram",
       "personalMedications": "Prepared my own medications",
       "hygieneKit": "Personal care and hygiene items ready"
@@ -1901,8 +2246,10 @@
       {
         "date": "December 26, 2026",
         "bullets": [
+          "Umrah Step by Step: every step from ihram to the haircut, the duas to read and the Hanafi and Shafi'i differences on one page",
+          "The same page tells you what to do if something goes wrong, and what applies to women",
+          "The umrah checklist links to your dua list and the umrah guide",
           "See the cheapest days to fly for umrah and put the ones you pick into your trip plan",
-          "The umrah checklist links to your dua list and Diyanet's umrah guide",
           "Live Tracking uses a new model that catches misread letters, vowels and words far better",
           "You can rate a fountain's women's section separately",
           "You can choose how far counts as nearby in the ablution fountain finder",

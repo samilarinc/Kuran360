@@ -4,7 +4,7 @@
  */
 import { Platform } from 'react-native';
 import {
-    AudioLines, BookCheck, Droplets, BookText, Coins, BookHeart, Bookmark, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
+    AudioLines, BookCheck, Droplets, BookText, Coins, BookHeart, Footprints, Bookmark, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
     HandHeart, Landmark, Lightbulb, ListChecks, LucideIcon, MonitorPlay, Moon, MoonStar, Navigation, Navigation2, Scroll, Search,
     Sparkle, Sparkles, Star,
 } from 'lucide-react-native';
@@ -55,6 +55,7 @@ const TOOLS = {
     'esmaul-husna': { titleKey: 'esmaulHusna.title', Icon: Sparkle, tone: 'worship', screen: 'EsmaulHusna' },
     hutbe: { titleKey: 'mainScreen.menu.hutbe', Icon: Scroll, tone: 'worship', screen: 'Hutbe' },
     umrah: { titleKey: 'mainScreen.menu.umrah', Icon: Compass, tone: 'worship', screen: 'UmrahMenu' },
+    'umrah-guide': { titleKey: 'umrahMenuScreen.guideTitle', Icon: Footprints, tone: 'worship', screen: 'UmrahGuide' },
     'umrah-checklist': { titleKey: 'umrahMenuScreen.checklistTitle', Icon: ListChecks, tone: 'worship', screen: 'UmrahChecklist' },
     'umrah-progress': { titleKey: 'umrahMenuScreen.progressTitle', Icon: Navigation, tone: 'worship', screen: 'UmrahProgress' },
     'umrah-duas': { titleKey: 'umrahMenuScreen.duasTitle', Icon: BookHeart, tone: 'worship', screen: 'UmrahDuas' },

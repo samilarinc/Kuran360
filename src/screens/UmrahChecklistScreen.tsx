@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { BookHeart, ExternalLink, TrainFront } from 'lucide-react-native';
+import { BookHeart, ExternalLink, Footprints, TrainFront } from 'lucide-react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
 import { FlightDaysCard } from '@/components/FlightDaysCard';
@@ -15,7 +15,7 @@ import { CityOption } from '@/components/CityPickerModal';
 import {
     HolyCity, UmrahTripData, buildSkyscannerUrl, buildBookingUrl,
     HARAMAIN_TRAIN_URL, SAUDI_EVISA_URL, NUSUK_PLAY_URL, NUSUK_APP_STORE_URL,
-    DIYANET_GUIDE_APP_STORE_URL, DIYANET_UMRAH_URL, fromIsoDate, toIsoDate,
+    fromIsoDate, toIsoDate,
 } from '@/utils/umrahTrip';
 import type { FlightTrip } from '@/utils/flightDays';
 import { SPACING } from '@/theme';
@@ -183,26 +183,14 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
                         onPress={() => navigation.navigate('DuaList')}
                     />
                 );
-            case 'umrahGuideSaved': {
-                const app = (
+            case 'umrahGuideSaved':
+                return (
                     <ChecklistLink
-                        key="app"
-                        label={t('umrahChecklistScreen.diyanetGuide')}
-                        icon={<Ionicons name="logo-apple-appstore" size={12} color={theme.iconPrimary} />}
-                        onPress={() => openLink(DIYANET_GUIDE_APP_STORE_URL, t('umrahChecklistScreen.diyanetGuide'))}
+                        label={t('screenTitles.umrahGuide')}
+                        icon={<Footprints size={12} color={theme.iconPrimary} />}
+                        onPress={() => navigation.navigate('UmrahGuide')}
                     />
                 );
-                const site = (
-                    <ChecklistLink
-                        key="site"
-                        label={t('umrahChecklistScreen.diyanetSite')}
-                        icon={linkIcon}
-                        onPress={() => openLink(DIYANET_UMRAH_URL, t('umrahChecklistScreen.diyanetSite'))}
-                    />
-                );
-                if (Platform.OS === 'android') return site;
-                return <View style={common.gapXs}>{app}{site}</View>;
-            }
             case 'nusukReady': {
                 const play = (
                     <ChecklistLink
