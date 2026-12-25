@@ -69,6 +69,17 @@ describe('the turn of the year', () => {
         });
 });
 
+describe('next year\'s data published early', () => {
+    it('still sends native the last days of December', async () => {
+        jest.setSystemTime(new Date(2026, 11, 30, 9, 0));
+        global.fetch = jest.fn(async () => ({ ok: true, json: async () => yearFile(2027) })) as unknown as typeof fetch;
+        const { syncPrayerNotifications, findPrayerLocation } = load();
+        await syncPrayerNotifications(findPrayerLocation(), ((key: string) => key) as any, 'tr');
+        const { days } = JSON.parse(mockNative.setWidgetData.mock.calls.at(-1)![0]);
+        expect(days.slice(0, 4).map((day: { date: string }) => day.date)).toEqual(['2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01']);
+    });
+});
+
 describe('locations', () => {
     it('has a center for every province', () => {
         const { PRAYER_LOCATIONS, matchPrayerLocation } = load();
