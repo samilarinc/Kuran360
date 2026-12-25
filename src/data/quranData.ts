@@ -1,3 +1,4 @@
+import { withStandardStopSigns } from '@/utils/stopSigns';
 import { QuranData, Surah, Verse } from '@/types';
 import i18n from '@/i18n';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -573,7 +574,7 @@ function convertToAppFormat(verseData: VerseData): Verse {
     id: verseId,
     number: verseData.verse_number,
     surahNumber: verseData.surah_number,
-    arabicText: verseData.arabic_text,
+    arabicText: withStandardStopSigns(verseData.arabic_text),
     translation: verseData.translations?.['Diyanet İşleri Meali (Yeni)'] ||
       verseData.translations?.['Elmalılı Hamdi Yazır Meali'] ||
       verseData.translations?.['Süleyman Ateş Meali'] ||
@@ -581,7 +582,7 @@ function convertToAppFormat(verseData: VerseData): Verse {
       'Translation not available',
     transliteration: verseData.transliteration || '',
     wordTranslations: (verseData.word_translations || []).map(wt => ({
-      arabic: wt.arabic,
+      arabic: withStandardStopSigns(wt.arabic),
       translation: wt.turkish,
       root: wt.root
     })),
