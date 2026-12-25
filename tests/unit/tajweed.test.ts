@@ -27,10 +27,10 @@ describe('tajweed.json', () => {
 });
 
 describe('getTajweedRuns', () => {
-    it('colors the silent alif of Allah and the qalqalah of ahad in 112:1, word by word', () => {
+    it('colors the name Allah and the qalqalah of ahad in 112:1, word by word', () => {
         const runs = getTajweedRuns(IKHLAS_1, IKHLAS_1_WORDS, spans['112:1']);
         expect(runs.map(word => word.map(run => run.text).join(''))).toEqual(IKHLAS_1_WORDS);
-        expect(runs[2]).toEqual([{ text: 'ا', group: 'silent' }, { text: 'للّٰهُ', group: null }]);
+        expect(runs[2]).toEqual([{ text: 'اللّٰهُ', group: 'divineName' }]);
         expect(runs[3]).toEqual([{ text: 'اَحَ', group: null }, { text: 'دٌۚ', group: 'kalkale' }]);
     });
 
@@ -48,5 +48,21 @@ describe('getTajweedRuns', () => {
             { text: 'c', group: 'gunne' },
             { text: 'd', group: null },
         ]);
+    });
+});
+
+describe('the name Allah', () => {
+    const named = (part: string) => getTajweedRuns(part.replace(/\s/g, ''), [part], [])[0].filter(run => run.group === 'divineName').map(run => run.text);
+
+    it('is its own run, without the particle before it or the stop sign after it', () => {
+        expect(named('بِاللّٰهِ')).toEqual(['اللّٰهِ']);
+        expect(named('اللّٰهَ\u0615')).toEqual(['اللّٰهَ']);
+        expect(named('وَلِلّٰهِ')).toEqual(['لِلّٰهِ']);
+        expect(named('ا\u0670\u0653للّٰهُ')).toEqual(['ا\u0670\u0653للّٰهُ']);
+        expect(named('مَا لِلّٰهِ')).toEqual(['لِلّٰهِ']);
+    });
+
+    it('leaves lookalikes plain', () => {
+        for (const word of ['اللَّهْوِ', 'اللَّهَبِ', 'يُضْلِلْهُ', 'اِلٰهَ']) expect(named(word)).toEqual([]);
     });
 });
