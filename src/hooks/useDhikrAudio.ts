@@ -68,7 +68,13 @@ export const useDhikrAudio = (
     const handleStatus = useCallback((status: PlayerStatus) => {
         if (status.error) {
             logger.error('Dhikr audio failed', status.error);
-            setState(prev => ({ ...prev, isPlaying: false, isLoading: false, failed: true }));
+            // The player is broken for good: drop it, so the next play loads the file again
+            const broken = soundRef.current;
+            soundRef.current = null;
+            loadingRef.current = null;
+            try { broken?.clearLockScreenControls(); } catch { }
+            releasePlayer(broken);
+            setState({ ...IDLE, failed: true });
             return;
         }
         if (!status.isLoaded) return;
