@@ -22,7 +22,7 @@ import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 
 type View_ = 'list' | 'map';
 type Item = Sadirvan & { distanceM: number | null };
-type Row = { key: string; title: string } | { key: string; item: Item; first: boolean; last: boolean };
+type Row = { key: string; title: string; first: boolean } | { key: string; item: Item; first: boolean; last: boolean };
 
 /** Where the map opens without the user's position */
 const TURKEY: MapPoint = { lat: 39, lng: 35 };
@@ -141,16 +141,19 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
     const shown = useMemo(() => sortSadirvans(filterSadirvans(items, filter), sort), [items, filter, sort]);
     const markers = useMemo(() => shown.map(item => ({ id: item.id, lat: item.lat, lng: item.lng, label: item.name })), [shown]);
 
-    // By distance the list is split into the ones nearby and the rest; otherwise it is one card
+    // By distance the list is split into the ones nearby and the rest; otherwise it is one card. The first title's line holds the sort button
     const rows = useMemo(() => {
         const group = (list: Item[]): Row[] => list.map((item, i) => ({ key: item.id, item, first: i === 0, last: i === list.length - 1 }));
-        if (!here || sort !== 'distance') return group(shown);
-        const near = shown.filter(item => item.distanceM !== null && item.distanceM <= NEARBY_RADIUS_M);
-        const far = shown.slice(near.length);
-        return [
-            ...(near.length ? [{ key: 'near', title: t('sadirvan.near') }, ...group(near)] : []),
-            ...(far.length ? [{ key: 'far', title: t('sadirvan.far') }, ...group(far)] : []),
-        ];
+        const groups = !here || sort !== 'distance'
+            ? [{ key: 'all', list: shown }]
+            : [
+                { key: 'near', list: shown.filter(item => item.distanceM !== null && item.distanceM <= NEARBY_RADIUS_M) },
+                { key: 'far', list: shown.filter(item => item.distanceM === null || item.distanceM > NEARBY_RADIUS_M) },
+            ];
+        return groups.filter(({ list }) => list.length > 0).flatMap(({ key, list }, i): Row[] => [
+            { key, title: t(`sadirvan.${key}`), first: i === 0 },
+            ...group(list),
+        ]);
     }, [shown, here, sort, t]);
 
     const toggleFeature = (feature: Feature) => setFilter(current => ({
@@ -288,30 +291,30 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
                 keyboardShouldPersistTaps="handled"
                 contentContainerStyle={[common.listContent, common.fabClearance, styles.list]}
                 ListHeaderComponent={
-                    <>
-                        {denied && (
+                    denied ? (
                             <View style={[common.rowBetween, common.gapSm, common.mbSm]}>
                                 <Text style={[common.smallText, common.flex1]}>{t('sadirvan.locationDenied')}</Text>
                                 <TouchableOpacity onPress={blocked ? () => Linking.openSettings() : load} hitSlop={12} accessibilityRole="button">
                                     <Text style={styles.link}>{t(blocked ? 'sadirvan.openSettings' : 'sadirvan.retry')}</Text>
                                 </TouchableOpacity>
                             </View>
-                        )}
-                        {shown.length > 1 && (
+                    ) : null
+                }
+                renderItem={({ item: row }) => ('title' in row ? (
+                    <View style={[common.rowBetween, styles.groupTitle, !row.first && styles.laterGroup]}>
+                        <Text style={common.sectionLabel} accessibilityRole="header">{row.title}</Text>
+                        {row.first && shown.length > 1 && (
                             <TouchableOpacity
                                 style={styles.sort}
                                 onPress={() => setSort(current => (current === 'distance' ? 'rating' : 'distance'))}
-                                hitSlop={8}
+                                hitSlop={12}
                                 accessibilityRole="button"
                             >
                                 <ArrowDownUp size={14} color={theme.iconPrimary} />
                                 <Text style={styles.link}>{t(sort === 'rating' ? 'sadirvan.sort.rating' : here ? 'sadirvan.sort.distance' : 'sadirvan.sort.name')}</Text>
                             </TouchableOpacity>
                         )}
-                    </>
-                }
-                renderItem={({ item: row }) => ('title' in row ? (
-                    <Text style={[common.sectionLabel, styles.groupTitle]} accessibilityRole="header">{row.title}</Text>
+                    </View>
                 ) : (
                     <SadirvanListRow
                         item={row.item}
@@ -411,9 +414,7 @@ const createStyles = (theme: Theme, _common: CommonStyles) =>
         sort: {
             flexDirection: 'row',
             alignItems: 'center',
-            alignSelf: 'flex-end',
             gap: SPACING.xs,
-            marginBottom: SPACING.sm,
         },
         link: {
             fontSize: FONT_SIZES.small,
@@ -421,8 +422,10 @@ const createStyles = (theme: Theme, _common: CommonStyles) =>
             color: theme.iconPrimary,
         },
         groupTitle: {
-            marginTop: SPACING.md,
             marginBottom: SPACING.xs,
+        },
+        laterGroup: {
+            marginTop: SPACING.md,
         },
         showAll: {
             position: 'absolute',
