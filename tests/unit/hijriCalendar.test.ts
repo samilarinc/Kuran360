@@ -54,6 +54,24 @@ describe('Hijri dates follow Diyanet month starts', () => {
     });
 });
 
+describe('month lengths', () => {
+    it('are 29 or 30 days, inside and beyond the known months', () => {
+        for (let index = 1430 * 12; index < 1470 * 12; index++) {
+            expect([29, 30]).toContain(hMonthLen(Math.floor(index / 12), (index % 12) + 1));
+        }
+    });
+
+    it('stay 29 or 30 between two learned years with a gap', () => {
+        jest.isolateModules(() => {
+            const calendar = require('@/utils/hijriCalendar') as typeof import('@/utils/hijriCalendar');
+            calendar.learnMonthStarts([{ date: new Date(2029, 1, 16), hicri: '1 Sevval 1450' }]);
+            for (let index = 1448 * 12; index < 1452 * 12; index++) {
+                expect([29, 30]).toContain(calendar.hMonthLen(Math.floor(index / 12), (index % 12) + 1));
+            }
+        });
+    });
+});
+
 describe('special days', () => {
     // Dates from Diyanet's 2027 dini günler takvimi
     const marked = Object.fromEntries(specialDaysOfYear(1448).map(d => [d.def.id, ymd(d.date)]));
@@ -63,6 +81,9 @@ describe('special days', () => {
         expect(marked.regaib).toEqual([2026, 12, 11]);
         expect(marked.miraj).toEqual([2027, 1, 5]);
         expect(marked.berat).toEqual([2027, 1, 23]);
+        expect(marked.ramadanStart).toEqual([2027, 2, 8]);
+        // The night of 5 March
+        expect(marked.qadr).toEqual([2027, 3, 6]);
         expect(marked.ramadanArefe).toEqual([2027, 3, 8]);
         expect(marked.fitr).toEqual([2027, 3, 9]);
         expect(marked.adha).toEqual([2027, 5, 16]);
