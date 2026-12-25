@@ -85,7 +85,7 @@ const fetchOrCreateUserProfile = async (user: User): Promise<UserProfile> => {
         const initialProfile: UserProfile = {
             displayName: user.displayName || 'İsimsiz Kullanıcı',
             email: user.email || '',
-            photoURL: user.photoURL || undefined,
+            ...(user.photoURL ? { photoURL: user.photoURL } : {}),
             updatedAt: Date.now()
         };
         await setDoc(profileRef, initialProfile);
@@ -97,7 +97,7 @@ const fetchOrCreateUserProfile = async (user: User): Promise<UserProfile> => {
         return {
             displayName: user.displayName || 'İsimsiz Kullanıcı',
             email: user.email || '',
-            photoURL: user.photoURL || undefined,
+            ...(user.photoURL ? { photoURL: user.photoURL } : {}),
             updatedAt: Date.now()
         };
     }
@@ -221,7 +221,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             const updatedProfile: UserProfile = {
                 displayName: newDisplayName,
                 email: user.email || '',
-                photoURL: user.photoURL || undefined,
+                ...(user.photoURL ? { photoURL: user.photoURL } : {}),
                 updatedAt: Date.now()
             };
 

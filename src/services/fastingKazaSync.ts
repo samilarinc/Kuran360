@@ -61,9 +61,11 @@ export const startFastingKazaSync = (uid: string | null) => {
         });
     });
 
-    const unsubscribe = onSnapshot(fastingKazaRef(uid), snapshot => {
+    const unsubscribe = onSnapshot(fastingKazaRef(uid), { includeMetadataChanges: true }, snapshot => {
         // A cached copy may be behind the server's; wait for the server before merging and sending
         if (snapshot.metadata.fromCache) return;
+        // This device's own write on its way (a deletion is still looked at)
+        if (snapshot.metadata.hasPendingWrites && snapshot.exists()) return;
         const remote = snapshot.exists() ? parseDoc(snapshot.data() as Partial<FastingKazaDoc>) : null;
         serial(async () => {
             if (!active) return;
@@ -73,6 +75,8 @@ export const startFastingKazaSync = (uid: string | null) => {
                 return;
             }
             seen ||= !!remote;
+            // Only the metadata changed: already merged
+            if (ready && remote && stableJson(remote) === remoteJson) return;
             remoteJson = remote ? stableJson(remote) : null;
             if (remote) {
                 // The log first: its marks move the device's owed fasts, then the tallies merge

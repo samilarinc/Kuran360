@@ -143,14 +143,16 @@ export const HatimService = {
     claimPart(hatimId: string, partNumber: number, userId: string, userName: string): Promise<void> {
         return updatePart(hatimId, partNumber, part => {
             if (part.claimedById && part.claimedById !== userId) throw new HatimError('alreadyClaimed');
-            return { ...part, claimedById: userId, claimedByName: userName, claimedAt: Date.now() };
+            // A free part released with pages read would be refused by the rules, so it starts over
+            const free = part.claimedById ? part : { ...part, pagesRead: 0, isCompleted: false, completedAt: 0 };
+            return { ...free, claimedById: userId, claimedByName: userName, claimedAt: Date.now() };
         });
     },
 
     unclaimPart(hatimId: string, partNumber: number, userId: string): Promise<void> {
         return updatePart(hatimId, partNumber, (part, hatim) => {
             if (part.claimedById !== userId && !canManageHatim(hatim, userId)) throw new HatimError('notYourPart');
-            return { ...part, claimedById: null, claimedByName: null, claimedAt: 0, isCompleted: false, completedAt: 0 };
+            return { ...part, claimedById: null, claimedByName: null, claimedAt: 0, isCompleted: false, completedAt: 0, pagesRead: 0 };
         });
     },
 

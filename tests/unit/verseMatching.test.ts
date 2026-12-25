@@ -33,6 +33,25 @@ describe('verse finder', () => {
     });
 });
 
+describe('verse finder at surah boundaries', () => {
+    const opening = (surah: number) => verses.filter(v => v.surah_number === surah)
+        .sort((a, b) => a.verse_number - b.verse_number).slice(0, 4).map(v => v.arabic_text).join(' ');
+    const basmala = 'بسم الله الرحمن الرحيم';
+
+    it.each([basmala, 'امين', `اعوذ بالله من الشيطان الرجيم ${basmala}`])('finds the surah recited after "%s"', (before) => {
+        for (const surah of [2, 36, 67, 108, 112, 114]) {
+            expect(findVerses(index, `${before} ${opening(surah)}`)[0].surahNumber).toBe(surah);
+        }
+    });
+
+    it('still finds the Basmala where it is part of the text', () => {
+        const places = (query: string) => findVerses(index, query).map(m => `${m.surahNumber}:${m.fromVerse}-${m.toVerse}`);
+        expect(places(basmala)).toContain('1:1-1');
+        expect(places(`${basmala} الحمد لله رب العالمين`)).toEqual(['1:1-2']);
+        expect(places(`${basmala} الا تعلوا علي واتوني مسلمين`)).toEqual(['27:30-31']);
+    });
+});
+
 describe('memorization check', () => {
     it('accepts a correct recitation', () => {
         expect(isFlawless(checkRecitation(words(1, 2), 'الحمد لله رب العالمين'))).toBe(true);

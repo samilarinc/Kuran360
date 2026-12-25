@@ -263,10 +263,10 @@ class SQLiteHelper {
         }
     }
 
-    // Check if database has data
+    // Check if database has data: all 6236 verses, a save that was interrupted doesn't count
     async hasData(): Promise<boolean> {
         const count = await this.getVerseCount();
-        return count > 0;
+        return count >= 6236;
     }
 
     // Clear all data (for testing/reset)
