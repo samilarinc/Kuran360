@@ -35,5 +35,5 @@ Both deploys stop before uploading if the typecheck, the unit tests or the brows
 - The dev site uses the same Firebase project as the live site, so data written there is real.
 - `kuran360.com/api/youtube/` (playlist and video lookups for the Talks screen) is `server/youtube-proxy`: a Python
   service (`kuran360-youtube.service`, port 8790, `~/kuran360-youtube`) behind the `location /api/youtube/` block in
-  the `quran` site. Put `YOUTUBE_API_KEY=...` in `~/kuran360-youtube/youtube.env` and restart it for whole playlists;
+  the `quran` site, with its per-visitor limits in `/etc/nginx/conf.d/youtube-limit.conf`. Put `YOUTUBE_API_KEY=...` in `~/kuran360-youtube/youtube.env` and restart it for whole playlists;
   without a key it reads YouTube's RSS feed, which only lists a playlist's newest 15 videos.
