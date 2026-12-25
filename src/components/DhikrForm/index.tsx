@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Boxes, Mic, Square } from 'lucide-react-native';
@@ -26,6 +26,8 @@ export const DhikrForm: React.FC<DhikrFormProps> = ({ onSave, onCancel }) => {
     const styles = useThemedStyles(createStyles);
     const [text, setText] = useState('');
     const [target, setTarget] = useState(DEFAULT_TARGET);
+    // A number still being typed: not put in `target`, where a preset value such as 100 would close the field
+    const typedTarget = useRef(0);
 
     // Heard words land in the text field, where the user can fix them before saving
     const appendHeard = useCallback((heard: string) => {
@@ -50,14 +52,18 @@ export const DhikrForm: React.FC<DhikrFormProps> = ({ onSave, onCancel }) => {
 
             <View style={common.sectionCard}>
                 <Text style={[common.sectionLabel, common.mbSm]}>{t('zikirmatik.form.targetLabel')}</Text>
-                <DhikrTargetPicker value={target} onChange={setTarget} />
+                <DhikrTargetPicker
+                    value={target}
+                    onChange={next => { typedTarget.current = 0; setTarget(next); }}
+                    onDraft={next => { typedTarget.current = next; }}
+                />
             </View>
 
             <View style={styles.buttons}>
                 <AppButton title={t('common.cancel')} variant="outline" onPress={onCancel} style={common.flex1} />
                 <AppButton
                     title={t('zikirmatik.form.save')}
-                    onPress={() => onSave({ text: text.trim(), target })}
+                    onPress={() => onSave({ text: text.trim(), target: typedTarget.current || target })}
                     disabled={!text.trim()}
                     style={common.flex1}
                 />

@@ -7,6 +7,7 @@ import {
     checkTravelLocation,
     enableCumaSilence,
     findPrayerLocation,
+    isTravelModeOn,
     markCumaSilenceOffered,
     shouldOfferCumaSilence,
     syncPrayerNotifications,
@@ -30,10 +31,13 @@ export const PrayerTimesSync: React.FC = () => {
     updateSettingsRef.current = updateSettings;
 
     useEffect(() => {
+        // Set when the location changes: a check still waiting for GPS must not undo a city picked meanwhile
+        let cancelled = false;
         const checkTravel = () =>
             checkTravelLocation(locationId)
-                .then(moved => {
-                    if (moved) {
+                .then(async moved => {
+                    // Travel mode is turned off just after a city is picked by hand
+                    if (moved && (await isTravelModeOn()) && !cancelled) {
                         updateSettingsRef.current({
                             prayerLocation: { id: moved.id, cityName: moved.cityName, districtName: moved.districtName || null },
                         });
@@ -54,6 +58,7 @@ export const PrayerTimesSync: React.FC = () => {
         });
         const timer = setInterval(checkTravel, TRAVEL_CHECK_INTERVAL_MS);
         return () => {
+            cancelled = true;
             subscription.remove();
             clearInterval(timer);
         };

@@ -12,6 +12,8 @@ interface DhikrTargetPickerProps {
     onChange: (target: number) => void;
     /** Offers "No target" first (value NO_TARGET): the free counter */
     allowNone?: boolean;
+    /** The number in the custom field as it is typed (0 when empty), for a form saved while it still has focus */
+    onDraft?: (target: number) => void;
 }
 
 const isChipValue = (v: number, allowNone: boolean) => TARGET_OPTIONS.includes(v) || (allowNone && v === NO_TARGET);
@@ -21,7 +23,7 @@ const isChipValue = (v: number, allowNone: boolean) => TARGET_OPTIONS.includes(v
  * the field is left (done key, tap elsewhere, panel closed), not digit by digit: typing 1000 past a count of 150
  * would otherwise set 1 first and finish the dhikr.
  */
-export const DhikrTargetPicker: React.FC<DhikrTargetPickerProps> = ({ value, onChange, allowNone = false }) => {
+export const DhikrTargetPicker: React.FC<DhikrTargetPickerProps> = ({ value, onChange, allowNone = false, onDraft }) => {
     const { theme, common } = useTheme();
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
@@ -52,6 +54,7 @@ export const DhikrTargetPicker: React.FC<DhikrTargetPickerProps> = ({ value, onC
         const digits = text.replace(/\D/g, '').slice(0, 5);
         setCustomText(digits);
         pending.current = digits;
+        onDraft?.(Math.min(Number(digits), MAX_TARGET));
     };
 
     return (

@@ -3,6 +3,7 @@
  * iftar notification's buttons). Everything lands in the one log of threeMonths.ts, so a fast answered here shows
  * on the season calendar, and a missed Ramazan day goes to the kaza tracker's owed fasts.
  */
+import { isViewAsActive } from '@/services/viewAsMode';
 import {
     answerFast,
     dateKey,
@@ -91,6 +92,8 @@ export const mergeRemoteFastLog = (remote: ThreeMonthsState) => serial(async () 
 
 /** Takes the answers given on the iftar notification into the log */
 export const importFastAnswers = () => serial(async () => {
+    // While viewing as another user the log lives in memory only: the answers stay with the owner
+    if (isViewAsActive()) return;
     const answers = getFastAnswers();
     if (!answers.length) return;
     let state = await loadThreeMonths();

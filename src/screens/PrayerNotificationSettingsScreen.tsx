@@ -56,6 +56,7 @@ import {
     saveNotificationSettings,
     setTravelMode,
     syncPrayerNotifications,
+    turnsOnNotification,
 } from '@/services/prayerTimes';
 import { SPECIAL_DAY_LEAD_OPTIONS } from '@/utils/specialDayReminders';
 import { createStyles } from './PrayerNotificationSettingsScreen.styles';
@@ -244,9 +245,10 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
 
     const update = useCallback(async (next: PrayerNotificationSettings) => {
         if (!settings) return;
-        if (hasAnyNotification(next) && !permission && !(await askPermission())) return;
         setSettings(next);
         await saveNotificationSettings(next);
+        // Saved either way; without permission the notice card at the top says so
+        if (!permission && turnsOnNotification(settings, next)) await askPermission();
         try {
             await syncPrayerNotifications(location, t, i18n.language);
         } catch (error) {
