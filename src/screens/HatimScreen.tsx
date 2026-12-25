@@ -76,9 +76,9 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
             setModalVisible(false);
             setHasDeadline(false);
             fetchHatims();
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error creating hatim:', error);
-            Alert.alert(t('hatimDetailScreen.loadErrorTitle'), t('hatimScreen.createError'));
+            Alert.alert(t('hatimDetailScreen.loadErrorTitle'), t(error?.message === 'limit' ? 'hatimScreen.limitError' : 'hatimScreen.createError'));
         } finally {
             setCreating(false);
         }

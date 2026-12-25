@@ -7,8 +7,9 @@ import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
-import { doc, getDoc, collection, addDoc } from '@/services/firestore';
-import { db } from '@/services/firebase';
+import { doc, getDoc, collection } from '@/services/firestore';
+import { auth, db } from '@/services/firebase';
+import { createWithQuota } from '@/services/quota';
 
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
 
@@ -61,17 +62,17 @@ export const DuaRequestScreen: React.FC<DuaRequestScreenProps> = ({ navigation, 
 
         setIsSubmitting(true);
         try {
-            const requestsRef = collection(db, 'users', userId, 'duaRequests');
-            await addDoc(requestsRef, {
+            const requestRef = doc(collection(db, 'users', userId, 'duaRequests'));
+            await createWithQuota('dua', auth.currentUser?.uid, requestRef, {
                 requesterName: requesterName.trim(),
                 topic: topic.trim(),
                 status: 'pending',
                 createdAt: Date.now(),
-            });
+            }, { sharedId: userId, stepId: `${userId}/${requestRef.id}` });
             setIsSuccess(true);
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error submitting dua request:', error);
-            Alert.alert(t('duaRequestScreen.errorTitle'), t('duaRequestScreen.submitError'));
+            Alert.alert(t('duaRequestScreen.errorTitle'), t(error?.message === 'limit' ? 'duaRequestScreen.limitError' : 'duaRequestScreen.submitError'));
         } finally {
             setIsSubmitting(false);
         }
