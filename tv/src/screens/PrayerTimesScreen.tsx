@@ -78,7 +78,7 @@ export default function PrayerTimesScreen({ data }: { data: PrayerData }) {
         </View>
       </View>
 
-      {failed ? (
+      {failed || (times && !status) ? (
         <View style={styles.center}>
           <Text style={styles.message}>{t('prayerTimesScreen.loadErrorMessage')}</Text>
           <Focusable style={styles.retry} onPress={load}><Text style={styles.retryText}>{t('prayerTimesScreen.retry')}</Text></Focusable>
