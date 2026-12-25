@@ -11,7 +11,8 @@
 
 import { toSkeleton } from '@/utils/verseMatcher';
 
-export type WordStatus = 'ok' | 'wrong' | 'missed';
+/** `unread` only while a recitation is followed live: the reciter hasn't got there yet. */
+export type WordStatus = 'ok' | 'wrong' | 'missed' | 'unread';
 
 /** A stretch of a displayed word; `error` marks letters the alignment could not match. */
 export interface WordPart {

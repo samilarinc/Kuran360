@@ -1873,6 +1873,7 @@
     ],
     "creditsSectionTitle": "Models Used",
     "creditsSectionBullets": [
+      "Live Tracking · Tilawa v6 by yazinsai (github.com/yazinsai/tilawa). License: MIT. Quran text: Tanzil Project (tanzil.net), CC BY 3.0.",
       "Verse Shazam · FastConformer: \"fastconformer-quran-ar\" by mohammed (huggingface.co/mohammed/fastconformer-quran-ar). Based on NVIDIA NeMo FastConformer, trained on tarteel-ai/everyayah. License: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Used without modification.",
       "Tajweed data: cpfair/quran-tajweed (github.com/cpfair/quran-tajweed). License: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Adapted to the app's Arabic spelling, with the rules merged into color groups.",
       "Verse timings in the surah recordings: VerseByVerseQuran.com (versebyversequran.com), via EveryAyah. License: versebyversequran.com/site/license"
@@ -1884,6 +1885,7 @@
       {
         "date": "December 25, 2026",
         "bullets": [
+          "Memorization Check on the web now has Live Tracking (trial): words open up as you recite, and you can go on through the verses without stopping",
           "Dua requests, reports and new hatims are protected from spam with a daily limit",
           "In the three holy months you can share each month's fasts as a picture, with a gold star on every day you fasted",
           "On Android the verse image now reaches other apps as a picture",
@@ -3040,6 +3042,9 @@
     "progress": "{{read}} / {{count}} verses read",
     "autoAdvance": "Flawless! Moving to the next verse…",
     "autoFinish": "Flawless! Preparing the summary…",
+    "liveSwitch": "Live Tracking (Trial)",
+    "liveTapToStart": "Tap the microphone and start reciting.",
+    "liveListening": "Listening… Tap the microphone when you're done.",
     "autoAdvanceSwitch": "Auto-advance",
     "autoAdvanceSwitchHint": "Moves to the next verse after a flawless read",
     "stay": "Stay on this verse",

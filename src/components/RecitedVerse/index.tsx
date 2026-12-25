@@ -10,14 +10,14 @@ import type { RecitationResult } from '@/utils/recitationCheck';
 export const LETTER_WRONG_COLOR = '#FFE100';
 
 interface RecitedVerseProps {
-    result: RecitationResult;
+    result: Pick<RecitationResult, 'words'>;
     style?: StyleProp<TextStyle>;
 }
 
 /** A checked verse: each word colored by how it was read, misread letters of wrong words highlighted. */
 export const RecitedVerse: React.FC<RecitedVerseProps> = ({ result, style }) => {
     const styles = useThemedStyles(createStyles);
-    const wordStyles = { ok: styles.wordOk, wrong: styles.wordWrong, missed: styles.wordMissed };
+    const wordStyles = { ok: styles.wordOk, wrong: styles.wordWrong, missed: styles.wordMissed, unread: styles.wordUnread };
 
     return (
         <ArabicText style={[styles.verse, style]}>
@@ -55,6 +55,9 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             backgroundColor: theme.error + '14',
             color: theme.error,
             textDecorationLine: 'underline',
+        },
+        wordUnread: {
+            color: theme.textSecondary,
         },
         // A misread letter inside a wrong word
         letterWrong: {

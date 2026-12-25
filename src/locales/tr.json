@@ -1869,6 +1869,7 @@
     ],
     "creditsSectionTitle": "Kullanılan Modeller",
     "creditsSectionBullets": [
+      "Canlı Takip · Tilawa v6, yazinsai (github.com/yazinsai/tilawa). Lisans: MIT. Kur'an metni: Tanzil Project (tanzil.net), CC BY 3.0.",
       "Ayet Shazam · FastConformer: \"fastconformer-quran-ar\", mohammed (huggingface.co/mohammed/fastconformer-quran-ar). NVIDIA NeMo FastConformer tabanlı, tarteel-ai/everyayah ile eğitilmiş. Lisans: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Değiştirilmeden kullanılmıştır.",
       "Tecvit verisi: cpfair/quran-tajweed (github.com/cpfair/quran-tajweed). Lisans: CC BY 4.0 (creativecommons.org/licenses/by/4.0). Uygulamanın Arapça yazımına uyarlanmış, kurallar renk gruplarında birleştirilmiştir.",
       "Sure ses dosyalarındaki ayet zamanlamaları: VerseByVerseQuran.com (versebyversequran.com), EveryAyah üzerinden. Lisans: versebyversequran.com/site/license"
@@ -1880,6 +1881,7 @@
       {
         "date": "25 Aralık 2026",
         "bullets": [
+          "Web'de Ezber Kontrolü'ne Canlı Takip geldi (deneme): okudukça kelimeler açılıyor, ayetler arasında durmadan devam edebiliyorsun",
           "Dua istekleri, raporlar ve yeni hatimler günlük bir sınırla spama karşı korunuyor",
           "Üç aylarda her ayın oruçlarını, tuttuğun günler altın yıldızla işaretli bir resim olarak paylaşabilirsin",
           "Ayet resmi Android'de artık diğer uygulamalara resim olarak gidiyor",
@@ -3037,6 +3039,9 @@
     "progress": "{{read}} / {{count}} ayet okundu",
     "autoAdvance": "Hatasız! Sonraki ayete geçiliyor…",
     "autoFinish": "Hatasız! Özet hazırlanıyor…",
+    "liveSwitch": "Canlı Takip (Deneme)",
+    "liveTapToStart": "Mikrofona dokunup okumaya başlayın.",
+    "liveListening": "Dinleniyor… Bitirince mikrofona dokunun.",
     "autoAdvanceSwitch": "Otomatik ilerle",
     "autoAdvanceSwitchHint": "Ayeti hatasız okuyunca sonrakine geçer",
     "stay": "Bu ayette kal",

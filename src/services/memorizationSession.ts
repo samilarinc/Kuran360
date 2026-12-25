@@ -12,6 +12,7 @@ export interface SavedMemorizationSession {
     attempts: Record<number, MemorizationAttempt>;
     finished: boolean;
     autoAdvance: boolean;
+    liveMode: boolean;
 }
 
 export const loadMemorizationSession = async (): Promise<Partial<SavedMemorizationSession> | null> => {
