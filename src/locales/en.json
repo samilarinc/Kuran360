@@ -1845,20 +1845,11 @@
     "generating": "Creating image...",
     "imageActions": "Image Actions",
     "openInNewTab": "Open in New Tab",
-    "choosePlatform": "Choose a Platform",
-    "choosePlatformMessage": "Where would you like to share the image?",
-    "instagramHint": "For Instagram, download the image and share it manually.",
-    "notSupported": "Sharing is not supported.",
     "failed": "Something went wrong while sharing.",
     "platformFailed": "Sharing to {{platform}} failed.",
     "downloadedAs": "Image downloaded as \"{{filename}}\".",
     "verseTextCopied": "Verse text copied to clipboard.",
     "shareText": "Share Text",
-    "shareLink": "Share Link",
-    "openLinkToShare": "Open the link below to share",
-    "linkCopied": "Link copied!",
-    "appNotFound": "App Not Found",
-    "appNotFoundMessage": "The {{platform}} app was not found. Would you like to use the general share options?",
     "fontSize": "Text Size ({{percent}}%)",
     "background": "Background",
     "backdrops": {
@@ -1866,7 +1857,11 @@
       "night": "Night",
       "dawn": "Dawn",
       "pattern": "Pattern"
-    }
+    },
+    "imageLight": "Image (Light)",
+    "imageDark": "Image (Dark)",
+    "textGeneric": "Text (General)",
+    "downloadFailed": "Could not download the image."
   },
   "about": {
     "role": "Designer",
@@ -1889,7 +1884,11 @@
       {
         "date": "December 25, 2026",
         "bullets": [
-          "Dua requests, reports and new hatims are protected from spam with a daily limit"
+          "Dua requests, reports and new hatims are protected from spam with a daily limit",
+          "In the three holy months you can share each month's fasts as a picture, with a gold star on every day you fasted",
+          "On Android the verse image now reaches other apps as a picture",
+          "Shared text always belongs to the verse you picked, with its link only once",
+          "On long verses the text in the image no longer runs over the title or off the bottom"
         ]
       },
       {
@@ -3977,7 +3976,8 @@
     "mark_missed": "missed",
     "mark_none": "not marked",
     "share": "Share",
-    "fastShare": "I fasted {{count}} days in the three holy months.",
+    "fastCardTitle_one": "I fasted {{count}} day",
+    "fastCardTitle_other": "I fasted {{count}} days",
     "verses": "Verses of the night",
     "verseRef": "Surah {{surah}}, verse {{verse}}",
     "qadrDuaTitle": "The dua of Laylat al-Qadr",
