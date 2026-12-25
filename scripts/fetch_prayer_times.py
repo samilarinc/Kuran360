@@ -22,6 +22,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 URL = "https://namazvakitleri.diyanet.gov.tr/tr-TR/{}"
+# Places Diyanet has given a new id; the app keeps the old one, which saved locations point to.
+# 9515 was central Hatay and is Arsuz now
+DIYANET_IDS = {"9515": "20089"}
 MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 TIMES = ["imsak", "gunes", "ogle", "ikindi", "aksam", "yatsi"]
 WORKERS = 2
@@ -94,7 +97,7 @@ def main() -> int:
         if stop.is_set() or target.exists():
             return
         try:
-            request = urllib.request.Request(URL.format(place["id"]), headers={"User-Agent": "prayer-times-fetcher/1.0"})
+            request = urllib.request.Request(URL.format(DIYANET_IDS.get(place["id"], place["id"])), headers={"User-Agent": "prayer-times-fetcher/1.0"})
             with urllib.request.urlopen(request, timeout=30) as response:
                 days = parse_days(response.read().decode("utf-8"))
             rows = year_rows(days, args.year)
