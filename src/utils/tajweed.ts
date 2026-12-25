@@ -19,14 +19,22 @@ export type TajweedSpan = [number, number, number];
 
 export interface TajweedRun {
     text: string;
-    group: TajweedGroup | null;
+    group: TajweedGroup | 'divineName' | null;
 }
+
+// The name Allah with its vowels, without a particle before it (بِ, وَ, تَ) or a stop sign after it. The source always
+// spells it with shadda and dagger alef, which no other word has before its ha.
+const DIVINE_NAME = /(?:[اآ][\u064B-\u0653\u0670]*ل|لِ)ل\u0651\u0670ه[\u064B-\u0652]*/g;
+
+/** Whether the text has the name Allah in it. */
+export const hasDivineName = (text: string): boolean => text.search(DIVINE_NAME) >= 0;
 
 /**
  * Splits each part shown on screen (the words from getWordSegments, or the whole spaced line) into runs of one
  * tajweed group. The parts are the source text in order with spaces added or trimmed between words, so they are
  * walked along the source text; an added space takes no color. Offsets in tajweed.json count code points, which
- * match JS string indexes because the Quran text is all in the Basic Multilingual Plane.
+ * match JS string indexes because the Quran text is all in the Basic Multilingual Plane. The name Allah is its own
+ * run, over any tajweed in it.
  */
 export const getTajweedRuns = (text: string, parts: string[], spans: TajweedSpan[]): TajweedRun[][] => {
     const groups: (TajweedGroup | null)[] = new Array(text.length).fill(null);
@@ -38,16 +46,20 @@ export const getTajweedRuns = (text: string, parts: string[], spans: TajweedSpan
     let pos = 0;
     return parts.map(part => {
         const runs: TajweedRun[] = [];
+        const names = Array.from(part.matchAll(DIVINE_NAME), match => [match.index, match.index + match[0].length]);
+        let index = -1;
         for (const char of part) {
+            index++;
             const isSpace = /\s/.test(char);
             if (!isSpace) {
                 while (pos < text.length && /\s/.test(text[pos])) pos++;
             }
-            let group: TajweedGroup | null = null;
+            let group: TajweedRun['group'] = null;
             if (text[pos] === char) {
                 group = groups[pos];
                 pos++;
             }
+            if (names.some(([start, end]) => index >= start && index < end)) group = 'divineName';
             const last = runs[runs.length - 1];
             if (last && last.group === group) last.text += char;
             else runs.push({ text: char, group });
