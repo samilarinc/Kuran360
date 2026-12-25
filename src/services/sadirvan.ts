@@ -119,7 +119,7 @@ export const fetchMyRating = async (id: string, uid: string): Promise<SadirvanRa
     const data = snapshot.data();
     return {
         cleanliness: data.cleanliness, comfort: data.comfort, hotWater: data.hotWater ?? null, women: data.women ?? null, indoor: data.indoor ?? null,
-        towel: data.towel ?? null,
+        towel: data.towel ?? null, womenCleanliness: data.womenCleanliness ?? null, womenComfort: data.womenComfort ?? null,
     };
 };
 

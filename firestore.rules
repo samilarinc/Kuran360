@@ -315,6 +315,15 @@ service cloud.firestore {
         return ('towelYes' in s) == ('towelNo' in s);
       }
 
+      // The women's section's own scores came later still (2026-12-26): the three sums are present together or not at all
+      function womenStatsFollow(s0, s1, before, after) {
+        let rated = 'womenCount' in s1;
+        return ('womenCleanlinessSum' in s1) == rated && ('womenComfortSum' in s1) == rated
+          && s1.get('womenCount', 0) == s0.get('womenCount', 0) + ('womenCleanliness' in after ? 1 : 0) - ('womenCleanliness' in before ? 1 : 0)
+          && s1.get('womenCleanlinessSum', 0) == s0.get('womenCleanlinessSum', 0) + after.get('womenCleanliness', 0) - before.get('womenCleanliness', 0)
+          && s1.get('womenComfortSum', 0) == s0.get('womenComfortSum', 0) + after.get('womenComfort', 0) - before.get('womenComfort', 0);
+      }
+
       // The sums move by exactly the difference between the caller's old rating and the one written in the same transaction
       function statsFollowRating() {
         let had = exists(ratingPath());
@@ -324,8 +333,9 @@ service cloud.firestore {
         let after = has ? getAfter(ratingPath()).data : {};
         let s0 = resource.data.stats;
         let s1 = request.resource.data.stats;
-        return s1.keys().hasOnly(['count', 'cleanlinessSum', 'comfortSum', 'hotWaterYes', 'hotWaterNo', 'womenYes', 'womenNo', 'indoorYes', 'indoorNo', 'towelYes', 'towelNo'])
+        return s1.keys().hasOnly(['count', 'cleanlinessSum', 'comfortSum', 'hotWaterYes', 'hotWaterNo', 'womenYes', 'womenNo', 'indoorYes', 'indoorNo', 'towelYes', 'towelNo', 'womenCount', 'womenCleanlinessSum', 'womenComfortSum'])
           && towelKeysPaired(s1)
+          && womenStatsFollow(s0, s1, before, after)
           && (had || has)
           && s1.count == s0.count + (has ? 1 : 0) - (had ? 1 : 0)
           && s1.cleanlinessSum == s0.cleanlinessSum + after.get('cleanliness', 0) - before.get('cleanliness', 0)
@@ -423,7 +433,7 @@ service cloud.firestore {
 
         function validRating() {
           let r = request.resource.data;
-          return r.keys().hasOnly(['cleanliness', 'comfort', 'hotWater', 'women', 'indoor', 'towel', 'updatedAt'])
+          return r.keys().hasOnly(['cleanliness', 'comfort', 'hotWater', 'women', 'indoor', 'towel', 'womenCleanliness', 'womenComfort', 'updatedAt'])
             && r.cleanliness is int && r.cleanliness >= 1 && r.cleanliness <= 5
             && r.comfort is int && r.comfort >= 1 && r.comfort <= 5
             && (r.hotWater == null || r.hotWater is bool)
@@ -431,6 +441,11 @@ service cloud.firestore {
             && (r.indoor == null || r.indoor is bool)
             // Optional: older app versions don't send it, newer ones omit it when unanswered
             && r.get('towel', false) is bool
+            // Stars of the women's section: a pair, only when the rater says there is one
+            && ('womenCleanliness' in r) == ('womenComfort' in r)
+            && (!('womenCleanliness' in r) || (r.women == true
+              && r.womenCleanliness is int && r.womenCleanliness >= 1 && r.womenCleanliness <= 5
+              && r.womenComfort is int && r.womenComfort >= 1 && r.womenComfort <= 5))
             && r.updatedAt == request.time
             && getAfter(sadirvanPath()).data.updatedAt == request.time;
         }

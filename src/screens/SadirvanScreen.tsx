@@ -17,7 +17,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { acceptCommunityRules, getBlockedUsers, hasAcceptedCommunityRules } from '@/services/moderation';
 import { distanceM, Feature, FEATURES, fetchAllSadirvans, getCurrentPoint, NEARBY_RADIUS_M, Sadirvan } from '@/services/sadirvan';
-import { filterSadirvans, isFiltering, NO_FILTER, SadirvanSort, sortSadirvans } from '@/utils/sadirvanFilter';
+import { filterSadirvans, isFiltering, NO_FILTER, SadirvanSort, scoresWomen, sortSadirvans } from '@/utils/sadirvanFilter';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 
 type View_ = 'list' | 'map';
@@ -138,7 +138,7 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
     };
 
     const filtering = isFiltering(filter);
-    const shown = useMemo(() => sortSadirvans(filterSadirvans(items, filter), sort), [items, filter, sort]);
+    const shown = useMemo(() => sortSadirvans(filterSadirvans(items, filter), sort, scoresWomen(filter)), [items, filter, sort]);
     const markers = useMemo(() => shown.map(item => ({ id: item.id, lat: item.lat, lng: item.lng, label: item.name })), [shown]);
 
     // By distance the list is split into the ones nearby and the rest; otherwise it is one card. The first title's line holds the sort button
@@ -319,6 +319,7 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
                     <SadirvanListRow
                         item={row.item}
                         locale={locale}
+                        women={scoresWomen(filter)}
                         onPress={() => openDetail(row.item.id)}
                         style={[common.listCardCell, row.first && common.listCardCellFirst, row.last && common.listCardCellLast]}
                     />
