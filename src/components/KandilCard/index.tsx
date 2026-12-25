@@ -14,13 +14,15 @@ export const KANDIL_CARD_SIZES: Record<KandilCardFormat, { width: number; height
     story: { width: 1080, height: 1920 },
 };
 
-interface KandilCardProps {
+export interface KandilCardProps {
     format: KandilCardFormat;
     backdrop: ShareBackdropId;
     /** The night's Arabic name */
     arabic?: string;
     name: string;
     message: string;
+    /** Drawn in place of the ornament; `u` is the card's unit (a square is 400 wide) */
+    middle?: (u: number) => React.ReactNode;
     /** Width it is drawn at on screen; everything scales with it */
     width: number;
 }
@@ -39,7 +41,7 @@ const wishSize = (length: number) => (length <= 50 ? 19 : length <= 90 ? 16 : le
  * A kandil greeting card: the night's Arabic name in gold, a gilded star between rules, its name and the message,
  * over one of the share backgrounds. The story format adds the app's mark under the story app's top bar.
  */
-export const KandilCard = forwardRef<View, KandilCardProps>(({ format, backdrop, arabic, name, message, width }, ref) => {
+export const KandilCard = forwardRef<View, KandilCardProps>(({ format, backdrop, arabic, name, message, middle, width }, ref) => {
     const size = KANDIL_CARD_SIZES[format];
     const height = (width * size.height) / size.width;
     const story = format === 'story';
@@ -59,28 +61,30 @@ export const KandilCard = forwardRef<View, KandilCardProps>(({ format, backdrop,
             {story && (
                 <View style={[styles.mark, { top: height * 0.135 }]}>
                     <ShareMark size={(60 / 1080) * width} color={GOLD} />
-                    <Text style={[styles.address, { fontSize: (26 / 1080) * width, marginTop: (14 / 1080) * width }]}>kuran360.com</Text>
+                    <Text allowFontScaling={false} style={[styles.address, { fontSize: (26 / 1080) * width, marginTop: (14 / 1080) * width }]}>kuran360.com</Text>
                 </View>
             )}
             <View style={[styles.body, { paddingTop: story ? height * 0.24 : 36 * u, paddingBottom: bottom, paddingHorizontal: 28 * u }]}>
                 {!!arabic && (
-                    <Text style={[styles.arabic, { fontSize: 40 * u * arabicScale, lineHeight: 76 * u * arabicScale }]}>{arabic}</Text>
+                    <Text allowFontScaling={false} style={[styles.arabic, { fontSize: 40 * u * arabicScale, lineHeight: 76 * u * arabicScale }]}>{arabic}</Text>
                 )}
-                <View style={[styles.ornament, { marginVertical: 12 * u }]}>
-                    <View style={[styles.rule, { width: 34 * u }]} />
-                    <View style={{ marginHorizontal: 8 * u }}>
-                        <RubElHizb size={11 * u} color={GOLD} fill={GOLD} />
+                {middle ? middle(u) : (
+                    <View style={[styles.ornament, { marginVertical: 12 * u }]}>
+                        <View style={[styles.rule, { width: 34 * u }]} />
+                        <View style={{ marginHorizontal: 8 * u }}>
+                            <RubElHizb size={11 * u} color={GOLD} fill={GOLD} />
+                        </View>
+                        <View style={[styles.rule, { width: 34 * u }]} />
                     </View>
-                    <View style={[styles.rule, { width: 34 * u }]} />
-                </View>
-                <Text style={[styles.name, { fontSize: 28 * u * nameScale, lineHeight: 36 * u * nameScale }]}>{name}</Text>
+                )}
+                <Text allowFontScaling={false} style={[styles.name, { fontSize: 28 * u * nameScale, lineHeight: 36 * u * nameScale }]}>{name}</Text>
                 {!!message && (
-                    <Text style={[styles.wish, { fontSize: wish, lineHeight: wish * 1.5, marginTop: 14 * u, paddingHorizontal: 8 * u }]}>{message}</Text>
+                    <Text allowFontScaling={false} style={[styles.wish, { fontSize: wish, lineHeight: wish * 1.5, marginTop: 14 * u, paddingHorizontal: 8 * u }]}>{message}</Text>
                 )}
             </View>
             {!story && (
                 // Over a skyline the address moves to the top, clear of the lit windows
-                <Text style={[styles.foot, { fontSize: 13 * u }, skyline > 0 ? { top: 16 * u } : { bottom: 16 * u }]}>kuran360.com</Text>
+                <Text allowFontScaling={false} style={[styles.foot, { fontSize: 13 * u }, skyline > 0 ? { top: 16 * u } : { bottom: 16 * u }]}>kuran360.com</Text>
             )}
         </View>
     );
