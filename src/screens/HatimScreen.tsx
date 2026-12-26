@@ -60,7 +60,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
     }, [user?.uid]);
 
     useEffect(() => {
-        fetchHatims();
+        void fetchHatims();
     }, [fetchHatims]);
 
     const createHatim = async () => {
@@ -75,7 +75,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
             setIsPrivate(false);
             setModalVisible(false);
             setHasDeadline(false);
-            fetchHatims();
+            void fetchHatims();
         } catch (error: any) {
             console.error('Error creating hatim:', error);
             Alert.alert(t('hatimDetailScreen.loadErrorTitle'), t(error?.message === 'limit' ? 'hatimScreen.limitError' : 'hatimScreen.createError'));
@@ -101,7 +101,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
         }
         if (!user) return;
         if (await hasAcceptedCommunityRules()) {
-            createHatim();
+            void createHatim();
             return;
         }
         const accept = () => acceptCommunityRules().finally(createHatim);
@@ -303,7 +303,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                                                 <select
                                                     style={styles.webSelect}
                                                     onChange={(e: any) => {
-                                                        const h = parseInt(e.target.value, 10);
+                                                        const h = Number.parseInt(e.target.value, 10);
                                                         const current = newDeadline || new Date();
                                                         current.setHours(h);
                                                         setNewDeadline(new Date(current));
@@ -318,7 +318,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                                                 <select
                                                     style={styles.webSelect}
                                                     onChange={(e: any) => {
-                                                        const m = parseInt(e.target.value, 10);
+                                                        const m = Number.parseInt(e.target.value, 10);
                                                         const current = newDeadline || new Date();
                                                         current.setMinutes(m);
                                                         setNewDeadline(new Date(current));

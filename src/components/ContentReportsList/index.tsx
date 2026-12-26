@@ -87,7 +87,7 @@ export const ContentReportsList: React.FC<{ navigation: any; refreshKey: number 
     }, [t]);
 
     useEffect(() => {
-        load().finally(() => setLoading(false));
+        void load().finally(() => setLoading(false));
     }, [load, refreshKey]);
 
     const loadMore = async () => {

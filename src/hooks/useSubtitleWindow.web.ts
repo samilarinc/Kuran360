@@ -196,7 +196,7 @@ export const useSubtitleWindow = ({
 
     const toggle = useCallback(() => {
         if (pipWindowRef.current) close();
-        else open();
+        else void open();
     }, [open, close]);
 
     useEffect(() => { render(); }, [title, translation, render]);
@@ -212,7 +212,7 @@ export const useSubtitleWindow = ({
         const session = typeof navigator !== 'undefined' ? navigator.mediaSession : undefined;
         if (!supported || !autoOpen || !isPlaying || !session) return;
         try {
-            session.setActionHandler('enterpictureinpicture' as MediaSessionAction, () => { open(); });
+            session.setActionHandler('enterpictureinpicture' as MediaSessionAction, () => { void open(); });
         } catch {
             return; // This browser has no automatic PiP
         }

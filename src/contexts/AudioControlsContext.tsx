@@ -114,7 +114,7 @@ export const AudioControlsProvider: React.FC<{ children: ReactNode }> = ({ child
     }, [settings.audioTrackingEnabled, updateSettings, verse, goToSurahVerse, screen]);
 
     const goToPlayingVerse = useCallback(() => {
-        if (verse) goToSurahVerse(verse.surahNumber, verse.number - 1);
+        if (verse) void goToSurahVerse(verse.surahNumber, verse.number - 1);
     }, [verse, goToSurahVerse]);
 
     const playMode = getPlayMode(settings);

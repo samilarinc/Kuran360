@@ -42,7 +42,7 @@ type AddMode = 'span' | 'range';
 const toInputDate = (date: Date) =>
     `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
-const toNumber = (text: string) => Math.max(0, parseInt(text.replace(/\D/g, ''), 10) || 0);
+const toNumber = (text: string) => Math.max(0, Number.parseInt(text.replace(/\D/g, ''), 10) || 0);
 
 export const KazaScreen: React.FC<KazaScreenProps> = ({ navigation }) => {
     const { t, i18n } = useTranslation();
@@ -64,7 +64,7 @@ export const KazaScreen: React.FC<KazaScreenProps> = ({ navigation }) => {
 
     useEffect(() => {
         // A Ramazan day answered "Tutmadım" on the iftar notification counts as owed once it joins the fasting log
-        importFastAnswers().catch(() => { }).then(loadKaza).then(setCounts);
+        void importFastAnswers().catch(() => { }).then(loadKaza).then(setCounts);
         // Changes from the fasting log or the account sync show while the screen is open
         return subscribeKaza(setCounts);
     }, []);

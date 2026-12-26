@@ -56,7 +56,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
     // A newer app version can bring newer data (translations, word meanings): offer to download it
     useEffect(() => {
         if (dataUpdatePromptShown) return;
-        isDataUpdateAvailable().then(available => {
+        void isDataUpdateAvailable().then(available => {
             if (!available || dataUpdatePromptShown) return;
             dataUpdatePromptShown = true;
             const startUpdate = () => onNavigate('DataManagement', { startDataUpdate: true });
@@ -210,7 +210,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                                     <TouchableOpacity
                                         key={id}
                                         style={styles.shortcut}
-                                        onPress={() => { recordToolUse(id); onNavigate(tool.screen as any, tool.params); }}
+                                        onPress={() => { void recordToolUse(id); onNavigate(tool.screen as any, tool.params); }}
                                         onLongPress={() => setShortcutsSheetOpen(true)}
                                         activeOpacity={0.7}
                                         accessibilityRole="button"

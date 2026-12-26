@@ -41,9 +41,9 @@ export const PersonalHatimCard: React.FC<PersonalHatimCardProps> = ({ hatim, nav
     const done = hatim.read >= TOTAL_MUSHAF_PAGES;
 
     const commitRead = () => {
-        const parsed = parseInt(readInput, 10);
+        const parsed = Number.parseInt(readInput, 10);
         if (Number.isNaN(parsed)) setReadInput(String(hatim.read));
-        else setPersonalHatimRead(hatim.id, parsed);
+        else void setPersonalHatimRead(hatim.id, parsed);
     };
 
     const remove = () => {

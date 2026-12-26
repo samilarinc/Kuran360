@@ -429,7 +429,7 @@ const saveAllVerses = async (progressCallback?: ProgressCallback): Promise<void>
       const contentLength = response.headers.get('content-length');
       const contentEncoding = response.headers.get('content-encoding');
       const isCompressed = !!contentEncoding && contentEncoding !== 'identity';
-      const totalBytes = contentLength && !isCompressed ? parseInt(contentLength, 10) : 0;
+      const totalBytes = contentLength && !isCompressed ? Number.parseInt(contentLength, 10) : 0;
 
       let downloadedBytes = 0;
       const reader = response.body?.getReader();

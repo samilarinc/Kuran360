@@ -33,7 +33,7 @@ export const ReciterPickerModal: React.FC<ReciterPickerModalProps> = ({ visible,
     const downloads = useDownloads();
     const queue = useAudioQueue();
     useOfflineAudioVersion();
-    useEffect(() => { if (visible) loadOfflineAudio(); }, [visible]);
+    useEffect(() => { if (visible) void loadOfflineAudio(); }, [visible]);
     const totalFiles = unitFileIds({ kind: 'all' }).length;
 
     const openOffline = (reciterId: string) => {
@@ -100,7 +100,7 @@ export const ReciterPickerModal: React.FC<ReciterPickerModalProps> = ({ visible,
                                                 style={styles.previewButton}
                                                 onPress={(e) => {
                                                     e.stopPropagation();
-                                                    handlePreview(reciter.id);
+                                                    void handlePreview(reciter.id);
                                                 }}
                                                 activeOpacity={0.6}
                                             >

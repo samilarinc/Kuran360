@@ -117,7 +117,7 @@ export const HijriCarousel: React.FC<HijriCarouselProps> = ({
                                     opacity: daysAnim, transform: [{ rotate: ringRotate }],
                                 }}
                             >
-                                {arcPath && (
+                                {!!arcPath && (
                                     <Svg pointerEvents="none" width={outerR * 2} height={outerR * 2} style={{ position: 'absolute', left: 0, top: 0 }}>
                                         <Path d={arcPath} stroke={`rgba(${P.glowRGB},0.25)`} strokeWidth={glyphR * 1.6} strokeLinecap="round" fill="none" />
                                         <Path d={arcPath} stroke={P.gold} strokeWidth={1.6} strokeLinecap="round" fill="none" />

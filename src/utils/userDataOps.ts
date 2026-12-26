@@ -55,7 +55,7 @@ const applyOp = ({ bookmarks, duaList }: UserDataLists, op: UserDataOp): UserDat
 };
 
 export const applyUserDataOps = (lists: UserDataLists, ops: UserDataOp[]): UserDataLists => ops.reduce(
-    applyOp,
+    (current, op) => applyOp(current, op),
     // Old data can hold one verse twice: a change is made to them as one
     touchedLists(ops).bookmarks ? { ...lists, bookmarks: mergeBookmarks(lists.bookmarks) } : lists,
 );

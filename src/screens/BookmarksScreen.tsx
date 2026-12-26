@@ -55,12 +55,12 @@ export const BookmarksScreen: React.FC<{ navigation: any }> = ({ navigation }) =
     );
 
     const handleRemove = (bookmark: Bookmark) => {
-        removeBookmark(bookmark.id);
+        void removeBookmark(bookmark.id);
         setRemoved({ bookmark, at: Date.now() });
     };
 
     const handleUndo = () => {
-        if (removed) restoreBookmark(removed.bookmark);
+        if (removed) void restoreBookmark(removed.bookmark);
         setRemoved(null);
     };
 
@@ -200,11 +200,11 @@ export const BookmarksScreen: React.FC<{ navigation: any }> = ({ navigation }) =
                     title={t('bookmarks.reference', { surah: surahNameOf(editing.surahNumber), verse: editing.verseNumber })}
                     initialNote={editing.note ?? ''}
                     onSave={note => {
-                        updateBookmarkNote(editing.surahNumber, editing.verseNumber, note);
+                        void updateBookmarkNote(editing.surahNumber, editing.verseNumber, note);
                         setEditing(null);
                     }}
                     onDelete={() => {
-                        updateBookmarkNote(editing.surahNumber, editing.verseNumber, '');
+                        void updateBookmarkNote(editing.surahNumber, editing.verseNumber, '');
                         setEditing(null);
                     }}
                     onClose={() => setEditing(null)}

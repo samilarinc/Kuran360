@@ -41,7 +41,7 @@ export const ZakatScreen: React.FC<ZakatScreenProps> = ({ navigation }) => {
     // A fortieth at the least; the giver may raise it
     const [rate, setRate] = useState(ZAKAT_RATE);
     const [goldPrice, setGoldPrice] = useState<number | null | undefined>(undefined);
-    useEffect(() => { fetchGoldPrice().then(setGoldPrice); }, []);
+    useEffect(() => { void fetchGoldPrice().then(setGoldPrice); }, []);
 
     useEffect(() => {
         AsyncStorage.getItem(STORE_KEY).then(raw => {

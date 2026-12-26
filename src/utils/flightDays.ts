@@ -1,3 +1,4 @@
+import { compareText } from '@/utils/compareText';
 import { HolyCity, fromIsoDate, nightsBetween } from '@/utils/umrahTrip';
 
 type DayPrices = Record<string, number>;
@@ -60,4 +61,4 @@ export const findCheapestTrips = (prices: FlightPrices, wishes: TripWishes, toda
 
 /** Months (YYYY-MM) with a departure still to come. */
 export const departureMonths = (prices: FlightPrices, today: string): string[] =>
-    [...new Set(Object.values(prices.out).flatMap(days => Object.keys(days)).filter(day => day > today).map(day => day.slice(0, 7)))].sort();
+    [...new Set(Object.values(prices.out).flatMap(days => Object.keys(days)).filter(day => day > today).map(day => day.slice(0, 7)))].sort(compareText);

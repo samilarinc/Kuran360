@@ -76,7 +76,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
     }, [hatimId, t]);
 
     useEffect(() => {
-        fetchHatim().then(() => {
+        void fetchHatim().then(() => {
             if (user && hatimId) {
                 HatimService.syncUserName(hatimId, user.uid, user.displayName || t('profileScreen.defaultUserName'))
                     .catch(error => console.warn('Could not sync name on hatim:', error));
@@ -129,7 +129,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
     // Leaving the screen within the debounce still saves the pages typed
     const flushRef = useRef(flushPendingSave);
     flushRef.current = flushPendingSave;
-    useEffect(() => () => { flushRef.current(); }, []);
+    useEffect(() => () => { void flushRef.current(); }, []);
 
     const errorText = (error: unknown) =>
         error instanceof HatimError ? t(error.message) : t('hatimDetailScreen.updateErrorMessage');
@@ -206,17 +206,17 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
         setLocalPages(validatedPages);
 
         // Another part's count still waiting is saved now, not dropped
-        if (pendingSave.current && pendingSave.current.partNumber !== selectedPart.partNumber) flushPendingSave();
+        if (pendingSave.current && pendingSave.current.partNumber !== selectedPart.partNumber) void flushPendingSave();
         if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
         pendingSave.current = { partNumber: selectedPart.partNumber, pages: validatedPages };
         saveTimeoutRef.current = setTimeout(async () => {
-            if (await flushPendingSave()) fetchHatim();
+            if (await flushPendingSave()) void fetchHatim();
         }, 2000);
     };
 
     const closePartModal = async () => {
         setPartModalVisible(false);
-        if (await flushPendingSave()) fetchHatim();
+        if (await flushPendingSave()) void fetchHatim();
     };
 
     const openEditModal = () => {

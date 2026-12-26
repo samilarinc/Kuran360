@@ -20,7 +20,7 @@ export const MARKER_SPACE = POINTER_HEIGHT + POINTER_GAP - POINTER_OVERFLOW;
 
 /** `color` laid over `base` at the given opacity, as an opaque hex color (#rrggbb). */
 const blend = (base: string, color: string, opacity: number): string => {
-  const channels = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const channels = (hex: string) => [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16));
   const [baseRgb, colorRgb] = [channels(base), channels(color)];
   return '#' + baseRgb
     .map((b, i) => Math.round(b + (colorRgb[i] - b) * opacity).toString(16).padStart(2, '0'))

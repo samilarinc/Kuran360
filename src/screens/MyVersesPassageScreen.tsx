@@ -61,9 +61,9 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
 
     /** Plays the passage once through, stops it, or goes on from where it was paused */
     const togglePassage = () => {
-        if (playing) stop();
-        else if (inSession) togglePlayPause();
-        else startRepeat(surah, { start: from, end: to, perVerse: 1, rangeCycles: 1, gapMs: 0 });
+        if (playing) void stop();
+        else if (inSession) void togglePlayPause();
+        else void startRepeat(surah, { start: from, end: to, perVerse: 1, rangeCycles: 1, gapMs: 0 });
     };
 
     /** A plain word; the gilded rule under it says it is shown */
@@ -80,7 +80,7 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
             text: t('bookmarks.remove'),
             style: 'destructive',
             onPress: () => {
-                removeMyVerses(range);
+                void removeMyVerses(range);
                 navigation.goBack();
             },
         },
@@ -91,7 +91,7 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
             <AppHeader
                 showReciter
                 title={name ?? reference}
-                subtitle={name && reference}
+                subtitle={name ? reference : undefined}
                 showBackButton
                 onBackPress={() => navigation.goBack()}
                 showHomeButton

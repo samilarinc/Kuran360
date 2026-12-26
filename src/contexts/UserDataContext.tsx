@@ -215,7 +215,7 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
     const queueChanges = useCallback(async (uid: string, changes: UserDataChange[]) => {
         setOps(uid, await queueUserDataChanges(uid, changes));
         // Not awaited: offline it only settles much later, and the change is already saved
-        sendChanges(uid);
+        void sendChanges(uid);
     }, [setOps, sendChanges]);
 
     useEffect(() => {
@@ -225,7 +225,7 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
             return;
         }
         let active = true;
-        Promise.all([loadUserDataCopy(uid), loadPendingOps(uid)]).then(([copy, ops]) => {
+        void Promise.all([loadUserDataCopy(uid), loadPendingOps(uid)]).then(([copy, ops]) => {
             if (active) setStored({ uid, copy, ops });
         });
         return () => { active = false; };
@@ -253,11 +253,11 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
                 setRemoteReadyUid(uid);
                 if (snapshot.metadata.fromCache) return;
                 setServerReadyUid(uid);
-                saveUserDataCopy(uid, data);
+                void saveUserDataCopy(uid, data);
                 // Back online (or started): send what is waiting
-                loadPendingOps(uid).then((ops) => {
+                void loadPendingOps(uid).then((ops) => {
                     setOps(uid, ops);
-                    if (ops.length > 0) sendChanges(uid);
+                    if (ops.length > 0) void sendChanges(uid);
                 });
             } else if (snapshot.metadata.fromCache) {
                 return;
@@ -266,7 +266,7 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
                 setRemoteReadyUid(null);
                 setServerReadyUid(null);
             } else {
-                setDoc(userDocRef, EMPTY_USER_DATA);
+                setDoc(userDocRef, EMPTY_USER_DATA).catch(error => console.error('Error creating user data:', error));
                 setRemoteReadyUid(uid);
                 setServerReadyUid(uid);
             }

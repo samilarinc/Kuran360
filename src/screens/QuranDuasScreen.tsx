@@ -61,7 +61,7 @@ export const QuranDuasScreen: React.FC<QuranDuasScreenProps> = ({ navigation, is
         let cancelled = false;
         // The data can arrive while the screen is open (download finished): show the loader again until it's read
         setLoading(true);
-        (async () => {
+        void (async () => {
             const found: Record<string, VerseType[]> = {};
             for (const surahNumber of [...new Set(QURAN_DUAS.map(d => d.surah))]) {
                 // One unreadable surah must not leave the screen loading forever
@@ -289,7 +289,7 @@ const GroupSheet: React.FC<{
                         {renderOption(null, t(mode === 'people' ? 'quranDuas.allPeople' : 'quranDuas.allTopics'), QURAN_DUAS.length)}
                         {sections.map((section, index) => (
                             <View key={section.label ?? index}>
-                                {section.label && <Text style={styles.sheetGroupLabel}>{section.label}</Text>}
+                                {!!section.label && <Text style={styles.sheetGroupLabel}>{section.label}</Text>}
                                 {section.groups.map(g => renderOption(g.id, g.title, g.duas.length))}
                             </View>
                         ))}

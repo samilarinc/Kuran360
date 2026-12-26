@@ -21,7 +21,7 @@ export const useDownloadData = ({ isDataAvailable }: UseDownloadDataOptions) => 
                 const response = await fetch(VERSES_URL, { method: 'HEAD' });
                 const contentLength = response.headers.get('content-length');
                 if (contentLength) {
-                    setTotalBytes(parseInt(contentLength, 10));
+                    setTotalBytes(Number.parseInt(contentLength, 10));
                 }
             } catch (error) {
                 console.warn('Could not fetch file size:', error);
@@ -29,7 +29,7 @@ export const useDownloadData = ({ isDataAvailable }: UseDownloadDataOptions) => 
         };
 
         if (!isDataAvailable) {
-            getFileSize();
+            void getFileSize();
         }
     }, [isDataAvailable]);
 

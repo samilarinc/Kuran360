@@ -10,7 +10,7 @@ echo "Building Android APK for Release..."
 # release always reflects the current config instead of a stale local copy.
 echo "Syncing native android/ project from app.config.js (expo prebuild)..."
 npx expo prebuild --platform android --no-install
-if [ $? -ne 0 ]; then
+if [[ $? -ne 0 ]]; then
   echo "ERROR: expo prebuild failed."
   exit 1
 fi
@@ -27,7 +27,7 @@ fi
 # Navigate to android directory and run assembleRelease
 cd android && ./gradlew assembleRelease --no-daemon && cd ..
 
-if [ $? -eq 0 ]; then
+if [[ $? -eq 0 ]]; then
   echo "----------------------------------------------------------"
   echo "SUCCESS: APK file created at:"
   echo "./android/app/build/outputs/apk/release/app-release.apk"

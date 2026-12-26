@@ -14,17 +14,15 @@ import { VerseModelManager } from '@/components/VerseModelManager';
 import { SpeechStatusRows, getSpeechEngineRows } from '@/components/SpeechStatusRows';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
+import { useSpeechModel } from '@/hooks/useSpeechModel';
 import { useDownloadData } from '@/hooks/useDownloadData';
 import { loadSurah } from '@/data/quranData';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { getWordSegments } from '@/utils/arabicText';
 import { markMatchedWords, VerseMatch } from '@/utils/verseMatcher';
 import {
-    checkDeviceSupport,
-    DeviceSupport,
     FILE_TOO_LARGE,
     getPeakLevel,
-    isModelSupported,
     matchTranscript,
     MAX_FILE_MB,
     MAX_FILE_SECONDS,
@@ -36,29 +34,13 @@ import {
     speechModel,
     startRecording,
 } from '@/services/verseFinder';
-import {
-    DEFAULT_MODEL_ID,
-    downloadModel,
-    getDownloadedModels,
-    getSelectedModelId,
-    getVerseModel,
-    setSelectedModelId,
-    VERSE_MODELS,
-    VerseModelId,
-} from '@/services/verseModels';
-import { DOWNLOAD_KEYS, useDownload, useDownloadFinished } from '@/services/downloads';
+import { DEFAULT_MODEL_ID, getVerseModel, VerseModelId } from '@/services/verseModels';
 import { createStyles } from './VerseFinderScreen.styles';
 
 interface VerseFinderScreenProps {
     navigation: any;
     isDataAvailable: boolean;
 }
-
-type ModelState =
-    | { status: 'idle' }
-    | { status: 'loading' }
-    | { status: 'ready' }
-    | { status: 'error'; message: string };
 
 type Phase = 'idle' | 'recording' | 'recognizing' | 'done';
 
@@ -82,13 +64,11 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
     const { goToSurahVerse } = useNavigationHelpers();
     const download = useDownloadData({ isDataAvailable });
 
-    const [support, setSupport] = useState<DeviceSupport | null>(null);
-    const [downloaded, setDownloaded] = useState<Set<VerseModelId>>(new Set());
-    const [selectedId, setSelectedId] = useState<VerseModelId | null>(null);
+    const {
+        support, downloaded, selectedId, activeModel, modelState, modelProgress, modelDownloadError,
+        refreshDownloaded, downloadDefaultModel, loadModel, selectModel,
+    } = useSpeechModel();
     const [managerVisible, setManagerVisible] = useState(false);
-    const [modelState, setModelState] = useState<ModelState>(() =>
-        speechModel.ready ? { status: 'ready' } : { status: 'idle' },
-    );
     const [phase, setPhase] = useScreenState<Phase>('phase', 'idle');
     const [elapsed, setElapsed] = useState(0);
     const [error, setError] = useScreenState<string | null>('error', null);
@@ -101,10 +81,6 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
     const [fileTruncated, setFileTruncated] = useScreenState('fileTruncated', false);
     // Engine status, model choice and recording tools stay behind the info button
     const [detailsVisible, setDetailsVisible] = useState(false);
-    // The default model's download lives in the shared store: it keeps going if the user leaves the screen
-    const defaultModelDownload = useDownload(DOWNLOAD_KEYS.model(DEFAULT_MODEL_ID));
-    const modelProgress = defaultModelDownload.progressOrNull;
-    const modelDownloadError = defaultModelDownload.error;
     const recordingRef = useRef<Recording | null>(null);
     const scroll = useScreenScroll();
     // A recording or check cut short by leaving the screen doesn't come back half done
@@ -116,33 +92,8 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
     const startingRef = useRef(false);
     const unmountedRef = useRef(false);
 
-    // The model the mic uses: the selected one, if it's downloaded and runs on this device
-    const activeModel = selectedId && downloaded.has(selectedId) && (!support || isModelSupported(getVerseModel(selectedId), support))
-        ? getVerseModel(selectedId)
-        : null;
-    const activeModelRef = useRef(activeModel);
-    activeModelRef.current = activeModel;
-
-    const refreshDownloaded = useCallback(async () => {
-        setDownloaded(await getDownloadedModels());
-    }, []);
-    // A model download ended, here or on another screen
-    useDownloadFinished(refreshDownloaded);
-
     useEffect(() => {
         unmountedRef.current = false;
-        (async () => {
-            const [deviceSupport, saved, available] = await Promise.all([
-                checkDeviceSupport(),
-                getSelectedModelId(),
-                getDownloadedModels(),
-            ]);
-            setSupport(deviceSupport);
-            setDownloaded(available);
-            // A model picked under the details stays in use while it's downloaded; otherwise FastConformer
-            const usable = VERSE_MODELS.filter(m => available.has(m.id) && isModelSupported(m, deviceSupport));
-            setSelectedId(saved && usable.some(m => m.id === saved) ? saved : DEFAULT_MODEL_ID);
-        })();
         return () => {
             unmountedRef.current = true;
             if (timerRef.current) clearInterval(timerRef.current);
@@ -153,24 +104,6 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
     useEffect(() => {
         if (isDataAvailable) prepareVerseIndex().catch(() => { /* retried when matching */ });
     }, [isDataAvailable]);
-
-    // Reflect a model that's no longer loaded (switched or deleted in the manager)
-    useEffect(() => {
-        if (speechModel.modelId !== activeModel?.id) setModelState({ status: 'idle' });
-    }, [activeModel?.id, downloaded]);
-
-    const loadModel = useCallback(async () => {
-        const model = activeModelRef.current;
-        if (!model) throw new Error(t('verseFinder.noModel'));
-        if (!(speechModel.ready && speechModel.modelId === model.id)) setModelState({ status: 'loading' });
-        try {
-            await speechModel.load(model);
-            setModelState({ status: 'ready' });
-        } catch (e: any) {
-            setModelState({ status: 'error', message: String(e?.message ?? e) });
-            throw e;
-        }
-    }, [t]);
 
     const recognizeAudio = useCallback(async (audio: Float32Array) => {
         setPhase('recognizing');
@@ -220,7 +153,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
         timerRef.current = null;
         const recording = recordingRef.current;
         recordingRef.current = null;
-        if (recording) recognize(recording);
+        if (recording) void recognize(recording);
     }, [recognize]);
 
     const handleMicPress = async () => {
@@ -230,7 +163,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
         }
         if (phase === 'recognizing' || startingRef.current) return;
         if (!activeModel) {
-            handleDownloadModel();
+            downloadDefaultModel();
             return;
         }
         setError(null);
@@ -282,16 +215,9 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
     };
 
     const handleSelectModel = (id: VerseModelId) => {
-        setSelectedId(id);
-        setSelectedModelId(id);
+        selectModel(id);
         setInferenceMs(null);
     };
-
-    // Downloads the default model in place, without opening the model manager
-    const handleDownloadModel = () =>
-        defaultModelDownload.start((onProgress, signal) =>
-            downloadModel(getVerseModel(DEFAULT_MODEL_ID), fraction => onProgress({ progress: Math.round(fraction * 100) }), signal),
-        );
 
     const handlePlay = async () => {
         if (!lastAudio || playing) return;
@@ -476,7 +402,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                     />
                 </View>
 
-                {error && <Text style={[common.note, common.textCenter]}>{error}</Text>}
+                {!!error && <Text style={[common.note, common.textCenter]}>{error}</Text>}
 
                 {phase === 'done' && !error && (
                     <>

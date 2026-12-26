@@ -2,6 +2,7 @@
  * Pure merge rules for syncing the fasting log (threeMonths.ts) and the kaza tracker (kazaTracker.ts) with the
  * account, kept apart from storage and Firestore so they can be tested on their own.
  */
+import { compareText } from '@/utils/compareText';
 import type { FastMark, ReadingPlan, ThreeMonthsState } from '@/services/threeMonths';
 import type { KazaCounts, KazaKey } from '@/services/kazaTracker';
 
@@ -91,7 +92,7 @@ export const mergeFastLog = (local: ThreeMonthsState, remote: ThreeMonthsState):
     const fasts: Record<string, FastMark> = {};
     const edited: Record<string, number> = {};
     const changes: FastMarkChange[] = [];
-    for (const day of [...days].sort()) {
+    for (const day of [...days].sort(compareText)) {
         const localKnows = day in local.fasts || day in localEdited;
         const remoteKnows = day in remote.fasts || day in remoteEdited;
         const takeLocal = !remoteKnows || (localKnows && (localEdited[day] ?? 0) > (remoteEdited[day] ?? 0));
@@ -107,7 +108,7 @@ export const mergeFastLog = (local: ThreeMonthsState, remote: ThreeMonthsState):
         ? { ...remote.plans, ...local.plans }
         : { ...local.plans, ...remote.plans };
     const askFasts = remote.askFasts === undefined || (localNewer && local.askFasts !== undefined) ? local.askFasts : remote.askFasts;
-    const answered = [...new Set([...(local.answered ?? []), ...(remote.answered ?? [])])].sort();
+    const answered = [...new Set([...(local.answered ?? []), ...(remote.answered ?? [])])].sort(compareText);
     const prefsAt = Math.max(local.prefsAt ?? 0, remote.prefsAt ?? 0);
 
     const state: ThreeMonthsState = { fasts, plans };
@@ -121,5 +122,5 @@ export const mergeFastLog = (local: ThreeMonthsState, remote: ThreeMonthsState):
 /** JSON with object keys sorted, for comparing copies whose keys came back in another order */
 export const stableJson = (value: unknown): string => JSON.stringify(value, (_key, v) =>
     v && typeof v === 'object' && !Array.isArray(v)
-        ? Object.fromEntries(Object.keys(v).sort().map(k => [k, (v as Record<string, unknown>)[k]]))
+        ? Object.fromEntries(Object.keys(v).sort(compareText).map(k => [k, (v as Record<string, unknown>)[k]]))
         : v);

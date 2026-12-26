@@ -70,7 +70,7 @@ export const AudioOptionsSheet: React.FC<AudioOptionsSheetProps> = ({ visible, o
     };
     const handleStop = () => {
         onClose();
-        stop();
+        void stop();
     };
 
     return (
@@ -153,10 +153,10 @@ export const AudioOptionsSheet: React.FC<AudioOptionsSheetProps> = ({ visible, o
                                     >
                                         <Repeat size={18} color={theme.featuredIcon} />
                                         <Text style={styles.linkLabel}>{t('repeat.title')}</Text>
-                                        {repeatStatus && <Text style={styles.linkValue} numberOfLines={1}>{repeatStatus}</Text>}
+                                        {!!repeatStatus && <Text style={styles.linkValue} numberOfLines={1}>{repeatStatus}</Text>}
                                         {!repeatStatus && <ChevronRight size={18} color={theme.textSecondary} style={styles.linkChevron} />}
                                     </TouchableOpacity>
-                                    {repeatStatus && (
+                                    {!!repeatStatus && (
                                         <TouchableOpacity style={styles.repeatClose} onPress={cancelRepeat} accessibilityRole="button" accessibilityLabel={t('repeat.stopSession')}>
                                             <X size={16} color={theme.textSecondary} />
                                         </TouchableOpacity>
@@ -167,7 +167,7 @@ export const AudioOptionsSheet: React.FC<AudioOptionsSheetProps> = ({ visible, o
                             <SettingItem
                                 title={t('audioBar.tracking')}
                                 value={settings.audioTrackingEnabled}
-                                onValueChange={() => { toggleTracking(); }}
+                                onValueChange={() => { void toggleTracking(); }}
                                 icon={<LocateFixed size={18} color={theme.iconPrimary} />}
                                 theme={theme}
                             />

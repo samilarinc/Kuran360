@@ -128,7 +128,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
             return;
         }
 
-        loadRandomVerse();
+        void loadRandomVerse();
     }, [isDataAvailable]);
 
     const handleNewRandomVerse = () => {
@@ -140,7 +140,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
                 duration: 300,
                 useNativeDriver: true,
             }).start(() => {
-                loadRandomVerse(true).then(() => {
+                void loadRandomVerse(true).then(() => {
                     // Reset position and animate in
                     translateX.setValue(screenWidth);
                     Animated.timing(translateX, {
@@ -157,13 +157,13 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
 
     const handleGoToSurah = () => {
         if (currentVerse) {
-            goToSurahVerse(currentVerse.surah.number, currentVerse.verseIndex);
+            void goToSurahVerse(currentVerse.surah.number, currentVerse.verseIndex);
         }
     };
 
     const handlePlayVerse = () => {
         if (currentVerse?.verse) {
-            toggleVerse(currentVerse.verse);
+            void toggleVerse(currentVerse.verse);
         }
     };
 
@@ -216,7 +216,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
                     onRetry={() => {
                         // Show the loading state while retrying, not the unchanged error
                         setIsLoading(true);
-                        loadRandomVerse(true);
+                        void loadRandomVerse(true);
                     }}
                 />
             </SafeAreaView>

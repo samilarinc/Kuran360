@@ -6,7 +6,7 @@ import { SPACING, Theme } from '@/theme';
 import type { CommonStyles } from '@/contexts/ThemeContext';
 import type { DeviceSupport } from '@/services/verseFinder';
 import type { VerseModel } from '@/services/verseModels';
-import type { ModelState } from '@/hooks/useSpeechRecognizer';
+import type { ModelState } from '@/hooks/useSpeechModel';
 
 export interface StatusRow {
     label: string;

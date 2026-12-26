@@ -35,7 +35,7 @@ export const useActiveWord = (verse: Verse): ActiveWord | null => {
     useEffect(() => {
         if (!isCurrent) return;
         let cancelled = false;
-        getVerseWordStarts(settings.selectedReciter, verse.surahNumber, verse.number).then(result => {
+        void getVerseWordStarts(settings.selectedReciter, verse.surahNumber, verse.number).then(result => {
             // Timings were built for one word split; if the verse data has since changed, highlight nothing
             if (!cancelled) setStarts(result?.length === getWordSegments(verse).length ? result : null);
         });

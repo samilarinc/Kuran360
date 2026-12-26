@@ -99,12 +99,12 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
   // this page, so the recitation carries on across pages.
   const handleVersePress = async (verse: VerseType) => {
     if (isPlayingVerse(verse) && audioState.isPlaying) {
-      stop();
+      void stop();
       return;
     }
     const surah = await loadSurah(verse.surahNumber);
     if (surah) setVersesForAutoplay(surah.verses);
-    playFromVerse(verse);
+    void playFromVerse(verse);
   };
 
   // The pager's play button: pauses or resumes the reading of this page, otherwise reads the page (its recording,
@@ -114,13 +114,13 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
     // A surah without timings is read verse by verse even when continuous reading is chosen.
     const sameMode = !!playingPage === readWholePages || (!playingPage && !!reciter?.surahAudio && !reciter.pageAudioFolder);
     if (isReadingThisPage && sameMode) {
-      togglePlayPause();
+      void togglePlayPause();
     } else if (focusMode && focusVerse) {
-      playFrom(focusVerse);
+      void playFrom(focusVerse);
     } else if (readWholePages) {
-      playPage(pageNumber);
+      void playPage(pageNumber);
     } else if (segments[0]?.verses[0]) {
-      handleVersePress(segments[0].verses[0]);
+      void handleVersePress(segments[0].verses[0]);
     }
   };
   // Web: a right click on a verse offers its actions, reading on from it the way a tap does
@@ -144,7 +144,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
   const playFrom = async (verse: VerseType) => {
     const surah = await loadSurah(verse.surahNumber);
     if (surah) setVersesForAutoplay(surah.verses);
-    playFromVerse(verse);
+    void playFromVerse(verse);
   };
 
   const stepVerse = (step: 1 | -1) => {
@@ -152,7 +152,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
     const reciting = audioState.isPlaying && isReadingThisPage;
     if (next >= 0 && next < pageVerses.length) {
       setFocusIndex(next);
-      if (reciting) playFrom(pageVerses[next]);
+      if (reciting) void playFrom(pageVerses[next]);
       return;
     }
     const target = pageNumber + step;
@@ -180,7 +180,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
     pendingFocusRef.current = null;
     const index = pending?.at === 'last' ? pageVerses.length - 1 : 0;
     setFocusIndex(index);
-    if (pending?.play) playFrom(pageVerses[index]);
+    if (pending?.play) void playFrom(pageVerses[index]);
     // Only a new page matters here
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageVerses]);
@@ -295,7 +295,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
       }
     };
 
-    loadPage();
+    void loadPage();
     return () => {
       cancelled = true;
     };
@@ -309,7 +309,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
     if (!hatimId || !isDataAvailable) return;
     const previous = previousPageRef.current;
     previousPageRef.current = pageNumber;
-    if (pageNumber === previous + 1) markPersonalHatimPage(hatimId, previous);
+    if (pageNumber === previous + 1) void markPersonalHatimPage(hatimId, previous);
     const timer = setTimeout(() => markPersonalHatimPage(hatimId, pageNumber), HATIM_PAGE_READ_MS);
     return () => clearTimeout(timer);
   }, [hatimId, pageNumber, isDataAvailable]);

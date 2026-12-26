@@ -94,7 +94,7 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
     const scrollRef = useRef<ScrollView>(null);
 
     useEffect(() => {
-        (async () => {
+        void (async () => {
             try {
                 const stored = await AsyncStorage.getItem(STORAGE_KEY);
                 if (!stored) return;
@@ -148,7 +148,7 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
 
     const openFlights = () => {
         const url = buildSkyscannerUrl(trip);
-        if (url) openLink(url, 'Skyscanner');
+        if (url) void openLink(url, 'Skyscanner');
         else Alert.alert(t('umrahChecklistScreen.missingInfoTitle'), t('umrahChecklistScreen.missingInfoMessage'));
     };
 

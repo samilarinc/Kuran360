@@ -95,7 +95,7 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
     // Again on a new day: the year may have turned (or its data been published) while the screen stayed open
     const dayKey = now.toDateString();
     useEffect(() => {
-        loadTimes();
+        void loadTimes();
     }, [loadTimes, dayKey]);
 
     // The current/next prayer only changes at prayer times; the countdown ticks on its own
@@ -106,7 +106,7 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
 
     useEffect(() => {
         const load = () => getNotificationSettings().then(saved => setFastingMode(saved.fasting.mode)).catch(() => { });
-        load();
+        void load();
         return navigation.addListener?.('focus', load);
     }, [navigation]);
 
@@ -261,7 +261,7 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
                     onSelect={(picked) => {
                         selectLocation(picked);
                         // A city picked by hand would be overridden by travel mode's next check
-                        setTravelMode(false);
+                        void setTravelMode(false);
                     }}
                     onClose={() => setShowLocationPicker(false)}
                 />

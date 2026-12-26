@@ -32,7 +32,7 @@ const Row: React.FC<{ color: string }> = ({ color }) => {
             icon={RefreshCw}
             color={color}
             onToggle={() => {
-                if (!busy) checkAndApply();
+                if (!busy) void checkAndApply();
             }}
         />
     );

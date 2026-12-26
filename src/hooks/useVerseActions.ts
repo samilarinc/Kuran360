@@ -49,7 +49,7 @@ export const useVerseActions = ({ verse, canSave, showMemorization, navigation, 
         // A verse that is a ready passage (Âyetel Kürsî) is on the page already
         ...(canSave && (inMyVerses || !isReadyPassage(range)) ? [{
             key: 'myVerses', icon: BookMarked, active: inMyVerses,
-            label: t(inMyVerses ? 'myVerses.removeVerse' : 'myVerses.addVerse'), onPress: () => { (inMyVerses ? removeMyVerses : addMyVerses)(range); },
+            label: t(inMyVerses ? 'myVerses.removeVerse' : 'myVerses.addVerse'), onPress: () => { void (inMyVerses ? removeMyVerses : addMyVerses)(range); },
         }] : []),
         ...(showMemorization ? [{
             key: 'repeat', icon: Repeat, active: inRepeat,

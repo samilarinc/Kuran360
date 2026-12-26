@@ -106,7 +106,7 @@ export const EsmaulHusnaScreen: React.FC<EsmaulHusnaScreenProps> = ({ navigation
 
     const openVerse = (verse: { surah: number; verse: number }) => {
         setViewer(null);
-        goToSurahVerse(verse.surah, verse.verse - 1);
+        void goToSurahVerse(verse.surah, verse.verse - 1);
     };
 
     const renderTile = ({ item }: { item: DivineName }) => (

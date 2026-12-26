@@ -101,7 +101,7 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
                 setLoading(false);
             }
         };
-        load();
+        void load();
         return () => {
             cancelled = true;
         };

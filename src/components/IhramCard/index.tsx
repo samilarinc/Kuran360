@@ -68,7 +68,7 @@ export const IhramCard: React.FC<IhramCardProps> = ({ progress, params, onGoToCo
     };
     const enter = () => {
         if (!hasUnfinishedCount(progress)) {
-            begin(false);
+            void begin(false);
             return;
         }
         Alert.alert(
@@ -98,12 +98,12 @@ export const IhramCard: React.FC<IhramCardProps> = ({ progress, params, onGoToCo
 
     const setTalbiyahDone = () => {
         closeSheet();
-        updateUmrahProgress(current => ({ ...current, talbiyahDone: true }));
+        void updateUmrahProgress(current => ({ ...current, talbiyahDone: true }));
     };
     const togglePrayer = () => updateUmrahProgress(current => ({ ...current, prayerDone: !current.prayerDone }));
     const completeLaps = (counter: LapCounter) => {
-        stopLapTracking(counter);
-        updateUmrahProgress(current => ({ ...current, [LAP_KEYS[counter]]: LAPS, [`${counter}Uncertain`]: false }));
+        void stopLapTracking(counter);
+        void updateUmrahProgress(current => ({ ...current, [LAP_KEYS[counter]]: LAPS, [`${counter}Uncertain`]: false }));
     };
     const openGuide = (topic: 'prohibitions' | 'problems') => {
         closeSheet();

@@ -103,7 +103,7 @@ export const GlobalAudioBar: React.FC = () => {
 
     return (
         <View style={styles.container}>
-            {repeatSession && repeatStatus && (
+            {repeatSession && !!repeatStatus && (
                 <View style={styles.repeatStrip}>
                     <TouchableOpacity
                         style={styles.repeatInfo}

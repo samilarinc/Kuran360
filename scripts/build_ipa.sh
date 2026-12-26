@@ -18,7 +18,7 @@ mkdir -p builds
 # Build number is incremented remotely (eas.json: appVersionSource remote, autoIncrement).
 # EAS_NO_VCS=1 uploads the working tree (minus .easignore) so the cloud build also gets the
 # msarinc-common dist files and .env.
-if [ "$(uname)" = "Darwin" ]; then
+if [[ "$(uname)" = "Darwin" ]]; then
   EAS_NO_VCS=1 npx eas-cli build --platform ios --profile production --local --output "$OUTPUT_PATH" "$@"
   STATUS=$?
   RESULT="IPA created at: $OUTPUT_PATH
@@ -30,7 +30,7 @@ else
 Upload: npx eas-cli submit --platform ios --latest"
 fi
 
-if [ $STATUS -eq 0 ]; then
+if [[ $STATUS -eq 0 ]]; then
   echo "----------------------------------------------------------"
   echo "SUCCESS: $RESULT"
   echo "----------------------------------------------------------"

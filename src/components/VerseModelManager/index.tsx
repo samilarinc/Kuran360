@@ -139,7 +139,7 @@ export const VerseModelManager: React.FC<VerseModelManagerProps> = ({
                                             />
                                         )}
                                     </View>
-                                    {error && (
+                                    {!!error && (
                                         <Text style={[common.smallText, common.pickerRadioIndented, styles.errorText]}>
                                             {t('verseFinder.models.downloadError', { message: error })}
                                         </Text>

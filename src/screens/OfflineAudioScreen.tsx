@@ -47,8 +47,8 @@ export const OfflineAudioScreen: React.FC<OfflineAudioScreenProps> = ({ navigati
     const [wholeAllowed, setWholeAllowed] = useState(false);
 
     useEffect(() => {
-        loadOfflineAudio();
-        canDownloadWholeReciter(reciterId).then(setWholeAllowed);
+        void loadOfflineAudio();
+        void canDownloadWholeReciter(reciterId).then(setWholeAllowed);
     }, [reciterId]);
 
     const mine = queue.reciterId === reciterId;
@@ -119,7 +119,7 @@ export const OfflineAudioScreen: React.FC<OfflineAudioScreenProps> = ({ navigati
     const cancel = () => {
         pauseAudioQueue();
         Alert.alert(t('offlineAudio.cancelTitle'), t('offlineAudio.cancelMessage'), [
-            { text: t('offlineAudio.keep'), style: 'cancel', onPress: () => { cancelAudioQueue(false); } },
+            { text: t('offlineAudio.keep'), style: 'cancel', onPress: () => { void cancelAudioQueue(false); } },
             { text: t('offlineAudio.delete'), style: 'destructive', onPress: () => { cancelAudioQueue(true).catch(showDeleteError); } },
         ]);
     };

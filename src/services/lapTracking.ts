@@ -106,7 +106,7 @@ const stop = async (counter: LapCounter | null, error: LapTrackingError | null) 
     const uncertain = counter && FLAGS[counter].uncertain;
     await Promise.all([
         // The count is settled either way
-        TawafNative.stop().catch(error => console.error('Error stopping the lap service:', error)),
+        TawafNative.stop().catch(reason => console.error('Error stopping the lap service:', reason)),
         updateUmrahProgress(progress => ({
             ...progress,
             tawafTracking: false,
@@ -173,15 +173,15 @@ const update = (counter: LapCounter, time: number, lap: TawafLap | null) => {
     setState({ status, position, canBegin: !begunAtStart && tracker.canBegin });
     if (doubtful && !doubtStored) {
         doubtStored = true;
-        updateUmrahProgress(progress => ({ ...progress, [FLAGS[counter].uncertain]: true }));
+        void updateUmrahProgress(progress => ({ ...progress, [FLAGS[counter].uncertain]: true }));
     }
-    if (lap) handleLap(counter, lap);
-    if (farSince !== null && time - farSince > STOP_WHEN_FAR_MS) stop(counter, 'far');
+    if (lap) void handleLap(counter, lap);
+    if (farSince !== null && time - farSince > STOP_WHEN_FAR_MS) void stop(counter, 'far');
 };
 
 const stopWithoutMotion = () => {
     announce(i18n.t('lapTracking.say.counting'), i18n.t('lapTracking.errors.noMotion'), 'uncertain');
-    stop('say', 'noMotion');
+    void stop('say', 'noMotion');
 };
 
 const createTracker = async (counter: LapCounter, from: number, aroundHere: boolean): Promise<LapTracker> => {
@@ -249,7 +249,7 @@ export const startLapTracking = async (counter: LapCounter, from: number, around
                 clearTimeout(motionCheck);
                 update(counter, time, tracker?.addMotion(time, turn, steps, seconds) ?? null);
             }),
-            TawafNative.addListener('onStopped', () => { stop(counter, 'interrupted'); }),
+            TawafNative.addListener('onStopped', () => { void stop(counter, 'interrupted'); }),
         ];
         await TawafNative.start(i18n.t(`lapTracking.${counter}.counting`), i18n.t('lapTracking.count', { count: from }));
         if (calledOff()) {

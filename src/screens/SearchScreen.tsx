@@ -75,7 +75,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
                 console.error('Error loading search history:', error);
             }
         };
-        loadSearchHistory();
+        void loadSearchHistory();
     }, []);
 
     // Save search to history
@@ -270,7 +270,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
     const handleResultPress = (result: SearchResult) => {
         // Verse number'ı 0-based index'e çevir (verse.number 1-based)
         const verseIndex = result.verse.number - 1;
-        navHelpers.goToSurahVerse(result.surah.number, verseIndex);
+        void navHelpers.goToSurahVerse(result.surah.number, verseIndex);
     };
 
     return (

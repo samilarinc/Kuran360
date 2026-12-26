@@ -156,7 +156,7 @@ export const HatimEditModal: React.FC<HatimEditModalProps> = ({
                                             <select
                                                 style={webSelectStyle}
                                                 onChange={(e: any) => {
-                                                    const h = parseInt(e.target.value, 10);
+                                                    const h = Number.parseInt(e.target.value, 10);
                                                     const next = new Date(deadline || new Date());
                                                     next.setHours(h);
                                                     onChangeDeadline(next);
@@ -171,7 +171,7 @@ export const HatimEditModal: React.FC<HatimEditModalProps> = ({
                                             <select
                                                 style={webSelectStyle}
                                                 onChange={(e: any) => {
-                                                    const m = parseInt(e.target.value, 10);
+                                                    const m = Number.parseInt(e.target.value, 10);
                                                     const next = new Date(deadline || new Date());
                                                     next.setMinutes(m);
                                                     onChangeDeadline(next);

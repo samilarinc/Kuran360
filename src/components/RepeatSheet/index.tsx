@@ -123,7 +123,7 @@ const RepeatForm: React.FC<{ target: RepeatSheetTarget; onDone: () => void }> = 
     const handleStart = () => {
         updateSettings({ repeatPerVerse: plan.perVerse, repeatRangeCycles: plan.rangeCycles, repeatGapMs: plan.gapMs });
         onDone();
-        startRepeat(target.surah, plan);
+        void startRepeat(target.surah, plan);
     };
     const handleStop = () => {
         cancelRepeat();

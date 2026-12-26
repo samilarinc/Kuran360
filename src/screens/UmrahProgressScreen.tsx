@@ -40,7 +40,7 @@ export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavi
     const startTracking = useStartLapTracking();
     const tracking = useSyncExternalStore(subscribeLapTracking, getLapTracking, getLapTracking);
 
-    useEffect(() => { checkInterruptedTracking(); }, []);
+    useEffect(() => { void checkInterruptedTracking(); }, []);
 
     const removeFromHistory = async (finishedAt: number) => {
         let history: UmrahProgress['history'];
@@ -123,7 +123,7 @@ export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavi
                     message={undo.message}
                     actionLabel={t('umrahProgressScreen.ihram.undo')}
                     onAction={() => {
-                        undo.restore();
+                        void undo.restore();
                         setUndo(null);
                     }}
                     onTimeout={() => setUndo(null)}

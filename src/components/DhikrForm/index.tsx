@@ -101,7 +101,7 @@ const DhikrVoiceInput: React.FC<{ onHeard: (text: string) => void }> = ({ onHear
                     style={[styles.micButton, phase === 'recording' && styles.micButtonRecording, (!canRecord || phase === 'recognizing') && common.disabled]}
                     onPress={() => {
                         setHeardNothing(false);
-                        recognizer.toggleRecording();
+                        void recognizer.toggleRecording();
                     }}
                     disabled={!canRecord || phase === 'recognizing'}
                     activeOpacity={0.85}

@@ -84,7 +84,7 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
 
     useEffect(() => {
         let alive = true;
-        fetchRoadmapIssues().then((list) => { if (alive) setIssues(list); });
+        void fetchRoadmapIssues().then((list) => { if (alive) setIssues(list); });
         return () => { alive = false; };
     }, []);
 

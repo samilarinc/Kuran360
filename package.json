@@ -110,6 +110,14 @@
       "msarinc-common",
       "dist"
     ],
+    "rules": {
+      "no-void": [
+        "warn",
+        {
+          "allowAsStatement": true
+        }
+      ]
+    },
     "overrides": [
       {
         "files": [

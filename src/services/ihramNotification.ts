@@ -75,10 +75,10 @@ export const startIhramNotification = (): (() => void) => {
     const setProgress = (next: UmrahProgress) => {
         if (!isTrackingStored(next)) staleFlag = false;
         progress = next;
-        sync();
+        void sync();
     };
-    const syncNow = () => { sync(); };
-    refresh = () => { sync(true); };
+    const syncNow = () => { void sync(); };
+    refresh = () => { void sync(true); };
 
     const unsubscribers = [
         onUmrahProgressChanged(setProgress),
@@ -87,7 +87,7 @@ export const startIhramNotification = (): (() => void) => {
     i18n.on('languageChanged', syncNow);
     // Another way back for a notification that is gone, e.g. since the permission was given only now
     const appState = AppState.addEventListener('change', state => { if (state === 'active') refresh?.(); });
-    loadUmrahProgress().then(stored => {
+    void loadUmrahProgress().then(stored => {
         if (progress) return;
         staleFlag = isTrackingStored(stored);
         setProgress(stored);

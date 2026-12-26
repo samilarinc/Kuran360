@@ -84,7 +84,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
     // Re-render when a translation pack is installed (the list shows which ones still need downloading)
     const [, setPacksVersion] = useState(0);
     React.useEffect(() => {
-        loadInstalledPacks().then(() => setPacksVersion(v => v + 1));
+        void loadInstalledPacks().then(() => setPacksVersion(v => v + 1));
         return onPacksChanged(() => setPacksVersion(v => v + 1));
     }, []);
 
@@ -93,7 +93,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
             const version = await getStoredDataVersion();
             setDataVersion(version);
         };
-        checkVersion();
+        void checkVersion();
     }, []);
 
     const filteredTranslations = React.useMemo(() => {
@@ -161,7 +161,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
         const currentTranslations = settings.selectedTranslations;
         const pack = getPackForTranslation(translationName);
         if (pack && !currentTranslations.includes(translationName) && !isPackInstalled(translationName)) {
-            if (downloads.progressOf(DOWNLOAD_KEYS.translation(pack.id)) === null) downloadPack(pack);
+            if (downloads.progressOf(DOWNLOAD_KEYS.translation(pack.id)) === null) void downloadPack(pack);
             return;
         }
         let newTranslations;

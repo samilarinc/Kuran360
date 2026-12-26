@@ -64,7 +64,7 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
     }, [sadirvanId, user]);
 
     useEffect(() => {
-        load().then(found => {
+        void load().then(found => {
             // Right after adding one, the rating sheet opens by itself
             if (found && rate && user) setSheetVisible(true);
         });

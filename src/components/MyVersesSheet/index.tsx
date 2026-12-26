@@ -46,8 +46,8 @@ export const MyVersesSheet: React.FC<MyVersesSheetProps> = ({ visible, entry, on
 
     const save = () => {
         if (!range || !canSave) return;
-        if (entry) renameMyVerses(entry, name);
-        else addMyVerses(range, name);
+        if (entry) void renameMyVerses(entry, name);
+        else void addMyVerses(range, name);
         onClose();
     };
 

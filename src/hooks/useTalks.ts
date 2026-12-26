@@ -25,7 +25,7 @@ export const useTalks = () => {
 
     useEffect(() => {
         let cancelled = false;
-        (async () => {
+        void (async () => {
             const local = await loadLocalTalks();
             let chosen = local;
             if (uid) {
@@ -33,7 +33,7 @@ export const useTalks = () => {
                     const remote = await loadRemoteTalks(uid);
                     if (remote && remote.updatedAt > local.updatedAt) {
                         chosen = remote;
-                        saveLocalTalks(remote);
+                        void saveLocalTalks(remote);
                     } else if (local.updatedAt > (remote?.updatedAt ?? 0)) {
                         saveRemoteTalks(uid, local).catch(() => { });
                     }
@@ -65,7 +65,7 @@ export const useTalks = () => {
         const next = { ...change(latest.current), updatedAt: Date.now() };
         latest.current = next;
         setState(next);
-        saveLocalTalks(next);
+        void saveLocalTalks(next);
         if (!uid) return;
         if (immediate) return flush();
         if (!pending.current) pending.current = setTimeout(flush, REMOTE_DELAY_MS);

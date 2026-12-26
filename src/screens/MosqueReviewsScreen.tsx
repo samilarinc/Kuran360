@@ -78,7 +78,7 @@ export const MosqueReviewsScreen: React.FC<{ navigation: any }> = ({ navigation 
     }, []);
 
     useEffect(() => {
-        load();
+        void load();
     }, [load]);
 
     // Coming back from a mosque after rating it: refresh the scores quietly, keeping the list on screen

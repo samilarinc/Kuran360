@@ -81,7 +81,7 @@ const seeded = (seed: number) => {
 
 /** Hex color moved toward another by amount (0-1) */
 export const mix = (hex: string, other: string, amount: number) => {
-    const parse = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const parse = (h: string) => [1, 3, 5].map(i => Number.parseInt(h.slice(i, i + 2), 16));
     const a = parse(hex);
     const b = parse(other);
     return `#${a.map((v, i) => Math.round(v + (b[i] - v) * amount).toString(16).padStart(2, '0')).join('')}`;
@@ -378,7 +378,7 @@ export const shapesToSvg = (width: number, height: number, shapes: BackdropShape
 };
 
 const rgba = (hex: string, opacity = 1) => {
-    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+    const [r, g, b] = [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16));
     return `rgba(${r},${g},${b},${opacity})`;
 };
 

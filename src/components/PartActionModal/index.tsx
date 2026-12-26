@@ -89,7 +89,7 @@ export const PartActionModal: React.FC<PartActionModalProps> = ({
                                             selectTextOnFocus
                                             accessibilityLabel={t('hatimDetailScreen.pagesReadLabel')}
                                             onChangeText={(val) => {
-                                                const n = parseInt(val, 10);
+                                                const n = Number.parseInt(val, 10);
                                                 if (!isNaN(n)) onUpdatePages(n);
                                                 else if (val === '') onUpdatePages(0);
                                             }}

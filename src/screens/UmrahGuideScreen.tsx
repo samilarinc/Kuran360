@@ -112,7 +112,7 @@ export const UmrahGuideScreen: React.FC<{ navigation: any; params?: { topic?: st
                         <View style={common.flex1}>
                             {point.title ? <Text style={[common.textStrong, styles.line]}>{point.title}</Text> : null}
                             <Text style={[common.text, styles.line]}>{pointText(point, school)}</Text>
-                            {point.place && (
+                            {!!point.place && (
                                 <View style={styles.placeLink}>
                                     <ChecklistLink
                                         label={t('mosqueReviews.directions')}
@@ -162,7 +162,7 @@ export const UmrahGuideScreen: React.FC<{ navigation: any; params?: { topic?: st
                 </TouchableOpacity>
             )}
             {renderPoints(`umrahGuideScreen.steps.${step.id}.points`)}
-            {step.duaIds.length > 0 && <View style={common.groupCard}>{step.duaIds.map(renderDua)}</View>}
+            {step.duaIds.length > 0 && <View style={common.groupCard}>{step.duaIds.map((id, i) => renderDua(id, i))}</View>}
         </View>
     );
 

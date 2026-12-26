@@ -16,7 +16,7 @@ export const IhramProhibitions: React.FC = () => {
     const styles = useThemedStyles(createStyles);
     const [school, setSchool] = useState<UmrahSchool>('hanafi');
 
-    useEffect(() => { loadUmrahSchool().then(setSchool); }, []);
+    useEffect(() => { void loadUmrahSchool().then(setSchool); }, []);
 
     return GROUPS.map(group => {
         const key = `umrahProgressScreen.prohibitions.${group}`;

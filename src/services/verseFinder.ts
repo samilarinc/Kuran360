@@ -173,7 +173,7 @@ class NativeSpeechModel implements SpeechModel {
         this.loadPromise = null;
         this.modelId = null;
         this.ready = false;
-        QuranSpeech?.unloadModel();
+        void QuranSpeech?.unloadModel();
     }
 
     load(model: VerseModel): Promise<void> {

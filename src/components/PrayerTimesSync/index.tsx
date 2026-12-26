@@ -49,12 +49,12 @@ export const PrayerTimesSync: React.FC = () => {
             syncPrayerNotifications(findPrayerLocation(locationId), t, i18n.language)
                 .catch(error => console.warn('Prayer notification refresh failed:', error));
 
-        checkTravel();
-        refreshNotification();
+        void checkTravel();
+        void refreshNotification();
         const subscription = AppState.addEventListener('change', state => {
             if (state !== 'active') return;
-            checkTravel();
-            refreshNotification();
+            void checkTravel();
+            void refreshNotification();
         });
         const timer = setInterval(checkTravel, TRAVEL_CHECK_INTERVAL_MS);
         return () => {
@@ -66,9 +66,9 @@ export const PrayerTimesSync: React.FC = () => {
 
     // Asked once on the first Friday: a feature people look for at Cuma time but rarely find in the settings
     useEffect(() => {
-        shouldOfferCumaSilence().then(offer => {
+        void shouldOfferCumaSilence().then(offer => {
             if (!offer) return;
-            markCumaSilenceOffered();
+            void markCumaSilenceOffered();
             Alert.alert(t('prayerNotifications.cumaSilenceOfferTitle'), undefined, [
                 { text: t('prayerNotifications.later'), style: 'cancel' },
                 {
@@ -89,9 +89,9 @@ export const PrayerTimesSync: React.FC = () => {
             syncVerseWidget({ mode: widgetVerseMode, fixedVerse: { surah: fixedSurah, verse: fixedVerse }, translation: favoriteTranslation, mealOnly: widgetVerseMealOnly }, t)
                 .catch(error => console.warn('Verse widget refresh failed:', error));
 
-        refreshVerses();
+        void refreshVerses();
         const subscription = AppState.addEventListener('change', state => {
-            if (state === 'active') refreshVerses();
+            if (state === 'active') void refreshVerses();
         });
         return () => subscription.remove();
     }, [widgetVerseMode, widgetVerseMealOnly, fixedSurah, fixedVerse, favoriteTranslation, t, i18n.language]);

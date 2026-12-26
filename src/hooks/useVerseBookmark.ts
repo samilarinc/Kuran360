@@ -25,11 +25,11 @@ export const useVerseBookmark = (surahNumber: number, verseNumber: number, verse
 
     const toggleBookmark = () => {
         if (!bookmark) {
-            addBookmark(surahNumber, verseNumber, surahName, verseText);
+            void addBookmark(surahNumber, verseNumber, surahName, verseText);
             return;
         }
         if (!bookmark.note) {
-            removeBookmark(bookmark.id);
+            void removeBookmark(bookmark.id);
             return;
         }
         confirmAction(
@@ -43,12 +43,12 @@ export const useVerseBookmark = (surahNumber: number, verseNumber: number, verse
 
     const saveNote = (note: string) => {
         setNoteOpen(false);
-        updateBookmarkNote(surahNumber, verseNumber, note, { surahName, verseText });
+        void updateBookmarkNote(surahNumber, verseNumber, note, { surahName, verseText });
     };
 
     const deleteNote = () => {
         setNoteOpen(false);
-        updateBookmarkNote(surahNumber, verseNumber, '');
+        void updateBookmarkNote(surahNumber, verseNumber, '');
     };
 
     return {

@@ -51,7 +51,7 @@ export const DuaRequestScreen: React.FC<DuaRequestScreenProps> = ({ navigation, 
         };
 
 
-        fetchTargetUser();
+        void fetchTargetUser();
     }, [userId, t]);
 
     const handleSubmit = async () => {

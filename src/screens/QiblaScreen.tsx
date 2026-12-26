@@ -52,7 +52,7 @@ export const QiblaScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             const position = await Location.getCurrentPositionAsync({});
             setCoords({ latitude: position.coords.latitude, longitude: position.coords.longitude });
             setLocationState('ready');
-            if (!needsCompassGesture()) startCompass();
+            if (!needsCompassGesture()) void startCompass();
         } catch (error) {
             console.error('Error getting location for qibla:', error);
             setLocationState('error');
@@ -72,7 +72,7 @@ export const QiblaScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     };
 
     useEffect(() => {
-        locate();
+        void locate();
     }, [locate]);
 
     const bearing = useMemo(

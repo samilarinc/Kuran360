@@ -67,7 +67,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
     const { settings, updateSettings } = useSettings();
     useOfflineAudioVersion();
     const audioQueue = useAudioQueue();
-    useEffect(() => { loadOfflineAudio(); }, []);
+    useEffect(() => { void loadOfflineAudio(); }, []);
 
     const editions = TAFSIR_SOURCES.map(source => ({ source, edition: getEdition(source, i18n.language) }));
 
@@ -86,11 +86,11 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
     }, [i18n.language]);
 
     useEffect(() => {
-        refresh();
-        checkDeviceSupport().then(setSupport);
+        void refresh();
+        void checkDeviceSupport().then(setSupport);
         fetch(VERSES_URL, { method: 'HEAD' })
             .then(response => {
-                const bytes = parseInt(response.headers.get('content-length') ?? '', 10);
+                const bytes = Number.parseInt(response.headers.get('content-length') ?? '', 10);
                 if (bytes > 0) setQuranSizeMb(Math.round(bytes / 1e6));
             })
             .catch(() => undefined);
@@ -137,7 +137,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
 
     // Opened from the new data prompt: start right away
     useEffect(() => {
-        if (startDataUpdate) updateQuranData();
+        if (startDataUpdate) void updateQuranData();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -154,7 +154,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                 } catch (e) {
                     console.error('Error deleting download:', e);
                 } finally {
-                    refresh();
+                    void refresh();
                 }
             },
         );

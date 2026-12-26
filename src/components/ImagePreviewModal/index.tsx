@@ -230,7 +230,7 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
                                                     ]}
                                                     onPress={() => {
                                                         setSelectedFontId(font.id);
-                                                        regenerateImage(mode, selectedSize, font.id, fontScale);
+                                                        void regenerateImage(mode, selectedSize, font.id, fontScale);
                                                     }}
                                                 >
                                                     <Text style={[
@@ -264,7 +264,7 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
                                         onPress={() => {
                                             const s = Math.max(0.5, Math.round((fontScale - 0.1) * 10) / 10);
                                             setFontScale(s);
-                                            regenerateImage(mode, selectedSize, selectedFontId, s);
+                                            void regenerateImage(mode, selectedSize, selectedFontId, s);
                                         }}
                                     >
                                         <Text style={styles.scaleButtonTextSmall}>A−</Text>
@@ -274,7 +274,7 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
                                         disabled={isGenerating}
                                         onPress={() => {
                                             setFontScale(1.0);
-                                            regenerateImage(mode, selectedSize, selectedFontId, 1.0);
+                                            void regenerateImage(mode, selectedSize, selectedFontId, 1.0);
                                         }}
                                     >
                                         <Text style={common.actionButtonText}>{t('share.reset')}</Text>
@@ -285,7 +285,7 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
                                         onPress={() => {
                                             const s = Math.min(2.0, Math.round((fontScale + 0.1) * 10) / 10);
                                             setFontScale(s);
-                                            regenerateImage(mode, selectedSize, selectedFontId, s);
+                                            void regenerateImage(mode, selectedSize, selectedFontId, s);
                                         }}
                                     >
                                         <Text style={styles.scaleButtonTextLarge}>A+</Text>

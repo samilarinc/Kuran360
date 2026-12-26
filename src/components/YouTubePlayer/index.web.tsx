@@ -47,7 +47,7 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
     useEffect(() => {
         let timer: ReturnType<typeof setInterval> | undefined;
         let cancelled = false;
-        loadApi().then(YT => {
+        void loadApi().then(YT => {
             if (cancelled || !host.current) return;
             const target = document.createElement('div');
             host.current.replaceChildren(target);

@@ -37,7 +37,7 @@ export const AdminUsersList: React.FC<{ navigation: any; refreshKey: number }> =
         }
     }, [t]);
 
-    useEffect(() => { load(); }, [load, refreshKey]);
+    useEffect(() => { void load(); }, [load, refreshKey]);
 
     const matches = useMemo(() => users.filter((u) => u.uid !== user?.uid && matchesUser(u, search)), [users, search, user?.uid]);
     const trimmed = search.trim();
@@ -45,7 +45,7 @@ export const AdminUsersList: React.FC<{ navigation: any; refreshKey: number }> =
     const locale = i18n.language === 'en' ? 'en-US' : 'tr-TR';
 
     const open = (target: DirectoryUser) => {
-        startViewAs({ uid: target.uid, name: target.name || target.email || target.uid.slice(0, 8) });
+        void startViewAs({ uid: target.uid, name: target.name || target.email || target.uid.slice(0, 8) });
         navigation.navigate('Home');
     };
 

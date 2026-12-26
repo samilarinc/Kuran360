@@ -58,9 +58,9 @@ export const useShakeDetector = (onShake: () => void, enabled: boolean) => {
             jolts = [];
         };
 
-        if (AppState.currentState === 'active') start();
+        if (AppState.currentState === 'active') void start();
         const appStateSub = AppState.addEventListener('change', state => {
-            if (state === 'active') start();
+            if (state === 'active') void start();
             else stop();
         });
 

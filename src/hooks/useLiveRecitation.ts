@@ -42,7 +42,7 @@ export const useLiveRecitation = (handlers: LiveRecitationHandlers) => {
 
     useEffect(() => {
         unmountedRef.current = false;
-        isLiveModelDownloaded().then(setDownloaded);
+        void isLiveModelDownloaded().then(setDownloaded);
         return () => {
             unmountedRef.current = true;
             clearEndTimer();

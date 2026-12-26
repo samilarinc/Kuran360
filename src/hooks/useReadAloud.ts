@@ -38,7 +38,7 @@ export const useReadAloud = () => {
     }, [recitationOn, stop]);
 
     const start = useCallback((texts: string[], language: SpeechLanguage, onEnd?: () => void) => {
-        if (recitationOn) stopRecitation();
+        if (recitationOn) void stopRecitation();
         speakTexts(texts, language, {
             onItem: index => setActiveIndex(index),
             onEnd: () => {

@@ -61,7 +61,7 @@ const load = (): Promise<void> => {
 
 const subscribe = (listener: () => void) => {
     listeners.add(listener);
-    load();
+    void load();
     return () => listeners.delete(listener);
 };
 

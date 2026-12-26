@@ -84,7 +84,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
     current.current = { words, verseNumber, sequential, hintCount, autoAdvanceEnabled, surahVerseCount };
 
     useEffect(() => {
-        loadMemorizationSession().then(saved => {
+        void loadMemorizationSession().then(saved => {
             if (saved?.selection && saved.verseNumber) {
                 setSelection(saved.selection);
                 setVerseNumber(saved.verseNumber);
@@ -100,7 +100,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
 
     useEffect(() => {
         if (!restored) return;
-        saveMemorizationSession({ selection, verseNumber, queue, attempts, finished, autoAdvance: autoAdvanceEnabled, liveMode });
+        void saveMemorizationSession({ selection, verseNumber, queue, attempts, finished, autoAdvance: autoAdvanceEnabled, liveMode });
     }, [restored, selection, verseNumber, queue, attempts, finished, autoAdvanceEnabled, liveMode]);
 
     const handleTranscript = useCallback((text: string) => {
@@ -167,11 +167,11 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
 
     const toggleLiveRecording = () => {
         if (liveListening) {
-            live.stop();
+            void live.stop();
             return;
         }
         if (!live.downloaded) {
-            live.download();
+            void live.download();
             return;
         }
         // Up to where the session's verses run on without a gap ("retry mistakes" leaves gaps)
@@ -181,7 +181,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
         setLiveHeardNothing(false);
         setLiveWords([]);
         recognizer.reset();
-        live.start(selection.surahNumber, verseNumber, toVerse);
+        void live.start(selection.surahNumber, verseNumber, toVerse);
     };
 
     const audio = useGlobalAudio();
@@ -192,20 +192,20 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
     const stopListening = () => {
         if (!listening) return;
         audio.cancelRepeat();
-        audio.stop();
+        void audio.stop();
     };
 
     /** Plays the current verse once in the selected reciter's voice, or stops it. */
     const toggleListen = () => {
         if (listening) stopListening();
         // A one-verse, one-play repeat session stops by itself after the verse
-        else audio.startRepeat(selection.surahNumber, { start: verseNumber, end: verseNumber, perVerse: 1, rangeCycles: 1, gapMs: 0 });
+        else void audio.startRepeat(selection.surahNumber, { start: verseNumber, end: verseNumber, perVerse: 1, rangeCycles: 1, gapMs: 0 });
     };
 
     useEffect(() => {
         if (!isDataAvailable) return;
         let cancelled = false;
-        loadSurah(selection.surahNumber).then(surah => {
+        void loadSurah(selection.surahNumber).then(surah => {
             if (cancelled || !surah) return;
             const verse = surah.verses[verseNumber - 1];
             setWords(verse ? getWordSegments(verse).map(segment => segment.arabic) : []);
@@ -597,7 +597,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                                     // The microphone would hear the reciter
                                     stopListening();
                                     if (liveMode) toggleLiveRecording();
-                                    else recognizer.toggleRecording();
+                                    else void recognizer.toggleRecording();
                                 }}
                                 disabled={micDisabled}
                                 activeOpacity={0.85}

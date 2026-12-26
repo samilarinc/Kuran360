@@ -89,7 +89,7 @@ export const SurahList: React.FC<SurahListProps> = ({ surahs, onSurahSelect, scr
       onScrollToIndexFailed={(info) => {
         // This should rarely happen now, but keep as fallback
         const wait = new Promise<void>(resolve => setTimeout(resolve, 500));
-        wait.then(() => {
+        void wait.then(() => {
           flatListRef.current?.scrollToIndex({ index: info.index, animated: true });
         });
       }}

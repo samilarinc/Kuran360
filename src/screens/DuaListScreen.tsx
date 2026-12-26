@@ -76,7 +76,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
             return;
         }
 
-        addDua(isPersonal ? '' : newPerson.trim(), newTopic.trim(), isPersonal);
+        void addDua(isPersonal ? '' : newPerson.trim(), newTopic.trim(), isPersonal);
         setNewPerson('');
         setNewTopic('');
         setShowPersonalForm(false);
@@ -84,7 +84,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
     };
 
     const toggleCheck = (id: string, isChecked: boolean) => {
-        updateDua(id, { isChecked: !isChecked });
+        void updateDua(id, { isChecked: !isChecked });
     };
 
     const handleDeleteDua = (id: string) => {
@@ -144,7 +144,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
 
 
     const handleAcceptRequest = (request: DuaRequest) => {
-        acceptDuaRequest(request);
+        void acceptDuaRequest(request);
     };
 
     const handleRejectRequest = (request: DuaRequest) => {

@@ -14,7 +14,7 @@ import { screenLinkProps } from '@/navigation/webLinks';
 /** A "surah:verse" reference, or null when the text isn't one */
 const parseMention = (text: string): VerseMention | null => {
   const match = text.trim().match(/^(\d+):(\d+)$/);
-  return match ? { surahNumber: parseInt(match[1], 10), verseNumber: parseInt(match[2], 10) } : null;
+  return match ? { surahNumber: Number.parseInt(match[1], 10), verseNumber: Number.parseInt(match[2], 10) } : null;
 };
 
 export const ForumScreen: React.FC<{ navigation: any }> = ({ navigation }) => {

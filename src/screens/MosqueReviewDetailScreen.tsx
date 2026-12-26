@@ -93,12 +93,12 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
     }, [mosqueId, loadReviews]);
 
     useEffect(() => {
-        load();
+        void load();
     }, [load]);
 
     const retry = () => {
         setLoading(true);
-        load();
+        void load();
     };
 
     const openRating = async (criterion?: MosqueStarCriterion, value = 0) => {

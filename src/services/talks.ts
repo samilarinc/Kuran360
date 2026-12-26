@@ -65,7 +65,7 @@ export type ParsedLink = ({ kind: 'playlist'; id: string } | { kind: 'video'; id
 /** YouTube's t / start parameter: plain seconds or 1h2m3s */
 const parseStart = (value: string | null): number | undefined => {
     if (!value) return undefined;
-    if (/^\d+s?$/.test(value)) return parseInt(value, 10) || undefined;
+    if (/^\d+s?$/.test(value)) return Number.parseInt(value, 10) || undefined;
     const m = value.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);
     if (!m) return undefined;
     const seconds = (Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0)) * 60 + Number(m[3] ?? 0);

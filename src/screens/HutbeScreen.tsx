@@ -29,7 +29,7 @@ export const HutbeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                 setExists(false);
             }
         };
-        checkPdf();
+        void checkPdf();
     }, [pdfUrl]);
 
     const handleOpenInBrowser = async () => {

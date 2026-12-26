@@ -110,7 +110,7 @@ export const useCreateThread = () => {
       return ref.id;
     },
     onSuccess: (id) => {
-      if (id) queryClient.invalidateQueries({ queryKey: ['forum', 'threads'] });
+      if (id) void queryClient.invalidateQueries({ queryKey: ['forum', 'threads'] });
     },
   });
 };
@@ -143,9 +143,9 @@ export const useCreatePost = () => {
     },
     onSuccess: (id, variables) => {
       if (id) {
-        queryClient.invalidateQueries({ queryKey: ['forum', 'posts', variables.threadId] });
-        queryClient.invalidateQueries({ queryKey: ['forum', 'threads'] });
-        queryClient.invalidateQueries({ queryKey: ['forum', 'thread', variables.threadId] });
+        void queryClient.invalidateQueries({ queryKey: ['forum', 'posts', variables.threadId] });
+        void queryClient.invalidateQueries({ queryKey: ['forum', 'threads'] });
+        void queryClient.invalidateQueries({ queryKey: ['forum', 'thread', variables.threadId] });
       }
     },
   });

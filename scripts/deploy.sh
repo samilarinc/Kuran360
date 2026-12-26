@@ -15,7 +15,7 @@ MAIN="$(pwd)"
 SKIP_TESTS=0
 ARGS=()
 for arg in "$@"; do
-  if [ "$arg" = "--skip-tests" ]; then SKIP_TESTS=1; else ARGS+=("$arg"); fi
+  if [[ "$arg" = "--skip-tests" ]]; then SKIP_TESTS=1; else ARGS+=("$arg"); fi
 done
 ENVIRONMENT="${ARGS[0]:-prod}"
 REF="${ARGS[1]:-origin/dev}"
@@ -28,17 +28,17 @@ case "$ENVIRONMENT" in
   *) echo "Usage: scripts/deploy.sh prod|dev [ref] [--skip-tests]"; exit 1 ;;
 esac
 TARGET="$(env_value "$TARGET_VAR")"
-if [ -z "$TARGET" ]; then
+if [[ -z "$TARGET" ]]; then
   echo "$TARGET_VAR is not set in .env (e.g. $TARGET_VAR=user@host:quran/)"
   exit 1
 fi
 
-if [ "$ENVIRONMENT" = "dev" ]; then
+if [[ "$ENVIRONMENT" = "dev" ]]; then
   git fetch origin --quiet
   BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/kuran360-deploy-XXXXXX")"
   cleanup() {
     # Keep failed browser tests' traces and page snapshots where they can be looked at
-    if [ -d "$BUILD_DIR/test-results" ]; then rm -rf "$MAIN/test-results"; cp -r "$BUILD_DIR/test-results" "$MAIN/test-results"; fi
+    if [[ -d "$BUILD_DIR/test-results" ]]; then rm -rf "$MAIN/test-results"; cp -r "$BUILD_DIR/test-results" "$MAIN/test-results"; fi
     git -C "$MAIN" worktree remove --force "$BUILD_DIR" >/dev/null 2>&1 || rm -rf "$BUILD_DIR"
   }
   trap cleanup EXIT
@@ -65,19 +65,19 @@ METRO
   cd "$BUILD_DIR"
 fi
 
-if [ "$SKIP_TESTS" = 0 ]; then
+if [[ "$SKIP_TESTS" = 0 ]]; then
   echo "Typecheck, lint and unit tests..."
-  npx tsc --noEmit
+  npx --no-install tsc --noEmit
   # Errors only: the warnings (mostly inline styles) don't block a deploy
-  npx eslint . --quiet
-  npx jest
+  npx --no-install eslint . --quiet
+  npx --no-install jest
 fi
 
-npx expo export --platform web
+npx --no-install expo export --platform web
 
-if [ "$SKIP_TESTS" = 0 ]; then
+if [[ "$SKIP_TESTS" = 0 ]]; then
   echo "Browser tests on the built site..."
-  npx playwright test
+  npx --no-install playwright test
 else
   echo "WARNING: uploading without tests"
 fi

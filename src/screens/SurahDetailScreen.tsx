@@ -104,7 +104,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
       }
     };
 
-    loadSurahData();
+    void loadSurahData();
     // Reset the persisted index when the surah changes
     setCurrentPaginatedIndex(route.params.verseIndex ?? 0);
     return () => {
@@ -129,7 +129,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
     const previousSurah = lastAudioSurahRef.current;
     lastAudioSurahRef.current = playingVerse.surahNumber;
     if (!settings.audioTrackingEnabled || previousSurah !== basicSurah.number || playingVerse.surahNumber === basicSurah.number) return;
-    goToSurahVerse(playingVerse.surahNumber, playingVerse.number - 1, true);
+    void goToSurahVerse(playingVerse.surahNumber, playingVerse.number - 1, true);
     // Only react to the playing surah changing; the screen's own surah changes are handled above
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [audioState.currentVerse?.surahNumber]);
@@ -187,7 +187,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
     if (!verse) return;
     const timer = setTimeout(() => {
       const verseText = verse.allTranslations?.[settings.favoriteTranslation] || verse.translation || '';
-      addToLastRead(verse.surahNumber, verse.number, getSurahName(t, surah), verseText);
+      void addToLastRead(verse.surahNumber, verse.number, getSurahName(t, surah), verseText);
     }, LAST_READ_SAVE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [surah, readingIndex, settings.favoriteTranslation, addToLastRead, t]);
@@ -202,7 +202,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
 
     if (isCurrentVersePlaying) {
       // If this verse is currently playing, stop it
-      stop();
+      void stop();
     } else {
       // Starting to play a verse turns tracking on, so the screen follows the recitation
       if (!settings.audioTrackingEnabled) {
@@ -210,7 +210,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
       }
 
       // If this verse is not playing, read on from it (continuously when continuous reading is on)
-      playFromVerse(verse);
+      void playFromVerse(verse);
     }
 
     // Re-enable auto-tracking after a delay

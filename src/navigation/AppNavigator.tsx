@@ -525,22 +525,22 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
 
     const pageMatch = pathname.match(/^\/page\/(\d+)$/);
     if (pageMatch) {
-      return { screen: 'QuranPage', params: { pageNumber: parseInt(pageMatch[1], 10) } };
+      return { screen: 'QuranPage', params: { pageNumber: Number.parseInt(pageMatch[1], 10) } };
     }
 
     // Tafsir reading: /tafsir, /tafsir/2 (a surah), /tafsir/2/255 (opened at a verse)
     const tafsirMatch = pathname.match(/^\/tafsir(?:\/(\d+)(?:\/(\d+))?)?$/);
     if (tafsirMatch) {
-      const surahNumber = tafsirMatch[1] ? parseInt(tafsirMatch[1], 10) : undefined;
-      const verseNumber = tafsirMatch[2] ? parseInt(tafsirMatch[2], 10) : undefined;
+      const surahNumber = tafsirMatch[1] ? Number.parseInt(tafsirMatch[1], 10) : undefined;
+      const verseNumber = tafsirMatch[2] ? Number.parseInt(tafsirMatch[2], 10) : undefined;
       return { screen: 'Tafsir', params: surahNumber && surahNumber <= 114 ? { surahNumber, verseNumber } : {} };
     }
 
     // Check for verse-specific URLs: /surah/1/verse/3
     const verseMatch = pathname.match(/^\/surah\/(\d+)\/verse\/(\d+)$/);
     if (verseMatch) {
-      const surahNumber = parseInt(verseMatch[1], 10);
-      const verseNumber = parseInt(verseMatch[2], 10);
+      const surahNumber = Number.parseInt(verseMatch[1], 10);
+      const verseNumber = Number.parseInt(verseMatch[2], 10);
 
       const surah = await loadSurah(surahNumber);
 
@@ -556,7 +556,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
     // Check for surah-only URLs: /surah/1
     const surahMatch = pathname.match(/^\/surah\/(\d+)$/);
     if (surahMatch) {
-      const surahNumber = parseInt(surahMatch[1], 10);
+      const surahNumber = Number.parseInt(surahMatch[1], 10);
 
       const surah = await loadSurah(surahNumber);
 
@@ -667,7 +667,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
           }
         };
 
-        initializeRoute();
+        void initializeRoute();
 
         return () => {
           windowObj.removeEventListener('popstate', handlePopState);

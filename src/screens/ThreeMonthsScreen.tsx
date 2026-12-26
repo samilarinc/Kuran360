@@ -68,7 +68,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
     // The fasting log is shared: the daily question (main menu, iftar notification) writes to it as well
     useEffect(() => {
         // Answers given on the iftar notification first join the log
-        const load = () => { importFastAnswers().catch(() => { }).then(loadThreeMonths).then(setState); };
+        const load = () => { void importFastAnswers().catch(() => { }).then(loadThreeMonths).then(setState); };
         load();
         const unsubscribe = subscribeFastLog(setState);
         const unfocus = navigation.addListener?.('focus', load);
@@ -142,7 +142,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
             delete plans[season.hijriYear];
             return { ...current, plans };
         });
-        if (planHatim) deletePersonalHatim(planHatim.id);
+        if (planHatim) void deletePersonalHatim(planHatim.id);
     };
 
     const headline = season.phase === 'soon'
@@ -263,7 +263,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                                     </TouchableOpacity>
                                     <TouchableOpacity
                                         style={common.actionButton}
-                                        onPress={() => { navigation.navigate('QuranPage', { pageNumber: page }); playPage(page); }}
+                                        onPress={() => { navigation.navigate('QuranPage', { pageNumber: page }); void playPage(page); }}
                                         accessibilityRole="button"
                                     >
                                         <Headphones size={14} color={theme.iconPrimary} />

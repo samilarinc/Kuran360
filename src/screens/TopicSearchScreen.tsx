@@ -78,9 +78,9 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
 
     useEffect(() => {
         if (!isDataAvailable) return;
-        (async () => {
+        void (async () => {
             if (embeddingModel.ready) return;
-            if (await isTopicModelDownloaded()) loadModel();
+            if (await isTopicModelDownloaded()) void loadModel();
             else setModelState({ status: 'missing' });
         })();
     }, [isDataAvailable, loadModel]);
@@ -88,8 +88,8 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
     // The model finished downloading, here or on the data management screen
     useDownloadFinished(() => {
         if (modelState.status !== 'missing') return;
-        isTopicModelDownloaded().then(downloaded => {
-            if (downloaded) loadModel();
+        void isTopicModelDownloaded().then(downloaded => {
+            if (downloaded) void loadModel();
         });
     });
 

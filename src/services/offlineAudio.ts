@@ -385,7 +385,7 @@ const runQueue = async () => {
         emitQueue();
     }
     // Queued while this run was stopping
-    if (queue.reciterId && queue.pending.length > 0 && networkAllowsDownloads()) runQueue();
+    if (queue.reciterId && queue.pending.length > 0 && networkAllowsDownloads()) void runQueue();
 };
 
 export type EnqueueResult = 'started' | 'queued' | 'busy';
@@ -410,7 +410,7 @@ export const downloadAudioUnit = (reciterId: string, unit: AudioUnit): EnqueueRe
     queue.pending.push(unit);
     const wasRunning = running;
     emitQueue();
-    runQueue();
+    void runQueue();
     return wasRunning ? 'queued' : 'started';
 };
 
@@ -431,7 +431,7 @@ export const resumeAudioQueue = () => {
     queue.pending = [...queue.pending, ...queue.paused];
     queue.paused = [];
     emitQueue();
-    runQueue();
+    void runQueue();
 };
 
 /** Stops and forgets the queue; with deleteFiles also removes the files it downloaded */
@@ -489,7 +489,7 @@ const holdForWifi = () => {
 const onNetworkChange = (type: Network.NetworkStateType | undefined) => {
     networkType = type ?? Network.NetworkStateType.UNKNOWN;
     if (!networkAllowsDownloads()) holdForWifi();
-    else if (queue.reciterId && queue.pending.length > 0 && !running) runQueue();
+    else if (queue.reciterId && queue.pending.length > 0 && !running) void runQueue();
 };
 
 /** Turns "only on Wi-Fi" on or off (the setting audioDownloadsWifiOnly); a no-op on the web */
@@ -503,7 +503,7 @@ export const setAudioWifiOnly = (on: boolean) => {
         if (queue.waitingForWifi) {
             queue.waitingForWifi = false;
             emitQueue();
-            runQueue();
+            void runQueue();
         }
         return;
     }

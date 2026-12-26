@@ -25,7 +25,7 @@ export const LocateButton: React.FC<LocateButtonProps> = ({ onLocate, style }) =
     const press = async () => {
         if (state === 'searching') return;
         if (state === 'denied' && Platform.OS !== 'web') {
-            Linking.openSettings();
+            void Linking.openSettings();
             return;
         }
         setState('searching');

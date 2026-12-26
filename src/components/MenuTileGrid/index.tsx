@@ -40,7 +40,7 @@ export const MenuTileGrid: React.FC<MenuTileGridProps> = ({ items }) => {
 
     // A tool's tile counts its opens for the automatic shortcuts, and a long press pins or unpins it
     const press = (item: MenuTile) => {
-        recordToolUse(item.id);
+        void recordToolUse(item.id);
         item.onPress();
     };
 

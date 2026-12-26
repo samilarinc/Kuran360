@@ -183,7 +183,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
         releasePlayer(sound);
     }, []);
 
-    useEffect(() => () => { stopPreview(); }, [stopPreview]);
+    useEffect(() => () => { void stopPreview(); }, [stopPreview]);
 
     const togglePreview = async (name: string) => {
         const wasPlaying = playing === name;
@@ -194,7 +194,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
             previewRef.current = sound;
             setPlaying(name);
             onStatus(sound, status => {
-                if ((status.didJustFinish || status.error) && previewRef.current === sound) stopPreview();
+                if ((status.didJustFinish || status.error) && previewRef.current === sound) void stopPreview();
             });
             sound.play();
         } catch (error) {
@@ -205,12 +205,12 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
     const location = findPrayerLocation(appSettings.prayerLocation?.id);
 
     useEffect(() => {
-        isTravelModeOn().then(setTravelOn);
-        hasNotificationPermission().then(setPermission);
+        void isTravelModeOn().then(setTravelOn);
+        void hasNotificationPermission().then(setPermission);
     }, []);
 
     useEffect(() => {
-        getNotificationSettings().then(setSettings);
+        void getNotificationSettings().then(setSettings);
         fetchPrayerTimes(location)
             .then(times => {
                 setToday(findPrayerDay(times, day));
@@ -231,7 +231,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
             setExactAlarms(canScheduleExactAlarms());
             setFullScreenAllowed(canUseFullScreenIntent());
             setMissed(getMissedPrayers());
-            hasNotificationPermission().then(setPermission);
+            void hasNotificationPermission().then(setPermission);
         });
         return () => subscription.remove();
     }, []);
@@ -246,10 +246,10 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
     const update = useCallback(async (next: PrayerNotificationSettings) => {
         if (!settings) return;
         setSettings(next);
-        await saveNotificationSettings(next);
-        // Saved either way; without permission the notice card at the top says so
-        if (!permission && turnsOnNotification(settings, next)) await askPermission();
         try {
+            await saveNotificationSettings(next);
+            // Saved either way; without permission the notice card at the top says so
+            if (!permission && turnsOnNotification(settings, next)) await askPermission();
             await syncPrayerNotifications(location, t, i18n.language);
         } catch (error) {
             console.error('Error applying prayer notification settings:', error);
@@ -260,12 +260,12 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
 
     const updateAlert = (index: number, change: Partial<PrayerNotificationSettings['alerts'][number]>) => {
         if (!settings) return;
-        update({ ...settings, alerts: settings.alerts.map((alert, i) => (i === index ? { ...alert, ...change } : alert)) });
+        void update({ ...settings, alerts: settings.alerts.map((alert, i) => (i === index ? { ...alert, ...change } : alert)) });
     };
 
     const updateMorningAlarm = (change: Partial<MorningAlarmSettings>) => {
         if (!settings) return;
-        update({ ...settings, morningAlarm: { ...settings.morningAlarm, ...change } });
+        void update({ ...settings, morningAlarm: { ...settings.morningAlarm, ...change } });
     };
 
     /** Keeps the minutes when the other anchor offers them, else takes its first choice */
@@ -277,7 +277,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
 
     const updateSpecialDays = (change: Partial<PrayerNotificationSettings['specialDays']>) => {
         if (!settings) return;
-        update({ ...settings, specialDays: { ...settings.specialDays, ...change } });
+        void update({ ...settings, specialDays: { ...settings.specialDays, ...change } });
     };
 
     /** Turning travel mode on looks the location up right away (asking for permission) */
@@ -317,7 +317,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
         if (!settings) return;
         try {
             const picked = await importAlertSound();
-            if (picked) update({ ...settings, sounds: [...settings.sounds, picked] });
+            if (picked) void update({ ...settings, sounds: [...settings.sounds, picked] });
         } catch (error) {
             console.error('Error importing alert sound:', error);
             Alert.alert(t('prayerTimesScreen.errorTitle'), t('prayerNotifications.soundError'));
@@ -327,9 +327,9 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
     /** Prayers set to a removed sound go back to the default, the morning alarm to the alarm sound */
     const removeSound = (name: string) => {
         if (!settings) return;
-        if (playing === name) stopPreview();
+        if (playing === name) void stopPreview();
         deleteAlertSound(name);
-        update({
+        void update({
             ...settings,
             sounds: settings.sounds.filter(sound => sound.name !== name),
             alerts: settings.alerts.map(alert => (alert.sound === name ? { ...alert, sound: 'default' } : alert)),
@@ -780,7 +780,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                     onSelect={(picked) => {
                         updateSettings({ prayerLocation: { id: picked.id, cityName: picked.cityName, districtName: picked.districtName || null } });
                         // A city picked by hand would be overridden by travel mode's next check
-                        setTravelMode(false);
+                        void setTravelMode(false);
                         setTravelOn(false);
                         setLocationPicker(false);
                     }}

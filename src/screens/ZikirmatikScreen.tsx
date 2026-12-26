@@ -67,7 +67,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
         Animated.spring(pressScale, { toValue, useNativeDriver: Platform.OS !== 'web', speed: 40, bounciness: 6 }).start();
 
     useEffect(() => {
-        loadState().then(saved => {
+        void loadState().then(saved => {
             stateRef.current = saved;
             setState(saved);
             setLoaded(true);
@@ -77,7 +77,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
     const commit = useCallback((next: ZikirmatikState) => {
         stateRef.current = next;
         setState(next);
-        saveState(next);
+        void saveState(next);
     }, []);
 
     const activeId = state.activeId;
@@ -115,15 +115,15 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
     const toggleAudio = () => {
         if (!preset || !audio) return;
         if (player.state.isPlaying) {
-            player.pause();
+            void player.pause();
             return;
         }
-        if (verseAudio.audioState.isPlaying) verseAudio.pause();
+        if (verseAudio.audioState.isPlaying) void verseAudio.pause();
         // Resume where it paused if the counter is still there; otherwise start from where the counter is
         const atPause = player.state.duration > 0 ? progressAtTime(preset, audio, player.state.position) : null;
         const inSync = atPause && atPause.step === progress.step && atPause.count === progress.count;
         followedRef.current = null;
-        player.play(inSync ? undefined : (progress.done ? 0 : timeAtProgress(preset, audio, progress) ?? 0));
+        void player.play(inSync ? undefined : (progress.done ? 0 : timeAtProgress(preset, audio, progress) ?? 0));
     };
 
     /** Sets progress from a button (previous, next, reset...), taking the recording along to that step. */
@@ -133,7 +133,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
         const at = audio && !next.done ? timeAtProgress(preset, audio, next) : null;
         if (at !== null && player.state.duration > 0) {
             followedRef.current = next;
-            player.seek(at);
+            void player.seek(at);
         }
     };
 
@@ -472,7 +472,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                 ) : (
                     <ScrollView style={common.flex1} contentContainerStyle={styles.textScroll} showsVerticalScrollIndicator={false}>
                         {showArabic && <ArabicText style={styles.arabic}>{shown.arabic}</ArabicText>}
-                        {transliteration && <Text style={styles.transliteration}>{transliteration}</Text>}
+                        {!!transliteration && <Text style={styles.transliteration}>{transliteration}</Text>}
                         {meaning ? <Text style={styles.meaning}>{meaning}</Text> : null}
                         {note ? <Text style={styles.note}>{note}</Text> : null}
                         {step.verse && (

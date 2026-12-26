@@ -57,7 +57,7 @@ export const MyVersesScreen: React.FC<{ navigation: any }> = ({ navigation }) =>
                 <RuledHeading title={t('myVerses.ownTitle')} />
                 {own.length > 0 ? (
                     <>
-                        {own.map(renderRow)}
+                        {own.map((range, index) => renderRow(range, index))}
                         <TouchableOpacity style={[styles.row, common.listRowDivider]} onPress={() => setAdding(true)} activeOpacity={0.6} accessibilityRole="button">
                             <Plus size={18} color={theme.iconPrimary} />
                             <Text style={styles.addRow}>{t('myVerses.addOwn')}</Text>

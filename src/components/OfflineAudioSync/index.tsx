@@ -9,7 +9,7 @@ export const OfflineAudioSync: React.FC = () => {
 
     // Read what is downloaded at startup, for the download buttons and offline playback
     useEffect(() => {
-        loadOfflineAudio();
+        void loadOfflineAudio();
     }, []);
 
     useEffect(() => {

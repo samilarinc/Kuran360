@@ -112,7 +112,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const savedTarget = getViewAsTarget();
     const viewAs = savedTarget && realUser && isAdminUid(realUser.uid) ? savedTarget : null;
     useEffect(() => {
-        if (savedTarget && !loading && !viewAs) exitViewAs();
+        if (savedTarget && !loading && !viewAs) void exitViewAs();
     }, [savedTarget, loading, viewAs]);
     // Stands in for the viewed user: screens only read uid and the profile fields from it
     const user = useMemo<User | null>(
@@ -203,7 +203,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                     authentication.idToken,
                     authentication.accessToken
                 );
-                signInWithCredential(auth, credential);
+                signInWithCredential(auth, credential).catch(error => console.error('Error signing in with Google:', error));
             }
         } else if (response?.type === 'error' || response?.type === 'cancel') {
             console.log('Google Auth Response:', response);
@@ -307,7 +307,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 // The profile may already have been created without the name (onAuthStateChanged fires first)
                 await setDoc(doc(db, 'users', signedIn.uid, 'profile', 'info'), { displayName: name, updatedAt: Date.now() }, { merge: true });
                 await setDoc(doc(db, 'users', signedIn.uid, 'profile', 'public'), { displayName: name }, { merge: true });
-                queryClient.invalidateQueries({ queryKey: ['userProfile', signedIn.uid] });
+                void queryClient.invalidateQueries({ queryKey: ['userProfile', signedIn.uid] });
             }
         } catch (error) {
             console.error('Error signing in with Apple:', error);

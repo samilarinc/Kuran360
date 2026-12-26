@@ -117,7 +117,7 @@ export const TafsirScreen: React.FC<TafsirScreenProps> = ({ navigation, surahNum
     );
 
     const selectSurah = (value: string) => {
-        const number = parseInt(value, 10);
+        const number = Number.parseInt(value, 10);
         setSurahNumber(number);
         setTargetVerse(undefined);
         updateTafsirUrl?.(number);

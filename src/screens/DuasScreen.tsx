@@ -130,8 +130,8 @@ const DuaReader: React.FC<{ dua: Dua; onBack: () => void; onHome: () => void }> 
     // Back to the start once it ends, which also clears the highlights
     const player = useDhikrAudio(dua.audio?.url ?? null, rate, () => { }, () => {
         // Android would play on after seeking back from the end
-        player.pause();
-        player.seek(0);
+        void player.pause();
+        void player.seek(0);
     }, {
         title: t(`duas.items.${dua.id}.title`),
         artist: dua.audio?.reciter,
@@ -170,17 +170,17 @@ const DuaReader: React.FC<{ dua: Dua; onBack: () => void; onHome: () => void }> 
 
     const toggleAudio = () => {
         if (player.state.isPlaying) {
-            player.pause();
+            void player.pause();
             return;
         }
-        if (verseAudio.audioState.isPlaying) verseAudio.pause();
-        player.play();
+        if (verseAudio.audioState.isPlaying) void verseAudio.pause();
+        void player.play();
     };
 
     const playFrom = (start?: number) => {
         if (start === undefined) return;
-        if (verseAudio.audioState.isPlaying) verseAudio.pause();
-        player.play(start);
+        if (verseAudio.audioState.isPlaying) void verseAudio.pause();
+        void player.play(start);
     };
 
     return (
@@ -247,7 +247,7 @@ const DuaReader: React.FC<{ dua: Dua; onBack: () => void; onHome: () => void }> 
                             {settings.showTransliteration && part.transliteration && (
                                 <Text style={verseStyles.transliterationText}>{part.transliteration}</Text>
                             )}
-                            {meanings[index] && (
+                            {!!meanings[index] && (
                                 <View style={verseStyles.translationContainer}>
                                     <Text style={verseStyles.translationText}>{meanings[index]}</Text>
                                 </View>

@@ -100,7 +100,7 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
     }, []);
 
     useEffect(() => {
-        load();
+        void load();
     }, [load]);
 
     // Coming back from the detail page (deleted, added or rated): refetch quietly, keeping the list on screen

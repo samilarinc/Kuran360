@@ -104,7 +104,7 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
         if (target !== position) onGoTo(target);
     };
     const submitNumber = () => {
-        const parsed = parseInt(numberInput, 10);
+        const parsed = Number.parseInt(numberInput, 10);
         if (Number.isNaN(parsed)) return;
         jumpTo(Math.min(Math.max(parsed, 1), total));
     };

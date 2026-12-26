@@ -73,7 +73,7 @@ const VerseStepper: React.FC<VerseStepperProps> = ({ label, value, min, max, onC
     useEffect(() => setDraft(String(value)), [value]);
 
     const commit = () => {
-        const typed = parseInt(draft, 10);
+        const typed = Number.parseInt(draft, 10);
         const next = Number.isNaN(typed) ? value : Math.max(min, Math.min(max, typed));
         setDraft(String(next));
         if (next !== value) onChange(next);

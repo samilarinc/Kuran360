@@ -25,14 +25,14 @@ export const useStartLapTracking = () => {
         const progress = await loadUmrahProgress();
         const count = progress[LAP_KEYS[counter]];
         const cancel = { text: t('common.cancel'), style: 'cancel' } as const;
-        const startNew = { text: t(`lapTracking.${counter}.startNew`), onPress: () => { startLapTracking(counter, 0, aroundHere); } };
+        const startNew = { text: t(`lapTracking.${counter}.startNew`), onPress: () => { void startLapTracking(counter, 0, aroundHere); } };
         // In ihram a finished count is a step of this umrah
         if (count >= LAPS && progress.isIhram) {
             Alert.alert(t(`lapTracking.${counter}.finished`), undefined, [cancel, startNew]);
             return;
         }
         if (count === 0 || count >= LAPS) {
-            startLapTracking(counter, 0, aroundHere);
+            void startLapTracking(counter, 0, aroundHere);
             return;
         }
         const changedAt = progress[`${counter}ChangedAt`];
@@ -40,7 +40,7 @@ export const useStartLapTracking = () => {
         Alert.alert(t(`lapTracking.${counter}.unfinished`), time ? t('lapTracking.lastLap', { time }) : undefined, [
             cancel,
             startNew,
-            { text: t('lapTracking.continueFrom', { count }), onPress: () => { startLapTracking(counter, count, aroundHere); } },
+            { text: t('lapTracking.continueFrom', { count }), onPress: () => { void startLapTracking(counter, count, aroundHere); } },
         ]);
     };
 };
@@ -120,7 +120,7 @@ export const LapCounterCard: React.FC<LapCounterCardProps> = ({ counter, progres
                     style={common.mtSm}
                 />
             )}
-            {text && <Text style={[common.text, common.textCenter, common.mtSm]}>{text}</Text>}
+            {!!text && <Text style={[common.text, common.textCenter, common.mtSm]}>{text}</Text>}
             {checkCount && <Text style={[common.text, common.textCenter, common.mtSm]}>{t('lapTracking.checkCount')}</Text>}
             {onOpenDuas && (
                 <AppButton

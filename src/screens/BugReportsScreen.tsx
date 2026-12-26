@@ -70,7 +70,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
             setLoading(false);
             return;
         }
-        load().finally(() => setLoading(false));
+        void load().finally(() => setLoading(false));
     }, [uid, load, submittedCount]);
 
     const handleRefresh = async () => {
@@ -175,7 +175,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     }
 
     const viewAsSender = (report: BugReport) => {
-        startViewAs({ uid: report.uid, name: report.name || report.email || report.uid.slice(0, 8) });
+        void startViewAs({ uid: report.uid, name: report.name || report.email || report.uid.slice(0, 8) });
         navigation.navigate('Home');
     };
 
@@ -392,7 +392,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                         days.map(day => (
                             <View key={day.label} style={common.mbMd}>
                                 <Text style={common.groupLabel}>{day.label}</Text>
-                                <View style={common.groupCard}>{day.reports.map(renderReport)}</View>
+                                <View style={common.groupCard}>{day.reports.map((report, index) => renderReport(report, index))}</View>
                             </View>
                         ))
                     )}

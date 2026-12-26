@@ -378,7 +378,7 @@ BILMEN_IZAH = re.compile(rf'^.{{0,6}}\b{_I}[Zz][Aa][Hh][\s|.\-]*$')
 # Running heads: "Cüz: 10 Süre: 9 Meâli Âlisi ve Tefsiri 71" on odd pages, "70 Kur'an-ı Kerim'in Türkçe Enfâl Süresi"
 # on even ones
 BILMEN_PAGE_SURAH = re.compile(r'C[üu]z\s*:+\s*\d+\s+\S{3,5}\s*:\s*(\d+)')
-BILMEN_HEAD = re.compile(r'^\s*(C[üu]z\s*:|\d+\s+Kur.?[âa]n-?ı Kerim.?in T[üu]rk[çc]e)|Meâli Âlisi ve Tefsiri\s*\d*\s*$')
+BILMEN_HEAD = re.compile(r'(?:^\s*(C[üu]z\s*:|\d+\s+Kur.?[âa]n-?ı Kerim.?in T[üu]rk[çc]e))|(?:Meâli Âlisi ve Tefsiri\s*\d*\s*$)')
 BILMEN_SURAH_TITLE = re.compile(r"^[-\s]*[A-ZÂÎÛÇĞİÖŞÜ' -]{2,40}S[ÜUÛ]RE(S[İI]|-[İI] CEL[İI]LES[İI])\s*$")
 # A paragraph about a verse opens with its number: "(5).", "(2:4).", "(2, 3, 4)."; the OCR reads some 1s as 0
 BILMEN_MARK = re.compile(r'^\((\d{1,3})((?:\s*[,:\-–]\s*\d{1,3})*)\)\s*[.,:]?\s*')
@@ -557,7 +557,7 @@ TEFHIM_URL = 'https://archive.org/download/mevdudi-tefhimul-kuran_202405/Mevdudi
 TEFHIM_TITLE = re.compile(r"^[A-ZÂÎÛÇĞİÖŞÜ' -]{2,30} S[UÛ]RES[İI]\s*$")
 # "113 - 114" over "FELAK-NAS (MUAVEZETEYN) SURELERİ": the two last surahs share an introduction and have no own title
 TEFHIM_PAIR_TITLE = re.compile(r'^FELAK-NAS\b')
-TEFHIM_END = re.compile(r"S[UÛ]RES[İI]('?N[İI]N)?\s+SON|S[UÛ]RES[İI]'N[İI]N SON")
+TEFHIM_END = re.compile(r"S[UÛ]RES[İI]('?N[İI]N)?\s+SON")
 TEFHIM_COMMENTARY = re.compile(r'^AÇIKLAMA(\s*Ayet\s*no.*)?\s*$')
 # A translated verse or verse range opens a line: "255 Allah...", "1-3 Hamd,2 ..."
 TEFHIM_VERSE = re.compile(r'^(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?(?:\s+|(?=\())(?=[^\d\s.])')
@@ -770,7 +770,7 @@ def drop_noise_runs(line):
     tokens = line.split()
     keep, run = [], []
     for token in tokens:
-        word = re.sub(r'^\W+|\W+$', '', token)
+        word = re.sub(r'(?:^\W+)|(?:\W+$)', '', token)
         if not word or not re.search(r'[^\W\d_]', word) or odd_word(word):
             run.append(token)
             continue

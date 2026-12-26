@@ -12,7 +12,7 @@ export const useMenuShortcuts = () => {
 
     useEffect(() => {
         let alive = true;
-        loadToolUsage().then(u => { if (alive) setUsage(u); });
+        void loadToolUsage().then(u => { if (alive) setUsage(u); });
         const unsubscribe = subscribeToolUsage(setUsage);
         return () => { alive = false; unsubscribe(); };
     }, []);

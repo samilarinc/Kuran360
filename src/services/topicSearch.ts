@@ -129,7 +129,7 @@ class NativeEmbeddingModel implements EmbeddingModel {
     unload() {
         this.loadPromise = null;
         this.ready = false;
-        QuranSpeech?.unloadEmbedder();
+        void QuranSpeech?.unloadEmbedder();
     }
 
     load(): Promise<void> {

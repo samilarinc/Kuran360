@@ -7,7 +7,7 @@ export const useUmrahProgress = (): UmrahProgress | null => {
     useEffect(() => {
         const unsubscribe = onUmrahProgressChanged(setProgress);
         // A change that came in while reading is newer than what was read
-        loadUmrahProgress().then(stored => setProgress(current => current ?? stored));
+        void loadUmrahProgress().then(stored => setProgress(current => current ?? stored));
         return unsubscribe;
     }, []);
     return progress;
