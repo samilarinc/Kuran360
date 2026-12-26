@@ -7,7 +7,7 @@ import { UmrahDuaText } from '@/components/UmrahDuaText';
 import { UMRAH_DUAS } from '@/data/umrahDuas';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { allowIhramNotification } from '@/services/ihramNotification';
-import { stopTawafTracking } from '@/services/tawafTracking';
+import { stopLapTracking } from '@/services/lapTracking';
 import { UmrahProgress, updateUmrahProgress } from '@/services/umrahProgress';
 import { LAPS } from '@/utils/tawafTracker';
 import {
@@ -35,6 +35,8 @@ interface IhramCardProps {
     /** The route's: a new object with every opening, so the same link works again on the open screen */
     params?: { showProhibitions?: boolean };
     onGoToCounter: (counter: LapCounter) => void;
+    /** Starts the automatic counter; missing while it is on and where there is none */
+    onStartSay?: () => void;
     onOpenGuide: (topic: 'prohibitions' | 'problems') => void;
     /** An umrah began: an undo still on offer would bring back the one before */
     onBegin: () => void;
@@ -43,7 +45,7 @@ interface IhramCardProps {
 }
 
 /** Entering ihram, the steps up to the haircut, and leaving it */
-export const IhramCard: React.FC<IhramCardProps> = ({ progress, params, onGoToCounter, onOpenGuide, onBegin, onEnd }) => {
+export const IhramCard: React.FC<IhramCardProps> = ({ progress, params, onGoToCounter, onStartSay, onOpenGuide, onBegin, onEnd }) => {
     const { theme, common } = useTheme();
     const { t, i18n } = useTranslation();
     const styles = useThemedStyles(createStyles);
@@ -59,7 +61,7 @@ export const IhramCard: React.FC<IhramCardProps> = ({ progress, params, onGoToCo
 
     const begin = async (keepCounts: boolean) => {
         onBegin();
-        if (!keepCounts && progress.tawafCount > 0) await stopTawafTracking();
+        if (!keepCounts && progress.tawafCount + progress.sayCount > 0) await stopLapTracking();
         await updateUmrahProgress(current => beginUmrah(current, Date.now(), keepCounts));
         await allowIhramNotification();
         setSheet('reading');
@@ -82,7 +84,7 @@ export const IhramCard: React.FC<IhramCardProps> = ({ progress, params, onGoToCo
 
     const end = async (change: (current: UmrahProgress) => UmrahProgress, message: string) => {
         closeSheet();
-        await stopTawafTracking();
+        await stopLapTracking();
         let before = progress;
         const after = await updateUmrahProgress(current => {
             before = current;
@@ -100,8 +102,8 @@ export const IhramCard: React.FC<IhramCardProps> = ({ progress, params, onGoToCo
     };
     const togglePrayer = () => updateUmrahProgress(current => ({ ...current, prayerDone: !current.prayerDone }));
     const completeLaps = (counter: LapCounter) => {
-        if (counter === 'tawaf') stopTawafTracking();
-        updateUmrahProgress(current => ({ ...current, [LAP_KEYS[counter]]: LAPS }));
+        stopLapTracking(counter);
+        updateUmrahProgress(current => ({ ...current, [LAP_KEYS[counter]]: LAPS, [`${counter}Uncertain`]: false }));
     };
     const openGuide = (topic: 'prohibitions' | 'problems') => {
         closeSheet();
@@ -120,12 +122,18 @@ export const IhramCard: React.FC<IhramCardProps> = ({ progress, params, onGoToCo
         );
     }
 
-    // `say` is where starting the automatic sa'y counter belongs once there is one
     const actions: Record<UmrahProgressStep, { label: string; onPress: () => void }> = {
         talbiyah: { label: t('umrahProgressScreen.ihram.read'), onPress: () => setSheet('reading') },
         tawaf: { label: t('umrahProgressScreen.ihram.goToCounter'), onPress: () => onGoToCounter('tawaf') },
         prayer: { label: t('umrahProgressScreen.ihram.prayerDone'), onPress: togglePrayer },
-        say: { label: t('umrahProgressScreen.ihram.goToCounter'), onPress: () => onGoToCounter('say') },
+        say: {
+            label: t(`umrahProgressScreen.ihram.${onStartSay ? 'startSay' : 'goToCounter'}`),
+            onPress: () => {
+                onGoToCounter('say');
+                // Only as the step to do now: touched ahead of its time it just shows the counter
+                if (step === 'say') onStartSay?.();
+            },
+        },
         haircut: { label: t('umrahProgressScreen.ihram.leave'), onPress: leave },
     };
     const stepName = (id: UmrahProgressStep) => t(`umrahProgressScreen.ihram.steps.${id}`);

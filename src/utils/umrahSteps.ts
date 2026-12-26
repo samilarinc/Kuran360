@@ -43,6 +43,7 @@ const CLEARED = {
     tawafCount: 0,
     sayCount: 0,
     tawafUncertain: false,
+    sayUncertain: false,
     talbiyahDone: false,
     prayerDone: false,
     ihramStartedAt: undefined,

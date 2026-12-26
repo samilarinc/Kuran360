@@ -8,7 +8,7 @@ import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
-/** Feeds src/services/tawafTracking.ts, where the laps are counted (see index.ts). */
+/** Feeds src/services/lapTracking.ts, where the laps are counted (see index.ts). */
 class TawafTrackerModule : Module() {
   private val context: Context
     get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()

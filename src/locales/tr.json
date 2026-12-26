@@ -430,31 +430,45 @@
     "duasTitle": "Umre Duaları",
     "header": "Umre İbadetiniz İçin Araçlar"
   },
-  "tawafTracking": {
+  "lapTracking": {
     "start": "Otomatik Say",
     "stop": "Saymayı Durdur",
     "testHere": "Burada Dene",
-    "unfinishedTitle": "Tavaf Yarım Kalmış",
     "lastLap": "Son şavt: {{time}}",
-    "newTawaf": "Yeni Tavaf",
     "continueFrom": "Devam Et ({{count}} / 7)",
-    "notificationTitle": "Tavaf sayılıyor",
     "count": "{{count}} / 7 şavt",
     "lapDone": "{{lap}}. şavt bitti",
-    "finishedTitle": "Tavaf tamamlandı",
     "finishedText": "7 şavt bitti",
-    "checkCount": "Konum zayıftı, sayıyı kontrol edin",
+    "checkCount": "Sayı kesin değil, kontrol edin",
+    "tawaf": {
+      "atStart": "Hacerülesved Hizasındayım",
+      "beforeStart": "Hacerülesved hizasında saymaya başlayacak",
+      "unfinished": "Tavaf Yarım Kalmış",
+      "startNew": "Yeni Tavaf",
+      "counting": "Tavaf sayılıyor",
+      "finished": "Tavaf tamamlandı"
+    },
+    "say": {
+      "atStart": "Safa'dayım",
+      "beforeStart": "Safa'dan yürümeye başlayınca sayacak",
+      "unfinished": "Sa'y Yarım Kalmış",
+      "startNew": "Yeni Sa'y",
+      "counting": "Sa'y sayılıyor",
+      "finished": "Sa'y tamamlandı"
+    },
     "status": {
       "locating": "Konum aranıyor…",
       "far": "Mescid-i Haram'da değilsiniz",
-      "beforeLine": "Hacerülesved hizasında saymaya başlayacak",
       "walking": "Sayılıyor",
-      "weak": "Konum zayıf"
+      "weak": "Konum zayıf",
+      "waiting": "Yürümeye başlayınca sayacak",
+      "away": "Sa'y yolunun dışındasınız"
     },
     "errors": {
       "denied": "Şavtları saymak için konum izni gerekiyor",
       "imprecise": "Şavtları saymak için ayarlardan tam konum iznini açın",
-      "failed": "Konum alınamadı, tekrar deneyin",
+      "noMotion": "Bu telefonda jiroskop yok, sa'y kendiliğinden sayılamıyor",
+      "failed": "Sayaç başlatılamadı, tekrar deneyin",
       "interrupted": "Sayma yarıda kaldı, sayıyı kontrol edin"
     }
   },
@@ -498,6 +512,7 @@
       "readingTitle": "Niyet ve Telbiye",
       "talbiyahDone": "Telbiye Getirdim",
       "goToCounter": "Sayaca Git",
+      "startSay": "Sa'ye Başla",
       "prayerDone": "Namazı Kıldım, Zemzem İçtim",
       "leave": "Tıraş Oldum, İhramdan Çıktım",
       "leaveEarly": "İhramdan Çıktım",
@@ -2409,6 +2424,8 @@
           "Şadırvan Bul'da yakın sayılacak mesafeyi kendin seçebilirsin",
           "Şadırvan Bul'da artık bütün şadırvanlar görünüyor, konum izni vermeden de bakabilirsin",
           "Şadırvanları arayabilir, sıcak su, kadınlar bölümü, kapalı alan, havlu ve puana göre süzebilirsin",
+          "Tavaf ve sa'y sayacı: telefon cebindeyken şavtları kendiliğinden sayıyor, ekran kapalıyken de çalışıyor, her şavtta titriyor",
+          "Sayaç emin olamadığında sayıyı kontrol etmeni söylüyor; yarım kalan tavafta ve sa'yde devam mı, baştan mı diye soruyor",
           "Umrede “Şu an neredeyim?” ihrama girişten çıkışa yanında: sıradaki adımı ve ihram yasaklarını gösteriyor, biten umrelerini tarihiyle saklıyor",
           "Cami Değerlendir konum bulunamayınca artık sonsuza kadar beklemiyor",
           "Cami sayfası yenilendi: puanlar, özellikler ve yorumlar bir arada, ilk değerlendirmeyi yıldıza dokunarak başlatabilirsin",

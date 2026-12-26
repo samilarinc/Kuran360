@@ -434,31 +434,45 @@
     "duasTitle": "Umrah Duas",
     "header": "Tools for Your Umrah"
   },
-  "tawafTracking": {
+  "lapTracking": {
     "start": "Count Automatically",
     "stop": "Stop Counting",
     "testHere": "Try It Here",
-    "unfinishedTitle": "Unfinished Tawaf",
     "lastLap": "Last lap: {{time}}",
-    "newTawaf": "New Tawaf",
     "continueFrom": "Continue ({{count}} / 7)",
-    "notificationTitle": "Counting your tawaf",
     "count": "{{count}} / 7 laps",
     "lapDone": "Lap {{lap}} finished",
-    "finishedTitle": "Tawaf complete",
     "finishedText": "7 laps finished",
-    "checkCount": "The location was weak, check the count",
+    "checkCount": "The count isn't certain, check it",
+    "tawaf": {
+      "atStart": "I'm at the Black Stone Line",
+      "beforeStart": "Counting starts at the Black Stone line",
+      "unfinished": "Unfinished Tawaf",
+      "startNew": "New Tawaf",
+      "counting": "Counting your tawaf",
+      "finished": "Tawaf complete"
+    },
+    "say": {
+      "atStart": "I'm at Safa",
+      "beforeStart": "Counting starts when you walk from Safa",
+      "unfinished": "Unfinished Sa'y",
+      "startNew": "New Sa'y",
+      "counting": "Counting your sa'y",
+      "finished": "Sa'y complete"
+    },
     "status": {
       "locating": "Finding your location…",
       "far": "You aren't in the Masjid al-Haram",
-      "beforeLine": "Counting starts at the Black Stone line",
       "walking": "Counting",
-      "weak": "Weak location"
+      "weak": "Weak location",
+      "waiting": "Counting starts when you walk",
+      "away": "You are off the sa'y walkway"
     },
     "errors": {
       "denied": "Counting laps needs the location permission",
       "imprecise": "Turn on precise location in the settings to count laps",
-      "failed": "Couldn't get your location, try again",
+      "noMotion": "This phone has no gyroscope, so it can't count sa'y by itself",
+      "failed": "Couldn't start the counter, try again",
       "interrupted": "Counting was interrupted, check the count"
     }
   },
@@ -502,6 +516,7 @@
       "readingTitle": "Intention and Talbiyah",
       "talbiyahDone": "I Said the Talbiyah",
       "goToCounter": "Go to the Counter",
+      "startSay": "Start Sa'y",
       "prayerDone": "I Prayed and Drank Zamzam",
       "leave": "I Cut My Hair and Left Ihram",
       "leaveEarly": "I Left Ihram",
@@ -2413,6 +2428,8 @@
           "You can choose how far counts as nearby in the ablution fountain finder",
           "The ablution fountain finder now shows every fountain, even without the location permission",
           "You can search fountains and filter them by hot water, women's section, indoor, towels and rating",
+          "Tawaf and sa'y counter: counts the laps by itself with the phone in your pocket and the screen off, and vibrates at each lap",
+          "When the counter isn't sure it tells you to check the count; for an unfinished tawaf or sa'y it asks whether to continue or start over",
           "In Umrah, “Where am I now?” stays with you from entering ihram to leaving it: it shows the next step and what ihram forbids, and keeps your finished umrahs with their dates",
           "Rate Mosques no longer waits forever when your location can't be found",
           "The mosque page is redesigned: scores, features and comments together, and a tap on a star starts the first review",

@@ -16,6 +16,10 @@ export interface UmrahProgress {
     tawafUncertain?: boolean;
     /** The automatic counter is on; still set at launch if the app was closed under it. */
     tawafTracking?: boolean;
+    /** The same three for the sa'y. */
+    sayChangedAt?: number;
+    sayUncertain?: boolean;
+    sayTracking?: boolean;
     ihramStartedAt?: number;
     talbiyahDone?: boolean;
     /** The tawaf prayer and zamzam; ticked by hand. */
@@ -51,6 +55,10 @@ export const updateUmrahProgress = (change: (progress: UmrahProgress) => UmrahPr
             if (next.tawafCount === 0) next.prayerDone = false;
             // Taken back to nothing by hand: whatever comes next is a new tawaf
             if (next.tawafCount === 0 && !next.tawafTracking) next.tawafUncertain = false;
+        }
+        if (next.sayCount !== current.sayCount) {
+            next.sayChangedAt = Date.now();
+            if (next.sayCount === 0 && !next.sayTracking) next.sayUncertain = false;
         }
         try {
             await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));

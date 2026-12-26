@@ -13,8 +13,11 @@ const ROW = 15;
 /** The stretch between the green lights, nearer Safa, as a share of the way */
 const GREEN = { from: 0.2, to: 0.36 };
 
-/** Seven walks between Safa and Marwa, one row each, ending at Marwa; the walk under way carries the arrow */
-export const SayDiagram: React.FC<{ count: number; width: number }> = ({ count, width }) => {
+/**
+ * Seven walks between Safa and Marwa, one row each, ending at Marwa; the walk under way carries the arrow.
+ * `position` marks the walker, 0 at Safa to 1 at Marwa, in place of it.
+ */
+export const SayDiagram: React.FC<{ count: number; width: number; position?: number | null }> = ({ count, width, position = null }) => {
     const { theme } = useTheme();
     const { t } = useTranslation();
     const rowY = (lap: number) => TOP + lap * ROW;
@@ -45,12 +48,15 @@ export const SayDiagram: React.FC<{ count: number; width: number }> = ({ count, 
                     />
                 );
             })}
-            {count < LAPS && (
+            {count < LAPS && position === null && (
                 <Path
                     d="M -6 -6 L 7 0 L -6 6 Z"
                     fill={theme.accent}
                     transform={`translate(${WIDTH / 2 + 20} ${rowY(count)}) rotate(${count % 2 === 0 ? 0 : 180})`}
                 />
+            )}
+            {count < LAPS && position !== null && (
+                <Circle cx={LEFT + (RIGHT - LEFT) * position} cy={rowY(count)} r={6} fill={theme.primary} stroke={theme.surface} strokeWidth={2} />
             )}
             <Circle cx={LEFT} cy={rowY(0)} r={4.5} fill={theme.success} />
             <Circle cx={RIGHT} cy={rowY(LAPS - 1)} r={4.5} fill={count >= LAPS ? theme.primary : theme.textSecondary} />

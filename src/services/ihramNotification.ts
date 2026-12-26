@@ -2,7 +2,7 @@ import { AppState, Platform } from 'react-native';
 import i18n from '@/i18n';
 import { UMRAH_DUAS } from '@/data/umrahDuas';
 import { requestNotificationPermission } from '@/services/prayerTimes';
-import { getTawafTracking, subscribeTawafTracking } from '@/services/tawafTracking';
+import { getLapTracking, subscribeLapTracking } from '@/services/lapTracking';
 import { loadUmrahProgress, onUmrahProgressChanged, UmrahProgress } from '@/services/umrahProgress';
 import { loadUmrahSchool } from '@/services/umrahSchool';
 import { currentStep, UmrahProgressStep } from '@/utils/umrahSteps';
@@ -30,6 +30,8 @@ const buildContent = async (progress: UmrahProgress, step: UmrahProgressStep) =>
     };
 };
 
+const isTrackingStored = ({ tawafTracking, sayTracking }: UmrahProgress) => !!(tawafTracking || sayTracking);
+
 let refresh: (() => void) | null = null;
 
 /** Follows the umrah until the returned function is called. */
@@ -55,7 +57,7 @@ export const startIhramNotification = (): (() => void) => {
             return;
         }
         // The stored flag goes on before the counter's own notification appears and off after it is gone
-        if (getTawafTracking().active || (progress.tawafTracking && !staleFlag)) {
+        if (getLapTracking().active || (isTrackingStored(progress) && !staleFlag)) {
             if (shown !== 'paused') native.pause();
             shown = 'paused';
             return;
@@ -71,7 +73,7 @@ export const startIhramNotification = (): (() => void) => {
     };
 
     const setProgress = (next: UmrahProgress) => {
-        if (!next.tawafTracking) staleFlag = false;
+        if (!isTrackingStored(next)) staleFlag = false;
         progress = next;
         sync();
     };
@@ -80,14 +82,14 @@ export const startIhramNotification = (): (() => void) => {
 
     const unsubscribers = [
         onUmrahProgressChanged(setProgress),
-        subscribeTawafTracking(syncNow),
+        subscribeLapTracking(syncNow),
     ];
     i18n.on('languageChanged', syncNow);
     // Another way back for a notification that is gone, e.g. since the permission was given only now
     const appState = AppState.addEventListener('change', state => { if (state === 'active') refresh?.(); });
     loadUmrahProgress().then(stored => {
         if (progress) return;
-        staleFlag = !!stored.tawafTracking;
+        staleFlag = isTrackingStored(stored);
         setProgress(stored);
     });
 

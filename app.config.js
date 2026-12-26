@@ -165,10 +165,10 @@ export default ({ config }) => ({
             // and tawaf laps are counted with the screen off (modules/tawaf-tracker)
             UIBackgroundModes: ["audio", "location"],
             // English texts are in src/locales/native/en.json (see `locales` below)
-            NSLocationWhenInUseUsageDescription: "Bulunduğun yerin namaz vakitlerini, kıble yönünü ve yakındaki cami ve şadırvanları göstermek, tavafta şavtları saymak için konumun kullanılır.",
-            NSLocationAlwaysAndWhenInUseUsageDescription: "Bulunduğun yerin namaz vakitlerini, kıble yönünü ve yakındaki cami ve şadırvanları göstermek, tavafta şavtları saymak için konumun kullanılır.",
+            NSLocationWhenInUseUsageDescription: "Bulunduğun yerin namaz vakitlerini, kıble yönünü ve yakındaki cami ve şadırvanları göstermek, tavaf ve sa'yde şavtları saymak için konumun kullanılır.",
+            NSLocationAlwaysAndWhenInUseUsageDescription: "Bulunduğun yerin namaz vakitlerini, kıble yönünü ve yakındaki cami ve şadırvanları göstermek, tavaf ve sa'yde şavtları saymak için konumun kullanılır.",
             NSMicrophoneUsageDescription: "Okuduğun ayeti tanımak ve zikirleri sesle saymak için mikrofon kullanılır.",
-            NSMotionUsageDescription: "Hata bildirmek için telefonu sallamayı algılamak ve tavafta şavtları saymak için hareket sensörü kullanılır.",
+            NSMotionUsageDescription: "Hata bildirmek için telefonu sallamayı algılamak ve tavaf ve sa'yde şavtları saymak için hareket sensörü kullanılır.",
             NSPhotoLibraryAddUsageDescription: "Paylaştığın ayet görsellerini fotoğraflarına kaydetmek için kullanılır.",
         },
         // Required-reason APIs used by React Native, AsyncStorage and the Expo modules

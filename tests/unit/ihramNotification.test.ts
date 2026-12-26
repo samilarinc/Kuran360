@@ -23,9 +23,9 @@ jest.mock('@/i18n', () => ({
     default: { t: (key: string, values?: { step?: string }) => (values?.step ? `${key}(${values.step})` : key), on: jest.fn(), off: jest.fn() },
 }));
 jest.mock('@/services/prayerTimes', () => ({ requestNotificationPermission: () => mockPermission() }));
-jest.mock('@/services/tawafTracking', () => ({
-    getTawafTracking: () => mockTracking,
-    subscribeTawafTracking: (listener: () => void) => { mockTrackingListeners.add(listener); return () => mockTrackingListeners.delete(listener); },
+jest.mock('@/services/lapTracking', () => ({
+    getLapTracking: () => mockTracking,
+    subscribeLapTracking: (listener: () => void) => { mockTrackingListeners.add(listener); return () => mockTrackingListeners.delete(listener); },
 }));
 jest.mock('../../modules/ihram-notification', () => mockModule);
 
@@ -96,6 +96,15 @@ describe('the ihram notification', () => {
         await change({ tawafTracking: false });
         expect(mockNative.pause).toHaveBeenCalledTimes(1);
         expect(lastText()).toBe(step('prayer'));
+    });
+
+    it('gives way to the sa\'y counter too', async () => {
+        const { change } = await start({ talbiyahDone: true, tawafCount: 7, prayerDone: true });
+        mockNative.show.mockClear();
+        await change({ sayTracking: true });
+        await change({ sayCount: 3 });
+        expect(mockNative.pause).toHaveBeenCalledTimes(1);
+        expect(mockNative.show).not.toHaveBeenCalled();
     });
 
     it('is not held back by a counter the app was closed under', async () => {

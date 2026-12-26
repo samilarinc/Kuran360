@@ -55,7 +55,7 @@ export const WalkRecorder: React.FC = () => {
                 <>
                     <AppButton title={t('walkRecorder.start.tawaf')} onPress={() => start('tawaf')} />
                     <AppButton title={t('walkRecorder.start.say')} style={common.mtSm} onPress={() => start('say')} />
-                    {denied && <Text style={[common.text, common.textCenter, common.mtSm]}>{t('tawafTracking.errors.denied')}</Text>}
+                    {denied && <Text style={[common.text, common.textCenter, common.mtSm]}>{t('lapTracking.errors.denied')}</Text>}
                     {recording.files.slice(0, 5).map(path => (
                         <AppButton
                             key={path}

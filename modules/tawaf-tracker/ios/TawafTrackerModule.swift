@@ -1,7 +1,7 @@
 import CoreLocation
 import ExpoModulesCore
 
-/// Feeds src/services/tawafTracking.ts, where the laps are counted (see index.ts).
+/// Feeds src/services/lapTracking.ts, where the laps are counted (see index.ts).
 public class TawafTrackerModule: Module {
   private lazy var tracker = TawafTracker { [weak self] event, data in
     self?.sendEvent(event, data)

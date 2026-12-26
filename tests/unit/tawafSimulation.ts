@@ -34,6 +34,8 @@ export interface Walk {
     pauseFidgeting?: boolean;
     /** Chance per second that the phone is taken out and turned by up to 180°. */
     fiddling?: number;
+    /** Chance per second that the walker, or the phone, turns right round within 4 seconds. */
+    circling?: number;
     seed: number;
     options?: TawafTrackerOptions;
 }
@@ -48,7 +50,7 @@ export const placeAt = (radius: number, angle: number, east = 0, north = 0) => {
 };
 
 /** Walks around the Kaaba one second at a time; returns where (in true laps) each lap was reported. */
-export const simulate = ({ radius, accuracy, laps = 7, from = -10, speed = 1, gyro = true, steps = true, gap, error = accuracy * 0.7, errorSeconds = 33, pauses = [], pauseLocations = true, pauseFidgeting = false, fiddling = 0, seed, options }: Walk) => {
+export const simulate = ({ radius, accuracy, laps = 7, from = -10, speed = 1, gyro = true, steps = true, gap, error = accuracy * 0.7, errorSeconds = 33, pauses = [], pauseLocations = true, pauseFidgeting = false, fiddling = 0, circling = 0, seed, options }: Walk) => {
     const random = randomFrom(seed);
     const normal = () => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
     const tracker = new TawafTracker(options);
@@ -61,9 +63,11 @@ export const simulate = ({ radius, accuracy, laps = 7, from = -10, speed = 1, gy
     let pausesDone = 0;
     let pauseLeft = 0;
     let wobble = 0;
+    let circleLeft = 0;
+    let circleTurn = 0;
     let time = 0;
     // Past the line, on to the Station of Ibrahim
-    for (; angle < laps * 360 + 60; time += 1000) {
+    for (; angle < laps * 360 + 90; time += 1000) {
         const pause = pauses[pausesDone];
         const paused = !!pause && angle >= pause[0] * 360;
         if (paused) {
@@ -80,7 +84,15 @@ export const simulate = ({ radius, accuracy, laps = 7, from = -10, speed = 1, gy
         const handle = (result: TawafLap | null) => { if (result) reported.push({ ...result, at: lap, paused }); };
         if (gyro) {
             const nextWobble = wobble * 0.8 + normal() * 6;
-            const turned = fiddling > random() ? (random() - 0.5) * 360 : 0;
+            let turned = fiddling > random() ? (random() - 0.5) * 360 : 0;
+            if (circling && !circleLeft && circling > random()) {
+                circleLeft = 4;
+                circleTurn = random() < 0.5 ? 90 : -90;
+            }
+            if (circleLeft) {
+                circleLeft--;
+                turned += circleTurn;
+            }
             const fidgeting = paused && pauseFidgeting;
             const stepsTaken = paused ? Number(fidgeting && random() < 0.5) : steps && pace > 0.2 ? 2 : 0;
             handle(tracker.addMotion(time, moved + nextWobble - wobble + turned + (fidgeting ? normal() * 10 : 0), stepsTaken, 1));

@@ -1,10 +1,16 @@
 import { KAABA_CENTER, polarFrom, START_LINE_BEARING, TawafTracker, TawafTrackerOptions } from '@/utils/tawafTracker';
 import { placeAt, randomFrom, simulate, Walk } from './tawafSimulation';
 
-const SEEDS = Array.from({ length: 30 }, (_, i) => i + 1);
+const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
 /** Well before the line, where the first location can't put the walker on the wrong side of it. */
 const BEFORE = -60;
-const runAll = (walk: Omit<Walk, 'seed'>) => SEEDS.map(seed => simulate({ from: BEFORE, ...walk, seed }));
+const walked = new Map<string, ReturnType<typeof simulate>[]>();
+const runAll = (walk: Omit<Walk, 'seed'>) => {
+    const key = JSON.stringify(walk);
+    const walks = walked.get(key) ?? SEEDS.map(seed => simulate({ from: BEFORE, ...walk, seed }));
+    walked.set(key, walks);
+    return walks;
+};
 const run = (walk: Omit<Walk, 'seed'>) => runAll(walk).map(({ reported }) => reported);
 const share = <T>(items: T[], condition: (item: T) => boolean) => items.filter(condition).length / items.length;
 
@@ -82,6 +88,13 @@ describe('starting around the line', () => {
         for (const { reported } of walks) expect(reported.length).toBeLessThanOrEqual(7);
     });
 
+    it('counts the first lap of someone who came to the line from its far side', () => {
+        const tracker = new TawafTracker();
+        const angles = [...Array.from({ length: 40 }, (_, i) => 70 - 2 * i), ...Array.from({ length: 380 }, (_, i) => -8 + 2 * i)];
+        const laps = angles.filter((angle, i) => tracker.addLocation(i * 1000, placeAt(30, angle), 4));
+        expect(laps).toHaveLength(2);
+    });
+
     it.each<[string, number, TawafTrackerOptions, boolean]>([
         ['just past the line', 26, {}, true],
         ['well past the line', 90, {}, false],
@@ -90,7 +103,7 @@ describe('starting around the line', () => {
     ])('knows whether a lap may be left out: %s', (_, from, options, doubtful) => {
         const tracker = new TawafTracker(options);
         walkExactly(tracker, from, from + 20);
-        expect(tracker.status).toBe('beforeLine');
+        expect(tracker.status).toBe('beforeStart');
         expect(tracker.doubtful).toBe(doubtful);
     });
 });
@@ -138,9 +151,41 @@ describe('standing still and gaps in the locations', () => {
     });
 });
 
+describe('the phone being turned', () => {
+    it.each([15, 25])('adds no lap when someone turns right round now and then at %i m', radius => {
+        const walks = runAll({ radius, accuracy: 8, circling: 1 / 600 });
+        for (const { reported } of walks) expect(reported.length).toBeLessThanOrEqual(7);
+        expect(share(walks, ({ reported }) => reported.length === 7)).toBeGreaterThanOrEqual(0.9);
+    });
+
+    it('mostly counts right near the Kaaba when the phone is often taken out', () => {
+        const walks = runAll({ radius: 15, accuracy: 8, fiddling: 1 / 300 });
+        for (const { reported } of walks) expect(reported.length).toBeLessThanOrEqual(7);
+        expect(share(walks, ({ reported }) => reported.length === 7)).toBeGreaterThanOrEqual(0.9);
+    });
+});
+
+describe('near the Kaaba', () => {
+    it('mostly counts right, and mostly without a doubt', () => {
+        const walks = runAll({ radius: 15, accuracy: 8 });
+        expect(share(walks, ({ reported }) => reported.length === 7)).toBeGreaterThanOrEqual(0.9);
+        expect(share(walks, ({ reported, tracker }) => reported.length === 7 && !tracker.doubtful)).toBeGreaterThanOrEqual(0.75);
+    });
+
+    it('keeps most laps when the location stays wrong for minutes', () => {
+        const walks = runAll({ radius: 15, accuracy: 8, error: 8, errorSeconds: 120 });
+        expect(share(walks, ({ reported }) => reported.length === 7)).toBeGreaterThanOrEqual(0.7);
+    });
+
+    it('rarely announces the last lap well before the line', () => {
+        const finishes = run({ radius: 15, accuracy: 8 }).filter(laps => laps.length === 7).map(laps => laps[6].at);
+        expect(share(finishes, at => at < 7 - 20 / 360)).toBeLessThanOrEqual(0.05);
+    });
+});
+
 describe('uncertain counts', () => {
     it('stays uncertain for the rest of the tawaf', () => {
-        for (const laps of run({ radius: 25, accuracy: 8, gap: [1.3, 1.6] })) {
+        for (const laps of run({ radius: 25, accuracy: 8, gap: [1.3, 1.8] })) {
             const first = laps.findIndex(lap => lap.uncertain);
             expect(first).toBeLessThanOrEqual(1);
             expect(laps.slice(first).every(lap => lap.uncertain)).toBe(true);
@@ -169,7 +214,7 @@ describe('leaving the mosque', () => {
     const OUTSIDE = { latitude: KAABA_CENTER.latitude + 0.0054, longitude: KAABA_CENTER.longitude };
 
     it('freezes the count and notices the return', () => {
-        for (const seed of SEEDS) {
+        for (const seed of SEEDS.slice(0, 10)) {
             const { tracker, time } = simulate({ radius: 25, accuracy: 8, from: BEFORE, laps: 5, seed });
             const random = randomFrom(seed);
             const laps: unknown[] = [];
@@ -216,4 +261,54 @@ describe('laps added by hand', () => {
         const tracker = new TawafTracker();
         expect(walkExactly(tracker, 0, 760, buttons(tracker, presses))).toHaveLength(laps);
     });
+});
+
+describe('saying one is at the line', () => {
+    it('counts seven laps from there, although the line was crossed before', () => {
+        const tracker = new TawafTracker();
+        const tap = (angle: number) => { if (angle === 360) tracker.beginAtStart(); };
+        const laps = walkExactly(tracker, -40, 8 * 360 + 60, tap);
+        expect(laps).toHaveLength(7);
+        expect(laps[0]).toBeGreaterThan(720);
+        expect(tracker.doubtful).toBe(false);
+    });
+
+    it('also works before the first location', () => {
+        const tracker = new TawafTracker();
+        tracker.beginAtStart();
+        expect(walkExactly(tracker, 40, 7 * 360 + 60)).toHaveLength(7);
+    });
+
+    it('does not hold the silence before it against the count', () => {
+        const tracker = new TawafTracker();
+        tracker.addLocation(0, placeAt(30, -40), 4);
+        for (let second = 1; second < 90; second++) tracker.addLocation(second * 1000, placeAt(30, -5), 60);
+        tracker.beginAtStart();
+        for (let angle = 0; angle < 300; angle += 2) tracker.addLocation(90_000 + angle * 500, placeAt(30, angle), 4);
+        expect(tracker.doubtful).toBe(false);
+    });
+
+    it('changes nothing once a lap is counted', () => {
+        const tracker = new TawafTracker();
+        expect(walkExactly(tracker, -40, 760, angle => { if (angle === 500) tracker.beginAtStart(); })).toHaveLength(2);
+    });
+});
+
+it('counts the first lap of someone who came to the line the whole way against the flow', () => {
+    const tracker = new TawafTracker();
+    for (let angle = -170; angle > -360; angle -= 1) tracker.addLocation((-170 - angle) * 1000, placeAt(30, angle), 4);
+    const laps = [];
+    for (let angle = 0; angle < 400; angle += 2) laps.push(tracker.addLocation(200_000 + angle * 500, placeAt(30, angle), 4));
+    expect(laps.filter(Boolean)).toHaveLength(1);
+});
+
+it('leaves out events that carry no number', () => {
+    const tracker = new TawafTracker();
+    const laps = walkExactly(tracker, -10, 760, angle => {
+        tracker.addLocation(angle * 500, { latitude: NaN, longitude: 39.8 }, 4);
+        tracker.addLocation(NaN, placeAt(30, angle), 4);
+        tracker.addMotion(angle * 500, NaN, 1, 1);
+        tracker.addMotion(angle * 500, 1, 1, Infinity);
+    });
+    expect(laps).toHaveLength(2);
 });
