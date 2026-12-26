@@ -74,10 +74,16 @@ export const FlightDaysCard: React.FC<FlightDaysCardProps> = ({ cities, airport,
         <View style={[common.sectionCard, styles.card]}>
             <View style={styles.wishes}>
                 <SelectBox
-                    style={styles.wish}
+                    style={styles.wideWish}
                     options={cities.map(({ code, name }) => ({ value: code, label: name }))}
                     value={from}
                     onChange={code => onChangeAirport(cities.find(city => city.code === code)!)}
+                />
+                <SelectBox
+                    style={styles.wideWish}
+                    options={Object.entries(ROUTES).map(([key, { outboundTo, inboundFrom }]) => ({ value: key, label: routeLabel(outboundTo, inboundFrom) }))}
+                    value={route}
+                    onChange={setRoute}
                 />
                 <SelectBox
                     style={styles.wish}
@@ -87,17 +93,11 @@ export const FlightDaysCard: React.FC<FlightDaysCardProps> = ({ cities, airport,
                 />
                 <SelectBox
                     style={styles.wish}
-                    options={Object.entries(ROUTES).map(([key, { outboundTo, inboundFrom }]) => ({ value: key, label: routeLabel(outboundTo, inboundFrom) }))}
-                    value={route}
-                    onChange={setRoute}
-                />
-                <SelectBox
-                    style={styles.wish}
                     options={[
                         { value: ANY, label: t('flightDays.anyMonth') },
                         ...months.map(key => ({
                             value: key,
-                            label: fromIsoDate(`${key}-01`)!.toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' }),
+                            label: fromIsoDate(`${key}-01`)!.toLocaleDateString(i18n.language, { month: 'long' }),
                         })),
                     ]}
                     value={chosenMonth}
@@ -148,15 +148,21 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     card: {
         gap: SPACING.sm,
         marginBottom: SPACING.lg,
+        paddingHorizontal: SPACING.md,
     },
     wishes: {
         flexDirection: 'row',
         flexWrap: 'wrap',
         gap: SPACING.sm,
     },
-    // Two to a line, whatever the width
+    // Airport and route names are long: a line of their own on a phone
+    wideWish: {
+        flexBasis: 250,
+        flexGrow: 1,
+    },
+    // Two to a line, or one where half a line would cut the text
     wish: {
-        flexBasis: '45%',
+        flexBasis: 150,
         flexGrow: 1,
     },
     state: {
