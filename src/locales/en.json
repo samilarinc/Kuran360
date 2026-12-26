@@ -276,6 +276,40 @@
     "removeWithNoteTitle": "Remove this verse?",
     "removeWithNoteMessage": "Its note will be deleted too."
   },
+  "myVerses": {
+    "title": "My Verses",
+    "emptyTitle": "Your list is empty",
+    "emptyText": "Add the verses you are memorizing or want to read after each prayer, and find them all on one page.",
+    "addPreset": "Add well-known verses",
+    "addFromSurah": "Pick from a surah",
+    "add": "Add",
+    "presetsTitle": "Well-known verses",
+    "show": "Show:",
+    "transliteration": "Transliteration",
+    "translation": "Translation",
+    "listen": "Listen: {{name}}",
+    "stop": "Stop: {{name}}",
+    "remove": "Remove: {{name}}",
+    "addVerse": "Add to My Verses",
+    "removeVerse": "Remove from My Verses",
+    "presets": {
+      "ayetelKursi": "Ayat al-Kursi",
+      "amenerrasulu": "Amana'r-Rasul",
+      "huvallahullezi": "Huwa'llahu'lladhi",
+      "fatiha": "Surah al-Fatiha",
+      "ihlas": "Surah al-Ikhlas",
+      "felak": "Surah al-Falaq",
+      "nas": "Surah an-Nas",
+      "sehidallahu": "Shahida'llahu",
+      "kulillahumme": "Quli'llahumma",
+      "lekadCaekum": "Laqad ja'akum",
+      "salavat": "Verse of Salawat",
+      "yunus": "Dua of Yunus",
+      "rabbenaAtina": "Rabbana Atina",
+      "ibrahim": "Dua of Ibrahim",
+      "nazar": "Evil Eye Verses"
+    }
+  },
   "contextMenu": {
     "openInNewTab": "Open in new tab",
     "copyLink": "Copy link"
@@ -2435,7 +2469,8 @@
           "The mosque page is redesigned: scores, features and comments together, and a tap on a star starts the first review",
           "Umrah Step by Step lists the mosques for entering ihram, with directions",
           "The umrah checklist has download links for Uber and Careem",
-          "The umrah checklist has grown: vaccine, passport, Rawdah appointment, unscented care items and more"
+          "The umrah checklist has grown: vaccine, passport, Rawdah appointment, unscented care items and more",
+          "My Verses: keep the verses you are memorizing or read after each prayer on one page, with Ayat al-Kursi and other well-known ones ready to add; hide the transliteration and translation to read only the Arabic"
         ]
       },
       {

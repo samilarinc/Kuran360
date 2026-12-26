@@ -19,6 +19,7 @@ import { inChunks } from '@/utils/inChunks';
 import { startFastingKazaSync } from '@/services/fastingKazaSync';
 import { onSignOutFlush } from '@/services/deviceAccount';
 import { startPersonalHatimSync } from '@/services/personalHatimSync';
+import { startMyVersesSync } from '@/services/myVersesSync';
 
 type UserDataContextType = {
     bookmarks: Bookmark[];
@@ -186,9 +187,10 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
             .catch((error) => console.error('Error saving local bookmarks:', error));
     }, [localBookmarks, localBookmarksLoaded]);
 
-    // The fasting log, kaza tracker and personal hatims live in their own services; signed in, they sync with the account too
+    // The fasting log, kaza tracker, personal hatims and my verses live in their own services; signed in, they sync with the account too
     useEffect(() => startFastingKazaSync(user?.uid ?? null), [user?.uid]);
     useEffect(() => startPersonalHatimSync(user?.uid ?? null), [user?.uid]);
+    useEffect(() => startMyVersesSync(user?.uid ?? null), [user?.uid]);
 
     const setOps = useCallback((uid: string, ops: UserDataOp[]) => {
         setStored((current) => ({ uid, copy: current?.uid === uid ? current.copy : null, ops }));

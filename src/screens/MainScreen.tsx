@@ -37,7 +37,7 @@ const hasSpeech = HAS_SPEECH;
 let dataUpdatePromptShown = false;
 
 interface MainScreenProps {
-    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'UmrahProgress' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'Kandil' | 'PrayerTimes' | 'QuranPage' | 'MealReader' | 'Sadirvan' | 'MosqueReviews' | 'Siyer' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Talks', params?: any) => void;
+    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'UmrahProgress' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'Kandil' | 'PrayerTimes' | 'QuranPage' | 'MealReader' | 'Sadirvan' | 'MosqueReviews' | 'Siyer' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'MyVerses' | 'Talks', params?: any) => void;
 }
 
 export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
@@ -95,6 +95,8 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                 tile('meal-reader'),
                 tile('tafsir'),
                 tile('hatim'),
+                // Verses being memorized or read after each prayer
+                tile('my-verses'),
                 // Saved verses and their notes
                 tile('bookmarks'),
             ],
