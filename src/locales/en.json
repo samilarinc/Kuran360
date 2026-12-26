@@ -284,6 +284,9 @@
     "addFromSurah": "Pick from a surah",
     "add": "Add",
     "presetsTitle": "Well-known verses",
+    "show": "Show:",
+    "transliteration": "Transliteration",
+    "translation": "Translation",
     "listen": "Listen: {{name}}",
     "stop": "Stop: {{name}}",
     "remove": "Remove: {{name}}",
@@ -2450,7 +2453,7 @@
           "Umrah Step by Step lists the mosques for entering ihram, with directions",
           "The umrah checklist has download links for Uber and Careem",
           "The umrah checklist has grown: vaccine, passport, Rawdah appointment, unscented care items and more",
-          "My Verses: keep the verses you are memorizing or read after each prayer on one page, with Ayat al-Kursi and other well-known ones ready to add"
+          "My Verses: keep the verses you are memorizing or read after each prayer on one page, with Ayat al-Kursi and other well-known ones ready to add; hide the transliteration and translation to read only the Arabic"
         ]
       },
       {

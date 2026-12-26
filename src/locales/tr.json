@@ -281,6 +281,9 @@
     "addFromSurah": "Sureden ayet seç",
     "add": "Ekle",
     "presetsTitle": "Bilinen ayetler",
+    "show": "Göster:",
+    "transliteration": "Türkçe okunuş",
+    "translation": "Meal",
     "listen": "Dinle: {{name}}",
     "stop": "Durdur: {{name}}",
     "remove": "Kaldır: {{name}}",
@@ -2446,7 +2449,7 @@
           "Adım Adım Umre'de ihrama girilecek mescitler, yol tarifiyle birlikte",
           "Umre hazırlık listesine Uber ve Careem indirme bağlantıları eklendi",
           "Umre hazırlık listesi genişledi: aşı, pasaport, Ravza randevusu, kokusuz bakım ürünleri ve daha fazlası",
-          "Ezberlerim: ezberlediğin veya her ibadetten sonra okuduğun ayetleri tek sayfada topla; Âyetel Kürsî, Âmenerrasûlü gibi bilinenler hazır listede"
+          "Ezberlerim: ezberlediğin veya her ibadetten sonra okuduğun ayetleri tek sayfada topla; Âyetel Kürsî, Âmenerrasûlü gibi bilinenler hazır listede; istersen okunuşu ve meali gizleyip yalnızca Arapçasını oku"
         ]
       },
       {

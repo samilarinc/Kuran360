@@ -9,6 +9,13 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         // Room for the undo notice over the last row
         paddingBottom: SPACING.xl * 3,
     },
+    displayOptions: {
+        ...common.row,
+        flexWrap: 'wrap',
+        gap: SPACING.sm,
+        marginTop: SPACING.sm,
+        marginHorizontal: SPACING.md,
+    },
     // A passage's name above its verse cards, with listen and remove at the end
     passage: {
         ...common.row,

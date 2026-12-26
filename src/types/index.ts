@@ -105,6 +105,9 @@ export interface AppSettings {
   mealReaderFontSize: number;
   mealReaderPage: number; // where the reader was, per mode
   mealReaderSurah: number;
+  // Ezberlerim (My Verses): what its verse cards show under the Arabic, apart from the other screens
+  myVersesTransliteration?: boolean; // unset = showTransliteration
+  myVersesTranslation?: boolean; // unset = shown
   verseNumberStyle: 'latin' | 'arabic'; // digit style used for ayet numbers throughout the app
   tafsirSource: string; // TafsirSourceId (services/tafsir.ts) the verse's tafsir button opens
   // Prayer times

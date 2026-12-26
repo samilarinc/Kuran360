@@ -175,10 +175,14 @@ interface VerseProps {
   label?: string;
   /** false hides the bookmark, translations and tafsir buttons; the play button stays */
   showActions?: boolean;
+  /** Shows or hides the transliteration whatever the setting says */
+  showTransliteration?: boolean;
+  /** false leaves out the translations and the word translation boxes */
+  showTranslations?: boolean;
   /** Translation-only reading: just the translations, sized with the surah font size; no Arabic, transliteration, word boxes or memorization */
 }
 
-export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, surahVerseCount, showBookmarkButton = false, showMemorization = true, navigation, label, showActions = true }) => {
+export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, surahVerseCount, showBookmarkButton = false, showMemorization = true, navigation, label, showActions = true, showTransliteration, showTranslations = true }) => {
   const { settings } = useSettings();
   const { theme, common } = useTheme();
   const { t } = useTranslation();
@@ -344,13 +348,15 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
           onWordPress={setSelectedWord}
         />}
 
-        {settings.showTransliteration && verse.transliteration && (
+        {(showTransliteration ?? settings.showTransliteration) && verse.transliteration && (
           <Text style={styles.transliterationText}>{verse.transliteration}</Text>
         )}
 
-        <View style={common.gapSm}>
-          {renderTranslations()}
-        </View>
+        {showTranslations && (
+          <View style={common.gapSm}>
+            {renderTranslations()}
+          </View>
+        )}
 
         {canSave && !!saved.note && <VerseNote note={saved.note} onPress={saved.openNote} />}
         {moreOpen && (
@@ -367,7 +373,7 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
           />
         )}
 
-        {renderWordTranslations()}
+        {showTranslations && renderWordTranslations()}
         {/* Outside renderWordTranslations: the hover-translation line opens it too, with the word boxes off */}
         <WordRootModal word={selectedWord} onClose={() => setSelectedWord(null)} onSearchRoot={goToRoot} />
 

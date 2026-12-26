@@ -9,10 +9,12 @@ import { DownloadRequired } from '@/components/DownloadRequired';
 import { MyVersesPresetSheet } from '@/components/MyVersesPresetSheet';
 import { RowIconButton } from '@/components/RowIconButton';
 import { FlatList } from '@/components/Scrollable';
+import { SearchFilterPill } from '@/components/SearchFilterPill';
 import { MemorizationSelection, SurahVersePickerModal } from '@/components/SurahVersePickerModal';
 import { UndoSnackbar } from '@/components/UndoSnackbar';
 import { Verse } from '@/components/Verse';
 import { useGlobalAudio } from '@/contexts/AudioContext';
+import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { getPresetName, getRangeLabel } from '@/data/myVersesPresets';
 import { loadSurah } from '@/data/quranData';
@@ -44,6 +46,9 @@ export const MyVersesScreen: React.FC<MyVersesScreenProps> = ({ navigation, isDa
     const styles = useThemedStyles(createStyles);
     const download = useDownloadData({ isDataAvailable });
     const { audioState, toggleVerse, startRepeat, cancelRepeat, stop, repeatSession } = useGlobalAudio();
+    const { settings, updateSettings } = useSettings();
+    const showTransliteration = settings.myVersesTransliteration ?? settings.showTransliteration;
+    const showTranslation = settings.myVersesTranslation ?? true;
     const entries = useMyVerses();
 
     const [surahs, setSurahs] = useState<Record<number, VerseType[]>>({});
@@ -154,6 +159,23 @@ export const MyVersesScreen: React.FC<MyVersesScreenProps> = ({ navigation, isDa
         </View>
     );
 
+    // Someone reading from memory may want only the Arabic; the other screens keep their own settings
+    const displayOptions = (
+        <View style={styles.displayOptions}>
+            <Text style={common.smallText}>{t('myVerses.show')}</Text>
+            <SearchFilterPill
+                label={t('myVerses.transliteration')}
+                selected={showTransliteration}
+                onPress={() => updateSettings({ myVersesTransliteration: !showTransliteration })}
+            />
+            <SearchFilterPill
+                label={t('myVerses.translation')}
+                selected={showTranslation}
+                onPress={() => updateSettings({ myVersesTranslation: !showTranslation })}
+            />
+        </View>
+    );
+
     const renderContent = () => {
         if (!isDataAvailable) {
             return (
@@ -188,6 +210,7 @@ export const MyVersesScreen: React.FC<MyVersesScreenProps> = ({ navigation, isDa
                 contentContainerStyle={styles.list}
                 initialNumToRender={8}
                 windowSize={7}
+                ListHeaderComponent={displayOptions}
                 ListFooterComponent={addButtons}
                 renderItem={({ item }) => (item.kind === 'passage' ? renderPassage(item.entry, item.open) : (
                     <Verse
@@ -195,6 +218,8 @@ export const MyVersesScreen: React.FC<MyVersesScreenProps> = ({ navigation, isDa
                         isPlaying={audioState.isPlaying && audioState.currentVerse?.id === item.verse.id}
                         onPlayPress={toggleVerse}
                         navigation={navigation}
+                        showTransliteration={showTransliteration}
+                        showTranslations={showTranslation}
                         label={t('quranDuas.verseLabel', { surah: getSurahNameByNumber(t, item.verse.surahNumber), verse: item.verse.number })}
                     />
                 ))}
