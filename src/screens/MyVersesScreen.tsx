@@ -34,7 +34,7 @@ export const MyVersesScreen: React.FC<{ navigation: any }> = ({ navigation }) =>
                 activeOpacity={0.6}
                 {...screenLinkProps}
             >
-                <Text style={[common.textStrong, common.flex1]} numberOfLines={2}>{name ?? reference}</Text>
+                <Text style={styles.name} numberOfLines={2}>{name ?? reference}</Text>
                 {!!name && <Text style={common.smallText}>{reference}</Text>}
             </TouchableOpacity>
         );

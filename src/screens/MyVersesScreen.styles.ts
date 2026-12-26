@@ -16,6 +16,12 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         paddingHorizontal: SPACING.xs,
         gap: SPACING.md,
     },
+    // Tall enough for the circumflex over a capital, which a clipped text (numberOfLines) would cut
+    name: {
+        ...common.textStrong,
+        flex: 1,
+        lineHeight: FONT_SIZES.medium * 1.5,
+    },
     addRow: {
         ...common.textStrong,
         color: theme.iconPrimary,

@@ -10,7 +10,9 @@ test('my verses: read a ready passage, add, name and remove one of my own', asyn
     await shown('Ezberlerim').click();
     await expect(page).toHaveURL(/\/my-verses$/);
     await expect(shown('Aşr-ı Şerifler')).toBeVisible();
-    await page.screenshot({ path: test.info().outputPath('empty.png'), fullPage: true });
+    await page.screenshot({ path: test.info().outputPath('list.png') });
+    await shown('İlk Bölümünü Ekle').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: test.info().outputPath('empty.png') });
 
     await shown('Âmenerrasûlü').click();
     await expect(page).toHaveURL(/\/my-verses\/2\/285-286$/);
@@ -39,7 +41,7 @@ test('my verses: read a ready passage, add, name and remove one of my own', asyn
     await shown('İlk Bölümünü Ekle').click();
     await shown('Ayetleri Seç').click();
     await page.getByPlaceholder('Sure adı veya numarası').fill('kevser');
-    await page.getByText('3 ayet', { exact: true }).click();
+    await shown('Kevser').click();
     await shown('Bütün sure').click();
     await shown('Seç').click();
     await expect(shown('Kevser 1-3')).toBeVisible();
