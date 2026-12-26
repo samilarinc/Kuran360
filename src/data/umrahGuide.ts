@@ -56,7 +56,7 @@ export const UMRAH_TOPICS: { id: string; Icon: LucideIcon }[] = [
     { id: 'women', Icon: HeartPulse },
     // 25, 26; Hac İlmihali pp. 53-54, 198
     { id: 'ihramPlaces', Icon: MapPin },
-    // 26, 131, 175
+    // 26, 75, 131, 175; Hac İlmihali pp. 66-70, 197; Diyanet İlmihal I p. 544; Shafi'i: Nihâyetü'l-muhtâc 3/258, 3/315-316
     { id: 'after', Icon: BookOpenText },
     // 187, 188
     { id: 'medina', Icon: Landmark },

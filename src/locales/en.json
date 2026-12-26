@@ -646,7 +646,8 @@
             "text": "Raise your hands towards the Black Stone and greet it with \"Bismillahi Allahu akbar\". Do not hurt anyone to kiss it in a crowd: not touching it takes nothing from your tawaf."
           },
           {
-            "text": "Walk with the Kaaba on your left and pass outside the Hijr (Hatim, the half-circle wall). If you cut through it, do that round again."
+            "hanafi": "Walk with the Kaaba on your left and pass outside the Hijr (Hatim, the half-circle wall). If you cut through it, do that round again. If you go home without repeating it, a dam is due.",
+            "shafii": "Walk with the Kaaba on your left and pass outside the Hijr (Hatim, the half-circle wall). If you cut through it, do that round again. Until you repeat it, the tawaf is not complete."
           },
           {
             "text": "From the Black Stone back to the Black Stone is one round. Do seven, greeting the stone each time you reach its line."
@@ -695,7 +696,7 @@
             "text": "Safa to Marwah is one length, and Marwah back to Safa is the second. The seventh ends at Marwah."
           },
           {
-            "text": "Men walk fast between the two green lights (harwala). Women walk normally all the way."
+            "text": "Men walk fast between the two green lights on every length (harwala). There is no penalty if you cannot. Women walk normally all the way."
           },
           {
             "hanafi": "Having wudu is a sunnah. The shoulder stays covered in sa'y.",
@@ -725,7 +726,8 @@
             "shafii": "Women cut at least three hairs."
           },
           {
-            "text": "Shaving the beard does not end ihram: hair from the head must be cut."
+            "hanafi": "If you have no hair, pass the razor over your head: it is wajib. Shaving the beard does not end ihram.",
+            "shafii": "If you have no hair, passing the razor over your head is recommended. Shaving the beard does not end ihram."
           },
           {
             "text": "Once you have finished the tawaf and sa'y you may cut your own hair or each other's."
@@ -889,11 +891,13 @@
         "points": [
           {
             "title": "Another umrah",
-            "text": "Go outside the Haram boundary, best known at Tan'im (the Mosque of Aisha), and enter ihram there. You do not need to go back to the miqat."
+            "hanafi": "Repeating umrah is rewarded, and you can do one more before you leave. Go outside the Haram boundary, best known at Tan'im (the Mosque of Aisha), and enter ihram there. You do not need to go back to the miqat. Umrah is prohibitively disliked (tahriman makruh) from the morning of Arafah until the evening of the fourth day of Eid al-Adha.",
+            "shafii": "Repeating umrah is rewarded, and you can do one more before you leave. Go outside the Haram boundary, best known at Tan'im (the Mosque of Aisha), and enter ihram there. You do not need to go back to the miqat."
           },
           {
             "title": "Umrah or tawaf?",
-            "text": "In the days you have left, voluntary tawaf is better than another umrah. It needs no ihram, but it does need wudu and the tawaf prayer afterwards."
+            "hanafi": "In the days you have left, it is fitting to prefer voluntary tawaf over another umrah. Voluntary tawaf needs no ihram, but it does need wudu and the tawaf prayer afterwards.",
+            "shafii": "Repeating umrah is better than voluntary tawaf that takes the same time. Voluntary tawaf needs no ihram, but it does need wudu and the tawaf prayer afterwards."
           },
           {
             "title": "Shortening prayers",
@@ -901,8 +905,9 @@
             "shafii": "If you stay less than four days, not counting the days you arrive and leave, you are a traveller. Behind an imam you pray in full."
           },
           {
-            "title": "When leaving Makkah",
-            "text": "The farewell tawaf is one of the wajib acts of hajj and isn't counted among the requirements of umrah. If you like, you can do a voluntary tawaf before you leave. You don't need ihram for it."
+            "title": "When leaving Mecca",
+            "hanafi": "Those who came for umrah do not owe a farewell tawaf. If you like, you can do a voluntary tawaf before you leave, with no need for ihram.",
+            "shafii": "The farewell tawaf is wajib, and a dam is due if you leave it out. Do it last and then set off: the umrah tawaf does not replace it. Women who are menstruating are excused."
           }
         ]
       },

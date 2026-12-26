@@ -642,7 +642,8 @@
             "text": "Ellerinizi Hacerülesved'e doğru kaldırıp \"Bismillâhi Allâhü ekber\" diyerek selamlayın. Kalabalıkta öpmek için kimseye eziyet etmeyin, dokunamamak tavafı eksiltmez."
           },
           {
-            "text": "Kâbe'yi solunuza alıp dönün. Hicr'in (Hatîm, yarım ay şeklindeki duvar) dışından geçin. İçinden geçerseniz o şavtı yeniden yapın."
+            "hanafi": "Kâbe'yi solunuza alıp dönün. Hicr'in (Hatîm, yarım ay şeklindeki duvar) dışından geçin. İçinden geçerseniz o şavtı yeniden yapın. Yenilemeden dönerseniz dem gerekir.",
+            "shafii": "Kâbe'yi solunuza alıp dönün. Hicr'in (Hatîm, yarım ay şeklindeki duvar) dışından geçin. İçinden geçerseniz o şavtı yeniden yapın. Yenilemezseniz tavaf tamamlanmış olmaz."
           },
           {
             "text": "Hacerülesved'den başlayıp yine oraya varmak bir şavttır. Yedi şavt yapın, her hizaya gelişte yeniden selamlayın."
@@ -691,7 +692,7 @@
             "text": "Safa'dan Merve'ye gidiş bir şavt, Merve'den Safa'ya dönüş ikinci şavttır. Yedi şavt Merve'de biter."
           },
           {
-            "text": "Erkekler iki yeşil ışık arasında çabuk ve canlı yürür (hervele). Kadınlar hep normal yürür."
+            "text": "Erkekler her şavtta iki yeşil ışık arasında çabuk ve canlı yürür (hervele). Yapamazsanız ceza gerekmez. Kadınlar hep normal yürür."
           },
           {
             "hanafi": "Abdestli olmak sünnettir. Sa'yde omuz örtülü olur.",
@@ -721,7 +722,8 @@
             "shafii": "Kadınlar saçlarından en az üç tel keser."
           },
           {
-            "text": "Sakal tıraşı ihramdan çıkarmaz, saçtan kesmek gerekir."
+            "hanafi": "Saçınız yoksa usturayı başınızda gezdirin, vaciptir. Sakal tıraşı ihramdan çıkarmaz.",
+            "shafii": "Saçınız yoksa usturayı başınızda gezdirmek müstehaptır. Sakal tıraşı ihramdan çıkarmaz."
           },
           {
             "text": "Tavaf ve sa'yi bitirdiyseniz kendi saçınızı kesebilir, birbirinizi tıraş edebilirsiniz."
@@ -747,7 +749,7 @@
           },
           {
             "title": "Saç, sakal ve vücut tıraşı",
-            "hanafi": "Saçın veya sakalın dörtte birinden fazlasında dem, azında sadaka gerekir. Kendiliğinden dökülen saç için bir şey gerekmez.",
+            "hanafi": "Saçın veya sakalın dörtte birinde ve fazlasında dem, daha azında sadaka gerekir. Kendiliğinden dökülen saç için bir şey gerekmez.",
             "shafii": "Üç kıl ve fazlasında dem, üç gün oruç veya altı fakire sadakadan biri gerekir. Kendiliğinden dökülen saç için bir şey gerekmez."
           },
           {
@@ -885,11 +887,13 @@
         "points": [
           {
             "title": "Yeniden umre",
-            "text": "Harem sınırının dışına, en bilineni Ten'îm'e (Hz. Âişe Mescidi) çıkıp ihrama girin. Mikata dönmeniz gerekmez."
+            "hanafi": "Umreyi tekrarlamak sevaptır, ayrılmadan önce bir umre daha yapabilirsiniz. Harem sınırının dışına, en bilineni Ten'îm'e (Hz. Âişe Mescidi) çıkıp ihrama girin. Mikata dönmeniz gerekmez. Arefe sabahından bayramın dördüncü günü akşamına kadar umre yapmak tahrîmen mekruhtur.",
+            "shafii": "Umreyi tekrarlamak sevaptır, ayrılmadan önce bir umre daha yapabilirsiniz. Harem sınırının dışına, en bilineni Ten'îm'e (Hz. Âişe Mescidi) çıkıp ihrama girin. Mikata dönmeniz gerekmez."
           },
           {
             "title": "Umre mi, tavaf mı?",
-            "text": "Kalan günlerde nafile tavaf yapmak yeni umre yapmaktan daha faziletlidir. Nafile tavafta ihram gerekmez, ama abdest gerekir ve ardından tavaf namazı kılınır."
+            "hanafi": "Kalan günlerde nafile umre yerine nafile tavafı tercih etmeniz uygun olur. Nafile tavafta ihram gerekmez, ama abdest gerekir ve ardından tavaf namazı kılınır.",
+            "shafii": "Umreyi tekrarlamak, aynı sürede yapılan nafile tavaftan daha faziletlidir. Nafile tavafta ihram gerekmez, ama abdest gerekir ve ardından tavaf namazı kılınır."
           },
           {
             "title": "Namazları kısaltmak",
@@ -898,7 +902,8 @@
           },
           {
             "title": "Mekke'den ayrılırken",
-            "text": "Veda tavafı haccın vaciplerindendir, umrenin gerekleri arasında sayılmaz. İsterseniz ayrılmadan önce nafile bir tavaf yapabilirsiniz. Bunun için ihram gerekmez."
+            "hanafi": "Umre için gelenlere veda tavafı gerekmez. İsterseniz ayrılmadan önce nafile bir tavaf yapabilirsiniz, bunun için ihram gerekmez.",
+            "shafii": "Veda tavafı vaciptir, yapılmazsa dem gerekir. En son yapıp yola çıkın, umre tavafı yerine geçmez. Âdetli kadınlardan düşer."
           }
         ]
       },
