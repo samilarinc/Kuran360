@@ -38,34 +38,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         fontWeight: 'bold',
         color: theme.text,
     },
-    ihramCard: {
-        ...common.card,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: SPACING.xl,
-        marginBottom: SPACING.lg,
-        borderWidth: 2,
-        ...shadow({ opacity: 0.1, radius: 4, offset: { width: 0, height: 2 }, elevation: 3 }),
-        borderColor: theme.border,
-    },
-    ihramCardActive: {
-        backgroundColor: theme.primary,
-    },
-    ihramCardInactive: {
-        backgroundColor: theme.surface,
-    },
-    ihramText: {
-        fontSize: FONT_SIZES.xlarge,
-        fontWeight: 'bold',
-        marginLeft: SPACING.md,
-    },
-    ihramTextActive: {
-        color: theme.headerText,
-    },
-    ihramTextInactive: {
-        color: theme.text,
-    },
     duaLink: {
         marginTop: SPACING.md,
         paddingVertical: SPACING.xs,

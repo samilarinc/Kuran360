@@ -434,6 +434,48 @@
     "duasTitle": "Umrah Duas",
     "header": "Tools for Your Umrah"
   },
+  "tawafTracking": {
+    "start": "Count Automatically",
+    "stop": "Stop Counting",
+    "testHere": "Try It Here",
+    "unfinishedTitle": "Unfinished Tawaf",
+    "lastLap": "Last lap: {{time}}",
+    "newTawaf": "New Tawaf",
+    "continueFrom": "Continue ({{count}} / 7)",
+    "notificationTitle": "Counting your tawaf",
+    "count": "{{count}} / 7 laps",
+    "lapDone": "Lap {{lap}} finished",
+    "finishedTitle": "Tawaf complete",
+    "finishedText": "7 laps finished",
+    "checkCount": "The location was weak, check the count",
+    "status": {
+      "locating": "Finding your location…",
+      "far": "You aren't in the Masjid al-Haram",
+      "beforeLine": "Counting starts at the Black Stone line",
+      "walking": "Counting",
+      "weak": "Weak location"
+    },
+    "errors": {
+      "denied": "Counting laps needs the location permission",
+      "imprecise": "Turn on precise location in the settings to count laps",
+      "failed": "Couldn't get your location, try again",
+      "interrupted": "Counting was interrupted, check the count"
+    }
+  },
+  "walkRecorder": {
+    "title": "Walk Recording",
+    "start": {
+      "tawaf": "Record Tawaf",
+      "say": "Record Sa'y"
+    },
+    "recording": {
+      "tawaf": "Recording tawaf",
+      "say": "Recording sa'y"
+    },
+    "mark": "Mark Lap",
+    "stop": "Finish Recording",
+    "share": "Share: {{name}}"
+  },
   "umrahProgressScreen": {
     "safa": "Safa",
     "merve": "Marwa",
@@ -446,9 +488,76 @@
     "safaToMerve": "Safa → Marwa",
     "merveToSafa": "Marwa → Safa",
     "sayDuas": "Sa'y Duas →",
-    "inIhram": "I'm in Ihram",
-    "notInIhram": "Not in Ihram",
-    "ihramDuas": "Ihram Duas →"
+    "ihram": {
+      "enter": "I Entered Ihram",
+      "active": "You Are in Ihram",
+      "steps": {
+        "talbiyah": "Talbiyah",
+        "tawaf": "Tawaf",
+        "prayer": "Prayer and Zamzam",
+        "say": "Sa'y",
+        "haircut": "Haircut"
+      },
+      "read": "Read the Intention and Talbiyah",
+      "readingTitle": "Intention and Talbiyah",
+      "talbiyahDone": "I Said the Talbiyah",
+      "goToCounter": "Go to the Counter",
+      "prayerDone": "I Prayed and Drank Zamzam",
+      "leave": "I Cut My Hair and Left Ihram",
+      "leaveEarly": "I Left Ihram",
+      "accident": "I Did One by Mistake",
+      "missingTitle": "Missing Steps",
+      "lapsDone": "I Did All 7",
+      "discard": "Close Without Saving",
+      "unfinishedTitle": "The Counter Has an Unfinished Umrah",
+      "unfinishedCounts": "Tawaf {{tawaf}} / 7, Sa'y {{say}} / 7",
+      "startOver": "Start from Zero",
+      "keepCounts": "Keep the Count",
+      "saved": "Your umrah is saved",
+      "notSaved": "The umrah was not saved",
+      "removed": "Umrah deleted",
+      "undo": "Undo",
+      "historyTitle": "My Umrahs",
+      "remove": "Delete Umrah"
+    },
+    "prohibitions": {
+      "everyone": {
+        "title": "Everyone",
+        "items": [
+          "Cutting or plucking hair, beard or body hair",
+          "Cutting nails",
+          "Wearing perfume",
+          "Using cream, gel or hair dye for looks",
+          "Sexual intercourse",
+          "Hunting"
+        ]
+      },
+      "men": {
+        "title": "Men",
+        "items": [
+          "Wearing clothes or underwear",
+          "Wearing shoes"
+        ],
+        "hanafi": "Covering the head or face",
+        "shafii": "Covering the head"
+      },
+      "women": {
+        "title": "Women",
+        "items": [
+          "Covering the face"
+        ]
+      }
+    }
+  },
+  "ihramNotification": {
+    "channel": "Ihram",
+    "next": "Next: {{step}}",
+    "duas": "Duas",
+    "prohibitionsButton": "Prohibitions",
+    "prohibitions": {
+      "hanafi": "Forbidden: cutting hair, beard, body hair or nails, perfume, cream and dye for looks, intercourse, hunting. For men clothes, shoes, covering the head or face. For women covering the face.",
+      "shafii": "Forbidden: cutting hair, beard, body hair or nails, perfume, cream and dye for looks, intercourse, hunting. For men clothes, shoes, covering the head. For women covering the face."
+    }
   },
   "umrahDuasScreen": {
     "arabicLabel": "Arabic:",
@@ -2254,7 +2363,8 @@
           "You can rate a fountain's women's section separately",
           "You can choose how far counts as nearby in the ablution fountain finder",
           "The ablution fountain finder now shows every fountain, even without the location permission",
-          "You can search fountains and filter them by hot water, women's section, indoor, towels and rating"
+          "You can search fountains and filter them by hot water, women's section, indoor, towels and rating",
+          "In Umrah, “Where am I now?” stays with you from entering ihram to leaving it: it shows the next step and what ihram forbids, and keeps your finished umrahs with their dates"
         ]
       },
       {

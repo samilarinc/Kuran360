@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- POST_NOTIFICATIONS and RECEIVE_BOOT_COMPLETED are already declared by modules/prayer-notification -->
+  <application>
+    <!-- Shows the notification again after it was swiped away, a reboot or an update of the app -->
+    <receiver android:name="expo.modules.ihramnotification.IhramNotificationReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
+  </application>
+</manifest>

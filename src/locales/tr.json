@@ -430,6 +430,48 @@
     "duasTitle": "Umre Duaları",
     "header": "Umre İbadetiniz İçin Araçlar"
   },
+  "tawafTracking": {
+    "start": "Otomatik Say",
+    "stop": "Saymayı Durdur",
+    "testHere": "Burada Dene",
+    "unfinishedTitle": "Tavaf Yarım Kalmış",
+    "lastLap": "Son şavt: {{time}}",
+    "newTawaf": "Yeni Tavaf",
+    "continueFrom": "Devam Et ({{count}} / 7)",
+    "notificationTitle": "Tavaf sayılıyor",
+    "count": "{{count}} / 7 şavt",
+    "lapDone": "{{lap}}. şavt bitti",
+    "finishedTitle": "Tavaf tamamlandı",
+    "finishedText": "7 şavt bitti",
+    "checkCount": "Konum zayıftı, sayıyı kontrol edin",
+    "status": {
+      "locating": "Konum aranıyor…",
+      "far": "Mescid-i Haram'da değilsiniz",
+      "beforeLine": "Hacerülesved hizasında saymaya başlayacak",
+      "walking": "Sayılıyor",
+      "weak": "Konum zayıf"
+    },
+    "errors": {
+      "denied": "Şavtları saymak için konum izni gerekiyor",
+      "imprecise": "Şavtları saymak için ayarlardan tam konum iznini açın",
+      "failed": "Konum alınamadı, tekrar deneyin",
+      "interrupted": "Sayma yarıda kaldı, sayıyı kontrol edin"
+    }
+  },
+  "walkRecorder": {
+    "title": "Yürüyüş Kaydı",
+    "start": {
+      "tawaf": "Tavaf Kaydet",
+      "say": "Sa'y Kaydet"
+    },
+    "recording": {
+      "tawaf": "Tavaf kaydediliyor",
+      "say": "Sa'y kaydediliyor"
+    },
+    "mark": "Şavtı İşaretle",
+    "stop": "Kaydı Bitir",
+    "share": "Paylaş: {{name}}"
+  },
   "umrahProgressScreen": {
     "safa": "Safa",
     "merve": "Merve",
@@ -442,9 +484,76 @@
     "safaToMerve": "Safa → Merve",
     "merveToSafa": "Merve → Safa",
     "sayDuas": "Sa'y Duaları →",
-    "inIhram": "İhramdayım",
-    "notInIhram": "İhramda Değilim",
-    "ihramDuas": "İhram Duaları →"
+    "ihram": {
+      "enter": "İhrama Girdim",
+      "active": "İhramdasın",
+      "steps": {
+        "talbiyah": "Telbiye",
+        "tawaf": "Tavaf",
+        "prayer": "Namaz ve Zemzem",
+        "say": "Sa'y",
+        "haircut": "Tıraş"
+      },
+      "read": "Niyet ve Telbiyeyi Oku",
+      "readingTitle": "Niyet ve Telbiye",
+      "talbiyahDone": "Telbiye Getirdim",
+      "goToCounter": "Sayaca Git",
+      "prayerDone": "Namazı Kıldım, Zemzem İçtim",
+      "leave": "Tıraş Oldum, İhramdan Çıktım",
+      "leaveEarly": "İhramdan Çıktım",
+      "accident": "Yanlışlıkla Yaptım",
+      "missingTitle": "Eksik Adımlar",
+      "lapsDone": "7 Şavtı Yaptım",
+      "discard": "Kaydetmeden Kapat",
+      "unfinishedTitle": "Sayaçta Yarım Kalmış Umre Var",
+      "unfinishedCounts": "Tavaf {{tawaf}} / 7, Sa'y {{say}} / 7",
+      "startOver": "Sıfırdan Başla",
+      "keepCounts": "Sayıyı Koru",
+      "saved": "Umren kaydedildi",
+      "notSaved": "Umre kaydedilmedi",
+      "removed": "Umre silindi",
+      "undo": "Geri Al",
+      "historyTitle": "Umrelerim",
+      "remove": "Umreyi Sil"
+    },
+    "prohibitions": {
+      "everyone": {
+        "title": "Herkes",
+        "items": [
+          "Saç, sakal ve vücut kıllarını kesmek veya koparmak",
+          "Tırnak kesmek",
+          "Koku sürünmek",
+          "Süslenmek için krem, jöle veya saç boyası kullanmak",
+          "Cinsel ilişki",
+          "Avlanmak"
+        ]
+      },
+      "men": {
+        "title": "Erkekler",
+        "items": [
+          "Elbise ve iç çamaşırı giymek",
+          "Ayakkabı giymek"
+        ],
+        "hanafi": "Başı veya yüzü örtmek",
+        "shafii": "Başı örtmek"
+      },
+      "women": {
+        "title": "Kadınlar",
+        "items": [
+          "Yüzü örtmek"
+        ]
+      }
+    }
+  },
+  "ihramNotification": {
+    "channel": "İhram",
+    "next": "Sırada: {{step}}",
+    "duas": "Dualar",
+    "prohibitionsButton": "Yasaklar",
+    "prohibitions": {
+      "hanafi": "Yasak: saç, sakal, kıl ve tırnak kesmek, koku, süslenmek için krem ve boya, cinsel ilişki, avlanmak. Erkeklere elbise, ayakkabı, başı veya yüzü örtmek. Kadınlara yüzü örtmek.",
+      "shafii": "Yasak: saç, sakal, kıl ve tırnak kesmek, koku, süslenmek için krem ve boya, cinsel ilişki, avlanmak. Erkeklere elbise, ayakkabı, başı örtmek. Kadınlara yüzü örtmek."
+    }
   },
   "umrahDuasScreen": {
     "arabicLabel": "Arapça:",
@@ -2250,7 +2359,8 @@
           "Şadırvanların kadınlar bölümüne ayrı puan verebilirsin",
           "Şadırvan Bul'da yakın sayılacak mesafeyi kendin seçebilirsin",
           "Şadırvan Bul'da artık bütün şadırvanlar görünüyor, konum izni vermeden de bakabilirsin",
-          "Şadırvanları arayabilir, sıcak su, kadınlar bölümü, kapalı alan, havlu ve puana göre süzebilirsin"
+          "Şadırvanları arayabilir, sıcak su, kadınlar bölümü, kapalı alan, havlu ve puana göre süzebilirsin",
+          "Umrede “Şu an neredeyim?” ihrama girişten çıkışa yanında: sıradaki adımı ve ihram yasaklarını gösteriyor, biten umrelerini tarihiyle saklıyor"
         ]
       },
       {

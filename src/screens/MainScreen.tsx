@@ -28,6 +28,7 @@ import { screenLinkProps } from '@/navigation/webLinks';
 import { ThreeMonthsCard } from '@/components/ThreeMonthsCard';
 import { FastQuestionCard } from '@/components/FastQuestionCard';
 import { DailySiyerCard } from '@/components/DailySiyerCard';
+import { IhramHomeCard } from '@/components/IhramHomeCard';
 import { UpdateReadyBanner } from '@/components/UpdateReadyBanner';
 
 const hasSpeech = HAS_SPEECH;
@@ -36,7 +37,7 @@ const hasSpeech = HAS_SPEECH;
 let dataUpdatePromptShown = false;
 
 interface MainScreenProps {
-    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'Kandil' | 'PrayerTimes' | 'QuranPage' | 'MealReader' | 'Sadirvan' | 'MosqueReviews' | 'Siyer' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Talks', params?: any) => void;
+    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'UmrahProgress' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'Kandil' | 'PrayerTimes' | 'QuranPage' | 'MealReader' | 'Sadirvan' | 'MosqueReviews' | 'Siyer' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'Talks', params?: any) => void;
 }
 
 export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
@@ -171,6 +172,8 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                     </View>
                     <ChevronRight size={22} color={theme.featuredIcon} strokeWidth={2.5} />
                 </TouchableOpacity>
+
+                <IhramHomeCard onPress={() => onNavigate('UmrahProgress')} />
 
                 {/* The three holy months, only in their season */}
                 <ThreeMonthsCard onPress={() => onNavigate('ThreeMonths')} onSendCard={kandilId => onNavigate('Kandil', { kandilId })} />

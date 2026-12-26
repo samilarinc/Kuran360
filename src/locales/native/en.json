@@ -1,10 +1,10 @@
 {
   "ios": {
     "CFBundleDisplayName": "Kuran360",
-    "NSLocationWhenInUseUsageDescription": "Your location is used to show prayer times, the qibla direction and nearby mosques and ablution fountains.",
-    "NSLocationAlwaysAndWhenInUseUsageDescription": "Your location is used to show prayer times, the qibla direction and nearby mosques and ablution fountains.",
+    "NSLocationWhenInUseUsageDescription": "Your location is used to show prayer times, the qibla direction and nearby mosques and ablution fountains, and to count tawaf laps.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Your location is used to show prayer times, the qibla direction and nearby mosques and ablution fountains, and to count tawaf laps.",
     "NSMicrophoneUsageDescription": "The microphone is used to recognize the verse you recite and to count dhikr by voice.",
-    "NSMotionUsageDescription": "Motion data is used to detect a shake so you can report a bug.",
+    "NSMotionUsageDescription": "Motion data is used to detect a shake so you can report a bug, and to count tawaf laps.",
     "NSPhotoLibraryAddUsageDescription": "Used to save the verse images you share to your photos."
   }
 }

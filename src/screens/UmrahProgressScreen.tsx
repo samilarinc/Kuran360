@@ -1,90 +1,98 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, useWindowDimensions } from 'react-native';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Alert, View, Text, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { LocateFixed, Square } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
+import { IhramCard } from '@/components/IhramCard';
 import { TawafDiagram } from '@/components/TawafDiagram';
 import { SayDiagram } from '@/components/SayDiagram';
+import { UmrahHistory } from '@/components/UmrahHistory';
+import { UndoSnackbar } from '@/components/UndoSnackbar';
+import { WalkRecorder } from '@/components/WalkRecorder';
+import { isAdminUid } from '@/constants/admin';
+import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useUmrahProgress } from '@/hooks/useUmrahProgress';
+import { LAPS } from '@/utils/tawafTracker';
+import { LapCounter, removeUmrah } from '@/utils/umrahSteps';
+import { EMPTY_PROGRESS, loadUmrahProgress, UmrahProgress, updateUmrahProgress } from '@/services/umrahProgress';
+import {
+    canTestTawafTracking,
+    checkInterruptedTracking,
+    getTawafTracking,
+    isTawafTrackingSupported,
+    noteLapAddedByHand,
+    noteLapRemovedByHand,
+    startTawafTracking,
+    stopTawafTracking,
+    subscribeTawafTracking,
+} from '@/services/tawafTracking';
 import { createStyles } from './UmrahProgressScreen.styles';
 
 interface UmrahProgressScreenProps {
     onNavigate: () => void;
     navigation?: any; // Optional for navigation to duas screen
+    params?: { showProhibitions?: boolean };
 }
 
-interface UmrahState {
-    tawafCount: number;
-    sayCount: number;
-    isIhram: boolean;
-}
+export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavigate, navigation, params }) => {
+    const { theme, common } = useTheme();
+    const { t, i18n } = useTranslation();
+    const { realUser } = useAuth();
+    const canRecordWalks = canTestTawafTracking || isAdminUid(realUser?.uid);
+    // Also follows the laps the tawaf counter adds
+    const stored = useUmrahProgress();
+    const progress = stored ?? EMPTY_PROGRESS;
+    const [undo, setUndo] = useState<{ id: number; message: string; restore: (current: UmrahProgress) => UmrahProgress } | null>(null);
+    const scroll = useRef<ScrollView>(null);
+    const counterY = useRef<Record<LapCounter, number>>({ tawaf: 0, say: 0 });
+    const tracking = useSyncExternalStore(subscribeTawafTracking, getTawafTracking, getTawafTracking);
 
-const STORAGE_KEY = '@umrah_progress';
+    useEffect(() => { checkInterruptedTracking(); }, []);
 
-export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavigate, navigation }) => {
-    const { common } = useTheme();
-    const { t } = useTranslation();
-    const [progress, setProgress] = useState<UmrahState>({
-        tawafCount: 0,
-        sayCount: 0,
-        isIhram: false,
-    });
+    const changeCount = (key: 'tawafCount' | 'sayCount', by: 1 | -1) =>
+        updateUmrahProgress(current => ({ ...current, [key]: Math.max(0, Math.min(LAPS, current[key] + by)) }));
 
-    // Load progress from storage
-    React.useEffect(() => {
-        const loadProgress = async () => {
-            try {
-                const stored = await AsyncStorage.getItem(STORAGE_KEY);
-                if (stored) {
-                    setProgress(JSON.parse(stored));
-                }
-            } catch (error) {
-                console.error('Error loading umrah progress:', error);
-            }
-        };
-        loadProgress();
-    }, []);
-
-    // Save progress to storage
-    const saveProgress = async (newProgress: UmrahState) => {
-        try {
-            await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(newProgress));
-            setProgress(newProgress);
-        } catch (error) {
-            console.error('Error saving umrah progress:', error);
-        }
+    const incrementTawaf = async () => {
+        noteLapAddedByHand();
+        const { tawafCount } = await changeCount('tawafCount', 1);
+        if (tawafCount >= LAPS) stopTawafTracking();
     };
-
-    const incrementTawaf = () => {
-        if (progress.tawafCount < 7) {
-            saveProgress({ ...progress, tawafCount: progress.tawafCount + 1 });
-        }
-    };
-
     const decrementTawaf = () => {
-        if (progress.tawafCount > 0) {
-            saveProgress({ ...progress, tawafCount: progress.tawafCount - 1 });
+        noteLapRemovedByHand();
+        return changeCount('tawafCount', -1);
+    };
+    const startTracking = async (aroundHere = false) => {
+        const { tawafCount, tawafChangedAt } = await loadUmrahProgress();
+        if (tawafCount === 0 || tawafCount >= LAPS) {
+            startTawafTracking(0, aroundHere);
+            return;
         }
+        const time = tawafChangedAt && new Date(tawafChangedAt).toLocaleString(i18n.language, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        Alert.alert(t('tawafTracking.unfinishedTitle'), time ? t('tawafTracking.lastLap', { time }) : undefined, [
+            { text: t('common.cancel'), style: 'cancel' },
+            { text: t('tawafTracking.newTawaf'), onPress: () => startTawafTracking(0, aroundHere) },
+            { text: t('tawafTracking.continueFrom', { count: tawafCount }), onPress: () => startTawafTracking(tawafCount, aroundHere) },
+        ]);
+    };
+    const incrementSay = () => changeCount('sayCount', 1);
+    const decrementSay = () => changeCount('sayCount', -1);
+    const removeFromHistory = async (finishedAt: number) => {
+        let history: UmrahProgress['history'];
+        await updateUmrahProgress(current => {
+            history = current.history;
+            return removeUmrah(current, finishedAt);
+        });
+        setUndo({ id: Date.now(), message: t('umrahProgressScreen.ihram.removed'), restore: current => ({ ...current, history }) });
     };
 
-    const incrementSay = () => {
-        if (progress.sayCount < 7) {
-            saveProgress({ ...progress, sayCount: progress.sayCount + 1 });
-        }
-    };
-
-    const decrementSay = () => {
-        if (progress.sayCount > 0) {
-            saveProgress({ ...progress, sayCount: progress.sayCount - 1 });
-        }
-    };
-
-    const toggleIhram = () => {
-        saveProgress({ ...progress, isIhram: !progress.isIhram });
-    };
+    const trackingText = tracking.error
+        ? t(tracking.error === 'far' ? 'tawafTracking.status.far' : `tawafTracking.errors.${tracking.error}`)
+        : tracking.active ? t(`tawafTracking.status.${tracking.status}`) : null;
+    const checkCount = isTawafTrackingSupported && progress.tawafUncertain && (tracking.active || progress.tawafCount > 0) && tracking.error !== 'interrupted';
 
     const styles = useThemedStyles(createStyles);
     const { width } = useWindowDimensions();
@@ -101,14 +109,25 @@ export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavi
                 showHomeButton={true}
                 onHomePress={onNavigate}
             />
-            <ScrollView style={common.contentLarge}>
+            <ScrollView ref={scroll} style={common.contentLarge}>
+                {stored && (
+                    <IhramCard
+                        progress={stored}
+                        params={params}
+                        onGoToCounter={counter => scroll.current?.scrollTo({ y: counterY.current[counter], animated: true })}
+                        onOpenGuide={topic => navigation?.navigate('UmrahGuide', { topic })}
+                        onBegin={() => setUndo(null)}
+                        onEnd={(message, before) => setUndo({ id: Date.now(), message, restore: () => ({ ...before }) })}
+                    />
+                )}
+                {canRecordWalks && <WalkRecorder />}
                 {/* Tawaf Progress */}
-                <View style={styles.progressCard}>
+                <View style={styles.progressCard} onLayout={e => { counterY.current.tawaf = e.nativeEvent.layout.y; }}>
                     <View style={[common.row, common.mbMd]}>
                         <Text style={styles.icon}>🕋</Text>
                         <Text style={[common.titleLarge, common.mb0]}>{t('umrahProgressScreen.tawaf')}</Text>
                     </View>
-                    <TawafDiagram count={progress.tawafCount} size={diagramWidth} />
+                    <TawafDiagram count={progress.tawafCount} size={diagramWidth} position={tracking.active ? tracking.position : null} />
                     <Text style={styles.progressCount}>
                         {progress.tawafCount} / 7
                     </Text>
@@ -132,6 +151,28 @@ export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavi
                             textStyle={styles.adjustButtonText}
                         />
                     </View>
+                    {isTawafTrackingSupported && (
+                        <AppButton
+                            title={t(tracking.active ? 'tawafTracking.stop' : 'tawafTracking.start')}
+                            icon={tracking.active
+                                ? <Square size={16} color={theme.primary} fill={theme.primary} />
+                                : <LocateFixed size={18} color={theme.headerText} />}
+                            onPress={() => (tracking.active ? stopTawafTracking() : startTracking())}
+                            variant={tracking.active ? 'outline' : 'primary'}
+                            style={common.mtMd}
+                        />
+                    )}
+                    {canTestTawafTracking && !tracking.active && (
+                        <AppButton
+                            title={t('tawafTracking.testHere')}
+                            onPress={() => startTracking(true)}
+                            variant="ghost"
+                            size="small"
+                            style={common.mtSm}
+                        />
+                    )}
+                    {trackingText && <Text style={[common.text, common.textCenter, common.mtSm]}>{trackingText}</Text>}
+                    {checkCount && <Text style={[common.text, common.textCenter, common.mtSm]}>{t('tawafTracking.checkCount')}</Text>}
                     {navigation && (
                         <AppButton
                             title={t('umrahProgressScreen.tawafDuas')}
@@ -144,7 +185,7 @@ export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavi
                 </View>
 
                 {/* Sa'y Progress */}
-                <View style={styles.progressCard}>
+                <View style={styles.progressCard} onLayout={e => { counterY.current.say = e.nativeEvent.layout.y; }}>
                     <View style={[common.row, common.mbMd]}>
                         <Text style={styles.icon}>🏃‍♂️</Text>
                         <Text style={[common.titleLarge, common.mb0]}>{t('umrahProgressScreen.say')}</Text>
@@ -187,32 +228,20 @@ export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavi
                     )}
                 </View>
 
-                {/* Ihram Status */}
-                <TouchableOpacity
-                    style={[
-                        styles.ihramCard,
-                        progress.isIhram ? styles.ihramCardActive : styles.ihramCardInactive,
-                    ]}
-                    onPress={toggleIhram}
-                >
-                    <Text style={styles.icon}>🌙</Text>
-                    <Text style={[
-                        styles.ihramText,
-                        progress.isIhram ? styles.ihramTextActive : styles.ihramTextInactive,
-                    ]}>
-                        {progress.isIhram ? t('umrahProgressScreen.inIhram') : t('umrahProgressScreen.notInIhram')}
-                    </Text>
-                </TouchableOpacity>
-                {navigation && (
-                    <AppButton
-                        title={t('umrahProgressScreen.ihramDuas')}
-                        onPress={() => navigation.navigate('UmrahDuas')}
-                        variant="ghost"
-                        style={styles.duaLink}
-                        textStyle={common.textAccent}
-                    />
-                )}
+                <UmrahHistory umrahs={progress.history ?? []} onRemove={removeFromHistory} />
             </ScrollView>
+            {undo && (
+                <UndoSnackbar
+                    key={undo.id}
+                    message={undo.message}
+                    actionLabel={t('umrahProgressScreen.ihram.undo')}
+                    onAction={() => {
+                        updateUmrahProgress(undo.restore);
+                        setUndo(null);
+                    }}
+                    onTimeout={() => setUndo(null)}
+                />
+            )}
         </SafeAreaView>
     );
 };

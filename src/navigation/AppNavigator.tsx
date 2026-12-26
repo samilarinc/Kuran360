@@ -119,10 +119,10 @@ export type RootStackParamList = {
   Qibla: undefined;
   Hutbe: undefined;
   UmrahMenu: undefined;
-  UmrahProgress: undefined;
+  UmrahProgress: { showProhibitions?: boolean } | undefined;
   DuaList: undefined;
   UmrahDuas: undefined;
-  UmrahGuide: undefined;
+  UmrahGuide: { topic?: 'prohibitions' | 'problems' } | undefined;
   UmrahChecklist: undefined;
   DuaRequest: { userId: string };
   HijriCalendar: undefined;
@@ -172,6 +172,8 @@ type NavigationHistoryItem = {
     duaId?: string;
     startDataUpdate?: boolean;
     reciterId?: string;
+    showProhibitions?: boolean;
+    topic?: 'prohibitions' | 'problems'; // UmrahGuide
   };
 };
 
@@ -379,6 +381,11 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
 
     if (pathname === '/umrah-progress') {
       return { screen: 'UmrahProgress' };
+    }
+
+    // The ihram notification's button
+    if (pathname === '/umrah-progress/prohibitions') {
+      return { screen: 'UmrahProgress', params: { showProhibitions: true } };
     }
 
     if (pathname === '/dua-list') {
@@ -990,13 +997,13 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
             ) : currentRoute.screen === 'UmrahMenu' ? (
               <UmrahMenuScreen navigation={navigation} />
             ) : currentRoute.screen === 'UmrahProgress' ? (
-              <UmrahProgressScreen onNavigate={() => navigation.goBack()} navigation={navigation} />
+              <UmrahProgressScreen onNavigate={() => navigation.goBack()} navigation={navigation} params={currentRoute.params} />
             ) : currentRoute.screen === 'DuaList' ? (
               <DuaListScreen onNavigate={() => navigation.goBack()} navigation={navigation} />
             ) : currentRoute.screen === 'UmrahDuas' ? (
               <UmrahDuasScreen onNavigate={() => navigation.goBack()} navigation={navigation} />
             ) : currentRoute.screen === 'UmrahGuide' ? (
-              <UmrahGuideScreen navigation={navigation} />
+              <UmrahGuideScreen navigation={navigation} params={currentRoute.params} />
             ) : currentRoute.screen === 'UmrahChecklist' ? (
               <UmrahChecklistScreen onNavigate={() => navigation.goBack()} navigation={navigation} />
             ) : currentRoute.screen === 'DuaRequest' && currentRoute.params?.userId ? (

@@ -19,13 +19,16 @@ const at = (radius: number, deg: number) => ({
 /**
  * The Kaaba from above with one ring per lap, turned so the Black Stone's corner is at the bottom right and the Hijr
  * at the top. Laps go counterclockwise, outside the Hijr; the lap being walked carries the arrows.
+ * `position` marks the walker, in degrees counterclockwise from the Black Stone line.
  */
-export const TawafDiagram: React.FC<{ count: number; size: number }> = ({ count, size }) => {
+export const TawafDiagram: React.FC<{ count: number; size: number; position?: number | null }> = ({ count, size, position = null }) => {
     const { theme } = useTheme();
     const { t } = useTranslation();
     const outer = FIRST_RING + (LAPS - 1) * RING_GAP;
     const start = at(outer + 5, START);
     const current = count < LAPS ? FIRST_RING + count * RING_GAP : null;
+
+    const walker = current !== null && position !== null ? at(current, START - position) : null;
 
     return (
         <Svg width={size} height={size} viewBox={`0 0 ${SIZE} ${SIZE}`}>
@@ -67,6 +70,7 @@ export const TawafDiagram: React.FC<{ count: number; size: number }> = ({ count,
                     {t('umrahProgressScreen.yemeniCorner')}
                 </SvgText>
             </G>
+            {walker && <Circle cx={walker.x} cy={walker.y} r={6} fill={theme.primary} stroke={theme.surface} strokeWidth={2} />}
         </Svg>
     );
 };
