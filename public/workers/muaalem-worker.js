@@ -126,7 +126,7 @@ class Session {
     this.audio = new Float32Array(FRONT_PAD);
     this.firstWindow = true;
     this.mel = Array.from({ length: WARMUP_FRAMES }, () => new Float32Array(MELS));
-    this.caches = CACHE_SHAPES.map(shape => new Float32Array(shape.reduce((a, b) => a * b)));
+    this.caches = CACHE_SHAPES.map(shape => new Float32Array(shape.reduce((a, b) => a * b, 1)));
     this.cacheLength = new Int32Array(1);
     this.open = null;
   }

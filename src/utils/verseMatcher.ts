@@ -55,8 +55,8 @@ const MAX_RESULTS = 50;
 const CONFIDENT_SCORE = 0.8;
 const MAX_WEAK_RESULTS = 5;
 
-const MARKS = /[\u0610-\u061Aً-ٰٟ۔ۖ-ۭـ‌‍\s]/g;
-const DROPPED = /[اأإآٱءٔ]/g;
+const MARKS = /[\u0610-\u061Aً-ٰٟۖ-ۭ۔ـ‌‍\s]/g;
+const DROPPED = /[\u0654اأإآٱء]/g;
 
 /** Reduces Arabic text to a comparable consonant skeleton. */
 export const toSkeleton = (text: string): string =>

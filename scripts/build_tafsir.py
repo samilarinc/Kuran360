@@ -256,7 +256,7 @@ def elmalili_paragraphs(path):
     page = re.sub(r'<script.*?</script>|<style.*?</style>', '', page, flags=re.S | re.I)
     # Source line breaks fall inside paragraphs; most pages put paragraphs in <p>, a few in <div>s or split them with <br>
     page = re.sub(r'\s+', ' ', page)
-    page = re.sub(r'<(?:/p|/div|br\s*/?|p|div)(?:\s[^>]*)?>', '\n', page, flags=re.I)
+    page = re.sub(r'<(?:/p|/div|br(?:\s*/)?|p|div)(?:\s[^>]*)?>', '\n', page, flags=re.I)
     # The text starts after the site's banner "(ELMALILI MUHAMMED HAMDİ YAZIR)"
     page = page[page.find('\n', page.find('HAMDİ YAZIR')) + 1:]
     for line in html.unescape(re.sub(r'<[^>]+>', '', page)).split('\n'):
@@ -378,7 +378,7 @@ BILMEN_IZAH = re.compile(rf'^.{{0,6}}\b{_I}[Zz][Aa][Hh][\s|.\-]*$')
 # Running heads: "Cüz: 10 Süre: 9 Meâli Âlisi ve Tefsiri 71" on odd pages, "70 Kur'an-ı Kerim'in Türkçe Enfâl Süresi"
 # on even ones
 BILMEN_PAGE_SURAH = re.compile(r'C[üu]z\s*:+\s*\d+\s+\S{3,5}\s*:\s*(\d+)')
-BILMEN_HEAD = re.compile(r'(?:^\s*(C[üu]z\s*:|\d+\s+Kur.?[âa]n-?ı Kerim.?in T[üu]rk[çc]e))|(?:Meâli Âlisi ve Tefsiri\s*\d*\s*$)')
+BILMEN_HEAD = re.compile(r'(?:^\s*(C[üu]z\s*:|\d+\s+Kur.?[âa]n-?ı Kerim.?in T[üu]rk[çc]e))|(?:Meâli Âlisi ve Tefsiri\s*(?:\d+\s*)?$)')
 BILMEN_SURAH_TITLE = re.compile(r"^[-\s]*[A-ZÂÎÛÇĞİÖŞÜ' -]{2,40}S[ÜUÛ]RE(S[İI]|-[İI] CEL[İI]LES[İI])\s*$")
 # A paragraph about a verse opens with its number: "(5).", "(2:4).", "(2, 3, 4)."; the OCR reads some 1s as 0
 BILMEN_MARK = re.compile(r'^\((\d{1,3})((?:\s*[,:\-–]\s*\d{1,3})*)\)\s*[.,:]?\s*')
@@ -558,7 +558,7 @@ TEFHIM_TITLE = re.compile(r"^[A-ZÂÎÛÇĞİÖŞÜ' -]{2,30} S[UÛ]RES[İI]\s*$
 # "113 - 114" over "FELAK-NAS (MUAVEZETEYN) SURELERİ": the two last surahs share an introduction and have no own title
 TEFHIM_PAIR_TITLE = re.compile(r'^FELAK-NAS\b')
 TEFHIM_END = re.compile(r"S[UÛ]RES[İI]('?N[İI]N)?\s+SON")
-TEFHIM_COMMENTARY = re.compile(r'^AÇIKLAMA(\s*Ayet\s*no.*)?\s*$')
+TEFHIM_COMMENTARY = re.compile(r'^AÇIKLAMA(?:\s*Ayet\s*no.*(?:\n\s*)?|\s*)$')
 # A translated verse or verse range opens a line: "255 Allah...", "1-3 Hamd,2 ..."
 TEFHIM_VERSE = re.compile(r'^(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?(?:\s+|(?=\())(?=[^\d\s.])')
 TEFHIM_FOOTNOTE = re.compile(r'^(\d{1,3})\.\s+')
@@ -566,8 +566,8 @@ TEFHIM_FOOTNOTE = re.compile(r'^(\d{1,3})\.\s+')
 TEFHIM_MARK = re.compile(r'(?<=[^\s\d])(\d{1,3})(?=[\s,.;:!?)"”’\']|$)')
 TEFHIM_BASMALA = re.compile(r"^Rahman,? (ve )?Rahim olan Allah", re.I)
 # Page furniture and OCR scraps of ornaments ("e.", ".. uye.", ".. W..")
-TEFHIM_NOISE = re.compile(r'^(file:///|HARİTA\b|[.\s]*[euyg]{1,4}[.\s]*\.[.\s]*$|[.\sW]+$|[.\s]*(?:ya|ge|ye|e|Nese|sey eses|seg efes|sy efes|e\.p ej\w+)[.\s]*$)')
-TEFHIM_HEADING = re.compile(r'^(GİRİŞ\s*-?|113 - 114|FELAK-NAS|\(MUAVEZETEYN\)|SURELERİ)\s*$')
+TEFHIM_NOISE = re.compile(r'^(file:///|HARİTA\b|[.\s]*[euyg]{1,4}\s*\.[.\s]*$|[.\sW]+$|[.\s]*(?:ya|ge|ye|e|Nese|sey eses|seg efes|sy efes|e\.p ej\w+)[.\s]*$)')
+TEFHIM_HEADING = re.compile(r'^(GİRİŞ(?:\s*-)?|113 - 114|FELAK-NAS|\(MUAVEZETEYN\)|SURELERİ)\s*$')
 
 
 def download_tefhim():
@@ -732,7 +732,7 @@ YEK_FOOTNOTE = re.compile(r'^\s*(\d{1,2}\s+[A-ZÂÎÛÇĞİÖŞÜa-zâîûçğı
 # The indexes at the end of volume 5 (for 1-5) and of volume 6
 YEK_END = re.compile(r'^\s*KELİME VE KAVRAMLAR(\s+DİZİNİ)?\s*$')
 # The original printing's page numbers run through the text: "(4002)"
-YEK_PAGE_MARK = re.compile(r'\s*[(1]?\(?(\d{3,4})\)\s*')
+YEK_PAGE_MARK = re.compile(r'(?:(?<!\s)\s+)?[(1]?\(?(\d{3,4})\)\s*')
 YEK_NOTE_MARK = re.compile(r'(?<=[^\W\d_])([”"’\'.,;:!]?)[\d*¹²³]{1,2}(?=[\s,.;:)”"]|$)')
 
 
@@ -770,7 +770,7 @@ def drop_noise_runs(line):
     tokens = line.split()
     keep, run = [], []
     for token in tokens:
-        word = re.sub(r'(?:^\W+)|(?:\W+$)', '', token)
+        word = re.sub(r'(?:^\W+)|(?:(?<!\W)\W+$)', '', token)
         if not word or not re.search(r'[^\W\d_]', word) or odd_word(word):
             run.append(token)
             continue
@@ -955,7 +955,7 @@ def qul_text(text):
     text = re.sub(r'<br\s*/?>|</p>|</h\d>|</div>|</li>', '\n', text, flags=re.I)
     text = html.unescape(re.sub(r'<[^>]+>', '', text))
     text = re.sub(r'[ \t]+', ' ', text)
-    text = re.sub(r' +([.,:;!?،؛])', r'\1', text)
+    text = re.sub(r' ([.,:;!?،؛])', r'\1', text)
     # The English al-Jalalayn capitalizes long vowels inside its transliterations ("dhĀlika", "fĪhi")
     text = re.sub(r'(?<=[a-zāīūḥṣḍṭẓ])[ĀĪŪ]', lambda m: m.group(0).lower(), text)
     return re.sub(r'\n{3,}', '\n\n', clean(text))

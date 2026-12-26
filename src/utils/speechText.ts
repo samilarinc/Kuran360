@@ -6,7 +6,7 @@ export type SpeechLanguage = 'tr' | 'en' | 'ar';
 export const MAX_CHUNK_LENGTH = 200;
 
 // A sentence: up to and including its end marks and any closing quotes or brackets
-const SENTENCE = /[^.!?;…]+(?:[.!?;…]+[»”"')\]]*|$)|[.!?;…]+/g;
+const SENTENCE = /[^.!?;…]+(?:[.!?;…]+[»”"')\]]*)?|[.!?;…]+/g;
 
 const splitSentences = (paragraph: string): string[] =>
     (paragraph.match(SENTENCE) ?? []).map(s => s.trim()).filter(Boolean);

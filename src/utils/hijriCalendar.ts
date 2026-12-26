@@ -96,7 +96,7 @@ export function diyanetHijriText(date: Date) {
 export function learnMonthStarts(days: { date: Date; hicri: string }[]) {
     let learned = false;
     for (const { date, hicri } of days) {
-        const match = hicri.trim().match(/^0?1\s+(.+?)\s+(\d{4})$/);
+        const match = hicri.trim().match(/^0?1\s+(\S(?:.*\S)?)\s+(\d{4})$/);
         if (!match) continue;
         const m = DIYANET_MONTH_NAMES.indexOf(foldTurkish(match[1]).replace(/\s+/g, '')) + 1;
         if (!m) continue;

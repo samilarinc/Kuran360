@@ -58,7 +58,7 @@ PACK_FILE = 'elik-tevhit-mesaji.json'
 
 LETTERS = re.compile(r"[a-zçğıöşüâîûA-ZÇĞİÖŞÜÂÎÛ]+")
 SHORT = {'ve', 'o', 'bu', 'ki', 'de', 'da', 'mi', 'ey', 'şu', 'ne', 'ya', 'en', 'ile', 'bir', 'hz', 'bk', 'md', 'b'}
-SURAH_HEAD = re.compile(r'^[A-ZÇĞİÖŞÜÂÎÛ ]{4,}\s*S[ÛUÜ]RE\s*$')  # "İKİNCİ SÛRE"
+SURAH_HEAD = re.compile(r'^[A-ZÇĞİÖŞÜÂÎÛ ]{4,}(?:[^\S ]\s*)?S[ÛUÜ]RE\s*$')  # "İKİNCİ SÛRE"
 NUMISH = re.compile(r'^[\dıIl|!.,:;\-–—]+$')
 
 
@@ -164,8 +164,8 @@ def margin_page(job):
 def margin_range(page):
     """-> (surah, first verse, last verse) of the page's margin note; None where unread."""
     t = open(cache('margin', f'{page}.txt'), encoding='utf-8').read()
-    surah = re.search(r'(\d{1,3})\s*\.?\s*S[ûuüÛU]re', t)
-    rng = re.search(r'([A-ZÇĞİÖŞÜÂ][\w\'’ÂâÎîÛû-]+(?:\s[\w\'’-]+)?)\s+(\d{1,3})\s*(?:[-–]?\s*(\d{1,3}))?\s*\W*$', t, re.M)
+    surah = re.search(r'(\d{1,3})\s*(?:\.\s*)?S[ûuüÛU]re', t)
+    rng = re.search(r'([A-ZÇĞİÖŞÜÂ][\w\'’ÂâÎîÛû-]+(?:\s[\w\'’-]+)?)\s+(\d{1,3})(?:\s*(?:[-–]\s*)?(\d{1,3}))?\W*$', t, re.M)
     lo = int(rng.group(2)) if rng else None
     return (int(surah.group(1)) if surah else None, lo, int(rng.group(3)) if rng and rng.group(3) else lo)
 
@@ -243,7 +243,7 @@ def read_number(page, x_word, y0, y1, left):
 def to_number(s):
     """'12.' / '12-14.' / 'ı.' -> (12, None) / (12, 14) / (1, None); None when unreadable."""
     s = re.sub(r'[ıIl|]', '1', s).replace('—', '-').replace('–', '-')
-    m = re.match(r'^\s*(\d{1,3})\s*(?:-\s*(\d{1,3}))?\s*[.\-]?\s*$', s)
+    m = re.match(r'^\s*(\d{1,3})\s*(?:-\s*(\d{1,3})\s*)?(?:[.\-]\s*)?$', s)
     if not m:
         return None
     a, b = int(m.group(1)), int(m.group(2)) if m.group(2) else None
@@ -308,7 +308,7 @@ def strip_marks(line, refs):
                 else:
                     keep = max(1, round(len(w) * (r[0] - x0) / max(1, x1 - x0)))
                     head, tail = w[:keep], w[keep:]
-                    w = head + re.sub(r"[\d?!*'\"”“’.,]+$", '', tail) if re.search(r'[\d?*”"]', tail) or not tail else head + tail
+                    w = head + re.sub(r"(?<![\d?!*'\"”“’.,])[\d?!*'\"”“’.,]+$", '', tail) if re.search(r'[\d?*”"]', tail) or not tail else head + tail
                     w = re.sub(r'(?<=[a-zçğıöşüâîû.,;:!?)])\d{1,3}$', '', w)
         if w:
             words.append(w)
@@ -618,7 +618,7 @@ def verse_counts():
 
 def clean(text):
     text = re.sub(r'\s+', ' ', text).strip()
-    text = re.sub(r'\s+([.,;:!?)])', r'\1', text)
+    text = re.sub(r'\s([.,;:!?)])', r'\1', text)
     return text
 
 

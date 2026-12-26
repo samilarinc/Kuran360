@@ -68,7 +68,6 @@ export const movePinned = (pinned: readonly string[], id: string, by: -1 | 1): s
     const list = [...pinned];
     const from = list.indexOf(id);
     const to = from + by;
-    if (from < 0 || to < 0 || to >= list.length) return list;
-    [list[from], list[to]] = [list[to], list[from]];
+    if (from >= 0 && to >= 0 && to < list.length) [list[from], list[to]] = [list[to], list[from]];
     return list;
 };

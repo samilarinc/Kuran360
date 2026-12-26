@@ -4,7 +4,7 @@
 set -e
 
 BUILD_TYPE="$1"
-if [ "$BUILD_TYPE" != "debug" ] && [ "$BUILD_TYPE" != "release" ]; then
+if [[ "$BUILD_TYPE" != "debug" ]] && [[ "$BUILD_TYPE" != "release" ]]; then
   echo "Usage: $0 {debug|release}"
   exit 1
 fi
@@ -13,7 +13,7 @@ fi
 cd "$(dirname "$0")/.."
 
 # android/ is gitignored and generated from app.config.js
-if [ ! -d android ]; then
+if [[ ! -d android ]]; then
   echo "android/ not found, generating it with expo prebuild..."
   npx expo prebuild --platform android --no-install
 fi

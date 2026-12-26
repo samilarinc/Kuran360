@@ -93,7 +93,7 @@ def build(folder, pages):
     page_sizes = fetch_sizes(f'{BASE_URL}/{folder}/PageMp3s/')
     # Folders without a separate basmala file open mid-page surahs with Al-Fatiha's first verse
     basmala_size = verse_sizes.get('bismillah.mp3') or verse_sizes.get('001001.mp3')
-    bytes_per_second = int(re.search(r'(\d+)kbps', folder).group(1)) * 1000 / 8
+    bytes_per_second = int(re.search(r'(?<!\d)(\d+)kbps', folder).group(1)) * 1000 / 8
     result = []
     mismatched = []
     for page in range(1, len(pages) + 1):

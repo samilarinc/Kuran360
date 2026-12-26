@@ -36,7 +36,7 @@ export const getVerseFileName = (data: VerseShareData, extension: string): strin
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '') // strips accents/dots: ş→s, ü→u, İ→I, â→a
         .replace(/[^a-zA-Z0-9]+/g, '_')
-        .replace(/^_+|_+$/g, '');
+        .replace(/^_|_$/g, '');
     const range = data.verseNumberEnd ? `${data.verseNumber}-${data.verseNumberEnd}` : `${data.verseNumber}`;
     return `${surah || 'Surah'}_Verse_${range}.${extension}`;
 };
