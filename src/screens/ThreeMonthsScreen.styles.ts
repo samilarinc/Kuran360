@@ -12,7 +12,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             width: '100%',
             maxWidth: 640,
             alignSelf: 'center',
-            paddingHorizontal: SPACING.lg,
+            paddingHorizontal: SPACING.md,
             paddingTop: SPACING.md,
             paddingBottom: SPACING.xl,
         },
@@ -26,34 +26,149 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         hero: {
             paddingHorizontal: SPACING.lg,
             paddingTop: SPACING.lg,
-            paddingBottom: SPACING.md,
-            marginBottom: SPACING.lg,
+            paddingBottom: SPACING.lg,
+            marginBottom: SPACING.sm,
             borderRadius: RADIUS.lg,
             backgroundColor: theme.featured,
         },
-        heroHead: {
-            flexDirection: 'row',
-            alignItems: 'flex-start',
-            gap: SPACING.md,
+        heroArabic: {
+            fontFamily: ARABIC_MONTH_FONT,
+            fontSize: 32,
+            lineHeight: 56,
+            marginTop: -SPACING.sm,
+            textAlign: 'center',
+            writingDirection: 'rtl',
+            color: theme.featuredIcon,
         },
         heroTitle: {
             fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
             fontSize: 24,
             lineHeight: 31,
+            textAlign: 'center',
             color: theme.featuredText,
         },
         heroSpan: {
             marginTop: 2,
             fontSize: FONT_SIZES.small + 1,
+            textAlign: 'center',
             color: theme.featuredMuted,
         },
-        heroArabic: {
-            fontFamily: ARABIC_MONTH_FONT,
-            fontSize: 30,
-            lineHeight: 52,
-            marginTop: -10,
-            writingDirection: 'rtl',
-            color: theme.featuredIcon,
+        // Today's one task, under a gilded hairline
+        heroToday: {
+            alignItems: 'center',
+            gap: SPACING.md,
+            marginTop: SPACING.md,
+            paddingTop: SPACING.md,
+            borderTopWidth: 1,
+            borderTopColor: theme.featuredIcon + '40',
+        },
+        heroTask: {
+            fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
+            fontSize: FONT_SIZES.large,
+            lineHeight: 26,
+            textAlign: 'center',
+            color: theme.featuredText,
+        },
+        heroActions: {
+            ...common.row,
+            gap: SPACING.lg,
+        },
+        heroButton: {
+            flexDirection: 'row',
+            gap: SPACING.sm,
+            backgroundColor: theme.featuredIcon,
+        },
+        heroButtonText: {
+            fontWeight: '600',
+            color: theme.featured,
+        },
+        heroWord: {
+            fontSize: FONT_SIZES.medium,
+            fontWeight: '600',
+            color: theme.featuredText,
+        },
+
+        // Sections lie on the page itself, parted by gilded hairlines
+        section: {
+            borderBottomWidth: 1,
+            borderBottomColor: theme.accent + '40',
+            paddingBottom: SPACING.xs,
+        },
+        sectionHead: {
+            ...common.row,
+            gap: SPACING.sm,
+            minHeight: 48,
+            marginTop: SPACING.xs,
+            paddingHorizontal: SPACING.xs,
+        },
+        sectionLast: {
+            borderBottomWidth: 0,
+        },
+        sectionTitle: {
+            fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
+            fontSize: FONT_SIZES.large,
+            lineHeight: 26,
+            color: theme.text,
+        },
+        sectionValue: {
+            flex: 1,
+            textAlign: 'right',
+        },
+        sectionActions: {
+            ...common.row,
+            gap: SPACING.lg,
+            paddingHorizontal: SPACING.xs,
+        },
+        sectionFoot: {
+            ...common.rowBetween,
+            flexWrap: 'wrap',
+            columnGap: SPACING.md,
+            minHeight: 44,
+            paddingHorizontal: SPACING.xs,
+        },
+        wordAction: {
+            ...common.row,
+            gap: SPACING.sm,
+            minHeight: 44,
+        },
+        wordActionText: {
+            fontSize: FONT_SIZES.medium,
+            fontWeight: '600',
+            color: theme.iconPrimary,
+        },
+        wordActionQuiet: {
+            fontWeight: '400',
+            color: theme.textSecondary,
+        },
+        choices: {
+            ...common.row,
+            gap: SPACING.lg,
+            paddingHorizontal: SPACING.xs,
+            marginBottom: SPACING.sm,
+        },
+        choice: {
+            minHeight: 44,
+            justifyContent: 'center',
+        },
+        choiceText: {
+            fontSize: FONT_SIZES.medium,
+            color: theme.textSecondary,
+        },
+        choiceTextChosen: {
+            fontWeight: '600',
+            color: theme.text,
+        },
+        choiceRule: {
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 8,
+            height: 2,
+            borderRadius: 1,
+            backgroundColor: theme.accent,
+        },
+        row: {
+            paddingHorizontal: SPACING.xs,
         },
         path: {
             flexDirection: 'row',
@@ -132,10 +247,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         past: {
             color: theme.textSecondary,
         },
-        meta: {
-            fontSize: FONT_SIZES.small,
-            color: theme.textSecondary,
-        },
         when: {
             fontSize: FONT_SIZES.small,
             fontWeight: '600',
@@ -144,49 +255,12 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         whenTonight: {
             color: theme.iconPrimary,
         },
-        panel: {
-            padding: SPACING.md,
-            borderRadius: RADIUS.md,
-            backgroundColor: theme.cardBackground,
-            borderWidth: StyleSheet.hairlineWidth,
-            borderColor: theme.border,
-            gap: SPACING.sm,
-        },
-        // The month tabs sit directly on the calendar: one card, no gap between them
-        monthTabs: {
-            borderBottomLeftRadius: 0,
-            borderBottomRightRadius: 0,
-            borderBottomWidth: 0,
-        },
-        calendarPanel: {
-            borderTopLeftRadius: 0,
-            borderTopRightRadius: 0,
-        },
-        panelText: {
-            fontSize: FONT_SIZES.small + 1,
-            lineHeight: 20,
-            color: theme.text,
-            flexShrink: 1,
-        },
-        panelButton: {
-            flexDirection: 'row',
-            gap: SPACING.xs,
-            alignSelf: 'center',
-        },
-        panelActions: {
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginTop: SPACING.xs,
-        },
-        quietLink: {
-            fontSize: FONT_SIZES.small,
-            color: theme.textSecondary,
-        },
         // The daily pages the chosen deadline asks for, said as a number rather than a sentence
         pitch: {
-            alignItems: 'center',
-            paddingVertical: SPACING.sm,
+            ...common.rowBetween,
+            gap: SPACING.md,
+            paddingHorizontal: SPACING.xs,
+            paddingBottom: SPACING.md,
         },
         pitchNumber: {
             fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
@@ -194,38 +268,25 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             lineHeight: 36,
             color: theme.text,
         },
-        pitchDate: {
-            fontSize: FONT_SIZES.small + 1,
-            color: theme.textSecondary,
-        },
         planTarget: {
             fontSize: FONT_SIZES.small,
             fontWeight: '600',
             color: theme.accent,
         },
-        planHead: {
-            flexDirection: 'row',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-        },
         planPage: {
+            paddingHorizontal: SPACING.xs,
             fontFamily: TRANSLATION_FONT_FAMILY,
             fontSize: 20,
             lineHeight: 28,
             fontVariant: ['tabular-nums'],
             color: theme.text,
         },
-        planStatus: {
-            fontSize: FONT_SIZES.small,
-            fontWeight: '600',
-            color: theme.iconPrimary,
-        },
-        planBehind: {
-            color: theme.accent,
-        },
         // Read so far, with a tick where the schedule says today should end
         bar: {
             height: 6,
+            marginTop: SPACING.sm,
+            marginHorizontal: SPACING.xs,
+            marginBottom: SPACING.md,
             borderRadius: 4,
             backgroundColor: theme.border,
             overflow: 'visible',
@@ -233,7 +294,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         barFill: {
             height: '100%',
             borderRadius: 4,
-            backgroundColor: theme.featured,
+            backgroundColor: theme.iconPrimary,
         },
         barTarget: {
             position: 'absolute',
@@ -268,12 +329,14 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         },
         cell: {
             width: CELL,
-            aspectRatio: 1,
-            padding: 3,
+            height: 48,
+            alignItems: 'center',
+            justifyContent: 'center',
         },
         day: {
-            flex: 1,
-            borderRadius: 999,
+            width: 42,
+            height: 42,
+            borderRadius: 21,
             alignItems: 'center',
             justifyContent: 'center',
         },
@@ -298,14 +361,5 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         },
         dayTextFuture: {
             color: theme.textSecondary,
-        },
-        fastFoot: {
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginTop: SPACING.xs,
-        },
-        share: {
-            padding: SPACING.xs,
         },
     });

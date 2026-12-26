@@ -2482,7 +2482,8 @@
           "Ana menü kısaldı: Meal ve Tefsir, Ezber ve Hatim, Camiler, Kaza ve Zekât ile Siyer, Videolar ve Hutbe birer alt menüde toplandı",
           "Web’de sağ tık menüsü ayete, sayfaya ya da başka siteye giden her yerde var; kısayola ekleme ve siyer kartını gizleme de orada",
           "Ana sayfada kaldığın ayete dönen bir tuş var; son okuduğun yerleri kısayollarına da ekleyebilirsin",
-          "Bir namazın vaktinin çıkmasına 30 dakika kala ekranda hatırlatma çıkıyor, Kıldım deyince kayboluyor"
+          "Bir namazın vaktinin çıkmasına 30 dakika kala ekranda hatırlatma çıkıyor, Kıldım deyince kayboluyor",
+          "Üç Aylar sayfası sadeleşti: bugünün işi en üstte, oruçlar bu haftayla başlıyor; aylar, kandiller ve hatim planı başlığına dokununca açılıyor"
         ]
       },
       {
@@ -4608,6 +4609,8 @@
   },
   "threeMonths": {
     "title": "Üç aylar",
+    "screenTitle": "Üç Aylar",
+    "nightPage": "Gecenin Sayfası",
     "startsIn": "Üç aylar {{count}} gün sonra başlıyor",
     "startsTomorrow": "Üç aylar yarın başlıyor",
     "monthDay": "{{month}} ayının {{day}}. günü",
@@ -4636,9 +4639,9 @@
     "planBehind": "{{count}} sayfa geridesin",
     "planDone": "Hatim tamam",
     "planToday": "Bugün {{page}}. sayfaya kadar",
-    "planContinue": "Okumaya devam et",
-    "planEnd": "Planı bitir",
-    "askFasts": "Her akşam oruç sorusu",
+    "planContinue": "Okumaya Devam Et",
+    "planEnd": "Planı Bitir",
+    "askFasts": "Her Akşam Oruç Sorusu",
     "fastsTitle": "Oruçlar",
     "fastCount": "Bu ay {{count}} gün oruç",
     "ramadanCount": "{{count}} gün tutuldu, {{missed}} gün kazaya kaldı",
@@ -4702,7 +4705,7 @@
     }
   },
   "zakat": {
-    "title": "Fitre ve zekât",
+    "title": "Fitre ve Zekât",
     "fitre": "Fitre",
     "zakat": "Zekât",
     "people": "Kaç kişi",

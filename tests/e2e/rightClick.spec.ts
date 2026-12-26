@@ -20,8 +20,9 @@ test('right click copies the address of verses, pages and other sites', async ({
     await expectLink(page.getByLabel('Ayarlar', { exact: true }).first(), /\/settings$/);
 
     await page.goto('/uc-aylar');
+    await shown('Kandiller').click();
     await expectLink(shown('Miraç Kandili'), /\/kandil\/\w+/);
-    await expectLink(shown('Fitre ve zekât'), /\/zekat$/);
+    await expectLink(shown('Fitre ve Zekât'), /\/zekat$/);
 
     await page.goto('/esmaul-husna');
     await shown('Sıfatlar').click();
