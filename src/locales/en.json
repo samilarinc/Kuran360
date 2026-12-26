@@ -290,8 +290,8 @@
     "removeTitle": "Remove from the List?",
     "transliteration": "Transliteration",
     "translation": "Translation",
-    "listen": "Listen: {{name}}",
-    "stop": "Stop: {{name}}",
+    "listenAll": "Listen to All",
+    "stop": "Stop",
     "addVerse": "Add to My Verses",
     "removeVerse": "Remove from My Verses",
     "presets": {

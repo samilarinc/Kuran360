@@ -7,7 +7,6 @@ import { AppButton } from '@/components/AppButton';
 import { AppHeader } from '@/components/AppHeader';
 import { MyVersesSheet } from '@/components/MyVersesSheet';
 import { QuranDataRequired } from '@/components/QuranDataRequired';
-import { RowIconButton } from '@/components/RowIconButton';
 import { FlatList } from '@/components/Scrollable';
 import { SearchFilterPill } from '@/components/SearchFilterPill';
 import { Verse } from '@/components/Verse';
@@ -59,6 +58,8 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
     const inSession = repeatSession?.surah === surah && repeatSession.plan.start === from && repeatSession.plan.end === to;
     const playing = inSession && (audioState.isPlaying || audioState.isLoading);
 
+    const PlayIcon = playing ? Square : Play;
+
     /** Plays the passage once through, stops it, or goes on from where it was paused */
     const togglePassage = () => {
         if (playing) stop();
@@ -109,12 +110,19 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
                             onPress={() => updateSettings({ myVersesTranslation: !showTranslation })}
                         />
                         <View style={common.flex1} />
-                        <RowIconButton
-                            icon={playing ? Square : Play}
-                            filled
-                            onPress={togglePassage}
-                            accessibilityLabel={t(playing ? 'myVerses.stop' : 'myVerses.listen', { name: name ?? reference })}
-                        />
+                        {/* A single verse has its own play button on its card */}
+                        {to > from && (
+                            <AppButton
+                                title={t(playing ? 'myVerses.stop' : 'myVerses.listenAll')}
+                                icon={<PlayIcon size={13} color={theme.iconPrimary} fill={theme.iconPrimary} />}
+                                variant="outline"
+                                size="small"
+                                shape="pill"
+                                onPress={togglePassage}
+                                style={{ borderColor: theme.iconPrimary }}
+                                textStyle={{ color: theme.iconPrimary }}
+                            />
+                        )}
                     </View>
                 }
                 ListFooterComponent={entry ? (
@@ -148,6 +156,7 @@ const createStyles = (_theme: Theme, common: CommonStyles) => StyleSheet.create(
     },
     toolbar: {
         ...common.row,
+        flexWrap: 'wrap',
         gap: SPACING.sm,
         marginVertical: SPACING.sm,
         marginHorizontal: SPACING.md,

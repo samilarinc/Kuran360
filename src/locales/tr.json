@@ -285,10 +285,10 @@
     "giveName": "İsim Ver",
     "rename": "İsmi Düzenle",
     "removeTitle": "Listeden Kaldırılsın Mı?",
-    "transliteration": "Türkçe Okunuş",
+    "transliteration": "Okunuş",
     "translation": "Meal",
-    "listen": "Dinle: {{name}}",
-    "stop": "Durdur: {{name}}",
+    "listenAll": "Tümünü Dinle",
+    "stop": "Durdur",
     "addVerse": "Ezberlerime ekle",
     "removeVerse": "Ezberlerimden çıkar",
     "presets": {

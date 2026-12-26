@@ -24,16 +24,16 @@ test('my verses: read a ready passage, add, name and remove one of my own', asyn
     await page.screenshot({ path: test.info().outputPath('passage.png') });
 
     // Transliteration and translation can be hidden here, and stay hidden
-    await page.getByText('Türkçe Okunuş', { exact: true }).click();
+    await page.getByText('Okunuş', { exact: true }).click();
     await expect(transliteration.first()).toBeAttached();
-    await page.getByText('Türkçe Okunuş', { exact: true }).click();
+    await page.getByText('Okunuş', { exact: true }).click();
     await page.getByText('Meal', { exact: true }).click();
     await expect(translation).toHaveCount(0);
     await expect(transliteration).toHaveCount(0);
 
-    await page.getByLabel('Dinle: Âmenerrasûlü').click();
-    await page.getByLabel('Durdur: Âmenerrasûlü').click();
-    await expect(page.getByLabel('Dinle: Âmenerrasûlü')).toBeVisible();
+    await shown('Tümünü Dinle').click();
+    await shown('Durdur').click();
+    await expect(shown('Tümünü Dinle')).toBeVisible();
     // Settings are saved shortly after the last change
     await page.waitForTimeout(1000);
     await page.goto('/my-verses');
