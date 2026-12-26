@@ -1,15 +1,16 @@
-import { Library, NotebookPen, Repeat } from 'lucide-react-native';
+import { BookMarked, Library, NotebookPen, Repeat } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Verse } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useRepeatSheet } from '@/contexts/RepeatSheetContext';
 import { useVerseBookmark } from '@/hooks/useVerseBookmark';
+import { addMyVerses, removeMyVerses, useMyVerses } from '@/services/myVerses';
 import type { VerseAction } from '@/components/VerseActionsSheet';
 
 interface VerseActionsOptions {
     verse: Verse;
-    /** Bookmark and note */
+    /** Bookmark, note and My Verses */
     canSave: boolean;
     /** The verse repeat */
     showMemorization: boolean;
@@ -36,10 +37,16 @@ export const useVerseActions = ({ verse, canSave, showMemorization, navigation, 
     const inRepeat = !!repeatSession && repeatSession.surah === verse.surahNumber
         && verse.number >= repeatSession.plan.start && verse.number <= repeatSession.plan.end;
 
+    const range = { surah: verse.surahNumber, from: verse.number, to: verse.number };
+    const inMyVerses = useMyVerses().some(e => e.surah === range.surah && e.from === range.from && e.to === range.to);
+
     const more: VerseAction[] = [
         ...(canSave ? [{
             key: 'note', icon: NotebookPen, active: !!saved.note,
             label: t(saved.note ? 'noteSheet.editLabel' : 'noteSheet.addLabel'), onPress: saved.openNote,
+        }, {
+            key: 'myVerses', icon: BookMarked, active: inMyVerses,
+            label: t(inMyVerses ? 'myVerses.removeVerse' : 'myVerses.addVerse'), onPress: () => { (inMyVerses ? removeMyVerses : addMyVerses)(range); },
         }] : []),
         ...(showMemorization ? [{
             key: 'repeat', icon: Repeat, active: inRepeat,

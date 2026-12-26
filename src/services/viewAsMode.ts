@@ -32,6 +32,7 @@ const USER_DATA_KEYS = new Set([
     'prayerTimes.notificationSettings',
     'personalHatims.v1',
     'personalHatims.deleted.v1',
+    'myVerses.v1',
     '@umrah_progress',
     '@umrah_checklist',
     'memorization_session',

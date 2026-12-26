@@ -4,7 +4,7 @@
  */
 import { Platform } from 'react-native';
 import {
-    AudioLines, BookCheck, Droplets, BookText, Coins, BookHeart, Footprints, Bookmark, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
+    AudioLines, BookCheck, Droplets, BookText, Coins, BookHeart, Footprints, Bookmark, BookMarked, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
     HandHeart, Landmark, Lightbulb, ListChecks, LucideIcon, MonitorPlay, Moon, MoonStar, Navigation, Navigation2, Scroll, Search,
     Sparkle, Sparkles, Star,
 } from 'lucide-react-native';
@@ -44,6 +44,7 @@ const TOOLS = {
     'meal-reader': { titleKey: 'mainScreen.menu.mealReader', Icon: BookText, tone: 'quran', screen: 'MealReader' },
     tafsir: { titleKey: 'mainScreen.menu.tafsir', Icon: BookOpenText, tone: 'quran', screen: 'Tafsir' },
     hatim: { titleKey: 'mainScreen.menu.hatim', Icon: BookCheck, tone: 'quran', screen: 'Hatim' },
+    'my-verses': { titleKey: 'myVerses.title', Icon: BookMarked, tone: 'quran', screen: 'MyVerses' },
     bookmarks: { titleKey: 'mainScreen.menu.bookmarks', Icon: Bookmark, tone: 'quran', screen: 'Bookmarks' },
     'prayer-times': { titleKey: 'mainScreen.menu.prayerTimes', Icon: Landmark, tone: 'worship', screen: 'PrayerTimes' },
     qibla: { titleKey: 'mainScreen.menu.qibla', Icon: Navigation2, tone: 'worship', screen: 'Qibla' },

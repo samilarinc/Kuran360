@@ -1,5 +1,5 @@
 /**
- * Whose data the device copies hold. The synced stores (fasting log, kaza, personal hatims, bookmarks, last read,
+ * Whose data the device copies hold. The synced stores (fasting log, kaza, personal hatims, my verses, bookmarks, last read,
  * talks) keep a working copy on the device without saying whose it is, so on a shared device the next account to sign
  * in would show it and take it over.
  *
@@ -28,6 +28,7 @@ const PRIVATE_KEYS = [
     'quranPageLastPage',
     'personalHatims.v1',
     'personalHatims.deleted.v1',
+    'myVerses.v1',
     'threeMonths.v1',
     'talks.v1',
     'userData.copy.v1',
