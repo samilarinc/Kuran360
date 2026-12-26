@@ -1,27 +1,32 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, Alert, Linking, StyleSheet } from 'react-native';
+import { View, Text, Alert, Linking, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { EllipsisVertical, Navigation } from 'lucide-react-native';
+import { EllipsisVertical, Navigation, Trash2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
 import { LeafletMap } from '@/components/LeafletMap';
+import { MosqueFeatureGrid } from '@/components/MosqueFeatureGrid';
 import { MosqueRateSheet } from '@/components/MosqueRateSheet';
-import { RowIconButton } from '@/components/RowIconButton';
-import { StarRating } from '@/components/StarRating';
+import { MosqueScoreCard } from '@/components/MosqueScoreCard';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { isAdminUid } from '@/constants/admin';
 import { acceptCommunityRules, blockUser, getBlockedUsers, hasAcceptedCommunityRules, reportContent } from '@/services/moderation';
 import {
-    commentReportId, criterionAverage, deleteMosqueComment, EMPTY_MOSQUE_STATS, fetchMosqueComments, fetchMosqueStatsOne, fetchMyMosqueReview,
-    MOSQUE_FEATURES, MOSQUE_STAR_CRITERIA, MosqueComment, MosqueRating, mosqueFeatureVerdict, mosqueOverallAverage, MosqueStats,
-    MyMosqueReview, osmIdFromDocId, saveMosqueReview,
+    commentReportId, deleteMosqueComment, EMPTY_MOSQUE_RATING, EMPTY_MOSQUE_STATS, fetchMosqueComments, fetchMosqueStatsOne,
+    fetchMyMosqueReview, MosqueComment, MosqueRating, MosqueStarCriterion, MosqueStats, MyMosqueReview, osmIdFromDocId, saveMosqueReview,
 } from '@/services/mosqueReviews';
 import { directionsUrl, fetchMosqueByOsmId } from '@/services/places';
-import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
+import { LINE_HEIGHTS, RADIUS, SPACING, Theme } from '@/theme';
+
+/** From here the map stands on the left, the full height of the page, and the scores are read beside it */
+const TWO_COLUMNS_FROM = 900;
+const TOUCH_MIN = 44;
+/** The header gives a name two lines between its buttons; about how many letters fit there */
+const headerFits = (width: number) => (width - 208) / 5.3;
 
 interface Place {
     name: string;
@@ -42,6 +47,8 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
     const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
     const { user } = useAuth();
+    const { width } = useWindowDimensions();
+    const wide = width >= TWO_COLUMNS_FROM;
     const locale = i18n.language === 'en' ? 'en-US' : 'tr-TR';
 
     const [place, setPlace] = useState<Place | null>(given ?? null);
@@ -51,6 +58,9 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
     const [mine, setMine] = useState<MyMosqueReview | null>(null);
     const [comments, setComments] = useState<MosqueComment[]>([]);
     const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
+    /** A first rating started by tapping a star on the page */
+    const [started, setStarted] = useState<{ rating: MosqueRating; comment: string } | null>(null);
     const [sheetVisible, setSheetVisible] = useState(false);
     const [saving, setSaving] = useState(false);
 
@@ -66,25 +76,33 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
         setComments(list.filter(c => !blocked.includes(c.authorKey)));
     }, [mosqueId, user]);
 
-    useEffect(() => {
-        (async () => {
-            try {
-                if (!givenRef.current) {
-                    const osmId = osmIdFromDocId(mosqueId);
-                    setPlace(osmId ? await fetchMosqueByOsmId(osmId) : null);
-                }
-                await loadReviews();
-            } catch (e) {
-                console.error('Error loading mosque reviews:', e);
-            } finally {
-                setLoading(false);
+    const load = useCallback(async () => {
+        setFailed(false);
+        try {
+            if (!givenRef.current) {
+                const osmId = osmIdFromDocId(mosqueId);
+                setPlace(osmId ? await fetchMosqueByOsmId(osmId) : null);
             }
-        })();
+            await loadReviews();
+        } catch (e) {
+            console.error('Error loading mosque reviews:', e);
+            setFailed(true);
+        } finally {
+            setLoading(false);
+        }
     }, [mosqueId, loadReviews]);
 
-    const format = (value: number) => value.toLocaleString(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+    useEffect(() => {
+        load();
+    }, [load]);
 
-    const openRating = async () => {
+    const retry = () => {
+        setLoading(true);
+        load();
+    };
+
+    const openRating = async (criterion?: MosqueStarCriterion, value = 0) => {
+        setStarted(criterion ? { rating: { ...EMPTY_MOSQUE_RATING, [criterion]: value }, comment: '' } : null);
         if (!user) {
             Alert.alert(t('mosqueReviews.rate'), t('mosqueReviews.signInRequired'), [
                 { text: t('mosqueReviews.cancel'), style: 'cancel' },
@@ -185,6 +203,18 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
         );
     }
 
+    if (failed) {
+        return (
+            <SafeAreaView edges={['left', 'right']} style={common.container}>
+                {header}
+                <View style={common.emptyState}>
+                    <Text style={[common.emptyStateText, common.mbMd]}>{t('mosqueReviews.detailLoadError')}</Text>
+                    <AppButton title={t('mosqueReviews.retry')} onPress={retry} variant="outline" style={styles.retry} />
+                </View>
+            </SafeAreaView>
+        );
+    }
+
     if (!place) {
         return (
             <SafeAreaView edges={['left', 'right']} style={common.container}>
@@ -196,129 +226,151 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
         );
     }
 
-    const overall = mosqueOverallAverage(stats);
+    const map = (
+        <View style={wide ? styles.mapWide : styles.map}>
+            <LeafletMap center={place} zoom={17} markers={[{ id: mosqueId, lat: place.lat, lng: place.lng, label: place.name }]} style={common.flex1} />
+            <AppButton
+                title={t('mosqueReviews.directions')}
+                onPress={() => Linking.openURL(directionsUrl(place))}
+                icon={<Navigation size={16} color={theme.headerText} />}
+                style={styles.directions}
+            />
+        </View>
+    );
+
+    const reviews = (
+        <>
+            <MosqueScoreCard stats={stats} locale={locale} rated={!!mine} onRate={openRating} />
+            <MosqueFeatureGrid stats={stats} />
+            {comments.length > 0 && (
+                <View style={common.groupCard}>
+                    <View style={[common.listRow, common.rowBetween]}>
+                        <Text style={common.textStrong} accessibilityRole="header">{t('mosqueReviews.comments')}</Text>
+                        <Text style={common.smallText}>{comments.length.toLocaleString(locale)}</Text>
+                    </View>
+                    {comments.map(comment => {
+                        const own = comment.id === mine?.commentId;
+                        const Icon = own ? Trash2 : EllipsisVertical;
+                        return (
+                            <View key={comment.id} style={[styles.comment, common.listRowDivider]}>
+                                <View style={[common.flex1, common.gapXs]}>
+                                    {own && <Text style={styles.own}>{t('mosqueReviews.yourComment')}</Text>}
+                                    <Text style={[common.text, styles.commentText]} selectable>{comment.text}</Text>
+                                    {!!comment.updatedAt && (
+                                        <Text style={common.smallText}>
+                                            {new Date(comment.updatedAt).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}
+                                        </Text>
+                                    )}
+                                </View>
+                                <TouchableOpacity
+                                    style={styles.commentMenu}
+                                    onPress={() => openCommentMenu(comment)}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={t(own ? 'mosqueReviews.deleteComment' : 'mosqueReviews.commentMenuTitle')}
+                                >
+                                    <Icon size={18} color={theme.textSecondary} />
+                                </TouchableOpacity>
+                            </View>
+                        );
+                    })}
+                </View>
+            )}
+        </>
+    );
 
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
             {header}
-            <ScrollView contentContainerStyle={[common.listContent, styles.content]}>
-                <LeafletMap center={place} zoom={17} markers={[{ id: mosqueId, lat: place.lat, lng: place.lng, label: place.name }]} style={styles.map} />
-
-                <View style={common.sectionCardCompact}>
-                    <Text style={[common.title, common.mbXs]}>{place.name}</Text>
-                    {stats.count ? (
-                        <View style={[common.row, common.gapSm]}>
-                            <Text style={styles.score}>{format(overall)}</Text>
-                            <StarRating value={overall} size={18} />
-                            <Text style={common.smallText}>{t('mosqueReviews.ratingCount', { count: stats.count })}</Text>
-                        </View>
-                    ) : (
-                        <Text style={common.smallText}>{t('mosqueReviews.noRatings')}</Text>
-                    )}
+            {wide ? (
+                <View style={styles.columns}>
+                    {map}
+                    <ScrollView style={common.flex1} contentContainerStyle={styles.side}>{reviews}</ScrollView>
                 </View>
+            ) : (
+                <ScrollView contentContainerStyle={styles.content}>
+                    {place.name.length > headerFits(width) && <Text style={[common.title, common.mb0]}>{place.name}</Text>}
+                    {map}
+                    {reviews}
+                </ScrollView>
+            )}
 
-                {stats.count > 0 && (
-                    <View style={common.sectionCardCompact}>
-                        {MOSQUE_STAR_CRITERIA.map(criterion => {
-                            const count = stats[`${criterion}Count`];
-                            return (
-                                <View key={criterion} style={[common.rowBetween, styles.line]}>
-                                    <Text style={common.text}>{t(`mosqueReviews.criteria.${criterion}`)}</Text>
-                                    {count ? (
-                                        <View style={[common.row, common.gapSm]}>
-                                            <StarRating value={criterionAverage(stats, criterion)} />
-                                            <Text style={common.smallText}>{format(criterionAverage(stats, criterion))}</Text>
-                                        </View>
-                                    ) : (
-                                        <Text style={[common.textStrong, styles.unknown]}>—</Text>
-                                    )}
-                                </View>
-                            );
-                        })}
-                        {MOSQUE_FEATURES.map(feature => {
-                            const verdict = mosqueFeatureVerdict(stats, feature);
-                            return (
-                                <View key={feature} style={[common.rowBetween, styles.line]}>
-                                    <Text style={common.text}>{t(`mosqueReviews.features.${feature}`)}</Text>
-                                    <Text style={[common.textStrong, verdict === null && styles.unknown]}>
-                                        {verdict === null ? '—' : t(verdict ? 'mosqueReviews.yes' : 'mosqueReviews.no')}
-                                    </Text>
-                                </View>
-                            );
-                        })}
-                    </View>
-                )}
-
-                <View style={[common.rowWrap, styles.actions]}>
-                    <AppButton
-                        title={t('mosqueReviews.directions')}
-                        onPress={() => Linking.openURL(directionsUrl(place))}
-                        icon={<Navigation size={16} color={theme.headerText} />}
-                    />
-                    <AppButton title={t(mine ? 'mosqueReviews.updateRating' : 'mosqueReviews.rate')} onPress={openRating} variant="outline" />
-                </View>
-
-                {comments.length > 0 && (
-                    <View style={common.sectionCardCompact}>
-                        <Text style={[common.sectionLabel, common.mbXs]}>{t('mosqueReviews.comments')}</Text>
-                        {comments.map((comment, index) => (
-                            <View key={comment.id} style={[styles.comment, index > 0 && styles.commentDivider]}>
-                                <View style={common.flex1}>
-                                    <Text style={common.smallText}>
-                                        {comment.id === mine?.commentId ? `${t('mosqueReviews.yourComment')} · ` : ''}
-                                        {comment.updatedAt ? new Date(comment.updatedAt).toLocaleDateString(locale) : ''}
-                                    </Text>
-                                    <Text style={common.text} selectable>{comment.text}</Text>
-                                </View>
-                                <RowIconButton
-                                    icon={EllipsisVertical}
-                                    onPress={() => openCommentMenu(comment)}
-                                    accessibilityLabel={t(comment.id === mine?.commentId ? 'mosqueReviews.deleteComment' : 'mosqueReviews.commentMenuTitle')}
-                                    color={theme.textSecondary}
-                                />
-                            </View>
-                        ))}
-                    </View>
-                )}
-            </ScrollView>
-
-            <MosqueRateSheet visible={sheetVisible} initial={mine} saving={saving} onClose={() => setSheetVisible(false)} onSave={save} />
+            <MosqueRateSheet visible={sheetVisible} initial={mine ?? started} saving={saving} onClose={() => setSheetVisible(false)} onSave={save} />
         </SafeAreaView>
     );
 };
 
 const createStyles = (theme: Theme, _common: CommonStyles) =>
     StyleSheet.create({
+        // The cards ask for the width: a narrower margin than the lists' on phones
         content: {
+            width: '100%',
+            maxWidth: 640,
+            alignSelf: 'center',
+            padding: SPACING.md,
+            paddingBottom: SPACING.lg,
+            gap: SPACING.md,
+        },
+        columns: {
+            flex: 1,
+            flexDirection: 'row',
+            width: '100%',
+            maxWidth: 1160,
+            alignSelf: 'center',
+            paddingLeft: SPACING.lg,
+        },
+        side: {
+            padding: SPACING.lg,
             gap: SPACING.md,
         },
         map: {
-            height: 200,
-            borderRadius: RADIUS.md,
+            height: 168,
+            borderRadius: RADIUS.lg,
+            borderWidth: 1,
+            borderColor: theme.border,
+            overflow: 'hidden',
         },
-        score: {
-            fontSize: FONT_SIZES.xlarge,
-            fontWeight: '700',
-            color: theme.text,
+        mapWide: {
+            flex: 1,
+            marginVertical: SPACING.lg,
+            borderRadius: RADIUS.lg,
+            borderWidth: 1,
+            borderColor: theme.border,
+            overflow: 'hidden',
         },
-        line: {
-            paddingVertical: SPACING.xs + 2,
+        // Bottom left: the map's attribution stands on the right
+        directions: {
+            position: 'absolute',
+            left: SPACING.sm + SPACING.xs,
+            bottom: SPACING.sm + SPACING.xs,
+            minHeight: TOUCH_MIN,
+            outlineColor: theme.accent,
+            outlineOffset: 2,
         },
-        unknown: {
-            color: theme.textSecondary,
-        },
-        actions: {
-            gap: SPACING.sm,
-            alignItems: 'center',
+        retry: {
+            minHeight: TOUCH_MIN,
         },
         comment: {
             flexDirection: 'row',
             alignItems: 'flex-start',
-            gap: SPACING.sm,
-            paddingVertical: SPACING.sm,
+            paddingLeft: SPACING.md,
+            paddingVertical: SPACING.sm + SPACING.xs,
         },
-        commentDivider: {
-            borderTopWidth: StyleSheet.hairlineWidth,
-            borderTopColor: theme.border,
+        commentText: {
+            lineHeight: LINE_HEIGHTS.medium,
+        },
+        own: {
+            fontSize: 12,
+            fontWeight: '600',
+            color: theme.accent,
+        },
+        commentMenu: {
+            width: TOUCH_MIN,
+            height: TOUCH_MIN,
+            marginTop: -SPACING.sm,
+            marginHorizontal: SPACING.xs,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: RADIUS.sm,
+            outlineColor: theme.accent,
         },
     });

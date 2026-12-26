@@ -3,17 +3,17 @@ import { View, Text, TouchableOpacity, Linking, Platform, StyleSheet } from 'rea
 import * as Location from 'expo-location';
 import { FlatList } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Accessibility, Droplets, LucideIcon, SquareParking, Venus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
+import { MOSQUE_FEATURE_ICONS } from '@/components/MosqueFeatureGrid';
 import { LocateButton } from '@/components/LocateButton';
 import { PlaceListRow } from '@/components/PlaceListRow';
 import { MAP_AVAILABLE, MapPoint, LeafletMap } from '@/components/LeafletMap';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import {
-    EMPTY_MOSQUE_STATS, fetchMosqueStats, MOSQUE_FEATURES, MosqueFeature, mosqueDocId, mosqueFeatureVerdict, mosqueOverallAverage, MosqueStats,
+    EMPTY_MOSQUE_STATS, fetchMosqueStats, MOSQUE_FEATURES, mosqueDocId, mosqueFeatureVerdict, mosqueOverallAverage, MosqueStats,
 } from '@/services/mosqueReviews';
 import { fetchNearbyMosques, formatDistance, getCurrentPoint, NearbyMosque, PositionUnavailableError } from '@/services/places';
 import { SPACING, Theme } from '@/theme';
@@ -24,12 +24,8 @@ type View_ = 'list' | 'map';
 const NEARBY_RADIUS_M = 3000;
 const MAX_MOSQUES = 80;
 
-const MOSQUE_FEATURE_ICONS: Record<MosqueFeature, LucideIcon> = {
-    women: Venus,
-    wudu: Droplets,
-    parking: SquareParking,
-    accessible: Accessibility,
-};
+/** Wider than this a row's name and score drift too far apart to read as one line */
+const MAX_WIDTH = 720;
 
 type Item = NearbyMosque & { id: string; stats: MosqueStats };
 
@@ -115,22 +111,24 @@ export const MosqueReviewsScreen: React.FC<{ navigation: any }> = ({ navigation 
     const markers = useMemo(() => items.map(item => ({ id: item.id, lat: item.lat, lng: item.lng, label: item.name })), [items]);
 
     const toolbar = MAP_AVAILABLE && (
-        <View style={[common.segmented, styles.toolbar]} accessibilityRole="radiogroup">
-            {(['list', 'map'] as View_[]).map(option => {
-                const selected = view === option;
-                return (
-                    <TouchableOpacity
-                        key={option}
-                        style={[common.segment, selected && common.segmentActive]}
-                        onPress={() => setView(option)}
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected }}
-                    >
-                        <Text style={[common.segmentText, selected && common.segmentTextActive]}>{t(`mosqueReviews.${option}`)}</Text>
-                        {selected && <View style={common.segmentGilding} />}
-                    </TouchableOpacity>
-                );
-            })}
+        <View style={styles.toolbar}>
+            <View style={common.segmented} accessibilityRole="radiogroup">
+                {(['list', 'map'] as View_[]).map(option => {
+                    const selected = view === option;
+                    return (
+                        <TouchableOpacity
+                            key={option}
+                            style={[common.segment, styles.segment, selected && common.segmentActive]}
+                            onPress={() => setView(option)}
+                            accessibilityRole="radio"
+                            aria-checked={selected}
+                        >
+                            <Text style={[common.segmentText, selected && common.segmentTextActive]}>{t(`mosqueReviews.${option}`)}</Text>
+                            {selected && <View style={common.segmentGilding} />}
+                        </TouchableOpacity>
+                    );
+                })}
+            </View>
         </View>
     );
 
@@ -225,15 +223,23 @@ export const MosqueReviewsScreen: React.FC<{ navigation: any }> = ({ navigation 
 const createStyles = (_theme: Theme, _common: CommonStyles) =>
     StyleSheet.create({
         toolbar: {
-            marginHorizontal: SPACING.lg,
-            marginVertical: SPACING.sm,
-            alignSelf: 'stretch',
+            width: '100%',
+            maxWidth: MAX_WIDTH,
+            alignSelf: 'center',
+            paddingHorizontal: SPACING.lg,
+            paddingVertical: SPACING.sm,
+        },
+        segment: {
+            minHeight: 44,
         },
         locate: {
             top: SPACING.md,
             right: SPACING.md,
         },
         list: {
+            width: '100%',
+            maxWidth: MAX_WIDTH,
+            alignSelf: 'center',
             paddingTop: SPACING.sm,
         },
     });

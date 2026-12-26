@@ -12,9 +12,11 @@ import {
 } from '@/services/mosqueReviews';
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
 
+const TOUCH_MIN = 44;
+
 interface MosqueRateSheetProps {
     visible: boolean;
-    /** The user's earlier rating and comment, to change them */
+    /** What the sheet opens with: the user's earlier rating and comment, or a first rating just started */
     initial: { rating: MosqueRating; comment: string } | null;
     saving: boolean;
     onClose: () => void;
@@ -52,10 +54,10 @@ export const MosqueRateSheet: React.FC<MosqueRateSheetProps> = ({ visible, initi
                     return (
                         <TouchableOpacity
                             key={String(choice.value)}
-                            style={[common.segment, selected && common.segmentActive]}
+                            style={[common.segment, styles.segment, selected && common.segmentActive]}
                             onPress={() => setRating(r => ({ ...r, [feature]: choice.value }))}
                             accessibilityRole="radio"
-                            accessibilityState={{ selected }}
+                            aria-checked={selected}
                         >
                             <Text style={[common.segmentText, selected && common.segmentTextActive]}>{choice.label}</Text>
                             {selected && <View style={common.segmentGilding} />}
@@ -74,23 +76,25 @@ export const MosqueRateSheet: React.FC<MosqueRateSheetProps> = ({ visible, initi
                     <View style={common.sheetHandle} />
                     <View style={common.pickerHeader}>
                         <Text style={common.pickerHeaderTitle}>{t('mosqueReviews.rate')}</Text>
-                        <TouchableOpacity onPress={onClose} style={common.pickerCloseButton} accessibilityLabel={t('audioBar.close')}>
+                        <TouchableOpacity onPress={onClose} style={styles.close} accessibilityLabel={t('audioBar.close')}>
                             <Text style={common.pickerCloseButtonText}>✕</Text>
                         </TouchableOpacity>
                     </View>
                     <ScrollView style={{ maxHeight: height * 0.75 - insets.bottom }} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
                         {MOSQUE_STAR_CRITERIA.map(criterion => (
-                            <View key={criterion} style={[styles.row, common.rowBetween]}>
-                                <Text style={common.textStrong}>{t(`mosqueReviews.criteria.${criterion}`)}</Text>
+                            <View key={criterion} style={[common.rowBetween, common.gapSm]}>
+                                <Text style={[common.textStrong, common.flex1]}>{t(`mosqueReviews.criteria.${criterion}`)}</Text>
                                 <StarRating
                                     value={rating[criterion]}
                                     onChange={value => setRating(r => ({ ...r, [criterion]: r[criterion] === value ? 0 : value }))}
                                     size={26}
+                                    touchSize={TOUCH_MIN}
+                                    emptyColor={theme.textSecondary}
                                     accessibilityLabel={t(`mosqueReviews.criteria.${criterion}`)}
                                 />
                             </View>
                         ))}
-                        {MOSQUE_FEATURES.map(featureRow)}
+                        <View style={styles.features}>{MOSQUE_FEATURES.map(featureRow)}</View>
                         <Text style={[common.textStrong, common.mbXs]}>{t('mosqueReviews.comment')}</Text>
                         <TextInput
                             style={[common.input, styles.input]}
@@ -108,6 +112,7 @@ export const MosqueRateSheet: React.FC<MosqueRateSheetProps> = ({ visible, initi
                             onPress={() => onSave(rating, comment)}
                             disabled={!isRatingComplete(rating) || saving}
                             loading={saving}
+                            style={styles.save}
                         />
                     </ScrollView>
                 </View>
@@ -120,6 +125,17 @@ const createStyles = (_theme: Theme, _common: CommonStyles) =>
     StyleSheet.create({
         body: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm },
         row: { marginBottom: SPACING.md },
+        features: { marginTop: SPACING.md },
+        segment: { minHeight: TOUCH_MIN },
+        close: {
+            width: TOUCH_MIN,
+            height: TOUCH_MIN,
+            marginVertical: -SPACING.sm,
+            marginRight: -SPACING.sm,
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+        save: { minHeight: 48 },
         input: {
             minHeight: 90,
             maxHeight: 180,
