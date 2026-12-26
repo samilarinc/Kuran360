@@ -278,7 +278,6 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                                     description={t(`tafsir.sources.${source.id}.description`)}
                                     sizeMb={source.sizeMb}
                                     downloaded={tafsirs.has(edition)}
-                                    status={tafsirs.has(edition) ? undefined : t('dataManagement.live')}
                                     progress={progressOf(key)}
                                     error={errorOf(key)}
                                     onDownload={() => run(key, (onProgress, signal) => downloadEdition(edition, source.sizeMb, onProgress, signal))}

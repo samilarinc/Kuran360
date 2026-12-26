@@ -196,6 +196,8 @@ class IndexedDBHelper {
           };
 
           transaction.onerror = () => reject(transaction.error);
+          // A full disk aborts the transaction without an error event
+          transaction.onabort = () => reject(transaction.error);
 
           for (const verse of batch) {
             const key = `${verse.surah_number}_${verse.verse_number}`;

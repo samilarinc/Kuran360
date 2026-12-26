@@ -56,10 +56,10 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
     const styles = useThemedStyles(createStyles);
     const downloading = progress !== null && progress !== undefined;
 
-    // Downloaded or not shows in the button; only something more needs a line (up to date, read online, unsupported)
+    // Downloaded or not shows in the button; only something more needs a line (up to date, unsupported)
     const statusText = downloaded ? status ?? unavailableReason : unavailableReason ?? status;
     // The size sits by the button: what downloading takes or deleting frees
-    const showSize = sizeMb !== undefined && (downloaded || !unavailableReason);
+    const showSize = !downloading && sizeMb !== undefined && (downloaded || !unavailableReason);
 
     let action: React.ReactNode = null;
     if (downloading) {
@@ -82,7 +82,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
                 {downloading ? (
                     <View style={styles.progress}>
                         <ProgressBar progress={progress} style={common.flex1} />
-                        <Text style={styles.meta}>%{progress}</Text>
+                        <Text style={styles.percent}>%{progress}</Text>
                     </View>
                 ) : (
                     !!statusText && <Text style={styles.meta}>{statusText}</Text>
@@ -90,7 +90,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
                 {!!error && <Text style={[styles.meta, styles.error]}>{t('dataManagement.error', { message: error })}</Text>}
             </View>
             {showSize && <Text style={styles.size}>{t('dataManagement.size', { size: sizeMb })}</Text>}
-            {action ?? <View style={styles.actionSpace} />}
+            {action ?? (!downloading && <View style={styles.actionSpace} />)}
         </View>
     );
 };
@@ -139,6 +139,14 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
         alignItems: 'center',
         gap: SPACING.sm,
         marginTop: SPACING.xs,
+    },
+    // As wide as %100, so the bar keeps its length
+    percent: {
+        ...common.smallText,
+        color: theme.secondary,
+        fontVariant: ['tabular-nums'],
+        minWidth: 36,
+        textAlign: 'right',
     },
     error: {
         color: theme.error,
