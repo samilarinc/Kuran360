@@ -25,13 +25,15 @@ const TWO_COLUMNS_FROM = 900;
 const DUAS_BY_ID = new Map<string, UmrahDua>(UMRAH_DUAS.flatMap(c => c.duas).map(d => [d.id, d]));
 const stepIndex = (id: string | null) => UMRAH_STEPS.findIndex(s => s.id === id);
 
-export const UmrahGuideScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
+/** Opened on `params.topic` when it is given, else on the step last read */
+export const UmrahGuideScreen: React.FC<{ navigation: any; params?: { topic?: string } }> = ({ navigation, params }) => {
+    const asked = UMRAH_TOPICS.find(({ id }) => id === params?.topic)?.id;
     const { theme, common } = useTheme();
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
     const wide = useWindowDimensions().width >= TWO_COLUMNS_FROM;
     const [school, setSchool] = useState<UmrahSchool>('hanafi');
-    const [open, setOpen] = useState<string | null>(UMRAH_STEPS[0].id);
+    const [open, setOpen] = useState<string | null>(asked ?? UMRAH_STEPS[0].id);
     /** The step last opened: the path is gilded up to it */
     const [reached, setReached] = useState(0);
     const [openDuas, setOpenDuas] = useState<string[]>([]);
@@ -42,7 +44,7 @@ export const UmrahGuideScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     const heads = useRef<Record<string, { y: number; height: number }>>({});
     const sections = useRef<Record<string, View | null>>({});
     /** The section to bring to the top once its text is laid out */
-    const pending = useRef<string | null>(null);
+    const pending = useRef<string | null>(asked ?? null);
 
     useEffect(() => {
         AsyncStorage.multiGet([SCHOOL_KEY, STEP_KEY])
@@ -50,13 +52,14 @@ export const UmrahGuideScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                 if (savedSchool === 'hanafi' || savedSchool === 'shafii') setSchool(savedSchool);
                 const index = stepIndex(savedStep);
                 if (index > 0) {
+                    setReached(index);
+                    if (asked) return;
                     pending.current = savedStep;
                     setOpen(savedStep);
-                    setReached(index);
                 }
             })
             .catch(() => {});
-    }, []);
+    }, [asked]);
 
     const chooseSchool = (next: UmrahSchool) => {
         setSchool(next);
