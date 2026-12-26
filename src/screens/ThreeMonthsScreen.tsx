@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AppState, View, Text, TouchableOpacity } from 'react-native';
+import { Alert, AppState, View, Text, TouchableOpacity } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -198,6 +198,11 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
         });
         if (planHatim) void deletePersonalHatim(planHatim.id);
     };
+
+    const askEndPlan = () => Alert.alert(t('threeMonths.planEnd'), t('threeMonths.planEndMessage'), [
+        { text: t('threeMonths.planEndCancel'), style: 'cancel' },
+        { text: t('threeMonths.planEndConfirm'), style: 'destructive', onPress: endPlan },
+    ]);
 
     const headline = season.phase === 'soon'
         ? season.daysToStart <= 1 ? t('threeMonths.startsTomorrow') : t('threeMonths.startsIn', { count: season.daysToStart })
@@ -456,7 +461,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                                     <Text style={styles.planTarget}>{t('threeMonths.planTarget', { name: targetName(plan?.target), date: shortDate(activeDeadline) })}</Text>
                                 )}
                                 {progress.done && <WordAction label={t('threeMonths.planContinue')} Icon={BookOpen} onPress={continuePlan} linkProps={screenLinkProps} />}
-                                <WordAction label={t('threeMonths.planEnd')} onPress={endPlan} quiet />
+                                <WordAction label={t('threeMonths.planEnd')} onPress={askEndPlan} quiet />
                             </View>
                         )}
                     </Section>

@@ -44,6 +44,10 @@ test('three months: today first, the rest behind the headings', async ({ page })
     await expect(shown('Okumaya Devam Et')).toBeVisible();
     await expect(shown(/^Ramazan Sonu, /)).toBeVisible();
     await shown('Planı Bitir').click();
+    await shown('Vazgeç').click();
+    await expect(shown('Okumaya Devam Et')).toBeVisible();
+    await shown('Planı Bitir').click();
+    await shown('Bitir').click();
     await expect(page.getByText('Okumaya Devam Et')).toHaveCount(0);
 
     // A page opened from here comes back to the same open sections
