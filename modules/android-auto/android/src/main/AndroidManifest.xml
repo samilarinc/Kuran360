@@ -3,7 +3,7 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
   <uses-permission android:name="android.permission.WAKE_LOCK" />
 
-  <application>
+  <application android:usesCleartextTraffic="false">
     <!-- Makes the app appear in Android Auto as a media app (the media browser service below) -->
     <meta-data
         android:name="com.google.android.gms.car.application"

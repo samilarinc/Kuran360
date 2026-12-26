@@ -11,7 +11,7 @@
   <!-- The morning alarm and the optional full-screen prayer time alert, shown over the lock screen -->
   <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
-  <application>
+  <application android:usesCleartextTraffic="false">
     <!-- Exported without a permission so the system can play the user's alert sound; PrayerSoundProvider turns other apps away -->
     <provider
         android:name="expo.modules.prayernotification.PrayerSoundProvider"

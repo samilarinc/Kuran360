@@ -7,7 +7,7 @@
   <uses-permission android:name="android.permission.VIBRATE" />
   <uses-permission android:name="android.permission.WAKE_LOCK" />
 
-  <application>
+  <application android:usesCleartextTraffic="false">
     <!-- Counts tawaf and sa'y laps while the screen is off; only started from the open app, so no background location permission -->
     <service
         android:name="expo.modules.tawaftracker.TawafTrackerService"
