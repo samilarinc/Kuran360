@@ -57,5 +57,6 @@ export const DailySiyerCard: React.FC<DailySiyerCardProps> = ({ onOpen }) => {
 const styles = StyleSheet.create({
     card: { marginBottom: SPACING.lg, gap: SPACING.xs },
     head: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
-    body: { marginTop: SPACING.xs },
+    // The line height keeps the dot of an İ in the next, hidden line from showing under the last one
+    body: { marginTop: SPACING.xs, lineHeight: 24 },
 });
