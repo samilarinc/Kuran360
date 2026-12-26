@@ -56,6 +56,7 @@ import { QuranDuasScreen } from '@/screens/QuranDuasScreen';
 import { RootVersesScreen } from '@/screens/RootVersesScreen';
 import { BugReportsScreen } from '@/screens/BugReportsScreen';
 import { MyVersesScreen } from '@/screens/MyVersesScreen';
+import { MyVersesPassageScreen } from '@/screens/MyVersesPassageScreen';
 import { BookmarksScreen } from '@/screens/BookmarksScreen';
 import { RoadmapScreen } from '@/screens/RoadmapScreen';
 import { ForumProvider } from '@/contexts/ForumContext';
@@ -66,7 +67,7 @@ import { useSettings } from '@/contexts/SettingsContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBugReport } from '@/contexts/BugReportContext';
 import { Surah } from '@/types';
-import { loadSurah } from '@/data/quranData';
+import { getSurahsList, loadSurah } from '@/data/quranData';
 import { rootToSlug, slugToRoot } from '@/utils/arabicText';
 import { NavigationProvider } from '@/contexts/NavigationContext';
 import { LoadingView } from '@/components/LoadingView';
@@ -146,11 +147,12 @@ export type RootStackParamList = {
   OfflineAudio: { reciterId: string };
   Bookmarks: undefined;
   MyVerses: undefined;
+  MyVersesPassage: { surahNumber: number; verseNumber: number; toVerse: number };
   Roadmap: undefined;
 };
 
 type NavigationHistoryItem = {
-  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques';
+  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques';
   params?: {
     surah?: Surah;
     verseIndex?: number;
@@ -168,8 +170,9 @@ type NavigationHistoryItem = {
     lastSelectedSurah?: Surah;
     verse?: any;
     pageNumber?: number;
-    surahNumber?: number; // Tafsir
-    verseNumber?: number; // Tafsir
+    surahNumber?: number; // Tafsir, MyVersesPassage
+    verseNumber?: number; // Tafsir, MyVersesPassage (its first verse)
+    toVerse?: number; // MyVersesPassage
     root?: string;
     duaId?: string;
     startDataUpdate?: boolean;
@@ -330,6 +333,10 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
         return '/bookmarks';
       case 'MyVerses':
         return '/my-verses';
+      case 'MyVersesPassage': {
+        const { surahNumber, verseNumber, toVerse } = route.params ?? {};
+        return `/my-verses/${surahNumber}/${verseNumber}${toVerse === verseNumber ? '' : `-${toVerse}`}`;
+      }
       case 'Roadmap':
         return '/roadmap';
       case 'Tafsir': {
@@ -475,6 +482,16 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
 
     if (pathname === '/my-verses') {
       return { screen: 'MyVerses' };
+    }
+
+    // One passage: /my-verses/2/255, /my-verses/2/285-286
+    const passageMatch = pathname.match(/^\/my-verses\/(\d+)\/(\d+)(?:-(\d+))?$/);
+    if (passageMatch) {
+      const [surahNumber, verseNumber, toVerse = verseNumber] = passageMatch.slice(1).filter(Boolean).map(Number);
+      const count = getSurahsList().find(s => s.number === surahNumber)?.verseCount ?? 0;
+      return verseNumber >= 1 && toVerse >= verseNumber && toVerse <= count
+        ? { screen: 'MyVersesPassage', params: { surahNumber, verseNumber, toVerse } }
+        : { screen: 'MyVerses' };
     }
 
     if (pathname === '/roadmap') {
@@ -740,7 +757,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
   }, [user, pendingRedirect, navigateToRoute]);
 
   const navigation = useMemo(() => ({
-    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques', params?: any) => {
+    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques', params?: any) => {
       const route: NavigationHistoryItem = { screen, params };
 
       // Auth protection for Hatim screens (a new tab, or a right click asking for the address, asks in its own tab)
@@ -1055,7 +1072,13 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
             ) : currentRoute.screen === 'Bookmarks' ? (
               <BookmarksScreen navigation={navigation} />
             ) : currentRoute.screen === 'MyVerses' ? (
-              <MyVersesScreen navigation={navigation} isDataAvailable={isDataAvailable} />
+              <MyVersesScreen navigation={navigation} />
+            ) : currentRoute.screen === 'MyVersesPassage' && currentRoute.params?.surahNumber && currentRoute.params.verseNumber && currentRoute.params.toVerse ? (
+              <MyVersesPassageScreen
+                navigation={navigation}
+                range={{ surah: currentRoute.params.surahNumber, from: currentRoute.params.verseNumber, to: currentRoute.params.toVerse }}
+                isDataAvailable={isDataAvailable}
+              />
             ) : currentRoute.screen === 'Roadmap' ? (
               <RoadmapScreen navigation={navigation} />
             ) : currentRoute.screen === 'Siyer' ? (

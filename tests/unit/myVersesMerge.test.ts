@@ -1,4 +1,4 @@
-import { addToMyVerses, listMyVerses, mergeMyVerses, MyVersesState, normalizeMyVerses, removeFromMyVerses } from '@/services/myVersesMerge';
+import { addToMyVerses, listMyVerses, mergeMyVerses, MyVersesState, normalizeMyVerses, removeFromMyVerses, renameInMyVerses } from '@/services/myVersesMerge';
 
 const kursi = { surah: 2, from: 255, to: 255 };
 const amenerrasulu = { surah: 2, from: 285, to: 286 };
@@ -12,11 +12,18 @@ describe('my verses', () => {
         expect(ids(state)).toEqual(['2:285-286', '2:255-255']);
     });
 
-    it('puts a removed passage back in its place', () => {
-        const state = addToMyVerses(addToMyVerses({}, kursi, 1), amenerrasulu, 2);
-        const removed = removeFromMyVerses(state, kursi, 3);
-        expect(ids(removed)).toEqual(['2:285-286']);
-        expect(ids(addToMyVerses(removed, kursi, 4, 1))).toEqual(['2:255-255', '2:285-286']);
+    it('keeps the name given to a passage, and the newer one after a merge', () => {
+        const named = addToMyVerses({}, kursi, 1, '  After   prayer ');
+        const name = (state: MyVersesState) => listMyVerses(state)[0].name;
+        expect(name(named)).toBe('After prayer');
+        expect(addToMyVerses(named, kursi, 2)).toBe(named);
+        const renamed = renameInMyVerses(named, kursi, 'Evening', 3);
+        expect(name(mergeMyVerses(named, renamed))).toBe('Evening');
+        expect(name(mergeMyVerses(renamed, named))).toBe('Evening');
+        expect(listMyVerses(renameInMyVerses(renamed, kursi, ' ', 4))[0]).not.toHaveProperty('name');
+        expect(normalizeMyVerses(renamed)).toEqual(renamed);
+        // Added again after removing: starts without its old name
+        expect(listMyVerses(addToMyVerses(removeFromMyVerses(named, kursi, 5), kursi, 6))[0]).not.toHaveProperty('name');
     });
 
     it('merges lists made on two devices the same way on both', () => {

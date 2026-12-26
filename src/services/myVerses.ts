@@ -2,7 +2,8 @@ import { useMemo, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { stableJson } from './fastingKazaMerge';
 import {
-    addToMyVerses, listMyVerses, mergeMyVerses, MyVersesEntry, MyVersesState, normalizeMyVerses, removeFromMyVerses, VerseRange,
+    addToMyVerses, listMyVerses, mergeMyVerses, MyVersesEntry, MyVersesState, normalizeMyVerses, removeFromMyVerses, renameInMyVerses,
+    VerseRange,
 } from './myVersesMerge';
 
 const KEY = 'myVerses.v1';
@@ -73,9 +74,11 @@ const change = async (update: (current: MyVersesState) => MyVersesState) => {
     writeHandler?.();
 };
 
-/** `addedAt` puts a just removed entry back in its place (undo) */
-export const addMyVerses = (range: VerseRange, addedAt?: number) =>
-    change(current => addToMyVerses(current, range, Date.now(), addedAt));
+export const addMyVerses = (range: VerseRange, name?: string) =>
+    change(current => addToMyVerses(current, range, Date.now(), name));
+
+export const renameMyVerses = (range: VerseRange, name: string) =>
+    change(current => renameInMyVerses(current, range, name, Date.now()));
 
 export const removeMyVerses = (range: VerseRange) =>
     change(current => removeFromMyVerses(current, range, Date.now()));

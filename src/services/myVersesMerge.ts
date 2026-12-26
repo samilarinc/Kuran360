@@ -7,8 +7,10 @@ export interface MyVersesEntry {
     from: number;
     /** Equal to `from` for a single verse */
     to: number;
+    /** The user's own name for it */
+    name?: string;
     addedAt: number;
-    /** When it was last added or removed; merging keeps the newer side */
+    /** When it was last added, renamed or removed; merging keeps the newer side */
     changedAt: number;
     /** Kept as a mark after removing, so another device's older copy does not bring it back */
     removed?: true;
@@ -19,6 +21,16 @@ export type MyVersesState = Record<string, MyVersesEntry>;
 export type VerseRange = Pick<MyVersesEntry, 'surah' | 'from' | 'to'>;
 
 export const myVersesId = ({ surah, from, to }: VerseRange) => `${surah}_${from}_${to}`;
+
+export const MY_VERSES_NAME_MAX = 60;
+
+const cleanName = (name: unknown) => (typeof name === 'string' ? name.replace(/\s+/g, ' ').trim().slice(0, MY_VERSES_NAME_MAX) : '');
+
+/** Left out when empty: Firestore refuses undefined fields */
+const nameField = (name: unknown) => {
+    const cleaned = cleanName(name);
+    return cleaned ? { name: cleaned } : {};
+};
 
 const isPositiveInt = (value: unknown): value is number => Number.isInteger(value) && (value as number) > 0;
 
@@ -32,7 +44,7 @@ export const normalizeMyVerses = (value: unknown): MyVersesState => {
         if (!Number.isFinite(entry.addedAt) || !Number.isFinite(entry.changedAt)) continue;
         const { surah, from, to } = entry;
         state[myVersesId({ surah, from, to })] = {
-            surah, from, to, addedAt: entry.addedAt!, changedAt: entry.changedAt!, ...(entry.removed && { removed: true as const }),
+            surah, from, to, addedAt: entry.addedAt!, changedAt: entry.changedAt!, ...nameField(entry.name), ...(entry.removed && { removed: true as const }),
         };
     }
     return state;
@@ -56,12 +68,21 @@ export const listMyVerses = (state: MyVersesState): MyVersesEntry[] =>
 /** Always later than the entry's last change, even if the clock went back */
 const stamp = (previous: MyVersesEntry | undefined, now: number) => Math.max(now, (previous?.changedAt ?? 0) + 1);
 
-/** `addedAt` puts a just removed entry back in its place (undo) */
-export const addToMyVerses = (state: MyVersesState, { surah, from, to }: VerseRange, now: number, addedAt = now): MyVersesState => {
+/** A passage already on the list only takes the new name, if one is given */
+export const addToMyVerses = (state: MyVersesState, { surah, from, to }: VerseRange, now: number, name = ''): MyVersesState => {
     const id = myVersesId({ surah, from, to });
     const previous = state[id];
-    if (previous && !previous.removed) return state;
-    return { ...state, [id]: { surah, from, to, addedAt, changedAt: stamp(previous, now) } };
+    if (previous && !previous.removed) return cleanName(name) ? renameInMyVerses(state, previous, name, now) : state;
+    return { ...state, [id]: { surah, from, to, ...nameField(name), addedAt: now, changedAt: stamp(previous, now) } };
+};
+
+/** An empty name takes the name off */
+export const renameInMyVerses = (state: MyVersesState, range: VerseRange, name: string, now: number): MyVersesState => {
+    const id = myVersesId(range);
+    const previous = state[id];
+    if (!previous || previous.removed || cleanName(name) === (previous.name ?? '')) return state;
+    const { surah, from, to, addedAt } = previous;
+    return { ...state, [id]: { surah, from, to, ...nameField(name), addedAt, changedAt: stamp(previous, now) } };
 };
 
 export const removeFromMyVerses = (state: MyVersesState, range: VerseRange, now: number): MyVersesState => {

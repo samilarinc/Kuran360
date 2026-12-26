@@ -56,6 +56,7 @@ const TITLE_KEYS: Record<string, string> = {
     OfflineAudio: 'screenTitles.offlineAudio',
     Bookmarks: 'screenTitles.bookmarks',
     MyVerses: 'myVerses.title',
+    MyVersesPassage: 'myVerses.title',
     Roadmap: 'screenTitles.roadmap',
 };
 

@@ -275,18 +275,20 @@
   },
   "myVerses": {
     "title": "Ezberlerim",
-    "emptyTitle": "Listen Henüz Boş",
-    "emptyText": "Ezberlemek veya her ibadetten sonra okumak istediğin ayetleri buraya ekle, hepsi tek sayfada elinin altında olsun.",
-    "addPreset": "Bilinen Ayetlerden Ekle",
-    "addFromSurah": "Sureden Ayet Seç",
-    "add": "Ekle",
-    "presetsTitle": "Bilinen Ayetler",
-    "show": "Göster:",
+    "readyTitle": "Aşr-ı Şerifler",
+    "ownTitle": "Senin Seçtiklerin",
+    "addFirst": "İlk Bölümünü Ekle",
+    "addOwn": "Bölüm Ekle",
+    "pickVerses": "Ayetleri Seç",
+    "pick": "Seç",
+    "name": "İsim",
+    "giveName": "İsim Ver",
+    "rename": "İsmi Düzenle",
+    "removeTitle": "Listeden Kaldırılsın Mı?",
     "transliteration": "Türkçe Okunuş",
     "translation": "Meal",
     "listen": "Dinle: {{name}}",
     "stop": "Durdur: {{name}}",
-    "remove": "Kaldır: {{name}}",
     "addVerse": "Ezberlerime ekle",
     "removeVerse": "Ezberlerimden çıkar",
     "presets": {
@@ -2466,7 +2468,7 @@
           "Adım Adım Umre'de ihrama girilecek mescitler, yol tarifiyle birlikte",
           "Umre hazırlık listesine Uber ve Careem indirme bağlantıları eklendi",
           "Umre hazırlık listesi genişledi: aşı, pasaport, Ravza randevusu, kokusuz bakım ürünleri ve daha fazlası",
-          "Ezberlerim: ezberlediğin veya her ibadetten sonra okuduğun ayetleri tek sayfada topla; Âyetel Kürsî, Âmenerrasûlü gibi bilinenler hazır listede; istersen okunuşu ve meali gizleyip yalnızca Arapçasını oku"
+          "Ezberlerim: aşr-ı şerifler ve kendi seçip isim verdiğin ayetler tek listede; dokun, oku, dinle, istersen okunuşu ve meali gizle"
         ]
       },
       {

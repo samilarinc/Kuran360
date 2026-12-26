@@ -1,65 +1,55 @@
 import { StyleSheet } from 'react-native';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 import type { CommonStyles } from '@/contexts/ThemeContext';
 
 export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
-    // Vertical only: the verse cards bring their own side margin, like in the reader
     list: {
-        paddingTop: SPACING.xs,
-        // Room for the undo notice over the last row
-        paddingBottom: SPACING.xl * 3,
-    },
-    displayOptions: {
-        ...common.row,
-        flexWrap: 'wrap',
-        gap: SPACING.sm,
-        marginTop: SPACING.sm,
-        marginHorizontal: SPACING.md,
-    },
-    // A passage's name above its verse cards, with listen and remove at the end
-    passage: {
-        ...common.row,
-        marginTop: SPACING.md,
-        marginHorizontal: SPACING.md,
-    },
-    passageMain: {
-        ...common.row,
-        flex: 1,
-        gap: SPACING.sm,
-        minHeight: 44,
-    },
-    passageTitle: {
-        fontSize: FONT_SIZES.medium,
-        fontWeight: '700',
-        color: theme.primary,
-    },
-    addButtons: {
-        gap: SPACING.sm,
-        padding: SPACING.md,
         width: '100%',
-        maxWidth: 420,
+        maxWidth: 640,
         alignSelf: 'center',
+        paddingHorizontal: SPACING.md,
+        paddingBottom: SPACING.xl * 2,
+    },
+    // Rows lie on the page itself, without a card
+    row: {
+        ...common.listRow,
+        paddingHorizontal: SPACING.xs,
+        gap: SPACING.md,
+    },
+    addRow: {
+        ...common.textStrong,
+        color: theme.iconPrimary,
     },
 
-    emptyIcon: {
-        width: 56,
-        height: 56,
-        borderRadius: 28,
+    // The empty section: an illuminated page frame still waiting for its verses
+    frame: {
+        marginTop: SPACING.sm,
+        padding: 4,
+        borderWidth: 1.5,
+        borderColor: theme.accent + '99',
+        borderRadius: RADIUS.md,
+        backgroundColor: theme.cardBackground,
+    },
+    frameInner: {
+        alignItems: 'center',
+        gap: SPACING.md,
+        paddingVertical: SPACING.xl,
+        borderWidth: 1,
+        borderColor: theme.accent + '40',
+        borderRadius: RADIUS.md - 4,
+    },
+    frameMark: {
+        width: 64,
+        height: 64,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: theme.accent + '1A',
-        marginBottom: SPACING.md,
     },
-    emptyTitle: {
-        ...common.title,
-        textAlign: 'center',
-        marginBottom: SPACING.sm,
+    frameStar: {
+        ...StyleSheet.absoluteFillObject,
     },
-    emptyText: {
-        ...common.smallText,
-        fontSize: FONT_SIZES.small + 2,
-        lineHeight: (FONT_SIZES.small + 2) * 1.5,
-        textAlign: 'center',
-        maxWidth: 320,
+    frameText: {
+        fontSize: FONT_SIZES.medium,
+        fontWeight: '600',
+        color: theme.text,
     },
 });

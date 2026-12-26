@@ -9,7 +9,7 @@ interface MyVersesPreset extends VerseRange {
 
 const preset = (id: string, surah: number, from: number, to = from): MyVersesPreset => ({ id, surah, from, to });
 
-/** Passages many people know by name, offered ready to add */
+/** Passages many people know by name, always on the My Verses page */
 export const MY_VERSES_PRESETS: MyVersesPreset[] = [
     preset('ayetelKursi', 2, 255),
     preset('amenerrasulu', 2, 285, 286),
@@ -34,8 +34,8 @@ const presetIds = new Map(MY_VERSES_PRESETS.map(p => [myVersesId(p), p.id]));
 export const getRangeLabel = (t: TFunction, { surah, from, to }: VerseRange): string =>
     `${getSurahNameByNumber(t, surah)} ${from === to ? from : `${from}-${to}`}`;
 
-/** The name the passage is known by, if it is one of the ready ones */
-export const getPresetName = (t: TFunction, range: VerseRange): string | undefined => {
+/** The user's own name for the passage, or the one it is known by if it is one of the ready ones */
+export const getPassageName = (t: TFunction, range: VerseRange & { name?: string }): string | undefined => {
     const id = presetIds.get(myVersesId(range));
-    return id && t(`myVerses.presets.${id}`);
+    return range.name ?? (id && t(`myVerses.presets.${id}`));
 };
