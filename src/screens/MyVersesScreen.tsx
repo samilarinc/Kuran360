@@ -67,10 +67,10 @@ export const MyVersesScreen: React.FC<{ navigation: any }> = ({ navigation }) =>
                     <TouchableOpacity style={styles.frame} onPress={() => setAdding(true)} activeOpacity={0.7} accessibilityRole="button">
                         <View style={styles.frameInner}>
                             <View style={styles.frameMark}>
-                                <View style={styles.frameStar}>
-                                    <RubElHizb size={64} color={theme.accent} fill={theme.cardBackground} />
+                                <RubElHizb size={64} color={theme.accent} fill={theme.cardBackground} />
+                                <View style={styles.framePlus}>
+                                    <Plus size={22} color={theme.accent} />
                                 </View>
-                                <Plus size={22} color={theme.accent} />
                             </View>
                             <Text style={styles.frameText}>{t('myVerses.addFirst')}</Text>
                         </View>

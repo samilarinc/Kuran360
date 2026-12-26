@@ -47,11 +47,12 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
     frameMark: {
         width: 64,
         height: 64,
+    },
+    // Over the star
+    framePlus: {
+        ...StyleSheet.absoluteFillObject,
         alignItems: 'center',
         justifyContent: 'center',
-    },
-    frameStar: {
-        ...StyleSheet.absoluteFillObject,
     },
     frameText: {
         fontSize: FONT_SIZES.medium,
