@@ -25,22 +25,35 @@ const CHECKLIST_GROUPS: ChecklistGroup[] = [
     {
         key: 'documents',
         Icon: FileText,
-        itemKeys: ['planeTicketPurchased', 'visaObtained', 'hotelBooked', 'trainTicketPurchased', 'nusukReady'],
+        itemKeys: [
+            'passportReady', 'visaObtained', 'meningitisVaccine', 'planeTicketPurchased', 'hotelBooked',
+            'trainTicketPurchased', 'nusukReady', 'rawdahBooked', 'travelInsurance', 'documentCopies',
+        ],
     },
     {
         key: 'worship',
         Icon: HandHeart,
-        itemKeys: ['ihramReady', 'duaListPrepared', 'duaShareReady', 'zikirmatikReady', 'umrahGuideSaved'],
+        itemKeys: [
+            'ihramReady', 'ihramBelt', 'tawafSocks', 'pocketPrayerMat', 'debtsSettled',
+            'duaListPrepared', 'duaShareReady', 'zikirmatikReady', 'umrahGuideSaved',
+        ],
     },
     {
         key: 'phoneMoney',
         Icon: Smartphone,
-        itemKeys: ['phoneSimReady', 'roamingChecked', 'mapsDownloaded', 'rideAppsReady', 'powerBankReady', 'currencyReady', 'dovizEkstreReady'],
+        itemKeys: [
+            'phoneSimReady', 'roamingChecked', 'mapsDownloaded', 'quranOffline', 'hotelAddressSaved',
+            'locationShared', 'rideAppsReady', 'powerBankReady', 'plugAdapter', 'currencyReady',
+            'dovizEkstreReady',
+        ],
     },
     {
         key: 'bag',
         Icon: Luggage,
-        itemKeys: ['clothesReady', 'bagForHaram', 'personalMedications', 'hygieneKit'],
+        itemKeys: [
+            'clothesReady', 'comfortableSandals', 'bagForHaram', 'personalMedications', 'hygieneKit',
+            'unscentedCare', 'smallScissors', 'luggageSpace',
+        ],
     },
 ];
 

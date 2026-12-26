@@ -965,7 +965,24 @@
       "umrahGuideSaved": "Umrah Guide",
       "bagForHaram": "Small Bag for the Haram",
       "personalMedications": "Medications",
-      "hygieneKit": "Personal Care and Hygiene"
+      "hygieneKit": "Personal Care and Hygiene",
+      "passportReady": "Passport (Valid for at Least 6 Months)",
+      "meningitisVaccine": "Meningitis Vaccine (at Least 10 Days Before)",
+      "travelInsurance": "Travel Insurance",
+      "documentCopies": "Paper and Phone Copies of Your Documents",
+      "rawdahBooked": "Rawdah Appointment (Opens in Certain 15-Minute Windows, Best Booked Before You Go)",
+      "ihramBelt": "Ihram Belt (Optional)",
+      "tawafSocks": "Tawaf Socks (for Women)",
+      "pocketPrayerMat": "Pocket Prayer Mat",
+      "debtsSettled": "Settling Debts and Asking Forgiveness",
+      "plugAdapter": "Plug Adapter (Type G)",
+      "quranOffline": "Quran and Duas Offline",
+      "locationShared": "Location Sharing With Family",
+      "hotelAddressSaved": "Hotel Address and Location",
+      "comfortableSandals": "Comfortable Sandals, Already Broken In",
+      "unscentedCare": "Unscented Soap, Shampoo and Cream",
+      "smallScissors": "Small Scissors (in Checked Baggage)",
+      "luggageSpace": "Luggage Space for Zamzam and Gifts"
     },
     "linkOpenErrorTitle": "Error",
     "linkOpenError": "Couldn't open {{label}}",
@@ -2290,7 +2307,8 @@
           "Rate Mosques no longer waits forever when your location can't be found",
           "The mosque page is redesigned: scores, features and comments together, and a tap on a star starts the first review",
           "Umrah Step by Step lists the mosques for entering ihram, with directions",
-          "The umrah checklist has download links for Uber and Careem"
+          "The umrah checklist has download links for Uber and Careem",
+          "The umrah checklist has grown: vaccine, passport, Rawdah appointment, unscented care items and more"
         ]
       },
       {
