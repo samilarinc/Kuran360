@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text, Linking, StyleProp, TextStyle, StyleSheet } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
+import { externalLinkProps } from '@/navigation/webLinks';
 
 // http(s) URLs and bare www. addresses; trailing punctuation is left out of the link
 const URL_PATTERN = /((?:https?:\/\/|www\.)[^\s<>"]+[^\s<>".,;:!?)\]'])/gi;
@@ -26,7 +27,7 @@ export const LinkifiedText: React.FC<LinkifiedTextProps> = ({ children, style, s
                     <Text
                         key={i}
                         style={[styles.link, { color: theme.primary }]}
-                        onPress={() => Linking.openURL(url).catch(() => { })}
+                        onPress={() => Linking.openURL(url).catch(() => { })} {...externalLinkProps(url)}
                         accessibilityRole="link"
                     >
                         {part}

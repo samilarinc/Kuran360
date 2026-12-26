@@ -19,6 +19,7 @@ import {
     seasonFor, SEASON_MONTHS, SeasonMonth, ThreeMonthsState, withFastMark,
 } from '@/services/threeMonths';
 import { changeFastLog, importFastAnswers, subscribeFastLog, toggleFastDay } from '@/services/fastLog';
+import { screenLinkProps } from '@/navigation/webLinks';
 import { createStyles } from './ThreeMonthsScreen.styles';
 
 /** The season's months in Arabic, set in gold on the hero */
@@ -232,7 +233,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                             <TouchableOpacity
                                 key={k.id}
                                 style={[common.listRow, i > 0 && common.listRowDivider]}
-                                onPress={() => navigation.navigate('Kandil', { kandilId: k.id })}
+                                onPress={() => navigation.navigate('Kandil', { kandilId: k.id })} {...screenLinkProps}
                                 accessibilityRole="button"
                             >
                                 <View style={[common.diamondMark, styles.rowStation, past ? styles.rowStationPast : k.daysAway === 0 ? styles.rowStationTonight : styles.rowStationAhead]} />
@@ -257,7 +258,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                             <View style={[styles.panel, common.mbMd]}>
                                 <Text style={styles.panelText}>{t('threeMonths.mukabeleToday', { juz })}</Text>
                                 <View style={common.actionButtonRow}>
-                                    <TouchableOpacity style={common.actionButton} onPress={() => navigation.navigate('QuranPage', { pageNumber: page })} accessibilityRole="button">
+                                    <TouchableOpacity style={common.actionButton} onPress={() => navigation.navigate('QuranPage', { pageNumber: page })} {...screenLinkProps} accessibilityRole="button">
                                         <BookOpen size={14} color={theme.iconPrimary} />
                                         <Text style={common.actionButtonText}>{t('threeMonths.mukabeleRead')}</Text>
                                     </TouchableOpacity>
@@ -342,7 +343,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                                     <View style={styles.panelActions}>
                                         <TouchableOpacity
                                             style={[common.button, common.buttonPrimary, styles.panelButton]}
-                                            onPress={() => planHatim && navigation.navigate('QuranPage', { pageNumber: personalHatimNextPage(planHatim), hatimId: planHatim.id })}
+                                            onPress={() => planHatim && navigation.navigate('QuranPage', { pageNumber: personalHatimNextPage(planHatim), hatimId: planHatim.id })} {...screenLinkProps}
                                         >
                                             <BookOpen size={16} color={theme.headerText} />
                                             <Text style={common.buttonTextPrimary}>{t('threeMonths.planContinue')}</Text>
@@ -439,7 +440,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
 
                 {/* Fitre and zekat, due before the bayram */}
                 <View style={common.groupCard}>
-                    <TouchableOpacity style={common.listRow} onPress={() => navigation.navigate('Zakat')} accessibilityRole="button">
+                    <TouchableOpacity style={common.listRow} onPress={() => navigation.navigate('Zakat')} {...screenLinkProps} accessibilityRole="button">
                         <Coins size={20} color={theme.accent} />
                         <Text style={[common.textStrong, common.flex1]}>{t('zakat.title')}</Text>
                         <ChevronRight size={18} color={theme.textSecondary} />

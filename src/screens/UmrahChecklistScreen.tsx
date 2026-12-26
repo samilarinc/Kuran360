@@ -196,12 +196,13 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
     const renderLinks = (key: string) => {
         switch (key) {
             case 'visaObtained':
-                return <ChecklistLink label={t('umrahChecklistScreen.eVisaLabel')} icon={linkIcon} onPress={() => openLink(SAUDI_EVISA_URL, t('umrahChecklistScreen.eVisaLabel'))} />;
+                return <ChecklistLink label={t('umrahChecklistScreen.eVisaLabel')} icon={linkIcon} onPress={() => openLink(SAUDI_EVISA_URL, t('umrahChecklistScreen.eVisaLabel'))} url={SAUDI_EVISA_URL} />;
             case 'trainTicketPurchased':
                 return (
                     <ChecklistLink
                         label={t('umrahChecklistScreen.trainLabel')}
                         icon={<TrainFront size={16} color={theme.iconPrimary} />}
+                        url={HARAMAIN_TRAIN_URL}
                         onPress={() => openLink(HARAMAIN_TRAIN_URL, t('umrahChecklistScreen.trainLabel'))}
                     />
                 );
@@ -227,7 +228,7 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
                 return (
                     <>
                         {RIDE_APPS.map(({ name, play, appStore }) => (
-                            <ChecklistLink key={name} label={name} icon={linkIcon} onPress={() => openLink(apple ? appStore : play, name)} />
+                            <ChecklistLink key={name} label={name} icon={linkIcon} onPress={() => openLink(apple ? appStore : play, name)} url={apple ? appStore : play} />
                         ))}
                     </>
                 );
@@ -238,7 +239,7 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
                         key="play"
                         label={t('umrahChecklistScreen.googlePlay')}
                         icon={<Ionicons name="logo-google-playstore" size={16} color={theme.iconPrimary} />}
-                        onPress={() => openLink(NUSUK_PLAY_URL, t('umrahChecklistScreen.nusukGooglePlay'))}
+                        url={NUSUK_PLAY_URL} onPress={() => openLink(NUSUK_PLAY_URL, t('umrahChecklistScreen.nusukGooglePlay'))}
                     />
                 );
                 const appStore = (
@@ -246,7 +247,7 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
                         key="ios"
                         label={t('umrahChecklistScreen.appStore')}
                         icon={<Ionicons name="logo-apple-appstore" size={16} color={theme.iconPrimary} />}
-                        onPress={() => openLink(NUSUK_APP_STORE_URL, t('umrahChecklistScreen.nusukAppStore'))}
+                        url={NUSUK_APP_STORE_URL} onPress={() => openLink(NUSUK_APP_STORE_URL, t('umrahChecklistScreen.nusukAppStore'))}
                     />
                 );
                 if (Platform.OS === 'android') return play;

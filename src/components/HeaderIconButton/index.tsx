@@ -13,6 +13,8 @@ interface HeaderIconButtonProps {
     onPress: () => void;
     /** A toggle that is on: filled with the accent color */
     active?: boolean;
+    /** The web's right click menu, for a button that only opens a screen: `screenLinkProps` */
+    linkProps?: object;
 }
 
 /**
@@ -20,7 +22,7 @@ interface HeaderIconButtonProps {
  * Whatever it opens (a modal) must be mounted outside HeaderMenu: on narrow screens these buttons
  * live inside the slide-down menu, and a modal mounted there doesn't receive touches.
  */
-export const HeaderIconButton: React.FC<HeaderIconButtonProps> = ({ icon: Icon, accessibilityLabel, onPress, active }) => {
+export const HeaderIconButton: React.FC<HeaderIconButtonProps> = ({ icon: Icon, accessibilityLabel, onPress, active, linkProps }) => {
     const { theme } = useTheme();
 
     return (
@@ -29,6 +31,7 @@ export const HeaderIconButton: React.FC<HeaderIconButtonProps> = ({ icon: Icon, 
             accessibilityLabel={accessibilityLabel}
             accessibilityState={active === undefined ? undefined : { selected: active }}
             onPress={onPress}
+            {...linkProps}
             style={[styles.button, active
                 ? { backgroundColor: theme.accent, borderColor: theme.accent }
                 : { backgroundColor: theme.surface, borderColor: theme.border }]}

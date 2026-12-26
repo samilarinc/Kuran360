@@ -42,6 +42,7 @@ import {
     undo,
     ZikirmatikState,
 } from '@/services/zikirmatik';
+import { screenLinkProps } from '@/navigation/webLinks';
 import { createStyles, RING_STROKE, TAP_RING } from './ZikirmatikScreen.styles';
 
 interface ZikirmatikScreenProps {
@@ -481,7 +482,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                                 icon={<BookOpen size={16} color={theme.primary} />}
                                 variant="outline"
                                 size="small"
-                                onPress={() => goToSurahVerse(step.verse!.surah, step.verse!.verseIndex)}
+                                onPress={() => goToSurahVerse(step.verse!.surah, step.verse!.verseIndex)} linkProps={screenLinkProps}
                             />
                         )}
                         {!hasText && <Text style={styles.placeholder}>{t('zikirmatik.noText')}</Text>}

@@ -7,7 +7,10 @@ import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { AppButton } from '@/components/AppButton';
 import { webDateInputStyle } from '@/components/DateField';
 import { CityPickerModal, CityOption } from '@/components/CityPickerModal';
-import { HolyCity, UmrahTripData, otherCity, nightsBetween, toIsoDate, fromIsoDate } from '@/utils/umrahTrip';
+import {
+    HARAMAIN_TRAIN_URL, HolyCity, UmrahTripData, buildBookingUrl, buildSkyscannerUrl, otherCity, nightsBetween, toIsoDate, fromIsoDate,
+} from '@/utils/umrahTrip';
+import { externalLinkProps } from '@/navigation/webLinks';
 import { createStyles } from './index.styles';
 
 interface TravelPlannerCardProps {
@@ -104,7 +107,7 @@ export const TravelPlannerCard: React.FC<TravelPlannerCardProps> = ({
                 style={styles.actionButton}
                 icon={<Hotel size={14} color={theme.primary} />}
                 title={t('umrahChecklistScreen.searchHotels', { city: cityLabel(city) })}
-                onPress={() => onOpenHotel(city, checkin, checkout)}
+                onPress={() => onOpenHotel(city, checkin, checkout)} linkProps={externalLinkProps(buildBookingUrl(city, checkin, checkout))}
             />
         ) : null;
     const firstHotel = hotelButton(firstCity, trip.outboundDate, firstCheckout);
@@ -181,7 +184,7 @@ export const TravelPlannerCard: React.FC<TravelPlannerCardProps> = ({
                                         style={styles.actionButton}
                                         icon={<TrainFront size={14} color={theme.primary} />}
                                         title={t('umrahChecklistScreen.trainLabel')}
-                                        onPress={onOpenTrain}
+                                        onPress={onOpenTrain} linkProps={externalLinkProps(HARAMAIN_TRAIN_URL)}
                                     />
                                 )}
                                 {hotelButton(secondCity, trip.transferDate, trip.inboundDate)}
@@ -213,7 +216,7 @@ export const TravelPlannerCard: React.FC<TravelPlannerCardProps> = ({
                     icon={<Plane size={16} color={theme.headerText} />}
                     title={t('umrahChecklistScreen.searchFlights')}
                     disabled={!flightsReady}
-                    onPress={onOpenFlights}
+                    onPress={onOpenFlights} linkProps={externalLinkProps(buildSkyscannerUrl(trip))}
                 />
                 {!flightsReady && <Text style={styles.footerHint}>{t('umrahChecklistScreen.flightsHint')}</Text>}
             </View>

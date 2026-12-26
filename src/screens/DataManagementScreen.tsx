@@ -27,6 +27,7 @@ import { DOWNLOAD_KEYS, DownloadTask, useDownloadFinished, useDownloads } from '
 import { audioDownloadKey, getReciterUsedBytes, loadOfflineAudio, useAudioQueue, useOfflineAudioVersion } from '@/services/offlineAudio';
 import { DOWNLOADABLE_RECITERS, formatAudioSize } from '@/utils/offlineAudioUnits';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 interface DataManagementScreenProps {
     navigation: any;
@@ -246,7 +247,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                                 <TouchableOpacity
                                     key={reciter.id}
                                     style={[styles.audioRow, index < DOWNLOADABLE_RECITERS.length - 1 && styles.divider]}
-                                    onPress={() => goToOfflineAudio(reciter.id)}
+                                    onPress={() => goToOfflineAudio(reciter.id)} {...screenLinkProps}
                                     accessibilityRole="button"
                                     accessibilityLabel={t('offlineAudio.openOffline', { name: reciter.name })}
                                 >

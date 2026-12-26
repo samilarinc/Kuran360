@@ -21,6 +21,7 @@ import {
 } from '@/services/mosqueReviews';
 import { directionsUrl, fetchMosqueByOsmId } from '@/services/places';
 import { LINE_HEIGHTS, RADIUS, SPACING, Theme } from '@/theme';
+import { externalLinkProps } from '@/navigation/webLinks';
 
 /** From here the map stands on the left, the full height of the page, and the scores are read beside it */
 const TWO_COLUMNS_FROM = 900;
@@ -231,7 +232,7 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
             <LeafletMap center={place} zoom={17} markers={[{ id: mosqueId, lat: place.lat, lng: place.lng, label: place.name }]} style={common.flex1} />
             <AppButton
                 title={t('mosqueReviews.directions')}
-                onPress={() => Linking.openURL(directionsUrl(place))}
+                onPress={() => Linking.openURL(directionsUrl(place))} linkProps={externalLinkProps(directionsUrl(place))}
                 icon={<Navigation size={16} color={theme.headerText} />}
                 style={styles.directions}
             />

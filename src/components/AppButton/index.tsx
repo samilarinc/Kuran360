@@ -21,6 +21,8 @@ interface AppButtonProps {
     textStyle?: StyleProp<TextStyle>;
     /** Read by screen readers; needed for icon-only buttons */
     accessibilityLabel?: string;
+    /** The web's right click menu: `screenLinkProps` or `externalLinkProps` (navigation/webLinks) */
+    linkProps?: object;
 }
 
 export const AppButton: React.FC<AppButtonProps> = ({
@@ -36,6 +38,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
     loading = false,
     style,
     textStyle,
+    linkProps,
 }) => {
     const { theme } = useTheme();
     const [background, foreground] = disabled
@@ -79,6 +82,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel ?? title}
+            {...linkProps}
         >
             {loading ? (
                 <ActivityIndicator size="small" color={variant === 'outline' || variant === 'ghost' ? theme.primary : theme.headerText} />

@@ -3,6 +3,7 @@ import { Platform, View, Text, TextInput, TouchableOpacity, useWindowDimensions 
 import { Check, ChevronDown, ChevronUp, LucideIcon, PenLine, Plus, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
+import { externalLinkProps, screenLinkProps } from '@/navigation/webLinks';
 import { ProgressRing } from '@/components/ProgressRing';
 import { CustomChecklistItem } from '@/utils/umrahTrip';
 import { createStyles, STOP } from './index.styles';
@@ -237,11 +238,19 @@ export const ChecklistSection: React.FC<ChecklistSectionProps> = ({
     );
 };
 
+interface ChecklistLinkProps {
+    label: string;
+    icon?: React.ReactNode;
+    onPress: () => void;
+    /** The other site it opens, for the web's right click menu; without one it opens a screen */
+    url?: string;
+}
+
 /** A link that belongs to a checklist item, e.g. the official site for that task */
-export const ChecklistLink: React.FC<{ label: string; icon?: React.ReactNode; onPress: () => void }> = ({ label, icon, onPress }) => {
+export const ChecklistLink: React.FC<ChecklistLinkProps> = ({ label, icon, onPress, url }) => {
     const styles = useThemedStyles(createStyles);
     return (
-        <TouchableOpacity style={styles.link} onPress={onPress} accessibilityRole="link">
+        <TouchableOpacity style={styles.link} onPress={onPress} accessibilityRole="link" {...(url ? externalLinkProps(url) : screenLinkProps)}>
             {icon}
             <Text style={styles.linkText}>{label}</Text>
         </TouchableOpacity>

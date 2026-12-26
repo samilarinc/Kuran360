@@ -14,7 +14,7 @@ import { ArabicText } from '@/components/ArabicText';
 import { getSurahsList } from '@/data/quranData';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { SPACING, FONT_SIZES, Theme } from '@/theme';
-import { screenLinkProps } from '@/navigation/webLinks';
+import { externalLinkProps, screenLinkProps } from '@/navigation/webLinks';
 import { useReadAloud } from '@/hooks/useReadAloud';
 import { editionLanguage } from '@/utils/speechText';
 
@@ -150,7 +150,7 @@ export const TafsirScreen: React.FC<TafsirScreenProps> = ({ navigation, surahNum
     const credit = (
         <Text
             style={[common.smallText, styles.credit]}
-            onPress={source.sourceUrl ? () => Linking.openURL(source.sourceUrl!) : undefined}
+            onPress={source.sourceUrl ? () => Linking.openURL(source.sourceUrl!) : undefined} {...externalLinkProps(source.sourceUrl)}
             accessibilityRole={source.sourceUrl ? 'link' : undefined}
         >
             {t(`tafsir.sources.${source.id}.credit`)}

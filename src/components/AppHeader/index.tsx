@@ -11,6 +11,7 @@ import { useBugReport } from '@/contexts/BugReportContext';
 import { Bug, Settings } from 'lucide-react-native';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { useStatusAreaColor } from '@/contexts/StatusAreaContext';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 const LANGUAGES = [
     { code: 'tr', label: 'Türkçe' },
@@ -105,7 +106,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 onChange={(code: string) => i18n.changeLanguage(code)}
             />
             <ThemeToggle compact includeSystem labels={themeToggleLabels} />
-            <HeaderIconButton icon={Settings} accessibilityLabel={t('mainScreen.menu.settings')} onPress={goToSettings} />
+            <HeaderIconButton icon={Settings} accessibilityLabel={t('mainScreen.menu.settings')} onPress={goToSettings} linkProps={screenLinkProps} />
             <HeaderIconButton icon={Bug} accessibilityLabel={t('bugReport.title')} onPress={openBugReport} />
         </>
     );

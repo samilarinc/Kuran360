@@ -9,6 +9,7 @@ import { AppHeader } from '@/components/AppHeader';
 import { YouTubePlayer, type YouTubePlayerHandle } from '@/components/YouTubePlayer';
 import { useTalks } from '@/hooks/useTalks';
 import { TalkNote, fetchSeries, formatClock, nextVideo, seriesProgress } from '@/services/talks';
+import { externalLinkProps } from '@/navigation/webLinks';
 import { createStyles } from './TalkSeriesScreen.styles';
 
 interface TalkSeriesScreenProps {
@@ -205,7 +206,7 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
                     <Text style={styles.blockedText}>{t('talks.notEmbeddable')}</Text>
                     <TouchableOpacity
                         style={styles.blockedButton}
-                        onPress={() => Linking.openURL(`https://www.youtube.com/watch?v=${current.videoId}&t=${Math.floor(state.positions[current.videoId] ?? 0)}s`)}
+                        onPress={() => Linking.openURL(`https://www.youtube.com/watch?v=${current.videoId}&t=${Math.floor(state.positions[current.videoId] ?? 0)}s`)} {...externalLinkProps(`https://www.youtube.com/watch?v=${current.videoId}&t=${Math.floor(state.positions[current.videoId] ?? 0)}s`)}
                         accessibilityRole="link"
                     >
                         <ExternalLink size={18} color={theme.featuredText} />

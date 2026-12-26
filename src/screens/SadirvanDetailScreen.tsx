@@ -20,6 +20,7 @@ import {
     rateSadirvan, renameSadirvan, Sadirvan, SadirvanRating, STAR_CRITERIA,
 } from '@/services/sadirvan';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
+import { externalLinkProps } from '@/navigation/webLinks';
 
 interface SadirvanDetailScreenProps {
     navigation: any;
@@ -261,7 +262,7 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
                 <View style={[common.rowWrap, styles.actions]}>
                     <AppButton
                         title={t('sadirvan.directions')}
-                        onPress={() => Linking.openURL(directionsUrl(sadirvan))}
+                        onPress={() => Linking.openURL(directionsUrl(sadirvan))} linkProps={externalLinkProps(directionsUrl(sadirvan))}
                         icon={<Navigation size={16} color={theme.headerText} />}
                     />
                     <AppButton title={t(myRating ? 'sadirvan.updateRating' : 'sadirvan.rate')} onPress={openRating} variant="outline" />

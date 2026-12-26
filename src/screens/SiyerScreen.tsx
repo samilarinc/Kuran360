@@ -21,7 +21,7 @@ import { getTodayH } from '@/utils/hijriCalendar';
 import { TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 import { SHADOW } from '@msarinc/ui';
-import { screenLinkProps } from '@/navigation/webLinks';
+import { externalLinkProps, screenLinkProps } from '@/navigation/webLinks';
 
 interface SiyerScreenProps {
     navigation: any;
@@ -327,7 +327,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                     </View>
                 )}
                 {expanded && (
-                    <TouchableOpacity style={[styles.link, styles.source]} onPress={() => Linking.openURL(tdvUrl(event))} accessibilityRole="link">
+                    <TouchableOpacity style={[styles.link, styles.source]} onPress={() => Linking.openURL(tdvUrl(event))} {...externalLinkProps(tdvUrl(event))} accessibilityRole="link">
                         <ExternalLink size={14} color={theme.primary} />
                         <Text style={styles.sourceText}>{t('siyer.source')}</Text>
                     </TouchableOpacity>

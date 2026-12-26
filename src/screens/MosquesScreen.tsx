@@ -11,6 +11,7 @@ import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext
 import { isAdminUid } from '@/constants/admin';
 import { Mosque, MosqueCoordSource, loadMosques, mosqueMapUrl } from '@/services/mosques';
 import { SPACING, Theme } from '@/theme';
+import { externalLinkProps } from '@/navigation/webLinks';
 
 type Filter = MosqueCoordSource | 'all';
 const FILTERS: Filter[] = ['all', 'osm', 'overture', 'osm-yakın', 'mahalle', 'ilçe'];
@@ -102,7 +103,7 @@ export const MosquesScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             <TouchableOpacity
                 style={[common.sectionCardCompact, common.mbSm]}
                 disabled={!url}
-                onPress={() => url && Linking.openURL(url)}
+                onPress={() => url && Linking.openURL(url)} {...externalLinkProps(url)}
                 activeOpacity={0.7}
             >
                 <View style={common.rowBetween}>

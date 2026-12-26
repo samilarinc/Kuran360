@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/contexts/ThemeContext';
 import { siyerEventsOn } from '@/data/siyer';
 import { SPACING } from '@/theme';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 interface SiyerDayLinkProps {
     hijriMonth: number;
@@ -24,7 +25,7 @@ export const SiyerDayLink: React.FC<SiyerDayLinkProps> = ({ hijriMonth, hijriDay
         <View style={[common.sectionCardCompact, styles.card]}>
             <Text style={[common.sectionLabel, common.mbXs]}>{t('siyer.onThisDay')}</Text>
             {events.map(event => (
-                <TouchableOpacity key={event.id} style={styles.row} onPress={() => onOpen(event.id)} accessibilityRole="button">
+                <TouchableOpacity key={event.id} style={styles.row} onPress={() => onOpen(event.id)} {...screenLinkProps} accessibilityRole="button">
                     <History size={16} color={theme.accent} />
                     <Text style={[common.textStrong, common.flex1]}>{`${event.title[lang]} · ${event.year ?? ''}`}</Text>
                     <ChevronRight size={16} color={theme.textSecondary} />

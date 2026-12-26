@@ -17,6 +17,7 @@ import { ATTRIBUTE_GROUPS, DIVINE_ATTRIBUTES } from '@/data/divineAttributes';
 import { SPACING } from '@/theme';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { matchesSearch } from '@/utils/searchFold';
+import { isNavigationTakenOver, screenLinkProps } from '@/navigation/webLinks';
 import { CONTENT_MAX_WIDTH, createStyles, GRID_GAP } from './EsmaulHusnaScreen.styles';
 
 type Tab = 'names' | 'attributes';
@@ -105,7 +106,8 @@ export const EsmaulHusnaScreen: React.FC<EsmaulHusnaScreenProps> = ({ navigation
     );
 
     const openVerse = (verse: { surah: number; verse: number }) => {
-        setViewer(null);
+        // A right click or a new tab leaves the page as it is
+        if (!isNavigationTakenOver()) setViewer(null);
         void goToSurahVerse(verse.surah, verse.verse - 1);
     };
 
@@ -343,7 +345,7 @@ const PlaqueViewer: React.FC<PlaqueViewerProps> = ({ items, initialIndex, onClos
                     {item.verse && (
                         <TouchableOpacity
                             style={styles.verseButton}
-                            onPress={() => onOpenVerse(item.verse!)}
+                            onPress={() => onOpenVerse(item.verse!)} {...screenLinkProps}
                             accessibilityRole="button"
                         >
                             <BookOpen size={16} color={theme.featuredIcon} />

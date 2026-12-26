@@ -16,6 +16,7 @@ import { useBugReport } from '@/contexts/BugReportContext';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { MILESTONES, PHASES, PLANS, REPO_COMMIT_URL, RoadmapArea, RoadmapLang } from '@/data/roadmap';
 import { fetchRoadmapIssues, newIssueUrl, REPO_URL, RoadmapIssue } from '@/services/githubIssues';
+import { externalLinkProps } from '@/navigation/webLinks';
 import { createStyles, STAR, TODAY_STAR } from './RoadmapScreen.styles';
 
 interface RoadmapScreenProps {
@@ -287,7 +288,7 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                                     <Pressable
                                         key={issue.number}
                                         style={[styles.issueRow, i > 0 && styles.issueRowDivider]}
-                                        onPress={() => Linking.openURL(issue.url)}
+                                        onPress={() => Linking.openURL(issue.url)} {...externalLinkProps(issue.url)}
                                         accessibilityRole="link"
                                         accessibilityLabel={t('roadmap.issueLabel', { number: issue.number, title: issue.title })}
                                     >
@@ -319,7 +320,7 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                             })}
                             <Pressable
                                 style={[styles.issueRow, styles.issueRowDivider]}
-                                onPress={() => Linking.openURL(`${REPO_URL}/issues`)}
+                                onPress={() => Linking.openURL(`${REPO_URL}/issues`)} {...externalLinkProps(`${REPO_URL}/issues`)}
                                 accessibilityRole="link"
                             >
                                 <GitHubLogo size={16} color={theme.iconPrimary} />
@@ -398,7 +399,7 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                                                     </View>
                                                     <Text
                                                         style={styles.itemCommit}
-                                                        onPress={() => Linking.openURL(REPO_COMMIT_URL + m.commit)}
+                                                        onPress={() => Linking.openURL(REPO_COMMIT_URL + m.commit)} {...externalLinkProps(REPO_COMMIT_URL + m.commit)}
                                                         accessibilityRole="link"
                                                         accessibilityLabel={t('roadmap.commitLabel', { commit: m.commit })}
                                                     >
@@ -426,7 +427,7 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                         </Pressable>
                         <Pressable
                             style={[styles.feedbackButton, styles.feedbackButtonSecondary]}
-                            onPress={() => Linking.openURL(newIssueUrl('idea', t('roadmap.githubIssueIntro')))}
+                            onPress={() => Linking.openURL(newIssueUrl('idea', t('roadmap.githubIssueIntro')))} {...externalLinkProps(newIssueUrl('idea', t('roadmap.githubIssueIntro')))}
                             accessibilityRole="link"
                         >
                             <GitHubLogo size={18} color={theme.iconPrimary} />

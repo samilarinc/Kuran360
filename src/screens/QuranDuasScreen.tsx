@@ -18,6 +18,7 @@ import { SPACING } from '@/theme';
 import { useDownloadData } from '@/hooks/useDownloadData';
 import { Verse as VerseType } from '@/types';
 import { getSurahNameByNumber } from '@/utils/surahName';
+import { screenLinkProps } from '@/navigation/webLinks';
 import { createStyles } from './QuranDuasScreen.styles';
 
 type Mode = 'order' | 'people' | 'topics';
@@ -320,7 +321,7 @@ const DuaBlock: React.FC<{ dua: QuranDua; verses: VerseType[]; showWho: boolean;
                     key={verse.id}
                     activeOpacity={0.85}
                     accessibilityHint={t('quranDuas.openHint')}
-                    onPress={() => goToSurahVerse(verse.surahNumber, verse.number - 1)}
+                    onPress={() => goToSurahVerse(verse.surahNumber, verse.number - 1)} {...screenLinkProps}
                 >
                     <Verse
                         verse={verse}

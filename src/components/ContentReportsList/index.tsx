@@ -10,6 +10,7 @@ import { HatimService } from '@/services/HatimService';
 import { deleteSadirvan, fetchSadirvan } from '@/services/sadirvan';
 import { deleteMosqueComment, fetchMosqueComment, parseCommentReportId } from '@/services/mosqueReviews';
 import { SPACING, Theme } from '@/theme';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 type Filter = ContentReportStatus | 'all';
 const FILTERS: Filter[] = ['new', 'resolved', 'all'];
@@ -209,7 +210,7 @@ export const ContentReportsList: React.FC<{ navigation: any; refreshKey: number 
                             <View style={[common.rowWrap, styles.actions]}>
                                 <AppButton
                                     title={t('contentReports.openHatim')}
-                                    onPress={() => openTarget(navigation, report)}
+                                    onPress={() => openTarget(navigation, report)} linkProps={screenLinkProps}
                                     variant="outline"
                                     size="small"
                                 />

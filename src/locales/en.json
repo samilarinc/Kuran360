@@ -2479,7 +2479,7 @@
           "The translation subtitle window fits the text to its size; for long verses the title and buttons show when you point at it",
           "The From the Seerah card on the main menu can be hidden, and brought back from the top right of the main menu or from Settings",
           "A shorter main menu: translation and tafsir, memorizing and hatim, mosques, missed prayers and zakat, and Seerah, videos and sermon each have a submenu",
-          "On the web, the right click menu can also add to the shortcuts and hide the Seerah card"
+          "On the web, the right click menu works on everything that opens a verse, a page or another site, and can also add to the shortcuts and hide the Seerah card"
         ]
       },
       {

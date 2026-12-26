@@ -35,6 +35,7 @@ import {
     startRecording,
 } from '@/services/verseFinder';
 import { DEFAULT_MODEL_ID, getVerseModel, VerseModelId } from '@/services/verseModels';
+import { screenLinkProps } from '@/navigation/webLinks';
 import { createStyles } from './VerseFinderScreen.styles';
 
 interface VerseFinderScreenProps {
@@ -422,7 +423,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                                 <TouchableOpacity
                                     key={`${result.surahNumber}:${result.fromVerse}`}
                                     style={common.sectionCard}
-                                    onPress={() => goToSurahVerse(result.surahNumber, result.fromVerse - 1)}
+                                    onPress={() => goToSurahVerse(result.surahNumber, result.fromVerse - 1)} {...screenLinkProps}
                                     activeOpacity={0.8}
                                 >
                                     <View style={common.rowBetween}>

@@ -53,7 +53,7 @@ export const captureNavigation = (navigate: () => void): string | null => {
     return capturedUrl;
 };
 
-export const absoluteUrl = (url: string) => `${getWindow()?.location?.origin ?? ''}${url}`;
+export const absoluteUrl = (url: string) => (/^https?:/.test(url) ? url : `${getWindow()?.location?.origin ?? ''}${url}`);
 
 export const openInNewTab = (url: string) => {
     getWindow()?.open(url, '_blank', 'noopener');
@@ -91,12 +91,17 @@ export const screenLinkProps: object = isWeb ? { dataSet: { screenLink: 'true' }
 /** What else the right click menu offers on an element: pinning a tool to the shortcuts, or hiding a main menu card */
 export type LinkMenuAction = `pin:${string}` | 'hide:dailySiyer';
 
-const MENU_TARGET = `${SCREEN_LINK},[data-menu-action]`;
+const MENU_TARGET = `${SCREEN_LINK},[data-menu-action],[data-external-url]`;
 
 /** Like `screenLinkProps`, with an action of its own in the menu; `isLink` false leaves the address out */
 export const linkMenuProps = (action: LinkMenuAction | null, isLink = true): object => (isWeb
     ? { dataSet: { ...(isLink && { screenLink: 'true' }), ...(action && { menuAction: action }) } }
     : {});
+
+/** For a pressable that opens another site: its address goes in the menu without pressing it */
+export const externalLinkProps = (url: string | null | undefined): object => (isWeb && url ? { dataSet: { externalUrl: url } } : {});
+
+const externalUrlAt = (target: any): string | null => target?.closest?.('[data-external-url]')?.dataset.externalUrl ?? null;
 
 const replayClick = (element: any) => {
     element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
@@ -136,6 +141,12 @@ export const listenForWebLinkClicks = () => {
     };
     // Pressables only answer the primary button, so a middle click on a screen link is replayed as a plain click
     const onAuxClick = (event: any) => {
+        const externalUrl = event.button === 1 && externalUrlAt(event.target);
+        if (externalUrl) {
+            event.preventDefault();
+            openInNewTab(externalUrl);
+            return;
+        }
         const element = event.button === 1 && screenLinkAt(event.target);
         if (!element) return;
         event.preventDefault();
@@ -144,14 +155,14 @@ export const listenForWebLinkClicks = () => {
     };
     // Without this the browser starts autoscroll on a middle press
     const onMouseDown = (event: any) => {
-        if (event.button === 1 && screenLinkAt(event.target)) event.preventDefault();
+        if (event.button === 1 && (screenLinkAt(event.target) || externalUrlAt(event.target))) event.preventDefault();
     };
     // Bubble phase: a verse's own menu (or any other handler) that already took the event wins
     const onContextMenu = (event: any) => {
         if (event.defaultPrevented || !linkMenuListener || keepNativeContextMenu(event)) return;
         const element = event.target?.closest?.(MENU_TARGET);
         if (!element) return;
-        const url = element.matches(SCREEN_LINK) ? captureNavigation(() => replayClick(element)) : null;
+        const url = element.matches(SCREEN_LINK) ? captureNavigation(() => replayClick(element)) : element.dataset.externalUrl ?? null;
         const action = (element.dataset.menuAction as LinkMenuAction | undefined) ?? null;
         if (!url && !action) return;
         event.preventDefault();

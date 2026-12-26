@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, LayoutChangeEvent } from 'rea
 import { HijriPalette, RING_FONT, ringPanel } from '@/utils/hijriRing';
 import { HijriDayInfoRow } from '@/components/HijriDayInfoRow';
 import { SPACING } from '@/theme';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 interface HijriInfoPanelProps {
     P: HijriPalette;
@@ -65,7 +66,7 @@ export const HijriInfoPanel: React.FC<HijriInfoPanelProps> = ({
                     </View>
                 )}
                 {siyerEvents?.map(event => (
-                    <TouchableOpacity key={event.id} style={s.notesRow} onPress={() => onOpenSiyer?.(event.id)} hitSlop={ROW_HIT_SLOP} accessibilityRole="button">
+                    <TouchableOpacity key={event.id} style={s.notesRow} onPress={() => onOpenSiyer?.(event.id)} {...screenLinkProps} hitSlop={ROW_HIT_SLOP} accessibilityRole="button">
                         <Text style={[s.siyerText, { fontSize: fSmall }]} numberOfLines={compact ? 1 : 2}>{event.label}</Text>
                     </TouchableOpacity>
                 ))}

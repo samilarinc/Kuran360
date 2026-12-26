@@ -13,6 +13,7 @@ import { UMRAH_PLACES, UMRAH_SCHOOLS, UMRAH_STEPS, UMRAH_TOPICS, UmrahGuidePoint
 import { directionsUrl } from '@/services/places';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { FONT_SIZES, LINE_HEIGHTS, RADIUS, SPACING, Theme, TOUCH } from '@/theme';
+import { screenLinkProps } from '@/navigation/webLinks';
 
 const SCHOOL_KEY = '@umrah_guide_school';
 const STEP_KEY = '@umrah_guide_step';
@@ -117,7 +118,7 @@ export const UmrahGuideScreen: React.FC<{ navigation: any; params?: { topic?: st
                                     <ChecklistLink
                                         label={t('mosqueReviews.directions')}
                                         icon={<Navigation size={16} color={theme.iconPrimary} />}
-                                        onPress={() => Linking.openURL(directionsUrl(UMRAH_PLACES[point.place!]))}
+                                        onPress={() => Linking.openURL(directionsUrl(UMRAH_PLACES[point.place!]))} url={directionsUrl(UMRAH_PLACES[point.place])}
                                     />
                                 </View>
                             )}
@@ -153,7 +154,7 @@ export const UmrahGuideScreen: React.FC<{ navigation: any; params?: { topic?: st
             {step.counter && (
                 <TouchableOpacity
                     style={styles.counter}
-                    onPress={() => navigation.navigate('UmrahProgress')}
+                    onPress={() => navigation.navigate('UmrahProgress')} {...screenLinkProps}
                     accessibilityRole="link"
                 >
                     <Navigation size={20} color={theme.featuredIcon} />

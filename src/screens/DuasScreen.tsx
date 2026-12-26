@@ -21,6 +21,7 @@ import { useDhikrAudio } from '@/hooks/useDhikrAudio';
 import { formatVerseNumber } from '@/utils/numerals';
 import { createStyles } from './DuasScreen.styles';
 import { duaToolId } from '@/data/menuTools';
+import { externalLinkProps } from '@/navigation/webLinks';
 
 // A word held long (crying, a pause) still sweeps in this time, then stays lit
 const MAX_WORD_MS = 3000;
@@ -259,7 +260,7 @@ const DuaReader: React.FC<{ dua: Dua; onBack: () => void; onHome: () => void }> 
                                     variant="ghost"
                                     size="small"
                                     style={styles.articleLink}
-                                    onPress={() => Linking.openURL(part.article!.url).catch(() => { })}
+                                    onPress={() => Linking.openURL(part.article!.url).catch(() => { })} linkProps={externalLinkProps(part.article.url)}
                                 />
                             )}
                         </View>
