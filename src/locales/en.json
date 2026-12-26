@@ -2462,7 +2462,8 @@
           "Umrah Step by Step lists the mosques for entering ihram, with directions",
           "The umrah checklist has download links for Uber and Careem",
           "The umrah checklist has grown: vaccine, passport, Rawdah appointment, unscented care items and more",
-          "My Verses: well-known passages and the ones you pick and name yourself in one list; tap to read or listen, and hide the transliteration or translation if you like"
+          "My Verses: well-known passages and the ones you pick and name yourself in one list; tap to read or listen, and hide the transliteration or translation if you like",
+          "You are told when downloaded audio could not be deleted, and the Verse Finder no longer gets stuck in private windows"
         ]
       },
       {
@@ -3684,6 +3685,7 @@
     "delete": "Delete",
     "deleteAllMessage": "Every downloaded recitation of {{name}} will be deleted.",
     "deleteUnitMessage": "The recitation of {{unit}} will be deleted.",
+    "deleteFailed": "The audio could not be deleted. Please try again.",
     "busyTitle": "Another download is running",
     "busyMessage": "{{name}} is downloading. Wait for it to finish or pause it.",
     "downloadSurah": "Download this surah",

@@ -7,7 +7,7 @@ import { loadUmrahProgress, updateUmrahProgress } from '@/services/umrahProgress
 import { SayStatus, SayTracker } from '@/utils/sayTracker';
 import { LAPS, LatLon, TawafLap, TawafStatus, TawafTracker } from '@/utils/tawafTracker';
 import { LAP_KEYS, LapCounter } from '@/utils/umrahSteps';
-import { TawafNative } from '../../modules/tawaf-tracker';
+import { TawafAlert, TawafNative } from '../../modules/tawaf-tracker';
 
 /**
  * Counts the laps of a tawaf or a sa'y while the user walks, also with the screen off: modules/tawaf-tracker keeps the
@@ -105,7 +105,8 @@ const stop = async (counter: LapCounter | null, error: LapTrackingError | null) 
     setState({ ...IDLE, counter: error && counter, error });
     const uncertain = counter && FLAGS[counter].uncertain;
     await Promise.all([
-        TawafNative.stop(),
+        // The count is settled either way
+        TawafNative.stop().catch(error => console.error('Error stopping the lap service:', error)),
         updateUmrahProgress(progress => ({
             ...progress,
             tawafTracking: false,
@@ -129,6 +130,15 @@ export const checkInterruptedTracking = async () => {
     if ((tawafTracking || sayTracking) && !state.active && !starting) await stop(tawafTracking ? 'tawaf' : 'say', 'interrupted');
 };
 
+/** A failed announcement must not keep the count from going on or ending. */
+const announce = (title: string, text: string, alert: TawafAlert) => {
+    try {
+        TawafNative?.announce(title, text, alert);
+    } catch (error) {
+        console.error('Error announcing a lap:', error);
+    }
+};
+
 const handleLap = async (counter: LapCounter, { uncertain }: TawafLap) => {
     const key = LAP_KEYS[counter];
     const flag = FLAGS[counter].uncertain;
@@ -143,14 +153,14 @@ const handleLap = async (counter: LapCounter, { uncertain }: TawafLap) => {
     const doubt = progress[flag];
     if (count >= LAPS) {
         if (doubt) {
-            TawafNative?.announce(i18n.t('lapTracking.lapDone', { lap: count }), i18n.t('lapTracking.checkCount'), 'uncertain');
+            announce(i18n.t('lapTracking.lapDone', { lap: count }), i18n.t('lapTracking.checkCount'), 'uncertain');
         } else {
-            TawafNative?.announce(i18n.t(`lapTracking.${counter}.finished`), i18n.t('lapTracking.finishedText'), 'finished');
+            announce(i18n.t(`lapTracking.${counter}.finished`), i18n.t('lapTracking.finishedText'), 'finished');
         }
         await stop(counter, null);
         return;
     }
-    TawafNative?.announce(
+    announce(
         i18n.t('lapTracking.lapDone', { lap: count }),
         i18n.t(doubt ? 'lapTracking.checkCount' : 'lapTracking.count', { count }),
         doubt ? 'uncertain' : 'lap',
@@ -170,7 +180,7 @@ const update = (counter: LapCounter, time: number, lap: TawafLap | null) => {
 };
 
 const stopWithoutMotion = () => {
-    TawafNative?.announce(i18n.t('lapTracking.say.counting'), i18n.t('lapTracking.errors.noMotion'), 'uncertain');
+    announce(i18n.t('lapTracking.say.counting'), i18n.t('lapTracking.errors.noMotion'), 'uncertain');
     stop('say', 'noMotion');
 };
 
@@ -186,7 +196,7 @@ export const startLapTracking = async (counter: LapCounter, from: number, around
     if (!TawafNative || starting) return;
     if (state.active && state.counter === counter) return;
     starting = counter;
-    if (state.active) await stop(state.counter, null).catch(error => console.error('Error stopping lap tracking:', error));
+    if (state.active) await stop(state.counter, null);
     const stopsBefore = stops;
     const calledOff = () => stops !== stopsBefore;
     const { tracking, uncertain } = FLAGS[counter];

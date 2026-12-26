@@ -19,6 +19,11 @@ const loadApi = () => {
             };
             const script = document.createElement('script');
             script.src = 'https://www.youtube.com/iframe_api';
+            // Offline: the next video tries again
+            script.onerror = () => {
+                script.remove();
+                apiReady = null;
+            };
             document.head.appendChild(script);
         });
     }

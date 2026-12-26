@@ -91,7 +91,10 @@ const readWithNotifications = async (): Promise<Local> => {
         if (key && kazaCountsOf(tally)[key] > 0) tally.madeUp[key] += 1;
     }
     const next = { tally, imported: missed };
-    if (fresh.length || next.imported.length !== stored.imported.length || next.imported.some(entry => !stored.imported.includes(entry))) await write(next);
+    if (fresh.length || next.imported.length !== stored.imported.length || next.imported.some(entry => !stored.imported.includes(entry))) {
+        // Not saved: the same entries are taken in again on the next read
+        await write(next).catch(error => console.error('Error saving the missed prayers:', error));
+    }
     return next;
 };
 

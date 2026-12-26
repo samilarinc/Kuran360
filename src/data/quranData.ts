@@ -107,7 +107,7 @@ class IndexedDBHelper {
       const store = transaction.objectStore(VERSES_STORE);
       const key = `${surahNumber}_${verseNumber}`;
 
-      return new Promise((resolve, reject) => {
+      return await new Promise((resolve, reject) => {
         const request = store.get(key);
         request.onerror = () => reject(request.error);
         request.onsuccess = () => {
@@ -130,7 +130,7 @@ class IndexedDBHelper {
       const index = store.index('surahNumber');
       const globalObj = globalThis as any;
 
-      return new Promise((resolve, reject) => {
+      return await new Promise((resolve, reject) => {
         const verses: VerseData[] = [];
         const request = index.openCursor(globalObj.IDBKeyRange.only(surahNumber));
 
@@ -161,7 +161,7 @@ class IndexedDBHelper {
       const store = transaction.objectStore(VERSES_STORE);
       const key = `${surahNumber}_${verseNumber}`;
 
-      return new Promise((resolve, reject) => {
+      return await new Promise((resolve, reject) => {
         const request = store.put({ key, surahNumber, verseNumber, data });
         request.onerror = () => reject(request.error);
         request.onsuccess = () => resolve();
@@ -223,7 +223,7 @@ class IndexedDBHelper {
       const transaction = db.transaction([META_STORE], 'readonly');
       const store = transaction.objectStore(META_STORE);
 
-      return new Promise((resolve, reject) => {
+      return await new Promise((resolve, reject) => {
         const request = store.get(key);
         request.onerror = () => reject(request.error);
         request.onsuccess = () => {
@@ -244,7 +244,7 @@ class IndexedDBHelper {
       const transaction = db.transaction([META_STORE], 'readwrite');
       const store = transaction.objectStore(META_STORE);
 
-      return new Promise((resolve, reject) => {
+      return await new Promise((resolve, reject) => {
         const request = store.put({ key, value });
         request.onerror = () => reject(request.error);
         request.onsuccess = () => resolve();
@@ -276,7 +276,7 @@ class IndexedDBHelper {
       const transaction = db.transaction(['cache'], 'readonly');
       const store = transaction.objectStore('cache');
 
-      return new Promise((resolve, reject) => {
+      return await new Promise((resolve, reject) => {
         const request = store.get(LEGACY_CACHE_KEY);
         request.onerror = () => reject(request.error);
         request.onsuccess = () => {
@@ -329,7 +329,7 @@ class IndexedDBHelper {
       const transaction = db.transaction([VERSES_STORE], 'readonly');
       const store = transaction.objectStore(VERSES_STORE);
 
-      return new Promise((resolve, reject) => {
+      return await new Promise((resolve, reject) => {
         const request = store.count();
         request.onerror = () => reject(request.error);
         request.onsuccess = () => resolve(request.result);

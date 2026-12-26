@@ -109,9 +109,14 @@ const isFileSaved = async (url: string) => (await FileSystem.getInfoAsync(getLoc
 export const areFilesCached = async (files: string[]): Promise<boolean> => {
     if (!isWeb) return (await Promise.all(files.map(isFileSaved))).every(Boolean);
     if (!g.caches) return false;
-    const cache = await openCache();
-    const hits = await Promise.all(files.map(url => cache.match(url)));
-    return hits.every(Boolean);
+    try {
+        const cache = await openCache();
+        const hits = await Promise.all(files.map(url => cache.match(url)));
+        return hits.every(Boolean);
+    } catch {
+        // Storage refused, as in some private windows
+        return false;
+    }
 };
 
 /** Which models have every file in the cache. */

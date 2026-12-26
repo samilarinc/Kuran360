@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createSerialQueue } from '@/utils/serialQueue';
 
 export interface FinishedUmrah {
     /** Missing when ihram was switched on in a version that did not store the time. */
@@ -33,7 +34,7 @@ export const EMPTY_PROGRESS: UmrahProgress = { tawafCount: 0, sayCount: 0, isIhr
 
 const listeners = new Set<(progress: UmrahProgress) => void>();
 // One change at a time: the tawaf counter and the buttons may both add a lap
-let queue: Promise<unknown> = Promise.resolve();
+const serial = createSerialQueue();
 
 export const loadUmrahProgress = async (): Promise<UmrahProgress> => {
     try {
@@ -45,8 +46,8 @@ export const loadUmrahProgress = async (): Promise<UmrahProgress> => {
     }
 };
 
-export const updateUmrahProgress = (change: (progress: UmrahProgress) => UmrahProgress): Promise<UmrahProgress> => {
-    const result = queue.then(async () => {
+export const updateUmrahProgress = (change: (progress: UmrahProgress) => UmrahProgress): Promise<UmrahProgress> =>
+    serial(async () => {
         const current = await loadUmrahProgress();
         const next = change(current);
         if (next.tawafCount !== current.tawafCount) {
@@ -68,9 +69,6 @@ export const updateUmrahProgress = (change: (progress: UmrahProgress) => UmrahPr
         listeners.forEach(listener => listener(next));
         return next;
     });
-    queue = result;
-    return result;
-};
 
 export const onUmrahProgressChanged = (listener: (progress: UmrahProgress) => void) => {
     listeners.add(listener);

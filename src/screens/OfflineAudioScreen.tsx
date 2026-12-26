@@ -99,12 +99,17 @@ export const OfflineAudioScreen: React.FC<OfflineAudioScreenProps> = ({ navigati
         }
     };
 
+    const showDeleteError = (error: unknown) => {
+        console.error('Error deleting offline audio:', error);
+        Alert.alert(t('common.error'), t('offlineAudio.deleteFailed'));
+    };
+
     const onCellPress = (item: PartCellItem) => {
         const unit: AudioUnit = { kind: tab, number: item.number };
         if (item.state === 'downloaded') {
             Alert.alert(t('offlineAudio.cancelTitle'), t('offlineAudio.deleteUnitMessage', { unit: unitName(unit) }), [
                 { text: t('offlineAudio.keep'), style: 'cancel' },
-                { text: t('offlineAudio.delete'), style: 'destructive', onPress: () => { deleteAudioUnit(reciterId, unit); } },
+                { text: t('offlineAudio.delete'), style: 'destructive', onPress: () => { deleteAudioUnit(reciterId, unit).catch(showDeleteError); } },
             ]);
         } else if (item.state === 'partial' || item.state === 'none') {
             start(unit);
@@ -115,14 +120,14 @@ export const OfflineAudioScreen: React.FC<OfflineAudioScreenProps> = ({ navigati
         pauseAudioQueue();
         Alert.alert(t('offlineAudio.cancelTitle'), t('offlineAudio.cancelMessage'), [
             { text: t('offlineAudio.keep'), style: 'cancel', onPress: () => { cancelAudioQueue(false); } },
-            { text: t('offlineAudio.delete'), style: 'destructive', onPress: () => { cancelAudioQueue(true); } },
+            { text: t('offlineAudio.delete'), style: 'destructive', onPress: () => { cancelAudioQueue(true).catch(showDeleteError); } },
         ]);
     };
 
     const deleteAll = () =>
         Alert.alert(t('offlineAudio.cancelTitle'), t('offlineAudio.deleteAllMessage', { name: reciter.name }), [
             { text: t('offlineAudio.keep'), style: 'cancel' },
-            { text: t('offlineAudio.delete'), style: 'destructive', onPress: () => { deleteReciterAudio(reciterId); } },
+            { text: t('offlineAudio.delete'), style: 'destructive', onPress: () => { deleteReciterAudio(reciterId).catch(showDeleteError); } },
         ]);
 
     // Downloading, or held until Wi-Fi: both pause

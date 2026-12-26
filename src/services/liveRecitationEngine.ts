@@ -24,8 +24,13 @@ const MIC_WORKLET = `registerProcessor('mic-tap', class extends AudioWorkletProc
 
 export const isLiveModelDownloaded = async (): Promise<boolean> => {
     if (!isLiveRecitationSupported || !g.caches) return false;
-    const cache = await g.caches.open(MODEL_CACHE);
-    return (await cache.keys()).length >= MODEL_FILE_COUNT;
+    try {
+        const cache = await g.caches.open(MODEL_CACHE);
+        return (await cache.keys()).length >= MODEL_FILE_COUNT;
+    } catch {
+        // Storage refused, as in some private windows
+        return false;
+    }
 };
 
 interface Listener {

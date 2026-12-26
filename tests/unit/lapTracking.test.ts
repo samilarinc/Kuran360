@@ -81,6 +81,27 @@ describe('automatic tawaf counting', () => {
         expect(mockNative.announce).not.toHaveBeenCalledWith(expect.anything(), expect.anything(), 'finished');
     });
 
+    it('counts to the end and stops when the phone fails to announce or to stop', async () => {
+        const logged = jest.spyOn(console, 'error').mockImplementation(() => { });
+        mockNative.announce.mockImplementation(() => { throw new Error('announce'); });
+        mockNative.stop.mockImplementation(async () => { throw new Error('stop'); });
+        const { startLapTracking, getLapTracking, loadUmrahProgress } = load();
+        await startLapTracking('tawaf', 0);
+        await walk(-60, 7 * 360 + 30);
+        expect(await loadUmrahProgress()).toMatchObject({ tawafCount: 7, tawafTracking: false });
+        expect(getLapTracking().active).toBe(false);
+        expect(mockNative.stop).toHaveBeenCalled();
+        mockNative.announce.mockImplementation(() => { });
+        mockNative.stop.mockImplementation(async () => { });
+        logged.mockRestore();
+    });
+
+    it('goes on storing changes after one that failed', async () => {
+        const { updateUmrahProgress } = load();
+        await expect(updateUmrahProgress(() => { throw new Error('change'); })).rejects.toThrow('change');
+        expect((await updateUmrahProgress(progress => ({ ...progress, tawafCount: 1 }))).tawafCount).toBe(1);
+    });
+
     it('forgets the doubt with a new tawaf', async () => {
         store({ tawafCount: 4, tawafUncertain: true });
         const { startLapTracking, loadUmrahProgress } = load();

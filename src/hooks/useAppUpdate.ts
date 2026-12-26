@@ -40,16 +40,16 @@ export const useAppUpdate = () => {
     const restart = () => Updates.reloadAsync();
 
     const checkAndApply = async () => {
-        if (isUpdatePending) {
-            await restart();
-            return;
-        }
-        if (storeUrl) {
-            await Linking.openURL(storeUrl);
-            return;
-        }
-        setStatus('checking');
         try {
+            if (isUpdatePending) {
+                await restart();
+                return;
+            }
+            if (storeUrl) {
+                await Linking.openURL(storeUrl);
+                return;
+            }
+            setStatus('checking');
             const { isAvailable } = await Updates.checkForUpdateAsync();
             if (!isAvailable) {
                 const store = await findStoreUpdate().catch(() => null);

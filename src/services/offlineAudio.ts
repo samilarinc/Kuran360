@@ -213,12 +213,15 @@ const removeFiles = async (reciterId: string, fileIds: Iterable<string>) => {
     const files = filesOf(reciterId);
     const reciter = getReciter(reciterId);
     const cache = isWeb ? await openCache() : null;
-    for (const fileId of fileIds) {
-        if (cache) await cache.delete(`${reciter.folder}/${fileId}.mp3`);
-        else await FileSystem.deleteAsync(localVersePath(AUDIO_DIR, reciterId, fileId), { idempotent: true });
-        files.delete(fileId);
+    try {
+        for (const fileId of fileIds) {
+            if (cache) await cache.delete(`${reciter.folder}/${fileId}.mp3`);
+            else await FileSystem.deleteAsync(localVersePath(AUDIO_DIR, reciterId, fileId), { idempotent: true });
+            files.delete(fileId);
+        }
+    } finally {
+        emitNow();
     }
-    emitNow();
 };
 
 /** Deletes a unit's files (a verse shared with another downloaded unit goes too: the files are shared) */
