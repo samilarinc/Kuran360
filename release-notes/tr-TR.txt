@@ -1,8 +1,8 @@
-• 2027 namaz vakitleri; yılbaşında vakitler ve bildirimler kesilmiyor
-• Geciken namaz bildirimleri kaybolmuyor
-• Yozgat ve Zonguldak il merkezleri eklendi
-• Bir ayın oruçlarını resim olarak paylaşma
-• Ayet resimleri diğer uygulamalara resim olarak gidiyor
-• İndirilen sesler internetsiz de çalıyor
-• İnternetsiz eklenen yer imleri ve ayarlar kaybolmuyor
-• Güvenlik iyileştirmeleri ve pek çok hata düzeltmesi
+• Tavaf ve sa'y sayacı: şavtları cebinde, ekran kapalıyken de sayar
+• İhram modu: sıradaki adım ve yasaklar kilit ekranında
+• Adım Adım Umre: dualar, Hanefî ve Şâfiî farklarıyla
+• Umre hazırlık listesi ve ucuz uçuş günleri
+• Ayetlerde harekeler artık kesilmiyor
+• Bütün şadırvanlar, filtreler ve kadınlar bölümü puanı
+• Yeni cami sayfası
+• Durak ve okuma işaretleri Diyanet mushafındaki gibi
