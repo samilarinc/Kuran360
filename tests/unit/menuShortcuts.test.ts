@@ -3,7 +3,7 @@ jest.mock('react-native', () => ({ Platform: { OS: 'web' } }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('../../modules/quran-speech', () => ({ QuranSpeech: null }));
 
-import { AVAILABLE_TOOLS } from '@/data/menuTools';
+import { AVAILABLE_TOOLS, parsePassageToolId, passageToolId } from '@/data/menuTools';
 import { AUTO_SHORTCUTS, MAX_SHORTCUTS, autoShortcuts, cleanPinned, movePinned, togglePinned } from '@/services/menuShortcuts';
 
 describe('menu shortcuts', () => {
@@ -16,6 +16,13 @@ describe('menu shortcuts', () => {
 
     it('drops unknown and repeated pins', () => {
         expect(cleanPinned(['duas', 'nope', 'duas', 'kaza'])).toEqual(['duas', 'kaza']);
+    });
+
+    it('takes any My Verses passage as a pin', () => {
+        const id = passageToolId({ surah: 2, from: 285, to: 286 });
+        expect(parsePassageToolId(id)).toEqual({ surah: 2, from: 285, to: 286 });
+        expect(cleanPinned([id, 'verses-0-1-1', 'verses-115-1-1', 'verses-2-9-3', 'verses-2-9'])).toEqual([id]);
+        expect(togglePinned([id], id)).toEqual([]);
     });
 
     it('toggles a pin and stops at the limit', () => {

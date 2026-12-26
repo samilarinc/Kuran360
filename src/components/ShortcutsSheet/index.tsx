@@ -5,9 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp, EyeOff, Minus, Plus } from 'lucide-react-native';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
-import { AVAILABLE_TOOLS, MENU_TOOLS, MenuToolId } from '@/data/menuTools';
+import { AVAILABLE_TOOLS, MenuToolId, passageToolId } from '@/data/menuTools';
+import { MY_VERSES_PRESETS } from '@/data/myVersesPresets';
 import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
+import { useShortcutTool } from '@/hooks/useShortcutTools';
 import { MAX_SHORTCUTS } from '@/services/menuShortcuts';
+import { useMyVerses } from '@/services/myVerses';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 
 interface ShortcutsSheetProps {
@@ -22,12 +25,19 @@ export const ShortcutsSheet: React.FC<ShortcutsSheetProps> = ({ visible, onClose
     const styles = useThemedStyles(createStyles);
     const insets = useSafeAreaInsets();
     const { pinned, isFull, toggle, move, setHidden } = useMenuShortcuts();
-    const others = AVAILABLE_TOOLS.filter(id => !pinned.includes(id));
+    const shortcutTool = useShortcutTool();
+    const own = useMyVerses();
+    // The user's own passages sit under My Verses, the ready ones after all the tools
+    const all = [...new Set([
+        ...AVAILABLE_TOOLS.flatMap(id => (id === 'my-verses' ? [id, ...own.map(passageToolId)] : [id])),
+        ...MY_VERSES_PRESETS.map(passageToolId),
+    ])];
+    const others = all.filter(id => !pinned.includes(id));
 
     const renderRow = (id: MenuToolId, index: number, isPinnedRow: boolean) => {
-        const tool = MENU_TOOLS[id];
+        const tool = shortcutTool(id);
         const color = tool.tone === 'quran' ? theme.iconPrimary : theme.accent;
-        const title = t(tool.titleKey);
+        const { title } = tool;
         return (
             <View key={id} style={[styles.row, index > 0 && styles.rowDivider]}>
                 <View style={[styles.icon, { backgroundColor: color + '1F' }]}>

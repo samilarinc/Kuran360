@@ -63,6 +63,21 @@ test('my verses: read a ready passage, add, name and remove one of my own', asyn
     await shown('Kaydet').click();
     await expect(shown('Akşam Namazı')).toBeVisible();
     await expect(translation).toHaveCount(0);
+    // Pinned, it opens from the main menu under its own name
+    await shown('Kısayollara Ekle').click();
+    await expect(shown('Kısayollardan Çıkar')).toBeVisible();
+    await page.screenshot({ path: test.info().outputPath('own-passage.png') });
+    await page.waitForTimeout(1000);
+    await page.goto('/');
+    await expect(shown('Kısayollarım')).toBeVisible();
+    await page.screenshot({ path: test.info().outputPath('shortcut.png') });
+    await shown('Akşam Namazı').click();
+    await expect(page).toHaveURL(/\/my-verses\/108\/1-3$/);
+    await shown('Kısayollardan Çıkar').click();
+    await expect(shown('Kısayollara Ekle')).toBeVisible();
+    await page.goBack();
+    await page.goto('/my-verses');
+    await shown('Akşam Namazı').click();
     await shown('Kaldır').click();
     await expect(shown('Listeden Kaldırılsın Mı?')).toBeVisible();
     await page.getByText('Kaldır', { exact: true }).filter({ visible: true }).last().click();

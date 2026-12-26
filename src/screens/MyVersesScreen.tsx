@@ -10,6 +10,8 @@ import { RuledHeading } from '@/components/RuledHeading';
 import { ScrollView } from '@/components/Scrollable';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { getPassageName, getRangeLabel, MY_VERSES_PRESETS } from '@/data/myVersesPresets';
+import { passageToolId } from '@/data/menuTools';
+import { useShortcutPin } from '@/hooks/useShortcutTools';
 import { screenLinkProps } from '@/navigation/webLinks';
 import { useMyVerses } from '@/services/myVerses';
 import { myVersesId, VerseRange } from '@/services/myVersesMerge';
@@ -21,6 +23,7 @@ export const MyVersesScreen: React.FC<{ navigation: any }> = ({ navigation }) =>
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
     const own = useMyVerses();
+    const { askPin } = useShortcutPin();
     const [adding, setAdding] = useState(false);
 
     const renderRow = (range: VerseRange & { name?: string }, index: number) => {
@@ -31,6 +34,7 @@ export const MyVersesScreen: React.FC<{ navigation: any }> = ({ navigation }) =>
                 key={myVersesId(range)}
                 style={[styles.row, index > 0 && common.listRowDivider]}
                 onPress={() => navigation.navigate('MyVersesPassage', { surahNumber: range.surah, verseNumber: range.from, toVerse: range.to })}
+                onLongPress={() => askPin(passageToolId(range), name ?? reference)}
                 activeOpacity={0.6}
                 {...screenLinkProps}
             >

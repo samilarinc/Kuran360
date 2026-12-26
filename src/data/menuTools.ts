@@ -10,6 +10,7 @@ import {
 } from 'lucide-react-native';
 import { RoseIcon } from '@/components/Rose/Rose';
 import { QuranSpeech } from '../../modules/quran-speech';
+import type { VerseRange } from '@/services/myVersesMerge';
 import { DUAS } from './duas';
 
 /** Speech recognition and topic search: in the browser, or natively where modules/quran-speech is built in (Android, iOS) */
@@ -82,4 +83,16 @@ export type MenuToolId = string;
 /** The tools this device can open, in the menus' order */
 export const AVAILABLE_TOOLS: MenuToolId[] = Object.keys(MENU_TOOLS).filter(id => HAS_SPEECH || !MENU_TOOLS[id].speech);
 
-export const isAvailableTool = (id: string): boolean => AVAILABLE_TOOLS.includes(id);
+/** Shortcut id of a My Verses passage; not in MENU_TOOLS, as any range can be one */
+export const passageToolId = ({ surah, from, to }: VerseRange): MenuToolId => `verses-${surah}-${from}-${to}`;
+
+export const parsePassageToolId = (id: string): VerseRange | null => {
+    const match = id.match(/^verses-(\d+)-(\d+)-(\d+)$/);
+    if (!match) return null;
+    const [surah, from, to] = match.slice(1).map(Number);
+    return surah >= 1 && surah <= 114 && from >= 1 && to >= from ? { surah, from, to } : null;
+};
+
+export const PASSAGE_TOOL = { Icon: BookMarked, tone: 'quran', screen: 'MyVersesPassage' } satisfies Omit<MenuTool, 'titleKey'>;
+
+export const isAvailableTool = (id: string): boolean => AVAILABLE_TOOLS.includes(id) || parsePassageToolId(id) !== null;

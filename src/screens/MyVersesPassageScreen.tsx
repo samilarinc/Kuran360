@@ -12,8 +12,10 @@ import { Verse } from '@/components/Verse';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { CommonStyles, useTheme, useThemedStyles } from '@/contexts/ThemeContext';
+import { passageToolId } from '@/data/menuTools';
 import { getPassageName, getRangeLabel } from '@/data/myVersesPresets';
 import { loadSurah } from '@/data/quranData';
+import { useShortcutPin } from '@/hooks/useShortcutTools';
 import { removeMyVerses, useMyVerses } from '@/services/myVerses';
 import { myVersesId, VerseRange } from '@/services/myVersesMerge';
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
@@ -38,6 +40,7 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
     const entry = useMyVerses().find(e => myVersesId(e) === myVersesId(range));
     const [verses, setVerses] = useState<VerseType[]>([]);
     const [renaming, setRenaming] = useState(false);
+    const { isPinned, togglePin } = useShortcutPin();
 
     useEffect(() => {
         if (!isDataAvailable) return;
@@ -52,6 +55,7 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
 
     if (!isDataAvailable) return <QuranDataRequired navigation={navigation} />;
 
+    const toolId = passageToolId(range);
     const reference = getRangeLabel(t, range);
     const name = getPassageName(t, entry ?? range);
     const inSession = repeatSession?.surah === surah && repeatSession.plan.start === from && repeatSession.plan.end === to;
@@ -118,12 +122,17 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
                         )}
                     </View>
                 }
-                ListFooterComponent={entry ? (
+                ListFooterComponent={
                     <View style={styles.footer}>
-                        <AppButton title={t(entry.name ? 'myVerses.rename' : 'myVerses.giveName')} variant="ghost" size="small" onPress={() => setRenaming(true)} />
-                        <AppButton title={t('bookmarks.remove')} variant="ghost" size="small" onPress={confirmRemove} textStyle={{ color: theme.error }} />
+                        <AppButton title={t(isPinned(toolId) ? 'myVerses.unpin' : 'myVerses.pin')} variant="ghost" size="small" onPress={() => togglePin(toolId, name ?? reference)} />
+                        {entry && (
+                            <>
+                                <AppButton title={t(entry.name ? 'myVerses.rename' : 'myVerses.giveName')} variant="ghost" size="small" onPress={() => setRenaming(true)} />
+                                <AppButton title={t('bookmarks.remove')} variant="ghost" size="small" onPress={confirmRemove} textStyle={{ color: theme.error }} />
+                            </>
+                        )}
                     </View>
-                ) : null}
+                }
                 renderItem={({ item }) => (
                     <Verse
                         verse={item}
@@ -186,6 +195,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
     },
     footer: {
         flexDirection: 'row',
+        flexWrap: 'wrap',
         justifyContent: 'center',
         gap: SPACING.md,
         marginTop: SPACING.md,

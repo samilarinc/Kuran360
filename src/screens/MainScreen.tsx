@@ -22,6 +22,7 @@ import { MenuTileGrid, type MenuTile } from '@/components/MenuTileGrid';
 import { ShortcutsSheet } from '@/components/ShortcutsSheet';
 import { HAS_SPEECH, MENU_TOOLS } from '@/data/menuTools';
 import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
+import { useShortcutTool } from '@/hooks/useShortcutTools';
 import { recordToolUse } from '@/services/menuShortcuts';
 import { openHutbe } from '@/services/hutbe';
 import { screenLinkProps } from '@/navigation/webLinks';
@@ -51,6 +52,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
         : '';
     const styles = useThemedStyles(createStyles);
     const shortcuts = useMenuShortcuts();
+    const shortcutTool = useShortcutTool();
     const [shortcutsSheetOpen, setShortcutsSheetOpen] = useState(false);
 
     // A newer app version can bring newer data (translations, word meanings): offer to download it
@@ -204,7 +206,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                     {(
                         <View style={styles.shortcutsGrid}>
                             {shortcuts.shown.map(id => {
-                                const tool = MENU_TOOLS[id];
+                                const tool = shortcutTool(id);
                                 const color = tool.tone === 'quran' ? theme.iconPrimary : theme.accent;
                                 return (
                                     <TouchableOpacity
@@ -219,7 +221,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                                         <View style={[styles.shortcutIcon, { backgroundColor: color + '1F' }]}>
                                             <tool.Icon size={22} color={color} />
                                         </View>
-                                        <Text style={styles.shortcutTitle} numberOfLines={2}>{t(tool.titleKey)}</Text>
+                                        <Text style={styles.shortcutTitle} numberOfLines={2}>{tool.title}</Text>
                                     </TouchableOpacity>
                                 );
                             })}
