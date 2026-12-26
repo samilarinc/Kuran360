@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Publishes the working tree's JavaScript as an over-the-air update for the store apps (expo-updates).
 //
-//   [OTA_RUNTIME=<runtime version>] node scripts/publish_ota.mjs [--platform android|ios|all] [--skip-tests] [--allow-dirty] [--dry-run]
+//   [OTA_RUNTIME=<runtime version>[,<another>...]] node scripts/publish_ota.mjs [--platform android|ios|all] [--skip-tests] [--allow-dirty] [--dry-run]
 //
 // Exports the native bundles, writes an expo-updates manifest per platform and uploads them to kuran360.com/ota/
 // (DEPLOY_TARGET in .env). Apps fetch https://kuran360.com/ota/manifest, which nginx answers with
@@ -81,10 +81,12 @@ try {
         const resolved = JSON.parse(run('npx', ['expo-updates', 'runtimeversion:resolve', '--platform', platform], { capture: true }));
         // OTA_RUNTIME=<fingerprint> publishes for an older store build whose runtime this checkout can't reproduce
         // (its JavaScript must still work with that build's native code)
-        const runtimeVersion = process.env.OTA_RUNTIME || resolved.runtimeVersion;
-        if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(runtimeVersion || '')) throw new Error(`Unexpected runtime version: ${runtimeVersion}`);
+        const runtimeVersions = (process.env.OTA_RUNTIME || resolved.runtimeVersion || '').split(',');
+        for (const runtimeVersion of runtimeVersions) {
+            if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(runtimeVersion)) throw new Error(`Unexpected runtime version: ${runtimeVersion}`);
+        }
 
-        console.log(`>> exporting ${platform} (runtime ${runtimeVersion})`);
+        console.log(`>> exporting ${platform} (runtime ${runtimeVersions.join(', ')})`);
         const out = join(work, `export-${platform}`);
         run('npx', ['expo', 'export', '--platform', platform, '--output-dir', out]);
         const meta = JSON.parse(readFileSync(join(out, 'metadata.json'), 'utf8')).fileMetadata[platform];
@@ -92,7 +94,9 @@ try {
         const describe = (relPath, ext, isLaunchAsset) => {
             const file = join(out, relPath);
             const buf = readFileSync(file);
-            const name = basename(relPath);
+            // Metro names the bundle after its source, but its bytecode differs between exports: an export of the same
+            // commit would overwrite the file an earlier manifest expects
+            const name = isLaunchAsset ? `index-${md5Hex(buf)}.hbc` : basename(relPath);
             copyFileSync(file, join(upload, 'assets', name));
             return {
                 hash: sha256Base64Url(buf),
@@ -103,20 +107,24 @@ try {
             };
         };
 
-        const manifest = {
-            id: randomUUID(),
-            createdAt: new Date().toISOString(),
-            runtimeVersion,
-            launchAsset: describe(meta.bundle, null, true),
-            assets: meta.assets.map((a) => describe(a.path, a.ext, false)),
-            metadata: { commit },
-            // Constants.expoConfig comes from here once an update runs (src/services/firebase.ts reads extra)
-            extra: { expoClient: expoConfig },
-        };
-        const dir = join(upload, runtimeVersion, platform);
-        mkdirSync(dir, { recursive: true });
-        writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest));
-        console.log(`   ${manifest.assets.length} assets, update ${manifest.id}`);
+        const launchAsset = describe(meta.bundle, null, true);
+        const assets = meta.assets.map((a) => describe(a.path, a.ext, false));
+        for (const runtimeVersion of runtimeVersions) {
+            const manifest = {
+                id: randomUUID(),
+                createdAt: new Date().toISOString(),
+                runtimeVersion,
+                launchAsset,
+                assets,
+                metadata: { commit },
+                // Constants.expoConfig comes from here once an update runs (src/services/firebase.ts reads extra)
+                extra: { expoClient: expoConfig },
+            };
+            const dir = join(upload, runtimeVersion, platform);
+            mkdirSync(dir, { recursive: true });
+            writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest));
+            console.log(`   ${runtimeVersion}: ${assets.length} assets, update ${manifest.id}`);
+        }
     }
 
     if (flag('--dry-run')) {
