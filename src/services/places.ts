@@ -21,15 +21,39 @@ export interface NearbyMosque extends LinkedMosque {
 const MOSQUE_RADIUS_M = 300;
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
 
+/** Thrown when the device is allowed to find its position but can't */
+export class PositionUnavailableError extends Error { }
+
+const POSITION_TIMEOUT_MS = 10_000;
+const PRECISE_TIMEOUT_MS = 25_000;
+const OVERPASS_TIMEOUT_MS = 20_000;
+
+/** Neither the browser's geolocation nor expo-location gives up by itself: on a computer they may never answer */
+const withTimeout = async <T>(promise: Promise<T>, ms: number): Promise<T> => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+        return await Promise.race([
+            promise,
+            new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), ms); }),
+        ]);
+    } finally {
+        clearTimeout(timer);
+    }
+};
+
 /**
  * The device's position, asking for permission when needed; null when it is refused.
  * Precise is for pinning a new place; otherwise a recent known position will do.
+ * Throws PositionUnavailableError when no position comes in time.
  */
 export const getCurrentPoint = async (precise = false): Promise<{ lat: number; lng: number } | null> => {
     const { status } = await Location.requestForegroundPermissionsAsync();
     if (status !== 'granted') return null;
     const known = precise ? null : await Location.getLastKnownPositionAsync({ maxAge: 2 * 60 * 1000 }).catch(() => null);
-    const position = known ?? await Location.getCurrentPositionAsync({ accuracy: precise ? Location.Accuracy.High : Location.Accuracy.Balanced });
+    const position = known ?? await withTimeout(
+        Location.getCurrentPositionAsync({ accuracy: precise ? Location.Accuracy.High : Location.Accuracy.Balanced }),
+        precise ? PRECISE_TIMEOUT_MS : POSITION_TIMEOUT_MS,
+    ).catch(() => { throw new PositionUnavailableError(); });
     return { lat: position.coords.latitude, lng: position.coords.longitude };
 };
 
@@ -38,11 +62,11 @@ export const distanceM = (a: { lat: number; lng: number }, b: { lat: number; lng
     distanceBetween([a.lat, a.lng], [b.lat, b.lng]) * 1000;
 
 const runOverpass = async (overpass: string): Promise<any[]> => {
-    const response = await fetch(OVERPASS_URL, {
+    const response = await withTimeout(fetch(OVERPASS_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: `data=${encodeURIComponent(overpass)}`,
-    });
+    }), OVERPASS_TIMEOUT_MS);
     if (!response.ok) throw new Error(`overpass ${response.status}`);
     const json = await response.json();
     return json.elements ?? [];

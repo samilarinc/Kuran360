@@ -2248,7 +2248,8 @@
           "Şadırvanların kadınlar bölümüne ayrı puan verebilirsin",
           "Şadırvan Bul'da yakın sayılacak mesafeyi kendin seçebilirsin",
           "Şadırvan Bul'da artık bütün şadırvanlar görünüyor, konum izni vermeden de bakabilirsin",
-          "Şadırvanları arayabilir, sıcak su, kadınlar bölümü, kapalı alan, havlu ve puana göre süzebilirsin"
+          "Şadırvanları arayabilir, sıcak su, kadınlar bölümü, kapalı alan, havlu ve puana göre süzebilirsin",
+          "Cami Değerlendir konum bulunamayınca artık sonsuza kadar beklemiyor"
         ]
       },
       {
@@ -4160,6 +4161,7 @@
     "map": "Harita",
     "empty": "Yakında cami bulunamadı",
     "locationDenied": "Konum izni verilmedi",
+    "locationUnavailable": "Konum bulunamadı",
     "loadError": "Camiler yüklenemedi",
     "retry": "Tekrar dene",
     "openSettings": "Ayarları aç",

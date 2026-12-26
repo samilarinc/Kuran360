@@ -2252,7 +2252,8 @@
           "You can rate a fountain's women's section separately",
           "You can choose how far counts as nearby in the ablution fountain finder",
           "The ablution fountain finder now shows every fountain, even without the location permission",
-          "You can search fountains and filter them by hot water, women's section, indoor, towels and rating"
+          "You can search fountains and filter them by hot water, women's section, indoor, towels and rating",
+          "Rate Mosques no longer waits forever when your location can't be found"
         ]
       },
       {
@@ -4165,6 +4166,7 @@
     "map": "Map",
     "empty": "No mosques found nearby",
     "locationDenied": "Location permission not granted",
+    "locationUnavailable": "Couldn't find your location",
     "loadError": "Couldn't load mosques",
     "retry": "Try again",
     "openSettings": "Open settings",

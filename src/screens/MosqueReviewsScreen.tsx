@@ -15,7 +15,7 @@ import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext
 import {
     EMPTY_MOSQUE_STATS, fetchMosqueStats, MOSQUE_FEATURES, MosqueFeature, mosqueDocId, mosqueFeatureVerdict, mosqueOverallAverage, MosqueStats,
 } from '@/services/mosqueReviews';
-import { fetchNearbyMosques, formatDistance, getCurrentPoint, NearbyMosque } from '@/services/places';
+import { fetchNearbyMosques, formatDistance, getCurrentPoint, NearbyMosque, PositionUnavailableError } from '@/services/places';
 import { SPACING, Theme } from '@/theme';
 
 type View_ = 'list' | 'map';
@@ -46,7 +46,7 @@ export const MosqueReviewsScreen: React.FC<{ navigation: any }> = ({ navigation 
     const [denied, setDenied] = useState(false);
     // Permission refused for good: asking again does nothing, only the system settings can grant it
     const [blocked, setBlocked] = useState(false);
-    const [error, setError] = useState(false);
+    const [error, setError] = useState<'locationUnavailable' | 'loadError' | null>(null);
     const [view, setView] = useState<View_>('list');
     const [recenter, setRecenter] = useState(0);
 
@@ -62,7 +62,7 @@ export const MosqueReviewsScreen: React.FC<{ navigation: any }> = ({ navigation 
     const load = useCallback(async () => {
         setLoading(true);
         setDenied(false);
-        setError(false);
+        setError(null);
         try {
             const point = await getCurrentPoint();
             if (!point) {
@@ -75,7 +75,7 @@ export const MosqueReviewsScreen: React.FC<{ navigation: any }> = ({ navigation 
             setItems(await fetchItems(point));
         } catch (e) {
             console.error('Error loading mosques:', e);
-            setError(true);
+            setError(e instanceof PositionUnavailableError ? 'locationUnavailable' : 'loadError');
         } finally {
             setLoading(false);
         }
@@ -165,7 +165,7 @@ export const MosqueReviewsScreen: React.FC<{ navigation: any }> = ({ navigation 
     } else if (denied || error) {
         body = (
             <View style={common.emptyState}>
-                <Text style={[common.emptyStateText, common.mbMd]}>{t(denied ? 'mosqueReviews.locationDenied' : 'mosqueReviews.loadError')}</Text>
+                <Text style={[common.emptyStateText, common.mbMd]}>{t(denied ? 'mosqueReviews.locationDenied' : `mosqueReviews.${error}`)}</Text>
                 <AppButton
                     title={t(denied && blocked ? 'mosqueReviews.openSettings' : 'mosqueReviews.retry')}
                     onPress={denied && blocked ? () => Linking.openSettings() : load}
