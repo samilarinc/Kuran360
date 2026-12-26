@@ -8,12 +8,6 @@ export const AUDIO_FILE_FORMAT = (surahNumber: number, verseNumber: number): str
     return `${surah}${verse}.mp3`;
 };
 
-// Surah introduction audio format: SSS000.mp3
-export const SURAH_INTRO_FORMAT = (surahNumber: number): string => {
-    const surah = surahNumber.toString().padStart(3, '0');
-    return `${surah}000.mp3`;
-};
-
 export interface Theme {
     primary: string;
     secondary: string;
@@ -176,9 +170,6 @@ export const LINE_HEIGHTS = {
     medium: 24,
     large: 28,
 } as const;
-
-// Tafsir accent: the verse's tafsir button, the main menu entry and the settings section
-export const TAFSIR_COLOR = '#0EA5E9';
 
 /** The app's colors in @msarinc/ui's palette shape, so library components (header toggles, menus) match the app. */
 const toLibraryPalette = (theme: Theme): Palette => ({

@@ -58,7 +58,6 @@
   },
   "mosquesScreen": {
     "title": "Camiler",
-    "subtitle": "Yalnızca admin",
     "search": "Cami, mahalle, ilçe veya il ara",
     "all": "Tümü",
     "shown": "{{total}} cami, ilk {{shown}} gösteriliyor",
@@ -1310,7 +1309,6 @@
     "private": "Gizli",
     "completed": "Tamamlandı",
     "locked": "Kilitli",
-    "creator": "Oluşturan: {{name}}",
     "juzProgress": "{{count}} / 30 Cüz",
     "empty": "Henüz hatim yok",
     "createTitle": "Yeni hatim",
@@ -1527,7 +1525,6 @@
       "esmaulHusna": "Esmaül Hüsna",
       "hijri": "Hicri Takvim"
     },
-    "comingSoon": "Yakında",
     "alertsOn": "Bildirim: Açık",
     "alertsOff": "Bildirim: Kapalı",
     "alertBody": "{{prayer}} vakti girdi",
@@ -2269,12 +2266,8 @@
     "updateData": {
       "title": "Verileri Güncelle",
       "message": "Kur'an mealleri ve kelime çevirileri sunucudan tekrar indirilecektir. Mevcut verileriniz en güncel sürümle değiştirilecektir. Onaylıyor musunuz?",
-      "preparing": "İndirme hazırlanıyor...",
       "successTitle": "Başarılı",
       "successMessage": "Veriler başarıyla güncellendi.",
-      "errorTitle": "Hata",
-      "errorPrefix": "Hata: ",
-      "errorMessage": "Güncelleme sırasında bir sorun oluştu.",
       "cancel": "İptal",
       "confirm": "Güncelle"
     },
@@ -2283,8 +2276,7 @@
       "audioTitle": "Ses Ayarları",
       "displayTitle": "Görünüm Seçenekleri",
       "fontsTitle": "Yazı Tipi",
-      "translationsTitle": "Meal Seçimi",
-      "systemTitle": "Sistem & Veri"
+      "translationsTitle": "Meal Seçimi"
     },
     "items": {
       "autoplayTitle": "Otomatik Oynatma",
@@ -2322,9 +2314,7 @@
       "downloadFailedMessage": "\"{{name}}\" indirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin; seçiminiz değişmedi.",
       "retry": "Tekrar dene",
       "cancel": "Vazgeç"
-    },
-    "dataUpToDate": "Meal verileri güncel (v3.1)",
-    "updateButton": "Meal Verilerini Güncelle"
+    }
   },
   "homeScreen": {
     "arabicTitle": "القرآن الكريم",
@@ -3281,7 +3271,6 @@
     "cancel": "İptal",
     "download": "İndir",
     "copy": "Kopyala",
-    "yes": "Evet",
     "no": "Hayır",
     "share": "Paylaş",
     "expand": "Genişlet",
@@ -3365,12 +3354,9 @@
     "blockRange": "{{from}}–{{to}}. ayetler",
     "surahEmpty": "Bu kaynakta bu sure için tefsir yok.",
     "open": "Tefsiri aç",
-    "verse": "{{surah}} {{verse}}. ayet",
-    "verseRange": "{{surah}} {{from}}–{{to}}. ayetler",
     "loadError": "Tefsir yüklenemedi. İnternet bağlantınızı kontrol edin.",
     "downloadHint": "İnternetsiz okumak için tefsiri Ayarlar > Veri Yönetimi'nden indirebilirsiniz.",
     "retry": "Tekrar dene",
-    "empty": "Bu kaynakta bu ayet için ayrı bir açıklama yok; yakın ayetlerin tefsirine bakabilirsiniz.",
     "settingsTitle": "Tefsir",
     "sources": {
       "muhtasar": {
@@ -4434,7 +4420,6 @@
     "menuTitle": "Bu hatim",
     "menuMessage": "Uygunsuz içeriği bize bildirebilir veya oluşturanın hatimlerini artık görmemek için engelleyebilirsin.",
     "block": "{{name}} adlı kişiyi engelle",
-    "reportConfirm": "Bu hatim uygunsuz içerik olarak bildirilsin mi?",
     "reportedTitle": "Teşekkürler",
     "reportedMessage": "Bildirimin bize ulaştı; 24 saat içinde inceleyip gerekirse içeriği kaldıracağız.",
     "reportError": "Bildirim gönderilemedi. Lütfen tekrar dene."

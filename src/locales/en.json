@@ -58,7 +58,6 @@
   },
   "mosquesScreen": {
     "title": "Mosques",
-    "subtitle": "Admin only",
     "search": "Search mosque, neighbourhood, district or province",
     "all": "All",
     "shown": "{{total}} mosques, showing the first {{shown}}",
@@ -1314,7 +1313,6 @@
     "private": "Private",
     "completed": "Completed",
     "locked": "Locked",
-    "creator": "Created by: {{name}}",
     "juzProgress": "{{count}} / 30 Juz",
     "empty": "No hatims yet",
     "createTitle": "New hatim",
@@ -1531,7 +1529,6 @@
       "esmaulHusna": "Beautiful Names of Allah",
       "hijri": "Hijri Calendar"
     },
-    "comingSoon": "Coming soon",
     "alertsOn": "Alerts: On",
     "alertsOff": "Alerts: Off",
     "alertBody": "{{prayer}} time has come",
@@ -2273,12 +2270,8 @@
     "updateData": {
       "title": "Update Data",
       "message": "The Quran translations and word meanings will be downloaded again from the server. Your current data will be replaced with the latest version. Do you want to continue?",
-      "preparing": "Preparing download...",
       "successTitle": "Success",
       "successMessage": "Data updated successfully.",
-      "errorTitle": "Error",
-      "errorPrefix": "Error: ",
-      "errorMessage": "Something went wrong during the update.",
       "cancel": "Cancel",
       "confirm": "Update"
     },
@@ -2287,8 +2280,7 @@
       "audioTitle": "Audio Settings",
       "displayTitle": "Display Options",
       "fontsTitle": "Font",
-      "translationsTitle": "Translation Selection",
-      "systemTitle": "System & Data"
+      "translationsTitle": "Translation Selection"
     },
     "items": {
       "autoplayTitle": "Autoplay",
@@ -2326,9 +2318,7 @@
       "downloadFailedMessage": "\"{{name}}\" could not be downloaded. Check your internet connection and try again; your selection has not changed.",
       "retry": "Try again",
       "cancel": "Cancel"
-    },
-    "dataUpToDate": "Translation data is up to date (v3.1)",
-    "updateButton": "Update Translation Data"
+    }
   },
   "homeScreen": {
     "arabicTitle": "القرآن الكريم",
@@ -3284,7 +3274,6 @@
     "cancel": "Cancel",
     "download": "Download",
     "copy": "Copy",
-    "yes": "Yes",
     "no": "No",
     "share": "Share",
     "expand": "Expand",
@@ -3368,12 +3357,9 @@
     "blockRange": "Verses {{from}}–{{to}}",
     "surahEmpty": "This source has no tafsir for this surah.",
     "open": "Open tafsir",
-    "verse": "{{surah}}, verse {{verse}}",
-    "verseRange": "{{surah}}, verses {{from}}–{{to}}",
     "loadError": "Couldn't load the tafsir. Check your internet connection.",
     "downloadHint": "To read it offline, download the tafsir under Settings > Data Management.",
     "retry": "Try again",
-    "empty": "This source has no separate explanation for this verse; see the tafsir of the nearby verses.",
     "settingsTitle": "Tafsir",
     "sources": {
       "muhtasar": {
@@ -4440,7 +4426,6 @@
     "menuTitle": "This hatim",
     "menuMessage": "You can report inappropriate content to us, or block its creator to stop seeing their hatims.",
     "block": "Block {{name}}",
-    "reportConfirm": "Report this hatim as inappropriate?",
     "reportedTitle": "Thank you",
     "reportedMessage": "We received your report and will review it within 24 hours, removing the content if needed.",
     "reportError": "The report could not be sent. Please try again."

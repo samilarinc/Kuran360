@@ -93,64 +93,6 @@ const getWindow = (): any => {
 const newWebSession = () => Math.random().toString(36).slice(2);
 let webSession = newWebSession();
 
-export type RootStackParamList = {
-  Main: undefined;
-  Home: undefined;
-  SurahDetail: { surah: Surah };
-  Settings: undefined;
-  Search: undefined;
-  SearchMenu: undefined;
-  TopicSearch: undefined;
-  About: undefined;
-  Profile: undefined;
-  Forum: undefined;
-  ForumThread: { threadId: string };
-  RandomVerse: undefined;
-  AllTranslations: { verse: any };
-  Tafsir: { surahNumber?: number; verseNumber?: number };
-  MealReader: undefined;
-  Siyer: { eventId?: string } | undefined;
-  Sadirvan: undefined;
-  SadirvanDetail: { sadirvanId: string; rate?: boolean };
-  MosqueReviews: undefined;
-  MosqueReviewDetail: { mosqueId: string; mosque?: { name: string; lat: number; lng: number } };
-  Hatim: undefined;
-  HatimDetail: { hatimId: string };
-  PrayerTimes: undefined;
-  PrayerNotificationSettings: undefined;
-  Qibla: undefined;
-  Hutbe: undefined;
-  UmrahMenu: undefined;
-  UmrahProgress: { showProhibitions?: boolean } | undefined;
-  DuaList: undefined;
-  UmrahDuas: undefined;
-  UmrahGuide: { topic?: 'prohibitions' | 'problems' } | undefined;
-  UmrahChecklist: undefined;
-  DuaRequest: { userId: string };
-  HijriCalendar: undefined;
-  QuranPage: { pageNumber?: number; hatimId?: string };
-  VerseFinder: undefined;
-  Memorization: undefined;
-  Zikirmatik: undefined;
-  Kaza: undefined;
-  Talks: undefined;
-  TalkSeries: { seriesId: string };
-  ThreeMonths: undefined;
-  Kandil: { kandilId: string };
-  Zakat: undefined;
-  EsmaulHusna: undefined;
-  Duas: { duaId?: string } | undefined;
-  QuranDuas: undefined;
-  RootVerses: { root: string };
-  BugReports: undefined;
-  Mosques: undefined;
-  OfflineAudio: { reciterId: string };
-  Bookmarks: undefined;
-  MyVerses: undefined;
-  MyVersesPassage: { surahNumber: number; verseNumber: number; toVerse: number };
-  Roadmap: undefined;
-};
-
 type NavigationHistoryItem = {
   screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques';
   params?: {

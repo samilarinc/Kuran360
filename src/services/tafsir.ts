@@ -181,20 +181,6 @@ const loadSurah = async (edition: string, surah: number): Promise<TafsirBlock[]>
 /** A surah's tafsir blocks in verse order. Throws when it can't be fetched. */
 export const getSurahTafsir = (edition: string, surah: number): Promise<TafsirBlock[]> => loadSurah(edition, surah);
 
-/**
- * The commentary on the verse, or null when the edition has none for it (As-Sa'di leaves a few verses out).
- * Blocks covering the verse are joined into one spanning all their verses. Throws when it can't be fetched.
- */
-export const getTafsir = async (edition: string, surah: number, verse: number): Promise<TafsirBlock | null> => {
-    const covering = (await loadSurah(edition, surah)).filter(block => block.from <= verse && verse <= block.to);
-    if (covering.length <= 1) return covering[0] ?? null;
-    return {
-        from: Math.min(...covering.map(block => block.from)),
-        to: Math.max(...covering.map(block => block.to)),
-        text: covering.map(block => block.text).join('\n\n'),
-    };
-};
-
 export const isEditionDownloaded = async (edition: string): Promise<boolean> => {
     try {
         if (isWeb) return !!g.caches && !!(await (await g.caches.open(WEB_CACHE)).match(allUrl(edition)));

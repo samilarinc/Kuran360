@@ -148,12 +148,6 @@ export const loadInstalledPacks = (): Promise<void> => {
 /** True when the pack is on the device (an older version still works until it is downloaded again). */
 export const isPackInstalled = (name: string): boolean => installed.has(name);
 
-/** Installed, but older than the version the app knows. */
-export const isPackOutdated = (pack: TranslationPack): boolean => {
-    const saved = installed.get(pack.name);
-    return !!saved && saved.version < pack.version;
-};
-
 /** Adds the installed packs' texts for one verse to its translations. */
 export const withPackTranslations = (
     surah: number,

@@ -26,7 +26,6 @@ export const PRAYER_LOCATIONS = locations as PrayerLocation[];
 export const DEFAULT_PRAYER_LOCATION_ID = '9541'; // İstanbul
 
 export const PRAYER_KEYS = ['imsak', 'gunes', 'ogle', 'ikindi', 'aksam', 'yatsi'] as const;
-export type PrayerKey = typeof PRAYER_KEYS[number];
 
 const CACHE_PREFIX = 'prayerTimes.file.';
 const TRAVEL_MODE_KEY = 'prayerTimes.travelMode';

@@ -233,13 +233,6 @@ export interface SettingsContextType {
   availableReciters: Reciter[];
 }
 
-export interface ShareOptions {
-  platform?: 'twitter' | 'whatsapp' | 'facebook' | 'instagram' | 'telegram' | 'generic';
-  title?: string;
-  message?: string;
-  url?: string;
-}
-
 export interface VerseShareData {
   arabicText: string;
   translation: string;

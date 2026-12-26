@@ -102,11 +102,6 @@ export const withNote = (list: Bookmark[], surahNumber: number, verseNumber: num
     return list.map(b => (b === existing ? tidy({ ...b, note: cleaned, updatedAt: now }) : b));
 };
 
-export const sameBookmarks = (a: Bookmark[], b: Bookmark[]): boolean =>
-    a.length === b.length &&
-    a.every((item, i) =>
-        bookmarkKey(item) === bookmarkKey(b[i]) && (item.note ?? '') === (b[i].note ?? '') && item.createdAt === b[i].createdAt);
-
 export type BookmarkSort = 'mushaf' | 'newest';
 
 export const sortBookmarks = (list: Bookmark[], sort: BookmarkSort): Bookmark[] =>
