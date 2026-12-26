@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { ArabicText } from '@/components/ArabicText';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import type { UmrahDua } from '@/data/umrahDuas';
-import { FONT_SIZES, Theme } from '@/theme';
+import { LINE_HEIGHTS, SPACING, Theme } from '@/theme';
+
+const ARABIC_SIZE = 28;
 
 /** An umrah dua in Arabic, as it is read and what it means */
 export const UmrahDuaText: React.FC<{ dua: UmrahDua }> = ({ dua }) => {
@@ -13,41 +15,33 @@ export const UmrahDuaText: React.FC<{ dua: UmrahDua }> = ({ dua }) => {
     const styles = useThemedStyles(createStyles);
 
     return (
-        <>
-            <View style={common.mbMd}>
-                <Text style={[common.sectionLabel, common.mbXs]}>{t('umrahDuasScreen.arabicLabel')}</Text>
-                <ArabicText style={styles.arabicText}>{dua.arabic}</ArabicText>
-            </View>
-            <View style={common.mbMd}>
-                <Text style={[common.sectionLabel, common.mbXs]}>{t('umrahDuasScreen.transliterationLabel')}</Text>
-                <Text style={styles.transliterationText}>{dua.transliteration}</Text>
-            </View>
-            <View style={common.mbMd}>
-                <Text style={[common.sectionLabel, common.mbXs]}>{t('umrahDuasScreen.meaningLabel')}</Text>
-                <Text style={styles.meaningText}>{t(`umrahDuasScreen.duas.${dua.id}.meaning`)}</Text>
-            </View>
-        </>
+        <View style={styles.dua}>
+            <ArabicText style={styles.arabicText}>{dua.arabic}</ArabicText>
+            <Text style={[common.text, styles.reading]}>{dua.transliteration}</Text>
+            <Text style={[common.mealText, styles.meaning]}>{t(`umrahDuasScreen.duas.${dua.id}.meaning`)}</Text>
+        </View>
     );
 };
 
 const createStyles = (theme: Theme) => StyleSheet.create({
+    dua: {
+        gap: SPACING.md,
+        paddingBottom: SPACING.md,
+    },
     // In the user's Arabic font; tall line height so the harakat are not clipped
     arabicText: {
-        fontSize: FONT_SIZES.xlarge,
-        lineHeight: FONT_SIZES.xlarge * 1.9,
+        fontSize: ARABIC_SIZE,
+        lineHeight: ARABIC_SIZE * 1.9,
         textAlign: 'right',
         writingDirection: 'rtl',
         color: theme.text,
     },
-    transliterationText: {
-        fontSize: FONT_SIZES.medium,
-        fontStyle: 'italic',
-        lineHeight: 24,
-        color: theme.text,
+    reading: {
+        lineHeight: LINE_HEIGHTS.medium,
     },
-    meaningText: {
-        fontSize: FONT_SIZES.medium,
-        lineHeight: 24,
-        color: theme.text,
+    meaning: {
+        paddingTop: SPACING.md,
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopColor: theme.border,
     },
 });

@@ -1,4 +1,4 @@
-import { BookOpenText, HandHeart, HeartPulse, LucideIcon, ShieldAlert, Landmark } from 'lucide-react-native';
+import { BookOpenText, HandHeart, HeartPulse, LucideIcon, ShieldAlert, Landmark, MapPin } from 'lucide-react-native';
 
 /**
  * The umrah guide's structure; its texts are in the locale files under umrahGuideScreen.
@@ -13,7 +13,16 @@ type BySchool = Record<UmrahSchool, string>;
 export interface UmrahGuidePoint extends Partial<BySchool> {
     title?: string;
     text?: string;
+    /** Key in UMRAH_PLACES: the point links to directions there */
+    place?: string;
 }
+
+/** Coordinates from OpenStreetMap */
+export const UMRAH_PLACES: Record<string, { lat: number; lng: number }> = {
+    tanim: { lat: 21.46771, lng: 39.80137 },
+    jiranah: { lat: 21.56818, lng: 39.95114 },
+    dhulhulayfah: { lat: 24.41364, lng: 39.54299 },
+};
 
 interface GuideStep {
     id: string;
@@ -45,7 +54,9 @@ export const UMRAH_TOPICS: { id: string; Icon: LucideIcon }[] = [
     { id: 'problems', Icon: HandHeart },
     // 150-152, 155, 161, 164, 167, 168
     { id: 'women', Icon: HeartPulse },
-    // 26, 131, 175
+    // 25, 26; Hac İlmihali pp. 53-54, 198
+    { id: 'ihramPlaces', Icon: MapPin },
+    // 26, 75, 131, 175; Hac İlmihali pp. 66-70, 197; Diyanet İlmihal I p. 544; Shafi'i: Nihâyetü'l-muhtâc 3/258, 3/315-316
     { id: 'after', Icon: BookOpenText },
     // 187, 188
     { id: 'medina', Icon: Landmark },

@@ -1,20 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, Linking, Platform, Alert } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { BookHeart, ExternalLink, Footprints, TrainFront } from 'lucide-react-native';
+import { BookHeart, ExternalLink, FileText, Footprints, HandHeart, Luggage, Smartphone, TrainFront } from 'lucide-react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
 import { FlightDaysCard } from '@/components/FlightDaysCard';
 import { TravelPlannerCard } from '@/components/TravelPlannerCard';
 import { ChecklistSection, ChecklistGroup, ChecklistLink, customKey } from '@/components/ChecklistSection';
+import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { CityOption } from '@/components/CityPickerModal';
 import {
     HolyCity, UmrahTripData, buildSkyscannerUrl, buildBookingUrl,
-    HARAMAIN_TRAIN_URL, SAUDI_EVISA_URL, NUSUK_PLAY_URL, NUSUK_APP_STORE_URL,
+    HARAMAIN_TRAIN_URL, SAUDI_EVISA_URL, NUSUK_PLAY_URL, NUSUK_APP_STORE_URL, RIDE_APPS,
     fromIsoDate, toIsoDate,
 } from '@/utils/umrahTrip';
 import type { FlightTrip } from '@/utils/flightDays';
@@ -23,19 +24,36 @@ import { SPACING } from '@/theme';
 const CHECKLIST_GROUPS: ChecklistGroup[] = [
     {
         key: 'documents',
-        itemKeys: ['planeTicketPurchased', 'visaObtained', 'hotelBooked', 'trainTicketPurchased', 'nusukReady'],
+        Icon: FileText,
+        itemKeys: [
+            'passportReady', 'visaObtained', 'meningitisVaccine', 'planeTicketPurchased', 'hotelBooked',
+            'trainTicketPurchased', 'nusukReady', 'rawdahBooked', 'travelInsurance', 'documentCopies',
+        ],
     },
     {
         key: 'worship',
-        itemKeys: ['ihramReady', 'duaListPrepared', 'duaShareReady', 'zikirmatikReady', 'umrahGuideSaved'],
+        Icon: HandHeart,
+        itemKeys: [
+            'ihramReady', 'ihramBelt', 'tawafSocks', 'pocketPrayerMat', 'debtsSettled',
+            'duaListPrepared', 'duaShareReady', 'zikirmatikReady', 'umrahGuideSaved',
+        ],
     },
     {
         key: 'phoneMoney',
-        itemKeys: ['phoneSimReady', 'roamingChecked', 'mapsDownloaded', 'powerBankReady', 'currencyReady', 'dovizEkstreReady'],
+        Icon: Smartphone,
+        itemKeys: [
+            'phoneSimReady', 'roamingChecked', 'mapsDownloaded', 'quranOffline', 'hotelAddressSaved',
+            'locationShared', 'rideAppsReady', 'powerBankReady', 'plugAdapter', 'currencyReady',
+            'dovizEkstreReady',
+        ],
     },
     {
         key: 'bag',
-        itemKeys: ['clothesReady', 'bagForHaram', 'personalMedications', 'hygieneKit'],
+        Icon: Luggage,
+        itemKeys: [
+            'clothesReady', 'comfortableSandals', 'bagForHaram', 'personalMedications', 'hygieneKit',
+            'unscentedCare', 'smallScissors', 'luggageSpace',
+        ],
     },
 ];
 
@@ -71,6 +89,9 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
     const { theme, common } = useTheme();
     const { t } = useTranslation();
     const [trip, setTrip] = useState<UmrahTripData>(EMPTY_TRIP);
+    const [loaded, setLoaded] = useState(false);
+    const reduceMotion = useReduceMotion();
+    const scrollRef = useRef<ScrollView>(null);
 
     useEffect(() => {
         (async () => {
@@ -96,6 +117,8 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
                 });
             } catch (error) {
                 console.error('Error loading checklist data:', error);
+            } finally {
+                setLoaded(true);
             }
         })();
     }, []);
@@ -160,7 +183,15 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
             return { customItems: prev.customItems.filter((c) => c.id !== id), checklist };
         });
 
-    const linkIcon = <ExternalLink size={12} color={theme.iconPrimary} />;
+    const showGroup = (group: View) => {
+        const scroll = scrollRef.current;
+        // In React Native and react-native-web alike, but missing from the types
+        const content: View | null = (scroll as any)?.getInnerViewRef();
+        if (!scroll || !content) return;
+        group.measureLayout(content, (_x, y) => scroll.scrollTo({ y: y - SPACING.sm, animated: !reduceMotion }));
+    };
+
+    const linkIcon = <ExternalLink size={16} color={theme.iconPrimary} />;
 
     const renderLinks = (key: string) => {
         switch (key) {
@@ -170,7 +201,7 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
                 return (
                     <ChecklistLink
                         label={t('umrahChecklistScreen.trainLabel')}
-                        icon={<TrainFront size={12} color={theme.iconPrimary} />}
+                        icon={<TrainFront size={16} color={theme.iconPrimary} />}
                         onPress={() => openLink(HARAMAIN_TRAIN_URL, t('umrahChecklistScreen.trainLabel'))}
                     />
                 );
@@ -179,7 +210,7 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
                 return (
                     <ChecklistLink
                         label={t('screenTitles.duaList')}
-                        icon={<BookHeart size={12} color={theme.iconPrimary} />}
+                        icon={<BookHeart size={16} color={theme.iconPrimary} />}
                         onPress={() => navigation.navigate('DuaList')}
                     />
                 );
@@ -187,16 +218,26 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
                 return (
                     <ChecklistLink
                         label={t('screenTitles.umrahGuide')}
-                        icon={<Footprints size={12} color={theme.iconPrimary} />}
+                        icon={<Footprints size={16} color={theme.iconPrimary} />}
                         onPress={() => navigation.navigate('UmrahGuide')}
                     />
                 );
+            case 'rideAppsReady': {
+                const apple = Platform.OS === 'ios' || (Platform.OS === 'web' && /iPhone|iPad|Macintosh/.test(navigator.userAgent));
+                return (
+                    <>
+                        {RIDE_APPS.map(({ name, play, appStore }) => (
+                            <ChecklistLink key={name} label={name} icon={linkIcon} onPress={() => openLink(apple ? appStore : play, name)} />
+                        ))}
+                    </>
+                );
+            }
             case 'nusukReady': {
                 const play = (
                     <ChecklistLink
                         key="play"
                         label={t('umrahChecklistScreen.googlePlay')}
-                        icon={<Ionicons name="logo-google-playstore" size={12} color={theme.iconPrimary} />}
+                        icon={<Ionicons name="logo-google-playstore" size={16} color={theme.iconPrimary} />}
                         onPress={() => openLink(NUSUK_PLAY_URL, t('umrahChecklistScreen.nusukGooglePlay'))}
                     />
                 );
@@ -204,21 +245,18 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
                     <ChecklistLink
                         key="ios"
                         label={t('umrahChecklistScreen.appStore')}
-                        icon={<Ionicons name="logo-apple-appstore" size={12} color={theme.iconPrimary} />}
+                        icon={<Ionicons name="logo-apple-appstore" size={16} color={theme.iconPrimary} />}
                         onPress={() => openLink(NUSUK_APP_STORE_URL, t('umrahChecklistScreen.nusukAppStore'))}
                     />
                 );
                 if (Platform.OS === 'android') return play;
                 if (Platform.OS === 'ios') return appStore;
-                return <View style={common.gapXs}>{play}{appStore}</View>;
+                return <>{play}{appStore}</>;
             }
             default:
                 return null;
         }
     };
-
-    const renderHint = (key: string) =>
-        key === 'nusukReady' ? <Text style={common.smallText}>{t('umrahChecklistScreen.nusukDescription')}</Text> : null;
 
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
@@ -230,7 +268,7 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
                 onHomePress={() => navigation.navigate('Main')}
             />
 
-            <ScrollView style={common.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            <ScrollView ref={scrollRef} style={common.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
                 <Text style={[common.groupLabel, { marginTop: SPACING.sm }]}>{t('flightDays.title')}</Text>
                 <FlightDaysCard
                     cities={TURKISH_CITIES}
@@ -250,16 +288,18 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
                     onOpenTrain={() => openLink(HARAMAIN_TRAIN_URL, t('umrahChecklistScreen.trainLabel'))}
                 />
 
-                <ChecklistSection
-                    groups={CHECKLIST_GROUPS}
-                    checklist={trip.checklist}
-                    customItems={trip.customItems}
-                    onToggleItem={toggleItem}
-                    onAddCustom={addCustom}
-                    onRemoveCustom={removeCustom}
-                    renderHint={renderHint}
-                    renderLinks={renderLinks}
-                />
+                {loaded && (
+                    <ChecklistSection
+                        groups={CHECKLIST_GROUPS}
+                        checklist={trip.checklist}
+                        customItems={trip.customItems}
+                        onToggleItem={toggleItem}
+                        onAddCustom={addCustom}
+                        onRemoveCustom={removeCustom}
+                        onShowGroup={showGroup}
+                        renderLinks={renderLinks}
+                    />
+                )}
 
                 <View style={{ height: SPACING.xl }} />
             </ScrollView>

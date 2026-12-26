@@ -1,7 +1,7 @@
 import tr from '../../src/locales/tr.json';
 import en from '../../src/locales/en.json';
 import { UMRAH_DUAS } from '../../src/data/umrahDuas';
-import { UMRAH_SCHOOLS, UMRAH_STEPS, UMRAH_TOPICS, UmrahGuidePoint, pointText } from '../../src/data/umrahGuide';
+import { UMRAH_PLACES, UMRAH_SCHOOLS, UMRAH_STEPS, UMRAH_TOPICS, UmrahGuidePoint, pointText } from '../../src/data/umrahGuide';
 
 type Section = { title: string; ruling?: Record<string, string>; points: UmrahGuidePoint[] };
 const sections = (locale: typeof tr | typeof en) => ({
@@ -29,5 +29,10 @@ describe('umrah guide', () => {
     it('shows only duas that exist', () => {
         const ids = UMRAH_DUAS.flatMap(c => c.duas.map(d => d.id));
         for (const id of UMRAH_STEPS.flatMap(s => s.duaIds)) expect(ids).toContain(id);
+    });
+
+    it('links only to places that exist', () => {
+        const places = Object.values(sections(tr)).flatMap(s => s.points.flatMap(p => p.place ?? []));
+        expect(places.sort()).toEqual(Object.keys(UMRAH_PLACES).sort());
     });
 });

@@ -560,9 +560,6 @@
     }
   },
   "umrahDuasScreen": {
-    "arabicLabel": "Arabic:",
-    "transliterationLabel": "Transliteration:",
-    "meaningLabel": "Meaning:",
     "categories": {
       "ihram": "Ihram",
       "tawaf": "Tawaf",
@@ -673,7 +670,7 @@
       "hanafi": "Hanafi",
       "shafii": "Shafi'i"
     },
-    "source": "Source: Türkiye's High Board of Religious Affairs, Fatwas on Hajj and Umrah (2025, in Turkish). If something calls for a penalty, ask your group's guide or a scholar.",
+    "source": "Source: Türkiye's High Board of Religious Affairs, Fatwas on Hajj and Umrah (2025), and the Presidency of Religious Affairs, Hajj Manual (2007), both in Turkish. If something calls for a penalty, ask your group's guide or a scholar.",
     "steps": {
       "prepare": {
         "title": "Before You Leave",
@@ -758,7 +755,8 @@
             "text": "Raise your hands towards the Black Stone and greet it with \"Bismillahi Allahu akbar\". Do not hurt anyone to kiss it in a crowd: not touching it takes nothing from your tawaf."
           },
           {
-            "text": "Walk with the Kaaba on your left and pass outside the Hijr (Hatim, the half-circle wall). If you cut through it, do that round again."
+            "hanafi": "Walk with the Kaaba on your left and pass outside the Hijr (Hatim, the half-circle wall). If you cut through it, do that round again. If you go home without repeating it, a dam is due.",
+            "shafii": "Walk with the Kaaba on your left and pass outside the Hijr (Hatim, the half-circle wall). If you cut through it, do that round again. Until you repeat it, the tawaf is not complete."
           },
           {
             "text": "From the Black Stone back to the Black Stone is one round. Do seven, greeting the stone each time you reach its line."
@@ -807,7 +805,7 @@
             "text": "Safa to Marwah is one length, and Marwah back to Safa is the second. The seventh ends at Marwah."
           },
           {
-            "text": "Men walk fast between the two green lights (harwala). Women walk normally all the way."
+            "text": "Men walk fast between the two green lights on every length (harwala). There is no penalty if you cannot. Women walk normally all the way."
           },
           {
             "hanafi": "Having wudu is a sunnah. The shoulder stays covered in sa'y.",
@@ -837,7 +835,8 @@
             "shafii": "Women cut at least three hairs."
           },
           {
-            "text": "Shaving the beard does not end ihram: hair from the head must be cut."
+            "hanafi": "If you have no hair, pass the razor over your head: it is wajib. Shaving the beard does not end ihram.",
+            "shafii": "If you have no hair, passing the razor over your head is recommended. Shaving the beard does not end ihram."
           },
           {
             "text": "Once you have finished the tawaf and sa'y you may cut your own hair or each other's."
@@ -976,21 +975,48 @@
           }
         ]
       },
+      "ihramPlaces": {
+        "title": "Mosques for Entering Ihram",
+        "points": [
+          {
+            "title": "Tan'im, Mosque of Aisha",
+            "text": "The best known place to enter ihram for another umrah while you are in Mecca, also held to be more virtuous. On the Medina side, the Haram boundary closest to the Kaaba, about 8 km away.",
+            "place": "tanim"
+          },
+          {
+            "title": "Ji'ranah Mosque",
+            "text": "Another place to enter ihram for a new umrah while you are in Mecca. On the Taif side, one of the farthest points of the Haram boundary.",
+            "place": "jiranah"
+          },
+          {
+            "title": "Dhul-Hulayfah Mosque",
+            "text": "The miqat for those going to umrah from Medina. Enter ihram here before you travel on to Mecca.",
+            "place": "dhulhulayfah"
+          }
+        ]
+      },
       "after": {
         "title": "In Mecca After the Umrah",
         "points": [
           {
             "title": "Another umrah",
-            "text": "Go outside the Haram boundary, best known at Tan'im (the Mosque of Aisha), and enter ihram there. You do not need to go back to the miqat."
+            "hanafi": "Repeating umrah is rewarded, and you can do one more before you leave. Go outside the Haram boundary, best known at Tan'im (the Mosque of Aisha), and enter ihram there. You do not need to go back to the miqat. Umrah is prohibitively disliked (tahriman makruh) from the morning of Arafah until the evening of the fourth day of Eid al-Adha.",
+            "shafii": "Repeating umrah is rewarded, and you can do one more before you leave. Go outside the Haram boundary, best known at Tan'im (the Mosque of Aisha), and enter ihram there. You do not need to go back to the miqat."
           },
           {
             "title": "Umrah or tawaf?",
-            "text": "In the days you have left, voluntary tawaf is better than another umrah. It needs no ihram, but it does need wudu and the tawaf prayer afterwards."
+            "hanafi": "In the days you have left, it is fitting to prefer voluntary tawaf over another umrah. Voluntary tawaf needs no ihram, but it does need wudu and the tawaf prayer afterwards.",
+            "shafii": "Repeating umrah is better than voluntary tawaf that takes the same time. Voluntary tawaf needs no ihram, but it does need wudu and the tawaf prayer afterwards."
           },
           {
             "title": "Shortening prayers",
             "hanafi": "If you stay less than fifteen days, you pray the four-rakat fard prayers as two. Behind an imam you pray them in full.",
             "shafii": "If you stay less than four days, not counting the days you arrive and leave, you are a traveller. Behind an imam you pray in full."
+          },
+          {
+            "title": "When leaving Mecca",
+            "hanafi": "Those who came for umrah do not owe a farewell tawaf. If you like, you can do a voluntary tawaf before you leave, with no need for ihram.",
+            "shafii": "The farewell tawaf is wajib, and a dam is due if you leave it out. Do it last and then set off: the umrah tawaf does not replace it. Women who are menstruating are excused."
           }
         ]
       },
@@ -1028,26 +1054,44 @@
   },
   "umrahChecklistScreen": {
     "items": {
-      "planeTicketPurchased": "Bought plane ticket",
-      "trainTicketPurchased": "Bought train ticket (Makkah-Madinah) / No train ticket needed",
-      "visaObtained": "Got my visa",
-      "hotelBooked": "Booked my hotel",
-      "ihramReady": "Ihram ready",
-      "clothesReady": "Clothes ready",
-      "nusukReady": "Downloaded Nusuk app",
-      "phoneSimReady": "SIM card ready",
-      "duaShareReady": "Shared my dua link with friends and saved their requests",
-      "currencyReady": "Have cash ready in Riyals",
-      "dovizEkstreReady": "Set up foreign currency on my credit card",
-      "roamingChecked": "Checked my phone's international usage",
-      "powerBankReady": "Power bank ready",
-      "mapsDownloaded": "Downloaded offline maps",
-      "duaListPrepared": "Prepared my dua list",
-      "zikirmatikReady": "Tasbih / dhikr counter ready",
-      "umrahGuideSaved": "I have read the umrah guide",
-      "bagForHaram": "Small bag ready for the Haram",
-      "personalMedications": "Prepared my own medications",
-      "hygieneKit": "Personal care and hygiene items ready"
+      "planeTicketPurchased": "Plane Ticket",
+      "trainTicketPurchased": "Train Ticket (Makkah-Madinah)",
+      "visaObtained": "Visa",
+      "hotelBooked": "Hotel Booking",
+      "ihramReady": "Ihram",
+      "clothesReady": "Clothes",
+      "nusukReady": "Nusuk App",
+      "rideAppsReady": "Taxi Apps",
+      "phoneSimReady": "SIM Card",
+      "duaShareReady": "Friends' Dua Requests",
+      "currencyReady": "Riyals in Cash",
+      "dovizEkstreReady": "Foreign Currency on Credit Card",
+      "roamingChecked": "Roaming Settings",
+      "powerBankReady": "Power Bank",
+      "mapsDownloaded": "Offline Maps",
+      "duaListPrepared": "Dua List",
+      "zikirmatikReady": "Tasbih / Dhikr Counter",
+      "umrahGuideSaved": "Umrah Guide",
+      "bagForHaram": "Small Bag for the Haram",
+      "personalMedications": "Medications",
+      "hygieneKit": "Personal Care and Hygiene",
+      "passportReady": "Passport (Valid for at Least 6 Months)",
+      "meningitisVaccine": "Meningitis Vaccine (at Least 10 Days Before)",
+      "travelInsurance": "Travel Insurance",
+      "documentCopies": "Paper and Phone Copies of Your Documents",
+      "rawdahBooked": "Rawdah Appointment (Opens in Certain 15-Minute Windows, Best Booked Before You Go)",
+      "ihramBelt": "Ihram Belt (Optional)",
+      "tawafSocks": "Tawaf Socks (for Women)",
+      "pocketPrayerMat": "Pocket Prayer Mat",
+      "debtsSettled": "Settling Debts and Asking Forgiveness",
+      "plugAdapter": "Plug Adapter (Type G)",
+      "quranOffline": "Quran and Duas Offline",
+      "locationShared": "Location Sharing With Family",
+      "hotelAddressSaved": "Hotel Address and Location",
+      "comfortableSandals": "Comfortable Sandals, Already Broken In",
+      "unscentedCare": "Unscented Soap, Shampoo and Cream",
+      "smallScissors": "Small Scissors (in Checked Baggage)",
+      "luggageSpace": "Luggage Space for Zamzam and Gifts"
     },
     "linkOpenErrorTitle": "Error",
     "linkOpenError": "Couldn't open {{label}}",
@@ -1063,7 +1107,6 @@
     "ihramReminder": "You need to enter ihram at the departure airport.",
     "trainLabel": "High-Speed Train",
     "eVisaLabel": "E-Visa",
-    "nusukDescription": "Required for umrah permit and registration",
     "nusukGooglePlay": "Nusuk - Google Play",
     "nusukAppStore": "Nusuk - App Store",
     "googlePlay": "Google Play",
@@ -1084,12 +1127,16 @@
     "searchFlights": "Search flights",
     "flightsHint": "Opens once you pick both cities and both dates",
     "progress": "{{done}} / {{total}} ready",
+    "left_one": "{{count}} left",
+    "left_other": "{{count}} left",
+    "ready": "Ready",
+    "allReady": "All Ready",
     "groups": {
-      "documents": "Documents and bookings",
+      "documents": "Documents and Bookings",
       "worship": "Worship",
-      "phoneMoney": "Phone and money",
-      "bag": "Bag and health",
-      "custom": "Your own items"
+      "phoneMoney": "Phone and Money",
+      "bag": "Bag and Health",
+      "custom": "Your Own Items"
     },
     "addPlaceholder": "Add an item to the list",
     "addItem": "Add",
@@ -2356,15 +2403,22 @@
         "date": "December 26, 2026",
         "bullets": [
           "Umrah Step by Step: every step from ihram to the haircut, the duas to read and the Hanafi and Shafi'i differences on one page",
+          "Umrah Step by Step remembers the step you were on and keeps its title in view while you read",
           "The same page tells you what to do if something goes wrong, and what applies to women",
           "The umrah checklist links to your dua list and the umrah guide",
+          "The umrah checklist shows at a glance how much is left in each group, and a tap takes you there",
           "See the cheapest days to fly for umrah and put the ones you pick into your trip plan",
           "Live Tracking uses a new model that catches misread letters, vowels and words far better",
           "You can rate a fountain's women's section separately",
           "You can choose how far counts as nearby in the ablution fountain finder",
           "The ablution fountain finder now shows every fountain, even without the location permission",
           "You can search fountains and filter them by hot water, women's section, indoor, towels and rating",
-          "In Umrah, “Where am I now?” stays with you from entering ihram to leaving it: it shows the next step and what ihram forbids, and keeps your finished umrahs with their dates"
+          "In Umrah, “Where am I now?” stays with you from entering ihram to leaving it: it shows the next step and what ihram forbids, and keeps your finished umrahs with their dates",
+          "Rate Mosques no longer waits forever when your location can't be found",
+          "The mosque page is redesigned: scores, features and comments together, and a tap on a star starts the first review",
+          "Umrah Step by Step lists the mosques for entering ihram, with directions",
+          "The umrah checklist has download links for Uber and Careem",
+          "The umrah checklist has grown: vaccine, passport, Rawdah appointment, unscented care items and more"
         ]
       },
       {
@@ -4277,30 +4331,33 @@
     "map": "Map",
     "empty": "No mosques found nearby",
     "locationDenied": "Location permission not granted",
+    "locationUnavailable": "Couldn't find your location",
     "loadError": "Couldn't load mosques",
-    "retry": "Try again",
-    "openSettings": "Open settings",
+    "retry": "Try Again",
+    "openSettings": "Open Settings",
     "noRatings": "No reviews yet",
+    "beFirst": "Be the First to Review",
+    "detailLoadError": "Couldn't load the details",
     "ratingValue": "Rating {{value}}",
     "ratingCount_one": "{{count}} review",
     "ratingCount": "{{count}} reviews",
     "criteria": {
-      "khutbah": "Friday khutbah",
-      "sermon": "Sermons (vaaz)",
+      "khutbah": "Friday Khutbah",
+      "sermon": "Sermons (Vaaz)",
       "recitation": "Recitation",
       "cleanliness": "Cleanliness"
     },
     "features": {
-      "women": "Women's section",
-      "wudu": "Ablution area",
+      "women": "Women's Section",
+      "wudu": "Ablution Area",
       "parking": "Parking",
-      "accessible": "Wheelchair access"
+      "accessible": "Wheelchair Access"
     },
     "yes": "Yes",
     "no": "No",
-    "unknown": "Don't know",
+    "unknown": "Don't Know",
     "rate": "Review",
-    "updateRating": "Update your review",
+    "updateRating": "Update Your Review",
     "save": "Save",
     "saveError": "Couldn't save the review",
     "limitError": "You've reached today's review limit",
@@ -4308,16 +4365,16 @@
     "comment": "Comment",
     "commentPlaceholder": "A short comment (optional)",
     "comments": "Comments",
-    "yourComment": "Your comment",
+    "yourComment": "Your Comment",
     "directions": "Directions",
     "notFound": "Mosque not found",
     "cancel": "Cancel",
-    "signIn": "Sign in",
+    "signIn": "Sign In",
     "signInRequired": "Sign in to review mosques.",
-    "commentMenuTitle": "This comment",
+    "commentMenuTitle": "This Comment",
     "commentMenuMessage": "You can report an inappropriate comment to us, or block its author to stop seeing their comments.",
-    "blockAuthor": "Block the author",
-    "deleteComment": "Delete comment",
+    "blockAuthor": "Block the Author",
+    "deleteComment": "Delete Comment",
     "deleteCommentConfirm": "This comment will be deleted for everyone.",
     "deleteError": "Couldn't delete the comment"
   },
