@@ -22,6 +22,9 @@ test('my verses: read a ready passage, add, name and remove one of my own', asyn
     const transliteration = page.getByText(/Âmene-rrasûlu/i);
     await expect(translation.first()).toBeVisible({ timeout: 90_000 });
     await page.screenshot({ path: test.info().outputPath('passage.png') });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.screenshot({ path: test.info().outputPath('passage-dark.png') });
+    await page.emulateMedia({ colorScheme: 'light' });
 
     // Transliteration and translation can be hidden here, and stay hidden
     await page.getByText('Okunuş', { exact: true }).click();

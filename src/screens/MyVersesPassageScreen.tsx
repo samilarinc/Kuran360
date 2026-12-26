@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Play, Square } from 'lucide-react-native';
@@ -8,7 +8,6 @@ import { AppHeader } from '@/components/AppHeader';
 import { MyVersesSheet } from '@/components/MyVersesSheet';
 import { QuranDataRequired } from '@/components/QuranDataRequired';
 import { FlatList } from '@/components/Scrollable';
-import { SearchFilterPill } from '@/components/SearchFilterPill';
 import { Verse } from '@/components/Verse';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -17,7 +16,7 @@ import { getPassageName, getRangeLabel } from '@/data/myVersesPresets';
 import { loadSurah } from '@/data/quranData';
 import { removeMyVerses, useMyVerses } from '@/services/myVerses';
 import { myVersesId, VerseRange } from '@/services/myVersesMerge';
-import { SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme } from '@/theme';
 import { Verse as VerseType } from '@/types';
 
 interface MyVersesPassageScreenProps {
@@ -67,6 +66,14 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
         else startRepeat(surah, { start: from, end: to, perVerse: 1, rangeCycles: 1, gapMs: 0 });
     };
 
+    /** A plain word; the gilded rule under it says it is shown */
+    const renderToggle = (label: string, shown: boolean, onPress: () => void) => (
+        <TouchableOpacity style={styles.toggle} onPress={onPress} activeOpacity={0.6} accessibilityRole="switch" accessibilityState={{ checked: shown }}>
+            <Text style={[styles.toggleText, shown && styles.toggleTextShown]}>{label}</Text>
+            {shown && <View style={styles.toggleRule} />}
+        </TouchableOpacity>
+    );
+
     const confirmRemove = () => Alert.alert(t('myVerses.removeTitle'), name ?? reference, [
         { text: t('noteSheet.cancel'), style: 'cancel' },
         {
@@ -99,29 +106,15 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
                 windowSize={7}
                 ListHeaderComponent={
                     <View style={styles.toolbar}>
-                        <SearchFilterPill
-                            label={t('myVerses.transliteration')}
-                            selected={showTransliteration}
-                            onPress={() => updateSettings({ myVersesTransliteration: !showTransliteration })}
-                        />
-                        <SearchFilterPill
-                            label={t('myVerses.translation')}
-                            selected={showTranslation}
-                            onPress={() => updateSettings({ myVersesTranslation: !showTranslation })}
-                        />
+                        {renderToggle(t('myVerses.transliteration'), showTransliteration, () => updateSettings({ myVersesTransliteration: !showTransliteration }))}
+                        {renderToggle(t('myVerses.translation'), showTranslation, () => updateSettings({ myVersesTranslation: !showTranslation }))}
                         <View style={common.flex1} />
                         {/* A single verse has its own play button on its card */}
                         {to > from && (
-                            <AppButton
-                                title={t(playing ? 'myVerses.stop' : 'myVerses.listenAll')}
-                                icon={<PlayIcon size={13} color={theme.iconPrimary} fill={theme.iconPrimary} />}
-                                variant="outline"
-                                size="small"
-                                shape="pill"
-                                onPress={togglePassage}
-                                style={{ borderColor: theme.iconPrimary }}
-                                textStyle={{ color: theme.iconPrimary }}
-                            />
+                            <TouchableOpacity style={styles.listen} onPress={togglePassage} activeOpacity={0.6} accessibilityRole="button">
+                                <PlayIcon size={14} color={theme.iconPrimary} fill={theme.iconPrimary} />
+                                <Text style={styles.listenText}>{t(playing ? 'myVerses.stop' : 'myVerses.listenAll')}</Text>
+                            </TouchableOpacity>
                         )}
                     </View>
                 }
@@ -149,17 +142,47 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
     );
 };
 
-const createStyles = (_theme: Theme, common: CommonStyles) => StyleSheet.create({
+const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
     // Vertical only: the verse cards bring their own side margin, like in the reader
     list: {
         paddingBottom: SPACING.xl * 2,
     },
     toolbar: {
         ...common.row,
-        flexWrap: 'wrap',
-        gap: SPACING.sm,
-        marginVertical: SPACING.sm,
+        gap: SPACING.lg,
+        marginTop: SPACING.xs,
         marginHorizontal: SPACING.md,
+    },
+    toggle: {
+        minHeight: 44,
+        justifyContent: 'center',
+    },
+    toggleText: {
+        fontSize: FONT_SIZES.medium,
+        color: theme.textSecondary,
+    },
+    toggleTextShown: {
+        fontWeight: '600',
+        color: theme.text,
+    },
+    toggleRule: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: 8,
+        height: 2,
+        borderRadius: 1,
+        backgroundColor: theme.accent,
+    },
+    listen: {
+        ...common.row,
+        gap: SPACING.sm,
+        minHeight: 44,
+    },
+    listenText: {
+        fontSize: FONT_SIZES.medium,
+        fontWeight: '600',
+        color: theme.iconPrimary,
     },
     footer: {
         flexDirection: 'row',
