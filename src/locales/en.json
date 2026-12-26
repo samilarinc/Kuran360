@@ -181,7 +181,7 @@
     "resumeSetting": "Where I Left Off Button",
     "reminderSetting": "Prayer Reminder Button",
     "minutes": "{{count}} min",
-    "endingLabel": "{{prayer}}: {{count}} min left"
+    "timeLeft": "{{count}} min left"
   },
   "resumeReading": {
     "accessibilityLabel": "Continue where you left off: {{place}}"
@@ -2486,7 +2486,7 @@
           "A shorter main menu: translation and tafsir, memorizing and hatim, mosques, missed prayers and zakat, and Seerah, videos and sermon each have a submenu",
           "On the web, the right click menu works on everything that opens a verse, a page or another site, and can also add to the shortcuts and hide the Seerah card",
           "A button on the main menu takes you back to the verse you left off at, and you can add your last read places to the shortcuts",
-          "When 30 minutes are left for a prayer, a reminder shows on the screen until you tap Prayed",
+          "When 30 minutes are left for a prayer, a reminder shows on the screen; tap it and choose Prayed to clear it",
           "A calmer Three Months page: today comes first and the fasts start with this week; tap a heading to open the months, the holy nights or the khatm plan"
         ]
       },

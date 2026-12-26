@@ -20,20 +20,26 @@ test('floating button: back to the last-read verse, or the prayer running out un
     await page.screenshot({ path: test.info().outputPath('resume.png') });
 
     await page.clock.fastForward('15:30');
-    await expect(shown('Kıldım')).toBeVisible();
-    await expect(shown('İkindi')).toBeVisible();
+    const prayer = page.getByRole('button', { name: /^İkindi: Vaktin çıkmasına \d+ dakika$/ });
+    await expect(prayer).toBeVisible();
     await expect(resume).toHaveCount(0);
     await page.screenshot({ path: test.info().outputPath('prayer.png') });
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.screenshot({ path: test.info().outputPath('prayer-dark.png') });
     await page.emulateMedia({ colorScheme: 'light' });
 
+    // Closing the question leaves the reminder
+    await prayer.click();
+    await page.screenshot({ path: test.info().outputPath('ask.png') });
+    await shown('Kapat').click();
+    await expect(prayer).toBeVisible();
+    await prayer.click();
     await shown('Kıldım').click();
     await expect(resume).toBeVisible();
     await page.reload();
     await expect(resume).toBeVisible();
     await page.clock.fastForward('01:00');
-    await expect(page.getByText('Kıldım', { exact: true })).toHaveCount(0);
+    await expect(prayer).toHaveCount(0);
 
     // The last-read places as shortcuts
     await shown('Kısayol ekle').click();

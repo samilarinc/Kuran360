@@ -1,7 +1,7 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Text, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { BookMarked, Check } from 'lucide-react-native';
+import { BookMarked, Clock } from 'lucide-react-native';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useUserData } from '@/contexts/UserDataContext';
@@ -25,7 +25,7 @@ const NO_REMINDER_SCREENS = new Set([
 
 /**
  * The one floating button: back to the last-read verse, or while a prayer's time is running out,
- * that prayer with "Kıldım", which clears it.
+ * that prayer, which asks whether it is prayed and then goes.
  */
 export const FloatingButton: React.FC<{ screen: string }> = ({ screen }) => {
     const { lastRead } = useUserData();
@@ -38,23 +38,22 @@ export const FloatingButton: React.FC<{ screen: string }> = ({ screen }) => {
 
     if (ending && !NO_REMINDER_SCREENS.has(screen)) {
         const prayer = t(`prayerNotifications.kazaLabels.${ending.key}`);
+        const ask = () => Alert.alert(prayer, t('floatingButton.timeLeft', { count: ending.minutes }), [
+            { text: t('common.close'), style: 'cancel' },
+            { text: t('prayerNotifications.texts.prayed'), onPress: () => markPrayed(ending.id) },
+        ]);
         return (
-            <View style={styles.surface}>
-                <View style={styles.part} accessible accessibilityLabel={t('floatingButton.endingLabel', { prayer, count: ending.minutes })}>
-                    <Text style={styles.label}>{prayer}</Text>
-                    <Text style={styles.minutes}>{t('floatingButton.minutes', { count: ending.minutes })}</Text>
-                </View>
-                <View style={styles.rule} />
-                <TouchableOpacity
-                    style={styles.part}
-                    onPress={() => markPrayed(ending.id)}
-                    activeOpacity={0.6}
-                    accessibilityRole="button"
-                >
-                    <Check size={ICON_SIZE} color={theme.featuredIcon} />
-                    <Text style={styles.label}>{t('prayerNotifications.texts.prayed')}</Text>
-                </TouchableOpacity>
-            </View>
+            <TouchableOpacity
+                style={styles.button}
+                onPress={ask}
+                activeOpacity={0.85}
+                accessibilityRole="button"
+                accessibilityLabel={`${prayer}: ${t('floatingButton.timeLeft', { count: ending.minutes })}`}
+            >
+                <Clock size={ICON_SIZE} color={theme.featuredIcon} />
+                <Text style={styles.label}>{prayer}</Text>
+                <Text style={styles.minutes}>{t('floatingButton.minutes', { count: ending.minutes })}</Text>
+            </TouchableOpacity>
         );
     }
 
@@ -64,7 +63,7 @@ export const FloatingButton: React.FC<{ screen: string }> = ({ screen }) => {
 
     return (
         <TouchableOpacity
-            style={[styles.surface, styles.part]}
+            style={styles.button}
             onPress={() => goToSurahVerse(position.surahNumber, position.verseNumber - 1)}
             {...screenLinkProps}
             activeOpacity={0.85}
