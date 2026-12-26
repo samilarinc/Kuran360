@@ -16,7 +16,10 @@ export function usePrayerData() {
   const [now, setNow] = React.useState(() => new Date());
 
   React.useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY).then(saved => setLocationId(saved ?? findPrayerLocation().id));
+    AsyncStorage.getItem(STORAGE_KEY)
+      .catch(() => null)
+      .then(saved => setLocationId(saved ?? findPrayerLocation().id))
+      .catch(() => { });
   }, []);
 
   // Bumped on every reload so a slow response for an earlier location cannot overwrite a newer one
@@ -56,7 +59,7 @@ export function usePrayerData() {
 
   const setLocation = (picked: PrayerLocation) => {
     setLocationId(picked.id);
-    AsyncStorage.setItem(STORAGE_KEY, picked.id);
+    AsyncStorage.setItem(STORAGE_KEY, picked.id).catch(() => { });
   };
 
   return { locationId, location: findPrayerLocation(locationId), times, failed, now, reload, setLocation };

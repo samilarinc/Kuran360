@@ -27,7 +27,7 @@ export default function RandomVerseScreen({ onGoTo }: { onGoTo: (surah: number, 
       }
     }
   }, []);
-  React.useEffect(() => { draw(); }, [draw]);
+  React.useEffect(() => { draw().catch(() => { }); }, [draw]);
 
   if (!picked) return <View style={styles.center}><ActivityIndicator size="large" color={colors.accent} /></View>;
 

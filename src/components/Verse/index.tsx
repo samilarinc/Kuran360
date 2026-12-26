@@ -348,7 +348,7 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
           onWordPress={setSelectedWord}
         />}
 
-        {(showTransliteration ?? settings.showTransliteration) && verse.transliteration && (
+        {(showTransliteration ?? settings.showTransliteration) && !!verse.transliteration && (
           <Text style={styles.transliterationText}>{verse.transliteration}</Text>
         )}
 

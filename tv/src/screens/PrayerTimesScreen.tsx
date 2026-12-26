@@ -27,11 +27,11 @@ export default function PrayerTimesScreen({ data }: { data: PrayerData }) {
   const toggleAlerts = async () => {
     if (alerts) {
       setAlerts(false);
-      saveAlertsEnabled(false);
-      cancelPrayerAlerts();
+      saveAlertsEnabled(false).catch(() => { });
+      cancelPrayerAlerts().catch(() => { });
     } else if (await ensureAlertPermission()) {
       setAlerts(true);
-      saveAlertsEnabled(true);
+      saveAlertsEnabled(true).catch(() => { });
     }
   };
 

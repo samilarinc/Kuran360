@@ -52,7 +52,7 @@ export default function SurahReaderScreen({ surahNumber, initialVerse = 1, onBac
 
   // Remember where the reading stopped
   React.useEffect(() => {
-    if (surah) saveLastRead({ surah: surahNumber, verse: shown });
+    if (surah) saveLastRead({ surah: surahNumber, verse: shown }).catch(() => { });
   }, [surah, surahNumber, shown]);
 
   // The screen follows the verse being recited

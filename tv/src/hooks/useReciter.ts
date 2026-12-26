@@ -11,12 +11,12 @@ export function useReciter() {
   React.useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY).then(saved => {
       if (saved && AVAILABLE_RECITERS.some(r => r.id === saved)) setReciterId(saved);
-    });
+    }).catch(() => { });
   }, []);
 
   const select = React.useCallback((id: string) => {
     setReciterId(id);
-    AsyncStorage.setItem(STORAGE_KEY, id);
+    AsyncStorage.setItem(STORAGE_KEY, id).catch(() => { });
   }, []);
 
   const reciter: Reciter = getReciter(reciterId);

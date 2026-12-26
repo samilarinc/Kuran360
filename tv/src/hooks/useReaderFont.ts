@@ -23,15 +23,15 @@ export function useReaderFont() {
         if (ARABIC_FONT_OPTIONS.some(f => f.id === saved.fontId)) setFontId(saved.fontId);
         if (saved.size >= FONT_SIZE.min && saved.size <= FONT_SIZE.max) setSize(saved.size);
       } catch { /* a damaged value just keeps the defaults */ }
-    });
+    }).catch(() => { });
   }, []);
 
-  const save = (next: Saved) => AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  const selectFont = React.useCallback((id: string) => { setFontId(id); save({ fontId: id, size }); }, [size]);
+  const save = (next: Saved) => AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => { });
+  const selectFont = React.useCallback((id: string) => { setFontId(id); void save({ fontId: id, size }); }, [size]);
   const changeSize = React.useCallback((delta: number) => {
     const next = Math.min(FONT_SIZE.max, Math.max(FONT_SIZE.min, size + delta * FONT_SIZE.step));
     setSize(next);
-    save({ fontId, size: next });
+    void save({ fontId, size: next });
   }, [fontId, size]);
 
   const font: ArabicFontOption = getFontOption(fontId);

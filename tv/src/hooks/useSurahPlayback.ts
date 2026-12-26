@@ -82,7 +82,7 @@ export function useSurahPlayback(surahNumber: number, verseCount: number, recite
         positionRef.current = { verse, positionMs: status.currentTime * 1000, at: Date.now(), playing: status.playing };
         if (!status.didJustFinish) return;
         subscription.remove();
-        if (verse < verseCount) playVerse(verse + 1, run);
+        if (verse < verseCount) void playVerse(verse + 1, run);
         else stop();
       });
       unsubscribeRef.current = () => subscription.remove();
