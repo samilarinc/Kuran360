@@ -107,7 +107,7 @@ class Walker {
         if (this.silent) return;
         if (walk.gyroscope !== false) this.note(tracker.addMotion(this.time * 1000, turn, steps, 1));
         const seen = this.seenAt();
-        if (seen && this.time % 5 === 0) this.note(tracker.addLocation(this.time * 1000 + 300, seen.point, seen.accuracy));
+        if (seen && this.time % 5 === 0) tracker.addLocation(this.time * 1000 + 300, seen.point, seen.accuracy);
         this.warned ||= tracker.doubtful;
         walk.onSecond?.(tracker, this);
     }

@@ -188,8 +188,8 @@ class Session {
     ]);
     this.caches = CACHE_SHAPES.map(wanted => outputs.find(({ shape }) => isShape(shape, wanted)).data);
     // Two single numbers come out: the frames of this step and the filled part of the cache, which is never the smaller
-    this.cacheLength = outputs.filter(({ shape }) => shape.length === 1)
-      .reduce((a, b) => (Number(b.data[0]) > Number(a.data[0]) ? b : a)).data;
+    const numbers = outputs.filter(({ shape }) => shape.length === 1);
+    this.cacheLength = numbers.reduce((a, b) => (Number(b.data[0]) > Number(a.data[0]) ? b : a), numbers[0]).data;
     this.read(outputs.find(({ shape }) => shape[shape.length - 1] === SOUND_COUNT).data);
   }
 

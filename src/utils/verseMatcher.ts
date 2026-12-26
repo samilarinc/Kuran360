@@ -261,7 +261,8 @@ const searchVerses = (index: VerseIndex, query: string): VerseMatch[] => {
             if (share) share.length += length;
             else heard.set(index.verses[i].surahNumber, { first: i, length });
         }
-        const [surahNumber, { first, length: heardLength }] = [...heard].reduce((a, b) => (b[1].length > a[1].length ? b : a));
+        const shares = [...heard];
+        const [surahNumber, { first, length: heardLength }] = shares.reduce((a, b) => (b[1].length > a[1].length ? b : a), shares[0]);
         const ranges: MatchRange[] = [];
         for (let i = first; i < index.verses.length && index.verses[i].surahNumber === surahNumber && index.starts[i] < end; i++) {
             ranges.push({

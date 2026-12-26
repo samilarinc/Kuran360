@@ -331,12 +331,13 @@ export class SayTracker {
         this.trustCount();
     }
 
-    addLocation(time: number, { latitude, longitude }: LatLon, accuracy: number): SayLap | null {
-        if (![time, latitude, longitude].every(Number.isFinite) || !(accuracy >= 0)) return null;
+    /** Never ends a lap itself: only the walking does */
+    addLocation(time: number, { latitude, longitude }: LatLon, accuracy: number): undefined {
+        if (![time, latitude, longitude].every(Number.isFinite) || !(accuracy >= 0)) return;
         this.firstLocation ??= time;
         // Phones without a gyroscope send no motion at all
         if (time - (this.lastMotion ?? this.firstLocation) > NO_MOTION_MS) this.doubtful = true;
-        if (this.anywhere) return null;
+        if (this.anywhere) return;
 
         const north = (latitude - SAFA.latitude) * M_PER_LATITUDE;
         const east = (longitude - SAFA.longitude) * M_PER_LONGITUDE;
@@ -368,7 +369,6 @@ export class SayTracker {
             else if (this.fromMosque && !this.announced) this.inMosqueAt = this.walked;
             if (outside > LEFT_M && this.wentOut === 'no') this.wentOut = this.walked - this.insideAt > LEFT_STEPS ? 'walked' : 'jumped';
         }
-        return null;
     }
 
     /** `turn`: degrees counterclockwise around the vertical over `seconds`. Times in milliseconds. */

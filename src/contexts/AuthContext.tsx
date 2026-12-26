@@ -128,23 +128,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         enabled: !!user?.uid,
     });
 
-    // Get Google OAuth config with fallback
-    const getGoogleConfig = () => {
-        // Try environment variables first
-        const envConfig = {
-            webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-            iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-            androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
-        };
-
-        if (envConfig.webClientId) {
-            return envConfig;
-        }
-
-        return envConfig;
+    const googleConfig = {
+        webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
+        iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+        androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
     };
-
-    const googleConfig = getGoogleConfig();
     const iosReversedClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_REVERSED_CLIENT_ID;
     // Without a client ID for this platform useAuthRequest throws on render; hide the button instead of crashing
     const googleSignInAvailable = Platform.select({

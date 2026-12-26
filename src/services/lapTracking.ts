@@ -40,7 +40,7 @@ interface LapTracker {
     readonly farSince: number | null;
     /** No lap counted yet, so `beginAtStart` still means something. */
     readonly canBegin: boolean;
-    addLocation(time: number, point: LatLon, accuracy: number): TawafLap | null;
+    addLocation(time: number, point: LatLon, accuracy: number): TawafLap | null | undefined;
     addMotion(time: number, turn: number, steps: number, seconds: number): TawafLap | null;
     addedByHand(): void;
     removedByHand(): void;
