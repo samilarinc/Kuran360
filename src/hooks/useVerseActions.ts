@@ -4,6 +4,7 @@ import { Verse } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useRepeatSheet } from '@/contexts/RepeatSheetContext';
+import { isReadyPassage } from '@/data/myVersesPresets';
 import { useVerseBookmark } from '@/hooks/useVerseBookmark';
 import { addMyVerses, removeMyVerses, useMyVerses } from '@/services/myVerses';
 import type { VerseAction } from '@/components/VerseActionsSheet';
@@ -44,7 +45,9 @@ export const useVerseActions = ({ verse, canSave, showMemorization, navigation, 
         ...(canSave ? [{
             key: 'note', icon: NotebookPen, active: !!saved.note,
             label: t(saved.note ? 'noteSheet.editLabel' : 'noteSheet.addLabel'), onPress: saved.openNote,
-        }, {
+        }] : []),
+        // A verse that is a ready passage (Âyetel Kürsî) is on the page already
+        ...(canSave && (inMyVerses || !isReadyPassage(range)) ? [{
             key: 'myVerses', icon: BookMarked, active: inMyVerses,
             label: t(inMyVerses ? 'myVerses.removeVerse' : 'myVerses.addVerse'), onPress: () => { (inMyVerses ? removeMyVerses : addMyVerses)(range); },
         }] : []),

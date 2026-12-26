@@ -1,5 +1,6 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { withoutReadyPassages } from '@/data/myVersesPresets';
 import { stableJson } from './fastingKazaMerge';
 import {
     addToMyVerses, listMyVerses, mergeMyVerses, MyVersesEntry, MyVersesState, normalizeMyVerses, removeFromMyVerses, renameInMyVerses,
@@ -47,10 +48,10 @@ const subscribe = (listener: () => void) => {
 
 const useMyVersesState = () => useSyncExternalStore(subscribe, () => state, () => state);
 
-/** The list in the order it was added; re-renders when it changes */
+/** The user's own passages in the order they were added; re-renders when it changes */
 export const useMyVerses = (): MyVersesEntry[] => {
     const current = useMyVersesState();
-    return useMemo(() => listMyVerses(current), [current]);
+    return useMemo(() => withoutReadyPassages(listMyVerses(current)), [current]);
 };
 
 /** The list with its removal marks, as the account sync sends it */

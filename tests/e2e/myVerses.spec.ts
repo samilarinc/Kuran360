@@ -66,6 +66,16 @@ test('my verses: read a ready passage, add, name and remove one of my own', asyn
     await expect(page).toHaveURL(/\/my-verses$/);
     await expect(shown('İlk Bölümünü Ekle')).toBeVisible();
 
+    // A ready passage saved by an older version stays out of the own ones
+    await page.evaluate(() => {
+        const entry = { surah: 2, from: 285, to: 286, addedAt: 1, changedAt: 1 };
+        (globalThis as any).localStorage.setItem('myVerses.v1', JSON.stringify({ '2_285_286': entry }));
+    });
+    await page.reload();
+    await expect(shown('Aşr-ı Şerifler')).toBeVisible();
+    await expect(shown('İlk Bölümünü Ekle')).toBeVisible();
+    await expect(page.getByText('Âmenerrasûlü', { exact: true }).filter({ visible: true })).toHaveCount(1);
+
     // One verse from its own menu while reading
     await page.goto('/surah/112');
     await expect(translation.first()).toBeAttached();

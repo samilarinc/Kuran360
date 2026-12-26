@@ -6,7 +6,7 @@ import { Check, ChevronRight } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
 import { MemorizationSelection, SurahVersePickerModal } from '@/components/SurahVersePickerModal';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { getRangeLabel } from '@/data/myVersesPresets';
+import { getRangeLabel, isReadyPassage } from '@/data/myVersesPresets';
 import { addMyVerses, renameMyVerses } from '@/services/myVerses';
 import { MY_VERSES_NAME_MAX, MyVersesEntry } from '@/services/myVersesMerge';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
@@ -41,8 +41,11 @@ export const MyVersesSheet: React.FC<MyVersesSheetProps> = ({ visible, entry, on
     const range = entry ?? (selection && { surah: selection.surahNumber, from: selection.fromVerse, to: selection.toVerse });
     const rangeLabel = range && getRangeLabel(t, range);
 
+    // A ready passage is on the page already: adding it only makes sense under another name
+    const canSave = !!range && (!!entry || !!name.trim() || !isReadyPassage(range));
+
     const save = () => {
-        if (!range) return;
+        if (!range || !canSave) return;
         if (entry) renameMyVerses(entry, name);
         else addMyVerses(range, name);
         onClose();
@@ -79,7 +82,7 @@ export const MyVersesSheet: React.FC<MyVersesSheetProps> = ({ visible, entry, on
                             onSubmitEditing={save}
                             accessibilityLabel={t('myVerses.name')}
                         />
-                        <AppButton title={t('noteSheet.save')} onPress={save} disabled={!range} />
+                        <AppButton title={t('noteSheet.save')} onPress={save} disabled={!canSave} />
                     </View>
                 </View>
             </KeyboardAvoidingView>

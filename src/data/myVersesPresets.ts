@@ -30,6 +30,12 @@ export const MY_VERSES_PRESETS: MyVersesPreset[] = [
 
 const presetIds = new Map(MY_VERSES_PRESETS.map(p => [myVersesId(p), p.id]));
 
+export const isReadyPassage = (range: VerseRange) => presetIds.has(myVersesId(range));
+
+/** The user's passages without the ready ones, which are on the page anyway; one they gave their own name stays */
+export const withoutReadyPassages = <T extends VerseRange & { name?: string }>(entries: T[]): T[] =>
+    entries.filter(entry => !!entry.name || !isReadyPassage(entry));
+
 /** "Bakara 255", "Bakara 285-286" */
 export const getRangeLabel = (t: TFunction, { surah, from, to }: VerseRange): string =>
     `${getSurahNameByNumber(t, surah)} ${from === to ? from : `${from}-${to}`}`;
