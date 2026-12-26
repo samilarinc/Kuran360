@@ -15,6 +15,12 @@ import type { SubtitleWindowParams, SubtitleWindowState } from './useSubtitleWin
 
 const WINDOW_WIDTH = 440;
 const WINDOW_HEIGHT = 170;
+const TEXT_MAX_SIZE = 30;
+/** Below this the title row gives its place to the text and shows only under the pointer */
+const TEXT_ROOMY_SIZE = 15;
+const TEXT_MIN_SIZE = 11;
+/** For a verse too long for the window even at the smallest size, which then scrolls */
+const TEXT_SCROLL_SIZE = 13;
 
 type DocumentPip = {
     requestWindow: (options?: { width?: number; height?: number }) => Promise<Window>;
@@ -80,10 +86,41 @@ body {
 .controls .gap { width: 6px; }
 .rule { height: 1px; width: 36px; background: ${theme.accent}; margin: 6px 0 10px; flex: none; }
 .text {
-    flex: 1; overflow-y: auto; line-height: 1.45;
-    font-size: clamp(15px, 4.4vw, 30px);
+    flex: 1; min-height: 0; overflow-y: auto; line-height: 1.45;
+    scrollbar-width: thin; scrollbar-color: rgba(140,140,140,0.5) transparent;
 }
+body.compact { padding: 6px 12px; }
+.compact .text { line-height: 1.35; }
+.compact .rule { display: none; }
+.compact .head {
+    position: absolute; top: 0; left: 0; right: 0; padding: 6px 16px;
+    background: ${theme.background}; border-bottom: 1px solid ${theme.border}; opacity: 0;
+}
+.compact:hover .head, .compact .head:focus-within { opacity: 1; }
 `;
+
+/** Picks the largest text size that shows the whole verse without scrolling, up to a size that suits the width */
+const fitText = (pipWindow: Window) => {
+    const { body } = pipWindow.document;
+    const text = body.querySelector<HTMLElement>('.text');
+    if (!text) return;
+    const fitsDownTo = (from: number, to: number) => {
+        for (let size = from; size >= to; size -= 0.5) {
+            text.style.fontSize = `${size}px`;
+            if (text.scrollHeight <= text.clientHeight) return true;
+        }
+        return false;
+    };
+    const largest = Math.round(Math.min(TEXT_MAX_SIZE, Math.max(TEXT_ROOMY_SIZE, pipWindow.innerWidth * 0.044)));
+    // Measured without a scrollbar, which would narrow the lines
+    text.style.overflowY = 'hidden';
+    body.classList.remove('compact');
+    if (fitsDownTo(largest, TEXT_ROOMY_SIZE)) return;
+    body.classList.add('compact');
+    if (fitsDownTo(largest, TEXT_MIN_SIZE)) return;
+    text.style.fontSize = `${TEXT_SCROLL_SIZE}px`;
+    text.style.overflowY = 'auto';
+};
 
 export const useSubtitleWindow = ({
     verse, title, translation, theme, isPlaying, autoOpen, onPlayPause, onStop, onSkip,
@@ -152,6 +189,7 @@ export const useSubtitleWindow = ({
             textEl.textContent = currentTranslation;
             textEl.scrollTop = 0;
         }
+        fitText(pipWindow);
     }, []);
 
     const applyTheme = useCallback(() => {
@@ -180,6 +218,9 @@ export const useSubtitleWindow = ({
                 if (pipWindowRef.current === pipWindow) pipWindowRef.current = null;
                 setIsOpen(false);
             });
+            pipWindow.addEventListener('resize', () => fitText(pipWindow));
+            // The app's font arrives after the first render and changes the line breaks
+            doc.fonts.addEventListener('loadingdone', () => fitText(pipWindow));
             applyTheme();
             render();
             renderControls();
