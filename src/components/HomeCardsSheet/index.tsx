@@ -2,7 +2,7 @@ import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { History, Zap } from 'lucide-react-native';
+import { BookMarked, History, Landmark, Zap } from 'lucide-react-native';
 import { SettingItem } from '@/components/SettingItem';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -45,6 +45,20 @@ export const HomeCardsSheet: React.FC<HomeCardsSheetProps> = ({ visible, onClose
                             value={!settings.hideMenuShortcuts}
                             onValueChange={value => updateSettings({ hideMenuShortcuts: !value })}
                             icon={<Zap size={18} color={theme.iconPrimary} />}
+                            theme={theme}
+                        />
+                        <SettingItem
+                            title={t('floatingButton.resumeSetting')}
+                            value={!settings.hideResumeButton}
+                            onValueChange={value => updateSettings({ hideResumeButton: !value })}
+                            icon={<BookMarked size={18} color={theme.iconPrimary} />}
+                            theme={theme}
+                        />
+                        <SettingItem
+                            title={t('floatingButton.reminderSetting')}
+                            value={!settings.hidePrayerReminder}
+                            onValueChange={value => updateSettings({ hidePrayerReminder: !value })}
+                            icon={<Landmark size={18} color={theme.iconPrimary} />}
                             theme={theme}
                         />
                     </View>

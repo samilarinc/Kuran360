@@ -5,7 +5,7 @@
 import { Platform } from 'react-native';
 import {
     AudioLines, BookCheck, Droplets, BookText, Coins, BookHeart, Footprints, Bookmark, BookMarked, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
-    GraduationCap, HandHeart, Landmark, Lightbulb, ListChecks, LucideIcon, MapPin, MonitorPlay, Moon, MoonStar, Navigation, Navigation2, Scroll, Search,
+    GraduationCap, HandHeart, History, Landmark, Lightbulb, ListChecks, LucideIcon, MapPin, MonitorPlay, Moon, MoonStar, Navigation, Navigation2, Scroll, Search,
     Sparkle, Sparkles, Star,
 } from 'lucide-react-native';
 import { RoseIcon } from '@/components/Rose/Rose';
@@ -140,4 +140,20 @@ export const parsePassageToolId = (id: string): VerseRange | null => {
 
 export const PASSAGE_TOOL = { Icon: BookMarked, tone: 'quran', screen: 'MyVersesPassage' } satisfies Omit<MenuTool, 'titleKey'>;
 
-export const isAvailableTool = (id: string): boolean => AVAILABLE_TOOLS.includes(id) || parsePassageToolId(id) !== null;
+/** Shortcut that always opens the newest last-read place */
+export const RESUME_TOOL_ID: MenuToolId = 'resume';
+
+/** Shortcut id of a single verse, one of the last-read places */
+export const verseToolId = (surah: number, verse: number): MenuToolId => `verse-${surah}-${verse}`;
+
+export const parseVerseToolId = (id: string): { surah: number; verse: number } | null => {
+    const match = id.match(/^verse-(\d+)-(\d+)$/);
+    if (!match) return null;
+    const [surah, verse] = match.slice(1).map(Number);
+    return surah >= 1 && surah <= 114 && verse >= 1 ? { surah, verse } : null;
+};
+
+export const READING_PLACE_TOOL = { Icon: History, tone: 'quran', screen: 'SurahDetail' } satisfies Omit<MenuTool, 'titleKey'>;
+
+export const isAvailableTool = (id: string): boolean =>
+    AVAILABLE_TOOLS.includes(id) || id === RESUME_TOOL_ID || parsePassageToolId(id) !== null || parseVerseToolId(id) !== null;

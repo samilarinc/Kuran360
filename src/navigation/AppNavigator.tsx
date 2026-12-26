@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
-import { Platform, BackHandler, Linking } from 'react-native';
+import { Platform, BackHandler, Linking, StyleSheet, View } from 'react-native';
 import { HomeScreen } from '@/screens/HomeScreen';
 import { MainScreen } from '@/screens/MainScreen';
 import { SurahDetailScreen } from '@/screens/SurahDetailScreen';
@@ -63,7 +63,8 @@ import { BookmarksScreen } from '@/screens/BookmarksScreen';
 import { RoadmapScreen } from '@/screens/RoadmapScreen';
 import { ForumProvider } from '@/contexts/ForumContext';
 import { ScreenWrapper } from '@/components/ScreenWrapper';
-import { ResumeReadingButton } from '@/components/ResumeReadingButton';
+import { FloatingButton } from '@/components/FloatingButton';
+import { SPACING } from '@/theme';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -79,6 +80,20 @@ import { WebLinkMenu } from '@/components/ContextMenu/WebLinkMenu';
 import { useTranslation } from 'react-i18next';
 
 // Safe window access for web platform
+const styles = StyleSheet.create({
+  floatingRow: {
+    position: 'absolute',
+    left: SPACING.lg,
+    right: SPACING.lg,
+    bottom: SPACING.lg,
+    flexDirection: 'row',
+    flexWrap: 'wrap-reverse',
+    alignItems: 'center',
+    gap: SPACING.sm,
+    zIndex: 10,
+  },
+});
+
 const getWindow = (): any => {
   if (Platform.OS === 'web') {
     // Use globalThis which is available in modern React Native Web
@@ -825,8 +840,6 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
 
   const currentRoute = navigationHistory[currentIndex];
   useEffect(() => { setCurrentScreen(currentRoute.screen); }, [currentRoute.screen, setCurrentScreen]);
-  // Only the surah list gets the shortcut: the main menu's Surahs card has its own way back, and while reading it would just cover the verses
-  const showResumeButton = currentRoute.screen === 'Home';
 
   // Web tab title follows the screen (React Navigation's own title only sees its container, not this history)
   const documentTitle = getDocumentTitle(currentRoute, t);
@@ -903,10 +916,13 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
           <ScreenWrapper
             overlay={
               <>
-                {showResumeButton && <ResumeReadingButton />}
                 {Platform.OS === 'web' && <WebLinkMenu />}
-                {/* The data management and offline audio pages show the same downloads themselves */}
-                {currentRoute.screen !== 'DataManagement' && currentRoute.screen !== 'OfflineAudio' && <DownloadPill />}
+                {/* Downloads on the left, the reading / prayer button on the right; one goes above the other where both don't fit */}
+                <View style={styles.floatingRow} pointerEvents="box-none">
+                  {/* The data management and offline audio pages show the same downloads themselves */}
+                  {currentRoute.screen !== 'DataManagement' && currentRoute.screen !== 'OfflineAudio' && <DownloadPill />}
+                  <FloatingButton screen={currentRoute.screen} />
+                </View>
               </>
             }
           >

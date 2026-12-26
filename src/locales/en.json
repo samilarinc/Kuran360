@@ -177,6 +177,12 @@
     "edit": "Open repeat settings",
     "longPressHint": "Long press for verse repeat"
   },
+  "floatingButton": {
+    "resumeSetting": "Where I Left Off Button",
+    "reminderSetting": "Prayer Reminder Button",
+    "minutes": "{{count}} min",
+    "endingLabel": "{{prayer}}: {{count}} min left"
+  },
   "resumeReading": {
     "accessibilityLabel": "Continue where you left off: {{place}}"
   },
@@ -2333,7 +2339,6 @@
   "mainScreen": {
     "appTitle": "The Holy Quran",
     "appSubtitle": "Digital Mushaf",
-    "resumeLabel": "Where you left off",
     "menu": {
       "surahs": "Surahs",
       "randomVerse": "Random Verse",
@@ -2479,7 +2484,9 @@
           "The translation subtitle window fits the text to its size; for long verses the title and buttons show when you point at it",
           "The From the Seerah card on the main menu can be hidden, and brought back from the top right of the main menu or from Settings",
           "A shorter main menu: translation and tafsir, memorizing and hatim, mosques, missed prayers and zakat, and Seerah, videos and sermon each have a submenu",
-          "On the web, the right click menu works on everything that opens a verse, a page or another site, and can also add to the shortcuts and hide the Seerah card"
+          "On the web, the right click menu works on everything that opens a verse, a page or another site, and can also add to the shortcuts and hide the Seerah card",
+          "A button on the main menu takes you back to the verse you left off at, and you can add your last read places to the shortcuts",
+          "When 30 minutes are left for a prayer, a reminder shows on the screen until you tap Prayed"
         ]
       },
       {
@@ -4590,6 +4597,8 @@
   "shortcuts": {
     "add": "Add shortcuts",
     "title": "My shortcuts",
+    "resume": "Where I Left Off",
+    "lastRead": "Last Read",
     "autoTitle": "Used most",
     "edit": "Edit",
     "pin": "Add to shortcuts",

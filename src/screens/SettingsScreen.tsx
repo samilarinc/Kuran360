@@ -24,6 +24,8 @@ import {
     Zap,
     PictureInPicture2,
     History,
+    BookMarked,
+    Landmark,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -296,6 +298,24 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                         value={!settings.hideDailySiyer}
                         onValueChange={(value) => updateSettings({ hideDailySiyer: !value })}
                         icon={<History size={16} color={iconColor} />}
+                        iconColor={iconColor}
+                        theme={theme}
+                    />
+
+                    <SettingItem
+                        title={t('floatingButton.resumeSetting')}
+                        value={!settings.hideResumeButton}
+                        onValueChange={value => updateSettings({ hideResumeButton: !value })}
+                        icon={<BookMarked size={16} color={iconColor} />}
+                        iconColor={iconColor}
+                        theme={theme}
+                    />
+
+                    <SettingItem
+                        title={t('floatingButton.reminderSetting')}
+                        value={!settings.hidePrayerReminder}
+                        onValueChange={value => updateSettings({ hidePrayerReminder: !value })}
+                        icon={<Landmark size={16} color={iconColor} />}
                         iconColor={iconColor}
                         theme={theme}
                     />

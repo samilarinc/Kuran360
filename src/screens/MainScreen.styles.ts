@@ -13,7 +13,8 @@ export const createStyles = (theme: Theme, _common: CommonStyles) => {
             alignSelf: 'center',
             paddingHorizontal: SPACING.lg,
             paddingTop: SPACING.lg,
-            paddingBottom: SPACING.xl,
+            // The last row stays clear of the floating button
+            paddingBottom: SPACING.xl + 56,
         },
         heroCard: {
             flexDirection: 'row',
@@ -24,20 +25,6 @@ export const createStyles = (theme: Theme, _common: CommonStyles) => {
             backgroundColor: theme.featured,
             borderWidth: 1,
             borderColor: theme.featuredBorder,
-        },
-        heroResume: {
-            alignSelf: 'flex-start',
-            marginTop: 2,
-        },
-        // Label quiet, place prominent: the eye goes to the surah and verse first
-        heroResumeLabel: {
-            fontSize: FONT_SIZES.small,
-            color: theme.featuredMuted,
-        },
-        heroResumePlace: {
-            fontSize: FONT_SIZES.medium - 1,
-            fontWeight: '600',
-            color: theme.featuredText,
         },
         heroIconWrap: {
             width: 48,

@@ -12,9 +12,6 @@ import {
     Plus, LayoutGrid } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { useUserData } from '@/contexts/UserDataContext';
-import { useNavigationHelpers } from '@/contexts/NavigationContext';
-import { getSurahNameByNumber } from '@/utils/surahName';
 import { isDataUpdateAvailable } from '@/data/quranData';
 import { createStyles } from './MainScreen.styles';
 import { MenuTileGrid, type MenuTile } from '@/components/MenuTileGrid';
@@ -45,12 +42,6 @@ interface MainScreenProps {
 export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
     const { theme, common } = useTheme();
     const { t } = useTranslation();
-    const { lastRead } = useUserData();
-    const { goToSurahVerse } = useNavigationHelpers();
-    const lastReadPosition = lastRead[0];
-    const lastReadLabel = lastReadPosition
-        ? `${getSurahNameByNumber(t, lastReadPosition.surahNumber)} ${lastReadPosition.verseNumber}`
-        : '';
     const styles = useThemedStyles(createStyles);
     const shortcuts = useMenuShortcuts();
     const shortcutTool = useShortcutTool();
@@ -131,7 +122,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
             >
                 <UpdateReadyBanner />
 
-                {/* Featured action: the surah list, with the last-read place under the title once there is one */}
+                {/* Featured action: the surah list */}
                 <TouchableOpacity
                     style={styles.heroCard}
                     onPress={() => onNavigate('Home')}
@@ -144,20 +135,6 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                     </View>
                     <View style={common.flex1}>
                         <Text style={styles.heroTitle}>{t('mainScreen.menu.surahs')}</Text>
-                        {lastReadPosition && (
-                            // Its own touch target inside the card: tapping the place opens that verse, the rest of the card the surah list
-                            <TouchableOpacity
-                                style={styles.heroResume}
-                                onPress={() => goToSurahVerse(lastReadPosition.surahNumber, lastReadPosition.verseNumber - 1)}
-                                activeOpacity={0.6}
-                                accessibilityRole="button"
-                                accessibilityLabel={t('resumeReading.accessibilityLabel', { place: lastReadLabel })}
-                                {...screenLinkProps}
-                            >
-                                <Text style={styles.heroResumeLabel}>{t('mainScreen.resumeLabel')}:</Text>
-                                <Text style={styles.heroResumePlace}>{lastReadLabel}</Text>
-                            </TouchableOpacity>
-                        )}
                     </View>
                     <ChevronRight size={22} color={theme.featuredIcon} strokeWidth={2.5} />
                 </TouchableOpacity>
@@ -197,7 +174,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                                     <TouchableOpacity
                                         key={id}
                                         style={styles.shortcut}
-                                        onPress={() => { void recordToolUse(id); onNavigate(tool.screen as any, tool.params); }}
+                                        onPress={() => { void recordToolUse(id); if (tool.open) tool.open(); else onNavigate(tool.screen as any, tool.params); }}
                                         onLongPress={() => setShortcutsSheetOpen(true)}
                                         activeOpacity={0.7}
                                         accessibilityRole="button"

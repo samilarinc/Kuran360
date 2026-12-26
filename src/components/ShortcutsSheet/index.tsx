@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp, EyeOff, Minus, Plus } from 'lucide-react-native';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
-import { isAvailableTool, MenuToolId, passageToolId, TOOL_GROUPS } from '@/data/menuTools';
+import { useUserData } from '@/contexts/UserDataContext';
+import { isAvailableTool, MenuToolId, passageToolId, RESUME_TOOL_ID, TOOL_GROUPS, verseToolId } from '@/data/menuTools';
 import { MY_VERSES_PRESETS } from '@/data/myVersesPresets';
 import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
 import { useShortcutTool } from '@/hooks/useShortcutTools';
@@ -27,8 +28,14 @@ export const ShortcutsSheet: React.FC<ShortcutsSheetProps> = ({ visible, onClose
     const { pinned, isFull, toggle, move, setHidden } = useMenuShortcuts();
     const shortcutTool = useShortcutTool();
     const own = useMyVerses();
+    const { lastRead } = useUserData();
     const [openGroup, setOpenGroup] = useState<string | null>(null);
-    const groups = TOOL_GROUPS
+    const readingPlaces = {
+        id: 'last-read',
+        titleKey: 'shortcuts.lastRead',
+        tools: lastRead.length > 0 ? [RESUME_TOOL_ID, ...lastRead.map(place => verseToolId(place.surahNumber, place.verseNumber))] : [],
+    };
+    const groups = [readingPlaces, ...TOOL_GROUPS]
         .map(group => {
             const passages = group.id === 'my-verses' ? [...own, ...MY_VERSES_PRESETS].map(passageToolId) : [];
             const tools = [...new Set([...group.tools, ...passages])];

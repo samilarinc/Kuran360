@@ -66,6 +66,10 @@ export interface AppSettings {
   hideMenuShortcuts?: boolean;
   /** Hides the main menu's daily Seerah card */
   hideDailySiyer?: boolean;
+  /** Hides the floating button back to the last-read verse */
+  hideResumeButton?: boolean;
+  /** Hides the floating reminder of a prayer whose time is running out */
+  hidePrayerReminder?: boolean;
   favoriteTranslation: string; // Favori meal
   autoplayEnabled: boolean;
   /** Web: the subtitle window opens by itself when the tab is left while audio plays (Chrome's automatic PiP) */
