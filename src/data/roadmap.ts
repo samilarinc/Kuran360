@@ -87,8 +87,8 @@ export const PHASES: RoadmapPhase[] = [
         number: 5,
         name: { tr: 'Mağazalarda', en: 'In the stores' },
         text: {
-            tr: 'Google Play\'de herkese açık sürüm, sık güncellemeler, yeni mealler ve tefsirler; üç aylar, Android Auto ve internetsiz dinleme.',
-            en: 'Open to everyone on Google Play, frequent updates, new translations and tafsirs; the three holy months, Android Auto and offline listening.',
+            tr: 'Google Play\'de herkese açık sürüm, sık güncellemeler, yeni mealler ve tefsirler; üç aylar, Android Auto, TV, internetsiz dinleme ve umre rehberi.',
+            en: 'Open to everyone on Google Play, frequent updates, new translations and tafsirs; the three holy months, Android Auto, TV, offline listening and an umrah guide.',
         },
         from: '2026-12-01',
         to: '',
@@ -98,11 +98,20 @@ export const PHASES: RoadmapPhase[] = [
 export const PLANS: RoadmapPlan[] = [
     {
         status: 'soon',
-        area: 'platform',
-        title: { tr: 'Kuran360 TV', en: 'Kuran360 TV' },
+        area: 'dua',
+        title: { tr: 'Tavaf ve Sa\'y Sayacı', en: 'Tawaf and sa\'y counter' },
         detail: {
-            tr: "Android TV uygulaması hazır; Google Play incelemesinde.",
-            en: 'The Android TV app is ready and in Google Play review.',
+            tr: 'Telefonun cebindeyken şavtları kendiliğinden sayan sayaç deneniyor.',
+            en: 'A counter that counts the rounds by itself with the phone in your pocket is being tested.',
+        },
+    },
+    {
+        status: 'soon',
+        area: 'dua',
+        title: { tr: 'İhram Modu', en: 'Ihram mode' },
+        detail: {
+            tr: 'Umreyi başlatıp bitiren ihram düğmesi; yasaklar ve dualar kilit ekranında.',
+            en: 'An ihram button that starts and ends the umrah, with the prohibitions and duas on the lock screen.',
         },
     },
     {
@@ -110,8 +119,8 @@ export const PLANS: RoadmapPlan[] = [
         area: 'platform',
         title: { tr: "iPhone'a son yenilikler", en: 'The latest features on iPhone' },
         detail: {
-            tr: "Kur'an ve Meal meali, Elmalılı'nın tam metni ve mağazayı beklemeyen güncellemeler iPhone'a da geliyor.",
-            en: "The Kur'an ve Meal translation, Elmalılı's full text and updates that don't wait for the store are coming to iPhone too.",
+            tr: "Kur'an ve Meal meali, Elmalılı'nın tam metni ve mağazayı beklemeyen güncellemeler iPhone'a da geliyor; yeni sürüm Apple incelemesinde.",
+            en: "The Kur'an ve Meal translation, Elmalılı's full text and updates that don't wait for the store are coming to iPhone too; the new version is in Apple's review.",
         },
     },
     {
