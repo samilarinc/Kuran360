@@ -1,7 +1,8 @@
-import React from 'react';
-import { Alert, Text, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
+import { Text, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { BookMarked, Clock } from 'lucide-react-native';
+import { PrayerReminderModal } from '@/components/PrayerReminderModal';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useUserData } from '@/contexts/UserDataContext';
@@ -35,25 +36,30 @@ export const FloatingButton: React.FC<{ screen: string }> = ({ screen }) => {
     const styles = useThemedStyles(createStyles);
     const { t } = useTranslation();
     const { ending, markPrayed } = useEndingPrayer();
+    // Of one prayer only, so the next one doesn't open by itself
+    const [askedId, setAskedId] = useState<string | null>(null);
 
     if (ending && !NO_REMINDER_SCREENS.has(screen)) {
         const prayer = t(`prayerNotifications.kazaLabels.${ending.key}`);
-        const ask = () => Alert.alert(prayer, t('floatingButton.timeLeft', { count: ending.minutes }), [
-            { text: t('common.close'), style: 'cancel' },
-            { text: t('prayerNotifications.texts.prayed'), onPress: () => markPrayed(ending.id) },
-        ]);
         return (
-            <TouchableOpacity
-                style={styles.button}
-                onPress={ask}
-                activeOpacity={0.85}
-                accessibilityRole="button"
-                accessibilityLabel={`${prayer}: ${t('floatingButton.timeLeft', { count: ending.minutes })}`}
-            >
-                <Clock size={ICON_SIZE} color={theme.featuredIcon} />
-                <Text style={styles.label}>{prayer}</Text>
-                <Text style={styles.minutes}>{t('floatingButton.minutes', { count: ending.minutes })}</Text>
-            </TouchableOpacity>
+            <>
+                <TouchableOpacity
+                    style={styles.button}
+                    onPress={() => setAskedId(ending.id)}
+                    activeOpacity={0.85}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${prayer}: ${t('floatingButton.timeLeft', { count: ending.minutes })}`}
+                >
+                    <Clock size={ICON_SIZE} color={theme.featuredIcon} />
+                    <Text style={styles.label}>{prayer}</Text>
+                    <Text style={styles.minutes}>{t('floatingButton.minutes', { count: ending.minutes })}</Text>
+                </TouchableOpacity>
+                <PrayerReminderModal
+                    prayer={askedId === ending.id ? ending : null}
+                    onPrayed={() => markPrayed(ending.id)}
+                    onClose={() => setAskedId(null)}
+                />
+            </>
         );
     }
 

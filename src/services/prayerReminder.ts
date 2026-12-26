@@ -18,6 +18,10 @@ export interface EndingPrayer {
     id: string;
     key: (typeof PRAYER_KEYS)[number];
     minutes: number;
+    startsAt: Date;
+    endsAt: Date;
+    /** How much of its time is over, 0 to 1 */
+    passed: number;
 }
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -28,11 +32,14 @@ export const endingPrayer = (times: PrayerTime[], now = new Date()): EndingPraye
     if (!status || status.currentIndex === SUNRISE) return null;
     const left = status.nextAt.getTime() - now.getTime();
     if (left > REMIND_BEFORE_MS) return null;
-    const { currentAt, currentIndex } = status;
+    const { currentAt, currentIndex, nextAt } = status;
     return {
         id: `${currentAt.getFullYear()}-${pad(currentAt.getMonth() + 1)}-${pad(currentAt.getDate())}:${currentIndex}`,
         key: PRAYER_KEYS[currentIndex],
         minutes: Math.max(1, Math.ceil(left / 60_000)),
+        startsAt: currentAt,
+        endsAt: nextAt,
+        passed: 1 - left / (nextAt.getTime() - currentAt.getTime()),
     };
 };
 

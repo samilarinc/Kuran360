@@ -30,8 +30,14 @@ test('floating button: back to the last-read verse, or the prayer running out un
 
     // Closing the question leaves the reminder
     await prayer.click();
+    await expect(shown('15:00')).toBeVisible();
+    await expect(shown('17:00')).toBeVisible();
+    await page.clock.runFor(500);
     await page.screenshot({ path: test.info().outputPath('ask.png') });
-    await shown('Kapat').click();
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.screenshot({ path: test.info().outputPath('ask-dark.png') });
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.getByRole('button', { name: 'Kapat', exact: true }).click();
     await expect(prayer).toBeVisible();
     await prayer.click();
     await shown('Kıldım').click();
