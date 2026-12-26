@@ -17,7 +17,7 @@ jest.mock('@/services/kazaTracker', () => ({ updateKaza: (change: (counts: { oru
 
 import {
     countFasts, dateKey, fetchGoldPrice, loadThreeMonths, monthDays, nextKandil, planDeadline, planProgress,
-    saveThreeMonths, saveThreeMonthsOrThrow, seasonFor, syncKazaFast, withFastMark,
+    saveThreeMonths, seasonFor, syncKazaFast, withFastMark,
 } from '@/services/threeMonths';
 import { onFastingKazaWrite } from '@/services/fastingKazaSignal';
 
@@ -53,12 +53,11 @@ describe('the saved log', () => {
         expect(sync).toHaveBeenCalledTimes(1);
     });
 
-    it('a failed save is silent unless the caller has to know', async () => {
+    it('a failed save is reported, and not sent to the account', async () => {
         const sync = jest.fn();
         onFastingKazaWrite(sync);
         mockSaveError = new Error('disk full');
-        await expect(saveThreeMonths(empty)).resolves.toBeUndefined();
-        await expect(saveThreeMonthsOrThrow(empty)).rejects.toThrow('disk full');
+        await expect(saveThreeMonths(empty)).rejects.toThrow('disk full');
         expect(sync).not.toHaveBeenCalled();
     });
 

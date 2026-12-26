@@ -90,7 +90,13 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
         if (!newTitle.trim()) return;
         // A personal hatim is read page by page and stays on this device
         if (isPrivate) {
-            await createPersonalHatim(newTitle, hasDeadline && newDeadline ? newDeadline : undefined);
+            try {
+                await createPersonalHatim(newTitle, hasDeadline && newDeadline ? newDeadline : undefined);
+            } catch (error) {
+                console.error('Error creating personal hatim:', error);
+                Alert.alert(t('hatimDetailScreen.loadErrorTitle'), t('hatimScreen.createError'));
+                return;
+            }
             setNewTitle('');
             setNewDesc('');
             setNewDeadline(null);

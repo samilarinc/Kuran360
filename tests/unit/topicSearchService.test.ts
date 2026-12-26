@@ -209,6 +209,18 @@ describe('searching', () => {
         await expect(prepareTopicSearch()).resolves.toBeUndefined();
     });
 
+    it.each([
+        ['an error page', () => new Response('not found', { status: 404 })],
+        ['half a file', () => new Response(new Int8Array(40))],
+    ])('does not keep %s as the vectors', async (_name, answer) => {
+        const { prepareTopicSearch } = load();
+        const good = fetchMock.getMockImplementation()!;
+        fetchMock.mockImplementation(async (url: string) => (url.endsWith('.bin') ? answer() : good(url)));
+        await expect(prepareTopicSearch()).rejects.toThrow(/HTTP 404|incomplete/);
+        fetchMock.mockImplementation(good);
+        await expect(prepareTopicSearch()).resolves.toBeUndefined();
+    });
+
     it('reads the verses again after a failure', async () => {
         const { prepareTopicSearch } = load();
         mockLoadSurah.mockRejectedValueOnce(new Error('no data'));
@@ -216,11 +228,12 @@ describe('searching', () => {
         await expect(prepareTopicSearch()).resolves.toBeUndefined();
     });
 
-    it('refuses verse data that does not fit the vectors', async () => {
+    it('refuses verses that do not fit the vectors, and reads them again for the next search', async () => {
         mockOS = 'android';
         const service = load();
         mockLoadSurah.mockResolvedValueOnce({ verses: [] });
         await service.embeddingModel.load();
         await expect(service.searchTopics('deniz')).rejects.toThrow('does not match');
+        expect(await service.searchTopics('deniz')).not.toHaveLength(0);
     });
 });

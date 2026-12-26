@@ -46,7 +46,8 @@ export const FastQuestionCard: React.FC = () => {
     const isToday = day.toDateString() === new Date().toDateString();
     const answer = (fasted: boolean) => {
         setDay(null);
-        recordFastAnswer(day, fasted).catch(() => { });
+        // Not saved: ask again
+        recordFastAnswer(day, fasted).catch(check);
     };
 
     return (

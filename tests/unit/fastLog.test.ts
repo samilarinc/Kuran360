@@ -1,6 +1,7 @@
 import type { PrayerLocation } from '@/services/prayerTimes';
 
 const mockStore = new Map<string, string>();
+let mockReadError: Error | null = null;
 let mockSaveError: Error | null = null;
 let mockViewAs = false;
 let mockSupported = true;
@@ -9,7 +10,10 @@ let mockTimes: () => Promise<unknown[]> = async () => [];
 const mockClear = jest.fn((_entries: string[]) => { });
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
-    getItem: async (key: string) => mockStore.get(key) ?? null,
+    getItem: async (key: string) => {
+        if (mockReadError) throw mockReadError;
+        return mockStore.get(key) ?? null;
+    },
     setItem: async (key: string, value: string) => {
         if (mockSaveError && key === 'threeMonths.v1') throw mockSaveError;
         mockStore.set(key, value);
@@ -44,6 +48,7 @@ beforeEach(() => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date(2027, 1, 11, 12, 0));
     mockStore.clear();
+    mockReadError = null;
     mockSaveError = null;
     mockViewAs = false;
     mockSupported = true;
@@ -82,6 +87,29 @@ describe('answering and marking', () => {
         expect((await app.changeFastLog(state => state)).prefsAt).toBeUndefined();
         expect((await app.changeFastLog(state => ({ ...state, askFasts: true }))).prefsAt).toBe(Date.now());
         expect((await app.loadThreeMonths()).askFasts).toBe(true);
+    });
+});
+
+describe('when the storage fails', () => {
+    it('a fast that was not saved is not owed, and counts once when answered again', async () => {
+        const app = load();
+        mockSaveError = new Error('disk full');
+        await expect(app.recordFastAnswer(RAMADAN_DAY, false)).rejects.toThrow('disk full');
+        await app.toggleFastDay(RAMADAN_DAY, true).catch(() => { });
+        expect((await app.loadKaza()).oruc).toBe(0);
+        mockSaveError = null;
+        await app.recordFastAnswer(RAMADAN_DAY, false);
+        expect((await app.loadKaza()).oruc).toBe(1);
+    });
+
+    it('a failed read does not replace the log with the new day alone', async () => {
+        const app = load();
+        await app.toggleFastDay(RECEP_DAY, false);
+        mockReadError = new Error('locked');
+        await expect(app.recordFastAnswer(RAMADAN_DAY, true)).rejects.toThrow('locked');
+        await expect(app.changeFastLog(state => ({ ...state, askFasts: true }))).rejects.toThrow('locked');
+        mockReadError = null;
+        expect((await app.loadThreeMonths()).fasts).toEqual({ '2026-12-11': 'fasted' });
     });
 });
 

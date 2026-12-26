@@ -1,10 +1,14 @@
 import type { Bookmark, DuaItem } from '@/types';
 
 const mockStore = new Map<string, string>();
+let mockReadError: Error | null = null;
 let mockSetError: Error | null = null;
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
-    getItem: async (key: string) => mockStore.get(key) ?? null,
+    getItem: async (key: string) => {
+        if (mockReadError) throw mockReadError;
+        return mockStore.get(key) ?? null;
+    },
     setItem: async (key: string, value: string) => {
         if (mockSetError) throw mockSetError;
         mockStore.set(key, value);
@@ -28,6 +32,7 @@ beforeEach(() => {
     jest.resetModules();
     jest.restoreAllMocks();
     mockStore.clear();
+    mockReadError = null;
     mockSetError = null;
 });
 
@@ -111,6 +116,18 @@ describe('changes waiting for the account', () => {
         expect(sent!.pending).toEqual([]);
         // The bookmarks were not part of the changes, so they are not rewritten
         expect(fs.read(ACCOUNT).bookmarks).toEqual([bookmark(1)]);
+    });
+
+    it('are not saved over, nor taken for sent, when they cannot be read', async () => {
+        const { queueUserDataChanges, sendPendingOps, loadPendingOps } = load();
+        await queueUserDataChanges('u1', [1, 2, 3].map(n => ({ type: 'addBookmark' as const, bookmark: bookmark(n) })));
+        mockReadError = new Error('locked');
+        await expect(queueUserDataChanges('u1', [{ type: 'addBookmark', bookmark: bookmark(4) }])).rejects.toThrow('locked');
+        await expect(sendPendingOps('u1', clean)).rejects.toThrow('locked');
+        await expect(loadPendingOps('u1')).rejects.toThrow('locked');
+        mockReadError = null;
+        await queueUserDataChanges('u1', [{ type: 'addBookmark', bookmark: bookmark(4) }]);
+        expect(await loadPendingOps('u1')).toHaveLength(4);
     });
 
     it('stay when the account refuses the write', async () => {

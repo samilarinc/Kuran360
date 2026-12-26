@@ -4,6 +4,7 @@
  * Dates follow the Hijri calendar of utils/hijriCalendar, which uses Diyanet's month starts once prayer times taught them.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { readStored } from '@/utils/readStored';
 import { TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
 import { g2jd, hijriToDate, hMonthLen, jd2h, SpecialDayId, specialDaysOfYear } from '@/utils/hijriCalendar';
 import { updateKaza } from '@/services/kazaTracker';
@@ -194,22 +195,17 @@ export interface ThreeMonthsState {
 const KEY = 'threeMonths.v1';
 const EMPTY: ThreeMonthsState = { fasts: {}, plans: {} };
 
-export const loadThreeMonths = async (): Promise<ThreeMonthsState> => {
-    try {
-        const stored = await AsyncStorage.getItem(KEY);
-        return stored ? { ...EMPTY, ...(JSON.parse(stored) as ThreeMonthsState) } : EMPTY;
-    } catch {
-        return EMPTY;
-    }
-};
+/** Like loadThreeMonths, but a failed read rejects, for callers that write or send the log: empty would replace it */
+export const loadThreeMonthsOrThrow = async (): Promise<ThreeMonthsState> =>
+    ({ ...EMPTY, ...(await readStored(KEY) as ThreeMonthsState | null) });
 
-/** Like saveThreeMonths, but a failed write rejects, for callers that must not go on after it */
-export const saveThreeMonthsOrThrow = async (state: ThreeMonthsState) => {
+export const loadThreeMonths = (): Promise<ThreeMonthsState> => loadThreeMonthsOrThrow().catch(() => EMPTY);
+
+/** Rejects when the write fails, so that callers do not go on after it */
+export const saveThreeMonths = async (state: ThreeMonthsState) => {
     await AsyncStorage.setItem(KEY, JSON.stringify(state));
     notifyFastingKazaWrite();
 };
-
-export const saveThreeMonths = (state: ThreeMonthsState) => saveThreeMonthsOrThrow(state).catch(() => { });
 
 /** `state` with the day `key` marked `mark` (none clears it), its change time recorded */
 export const withFastMark = (state: ThreeMonthsState, key: string, mark: FastMark | undefined, now = Date.now()) => {

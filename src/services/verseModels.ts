@@ -210,7 +210,7 @@ export const downloadModel = (
 export const deleteModel = async (model: VerseModel): Promise<void> => {
     const downloaded = await getDownloadedModels();
     const stillUsed = new Set(
-        VERSE_MODELS.filter(other => other.id !== model.id && downloaded.has(other.id)).flatMap(other => other.files),
+        [...VERSE_MODELS, ...RETIRED_MODELS].filter(other => other.id !== model.id && downloaded.has(other.id)).flatMap(other => other.files),
     );
     await deleteFiles(model.files.filter(url => !stillUsed.has(url)));
 };

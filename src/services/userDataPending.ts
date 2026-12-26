@@ -7,6 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { doc, runTransaction } from '@/services/firestore';
 import { db } from '@/services/firebase';
 import { applyUserDataOps, touchedLists, UserDataChange, UserDataLists, UserDataOp } from '@/utils/userDataOps';
+import { readStored } from '@/utils/readStored';
 import { createSerialQueue } from '@/utils/serialQueue';
 
 export const USER_DATA_COPY_KEY = 'userData.copy.v1';
@@ -17,23 +18,21 @@ const storage = createSerialQueue();
 const sending = createSerialQueue();
 
 const read = async <T>(key: string, uid: string): Promise<T | null> => {
-    try {
-        const raw = await AsyncStorage.getItem(key);
-        const stored = raw ? JSON.parse(raw) : null;
-        return stored?.uid === uid ? stored.value as T : null;
-    } catch (error) {
-        console.error('Error reading the device copy of user data:', error);
-        return null;
-    }
+    const stored = await readStored(key) as { uid?: string; value?: T } | null;
+    return stored?.uid === uid ? stored.value ?? null : null;
 };
 
 const write = (key: string, uid: string, value: unknown) => AsyncStorage.setItem(key, JSON.stringify({ uid, value }));
 
-export const loadUserDataCopy = (uid: string) => read<UserDataLists>(USER_DATA_COPY_KEY, uid);
+export const loadUserDataCopy = (uid: string) => read<UserDataLists>(USER_DATA_COPY_KEY, uid).catch(error => {
+    console.error('Error reading the device copy of user data:', error);
+    return null;
+});
 
 export const saveUserDataCopy = (uid: string, { bookmarks, duaList }: UserDataLists) =>
     write(USER_DATA_COPY_KEY, uid, { bookmarks, duaList }).catch(error => console.error('Error saving the device copy of user data:', error));
 
+/** Rejects when they cannot be read: taken for none, the next change would be saved over them */
 export const loadPendingOps = async (uid: string) => (await read<UserDataOp[]>(USER_DATA_PENDING_KEY, uid)) ?? [];
 
 export const queueUserDataChanges = (uid: string, changes: UserDataChange[]) => storage(async () => {

@@ -133,7 +133,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
     // Changes go through the log's queue, which reads the stored copy: the account sync may have changed it
     const update = (change: (current: ThreeMonthsState) => ThreeMonthsState) => {
         setState(current => current && change(current));
-        changeFastLog(change).then(setState).catch(() => { });
+        void changeFastLog(change).catch(loadThreeMonths).then(setState);
     };
 
     const months = t('hijriCalendar.months', { returnObjects: true }) as string[];
@@ -181,7 +181,8 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
         if (!state) return;
         const key = dateKey(day);
         setState(current => current && withFastMark(current, key, nextFastMark(current.fasts[key], ramadan)).state);
-        toggleFastDay(day, ramadan).then(setState).catch(() => { });
+        // Not saved: back to what is stored
+        void toggleFastDay(day, ramadan).catch(loadThreeMonths).then(setState);
     };
 
     const startPlan = async () => {

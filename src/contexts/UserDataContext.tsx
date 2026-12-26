@@ -16,6 +16,7 @@ import {
     loadPendingOps, loadUserDataCopy, queueUserDataChanges, saveUserDataCopy, sendPendingOps,
 } from '@/services/userDataPending';
 import { inChunks } from '@/utils/inChunks';
+import { readStored } from '@/utils/readStored';
 import { startFastingKazaSync } from '@/services/fastingKazaSync';
 import { onSignOutFlush } from '@/services/deviceAccount';
 import { startPersonalHatimSync } from '@/services/personalHatimSync';
@@ -173,12 +174,13 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
     localBookmarksRef.current = localBookmarks;
 
     useEffect(() => {
-        AsyncStorage.getItem(BOOKMARKS_STORAGE_KEY)
-            .then((raw) => {
-                if (raw) setLocalBookmarks((current) => mergeBookmarks(current, JSON.parse(raw)));
+        readStored(BOOKMARKS_STORAGE_KEY)
+            .then((saved) => {
+                if (Array.isArray(saved)) setLocalBookmarks((current) => mergeBookmarks(current, saved));
+                // Not after a failed read: saving would replace the bookmarks that could not be read
+                setLocalBookmarksLoaded(true);
             })
-            .catch((error) => console.error('Error reading local bookmarks:', error))
-            .finally(() => setLocalBookmarksLoaded(true));
+            .catch((error) => console.error('Error reading local bookmarks:', error));
     }, []);
 
     useEffect(() => {
@@ -225,7 +227,7 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
             return;
         }
         let active = true;
-        void Promise.all([loadUserDataCopy(uid), loadPendingOps(uid)]).then(([copy, ops]) => {
+        void Promise.all([loadUserDataCopy(uid), loadPendingOps(uid).catch(() => [])]).then(([copy, ops]) => {
             if (active) setStored({ uid, copy, ops });
         });
         return () => { active = false; };
@@ -255,10 +257,10 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
                 setServerReadyUid(uid);
                 void saveUserDataCopy(uid, data);
                 // Back online (or started): send what is waiting
-                void loadPendingOps(uid).then((ops) => {
+                loadPendingOps(uid).then((ops) => {
                     setOps(uid, ops);
                     if (ops.length > 0) void sendChanges(uid);
-                });
+                }).catch((error) => console.error('Error reading the waiting changes:', error));
             } else if (snapshot.metadata.fromCache) {
                 return;
             } else if (seen) {

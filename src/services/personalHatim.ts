@@ -6,6 +6,7 @@ import {
     mergePersonalHatims, normalizePersonalHatims, PersonalHatim, PersonalHatimsState,
 } from './personalHatimMerge';
 import { stableJson } from './fastingKazaMerge';
+import { readStored } from '@/utils/readStored';
 
 export type { PersonalHatim } from './personalHatimMerge';
 
@@ -39,29 +40,26 @@ const persist = (next: PersonalHatim[], nextDeleted = deleted, urgent: boolean |
     if (urgent !== null) writeHandler?.(urgent);
 };
 
+/** Rejects when the stored hatims cannot be read, so no change is saved over them; the next call reads again */
 const load = (): Promise<void> => {
     loadPromise ||= (async () => {
-        try {
-            const [stored, storedDeleted] = await Promise.all([AsyncStorage.getItem(KEY), AsyncStorage.getItem(DELETED_KEY)]);
-            const state = normalizePersonalHatims({
-                hatims: stored ? JSON.parse(stored) : [],
-                deleted: storedDeleted ? JSON.parse(storedDeleted) : {},
-            });
-            if (state.hatims.length || Object.keys(state.deleted).length) {
-                hatims = state.hatims;
-                deleted = state.deleted;
-                emit();
-            }
-        } catch {
-            // Nothing stored or unreadable: start empty
+        const [stored, storedDeleted] = await Promise.all([readStored(KEY), readStored(DELETED_KEY)]);
+        const state = normalizePersonalHatims({ hatims: stored ?? [], deleted: storedDeleted ?? {} });
+        if (state.hatims.length || Object.keys(state.deleted).length) {
+            hatims = state.hatims;
+            deleted = state.deleted;
+            emit();
         }
-    })();
+    })().catch(error => {
+        loadPromise = null;
+        throw error;
+    });
     return loadPromise;
 };
 
 const subscribe = (listener: () => void) => {
     listeners.add(listener);
-    void load();
+    load().catch(error => console.error('Error reading personal hatims:', error));
     return () => listeners.delete(listener);
 };
 

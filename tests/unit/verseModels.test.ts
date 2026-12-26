@@ -172,6 +172,16 @@ describe('files in the browser', () => {
         expect(await areFilesCached(FILES)).toBe(false);
     });
 
+    it('keeps the files another old model still needs', async () => {
+        const { RETIRED_MODELS, deleteModel, getDownloadedModels } = load();
+        const [first, second] = [RETIRED_MODELS[0], RETIRED_MODELS.at(-1)!];
+        [...first.files, ...second.files].forEach(url => cache.set(url, new Response('x')));
+        await deleteModel(first);
+        expect([...await getDownloadedModels()]).toEqual([second.id]);
+        await deleteModel(second);
+        expect(cache.size).toBe(0);
+    });
+
     it('lists and deletes an old model', async () => {
         const { RETIRED_MODELS, deleteModel, getDownloadedModels } = load();
         const [old] = RETIRED_MODELS;

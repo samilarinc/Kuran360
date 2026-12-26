@@ -10,6 +10,7 @@ import {
     KazaTally, kazaCountsOf, normalizeKazaTally, mergeKazaTally, stableJson, tallyFromCounts, withKazaCounts,
 } from '@/services/fastingKazaMerge';
 import { notifyFastingKazaWrite } from '@/services/fastingKazaSignal';
+import { readStored } from '@/utils/readStored';
 import { createSerialQueue } from '@/utils/serialQueue';
 
 export const KAZA_PRAYERS = ['sabah', 'ogle', 'ikindi', 'aksam', 'yatsi', 'vitir'] as const;
@@ -40,17 +41,13 @@ interface Local {
     imported: string[];
 }
 
+/** Rejects when the stored counts cannot be read, so nothing is saved over them */
 const read = async (): Promise<Local> => {
-    try {
-        const stored = await AsyncStorage.getItem(STORAGE_KEY);
-        if (stored) {
-            const parsed = JSON.parse(stored) as Partial<Stored>;
-            // Saved before the tally: all of the counts are owed
-            const tally = normalizeKazaTally(parsed.owed ? parsed : tallyFromCounts(parsed.counts));
-            return { tally, imported: parsed.imported ?? [] };
-        }
-    } catch { }
-    return { tally: normalizeKazaTally(null), imported: [] };
+    const stored = await readStored(STORAGE_KEY) as Partial<Stored> | null;
+    if (!stored) return { tally: normalizeKazaTally(null), imported: [] };
+    // Saved before the tally: all of the counts are owed
+    const tally = normalizeKazaTally(stored.owed ? stored : tallyFromCounts(stored.counts));
+    return { tally, imported: stored.imported ?? [] };
 };
 
 type Listener = (counts: KazaCounts) => void;
@@ -99,7 +96,10 @@ const readWithNotifications = async (): Promise<Local> => {
 };
 
 /** The counts, with the prayers newly answered "Kılmadım" on a notification added */
-export const loadKaza = () => serial(async () => kazaCountsOf((await readWithNotifications()).tally));
+export const loadKaza = () => serial(async () => kazaCountsOf((await readWithNotifications()).tally)).catch(error => {
+    console.error('Error reading the kaza tracker:', error);
+    return kazaCountsOf(normalizeKazaTally(null));
+});
 
 /** Changes the counts from the stored ones: a rise counts as owed, a fall as made up */
 export const updateKaza = (change: (counts: KazaCounts) => KazaCounts) => serial(async () => {

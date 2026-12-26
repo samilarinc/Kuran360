@@ -156,6 +156,12 @@ class NativeEmbeddingModel implements EmbeddingModel {
 
 export const embeddingModel: EmbeddingModel = isWeb ? new WorkerEmbeddingModel() : new NativeEmbeddingModel();
 
+const fetchOk = async (url: string): Promise<Response> => {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response;
+};
+
 let denseIndexPromise: Promise<DenseIndex> | null = null;
 
 /** Loads the precomputed verse vectors once: 6236 int8 rows in Qur'an order. */
@@ -164,13 +170,14 @@ const getDenseIndex = (): Promise<DenseIndex> => {
         const [metaUrl, binUrl] = VECTOR_FILES;
         const [meta, bin] = isWeb
             ? await Promise.all([
-                fetch(metaUrl).then(response => response.json()),
-                fetch(binUrl).then(response => response.arrayBuffer()),
+                fetchOk(metaUrl).then(response => response.json()),
+                fetchOk(binUrl).then(response => response.arrayBuffer()),
             ])
             : await Promise.all([
                 new File(getLocalPath(metaUrl)).text().then(JSON.parse),
                 new File(getLocalPath(binUrl)).bytes().then(bytes => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)),
             ]);
+        if (bin.byteLength !== meta.count * meta.dim) throw new Error('Topic index is incomplete');
         return { vectors: new Int8Array(bin), dim: meta.dim, count: meta.count, scale: meta.scale };
     })().catch(error => {
         denseIndexPromise = null;
@@ -226,7 +233,11 @@ export const searchTopics = async (query: string): Promise<TopicHit[]> => {
         getVerseTable(),
         embeddingModel.embed(QUERY_PREFIX + query),
     ]);
-    if (table.verses.length !== index.count) throw new Error('Verse data does not match the topic index');
+    if (table.verses.length !== index.count) {
+        // Verses missing for now (not downloaded, or a failed read): read again on the next search
+        tablePromise = null;
+        throw new Error('Verse data does not match the topic index');
+    }
     const ranking = rankTopics(denseScores(index, vector), keywordScores(table.keywords, query));
     return ranking.map(({ verse, level }) => ({ ...table.verses[verse], level }));
 };

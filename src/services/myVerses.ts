@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { withoutReadyPassages } from '@/data/myVersesPresets';
+import { readStored } from '@/utils/readStored';
 import { stableJson } from './fastingKazaMerge';
 import {
     addToMyVerses, listMyVerses, mergeMyVerses, MyVersesEntry, MyVersesState, normalizeMyVerses, removeFromMyVerses, renameInMyVerses,
@@ -26,23 +27,23 @@ const persist = (next: MyVersesState) => {
     AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(error => console.error('Error saving my verses:', error));
 };
 
+/** Rejects when the stored list cannot be read, so no change is saved over it; the next call reads again */
 const load = (): Promise<void> => {
     loadPromise ||= (async () => {
-        try {
-            const stored = await AsyncStorage.getItem(KEY);
-            if (!stored) return;
-            state = normalizeMyVerses(JSON.parse(stored));
-            listeners.forEach(listener => listener());
-        } catch {
-            // Unreadable: start empty
-        }
-    })();
+        const stored = await readStored(KEY);
+        if (!stored) return;
+        state = normalizeMyVerses(stored);
+        listeners.forEach(listener => listener());
+    })().catch(error => {
+        loadPromise = null;
+        throw error;
+    });
     return loadPromise;
 };
 
 const subscribe = (listener: () => void) => {
     listeners.add(listener);
-    void load();
+    load().catch(error => console.error('Error reading my verses:', error));
     return () => { listeners.delete(listener); };
 };
 

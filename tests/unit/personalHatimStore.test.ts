@@ -1,9 +1,13 @@
 export { };
 
 const mockStore = new Map<string, string>();
+let mockReadError: Error | null = null;
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
-    getItem: async (key: string) => mockStore.get(key) ?? null,
+    getItem: async (key: string) => {
+        if (mockReadError) throw mockReadError;
+        return mockStore.get(key) ?? null;
+    },
     setItem: async (key: string, value: string) => { mockStore.set(key, value); },
 }));
 jest.mock('@/services/kazaTracker', () => ({ updateKaza: jest.fn() }));
@@ -15,6 +19,7 @@ const restart = () => { jest.resetModules(); return load(); };
 beforeEach(() => {
     jest.resetModules();
     mockStore.clear();
+    mockReadError = null;
 });
 
 describe('personal hatims on the device', () => {
@@ -40,6 +45,23 @@ describe('personal hatims on the device', () => {
             hatims: [{ id: 'elsewhere', title: 'X', startedAt: '2026-12-01', read: 3, createdAt: 1 }], deleted: {},
         });
         expect(await restart().getPersonalHatims()).toEqual([]);
+    });
+
+    it('are not saved over when they cannot be read, and are read again afterwards', async () => {
+        await load().createPersonalHatim('Old', undefined, new Date(2026, 11, 1));
+        const store = restart();
+        mockReadError = new Error('locked');
+        await expect(store.createPersonalHatim('New')).rejects.toThrow('locked');
+        mockReadError = null;
+        await store.createPersonalHatim('New', undefined, new Date(2026, 11, 2));
+        expect((await restart().getPersonalHatims()).map(h => h.title)).toEqual(['New', 'Old']);
+    });
+
+    it('survive a damaged list of deletions', async () => {
+        jest.spyOn(console, 'error').mockImplementation(() => { });
+        await load().createPersonalHatim('Old');
+        mockStore.set('personalHatims.deleted.v1', '{broken');
+        expect((await restart().getPersonalHatims()).map(h => h.title)).toEqual(['Old']);
     });
 
     it('do not tell the sync when nothing changes', async () => {

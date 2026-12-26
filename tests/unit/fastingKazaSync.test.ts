@@ -1,9 +1,13 @@
 import type { FastingKazaDoc } from '@/services/fastingKazaSync';
 
 const mockStore = new Map<string, string>();
+let mockReadError: Error | null = null;
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
-    getItem: async (key: string) => mockStore.get(key) ?? null,
+    getItem: async (key: string) => {
+        if (mockReadError) throw mockReadError;
+        return mockStore.get(key) ?? null;
+    },
     setItem: async (key: string, value: string) => { mockStore.set(key, value); },
 }));
 jest.mock('react-native', () => ({ Platform: { OS: 'android' } }));
@@ -39,6 +43,7 @@ beforeEach(() => {
     jest.resetModules();
     jest.restoreAllMocks();
     mockStore.clear();
+    mockReadError = null;
 });
 
 describe('fasting log and kaza tracker and the account', () => {
@@ -104,6 +109,19 @@ describe('fasting log and kaza tracker and the account', () => {
         app.fs.control.fail = () => undefined;
         expect(await app.flushBeforeSignOut()).toBe(true);
         expect(account(app).fasting.fasts).toEqual({ [DAY]: 'fasted' });
+    });
+
+    it('does not send an empty log when the device copy cannot be read', async () => {
+        jest.spyOn(console, 'error').mockImplementation(() => { });
+        const app = load();
+        app.fs.seed(ACCOUNT, theirs);
+        app.startFastingKazaSync('u1');
+        await settle();
+        const sent = app.fs.writes.length;
+        mockReadError = new Error('locked');
+        expect(await app.flushBeforeSignOut()).toBe(false);
+        expect(app.fs.writes).toHaveLength(sent);
+        expect(account(app).fasting.fasts).toEqual({ [OTHER_DAY]: 'fasted' });
     });
 
     it('does not bring back an account copy that was deleted', async () => {

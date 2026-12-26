@@ -10,7 +10,7 @@
  */
 import { doc, onSnapshot, setDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
-import { loadThreeMonths, ThreeMonthsState } from '@/services/threeMonths';
+import { loadThreeMonthsOrThrow, ThreeMonthsState } from '@/services/threeMonths';
 import { loadKazaTally, mergeRemoteKaza } from '@/services/kazaTracker';
 import { mergeRemoteFastLog } from '@/services/fastLog';
 import { KazaTally, normalizeKazaTally, stableJson } from '@/services/fastingKazaMerge';
@@ -49,7 +49,7 @@ export const startFastingKazaSync = (uid: string | null) => {
 
     const push = () => serial(async () => {
         if (!active || !ready) return;
-        const [fasting, kaza] = await Promise.all([loadThreeMonths(), loadKazaTally()]);
+        const [fasting, kaza] = await Promise.all([loadThreeMonthsOrThrow(), loadKazaTally()]);
         // JSON round trip: Firestore refuses undefined fields
         const next = JSON.parse(JSON.stringify({ fasting, kaza })) as FastingKazaDoc;
         const json = stableJson(next);

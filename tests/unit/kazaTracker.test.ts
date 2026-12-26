@@ -1,4 +1,5 @@
 const mockStore = new Map<string, string>();
+let mockReadError: Error | null = null;
 let mockSaveError: Error | null = null;
 let mockViewAs = false;
 /** The notification's kaza list */
@@ -10,7 +11,10 @@ const mockMakeUp = jest.fn((date: string, index: number) => {
 export { };
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
-    getItem: async (key: string) => mockStore.get(key) ?? null,
+    getItem: async (key: string) => {
+        if (mockReadError) throw mockReadError;
+        return mockStore.get(key) ?? null;
+    },
     setItem: async (key: string, value: string) => {
         if (mockSaveError) throw mockSaveError;
         mockStore.set(key, value);
@@ -30,6 +34,7 @@ beforeEach(() => {
     jest.resetModules();
     jest.clearAllMocks();
     mockStore.clear();
+    mockReadError = null;
     mockSaveError = null;
     mockViewAs = false;
     mockMissed = [];
@@ -41,6 +46,19 @@ describe('the counts', () => {
         expect(await load().loadKaza()).toEqual(zero);
         mockStore.set(KEY, '{broken');
         expect(await load().loadKaza()).toEqual(zero);
+    });
+
+    it('are not saved over when they cannot be read', async () => {
+        jest.spyOn(console, 'error').mockImplementation(() => { });
+        const kaza = load();
+        await kaza.updateKaza(counts => ({ ...counts, sabah: 40 }));
+        mockMissed = [{ date: '2026-12-01', index: 0 }];
+        mockReadError = new Error('locked');
+        expect(await kaza.loadKaza()).toEqual(zero);
+        await expect(kaza.updateKaza(counts => ({ ...counts, ogle: 1 }))).rejects.toThrow('locked');
+        await expect(kaza.loadKazaTally()).rejects.toThrow('locked');
+        mockReadError = null;
+        expect((await kaza.loadKaza()).sabah).toBe(41);
     });
 
     it('keeps the counts saved by a version from before the account sync', async () => {

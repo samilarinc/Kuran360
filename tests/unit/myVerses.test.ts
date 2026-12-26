@@ -1,11 +1,15 @@
 export { };
 
 const mockStore = new Map<string, string>();
+let mockReadError: Error | null = null;
 let mockSetError: Error | null = null;
 
 jest.mock('@/data/myVersesPresets', () => ({ withoutReadyPassages: (list: unknown[]) => list }));
 jest.mock('@react-native-async-storage/async-storage', () => ({
-    getItem: async (key: string) => mockStore.get(key) ?? null,
+    getItem: async (key: string) => {
+        if (mockReadError) throw mockReadError;
+        return mockStore.get(key) ?? null;
+    },
     setItem: async (key: string, value: string) => {
         if (mockSetError) throw mockSetError;
         mockStore.set(key, value);
@@ -24,6 +28,7 @@ beforeEach(() => {
     jest.resetModules();
     jest.restoreAllMocks();
     mockStore.clear();
+    mockReadError = null;
     mockSetError = null;
 });
 
@@ -42,6 +47,17 @@ describe('my verses on the device', () => {
     it('an addition made first thing does not replace the stored list', async () => {
         await load().addMyVerses(range(1), 'eski');
         const next = restart();
+        await next.addMyVerses(range(3), 'yeni');
+        expect(await names(restart())).toEqual(['eski', 'yeni']);
+    });
+
+    it('are not saved over when they cannot be read, and are read again afterwards', async () => {
+        await load().addMyVerses(range(1), 'eski');
+        const next = restart();
+        mockReadError = new Error('locked');
+        await expect(next.addMyVerses(range(3), 'yeni')).rejects.toThrow('locked');
+        await expect(next.getMyVersesState()).rejects.toThrow('locked');
+        mockReadError = null;
         await next.addMyVerses(range(3), 'yeni');
         expect(await names(restart())).toEqual(['eski', 'yeni']);
     });

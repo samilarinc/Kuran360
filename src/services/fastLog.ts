@@ -11,9 +11,9 @@ import {
     FastMark,
     FastQuestionPrefs,
     loadThreeMonths,
+    loadThreeMonthsOrThrow,
     nextFastMark,
     saveThreeMonths,
-    saveThreeMonthsOrThrow,
     syncKazaFast,
     ThreeMonthsState,
     withFastMark,
@@ -46,7 +46,7 @@ const publish = (state: ThreeMonthsState) => listeners.forEach(listener => liste
 
 /** Records the fasting question's answer for `day` */
 export const recordFastAnswer = (day: Date, fasted: boolean) => serial(async () => {
-    const result = answerFast(await loadThreeMonths(), day, fasted);
+    const result = answerFast(await loadThreeMonthsOrThrow(), day, fasted);
     await saveThreeMonths(result.state);
     await syncKazaFast(result.before, result.after);
     publish(result.state);
@@ -55,7 +55,7 @@ export const recordFastAnswer = (day: Date, fasted: boolean) => serial(async () 
 
 /** Applies a change to the plans or the askFasts switch, stamping when they changed for the account sync */
 export const changeFastLog = (change: (state: ThreeMonthsState) => ThreeMonthsState) => serial(async () => {
-    const before = await loadThreeMonths();
+    const before = await loadThreeMonthsOrThrow();
     const next = change(before);
     const prefs = (s: ThreeMonthsState) => stableJson([s.plans, s.askFasts ?? null]);
     const state = prefs(next) === prefs(before) ? next : { ...next, prefsAt: Date.now() };
@@ -66,7 +66,7 @@ export const changeFastLog = (change: (state: ThreeMonthsState) => ThreeMonthsSt
 
 /** A tap on a calendar day: its next mark (see nextFastMark), with the kaza tracker's owed fasts kept in step */
 export const toggleFastDay = (day: Date, ramadan: boolean) => serial(async () => {
-    const current = await loadThreeMonths();
+    const current = await loadThreeMonthsOrThrow();
     const key = dateKey(day);
     const result = withFastMark(current, key, nextFastMark(current.fasts[key], ramadan));
     await saveThreeMonths(result.state);
@@ -81,10 +81,10 @@ export const toggleFastDay = (day: Date, ramadan: boolean) => serial(async () =>
  * tracker's owed fasts like a tap would, so the tracker's own merge that follows does not count them twice.
  */
 export const mergeRemoteFastLog = (remote: ThreeMonthsState) => serial(async () => {
-    const local = await loadThreeMonths();
+    const local = await loadThreeMonthsOrThrow();
     const { state, changes } = mergeFastLog(local, remote);
     if (stableJson(state) === stableJson(local)) return local;
-    await saveThreeMonthsOrThrow(state);
+    await saveThreeMonths(state);
     for (const change of changes) await syncKazaFast(change.before, change.after);
     publish(state);
     return state;
@@ -96,7 +96,7 @@ export const importFastAnswers = () => serial(async () => {
     if (isViewAsActive()) return;
     const answers = getFastAnswers();
     if (!answers.length) return;
-    let state = await loadThreeMonths();
+    let state = await loadThreeMonthsOrThrow();
     const changes: { before: FastMark | undefined; after: FastMark | undefined }[] = [];
     for (const answer of answers) {
         const [y, m, d] = answer.date.split('-').map(Number);
@@ -106,7 +106,7 @@ export const importFastAnswers = () => serial(async () => {
         changes.push({ before: result.before, after: result.after });
     }
     // Log first (a failed write leaves the answers pending), then the owed fasts, then the native answers
-    await saveThreeMonthsOrThrow(state);
+    await saveThreeMonths(state);
     for (const change of changes) await syncKazaFast(change.before, change.after);
     clearFastAnswers(answers.map(answer => answer.entry));
     publish(state);
