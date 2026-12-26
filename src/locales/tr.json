@@ -447,9 +447,6 @@
     "ihramDuas": "İhram Duaları →"
   },
   "umrahDuasScreen": {
-    "arabicLabel": "Arapça:",
-    "transliterationLabel": "Okunuşu:",
-    "meaningLabel": "Anlamı:",
     "categories": {
       "ihram": "İhram",
       "tawaf": "Tavaf",
@@ -2243,6 +2240,7 @@
         "date": "26 Aralık 2026",
         "bullets": [
           "Adım Adım Umre: ihramdan tıraşa kadar umrenin her adımı, okunacak dualar ve Hanefî ile Şâfiî farkları tek sayfada",
+          "Adım Adım Umre kaldığın adımı hatırlıyor, uzun adımlarda başlık hep üstte kalıyor",
           "Umrede bir aksilik olursa ne yapacağını ve kadınlara özel durumları aynı sayfada bulabilirsin",
           "Umre hazırlık listesinden dua listene ve umre rehberine gidebilirsin",
           "Umre hazırlığında en ucuz uçuş günlerini görebilir, seçtiğin günleri yolculuk planına aktarabilirsin",

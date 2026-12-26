@@ -451,9 +451,6 @@
     "ihramDuas": "Ihram Duas →"
   },
   "umrahDuasScreen": {
-    "arabicLabel": "Arabic:",
-    "transliterationLabel": "Transliteration:",
-    "meaningLabel": "Meaning:",
     "categories": {
       "ihram": "Ihram",
       "tawaf": "Tawaf",
@@ -2247,6 +2244,7 @@
         "date": "December 26, 2026",
         "bullets": [
           "Umrah Step by Step: every step from ihram to the haircut, the duas to read and the Hanafi and Shafi'i differences on one page",
+          "Umrah Step by Step remembers the step you were on and keeps its title in view while you read",
           "The same page tells you what to do if something goes wrong, and what applies to women",
           "The umrah checklist links to your dua list and the umrah guide",
           "See the cheapest days to fly for umrah and put the ones you pick into your trip plan",
