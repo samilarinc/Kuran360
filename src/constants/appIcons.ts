@@ -1,4 +1,5 @@
 import type { ImageSourcePropType } from 'react-native';
+import { HAS_VC56_NATIVE } from '@/constants/nativeFeatures';
 
 /**
  * The app icons to pick from in Settings: `name` is the native one (null = the default icon), the same as
@@ -12,6 +13,8 @@ export const APP_ICONS: { key: string; name: string | null; thumb: ImageSourcePr
     { key: 'hatem', name: 'Hatem', thumb: require('../../assets/app-icons/hatem-thumb.png') },
     { key: 'mihrab', name: 'Mihrab', thumb: require('../../assets/app-icons/mihrab-thumb.png') },
     { key: 'kandil', name: 'Kandil', thumb: require('../../assets/app-icons/kandil-thumb.png') },
-    { key: 'cami', name: 'Cami', thumb: require('../../assets/app-icons/cami-thumb.png') },
-    { key: 'hilal', name: 'Hilal', thumb: require('../../assets/app-icons/hilal-thumb.png') },
+    ...(HAS_VC56_NATIVE ? [
+        { key: 'cami', name: 'Cami', thumb: require('../../assets/app-icons/cami-thumb.png') },
+        { key: 'hilal', name: 'Hilal', thumb: require('../../assets/app-icons/hilal-thumb.png') },
+    ] : []),
 ];

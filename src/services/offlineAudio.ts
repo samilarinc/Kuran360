@@ -1,8 +1,9 @@
 import { Platform } from 'react-native';
 import { useSyncExternalStore } from 'react';
 import * as FileSystem from 'expo-file-system/legacy';
-import * as Network from 'expo-network';
+import type { NetworkStateType } from 'expo-network';
 import i18n from '@/i18n';
+import { HAS_VC56_NATIVE } from '@/constants/nativeFeatures';
 import { getReciter } from '@/constants/reciters';
 import { cancelDownload, DOWNLOAD_KEYS, getDownloadState, startDownload } from '@/services/downloads';
 import {
@@ -462,12 +463,15 @@ export const getAudioQueue = (): AudioQueueState => ({
 // ---------------------------------------------------------------------------------------------------------------------
 // Only on Wi-Fi (native; the web has no reliable connection type)
 
+// Loaded only where the native part exists: importing it throws on older builds
+const Network: typeof import('expo-network') | null = !isWeb && HAS_VC56_NATIVE ? require('expo-network') : null;
+
 let wifiOnly = false;
 /** The connection type, null until known */
-let networkType: Network.NetworkStateType | null = null;
+let networkType: NetworkStateType | null = null;
 let networkSubscription: { remove: () => void } | null = null;
 
-const UNMETERED = new Set<Network.NetworkStateType>([Network.NetworkStateType.WIFI, Network.NetworkStateType.ETHERNET]);
+const UNMETERED = new Set<NetworkStateType | undefined>([Network?.NetworkStateType.WIFI, Network?.NetworkStateType.ETHERNET]);
 
 function networkAllowsDownloads(): boolean {
     return !wifiOnly || (networkType !== null && UNMETERED.has(networkType));
@@ -486,15 +490,15 @@ const holdForWifi = () => {
     emitQueue();
 };
 
-const onNetworkChange = (type: Network.NetworkStateType | undefined) => {
-    networkType = type ?? Network.NetworkStateType.UNKNOWN;
+const onNetworkChange = (type: NetworkStateType | null) => {
+    networkType = type;
     if (!networkAllowsDownloads()) holdForWifi();
     else if (queue.reciterId && queue.pending.length > 0 && !running) void runQueue();
 };
 
-/** Turns "only on Wi-Fi" on or off (the setting audioDownloadsWifiOnly); a no-op on the web */
+/** Turns "only on Wi-Fi" on or off (the setting audioDownloadsWifiOnly); a no-op on the web and on older builds */
 export const setAudioWifiOnly = (on: boolean) => {
-    if (isWeb || on === wifiOnly) return;
+    if (!Network || on === wifiOnly) return;
     wifiOnly = on;
     if (!on) {
         networkSubscription?.remove();
@@ -508,10 +512,10 @@ export const setAudioWifiOnly = (on: boolean) => {
         return;
     }
     // Until the type is known, the next unit waits (a running one goes on until the answer comes)
-    networkSubscription = Network.addNetworkStateListener(state => onNetworkChange(state.type));
+    networkSubscription = Network.addNetworkStateListener(state => onNetworkChange(state.type ?? null));
     Network.getNetworkStateAsync()
-        .then(state => { if (wifiOnly) onNetworkChange(state.type); })
-        .catch(() => { if (wifiOnly) onNetworkChange(Network.NetworkStateType.UNKNOWN); });
+        .then(state => { if (wifiOnly) onNetworkChange(state.type ?? null); })
+        .catch(() => { if (wifiOnly) onNetworkChange(null); });
 };
 
 // ---------------------------------------------------------------------------------------------------------------------

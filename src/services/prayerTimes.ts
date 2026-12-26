@@ -6,6 +6,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { TFunction } from 'i18next';
 import { PrayerTime } from '@/types';
+import { HAS_VC56_NATIVE } from '@/constants/nativeFeatures';
 import locations from '@/data/locations.json';
 import { getDistanceKm } from '@/utils/qibla';
 import { PlannedReminder, SpecialDayReminderSettings, planSpecialDayReminders } from '@/utils/specialDayReminders';
@@ -468,7 +469,7 @@ export const saveNotificationSettings = (settings: PrayerNotificationSettings) =
 
 /** Android: whether to offer Cuma silence, once, on a Friday, to someone who hasn't turned it on */
 export const shouldOfferCumaSilence = async () => {
-    if (Platform.OS !== 'android' || !PrayerNotification || isViewAsActive() || new Date().getDay() !== 5) return false;
+    if (Platform.OS !== 'android' || !HAS_VC56_NATIVE || !PrayerNotification || isViewAsActive() || new Date().getDay() !== 5) return false;
     if (await AsyncStorage.getItem(CUMA_SILENCE_OFFERED_KEY)) return false;
     return !(await getNotificationSettings()).cuma.silence;
 };

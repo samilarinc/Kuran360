@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { SettingItem } from '@/components/SettingItem';
 import { useSettings } from '@/contexts/SettingsContext';
+import { HAS_VC56_NATIVE } from '@/constants/nativeFeatures';
 import { ACTION_WIDTH, DownloadItem } from '@/components/DownloadItem';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { useDataAvailability } from '@/contexts/DataAvailabilityContext';
@@ -227,7 +228,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                     </View>
                     <View style={common.groupCard}>
                         {/* The web has no reliable connection type */}
-                        {Platform.OS !== 'web' && (
+                        {Platform.OS !== 'web' && HAS_VC56_NATIVE && (
                             <SettingItem
                                 title={t('offlineAudio.wifiOnly')}
                                 value={!!settings.audioDownloadsWifiOnly}

@@ -19,6 +19,7 @@ import { CityPickerModal } from '@/components/CityPickerModal';
 import { PrayerLocationPicker } from '@/components/PrayerLocationPicker';
 import { OngoingStylePicker } from '@/components/OngoingStylePicker';
 import { PRAYER_ICONS } from '@/constants/prayerIcons';
+import { HAS_VC56_NATIVE } from '@/constants/nativeFeatures';
 import { PrayerTime } from '@/types';
 import {
     ALARM_DEFAULT_SOUND,
@@ -143,6 +144,7 @@ const OGLE = PRAYER_KEYS.indexOf('ogle');
 
 /** The full-screen alert and the morning alarm are Android only */
 const IS_ANDROID = Platform.OS === 'android';
+const HAS_CUMA_SILENCE = IS_ANDROID && HAS_VC56_NATIVE;
 
 /**
  * Prayer time settings, opened from Settings and the Prayer Times screen. The location comes first, then the
@@ -355,7 +357,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                 : t('prayerNotifications.morningAlarm.title'));
         }
         if (index === OGLE && settings.cuma.enabled) parts.push(t('prayerNotifications.summary.cuma', { minutes: settings.cuma.before }));
-        if (index === OGLE && IS_ANDROID && settings.cuma.silence) parts.push(t('prayerNotifications.summary.cumaSilence', { minutes: settings.cuma.silenceMinutes }));
+        if (index === OGLE && HAS_CUMA_SILENCE && settings.cuma.silence) parts.push(t('prayerNotifications.summary.cumaSilence', { minutes: settings.cuma.silenceMinutes }));
         return parts.length ? parts.join(', ') : null;
     };
 
@@ -539,7 +541,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                                         />
                                     </Choice>
                                 )}
-                                {IS_ANDROID && (
+                                {HAS_CUMA_SILENCE && (
                                     <SettingItem
                                         title={t('prayerNotifications.cumaSilenceTitle')}
                                         value={s.cuma.silence}
@@ -549,7 +551,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                                         theme={theme}
                                     />
                                 )}
-                                {IS_ANDROID && s.cuma.silence && (
+                                {HAS_CUMA_SILENCE && s.cuma.silence && (
                                     <Choice
                                         icon={Timer}
                                         label={t('prayerNotifications.cumaSilenceFor')}
