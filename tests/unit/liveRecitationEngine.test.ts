@@ -1,0 +1,204 @@
+export { };
+
+let mockOS = 'web';
+jest.mock('react-native', () => ({ Platform: { get OS() { return mockOS; } } }));
+
+const g = globalThis as any;
+const realFetch = global.fetch;
+const realNavigator = Object.getOwnPropertyDescriptor(g, 'navigator');
+const realUrl = g.URL;
+const realBlob = g.Blob;
+
+let workers: any[];
+let context: any;
+let tap: any;
+let track: { stop: jest.Mock };
+let getUserMedia: jest.Mock;
+
+const load = () => require('@/services/liveRecitationEngine') as typeof import('@/services/liveRecitationEngine');
+const worker = () => workers[workers.length - 1];
+const send = (data: object) => worker().onmessage({ data });
+const sent = () => worker().postMessage.mock.calls.map(([message]: any) => message);
+const callbacks = () => ({ onSounds: jest.fn(), onError: jest.fn() });
+const speak = (length: number, value = 0.5) => tap.port.onmessage({ data: new Float32Array(length).fill(value) });
+
+beforeEach(() => {
+    jest.resetModules();
+    mockOS = 'web';
+    workers = [];
+    track = { stop: jest.fn() };
+    getUserMedia = jest.fn(async () => ({ getTracks: () => [track] }));
+    g.Worker = jest.fn(() => {
+        const created = { postMessage: jest.fn(), terminate: jest.fn() };
+        workers.push(created);
+        return created;
+    });
+    g.AudioContext = jest.fn(() => {
+        context = {
+            sampleRate: 48000,
+            destination: {},
+            resume: jest.fn(),
+            close: jest.fn(async () => { }),
+            audioWorklet: { addModule: jest.fn(async () => { }) },
+            createMediaStreamSource: () => ({ connect: () => { } }),
+        };
+        return context;
+    });
+    g.AudioWorkletNode = jest.fn(() => {
+        tap = { port: {}, connect: () => { } };
+        return tap;
+    });
+    Object.defineProperty(g, 'navigator', { configurable: true, value: { mediaDevices: { getUserMedia } } });
+    g.URL = { createObjectURL: () => 'blob:tap', revokeObjectURL: () => { } };
+    g.Blob = class { };
+});
+
+afterEach(() => {
+    global.fetch = realFetch;
+    g.URL = realUrl;
+    g.Blob = realBlob;
+    if (realNavigator) Object.defineProperty(g, 'navigator', realNavigator);
+    else delete g.navigator;
+    delete g.Worker;
+    delete g.AudioContext;
+    delete g.AudioWorkletNode;
+    delete g.caches;
+});
+
+describe('is the model there', () => {
+    const cacheOf = (count: number) => ({ open: async () => ({ keys: async () => Array(count).fill({}) }) });
+
+    it.each([[0, false], [1, false], [2, true]])('with %i files saved: %s', async (count, expected) => {
+        g.caches = cacheOf(count);
+        expect(await load().isLiveModelDownloaded()).toBe(expected);
+    });
+
+    it('not without storage, when it is refused, or on the phone', async () => {
+        expect(await load().isLiveModelDownloaded()).toBe(false);
+        g.caches = { open: async () => { throw new Error('private window'); } };
+        expect(await load().isLiveModelDownloaded()).toBe(false);
+        g.caches = cacheOf(2);
+        mockOS = 'android';
+        jest.resetModules();
+        expect(await load().isLiveModelDownloaded()).toBe(false);
+        expect(load().isLiveRecitationSupported).toBe(false);
+    });
+});
+
+describe('starting the engine', () => {
+    it('reports progress until ready, with one worker', async () => {
+        const { loadLiveEngine } = load();
+        const onProgress = jest.fn();
+        const loading = loadLiveEngine(onProgress);
+        send({ type: 'progress', fraction: 0.5 });
+        send({ type: 'ready' });
+        await loading;
+        expect(onProgress).toHaveBeenCalledWith(0.5);
+        const again = loadLiveEngine(onProgress);
+        send({ type: 'ready' });
+        await again;
+        expect(workers).toHaveLength(1);
+    });
+
+    it.each([
+        ['an error message', () => send({ type: 'error', message: 'no memory' })],
+        ['a crash', () => worker().onerror({ message: 'no memory' })],
+    ])('starts afresh after %s', async (_name, breakIt) => {
+        const { loadLiveEngine } = load();
+        const loading = loadLiveEngine(() => { });
+        breakIt();
+        await expect(loading).rejects.toThrow('no memory');
+        expect(workers[0].terminate).toHaveBeenCalled();
+        const again = loadLiveEngine(() => { });
+        expect(workers).toHaveLength(2);
+        send({ type: 'ready' });
+        await expect(again).resolves.toBeUndefined();
+    });
+});
+
+describe('listening', () => {
+    it('sends the microphone in tenths of a second, and the rest on stop', async () => {
+        const { startLiveSession } = load();
+        const session = await startLiveSession(callbacks());
+        speak(3000);
+        expect(sent().map((m: any) => m.type)).toEqual(['start']);
+        speak(3000);
+        const audio = () => sent().filter((m: any) => m.type === 'audio');
+        expect(audio().map((m: any) => [m.samples.length, m.sampleRate])).toEqual([[3000, 48000]]);
+        const stopped = session.stop();
+        expect(audio().map((m: any) => m.samples.length)).toEqual([3000, 3000]);
+        expect(sent().at(-1).type).toBe('end');
+        expect(track.stop).toHaveBeenCalled();
+        expect(context.close).toHaveBeenCalled();
+        send({ type: 'ended', id: sent().at(-1).id });
+        await stopped;
+    });
+
+    it('passes on what is heard, also while finishing, and nothing afterwards', async () => {
+        const { startLiveSession } = load();
+        const listener = callbacks();
+        const session = await startLiveSession(listener);
+        const { id } = sent()[0];
+        send({ type: 'sounds', id, sounds: [1] });
+        const stopped = session.stop();
+        send({ type: 'sounds', id, sounds: [2] });
+        send({ type: 'ended', id });
+        await stopped;
+        send({ type: 'sounds', id, sounds: [3] });
+        expect(listener.onSounds.mock.calls).toEqual([[[1]], [[2]]]);
+    });
+
+    it('drops a cancelled session, leaving the next one alone', async () => {
+        const { startLiveSession } = load();
+        const first = callbacks();
+        const old = await startLiveSession(first);
+        const oldId = sent()[0].id;
+        old.cancel();
+        expect(sent().at(-1)).toEqual({ type: 'cancel', id: oldId });
+        const second = callbacks();
+        await startLiveSession(second);
+        const count = sent().length;
+        send({ type: 'sounds', id: oldId, sounds: [1] });
+        old.cancel();
+        await old.stop();
+        expect(sent()).toHaveLength(count);
+        expect(first.onSounds).not.toHaveBeenCalled();
+        send({ type: 'sounds', id: sent().at(-1).id, sounds: [2] });
+        expect(second.onSounds).toHaveBeenCalledWith([2]);
+    });
+
+    it('tells the listener when the engine breaks, and a waiting stop still finishes', async () => {
+        const { startLiveSession } = load();
+        const listener = callbacks();
+        const session = await startLiveSession(listener);
+        const stopped = session.stop();
+        worker().onerror({});
+        await stopped;
+        expect(listener.onError).toHaveBeenCalledWith(new Error('Worker error'));
+        await expect(session.stop()).resolves.toBeUndefined();
+    });
+
+    it.each([
+        ['the microphone is refused', () => getUserMedia.mockRejectedValueOnce(new Error('NotAllowed'))],
+        ['the audio tap cannot start', () => {
+            g.URL.createObjectURL = () => { throw new Error('NotAllowed'); };
+        }],
+    ])('rejects and frees the audio when %s', async (_name, breakIt) => {
+        breakIt();
+        await expect(load().startLiveSession(callbacks())).rejects.toThrow('NotAllowed');
+        expect(context.close).toHaveBeenCalled();
+        expect(workers).toHaveLength(0);
+    });
+});
+
+describe('how the surah sounds', () => {
+    it('reads the file of the surah, and fails on a server error', async () => {
+        const fetchMock = jest.fn(async () => new Response(JSON.stringify({ intro: [], verses: [] })));
+        global.fetch = fetchMock;
+        const { loadSurahSounds } = load();
+        expect(await loadSurahSounds(93)).toEqual({ intro: [], verses: [] });
+        expect(fetchMock).toHaveBeenCalledWith('/phonemes/93.json');
+        fetchMock.mockResolvedValueOnce(new Response('', { status: 404 }));
+        await expect(loadSurahSounds(93)).rejects.toThrow('HTTP 404');
+    });
+});
