@@ -22,7 +22,7 @@ class SQLiteHelper {
 
     // Initialize database and create tables if needed
     async initDB(): Promise<void> {
-        if (this.initPromise) return this.initPromise;
+        if (this.initPromise !== null) return this.initPromise;
 
         this.initPromise = (async () => {
             try {

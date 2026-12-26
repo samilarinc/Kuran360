@@ -97,7 +97,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
     }, []);
 
     const filteredTranslations = React.useMemo(() => {
-        if (dataVersion && parseFloat(dataVersion) >= 3.1) {
+        if (dataVersion && Number.parseFloat(dataVersion) >= 3.1) {
             return availableTranslations;
         }
         // Filter out Kurdish translations if version < 3.1

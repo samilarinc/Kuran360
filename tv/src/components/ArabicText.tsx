@@ -32,7 +32,7 @@ export default function ArabicText({ verse, reciterId, active, positionRef, font
   React.useEffect(() => {
     if (!active) return;
     let cancelled = false;
-    getVerseWordStarts(reciterId, verse.surahNumber, verse.number).then(result => {
+    void getVerseWordStarts(reciterId, verse.surahNumber, verse.number).then(result => {
       if (!cancelled) setStarts(result?.length === segments.length ? result : null);
     });
     return () => { cancelled = true; };

@@ -72,8 +72,8 @@ const App: React.FC = () => {
       }
     };
 
-    checkDataAvailability();
-    configureAudioMode();
+    void checkDataAvailability();
+    void configureAudioMode();
   }, []);
 
   // Web-only: first title, favicon, manifest and analytics (AppNavigator then titles each screen)

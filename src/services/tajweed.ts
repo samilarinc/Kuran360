@@ -48,7 +48,7 @@ const fetchMap = async (): Promise<TajweedMap> => {
 };
 
 const loadTajweed = (): void => {
-    if (spans || loading || Date.now() - failedAt < RETRY_DELAY_MS) return;
+    if (spans || loading !== null || Date.now() - failedAt < RETRY_DELAY_MS) return;
     loading = fetchMap()
         .then(map => {
             spans = map;

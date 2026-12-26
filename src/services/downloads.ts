@@ -76,7 +76,7 @@ export const getDownloadState = (key: string): DownloadState => entries.get(key)
  */
 export const startDownload = (key: string, task: DownloadTask): Promise<boolean> => {
     const running = entries.get(key);
-    if (running?.state.running && running.promise) return running.promise;
+    if (running?.state.running && running.promise !== null) return running.promise;
 
     const controller = new AbortController();
     setState(key, { running: true, progress: 0, error: null });

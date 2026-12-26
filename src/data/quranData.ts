@@ -48,7 +48,7 @@ class IndexedDBHelper {
 
   async openDB(): Promise<any> {
     if (this.db) return this.db;
-    if (this.dbPromise) return this.dbPromise;
+    if (this.dbPromise !== null) return this.dbPromise;
 
     this.dbPromise = new Promise((resolve, reject) => {
       const globalObj = globalThis as any;

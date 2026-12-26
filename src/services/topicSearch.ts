@@ -79,7 +79,7 @@ class WorkerEmbeddingModel implements EmbeddingModel {
     }
 
     load(): Promise<void> {
-        if (this.loadPromise) return this.loadPromise;
+        if (this.loadPromise !== null) return this.loadPromise;
         // Not under /topic-search/: a folder named like the page route makes the server answer the page URL with it
         const worker = new g.Worker('/workers/embedding-worker.js', { type: 'module' });
         this.worker = worker;
@@ -111,7 +111,7 @@ class WorkerEmbeddingModel implements EmbeddingModel {
     }
 
     async embed(text: string): Promise<Float32Array> {
-        if (!this.loadPromise) throw new Error('Model not loaded');
+        if (this.loadPromise === null) throw new Error('Model not loaded');
         await this.loadPromise;
         const id = this.nextId++;
         return new Promise((resolve, reject) => {
@@ -133,7 +133,7 @@ class NativeEmbeddingModel implements EmbeddingModel {
     }
 
     load(): Promise<void> {
-        if (this.loadPromise) return this.loadPromise;
+        if (this.loadPromise !== null) return this.loadPromise;
         if (!QuranSpeech) return Promise.reject(new Error('Speech module missing'));
         this.loadPromise = QuranSpeech.loadEmbedder(getModelDir({ files: TOPIC_MODEL_FILES })).then(
             () => {
@@ -148,7 +148,7 @@ class NativeEmbeddingModel implements EmbeddingModel {
     }
 
     async embed(text: string): Promise<Float32Array> {
-        if (!this.loadPromise || !QuranSpeech) throw new Error('Model not loaded');
+        if (this.loadPromise === null || !QuranSpeech) throw new Error('Model not loaded');
         await this.loadPromise;
         return Float32Array.from(await QuranSpeech.embed(text));
     }

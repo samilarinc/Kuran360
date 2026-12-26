@@ -44,7 +44,7 @@ export default function SurahReaderScreen({ surahNumber, initialVerse = 1, onBac
 
   React.useEffect(() => {
     let cancelled = false;
-    loadSurah(surahNumber).then(loaded => { if (!cancelled) setSurah(loaded); });
+    void loadSurah(surahNumber).then(loaded => { if (!cancelled) setSurah(loaded); });
     return () => { cancelled = true; };
   }, [surahNumber]);
 

@@ -18,7 +18,7 @@ export default function QuranScreen({ onImmersive, openAt }: { onImmersive: (imm
 
   // Read again whenever the list is showing, so it reflects the reading that just ended
   React.useEffect(() => {
-    if (surah === null) loadLastRead().then(setLastRead);
+    if (surah === null) void loadLastRead().then(setLastRead);
   }, [surah]);
 
   // The reader takes the whole screen

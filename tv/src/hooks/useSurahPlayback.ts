@@ -102,7 +102,7 @@ export function useSurahPlayback(surahNumber: number, verseCount: number, recite
     pausedRef.current = false;
     runRef.current += 1;
     releaseAll();
-    configureAudioMode().finally(() => playVerse(verse, runRef.current));
+    void configureAudioMode().finally(() => playVerse(verse, runRef.current));
   }, [current, playing, loading, releaseAll, playVerse]);
 
   /** The remote's play/pause key: pauses or resumes, or starts from `fallbackVerse` when nothing is playing */

@@ -119,7 +119,7 @@ class WorkerSpeechModel implements SpeechModel {
     /** Starts the model in its worker from the downloaded files; reuses it if already loaded. */
     load(model: VerseModel): Promise<void> {
         if (this.modelId !== model.id) this.unload();
-        if (this.loadPromise) return this.loadPromise;
+        if (this.loadPromise !== null) return this.loadPromise;
         this.modelId = model.id;
 
         // Not under /verse-finder/: a folder named like the page route makes the server answer
@@ -152,7 +152,7 @@ class WorkerSpeechModel implements SpeechModel {
     }
 
     async transcribe(audio: Float32Array): Promise<{ text: string; ms: number }> {
-        if (!this.loadPromise) throw new Error('Model not loaded');
+        if (this.loadPromise === null) throw new Error('Model not loaded');
         await this.loadPromise;
         // Send a copy: transferring detaches the buffer, and the caller keeps the audio for playback
         const copy = audio.slice();
@@ -178,7 +178,7 @@ class NativeSpeechModel implements SpeechModel {
 
     load(model: VerseModel): Promise<void> {
         if (this.modelId !== model.id) this.unload();
-        if (this.loadPromise) return this.loadPromise;
+        if (this.loadPromise !== null) return this.loadPromise;
         if (!QuranSpeech) return Promise.reject(new Error('Speech module missing'));
         this.modelId = model.id;
         this.loadPromise = QuranSpeech.loadModel(getModelDir(model)).then(
@@ -194,7 +194,7 @@ class NativeSpeechModel implements SpeechModel {
     }
 
     async transcribe(audio: Float32Array): Promise<{ text: string; ms: number }> {
-        if (!this.loadPromise || !QuranSpeech) throw new Error('Model not loaded');
+        if (this.loadPromise === null || !QuranSpeech) throw new Error('Model not loaded');
         await this.loadPromise;
         return QuranSpeech.transcribe(QuranSpeech.putSamples(audio));
     }

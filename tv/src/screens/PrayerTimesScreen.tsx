@@ -22,7 +22,7 @@ export default function PrayerTimesScreen({ data }: { data: PrayerData }) {
   const [help, setHelp] = React.useState(false);
   const [alerts, setAlerts] = React.useState(false);
 
-  React.useEffect(() => { loadAlertsEnabled().then(setAlerts); }, []);
+  React.useEffect(() => { void loadAlertsEnabled().then(setAlerts); }, []);
 
   const toggleAlerts = async () => {
     if (alerts) {
