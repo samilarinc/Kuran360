@@ -44,6 +44,12 @@ test('three months: today first, the rest behind the headings', async ({ page })
     await expect(shown('Okumaya Devam Et')).toBeVisible();
     await expect(shown(/^Ramazan Sonu, /)).toBeVisible();
     await shown('Planı Bitir').click();
+    await page.clock.runFor(500);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: test.info().outputPath('ask.png') });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.screenshot({ path: test.info().outputPath('ask-dark.png') });
+    await page.emulateMedia({ colorScheme: 'light' });
     await shown('Vazgeç').click();
     await expect(shown('Okumaya Devam Et')).toBeVisible();
     await shown('Planı Bitir').click();
