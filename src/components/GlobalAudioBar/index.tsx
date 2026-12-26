@@ -89,7 +89,7 @@ export const GlobalAudioBar: React.FC = () => {
         return null;
     }
 
-    // A one-off listen (memorization screen) runs as a repeat session too, but has nothing to show
+    // A one-off listen (memorization screen, My Verses) runs as a repeat session too, but has nothing to show
     const repeatStatus = repeatSession && !isSingleListen(repeatSession.plan) ? formatRepeatStatus(t, repeatSession) : null;
 
     const status = audioState.isLoading

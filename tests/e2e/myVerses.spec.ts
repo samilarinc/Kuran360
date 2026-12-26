@@ -11,16 +11,16 @@ test('my verses: add ready and picked passages, listen, remove with undo', async
     await expect(page).toHaveURL(/\/my-verses$/);
     await page.getByText('Meal Verilerini İndir').click();
     // The page reloads itself once the data is stored
-    await expect(shown('Listen henüz boş')).toBeVisible({ timeout: 90_000 });
+    await expect(shown('Listen Henüz Boş')).toBeVisible({ timeout: 90_000 });
 
-    await shown('Bilinen ayetlerden ekle').click();
+    await shown('Bilinen Ayetlerden Ekle').click();
     await page.getByRole('checkbox', { name: /Âyetel Kürsî/ }).click();
     await page.getByRole('checkbox', { name: /Âmenerrasûlü/ }).click();
     await page.getByLabel('Kapat').last().click();
     await expect(shown('Bakara 285-286')).toBeVisible();
 
     // The same range as a ready passage takes its name
-    await shown('Sureden ayet seç').click();
+    await shown('Sureden Ayet Seç').click();
     await page.getByPlaceholder('Sure adı veya numarası').fill('ihlas');
     await page.getByText('4 ayet', { exact: true }).click();
     await shown('Bütün sure').click();
@@ -32,9 +32,9 @@ test('my verses: add ready and picked passages, listen, remove with undo', async
     const transliteration = page.getByText(/llâhu lâ ilâhe illâ huve-lhayyu/);
     await expect(translation.first()).toBeAttached();
     await expect(transliteration).toHaveCount(0);
-    await page.getByText('Türkçe okunuş', { exact: true }).click();
+    await page.getByText('Türkçe Okunuş', { exact: true }).click();
     await expect(transliteration.first()).toBeAttached();
-    await page.getByText('Türkçe okunuş', { exact: true }).click();
+    await page.getByText('Türkçe Okunuş', { exact: true }).click();
     await page.getByText('Meal', { exact: true }).click();
     await expect(translation).toHaveCount(0);
     await expect(transliteration).toHaveCount(0);

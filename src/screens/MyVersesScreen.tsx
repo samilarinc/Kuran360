@@ -45,7 +45,7 @@ export const MyVersesScreen: React.FC<MyVersesScreenProps> = ({ navigation, isDa
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
     const download = useDownloadData({ isDataAvailable });
-    const { audioState, toggleVerse, startRepeat, cancelRepeat, stop, repeatSession } = useGlobalAudio();
+    const { audioState, toggleVerse, togglePlayPause, startRepeat, stop, repeatSession } = useGlobalAudio();
     const { settings, updateSettings } = useSettings();
     const showTransliteration = settings.myVersesTransliteration ?? settings.showTransliteration;
     const showTranslation = settings.myVersesTranslation ?? true;
@@ -84,14 +84,17 @@ export const MyVersesScreen: React.FC<MyVersesScreenProps> = ({ navigation, isDa
         ];
     }), [entries, toggled, surahs]);
 
-    const isPassagePlaying = (entry: MyVersesEntry) => (audioState.isPlaying || audioState.isLoading)
-        && repeatSession?.surah === entry.surah && repeatSession.plan.start === entry.from && repeatSession.plan.end === entry.to;
+    const isPassageSession = (entry: MyVersesEntry) =>
+        repeatSession?.surah === entry.surah && repeatSession.plan.start === entry.from && repeatSession.plan.end === entry.to;
 
-    /** Plays the passage once through, or stops it */
+    const isPassagePlaying = (entry: MyVersesEntry) => (audioState.isPlaying || audioState.isLoading) && isPassageSession(entry);
+
+    /** Plays the passage once through, stops it, or goes on from where it was paused */
     const togglePassage = (entry: MyVersesEntry) => {
         if (isPassagePlaying(entry)) {
-            cancelRepeat();
             stop();
+        } else if (isPassageSession(entry)) {
+            togglePlayPause();
         } else {
             startRepeat(entry.surah, { start: entry.from, end: entry.to, perVerse: 1, rangeCycles: 1, gapMs: 0 });
         }
@@ -217,6 +220,7 @@ export const MyVersesScreen: React.FC<MyVersesScreenProps> = ({ navigation, isDa
                         verse={item.verse}
                         isPlaying={audioState.isPlaying && audioState.currentVerse?.id === item.verse.id}
                         onPlayPress={toggleVerse}
+                        showBookmarkButton
                         navigation={navigation}
                         showTransliteration={showTransliteration}
                         showTranslations={showTranslation}

@@ -93,5 +93,7 @@ describe('normalizeRepeatPlan', () => {
 it('tells a one-off listen from a repeat', () => {
     expect(isSingleListen(plan({ start: 2, end: 2 }))).toBe(true);
     expect(isSingleListen(plan({ start: 2, end: 2, perVerse: 2 }))).toBe(false);
-    expect(isSingleListen(plan())).toBe(false);
+    expect(isSingleListen(plan())).toBe(true);
+    expect(isSingleListen(plan({ rangeCycles: 2 }))).toBe(false);
+    expect(isSingleListen(plan({ rangeCycles: 0 }))).toBe(false);
 });

@@ -78,9 +78,9 @@ export const getSkipBackPosition = (plan: RepeatPlan, position: RepeatPosition):
 export const getJumpPosition = (plan: RepeatPlan, position: RepeatPosition, verse: number): RepeatPosition | null =>
     verse >= plan.start && verse <= plan.end ? { verse, repeat: 1, cycle: position.cycle } : null;
 
-/** A one-off listen (one verse, once, no pause) that needs no repeat status */
+/** A verse or a range listened to once through: nothing repeats, so it needs no repeat status */
 export const isSingleListen = (plan: RepeatPlan) =>
-    plan.start === plan.end && plan.perVerse === 1 && plan.rangeCycles === 1;
+    plan.perVerse === 1 && plan.rangeCycles === 1;
 
 /** A running repeat session as the UI sees it; `waiting` is true during the silent pause between plays */
 export interface RepeatSession {
