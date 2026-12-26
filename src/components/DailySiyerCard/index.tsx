@@ -1,13 +1,13 @@
 import React, { useMemo } from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, History } from 'lucide-react-native';
+import { EyeOff, History } from 'lucide-react-native';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { SIYER_EVENTS, siyerEventsOn, type SiyerEvent } from '@/data/siyer';
 import { g2jd, jd2h } from '@/utils/hijriCalendar';
 import { useToday } from '@/hooks/useToday';
-import { screenLinkProps } from '@/navigation/webLinks';
+import { linkMenuProps } from '@/navigation/webLinks';
 import { SPACING } from '@/theme';
 
 /** Days since the epoch in local time, so the pick changes at local midnight */
@@ -25,7 +25,7 @@ interface DailySiyerCardProps {
     onOpen: (eventId: string) => void;
 }
 
-/** The main menu's daily Seerah card: a title, when and where, and the start of its text; opens the Siyer page at it. A long press offers to hide it */
+/** The main menu's daily Seerah card: a title, when and where, and the start of its text; opens the Siyer page at it. Its button or a long press offers to hide it */
 export const DailySiyerCard: React.FC<DailySiyerCardProps> = ({ onOpen }) => {
     const { t, i18n } = useTranslation();
     const { theme, common } = useTheme();
@@ -50,12 +50,14 @@ export const DailySiyerCard: React.FC<DailySiyerCardProps> = ({ onOpen }) => {
             onLongPress={askHide}
             activeOpacity={0.85}
             accessibilityRole="button"
-            {...screenLinkProps}
+            {...linkMenuProps('hide:dailySiyer')}
         >
             <View style={styles.head}>
                 <History size={16} color={theme.accent} />
                 <Text style={[common.sectionLabel, common.flex1]}>{t('siyer.daily')}</Text>
-                <ChevronRight size={16} color={theme.textSecondary} />
+                <TouchableOpacity onPress={askHide} style={styles.hide} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('siyer.hideFromMenu')}>
+                    <EyeOff size={16} color={theme.textSecondary} />
+                </TouchableOpacity>
             </View>
             <Text style={common.textStrong}>{event.title[lang]}</Text>
             {meta ? <Text style={common.smallText}>{meta}</Text> : null}
@@ -67,6 +69,8 @@ export const DailySiyerCard: React.FC<DailySiyerCardProps> = ({ onOpen }) => {
 const styles = StyleSheet.create({
     card: { marginBottom: SPACING.lg, gap: SPACING.xs },
     head: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
+    // A comfortable touch target without making the row taller
+    hide: { padding: SPACING.sm, margin: -SPACING.sm },
     // The line height keeps the dot of an İ in the next, hidden line from showing under the last one
     body: { marginTop: SPACING.xs, lineHeight: 24 },
 });

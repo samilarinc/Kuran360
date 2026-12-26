@@ -2478,7 +2478,8 @@
           "You can add any passage in My Verses to the main menu shortcuts",
           "The translation subtitle window fits the text to its size; for long verses the title and buttons show when you point at it",
           "The From the Seerah card on the main menu can be hidden, and brought back from the top right of the main menu or from Settings",
-          "A shorter main menu: translation and tafsir, memorizing and hatim, mosques, missed prayers and zakat, and Seerah, videos and sermon each have a submenu"
+          "A shorter main menu: translation and tafsir, memorizing and hatim, mosques, missed prayers and zakat, and Seerah, videos and sermon each have a submenu",
+          "On the web, the right click menu can also add to the shortcuts and hide the Seerah card"
         ]
       },
       {
@@ -4303,7 +4304,8 @@
       "map": "Map"
     },
     "hide": "Hide",
-    "hideMessage": "It leaves the main menu. Bring it back from the top right or from Settings."
+    "hideMessage": "It leaves the main menu. Bring it back from the top right or from Settings.",
+    "hideFromMenu": "Hide from the main menu"
   },
   "sadirvan": {
     "title": "Find Ablution Fountains",

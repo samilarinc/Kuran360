@@ -2474,7 +2474,8 @@
           "Ezberlerim’deki her bölümü ana ekrandaki kısayollara ekleyebilirsin",
           "Meal altyazı penceresi yazıyı pencereye sığdırıyor; uzun ayetlerde sure adı ve tuşlar fareyle üzerine gelince görünüyor",
           "Ana menüdeki Siyerden Bir Kesit kartı gizlenebiliyor; ana menünün sağ üstünden ya da Ayarlar’dan geri açılır",
-          "Ana menü kısaldı: Meal ve Tefsir, Ezber ve Hatim, Camiler, Kaza ve Zekât ile Siyer, Videolar ve Hutbe birer alt menüde toplandı"
+          "Ana menü kısaldı: Meal ve Tefsir, Ezber ve Hatim, Camiler, Kaza ve Zekât ile Siyer, Videolar ve Hutbe birer alt menüde toplandı",
+          "Web’de sağ tık menüsünde kısayola ekleme ve siyer kartını gizleme de var"
         ]
       },
       {
@@ -4299,7 +4300,8 @@
       "map": "Harita"
     },
     "hide": "Gizle",
-    "hideMessage": "Ana menüden kaldırılır. Sağ üstten ya da Ayarlar’dan geri açılır."
+    "hideMessage": "Ana menüden kaldırılır. Sağ üstten ya da Ayarlar’dan geri açılır.",
+    "hideFromMenu": "Ana menüden gizle"
   },
   "sadirvan": {
     "title": "Şadırvan Bul",

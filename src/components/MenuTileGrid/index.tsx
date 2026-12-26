@@ -5,7 +5,7 @@ import { useThemedStyles } from '@/contexts/ThemeContext';
 import { isAvailableTool } from '@/data/menuTools';
 import { useShortcutPin } from '@/hooks/useShortcutTools';
 import { recordToolUse } from '@/services/menuShortcuts';
-import { screenLinkProps } from '@/navigation/webLinks';
+import { linkMenuProps } from '@/navigation/webLinks';
 import { createStyles, MENU_MAX_WIDTH } from './index.styles';
 
 export interface MenuTile {
@@ -62,7 +62,7 @@ export const MenuTileGrid: React.FC<MenuTileGridProps> = ({ items }) => {
                     onLongPress={() => longPress(item)}
                     activeOpacity={0.7}
                     accessibilityRole="button"
-                    {...(item.notALink ? {} : screenLinkProps)}
+                    {...linkMenuProps(isAvailableTool(item.id) ? `pin:${item.id}` : null, !item.notALink)}
                 >
                     <View style={[styles.tileIcon, styles.featuredTileIcon, { backgroundColor: item.color + '1F' }]}>
                         <item.Icon size={22} color={item.color} />
@@ -89,7 +89,7 @@ export const MenuTileGrid: React.FC<MenuTileGridProps> = ({ items }) => {
                             onLongPress={() => longPress(item)}
                             activeOpacity={0.7}
                             accessibilityRole="button"
-                            {...(item.notALink ? {} : screenLinkProps)}
+                            {...linkMenuProps(isAvailableTool(item.id) ? `pin:${item.id}` : null, !item.notALink)}
                         >
                             <View style={[styles.tileIcon, { backgroundColor: item.color + '1F' }]}>
                                 <item.Icon size={18} color={item.color} />

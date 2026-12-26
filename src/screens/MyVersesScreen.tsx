@@ -12,7 +12,7 @@ import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { getPassageName, getRangeLabel, MY_VERSES_PRESETS } from '@/data/myVersesPresets';
 import { passageToolId } from '@/data/menuTools';
 import { useShortcutPin } from '@/hooks/useShortcutTools';
-import { screenLinkProps } from '@/navigation/webLinks';
+import { linkMenuProps } from '@/navigation/webLinks';
 import { useMyVerses } from '@/services/myVerses';
 import { myVersesId, VerseRange } from '@/services/myVersesMerge';
 import { createStyles } from './MyVersesScreen.styles';
@@ -36,7 +36,7 @@ export const MyVersesScreen: React.FC<{ navigation: any }> = ({ navigation }) =>
                 onPress={() => navigation.navigate('MyVersesPassage', { surahNumber: range.surah, verseNumber: range.from, toVerse: range.to })}
                 onLongPress={() => askPin(passageToolId(range), name ?? reference)}
                 activeOpacity={0.6}
-                {...screenLinkProps}
+                {...linkMenuProps(`pin:${passageToolId(range)}`)}
             >
                 <Text style={styles.name} numberOfLines={2}>{name ?? reference}</Text>
                 {!!name && <Text style={common.smallText}>{reference}</Text>}

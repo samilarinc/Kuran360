@@ -24,7 +24,7 @@ import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
 import { useShortcutTool } from '@/hooks/useShortcutTools';
 import { useToolTile } from '@/hooks/useToolTile';
 import { recordToolUse } from '@/services/menuShortcuts';
-import { screenLinkProps } from '@/navigation/webLinks';
+import { linkMenuProps, screenLinkProps } from '@/navigation/webLinks';
 import { ThreeMonthsCard } from '@/components/ThreeMonthsCard';
 import { FastQuestionCard } from '@/components/FastQuestionCard';
 import { HeaderIconButton } from '@/components/HeaderIconButton';
@@ -201,7 +201,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                                         onLongPress={() => setShortcutsSheetOpen(true)}
                                         activeOpacity={0.7}
                                         accessibilityRole="button"
-                                        {...screenLinkProps}
+                                        {...linkMenuProps(`pin:${id}`)}
                                     >
                                         <View style={[styles.shortcutIcon, { backgroundColor: color + '1F' }]}>
                                             <tool.Icon size={22} color={color} />

@@ -88,6 +88,16 @@ const screenLinkAt = (target: any) => target?.closest?.(SCREEN_LINK) ?? null;
  */
 export const screenLinkProps: object = isWeb ? { dataSet: { screenLink: 'true' } } : {};
 
+/** What else the right click menu offers on an element: pinning a tool to the shortcuts, or hiding a main menu card */
+export type LinkMenuAction = `pin:${string}` | 'hide:dailySiyer';
+
+const MENU_TARGET = `${SCREEN_LINK},[data-menu-action]`;
+
+/** Like `screenLinkProps`, with an action of its own in the menu; `isLink` false leaves the address out */
+export const linkMenuProps = (action: LinkMenuAction | null, isLink = true): object => (isWeb
+    ? { dataSet: { ...(isLink && { screenLink: 'true' }), ...(action && { menuAction: action }) } }
+    : {});
+
 const replayClick = (element: any) => {
     element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 };
@@ -95,12 +105,14 @@ const replayClick = (element: any) => {
 export interface LinkMenuRequest {
     x: number;
     y: number;
-    url: string;
+    /** Null where the press does more than open a screen */
+    url: string | null;
+    action: LinkMenuAction | null;
 }
 
 let linkMenuListener: ((request: LinkMenuRequest) => void) | null = null;
 
-/** The one link menu host (WebLinkMenu) receives right clicks on pressables that lead to an address */
+/** The one link menu host (WebLinkMenu) receives right clicks on pressables that lead to an address or have an action */
 export const onLinkMenu = (listener: (request: LinkMenuRequest) => void) => {
     linkMenuListener = listener;
     return () => {
@@ -137,12 +149,13 @@ export const listenForWebLinkClicks = () => {
     // Bubble phase: a verse's own menu (or any other handler) that already took the event wins
     const onContextMenu = (event: any) => {
         if (event.defaultPrevented || !linkMenuListener || keepNativeContextMenu(event)) return;
-        const element = screenLinkAt(event.target);
+        const element = event.target?.closest?.(MENU_TARGET);
         if (!element) return;
-        const url = captureNavigation(() => replayClick(element));
-        if (!url) return;
+        const url = element.matches(SCREEN_LINK) ? captureNavigation(() => replayClick(element)) : null;
+        const action = (element.dataset.menuAction as LinkMenuAction | undefined) ?? null;
+        if (!url && !action) return;
         event.preventDefault();
-        linkMenuListener({ x: event.clientX, y: event.clientY, url });
+        linkMenuListener({ x: event.clientX, y: event.clientY, url, action });
     };
 
     doc.addEventListener('click', onClick, true);
