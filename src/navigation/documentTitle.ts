@@ -62,13 +62,14 @@ const TITLE_KEYS: Record<string, string> = {
 
 /** The web tab title for a screen: "<screen> | Kuran360", the surah's, root's or kandil night's name where there is one, just the app name on the main menu. */
 export const getDocumentTitle = (
-    route: { screen: string; params?: { surah?: { number: number }; root?: string; kandilId?: string } },
+    route: { screen: string; params?: { surah?: { number: number }; root?: string; menu?: string; kandilId?: string } },
     t: TFunction,
 ): string => {
     let name: string | undefined;
     if (route.screen === 'SurahDetail' && route.params?.surah) name = getSurahNameByNumber(t, route.params.surah.number);
     else if (route.screen === 'RootVerses' && route.params?.root) name = route.params.root;
     else if (route.screen === 'Kandil' && route.params?.kandilId) name = t(`specialDays.names.${route.params.kandilId}`);
+    else if (route.screen === 'ToolMenu' && route.params?.menu) name = t(`mainScreen.submenus.${route.params.menu}`);
     else if (TITLE_KEYS[route.screen]) name = t(TITLE_KEYS[route.screen]);
     return name ? `${name} | ${APP_NAME}` : APP_NAME;
 };

@@ -64,6 +64,8 @@ export interface AppSettings {
   menuShortcuts?: string[];
   /** The shortcuts row is hidden on the main menu */
   hideMenuShortcuts?: boolean;
+  /** Hides the main menu's daily Seerah card */
+  hideDailySiyer?: boolean;
   favoriteTranslation: string; // Favori meal
   autoplayEnabled: boolean;
   /** Web: the subtitle window opens by itself when the tab is left while audio plays (Chrome's automatic PiP) */

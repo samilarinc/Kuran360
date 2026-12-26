@@ -2302,7 +2302,8 @@
       "wordRootsWarning": "Turn on one of the word translation views first.",
       "tajweedColorsTitle": "Colored Tajweed",
       "paginatedViewTitle": "Paginated View",
-      "arabicVerseNumbersTitle": "Arabic Verse Numbers"
+      "arabicVerseNumbersTitle": "Arabic Verse Numbers",
+      "dailySiyerTitle": "Seerah Card on the Main Menu"
     },
     "fonts": {
       "readingFont": "Reading",
@@ -2365,7 +2366,15 @@
       "app": "App"
     },
     "footerQuote": "\"Read in the name of your Lord who created.\"",
-    "footerReference": "(Surah Al-Alaq, Verse 1)"
+    "footerReference": "(Surah Al-Alaq, Verse 1)",
+    "customize": "Edit Main Menu",
+    "submenus": {
+      "reading": "Translation and Tafsir",
+      "memorizing": "Memorizing and Hatim",
+      "mosques": "Mosques",
+      "dues": "Missed Prayers and Zakat",
+      "learn": "Seerah, Videos and Sermon"
+    }
   },
   "share": {
     "cardTitle": "Image card",
@@ -2467,7 +2476,9 @@
           "My Verses: well-known passages and the ones you pick and name yourself in one list; tap to read or listen, and hide the transliteration or translation if you like",
           "You are told when downloaded audio could not be deleted, and the Verse Finder no longer gets stuck in private windows",
           "You can add any passage in My Verses to the main menu shortcuts",
-          "The translation subtitle window fits the text to its size; for long verses the title and buttons show when you point at it"
+          "The translation subtitle window fits the text to its size; for long verses the title and buttons show when you point at it",
+          "The From the Seerah card on the main menu can be hidden, and brought back from the top right of the main menu or from Settings",
+          "A shorter main menu: translation and tafsir, memorizing and hatim, mosques, missed prayers and zakat, and Seerah, videos and sermon each have a submenu"
         ]
       },
       {
@@ -4290,7 +4301,9 @@
       "vertical": "Vertical",
       "horizontal": "Horizontal",
       "map": "Map"
-    }
+    },
+    "hide": "Hide",
+    "hideMessage": "It leaves the main menu. Bring it back from the top right or from Settings."
   },
   "sadirvan": {
     "title": "Find Ablution Fountains",

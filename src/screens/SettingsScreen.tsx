@@ -23,6 +23,7 @@ import {
     Palette,
     Zap,
     PictureInPicture2,
+    History,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -286,6 +287,15 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                         value={!settings.hideMenuShortcuts}
                         onValueChange={(value) => updateSettings({ hideMenuShortcuts: !value })}
                         icon={<Zap size={16} color={iconColor} />}
+                        iconColor={iconColor}
+                        theme={theme}
+                    />
+
+                    <SettingItem
+                        title={t('settingsScreen.items.dailySiyerTitle')}
+                        value={!settings.hideDailySiyer}
+                        onValueChange={(value) => updateSettings({ hideDailySiyer: !value })}
+                        icon={<History size={16} color={iconColor} />}
                         iconColor={iconColor}
                         theme={theme}
                     />

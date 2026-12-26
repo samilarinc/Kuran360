@@ -2298,7 +2298,8 @@
       "wordRootsWarning": "Önce kelime çevirilerinden birini açın.",
       "tajweedColorsTitle": "Renkli Tecvit",
       "paginatedViewTitle": "Sayfalı Görünüm",
-      "arabicVerseNumbersTitle": "Arapça Durak Numaraları"
+      "arabicVerseNumbersTitle": "Arapça Durak Numaraları",
+      "dailySiyerTitle": "Ana Menüde Siyer Kartı"
     },
     "fonts": {
       "readingFont": "Okuma",
@@ -2361,7 +2362,15 @@
       "app": "Uygulama"
     },
     "footerQuote": "\"Yaratan Rabbinin adıyla oku.\"",
-    "footerReference": "(Alak Suresi, 1. Ayet)"
+    "footerReference": "(Alak Suresi, 1. Ayet)",
+    "customize": "Ana Menüyü Düzenle",
+    "submenus": {
+      "reading": "Meal ve Tefsir",
+      "memorizing": "Ezber ve Hatim",
+      "mosques": "Camiler",
+      "dues": "Kaza ve Zekât",
+      "learn": "Siyer, Videolar ve Hutbe"
+    }
   },
   "share": {
     "cardTitle": "Resim kartı",
@@ -2463,7 +2472,9 @@
           "Ezberlerim: aşr-ı şerifler ve kendi seçip isim verdiğin ayetler tek listede; dokun, oku, dinle, istersen okunuşu ve meali gizle",
           "İndirilen sesler silinemezse artık haber veriyor, Ayet Bulucu gizli sekmede takılmıyor",
           "Ezberlerim’deki her bölümü ana ekrandaki kısayollara ekleyebilirsin",
-          "Meal altyazı penceresi yazıyı pencereye sığdırıyor; uzun ayetlerde sure adı ve tuşlar fareyle üzerine gelince görünüyor"
+          "Meal altyazı penceresi yazıyı pencereye sığdırıyor; uzun ayetlerde sure adı ve tuşlar fareyle üzerine gelince görünüyor",
+          "Ana menüdeki Siyerden Bir Kesit kartı gizlenebiliyor; ana menünün sağ üstünden ya da Ayarlar’dan geri açılır",
+          "Ana menü kısaldı: Meal ve Tefsir, Ezber ve Hatim, Camiler, Kaza ve Zekât ile Siyer, Videolar ve Hutbe birer alt menüde toplandı"
         ]
       },
       {
@@ -4286,7 +4297,9 @@
       "vertical": "Dikey",
       "horizontal": "Yatay",
       "map": "Harita"
-    }
+    },
+    "hide": "Gizle",
+    "hideMessage": "Ana menüden kaldırılır. Sağ üstten ya da Ayarlar’dan geri açılır."
   },
   "sadirvan": {
     "title": "Şadırvan Bul",

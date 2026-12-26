@@ -10,9 +10,66 @@ const watchErrors = (page: Page) => {
 test('main menu loads', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/');
-    for (const item of ['Sureler', 'Namaz Vakitleri', 'Hicri Takvim', 'Tefsir']) {
+    for (const item of ['Sureler', 'Namaz Vakitleri', 'Hicri Takvim', 'Meal ve Tefsir']) {
         await expect(page.getByText(item, { exact: true }).first()).toBeVisible();
     }
+    expect(errors).toEqual([]);
+});
+
+test('submenus open from the main menu and by their link', async ({ page }, testInfo) => {
+    const errors = watchErrors(page);
+    const menus = {
+        'Meal ve Tefsir': ['reading', 'Tefsir'],
+        'Ezber ve Hatim': ['memorizing', 'Kaydedilenler'],
+        Camiler: ['mosques', 'Şadırvan Bul'],
+        'Kaza ve Zekât': ['dues', 'Kaza Takibi'],
+        'Siyer, Videolar ve Hutbe': ['learn', 'Cuma Hutbesi'],
+    };
+    await page.goto('/');
+    await expect(page.getByText('Sureler', { exact: true })).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('menu.png'), fullPage: true });
+    for (const [title, [id, tool]] of Object.entries(menus)) {
+        await page.getByText(title, { exact: true }).filter({ visible: true }).first().click();
+        await expect(page).toHaveURL(new RegExp(`/menu/${id}$`));
+        await expect(page.getByText(tool, { exact: true }).filter({ visible: true }).first()).toBeVisible();
+        await page.screenshot({ path: testInfo.outputPath(`${id}.png`) });
+        await page.goBack();
+        await expect(page).toHaveURL(/\/$/);
+    }
+    await page.goto('/menu/mosques');
+    await expect(page).toHaveTitle('Camiler | Kuran360');
+    await page.goto('/menu/nothing');
+    await expect(page.getByText('Sureler', { exact: true })).toBeVisible();
+    expect(errors).toEqual([]);
+});
+
+test('the daily Seerah card can be hidden and brought back', async ({ page }, testInfo) => {
+    const errors = watchErrors(page);
+    const card = page.getByText('Siyerden Bir Kesit', { exact: true });
+    const openSheet = async () => {
+        const button = page.getByLabel('Ana Menüyü Düzenle');
+        // On a phone the header buttons are folded into one menu
+        if (testInfo.project.name === 'mobile') await page.getByLabel('Görünüm ayarları', { exact: true }).click();
+        await button.click();
+    };
+    await page.goto('/');
+    await card.click({ delay: 900 });
+    await page.getByText('Gizle', { exact: true }).click();
+    await expect(card).toHaveCount(0);
+    // Settings are saved shortly after the last change
+    await page.waitForTimeout(1000);
+    await page.reload();
+    await expect(page.getByText('Sureler', { exact: true })).toBeVisible();
+    await expect(card).toHaveCount(0);
+
+    await openSheet();
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: testInfo.outputPath('home-sheet.png') });
+    await page.getByRole('switch').first().click();
+    await page.getByLabel('Kapat', { exact: true }).last().click();
+    await expect(card).toHaveCount(1);
+    await expect(card).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('home.png') });
     expect(errors).toEqual([]);
 });
 

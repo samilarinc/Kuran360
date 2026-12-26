@@ -7,6 +7,8 @@ test('my verses: read a ready passage, add, name and remove one of my own', asyn
     const shown = (text: string) => page.getByText(text, { exact: true }).filter({ visible: true }).first();
 
     await page.goto('/');
+    await shown('Ezber ve Hatim').click();
+    await expect(page).toHaveURL(/\/menu\/memorizing$/);
     await shown('Ezberlerim').click();
     await expect(page).toHaveURL(/\/my-verses$/);
     await expect(shown('Aşr-ı Şerifler')).toBeVisible();

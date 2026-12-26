@@ -5,7 +5,7 @@
 import { Platform } from 'react-native';
 import {
     AudioLines, BookCheck, Droplets, BookText, Coins, BookHeart, Footprints, Bookmark, BookMarked, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
-    HandHeart, Landmark, Lightbulb, ListChecks, LucideIcon, MonitorPlay, Moon, MoonStar, Navigation, Navigation2, Scroll, Search,
+    GraduationCap, HandHeart, Landmark, Lightbulb, ListChecks, LucideIcon, MapPin, MonitorPlay, Moon, MoonStar, Navigation, Navigation2, Scroll, Search,
     Sparkle, Sparkles, Star,
 } from 'lucide-react-native';
 import { RoseIcon } from '@/components/Rose/Rose';
@@ -82,6 +82,26 @@ export type MenuToolId = string;
 
 /** The tools this device can open, in the menus' order */
 export const AVAILABLE_TOOLS: MenuToolId[] = Object.keys(MENU_TOOLS).filter(id => HAS_SPEECH || !MENU_TOOLS[id].speech);
+
+interface Submenu {
+    titleKey: string;
+    Icon: LucideIcon;
+    tone: ToolTone;
+    tools: MenuToolId[];
+}
+
+export type SubmenuId = 'reading' | 'memorizing' | 'mosques' | 'dues' | 'learn';
+
+/** The main menu's tiles that open a page of tools, at /menu/<id>. Umrah and Search have pages of their own */
+export const SUBMENUS: Record<SubmenuId, Submenu> = {
+    reading: { titleKey: 'mainScreen.submenus.reading', Icon: BookOpenText, tone: 'quran', tools: ['meal-reader', 'tafsir', 'random-verse'] },
+    memorizing: { titleKey: 'mainScreen.submenus.memorizing', Icon: BookMarked, tone: 'quran', tools: ['my-verses', 'memorization', 'hatim', 'bookmarks'] },
+    mosques: { titleKey: 'mainScreen.submenus.mosques', Icon: MapPin, tone: 'worship', tools: ['sadirvan', 'mosque-reviews'] },
+    dues: { titleKey: 'mainScreen.submenus.dues', Icon: CalendarCheck, tone: 'worship', tools: ['kaza', 'zakat'] },
+    learn: { titleKey: 'mainScreen.submenus.learn', Icon: GraduationCap, tone: 'worship', tools: ['siyer', 'talks', 'hutbe'] },
+};
+
+export const isSubmenuId = (id: string): id is SubmenuId => Object.hasOwn(SUBMENUS, id);
 
 /** The tools by subject, as the shortcuts sheet lists them; the My Verses passages join their group there */
 export const TOOL_GROUPS: { id: string; titleKey: string; tools: MenuToolId[] }[] = [

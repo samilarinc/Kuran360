@@ -9,8 +9,7 @@ import {
     Settings,
     Info,
     ChevronRight,
-    Plus,
-} from 'lucide-react-native';
+    Plus, LayoutGrid } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useUserData } from '@/contexts/UserDataContext';
@@ -20,14 +19,16 @@ import { isDataUpdateAvailable } from '@/data/quranData';
 import { createStyles } from './MainScreen.styles';
 import { MenuTileGrid, type MenuTile } from '@/components/MenuTileGrid';
 import { ShortcutsSheet } from '@/components/ShortcutsSheet';
-import { HAS_SPEECH, MENU_TOOLS } from '@/data/menuTools';
+import { HAS_SPEECH } from '@/data/menuTools';
 import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
 import { useShortcutTool } from '@/hooks/useShortcutTools';
+import { useToolTile } from '@/hooks/useToolTile';
 import { recordToolUse } from '@/services/menuShortcuts';
-import { openHutbe } from '@/services/hutbe';
 import { screenLinkProps } from '@/navigation/webLinks';
 import { ThreeMonthsCard } from '@/components/ThreeMonthsCard';
 import { FastQuestionCard } from '@/components/FastQuestionCard';
+import { HeaderIconButton } from '@/components/HeaderIconButton';
+import { HomeCardsSheet } from '@/components/HomeCardsSheet';
 import { DailySiyerCard } from '@/components/DailySiyerCard';
 import { IhramHomeCard } from '@/components/IhramHomeCard';
 import { UpdateReadyBanner } from '@/components/UpdateReadyBanner';
@@ -38,7 +39,7 @@ const hasSpeech = HAS_SPEECH;
 let dataUpdatePromptShown = false;
 
 interface MainScreenProps {
-    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'UmrahProgress' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'Kandil' | 'PrayerTimes' | 'QuranPage' | 'MealReader' | 'Sadirvan' | 'MosqueReviews' | 'Siyer' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'MyVerses' | 'Talks', params?: any) => void;
+    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'UmrahProgress' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'Kandil' | 'PrayerTimes' | 'QuranPage' | 'MealReader' | 'Sadirvan' | 'MosqueReviews' | 'Siyer' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'MyVerses' | 'Talks' | 'ToolMenu', params?: any) => void;
 }
 
 export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
@@ -54,6 +55,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
     const shortcuts = useMenuShortcuts();
     const shortcutTool = useShortcutTool();
     const [shortcutsSheetOpen, setShortcutsSheetOpen] = useState(false);
+    const [homeCardsOpen, setHomeCardsOpen] = useState(false);
 
     // A newer app version can bring newer data (translations, word meanings): offer to download it
     useEffect(() => {
@@ -69,18 +71,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
         });
     }, [onNavigate, t]);
 
-    /** A tile from the shared tool list (data/menuTools), so menus and shortcuts can't drift apart */
-    const tile = (id: string, onPress?: () => void): MenuTile => {
-        const tool = MENU_TOOLS[id];
-        return {
-            id,
-            title: t(tool.titleKey),
-            Icon: tool.Icon,
-            color: tool.tone === 'quran' ? theme.iconPrimary : theme.accent,
-            onPress: onPress ?? (() => onNavigate(tool.screen as any, tool.params)),
-            notALink: !!onPress,
-        };
-    };
+    const { tile, submenuTile } = useToolTile(onNavigate);
 
     const sections: { title: string; items: MenuTile[] }[] = [
 
@@ -91,22 +82,15 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                 ...(hasSpeech ? [{ ...tile('verse-finder'), featured: true }] : []),
                 // Topic search and verse finding by voice sit in Search; without speech it opens the classic search directly
                 tile('search'),
-                tile('random-verse'),
-                ...(hasSpeech ? [tile('memorization')] : []),
                 tile('quran-page'),
-                tile('meal-reader'),
-                tile('tafsir'),
-                tile('hatim'),
-                // Verses being memorized or read after each prayer
-                tile('my-verses'),
-                // Saved verses and their notes
-                tile('bookmarks'),
+                submenuTile('reading'),
+                submenuTile('memorizing'),
             ],
         },
         {
             // Prayer and its times, and the pilgrimage
             title: t('mainScreen.sections.worship'),
-            items: [tile('prayer-times'), tile('qibla'), tile('sadirvan'), tile('mosque-reviews'), tile('kaza'), tile('hijri-calendar'), tile('umrah'), tile('zakat')],
+            items: [tile('prayer-times'), tile('qibla'), tile('hijri-calendar'), tile('umrah'), submenuTile('mosques'), submenuTile('dues')],
         },
         {
             title: t('mainScreen.sections.duaZikir'),
@@ -115,7 +99,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
         {
             // Reading and watching to learn
             title: t('mainScreen.sections.learn'),
-            items: [tile('siyer'), tile('talks'), tile('hutbe', () => openHutbe(() => onNavigate('Hutbe'), t))],
+            items: [submenuTile('learn')],
         },
         {
             title: t('mainScreen.sections.app'),
@@ -137,6 +121,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                 title={t('mainScreen.appTitle')}
                 subtitle={t('mainScreen.appSubtitle')}
                 large
+                extraControls={<HeaderIconButton icon={LayoutGrid} accessibilityLabel={t('mainScreen.customize')} onPress={() => setHomeCardsOpen(true)} />}
             />
 
             {/* Main Content */}
@@ -266,6 +251,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                 </View>
             </ScrollView>
             <ShortcutsSheet visible={shortcutsSheetOpen} onClose={() => setShortcutsSheetOpen(false)} />
+            <HomeCardsSheet visible={homeCardsOpen} onClose={() => setHomeCardsOpen(false)} />
         </SafeAreaView>
     );
 };
