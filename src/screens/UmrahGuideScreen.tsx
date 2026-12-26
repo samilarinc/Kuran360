@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Platform, useWindowDimensions } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Platform, Linking, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronRight, ChevronUp, Navigation } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
+import { ChecklistLink } from '@/components/ChecklistSection';
 import { UmrahDuaText } from '@/components/UmrahDuaText';
 import { UMRAH_DUAS, type UmrahDua } from '@/data/umrahDuas';
-import { UMRAH_SCHOOLS, UMRAH_STEPS, UMRAH_TOPICS, UmrahGuidePoint, UmrahSchool, pointText } from '@/data/umrahGuide';
+import { UMRAH_PLACES, UMRAH_SCHOOLS, UMRAH_STEPS, UMRAH_TOPICS, UmrahGuidePoint, UmrahSchool, pointText } from '@/data/umrahGuide';
+import { directionsUrl } from '@/services/places';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { FONT_SIZES, LINE_HEIGHTS, RADIUS, SPACING, Theme, TOUCH } from '@/theme';
 
@@ -107,6 +109,15 @@ export const UmrahGuideScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                         <View style={common.flex1}>
                             {point.title ? <Text style={[common.textStrong, styles.line]}>{point.title}</Text> : null}
                             <Text style={[common.text, styles.line]}>{pointText(point, school)}</Text>
+                            {point.place && (
+                                <View style={styles.placeLink}>
+                                    <ChecklistLink
+                                        label={t('mosqueReviews.directions')}
+                                        icon={<Navigation size={16} color={theme.iconPrimary} />}
+                                        onPress={() => Linking.openURL(directionsUrl(UMRAH_PLACES[point.place!]))}
+                                    />
+                                </View>
+                            )}
                         </View>
                     </View>
                 ))}
@@ -439,6 +450,11 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     },
     line: {
         lineHeight: LINE_HEIGHTS.medium,
+    },
+    // The link's own padding is taken back so that its icon lines up with the text above
+    placeLink: {
+        flexDirection: 'row',
+        marginLeft: -SPACING.sm,
     },
     counter: {
         flexDirection: 'row',

@@ -70,5 +70,9 @@ export const buildBookingUrl = (city: HolyCity, checkin: Date, checkout: Date): 
 
 export const HARAMAIN_TRAIN_URL = 'https://sar.hhr.sa/home#/';
 export const SAUDI_EVISA_URL = 'https://visa.visitsaudi.com/';
+export const RIDE_APPS = [
+    { name: 'Uber', play: 'https://play.google.com/store/apps/details?id=com.ubercab', appStore: 'https://apps.apple.com/app/id368677368' },
+    { name: 'Careem', play: 'https://play.google.com/store/apps/details?id=com.careem.acma', appStore: 'https://apps.apple.com/app/id592978487' },
+];
 export const NUSUK_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.moh.nusukapp&hl=tr';
 export const NUSUK_APP_STORE_URL = 'https://apps.apple.com/tr/app/nusuk-%D9%86%D8%B3%D9%83/id6469515422?l=tr';

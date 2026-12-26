@@ -557,7 +557,7 @@
       "hanafi": "Hanefî",
       "shafii": "Şâfiî"
     },
-    "source": "Kaynak: Din İşleri Yüksek Kurulu, Hac ve Umre ile İlgili Fetvalar (2025). Ceza gerektiren bir durumda kafile görevlinize veya Alo 190 Fetva Hattı'na danışın.",
+    "source": "Kaynak: Din İşleri Yüksek Kurulu, Hac ve Umre ile İlgili Fetvalar (2025); Diyanet İşleri Başkanlığı, Hac İlmihali (2007). Ceza gerektiren bir durumda kafile görevlinize veya Alo 190 Fetva Hattı'na danışın.",
     "steps": {
       "prepare": {
         "title": "Yola Çıkmadan",
@@ -860,6 +860,26 @@
           }
         ]
       },
+      "ihramPlaces": {
+        "title": "İhrama Girilecek Mescitler",
+        "points": [
+          {
+            "title": "Ten'îm, Hz. Âişe Mescidi",
+            "text": "Mekke'deyken yeni bir umre için en bilinen ve daha faziletli sayılan yer. Medine yönünde, Kâbe'ye en yakın Harem sınırı, yaklaşık 8 km.",
+            "place": "tanim"
+          },
+          {
+            "title": "Ci'râne Mescidi",
+            "text": "Mekke'deyken yeni umre için ihrama girebileceğiniz bir başka yer. Tâif yönünde, Harem sınırının en uzak noktalarından.",
+            "place": "jiranah"
+          },
+          {
+            "title": "Zülhuleyfe Mescidi",
+            "text": "Medine'den umreye gidenlerin mikatı. Mekke'ye geçmeden burada ihrama girin.",
+            "place": "dhulhulayfah"
+          }
+        ]
+      },
       "after": {
         "title": "Umreden Sonra Mekke'de",
         "points": [
@@ -875,6 +895,10 @@
             "title": "Namazları kısaltmak",
             "hanafi": "On beş günden az kalacaksanız dört rekâtlı farzları iki kılarsınız. İmama uyunca tam kılarsınız.",
             "shafii": "Giriş ve çıkış günleri hariç dört günden az kalacaksanız seferîsiniz. İmama uyunca tam kılarsınız."
+          },
+          {
+            "title": "Mekke'den ayrılırken",
+            "text": "Veda tavafı haccın vaciplerindendir, umrenin gerekleri arasında sayılmaz. İsterseniz ayrılmadan önce nafile bir tavaf yapabilirsiniz. Bunun için ihram gerekmez."
           }
         ]
       },
@@ -919,6 +943,7 @@
       "ihramReady": "İhram",
       "clothesReady": "Kıyafetler",
       "nusukReady": "Nusuk Uygulaması",
+      "rideAppsReady": "Taksi Uygulamaları",
       "phoneSimReady": "SIM Kart",
       "duaShareReady": "Arkadaşların Dua İstekleri",
       "currencyReady": "Nakit Riyal",
@@ -2253,7 +2278,9 @@
           "Şadırvan Bul'da yakın sayılacak mesafeyi kendin seçebilirsin",
           "Şadırvan Bul'da artık bütün şadırvanlar görünüyor, konum izni vermeden de bakabilirsin",
           "Şadırvanları arayabilir, sıcak su, kadınlar bölümü, kapalı alan, havlu ve puana göre süzebilirsin",
-          "Cami Değerlendir konum bulunamayınca artık sonsuza kadar beklemiyor"
+          "Cami Değerlendir konum bulunamayınca artık sonsuza kadar beklemiyor",
+          "Adım Adım Umre'de ihrama girilecek mescitler, yol tarifiyle birlikte",
+          "Umre hazırlık listesine Uber ve Careem indirme bağlantıları eklendi"
         ]
       },
       {

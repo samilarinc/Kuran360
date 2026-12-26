@@ -15,7 +15,7 @@ import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { CityOption } from '@/components/CityPickerModal';
 import {
     HolyCity, UmrahTripData, buildSkyscannerUrl, buildBookingUrl,
-    HARAMAIN_TRAIN_URL, SAUDI_EVISA_URL, NUSUK_PLAY_URL, NUSUK_APP_STORE_URL,
+    HARAMAIN_TRAIN_URL, SAUDI_EVISA_URL, NUSUK_PLAY_URL, NUSUK_APP_STORE_URL, RIDE_APPS,
     fromIsoDate, toIsoDate,
 } from '@/utils/umrahTrip';
 import type { FlightTrip } from '@/utils/flightDays';
@@ -35,7 +35,7 @@ const CHECKLIST_GROUPS: ChecklistGroup[] = [
     {
         key: 'phoneMoney',
         Icon: Smartphone,
-        itemKeys: ['phoneSimReady', 'roamingChecked', 'mapsDownloaded', 'powerBankReady', 'currencyReady', 'dovizEkstreReady'],
+        itemKeys: ['phoneSimReady', 'roamingChecked', 'mapsDownloaded', 'rideAppsReady', 'powerBankReady', 'currencyReady', 'dovizEkstreReady'],
     },
     {
         key: 'bag',
@@ -209,6 +209,16 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
                         onPress={() => navigation.navigate('UmrahGuide')}
                     />
                 );
+            case 'rideAppsReady': {
+                const apple = Platform.OS === 'ios' || (Platform.OS === 'web' && /iPhone|iPad|Macintosh/.test(navigator.userAgent));
+                return (
+                    <>
+                        {RIDE_APPS.map(({ name, play, appStore }) => (
+                            <ChecklistLink key={name} label={name} icon={linkIcon} onPress={() => openLink(apple ? appStore : play, name)} />
+                        ))}
+                    </>
+                );
+            }
             case 'nusukReady': {
                 const play = (
                     <ChecklistLink

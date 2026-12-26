@@ -561,7 +561,7 @@
       "hanafi": "Hanafi",
       "shafii": "Shafi'i"
     },
-    "source": "Source: Türkiye's High Board of Religious Affairs, Fatwas on Hajj and Umrah (2025, in Turkish). If something calls for a penalty, ask your group's guide or a scholar.",
+    "source": "Source: Türkiye's High Board of Religious Affairs, Fatwas on Hajj and Umrah (2025), and the Presidency of Religious Affairs, Hajj Manual (2007), both in Turkish. If something calls for a penalty, ask your group's guide or a scholar.",
     "steps": {
       "prepare": {
         "title": "Before You Leave",
@@ -864,6 +864,26 @@
           }
         ]
       },
+      "ihramPlaces": {
+        "title": "Mosques for Entering Ihram",
+        "points": [
+          {
+            "title": "Tan'im, Mosque of Aisha",
+            "text": "The best known place to enter ihram for another umrah while you are in Mecca, also held to be more virtuous. On the Medina side, the Haram boundary closest to the Kaaba, about 8 km away.",
+            "place": "tanim"
+          },
+          {
+            "title": "Ji'ranah Mosque",
+            "text": "Another place to enter ihram for a new umrah while you are in Mecca. On the Taif side, one of the farthest points of the Haram boundary.",
+            "place": "jiranah"
+          },
+          {
+            "title": "Dhul-Hulayfah Mosque",
+            "text": "The miqat for those going to umrah from Medina. Enter ihram here before you travel on to Mecca.",
+            "place": "dhulhulayfah"
+          }
+        ]
+      },
       "after": {
         "title": "In Mecca After the Umrah",
         "points": [
@@ -879,6 +899,10 @@
             "title": "Shortening prayers",
             "hanafi": "If you stay less than fifteen days, you pray the four-rakat fard prayers as two. Behind an imam you pray them in full.",
             "shafii": "If you stay less than four days, not counting the days you arrive and leave, you are a traveller. Behind an imam you pray in full."
+          },
+          {
+            "title": "When leaving Makkah",
+            "text": "The farewell tawaf is one of the wajib acts of hajj and isn't counted among the requirements of umrah. If you like, you can do a voluntary tawaf before you leave. You don't need ihram for it."
           }
         ]
       },
@@ -923,6 +947,7 @@
       "ihramReady": "Ihram",
       "clothesReady": "Clothes",
       "nusukReady": "Nusuk App",
+      "rideAppsReady": "Taxi Apps",
       "phoneSimReady": "SIM Card",
       "duaShareReady": "Friends' Dua Requests",
       "currencyReady": "Riyals in Cash",
@@ -2257,7 +2282,9 @@
           "You can choose how far counts as nearby in the ablution fountain finder",
           "The ablution fountain finder now shows every fountain, even without the location permission",
           "You can search fountains and filter them by hot water, women's section, indoor, towels and rating",
-          "Rate Mosques no longer waits forever when your location can't be found"
+          "Rate Mosques no longer waits forever when your location can't be found",
+          "Umrah Step by Step lists the mosques for entering ihram, with directions",
+          "The umrah checklist has download links for Uber and Careem"
         ]
       },
       {
