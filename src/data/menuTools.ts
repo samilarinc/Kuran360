@@ -83,6 +83,31 @@ export type MenuToolId = string;
 /** The tools this device can open, in the menus' order */
 export const AVAILABLE_TOOLS: MenuToolId[] = Object.keys(MENU_TOOLS).filter(id => HAS_SPEECH || !MENU_TOOLS[id].speech);
 
+/** The tools by subject, as the shortcuts sheet lists them; the My Verses passages join their group there */
+export const TOOL_GROUPS: { id: string; titleKey: string; tools: MenuToolId[] }[] = [
+    {
+        id: 'quran',
+        titleKey: 'mainScreen.sections.quran',
+        tools: [
+            'verse-finder', 'random-verse', 'search', 'classic-search', 'topic-search', 'memorization', 'quran-page', 'meal-reader', 'tafsir',
+            'hatim', 'bookmarks',
+        ],
+    },
+    { id: 'my-verses', titleKey: 'myVerses.title', tools: ['my-verses'] },
+    {
+        id: 'worship',
+        titleKey: 'mainScreen.sections.worship',
+        tools: ['prayer-times', 'qibla', 'sadirvan', 'mosque-reviews', 'kaza', 'hijri-calendar', 'three-months', 'zakat'],
+    },
+    { id: 'umrah', titleKey: 'mainScreen.menu.umrah', tools: ['umrah', 'umrah-guide', 'umrah-checklist', 'umrah-progress', 'umrah-duas'] },
+    {
+        id: 'duaZikir',
+        titleKey: 'mainScreen.sections.duaZikir',
+        tools: ['zikirmatik', 'esmaul-husna', 'duas', 'quran-duas', 'dua-list', ...DUAS.map(dua => duaToolId(dua.id))],
+    },
+    { id: 'learn', titleKey: 'mainScreen.sections.learn', tools: ['siyer', 'talks', 'hutbe'] },
+];
+
 /** Shortcut id of a My Verses passage; not in MENU_TOOLS, as any range can be one */
 export const passageToolId = ({ surah, from, to }: VerseRange): MenuToolId => `verses-${surah}-${from}-${to}`;
 

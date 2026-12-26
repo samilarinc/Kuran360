@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp, EyeOff, Minus, Plus } from 'lucide-react-native';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
-import { AVAILABLE_TOOLS, MenuToolId, passageToolId } from '@/data/menuTools';
+import { isAvailableTool, MenuToolId, passageToolId, TOOL_GROUPS } from '@/data/menuTools';
 import { MY_VERSES_PRESETS } from '@/data/myVersesPresets';
 import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
 import { useShortcutTool } from '@/hooks/useShortcutTools';
@@ -18,7 +18,7 @@ interface ShortcutsSheetProps {
     onClose: () => void;
 }
 
-/** Choose and order the main menu's shortcuts: the pinned ones with up/down/remove, then every other tool to add */
+/** Choose and order the main menu's shortcuts: the pinned ones with up/down/remove, then the other tools to add, in groups that open one at a time */
 export const ShortcutsSheet: React.FC<ShortcutsSheetProps> = ({ visible, onClose }) => {
     const { theme, common } = useTheme();
     const { t } = useTranslation();
@@ -27,12 +27,19 @@ export const ShortcutsSheet: React.FC<ShortcutsSheetProps> = ({ visible, onClose
     const { pinned, isFull, toggle, move, setHidden } = useMenuShortcuts();
     const shortcutTool = useShortcutTool();
     const own = useMyVerses();
-    // The user's own passages sit under My Verses, the ready ones after all the tools
-    const all = [...new Set([
-        ...AVAILABLE_TOOLS.flatMap(id => (id === 'my-verses' ? [id, ...own.map(passageToolId)] : [id])),
-        ...MY_VERSES_PRESETS.map(passageToolId),
-    ])];
-    const others = all.filter(id => !pinned.includes(id));
+    const [openGroup, setOpenGroup] = useState<string | null>(null);
+    const groups = TOOL_GROUPS
+        .map(group => {
+            const passages = group.id === 'my-verses' ? [...own, ...MY_VERSES_PRESETS].map(passageToolId) : [];
+            const tools = [...new Set([...group.tools, ...passages])];
+            return { ...group, tools: tools.filter(id => isAvailableTool(id) && !pinned.includes(id)) };
+        })
+        .filter(group => group.tools.length > 0);
+
+    const close = () => {
+        setOpenGroup(null);
+        onClose();
+    };
 
     const renderRow = (id: MenuToolId, index: number, isPinnedRow: boolean) => {
         const tool = shortcutTool(id);
@@ -79,14 +86,14 @@ export const ShortcutsSheet: React.FC<ShortcutsSheetProps> = ({ visible, onClose
     };
 
     return (
-        <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+        <Modal visible={visible} animationType="slide" transparent onRequestClose={close}>
             <View style={common.sheetOverlay}>
-                <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('shortcuts.close')} />
+                <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel={t('shortcuts.close')} />
                 <View style={[common.sheetContainer, { paddingBottom: SPACING.lg + insets.bottom }]}>
                     <View style={common.sheetHandle} />
                     <View style={common.pickerHeader}>
                         <Text style={common.pickerHeaderTitle}>{t('shortcuts.editTitle')}</Text>
-                        <TouchableOpacity onPress={onClose} style={common.pickerCloseButton} accessibilityLabel={t('shortcuts.close')}>
+                        <TouchableOpacity onPress={close} style={common.pickerCloseButton} accessibilityLabel={t('shortcuts.close')}>
                             <Text style={common.pickerCloseButtonText}>✕</Text>
                         </TouchableOpacity>
                     </View>
@@ -99,12 +106,31 @@ export const ShortcutsSheet: React.FC<ShortcutsSheetProps> = ({ visible, onClose
                         </View>
                         <Text style={common.groupLabel}>{t('shortcuts.addTitle')}</Text>
                         <View style={common.groupCard}>
-                            {others.map((id, index) => renderRow(id, index, false))}
+                            {groups.map((group, index) => {
+                                const open = group.id === openGroup;
+                                const Chevron = open ? ChevronUp : ChevronDown;
+                                return (
+                                    <View key={group.id} style={index > 0 && styles.rowDivider}>
+                                        <TouchableOpacity
+                                            style={styles.groupRow}
+                                            onPress={() => setOpenGroup(open ? null : group.id)}
+                                            activeOpacity={0.6}
+                                            accessibilityRole="button"
+                                            accessibilityState={{ expanded: open }}
+                                        >
+                                            <Text style={[styles.title, styles.groupTitle]}>{t(group.titleKey)}</Text>
+                                            <Text style={common.smallText}>{group.tools.length}</Text>
+                                            <Chevron size={20} color={theme.iconPrimary} />
+                                        </TouchableOpacity>
+                                        {open && group.tools.map(id => renderRow(id, 1, false))}
+                                    </View>
+                                );
+                            })}
                         </View>
                         {/* Comes back from Settings, or by pinning a tool from a menu */}
                         <TouchableOpacity
                             style={styles.hide}
-                            onPress={() => { setHidden(true); onClose(); }}
+                            onPress={() => { setHidden(true); close(); }}
                             accessibilityRole="button"
                         >
                             <EyeOff size={16} color={theme.textSecondary} />
@@ -129,6 +155,18 @@ const createStyles = (theme: Theme, _common: CommonStyles) => StyleSheet.create(
         paddingLeft: SPACING.md,
         paddingRight: SPACING.xs,
     },
+    groupRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: SPACING.sm,
+        minHeight: 52,
+        // The chevron lines up with the rows' plus signs
+        paddingLeft: SPACING.md,
+        paddingRight: SPACING.xs + 10,
+    },
+    groupTitle: {
+        fontWeight: '600',
+    },
     rowDivider: {
         borderTopWidth: StyleSheet.hairlineWidth,
         borderTopColor: theme.border,
@@ -143,6 +181,8 @@ const createStyles = (theme: Theme, _common: CommonStyles) => StyleSheet.create(
     title: {
         flex: 1,
         fontSize: FONT_SIZES.medium,
+        // Room for the marks on Â and İ, which a one-line text cuts off
+        lineHeight: 26,
         color: theme.text,
     },
     iconButton: {

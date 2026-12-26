@@ -3,7 +3,7 @@ jest.mock('react-native', () => ({ Platform: { OS: 'web' } }));
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }));
 jest.mock('../../modules/quran-speech', () => ({ QuranSpeech: null }));
 
-import { AVAILABLE_TOOLS, parsePassageToolId, passageToolId } from '@/data/menuTools';
+import { AVAILABLE_TOOLS, TOOL_GROUPS, parsePassageToolId, passageToolId } from '@/data/menuTools';
 import { AUTO_SHORTCUTS, MAX_SHORTCUTS, autoShortcuts, cleanPinned, movePinned, togglePinned } from '@/services/menuShortcuts';
 
 describe('menu shortcuts', () => {
@@ -12,6 +12,10 @@ describe('menu shortcuts', () => {
         expect(auto).toHaveLength(AUTO_SHORTCUTS);
         expect(auto).toEqual(['tafsir', 'duas', 'zikirmatik', 'talks']);
         expect(autoShortcuts({ hatim: 1 }, AVAILABLE_TOOLS)).toEqual([]);
+    });
+
+    it('lists every tool in exactly one group of the sheet', () => {
+        expect(TOOL_GROUPS.flatMap(group => group.tools).sort()).toEqual([...AVAILABLE_TOOLS].sort());
     });
 
     it('drops unknown and repeated pins', () => {

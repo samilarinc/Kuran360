@@ -71,6 +71,25 @@ test('my verses: read a ready passage, add, name and remove one of my own', asyn
     await page.goto('/');
     await expect(shown('Kısayollarım')).toBeVisible();
     await page.screenshot({ path: test.info().outputPath('shortcut.png') });
+
+    // The sheet lists the tools in groups that open one at a time
+    const add = page.getByLabel('Âmenerrasûlü: Kısayollara ekle');
+    await shown('Düzenle').click();
+    await expect(page.getByRole('button', { name: /^Öğren/ })).toBeVisible();
+    await expect(add).toHaveCount(0);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: test.info().outputPath('sheet-closed.png') });
+    await page.getByRole('button', { name: /^Ezberlerim ?\d+/ }).click();
+    await add.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: test.info().outputPath('sheet-open.png') });
+    await add.click();
+    await page.getByLabel('Âmenerrasûlü yukarı').click();
+    await page.getByLabel('Âmenerrasûlü: Kısayollardan çıkar').click();
+    await expect(add).toHaveCount(1);
+    await page.getByRole('button', { name: /^Öğren/ }).click();
+    await expect(page.getByLabel(/^Siyer.*: Kısayollara ekle$/)).toBeVisible();
+    await expect(add).toHaveCount(0);
+    await page.getByLabel('Kapat', { exact: true }).last().click();
     await shown('Akşam Namazı').click();
     await expect(page).toHaveURL(/\/my-verses\/108\/1-3$/);
     await shown('Kısayollardan Çıkar').click();
