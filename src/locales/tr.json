@@ -2453,6 +2453,13 @@
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
       {
+        "date": "28 Aralık 2026",
+        "bullets": [
+          "Adı “İsimsiz Kullanıcı” kalan hesaplar, girişten gelen adı artık kendiliğinden alıyor",
+          "Adını değiştirince kurduğun hatimlerde de hemen değişiyor"
+        ]
+      },
+      {
         "date": "26 Aralık 2026",
         "bullets": [
           "Adım Adım Umre: ihramdan tıraşa kadar umrenin her adımı, okunacak dualar ve Hanefî ile Şâfiî farkları tek sayfada",

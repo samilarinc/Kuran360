@@ -26,7 +26,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
     const { width } = useWindowDimensions();
     const { hatimId } = route.params;
     const { t, i18n } = useTranslation();
-    const { user } = useAuth();
+    const { user, userProfile } = useAuth();
     const [hatim, setHatim] = useState<Hatim | null>(null);
     const [loading, setLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState<number | null>(null);
@@ -76,13 +76,16 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
     }, [hatimId, t]);
 
     useEffect(() => {
-        void fetchHatim().then(() => {
-            if (user && hatimId) {
-                HatimService.syncUserName(hatimId, user.uid, user.displayName || t('profileScreen.defaultUserName'))
-                    .catch(error => console.warn('Could not sync name on hatim:', error));
-            }
-        });
-    }, [fetchHatim, hatimId, user, t]);
+        void fetchHatim();
+    }, [fetchHatim]);
+
+    // Waits for the profile: the name in the sign-in may be an older one
+    const profileName = userProfile?.displayName;
+    useEffect(() => {
+        if (!user || !hatimId || !profileName) return;
+        HatimService.syncUserName(hatimId, user.uid, profileName)
+            .catch(error => console.warn('Could not sync name on hatim:', error));
+    }, [hatimId, user, profileName]);
 
     const calculateTimeLeft = useCallback(() => {
         if (!hatim?.deadline) return;
@@ -149,7 +152,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
         try {
             setActionLoading(selectedPart.partNumber);
             await flushPendingSave();
-            await HatimService.claimPart(hatimId, selectedPart.partNumber, user.uid, user.displayName || t('profileScreen.defaultUserName'));
+            await HatimService.claimPart(hatimId, selectedPart.partNumber, user.uid, userProfile?.displayName || user.displayName || t('profileScreen.defaultUserName'));
             setPartModalVisible(false);
             await fetchHatim();
         } catch (error) {
@@ -413,7 +416,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
                     numberFontSize={numberFontSize}
                     claimantFontSize={claimantFontSize}
                     currentUserId={user?.uid}
-                    currentUserDisplayName={user?.displayName}
+                    currentUserDisplayName={userProfile?.displayName || user?.displayName}
                     actionLoading={actionLoading}
                     onPartPress={handlePartPress}
                 />
@@ -424,7 +427,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
                 hatim={hatim}
                 part={selectedPart}
                 currentUserId={user?.uid}
-                currentUserDisplayName={user?.displayName}
+                currentUserDisplayName={userProfile?.displayName || user?.displayName}
                 actionLoading={actionLoading}
                 localPages={localPages}
                 onClose={closePartModal}

@@ -29,7 +29,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
     const { theme, common } = useTheme();
     const { t, i18n } = useTranslation();
     const styles = useThemedStyles(createStyles);
-    const { user } = useAuth();
+    const { user, userProfile } = useAuth();
     const [hatims, setHatims] = useState<Hatim[]>([]);
     const [loading, setLoading] = useState(true);
     const [modalVisible, setModalVisible] = useState(false);
@@ -68,7 +68,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
         try {
             setCreating(true);
             const deadline = hasDeadline && newDeadline ? newDeadline.getTime() : undefined;
-            await HatimService.createHatim(newTitle, newDesc, user.uid, user.displayName || t('profileScreen.defaultUserName'), deadline, isPrivate);
+            await HatimService.createHatim(newTitle, newDesc, user.uid, userProfile?.displayName || user.displayName || t('profileScreen.defaultUserName'), deadline, isPrivate);
             setNewTitle('');
             setNewDesc('');
             setNewDeadline(null);

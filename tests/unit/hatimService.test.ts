@@ -150,6 +150,19 @@ describe('a new user name', () => {
         expect(fs.writes).toHaveLength(before + 2);
     });
 
+    it('renames every hatim the user created and no one else\'s', async () => {
+        const { HatimService, id, stored } = await make();
+        const second = await HatimService.createHatim('Second', '', 'owner', 'Owner');
+        const other = await HatimService.createHatim('Other', '', 'a', 'A');
+        await HatimService.claimPart(other, 1, 'owner', 'Owner');
+        await HatimService.syncCreatorName('owner', 'Renamed');
+        expect(stored().creatorName).toBe('Renamed');
+        expect((await HatimService.getHatimById(id))?.creatorName).toBe('Renamed');
+        expect((await HatimService.getHatimById(second))?.creatorName).toBe('Renamed');
+        expect((await HatimService.getHatimById(other))?.creatorName).toBe('A');
+        expect((await HatimService.getHatimById(other))?.parts[0].claimedByName).toBe('Owner');
+    });
+
     it('is no error for a hatim deleted meanwhile, but is one offline', async () => {
         const { HatimService, id, fs } = await make();
         await expect(HatimService.syncUserName('nothing', 'owner', 'X')).resolves.toBeUndefined();

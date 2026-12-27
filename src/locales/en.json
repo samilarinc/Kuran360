@@ -2457,6 +2457,13 @@
     "updatesSectionTitle": "Release Notes",
     "updates": [
       {
+        "date": "December 28, 2026",
+        "bullets": [
+          "Accounts left as an unnamed user now pick up the name from their sign-in",
+          "When you change your name, it also changes right away on the hatims you created"
+        ]
+      },
+      {
         "date": "December 26, 2026",
         "bullets": [
           "Umrah Step by Step: every step from ihram to the haircut, the duas to read and the Hanafi and Shafi'i differences on one page",

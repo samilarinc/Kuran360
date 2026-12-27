@@ -199,6 +199,16 @@ export const HatimService = {
         if (left) await HatimService.syncUserName(hatimId, userId, newName);
     },
 
+    /** Puts a new name on every hatim the user created; parts taken in others' hatims follow when those are opened */
+    async syncCreatorName(userId: string, newName: string): Promise<void> {
+        const own = await getDocs(query(collection(db, HATIMS_COLLECTION), where('creatorId', '==', userId)));
+        const results = await Promise.allSettled(own.docs
+            .filter(item => toHatim(item.id, item.data()))
+            .map(item => HatimService.syncUserName(item.id, userId, newName)));
+        const failed = results.find(result => result.status === 'rejected');
+        if (failed) throw failed.reason;
+    },
+
     async updateHatim(hatimId: string, updates: { title?: string; description?: string; deadline?: number | null; isPrivate?: boolean; isLocked?: boolean }): Promise<void> {
         const docRef = doc(db, HATIMS_COLLECTION, hatimId);
         await updateDoc(docRef, updates);

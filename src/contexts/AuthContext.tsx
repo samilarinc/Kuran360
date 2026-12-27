@@ -26,6 +26,7 @@ import { doc, getDoc, setDeletingAccount, setDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
 import { isAdminUid } from '@/constants/admin';
 import { claimDevice, flushBeforeSignOut, noteSignOutWipe } from '@/services/deviceAccount';
+import { HatimService } from '@/services/HatimService';
 import { flushActivityLog } from '@/services/activityLog';
 import { pushNewerTalks } from '@/services/talks';
 import { exitViewAs, getViewAsTarget, restartApp, ViewAsTarget } from '@/services/viewAsMode';
@@ -67,6 +68,12 @@ const pushTalksAndActivity = (uid: string): Promise<boolean> => Promise.race([
     new Promise<boolean>(resolve => setTimeout(() => resolve(false), 4000)),
 ]);
 
+const UNNAMED_USER = 'İsimsiz Kullanıcı';
+
+// A provider linked later (Google after Apple) brings its name only in providerData
+const nameFromSignIn = (user: User): string =>
+    user.displayName || user.providerData.find(p => p.displayName)?.displayName || '';
+
 const fetchOrCreateUserProfile = async (user: User): Promise<UserProfile> => {
     try {
         const profileRef = doc(db, 'users', user.uid, 'profile', 'info');
@@ -75,6 +82,14 @@ const fetchOrCreateUserProfile = async (user: User): Promise<UserProfile> => {
         if (profileDoc.exists()) {
             const profile = profileDoc.data() as UserProfile;
             const publicProfileRef = doc(db, 'users', user.uid, 'profile', 'public');
+            // The profile was saved before the account had a name
+            const name = nameFromSignIn(user);
+            if ((!profile.displayName || profile.displayName === UNNAMED_USER) && name && name !== UNNAMED_USER) {
+                const named = { displayName: name, updatedAt: Date.now() };
+                await setDoc(profileRef, named, { merge: true });
+                await setDoc(publicProfileRef, { displayName: name }, { merge: true });
+                return { ...profile, ...named };
+            }
             const publicProfileDoc = await getDoc(publicProfileRef);
             if (!publicProfileDoc.exists()) {
                 await setDoc(publicProfileRef, { displayName: profile.displayName });
@@ -83,7 +98,7 @@ const fetchOrCreateUserProfile = async (user: User): Promise<UserProfile> => {
         }
 
         const initialProfile: UserProfile = {
-            displayName: user.displayName || 'İsimsiz Kullanıcı',
+            displayName: nameFromSignIn(user) || UNNAMED_USER,
             email: user.email || '',
             ...(user.photoURL ? { photoURL: user.photoURL } : {}),
             updatedAt: Date.now()
@@ -95,7 +110,7 @@ const fetchOrCreateUserProfile = async (user: User): Promise<UserProfile> => {
     } catch (error) {
         console.error('Error loading user profile:', error);
         return {
-            displayName: user.displayName || 'İsimsiz Kullanıcı',
+            displayName: nameFromSignIn(user) || UNNAMED_USER,
             email: user.email || '',
             ...(user.photoURL ? { photoURL: user.photoURL } : {}),
             updatedAt: Date.now()
@@ -216,6 +231,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             await setDoc(profileRef, updatedProfile, { merge: true });
             const publicProfileRef = doc(db, 'users', user.uid, 'profile', 'public');
             await setDoc(publicProfileRef, { displayName: newDisplayName }, { merge: true });
+            // Not awaited: the name is saved either way, and a hatim left behind is renamed when it is opened
+            void HatimService.syncCreatorName(user.uid, newDisplayName)
+                .catch(error => console.warn('Could not sync name on hatims:', error));
             await user.reload();
             return updatedProfile;
         },
