@@ -3708,8 +3708,8 @@
   },
   "desktopTray": {
     "prayerTimes": "Namaz Vakitleri",
-    "prayerMinutes": "{{prayer}} {{time}}, {{minutes}} dk kaldı",
-    "prayerHours": "{{prayer}} {{time}}, {{hours}} sa {{minutes}} dk kaldı",
+    "prayerMinutes": "{{prayer}} {{time}} ({{place}}), {{minutes}} dk kaldı",
+    "prayerHours": "{{prayer}} {{time}} ({{place}}), {{hours}} sa {{minutes}} dk kaldı",
     "read": "Kaldığın Yer: {{place}}",
     "pause": "Duraklat",
     "resume": "Devam Et"

@@ -3,7 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 // src/services/desktopSignIn.ts
 contextBridge.exposeInMainWorld('kuran360Desktop', {
     signIn: () => ipcRenderer.invoke('sign-in'),
-    setTray: (items) => ipcRenderer.send('tray', items),
+    setTray: (items, language) => ipcRenderer.send('tray', items, language),
     onTray: (listener) => {
         const listen = (event, id) => listener(id);
         ipcRenderer.on('tray', listen);

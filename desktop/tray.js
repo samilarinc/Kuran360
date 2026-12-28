@@ -33,7 +33,8 @@ const readItems = (items) => (Array.isArray(items) ? items : []).slice(0, 8)
     .map(({ id, label, opens }) => ({ id, label: label.slice(0, 80).replaceAll('&', '&&'), opens: opens === true }));
 
 /** Closing the window only hides it, so a recitation goes on; the tray icon or starting the app again brings it back */
-const keepInTray = (window, turkish, isOwnFrame) => {
+const keepInTray = (window, systemTurkish, isOwnFrame) => {
+    let turkish = systemTurkish;
     try {
         tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 32, height: 32, quality: 'best' }));
     } catch (error) {
@@ -64,9 +65,11 @@ const keepInTray = (window, turkish, isOwnFrame) => {
     tray.setToolTip('Kuran360');
     tray.on('click', () => show(window));
 
-    ipcMain.on('tray', ({ senderFrame }, sent) => {
+    ipcMain.on('tray', ({ senderFrame }, sent, language) => {
         if (!isOwnFrame(senderFrame)) return;
         items = readItems(sent);
+        // The language picked in the app, which can differ from the computer's
+        if (typeof language === 'string') turkish = language.startsWith('tr');
         build();
     });
     // Another page load: nothing answers the old items until the site is up again

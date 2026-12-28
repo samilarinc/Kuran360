@@ -20,7 +20,7 @@ export interface DesktopTrayItem {
 interface DesktopBridge {
     /** Null when the sign-in was given up or timed out */
     signIn: () => Promise<{ idToken: string; accessToken: string } | null>;
-    setTray?: (items: DesktopTrayItem[]) => void;
+    setTray?: (items: DesktopTrayItem[], language: string) => void;
     onTray?: (listener: (id: string) => void) => () => void;
 }
 

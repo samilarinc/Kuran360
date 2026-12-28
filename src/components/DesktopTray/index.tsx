@@ -6,7 +6,7 @@ import { useSettings } from '@/contexts/SettingsContext';
 import { useUserData } from '@/contexts/UserDataContext';
 import { useToday } from '@/hooks/useToday';
 import { desktopBridge, DesktopTrayItem } from '@/services/desktopSignIn';
-import { fetchPrayerTimes, findPrayerLocation, getPrayerStatus, PRAYER_KEYS } from '@/services/prayerTimes';
+import { fetchPrayerTimes, findPrayerLocation, formatLocationName, getPrayerStatus, PRAYER_KEYS } from '@/services/prayerTimes';
 import { PrayerTime } from '@/types';
 import { getSurahNameByNumber } from '@/utils/surahName';
 
@@ -17,7 +17,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /** Fills the tray menu of the desktop app (desktop/tray.js) and answers its clicks; shows nothing itself */
 export const DesktopTray: React.FC<{ onOpenPrayerTimes: () => void }> = ({ onOpenPrayerTimes }) => {
     const bridge = desktopBridge();
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { settings } = useSettings();
     const { lastRead } = useUserData();
     const { audioState, pause, resume } = useGlobalAudio();
@@ -29,8 +29,7 @@ export const DesktopTray: React.FC<{ onOpenPrayerTimes: () => void }> = ({ onOpe
 
     useEffect(() => {
         setTimes(null);
-        // Without a chosen place the times would be İstanbul's
-        if (!bridge?.setTray || !locationId) return;
+        if (!bridge?.setTray) return;
         let cancelled = false;
         fetchPrayerTimes(findPrayerLocation(locationId))
             .then(loaded => { if (!cancelled) setTimes(loaded); })
@@ -55,6 +54,7 @@ export const DesktopTray: React.FC<{ onOpenPrayerTimes: () => void }> = ({ onOpe
             label: t(minutes < 60 ? 'desktopTray.prayerMinutes' : 'desktopTray.prayerHours', {
                 prayer: t(`prayerTimesScreen.prayers.${PRAYER_KEYS[status.nextIndex]}`),
                 time: `${pad(status.nextAt.getHours())}:${pad(status.nextAt.getMinutes())}`,
+                place: formatLocationName(findPrayerLocation(locationId)),
                 hours: Math.floor(minutes / 60),
                 minutes: minutes % 60,
             }),
@@ -80,7 +80,7 @@ export const DesktopTray: React.FC<{ onOpenPrayerTimes: () => void }> = ({ onOpe
     useEffect(() => bridge?.onTray?.(id => actions.current[id]?.()), [bridge]);
 
     const sent = JSON.stringify(items);
-    useEffect(() => { bridge?.setTray?.(JSON.parse(sent)); }, [bridge, sent]);
+    useEffect(() => { bridge?.setTray?.(JSON.parse(sent), i18n.language); }, [bridge, sent, i18n.language]);
 
     return null;
 };
