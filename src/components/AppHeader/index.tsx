@@ -133,10 +133,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
             {/* Right Buttons */}
             {showControls && (
-                <View ref={guideTarget('header-controls')} collapsable={false} style={styles.rightButtons}>
-                    {useMenu ? (
-                        <HeaderMenu accessibilityLabel={t('header.menu')}>{controls}</HeaderMenu>
-                    ) : controls}
+                <View style={styles.rightButtons}>
+                    <View ref={guideTarget('header-controls')} collapsable={false} style={styles.controlRow}>
+                        {useMenu ? (
+                            <HeaderMenu accessibilityLabel={t('header.menu')}>{controls}</HeaderMenu>
+                        ) : controls}
+                    </View>
                 </View>
             )}
 
@@ -193,10 +195,13 @@ const createStyles = (theme: Theme, large: boolean, hasSubtitle: boolean, backgr
         right: SPACING.md,
         top: 0,
         bottom: 0,
+        justifyContent: 'center',
+        zIndex: 1,
+    },
+    controlRow: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: SPACING.xs,
-        zIndex: 1,
     },
     contentContainer: {
         alignItems: 'center',

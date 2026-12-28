@@ -5,7 +5,7 @@ import { AppButton } from '@/components/AppButton';
 import { CommonStyles, useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { finishGuide, getGuideTarget, GuideId, GUIDES, GuideTargetId, scrollGuide, useGuideDone, useGuideReady } from '@/services/guide';
 import { isViewAsActive } from '@/services/viewAsMode';
-import { FONT_SIZES, LINE_HEIGHTS, RADIUS, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, LINE_HEIGHTS, SPACING, Theme } from '@/theme';
 
 interface Box { x: number; y: number; width: number; height: number }
 
@@ -41,7 +41,8 @@ const Tour: React.FC<{ id: GuideId }> = ({ id }) => {
     const layer = useRef<View>(null);
     const [stops, setStops] = useState<GuideTargetId[] | null>(null);
     const [index, setIndex] = useState(0);
-    const [place, setPlace] = useState<{ hole: Box; layer: Box } | null>(null);
+    // Carries its stop, so the card's text never changes before the frame has moved
+    const [place, setPlace] = useState<{ stop: GuideTargetId; hole: Box; layer: Box } | null>(null);
     const stop = stops?.[index];
 
     useEffect(() => {
@@ -65,13 +66,15 @@ const Tour: React.FC<{ id: GuideId }> = ({ id }) => {
                 box = await measure(target);
             }
             if (cancelled) return;
+            // Whole pixels, or thin light lines show between the shades
             setPlace({
+                stop,
                 layer: area,
                 hole: {
-                    x: box.x - area.x - HOLE_PADDING,
-                    y: box.y - area.y - HOLE_PADDING,
-                    width: box.width + HOLE_PADDING * 2,
-                    height: box.height + HOLE_PADDING * 2,
+                    x: Math.round(box.x - area.x) - HOLE_PADDING,
+                    y: Math.round(box.y - area.y) - HOLE_PADDING,
+                    width: Math.round(box.width) + HOLE_PADDING * 2,
+                    height: Math.round(box.height) + HOLE_PADDING * 2,
                 },
             });
         };
@@ -90,8 +93,10 @@ const Tour: React.FC<{ id: GuideId }> = ({ id }) => {
 
     if (!stops) return null;
 
-    const last = index === stops.length - 1;
-    const next = () => (last ? finishGuide(id) : setIndex(index + 1));
+    const shown = place?.stop;
+    const shownIndex = shown ? stops.indexOf(shown) : 0;
+    const last = shownIndex === stops.length - 1;
+    const next = () => (last ? finishGuide(id) : setIndex(shownIndex + 1));
     const hole = place?.hole;
     const area = place?.layer;
     const cardWidth = area ? Math.min(CARD_WIDTH, area.width - SPACING.md * 2) : 0;
@@ -99,7 +104,7 @@ const Tour: React.FC<{ id: GuideId }> = ({ id }) => {
 
     return (
         <View ref={layer} collapsable={false} style={styles.layer} accessibilityViewIsModal>
-            {hole && area && stop && (
+            {hole && area && shown && (
                 <>
                     {/* Four shades around the control instead of a mask, which needs no drawing library */}
                     <View style={[styles.shade, { top: 0, left: 0, right: 0, height: Math.max(0, hole.y) }]} />
@@ -118,10 +123,10 @@ const Tour: React.FC<{ id: GuideId }> = ({ id }) => {
                         ]}
                         accessibilityLiveRegion="polite"
                     >
-                        <Text style={common.title}>{t(`guide.stops.${stop}.title`)}</Text>
-                        <Text style={styles.text}>{t(`guide.stops.${stop}.${stop === 'verse-word' && !TOUCH ? 'hover' : 'text'}`)}</Text>
+                        <Text style={common.title}>{t(`guide.stops.${shown}.title`)}</Text>
+                        <Text style={styles.text}>{t(`guide.stops.${shown}.${shown === 'verse-word' && !TOUCH ? 'hover' : 'text'}`)}</Text>
                         <View style={styles.foot}>
-                            <Text style={common.smallText}>{index + 1} / {stops.length}</Text>
+                            <Text style={common.smallText}>{shownIndex + 1} / {stops.length}</Text>
                             <View style={styles.buttons}>
                                 {!last && (
                                     <TouchableOpacity style={styles.skip} onPress={() => finishGuide(id)} accessibilityRole="button">
@@ -142,7 +147,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
     // Also keeps touches from the screen underneath
     layer: { ...StyleSheet.absoluteFillObject, zIndex: 20, overflow: 'hidden' },
     shade: { position: 'absolute', backgroundColor: 'rgba(0,0,0,0.65)' },
-    frame: { position: 'absolute', borderWidth: 2, borderColor: theme.accent, borderRadius: RADIUS.sm },
+    frame: { position: 'absolute', borderWidth: 2, borderColor: theme.accent },
     card: { ...common.groupCard, position: 'absolute', padding: SPACING.md },
     text: { fontSize: FONT_SIZES.medium, lineHeight: LINE_HEIGHTS.medium, color: theme.text },
     foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: SPACING.md },
