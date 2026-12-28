@@ -29,7 +29,7 @@ test('the first launch opens the tour, and its choices shape the main menu', asy
     await expect(page.getByText('Sureler', { exact: true })).toBeVisible();
     await expect(page.getByText('Günün Hadisi', { exact: true })).toBeVisible();
     await expect(page.getByText('Siyerden Bir Kesit', { exact: true })).toHaveCount(0);
-    await expect(page.getByText('Kısayollar', { exact: true })).toBeVisible();
+    await expect(page.getByText('Kısayollarım', { exact: true })).toBeVisible();
     await shot('6-menu');
 
     // Settings are saved shortly after the last change
