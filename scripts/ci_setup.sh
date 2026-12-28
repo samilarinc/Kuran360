@@ -13,9 +13,9 @@ KEY="$(mktemp -d)"
 trap 'rm -rf "$KEY"' EXIT
 secret() { gh secret set "$1" --env production; }
 
-echo "Expo token (expo.dev > Account settings > Access tokens); it is not shown while you paste it:"
+echo "Expo token (expo.dev > Account settings > Access tokens), only needed for the AAB; it is not shown while you paste it."
+echo "Press Enter to go on without it:"
 read -rs EXPO_TOKEN
-[[ -n "$EXPO_TOKEN" ]] || { echo "No token, nothing was changed"; exit 1; }
 
 echo "Environment open to master only..."
 gh api -X PUT "repos/$REPO/environments/production" --input - >/dev/null \
@@ -37,7 +37,11 @@ secret DEPLOY_SSH_KEY < "$KEY/id"
 ssh-keygen -F "${SERVER#*@}" | grep -v '^#' | secret DEPLOY_KNOWN_HOSTS
 { grep -E '^(EXPO_PUBLIC_|APP_SCHEME=)' .env; echo "DEPLOY_TARGET=$SERVER:/"; } | secret APP_ENV
 secret PLAY_SERVICE_ACCOUNT < credentials/play-service-account.json
-printf '%s' "$EXPO_TOKEN" | secret EXPO_TOKEN
+if [[ -n "$EXPO_TOKEN" ]]; then
+  printf '%s' "$EXPO_TOKEN" | secret EXPO_TOKEN
+else
+  echo "No Expo token: the AAB job fails until you run this again with one"
+fi
 
 gh variable set RELEASES --body on
 echo "Done: the next push to master releases itself"
