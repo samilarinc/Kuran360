@@ -1,49 +1,66 @@
 import React, { useRef, useEffect } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { FlatList } from '@/components/Scrollable';
 import { SHADOW } from '@msarinc/ui';
 import { useTranslation } from 'react-i18next';
 import { Surah } from '@/types';
 import { useTheme, Theme, useThemedStyles } from '@/contexts/ThemeContext';
+import { revelationOrderOf } from '@/data/revelationOrder';
 import { getSurahName } from '@/utils/surahName';
 import { MenuListRow } from '../MenuListRow';
+import { RubElHizb } from '../RubElHizb';
 import { FONT_SIZES, SPACING, RADIUS } from '@/theme';
+
+const NUMBER_SIZE = 50;
 
 interface SurahListProps {
   surahs: Surah[];
   onSurahSelect: (surah: Surah) => void;
   scrollToSurah?: Surah;
+  /** Numbers the rows by revelation; the mushaf number moves to the detail line */
+  byRevelation?: boolean;
 }
 
 interface SurahItemProps {
   surah: Surah;
   onPress: (surah: Surah) => void;
   theme: Theme;
+  byRevelation: boolean;
 }
 
-const SurahItem: React.FC<SurahItemProps> = ({ surah, onPress, theme }) => {
+const SurahItem: React.FC<SurahItemProps> = ({ surah, onPress, theme, byRevelation }) => {
   const { t } = useTranslation();
   const { common } = useTheme();
   const styles = useThemedStyles(createStyles);
+  const details = [t('surahInfo.verseCount', { count: surah.verseCount }), t(`surahInfo.${surah.revelationPlace}`)];
+  if (byRevelation) details.unshift(t('surahInfo.mushafNumber', { number: surah.number }));
   return (
     <MenuListRow
       variant="list"
       containerStyle={styles.surahItem}
-      icon={String(surah.number)}
-      iconColor={theme.primary}
+      // The place in the revelation order stands in the mushaf's star, so it isn't taken for the surah number
+      icon={byRevelation ? (
+        <>
+          <RubElHizb size={NUMBER_SIZE} color={theme.featured} fill={theme.featured} />
+          <View style={styles.revelationNumber}>
+            <Text style={styles.revelationNumberText}>{revelationOrderOf(surah.number)}</Text>
+          </View>
+        </>
+      ) : String(surah.number)}
+      iconColor={byRevelation ? 'transparent' : theme.primary}
       iconStyle={styles.surahNumber}
       iconTextStyle={styles.surahNumberText}
       title={getSurahName(t, surah)}
       titleStyle={common.title}
       subtitle={surah.arabicName}
-      caption={`${t('surahInfo.verseCount', { count: surah.verseCount })} • ${t(`surahInfo.${surah.revelationPlace}`)}`}
+      caption={details.join(' • ')}
       chevronStyle={styles.arrowText}
       onPress={() => onPress(surah)}
     />
   );
 };
 
-export const SurahList: React.FC<SurahListProps> = ({ surahs, onSurahSelect, scrollToSurah }) => {
+export const SurahList: React.FC<SurahListProps> = ({ surahs, onSurahSelect, scrollToSurah, byRevelation = false }) => {
   const flatListRef = useRef<FlatList>(null);
   const { theme, common } = useTheme();
 
@@ -70,7 +87,7 @@ export const SurahList: React.FC<SurahListProps> = ({ surahs, onSurahSelect, scr
       ref={flatListRef}
       data={surahs}
       renderItem={({ item }) => (
-        <SurahItem surah={item} onPress={onSurahSelect} theme={theme} />
+        <SurahItem surah={item} onPress={onSurahSelect} theme={theme} byRevelation={byRevelation} />
       )}
       keyExtractor={(item) => item.number.toString()}
       contentContainerStyle={common.pMd}
@@ -107,16 +124,25 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     ...SHADOW.sm,
   },
   surahNumber: {
-    backgroundColor: theme.primary,
-    borderRadius: 25,
-    width: 50,
-    height: 50,
+    borderRadius: NUMBER_SIZE / 2,
+    width: NUMBER_SIZE,
+    height: NUMBER_SIZE,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: SPACING.md,
   },
   surahNumberText: {
     color: theme.headerText,
+    fontSize: FONT_SIZES.medium,
+    fontWeight: 'bold',
+  },
+  revelationNumber: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  revelationNumberText: {
+    color: theme.featuredIcon,
     fontSize: FONT_SIZES.medium,
     fontWeight: 'bold',
   },

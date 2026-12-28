@@ -2446,7 +2446,9 @@
     "loading": "Kur'an verileri yükleniyor...",
     "downloadTitle": "Kur'an-ı Kerim Meali",
     "downloadDescription": "Ayetleri okuyabilmek için Türkçe meal verilerini indirmeniz gerekmektedir.",
-    "searchPlaceholder": "Sure ara... (isim veya numara)"
+    "searchPlaceholder": "Sure ara... (isim veya numara)",
+    "orderMushaf": "Mushaf Sırası",
+    "orderRevelation": "Nüzul Sırası"
   },
   "mainScreen": {
     "appTitle": "Kuran-ı Kerim",
@@ -2571,8 +2573,8 @@
       {
         "date": "28 Aralık 2026",
         "bullets": [
-          "Umre Duaları yenilendi: umrenin sırasıyla geliyor, Diyanet'in kitabından yeni dualar eklendi",
-          "Tavaf sayacı açıkken Umre Duaları bulunduğun şavtın dualarını gösteriyor",
+          "Sure listesi artık nüzul (iniş) sırasıyla da görülebiliyor",
+          "Umre Duaları yenilendi: umrenin sırasıyla geliyor, tavafta bulunduğun şavtın dualarını gösteriyor",
           "Maher Al-Muaiqly ve Husary'de yarıda kesilen sayfa sesleri düzeldi",
           "Küçük çeviri penceresindeki ileri ve geri tuşları ayet ayet ilerliyor",
           "Bazı Android telefonlarda ayetlerdeki kelimelerin son harfi artık kaybolmuyor"
@@ -2973,6 +2975,7 @@
   },
   "surahInfo": {
     "verseCount": "{{count}} ayet",
+    "mushafNumber": "Mushafta {{number}}",
     "Mekkî": "Mekkî",
     "Medenî": "Medenî"
   },

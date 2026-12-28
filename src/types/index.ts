@@ -80,6 +80,7 @@ export interface AppSettings {
   showWordRoots: boolean; // word roots: tinted word chips, root on the hover card, tap to open the root
   tajweedColors: boolean; // colored tajweed in the verse's Arabic text (services/tajweed.ts)
   usePaginatedView: boolean;
+  surahListOrder?: 'mushaf' | 'revelation'; // unset = mushaf; only the surah list, reading goes on in mushaf order
   theme: ThemePreference;
   audioTrackingEnabled: boolean;
   wordTrackingEnabled: boolean; // Highlight the word being recited (reciters with word timings only)

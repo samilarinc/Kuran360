@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SurahList } from '@/components/SurahList';
 import { AppHeader } from '@/components/AppHeader';
@@ -6,11 +7,19 @@ import { DownloadRequired } from '@/components/DownloadRequired';
 import { foldForSearch } from '@/utils/searchFold';
 import { SearchInput } from '@/components/SearchInput';
 import { quranData } from '@/data/quranData';
-import { Surah } from '@/types';
+import { SURAHS_BY_REVELATION, revelationOrderOf } from '@/data/revelationOrder';
+import { AppSettings, Surah } from '@/types';
+import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { SPACING } from '@/theme';
 import { useDownloadData } from '@/hooks/useDownloadData';
 import { useTranslation } from 'react-i18next';
 import { getSurahName } from '@/utils/surahName';
+
+const ORDERS: { id: NonNullable<AppSettings['surahListOrder']>; labelKey: string }[] = [
+  { id: 'mushaf', labelKey: 'homeScreen.orderMushaf' },
+  { id: 'revelation', labelKey: 'homeScreen.orderRevelation' },
+];
 
 interface HomeScreenProps {
   navigation: any;
@@ -27,8 +36,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 }) => {
   const { common } = useTheme();
   const { t } = useTranslation();
+  const { settings, updateSettings } = useSettings();
+  const order = settings.surahListOrder ?? 'mushaf';
+  const byRevelation = order === 'revelation';
   // Surah metadata is bundled with the app, so the list is there from the first frame
-  const surahs = quranData.surahs;
+  const surahs = useMemo(
+    () => byRevelation ? SURAHS_BY_REVELATION.map(number => quranData.surahs[number - 1]) : quranData.surahs,
+    [byRevelation]
+  );
   const {
     downloading,
     downloadProgress,
@@ -49,9 +64,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       foldForSearch(getSurahName(t, surah)).includes(query) ||
       foldForSearch(surah.arabicName).includes(query) ||
       foldForSearch(surah.name).includes(query) ||
-      surah.number.toString() === query
+      surah.number.toString() === query ||
+      (byRevelation && revelationOrderOf(surah.number).toString() === query)
     );
-  }, [surahs, searchQuery, t]);
+  }, [surahs, searchQuery, t, byRevelation]);
 
   const handleSurahSelect = (surah: Surah) => {
     if (onSurahSelect) {
@@ -104,7 +120,30 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         autoCorrect={false}
         autoCapitalize="none"
       />
+      <View style={[common.segmented, styles.order]} accessibilityRole="radiogroup">
+        {ORDERS.map(({ id, labelKey }) => {
+          const active = order === id;
+          return (
+            <TouchableOpacity
+              key={id}
+              style={[common.segment, active && common.segmentActive]}
+              onPress={() => updateSettings({ surahListOrder: id })}
+              activeOpacity={0.8}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: active }}
+            >
+              <Text style={[common.segmentText, active && common.segmentTextActive]} numberOfLines={1}>
+                {t(labelKey)}
+              </Text>
+              {active && <View style={common.segmentGilding} />}
+            </TouchableOpacity>
+          );
+        })}
+      </View>
       <SurahList
+        // A new list per order: it opens at the top, or at the surah read last
+        key={order}
+        byRevelation={byRevelation}
         surahs={filteredSurahs}
         onSurahSelect={handleSurahSelect}
         scrollToSurah={lastSelectedSurah}
@@ -112,3 +151,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     </SafeAreaView>
   );
 };
+
+const styles = StyleSheet.create({
+  order: {
+    marginHorizontal: SPACING.md,
+    marginTop: SPACING.sm,
+  },
+});

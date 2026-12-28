@@ -2450,7 +2450,9 @@
     "loading": "Loading Quran data...",
     "downloadTitle": "Quran Translation",
     "downloadDescription": "You need to download the translation data to read the verses.",
-    "searchPlaceholder": "Search surah... (name or number)"
+    "searchPlaceholder": "Search surah... (name or number)",
+    "orderMushaf": "Mushaf Order",
+    "orderRevelation": "Revelation Order"
   },
   "mainScreen": {
     "appTitle": "The Holy Quran",
@@ -2575,8 +2577,8 @@
       {
         "date": "December 28, 2026",
         "bullets": [
-          "Umrah Duas renewed: in the order of the umrah, with new duas from Diyanet's book",
-          "While the tawaf counter runs, Umrah Duas shows the duas of the lap you are on",
+          "The surah list can now also be shown in the order of revelation",
+          "Umrah Duas renewed: in the order of the umrah, and during tawaf it shows the duas of your lap",
           "Page audio that broke off with Maher Al-Muaiqly and Husary is fixed",
           "The next and previous buttons in the small translation window move verse by verse",
           "On some Android phones the last letter of a word in a verse no longer goes missing"
@@ -2977,6 +2979,7 @@
   },
   "surahInfo": {
     "verseCount": "{{count}} verses",
+    "mushafNumber": "Mushaf {{number}}",
     "Mekkî": "Meccan",
     "Medenî": "Medinan"
   },
