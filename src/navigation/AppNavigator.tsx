@@ -139,6 +139,8 @@ type NavigationHistoryItem = {
     reciterId?: string;
     showProhibitions?: boolean;
     topic?: 'prohibitions' | 'problems'; // UmrahGuide
+    /** The umrah duas' stage to open on */
+    stage?: string;
   };
 };
 
@@ -997,7 +999,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
             ) : currentRoute.screen === 'DuaList' ? (
               <DuaListScreen onNavigate={() => navigation.goBack()} navigation={navigation} />
             ) : currentRoute.screen === 'UmrahDuas' ? (
-              <UmrahDuasScreen onNavigate={() => navigation.goBack()} navigation={navigation} />
+              <UmrahDuasScreen onNavigate={() => navigation.goBack()} navigation={navigation} params={currentRoute.params} />
             ) : currentRoute.screen === 'UmrahGuide' ? (
               <UmrahGuideScreen navigation={navigation} params={currentRoute.params} />
             ) : currentRoute.screen === 'UmrahChecklist' ? (

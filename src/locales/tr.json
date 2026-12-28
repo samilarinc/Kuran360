@@ -614,64 +614,51 @@
     }
   },
   "umrahDuasScreen": {
-    "categories": {
+    "lap": "Şavt",
+    "stages": {
+      "yol": "Yolculuk",
       "ihram": "İhram",
+      "harem": "Harem",
       "tawaf": "Tavaf",
+      "makam": "Makam ve Zemzem",
       "say": "Sa'y",
-      "harem": "Mescid-i Haram",
-      "dua-makam": "Makam-ı İbrahim",
-      "zemzem": "Zemzem",
-      "multezem": "Mültezem",
-      "genel": "Genel Dualar"
+      "haircut": "Tıraş",
+      "veda": "Veda",
+      "medina": "Medine",
+      "genel": "Genel"
     },
     "duas": {
-      "ihram-1": {
-        "title": "Telbiye Duası (Tam Hali)",
-        "meaning": "Buyruğuna amadeyim Allah'ım, buyruğuna amadeyim. Buyruğuna amadeyim, senin hiçbir ortağın yoktur, buyruğuna amadeyim. Şüphesiz hamd sana, nimet sana, mülk sanadır. Senin hiçbir ortağın yoktur."
+      "yol-1": {
+        "title": "Yola Çıkarken",
+        "meaning": "Rabbim! Gireceğim yere doğrulukla girmemi, çıkacağım yerden doğrulukla çıkmamı sağla. Katından bana yardımcı bir güç ver. Allah'ım! Yardımı senden isterim, sana dayanırım."
+      },
+      "yol-2": {
+        "title": "Uçağa veya Araca Binerken",
+        "meaning": "Yol alması da durması da Allah'ın adıyladır. Rabbim çok bağışlayan, çok merhamet edendir. Bunu hizmetimize veren Allah her eksiklikten uzaktır, yoksa bizim buna gücümüz yetmezdi. Biz elbette Rabbimize döneceğiz."
+      },
+      "yol-3": {
+        "title": "Yolculuk Sırasında",
+        "meaning": "Allah'ım! Bu yolculuğumuzu kolaylaştır, uzağını bize yakın et. Allah'ım! Yolda yoldaşımız, geride kalan ailemizin koruyanı sensin."
       },
       "ihram-2": {
         "title": "İhrama Girerken Niyet",
         "meaning": "Allah'ım! Ben umre yapmak istiyorum, onu bana kolaylaştır ve benden kabul buyur."
       },
-      "ihram-3": {
-        "title": "İhramdan Çıkarken",
-        "meaning": "İbadetimi tamamlamamı nasip eden Allah'a hamd olsun."
+      "ihram-1": {
+        "title": "Telbiye Duası (Tam Hali)",
+        "meaning": "Buyruğuna amadeyim Allah'ım, buyruğuna amadeyim. Buyruğuna amadeyim, senin hiçbir ortağın yoktur, buyruğuna amadeyim. Şüphesiz hamd sana, nimet sana, mülk sanadır. Senin hiçbir ortağın yoktur."
       },
-      "tawaf-1": {
-        "title": "Tavafa Başlarken",
-        "meaning": "Allah'ın adıyla, Allah en büyüktür. Allah'ım! Sana iman ederek, kitabını tasdik ederek, ahdine vefa göstererek ve Peygamberin Muhammed'in (s.a.v) sünnetine uyarak (tavaf ediyorum)."
+      "ihram-4": {
+        "title": "Tekbir",
+        "meaning": "Allah en büyüktür, Allah en büyüktür. Allah'tan başka ilah yoktur, Allah en büyüktür. Allah en büyüktür, hamd Allah'a mahsustur."
       },
-      "tawaf-2": {
-        "title": "Hacer-i Esved'i Selamlarken",
-        "meaning": "Allah'ın adıyla, Allah en büyüktür."
+      "ihram-5": {
+        "title": "Salavat",
+        "meaning": "Allah'ım! İbrahim'e ve ailesine rahmet ettiğin gibi Muhammed'e ve ailesine de rahmet et. İbrahim'i ve ailesini mübarek kıldığın gibi Muhammed'i ve ailesini de mübarek kıl. Övülmeye layık olan, şanı yüce olan sensin."
       },
-      "tawaf-3": {
-        "title": "Rükn-ü Yemani ile Hacer-i Esved Arası",
-        "meaning": "Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver. Bizi ateş azabından koru."
-      },
-      "tawaf-4": {
-        "title": "Tavaf Sırasında Okunabilecek Dua",
-        "meaning": "Allah'ı tesbih ederim, Allah'a hamd ederim, Allah'tan başka ilah yoktur, Allah en büyüktür, güç ve kuvvet ancak Allah'tandır."
-      },
-      "tawaf-5": {
-        "title": "Tavafı Tamamlarken",
-        "meaning": "Allah'ım! Benden kabul et ve beni itaatine yardımcı ol."
-      },
-      "say-1": {
-        "title": "Sa'ya Başlarken (Safa'ya Çıkarken)",
-        "meaning": "Şüphesiz Safa ile Merve, Allah'ın (dininin) nişanelerindendir. Kim Beytullah'ı hacceder veya umre yaparsa, onların etrafında sa'y etmesinde bir sakınca yoktur."
-      },
-      "say-2": {
-        "title": "Safa ve Merve Üzerinde (3 kez)",
-        "meaning": "Allah en büyüktür, Allah en büyüktür, Allah en büyüktür. Hamd Allah'a mahsustur. Allah'tan başka ilah yoktur. O tektir, ortağı yoktur. Mülk O'nundur, hamd O'na mahsustur. O diriltir ve öldürür. O her şeye kadirdir."
-      },
-      "say-3": {
-        "title": "Sa'y Sırasında",
-        "meaning": "Rabbim! Mağfiret et, merhamet et. Şüphesiz sen en aziz, en kerimsin."
-      },
-      "say-4": {
-        "title": "Yeşil Direkler Arasında",
-        "meaning": "Rabbim! Mağfiret et, merhamet et ve bildiğin günahlarımı affet. Şüphesiz sen en aziz, en kerimsin."
+      "harem-4": {
+        "title": "Harem Bölgesine Girince",
+        "meaning": "Allah'ım! Burası senin Harem'in, güvenli kıldığın yer. Beni ateşe haram kıl, kullarını dirilteceğin gün azabından koru. Beni dostlarından ve sana itaat edenlerden eyle."
       },
       "harem-1": {
         "title": "Mescid-i Haram'a Girerken",
@@ -685,9 +672,65 @@
         "title": "Mescid-i Haram'dan Çıkarken",
         "meaning": "Allah'ın adıyla, salat ve selam Resulullah'a olsun. Allah'ım! Senden fazlını istiyorum."
       },
+      "tawaf-6": {
+        "title": "Umre Tavafına Niyet",
+        "meaning": "Allah'ım! Umre tavafı yapmak istiyorum, onu bana kolaylaştır ve benden kabul et."
+      },
+      "tawaf-1": {
+        "title": "Tavafa Başlarken",
+        "meaning": "Allah'ın adıyla, Allah en büyüktür. Allah'ım! Sana iman ederek, kitabını tasdik ederek, ahdine vefa göstererek ve Peygamberin Muhammed'in (s.a.v) sünnetine uyarak (tavaf ediyorum)."
+      },
+      "tawaf-2": {
+        "title": "Hacer-i Esved'i Selamlarken",
+        "meaning": "Allah'ın adıyla, Allah en büyüktür."
+      },
+      "lap-1": {
+        "title": "Birinci Şavt",
+        "meaning": "Rabbimiz! Bizden kabul et, işiten ve bilen sensin. Rabbimiz! Bizi sana teslim olanlardan eyle, soyumuzdan da sana teslim olan bir ümmet çıkar. Bize ibadetimizi nasıl yapacağımızı göster, tövbemizi kabul et. Tövbeleri çok kabul eden, çok merhamet eden sensin."
+      },
+      "lap-2": {
+        "title": "İkinci Şavt",
+        "meaning": "Allah'ım! Bu ev senin evin, bu Harem senin Harem'in, bu güven senin güvenin. Kul da senin kulun, ben de kulunum, kulunun evladıyım. Burası ateşten sana sığınılan yerdir. Allah'ım! İmanı bize sevdir, kalplerimizi onunla süsle. İnkârı, günahı ve isyanı bize çirkin göster, bizi doğru yolda olanlardan eyle."
+      },
+      "lap-3": {
+        "title": "Üçüncü Şavt: Seyyidü'l-İstiğfar",
+        "meaning": "Allah'ım! Rabbim sensin, senden başka ilah yoktur. Beni sen yarattın, ben senin kulunum. Gücüm yettiğince sana verdiğim sözdeyim. Yaptıklarımın kötülüğünden sana sığınırım. Üzerimdeki nimetini de günahımı da itiraf ediyorum. Beni bağışla, günahları senden başka bağışlayacak yoktur."
+      },
+      "lap-4": {
+        "title": "Dördüncü Şavt",
+        "meaning": "Rabbimiz! Unutur ya da yanılırsak bizi sorumlu tutma. Rabbimiz! Bizden öncekilere yüklediğin gibi bize ağır yük yükleme. Rabbimiz! Gücümüzün yetmediğini bize taşıtma. Bizi affet, bağışla, bize acı. Sen Mevlamızsın, inkâr edenlere karşı bize yardım et."
+      },
+      "lap-5": {
+        "title": "Beşinci Şavt",
+        "meaning": "Rabbimiz! Eşlerimizi ve çocuklarımızı bize göz aydınlığı kıl, bizi senden sakınanlara önder eyle. Allah'ım! Senin gölgenden başka gölgenin olmadığı, senden başka kimsenin kalmadığı gün beni Arş'ının gölgesine al."
+      },
+      "lap-6": {
+        "title": "Altıncı Şavt",
+        "meaning": "Rabbimiz! Bize katından rahmet ver, işimizde bizi doğruya ulaştır. Rabbimiz! Bizi ve bizden önce iman eden kardeşlerimizi bağışla. Kalplerimizde iman edenlere karşı kin bırakma. Rabbimiz! Sen çok şefkatli, çok merhametlisin."
+      },
+      "lap-7": {
+        "title": "Yedinci Şavt",
+        "meaning": "Allah'ım! Senden hidayet, takva, iffet ve gönül zenginliği isterim. Allah'ım! Geçmiş günahlarımın hepsini bağışla, kalan ömrümde beni günahtan koru. Bana razı olacağın tertemiz işler yapmayı nasip et."
+      },
+      "tawaf-4": {
+        "title": "Tavaf Sırasında Okunabilecek Dua",
+        "meaning": "Allah'ı tesbih ederim, Allah'a hamd ederim, Allah'tan başka ilah yoktur, Allah en büyüktür, güç ve kuvvet ancak Allah'tandır."
+      },
+      "tawaf-3": {
+        "title": "Rükn-ü Yemani ile Hacer-i Esved Arası",
+        "meaning": "Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver. Bizi ateş azabından koru."
+      },
+      "tawaf-5": {
+        "title": "Tavafı Tamamlarken",
+        "meaning": "Allah'ım! Benden kabul et ve beni itaatine yardımcı ol."
+      },
       "makam-1": {
         "title": "Makam-ı İbrahim'de Namaz Sonrası",
         "meaning": "Rabbim! Beni ve soyumdan gelenleri namaz kılanlardan eyle. Rabbimiz, duamı kabul et. Rabbimiz! Hesabın görüleceği gün beni, ana-babamı ve müminleri bağışla."
+      },
+      "makam-2": {
+        "title": "Tavaf Namazından Sonra",
+        "meaning": "Allah'ım! Durduğumuz bu yerde bağışlamadığın günahımız, gidermediğin üzüntümüz, açmadığın darlığımız, ödetmediğin borcumuz, şifa vermediğin hastamız, rahmet etmediğin ölümüz kalmasın."
       },
       "zemzem-1": {
         "title": "Zemzem İçerken",
@@ -696,6 +739,78 @@
       "multezem-1": {
         "title": "Mültezem'de",
         "meaning": "Allah'ım! Ben senin kulunum, kulunun ve câriyenin oğluyum. Beni yarattıklarından emrine verdiğin (binek)in üzerine bindirdin ve memleketlerinde yürüttün. Sonunda nimetinle beni evine ulaştırdın."
+      },
+      "say-5": {
+        "title": "Umre Sa'yine Niyet",
+        "meaning": "Allah'ım! Umre sa'yi yapmak istiyorum, onu bana kolaylaştır ve benden kabul et."
+      },
+      "say-1": {
+        "title": "Sa'ya Başlarken (Safa'ya Çıkarken)",
+        "meaning": "Şüphesiz Safa ile Merve, Allah'ın (dininin) nişanelerindendir. Kim Beytullah'ı hacceder veya umre yaparsa, onların etrafında sa'y etmesinde bir sakınca yoktur."
+      },
+      "say-2": {
+        "title": "Safa ve Merve Üzerinde (3 kez)",
+        "meaning": "Allah en büyüktür, Allah en büyüktür, Allah en büyüktür. Hamd Allah'a mahsustur. Allah'tan başka ilah yoktur. O tektir, ortağı yoktur. Mülk O'nundur, hamd O'na mahsustur. O diriltir ve öldürür. O her şeye kadirdir."
+      },
+      "say-6": {
+        "title": "Safa'da Kâbe'ye Dönünce",
+        "meaning": "Tek olan Allah'tan başka ilah yoktur. Sözünü yerine getirdi, kuluna yardım etti, toplanan orduları tek başına bozguna uğrattı. Allah'tan başka ilah yoktur. İnkârcılar hoşlanmasa da dini yalnız O'na has kılar, yalnız O'na kulluk ederiz."
+      },
+      "say-3": {
+        "title": "Sa'y Sırasında",
+        "meaning": "Rabbim! Mağfiret et, merhamet et. Şüphesiz sen en aziz, en kerimsin."
+      },
+      "say-4": {
+        "title": "Yeşil Direkler Arasında",
+        "meaning": "Rabbim! Mağfiret et, merhamet et ve bildiğin günahlarımı affet. Şüphesiz sen en aziz, en kerimsin."
+      },
+      "say-7": {
+        "title": "Sa'y Bitince Merve'de",
+        "meaning": "Ey kalpleri çeviren Allah'ım! Kalbimi dininde sabit kıl. Allah'ım! Seni anmakta, sana şükretmekte ve sana güzelce kulluk etmekte bana yardım et."
+      },
+      "ihram-3": {
+        "title": "İhramdan Çıkarken",
+        "meaning": "İbadetimi tamamlamamı nasip eden Allah'a hamd olsun."
+      },
+      "ihram-6": {
+        "title": "İhramdan Çıktıktan Sonra",
+        "meaning": "Allah'ım! İmanımızı, yakînimizi, başarımızı ve bize yardımını artır. Bizi, babalarımızı, annelerimizi ve bütün Müslümanları bağışla."
+      },
+      "veda-1": {
+        "title": "Veda Tavafından Sonra",
+        "meaning": "Allah'ım! Bedenime sağlık ver, dinimi koru, dönüşümü güzel eyle. Yaşattığın sürece sana itaat etmeyi nasip et. Dünyanın da ahiretin de iyiliğini bana birlikte ver. Senin her şeye gücün yeter."
+      },
+      "veda-2": {
+        "title": "Kâbe'den Ayrılırken",
+        "meaning": "Allah'ım! Rahmetini umuyorum, beni göz açıp kapayacak kadar bile kendi başıma bırakma. Her hâlimi düzelt. Senden başka ilah yoktur."
+      },
+      "medina-1": {
+        "title": "Medine'yi Görünce",
+        "meaning": "Allah'ım! Bana rahmet kapılarını aç. Dostlarına ve sana itaat edenlere verdiğini bana da ver. Beni bağışla, bana merhamet et, ey kendisinden istenenlerin en hayırlısı!"
+      },
+      "medina-2": {
+        "title": "Mescid-i Nebevî'ye Girerken",
+        "meaning": "Allah'ın adıyla ve Resûlullah'ın yolu üzere. Rabbim! Doğrulukla girmemi, doğrulukla çıkmamı sağla, katından bana yardımcı bir güç ver. Allah'ım! Günahlarımı bağışla, bana rahmet kapılarını aç."
+      },
+      "medina-3": {
+        "title": "Peygamberimize Selam",
+        "meaning": "Salât ve selam sana olsun ey Allah'ın Resulü! Ey Allah'ın sevgilisi! Ey âlemlere rahmet! Ey peygamberlerin efendisi! Ey peygamberlerin sonuncusu! Ey Peygamber, salât ve selam, Allah'ın rahmeti ve bereketi sana olsun!"
+      },
+      "medina-4": {
+        "title": "Hz. Ebu Bekir'e Selam",
+        "meaning": "Selam sana ey Ebu Bekir es-Sıddîk! Selam sana ey Resûlullah'ın halifesi! Selam sana ey Resûlullah'ın dostu ve mağaradaki yoldaşı! Allah bizim adımıza seni en güzel karşılıkla ödüllendirsin."
+      },
+      "medina-5": {
+        "title": "Hz. Ömer'e Selam",
+        "meaning": "Selam sana ey müminlerin emiri Ömer el-Fârûk! Selam sana ey İslam'ı güçlendiren! Selam sana ey putları kıran! Allah bizim adımıza seni en güzel karşılıkla ödüllendirsin."
+      },
+      "medina-6": {
+        "title": "Cennetü'l-Bakî ve Uhud'da",
+        "meaning": "Selam size ey müminler yurdunun sakinleri! İnşallah biz de size katılacağız. Siz önden gittiniz, biz de peşinizden geliyoruz. Allah bizi de sizi de bağışlasın, önce gidenlerinize de sonra gelenlere de rahmet etsin. Allah'tan bize ve size afiyet dileriz."
+      },
+      "medina-7": {
+        "title": "Medine'den Ayrılırken",
+        "meaning": "Allah'ım! Bunu Resulünün Harem'ine son gelişim kılma. Lütfunla Mekke'ye ve Medine'ye yeniden gelmemi kolaylaştır. Dünyada ve ahirette bana af ve afiyet ver. Bizi yurdumuza sağ salim, kazançlı ve güven içinde döndür."
       },
       "genel-1": {
         "title": "Tevbe ve Mağfiret Duası",
@@ -717,7 +832,8 @@
         "title": "İman Üzere Ölme Duası",
         "meaning": "Rabbimiz! Üzerimize sabır yağdır ve canımızı müslüman olarak al."
       }
-    }
+    },
+    "source": "Duaların çoğu Diyanet İşleri Başkanlığı'nın Kutsal İklimde Dua (2020) kitabından alındı, anlamları sadeleştirildi."
   },
   "umrahGuideScreen": {
     "schools": {
@@ -2455,6 +2571,9 @@
       {
         "date": "28 Aralık 2026",
         "bullets": [
+          "Umre Duaları yenilendi: dualar artık umrenin sırasıyla geliyor, açılır kutular kalktı",
+          "Umre Duaları'na Diyanet'in Kutsal İklimde Dua kitabından yolculuk, yedi şavt, sa'y, veda ve Medine duaları eklendi",
+          "Tavaf sayacı açıkken Umre Duaları kaçıncı şavttaysan onun dualarını gösteriyor",
           "Adı “İsimsiz Kullanıcı” kalan hesaplar, girişten gelen adı artık kendiliğinden alıyor",
           "Adını değiştirince kurduğun hatimlerde de hemen değişiyor"
         ]

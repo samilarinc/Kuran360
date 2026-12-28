@@ -51,7 +51,7 @@ export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavi
         setUndo({ id: Date.now(), message: t('umrahProgressScreen.ihram.removed'), restore: () => updateUmrahProgress(current => ({ ...current, history })) });
     };
 
-    const openDuas = navigation && (() => navigation.navigate('UmrahDuas'));
+    const openDuas = (stage: LapCounter) => navigation && (() => navigation.navigate('UmrahDuas', { stage }));
     const sayTracked = tracking.active && tracking.counter === 'say';
     const styles = useThemedStyles(createStyles);
     const { width } = useWindowDimensions();
@@ -95,7 +95,7 @@ export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavi
                     progress={progress}
                     renderDiagram={position => <TawafDiagram count={progress.tawafCount} size={diagramWidth} position={position} />}
                     canTryHere={canRecordWalks}
-                    onOpenDuas={openDuas}
+                    onOpenDuas={openDuas('tawaf')}
                     onLayout={e => { counterY.current.tawaf = e.nativeEvent.layout.y; }}
                 />
                 <LapCounterCard
@@ -111,7 +111,7 @@ export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavi
                         </>
                     )}
                     canTryHere={canRecordWalks}
-                    onOpenDuas={openDuas}
+                    onOpenDuas={openDuas('say')}
                     onLayout={e => { counterY.current.say = e.nativeEvent.layout.y; }}
                 />
 

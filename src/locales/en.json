@@ -618,80 +618,123 @@
     }
   },
   "umrahDuasScreen": {
-    "categories": {
+    "lap": "Lap",
+    "stages": {
+      "yol": "Journey",
       "ihram": "Ihram",
+      "harem": "Haram",
       "tawaf": "Tawaf",
+      "makam": "Maqam and Zamzam",
       "say": "Sa'y",
-      "harem": "Masjid al-Haram",
-      "dua-makam": "Maqam Ibrahim",
-      "zemzem": "Zamzam",
-      "multezem": "Multazam",
-      "genel": "General duas"
+      "haircut": "Haircut",
+      "veda": "Farewell",
+      "medina": "Medina",
+      "genel": "General"
     },
     "duas": {
-      "ihram-1": {
-        "title": "Talbiyah (full)",
-        "meaning": "Here I am, O Allah, here I am. Here I am, You have no partner, here I am. Surely all praise, grace and dominion are Yours. You have no partner."
+      "yol-1": {
+        "title": "Setting Out",
+        "meaning": "My Lord! Let me enter with truth and leave with truth, and grant me a helping power from Yourself. O Allah! I seek help from You and I rely on You."
+      },
+      "yol-2": {
+        "title": "Boarding the Plane or Vehicle",
+        "meaning": "In the name of Allah it moves and comes to rest. My Lord is most forgiving, most merciful. Glory to the One who put this at our service, for we could not have managed it ourselves. To our Lord we shall surely return."
+      },
+      "yol-3": {
+        "title": "During the Journey",
+        "meaning": "O Allah! Make this journey easy for us and shorten its distance. O Allah! You are our companion on the way and the guardian of the family we left behind."
       },
       "ihram-2": {
-        "title": "Intention when entering ihram",
+        "title": "Intention when Entering Ihram",
         "meaning": "O Allah! I intend to perform umrah, so make it easy for me and accept it from me."
       },
-      "ihram-3": {
-        "title": "When leaving ihram",
-        "meaning": "Praise be to Allah, who granted me to complete my worship."
+      "ihram-1": {
+        "title": "Talbiyah (Full)",
+        "meaning": "Here I am, O Allah, here I am. Here I am, You have no partner, here I am. Surely all praise, grace and dominion are Yours. You have no partner."
       },
-      "tawaf-1": {
-        "title": "Starting the tawaf",
-        "meaning": "In the name of Allah, Allah is the Greatest. O Allah! (I perform tawaf) believing in You, affirming Your Book, keeping my covenant with You and following the sunnah of Your Prophet Muhammad (peace be upon him)."
+      "ihram-4": {
+        "title": "Takbir",
+        "meaning": "Allah is the Greatest, Allah is the Greatest. There is no god but Allah, and Allah is the Greatest. Allah is the Greatest, and praise belongs to Allah."
       },
-      "tawaf-2": {
-        "title": "Saluting the Black Stone",
-        "meaning": "In the name of Allah, Allah is the Greatest."
+      "ihram-5": {
+        "title": "Salawat",
+        "meaning": "O Allah! Send blessings upon Muhammad and his family as You sent blessings upon Abraham and his family. Make Muhammad and his family blessed as You made Abraham and his family blessed. You are the Praiseworthy, the Glorious."
       },
-      "tawaf-3": {
-        "title": "Between the Yemeni Corner and the Black Stone",
-        "meaning": "Our Lord! Give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire."
-      },
-      "tawaf-4": {
-        "title": "A dua to recite during tawaf",
-        "meaning": "Glory be to Allah, praise be to Allah, there is no god but Allah, Allah is the Greatest, and there is no power or strength except with Allah."
-      },
-      "tawaf-5": {
-        "title": "Completing the tawaf",
-        "meaning": "O Allah! Accept it from me and help me to obey You."
-      },
-      "say-1": {
-        "title": "Starting the sa'y (going up Safa)",
-        "meaning": "Indeed, Safa and Marwa are among the symbols of Allah. So whoever makes hajj to the House or performs umrah, there is no blame on him for walking between them."
-      },
-      "say-2": {
-        "title": "On Safa and Marwa (3 times)",
-        "meaning": "Allah is the Greatest, Allah is the Greatest, Allah is the Greatest. Praise belongs to Allah. There is no god but Allah, alone, without partner. His is the dominion and His is the praise. He gives life and causes death, and He has power over all things."
-      },
-      "say-3": {
-        "title": "During the sa'y",
-        "meaning": "My Lord! Forgive and have mercy. Surely You are the Most Mighty, the Most Generous."
-      },
-      "say-4": {
-        "title": "Between the green pillars",
-        "meaning": "My Lord! Forgive and have mercy, and pardon the sins You know of. Surely You are the Most Mighty, the Most Generous."
+      "harem-4": {
+        "title": "Entering the Haram Zone",
+        "meaning": "O Allah! This is Your sanctuary, the place You made safe. Make me forbidden to the Fire and keep me safe from Your punishment on the Day You raise Your servants. Make me one of Your friends and of those who obey You."
       },
       "harem-1": {
         "title": "Entering Masjid al-Haram",
         "meaning": "I seek refuge in Allah the Almighty, in His noble Face and His eternal authority, from the accursed devil. In the name of Allah, and blessings and peace be upon the Messenger of Allah. O Allah! Open the doors of Your mercy for me."
       },
       "harem-2": {
-        "title": "On first seeing the Kaaba",
+        "title": "On First Seeing the Kaaba",
         "meaning": "O Allah! Increase this House in honor, greatness, dignity and awe. And increase those who honor and revere it, by making hajj or umrah to it, in honor, dignity, greatness and goodness."
       },
       "harem-3": {
         "title": "Leaving Masjid al-Haram",
         "meaning": "In the name of Allah, and blessings and peace be upon the Messenger of Allah. O Allah! I ask You of Your bounty."
       },
+      "tawaf-6": {
+        "title": "Intention for the Umrah Tawaf",
+        "meaning": "O Allah! I intend to perform the tawaf of umrah, so make it easy for me and accept it from me."
+      },
+      "tawaf-1": {
+        "title": "Starting the Tawaf",
+        "meaning": "In the name of Allah, Allah is the Greatest. O Allah! (I perform tawaf) believing in You, affirming Your Book, keeping my covenant with You and following the sunnah of Your Prophet Muhammad (peace be upon him)."
+      },
+      "tawaf-2": {
+        "title": "Saluting the Black Stone",
+        "meaning": "In the name of Allah, Allah is the Greatest."
+      },
+      "lap-1": {
+        "title": "First Lap",
+        "meaning": "Our Lord! Accept this from us, You are the All-Hearing, the All-Knowing. Our Lord! Make us devoted to You, and from our descendants a community devoted to You. Show us our rites and accept our repentance. You are the Accepter of repentance, the Most Merciful."
+      },
+      "lap-2": {
+        "title": "Second Lap",
+        "meaning": "O Allah! This House is Your House, this sanctuary Your sanctuary, this safety Your safety. Every servant is Yours, and I am Your servant, the child of Your servant. This is where one takes refuge in You from the Fire. O Allah! Make faith dear to us and adorn our hearts with it. Make disbelief, sin and rebellion hateful to us, and make us among the rightly guided."
+      },
+      "lap-3": {
+        "title": "Third Lap: Sayyid al-Istighfar",
+        "meaning": "O Allah! You are my Lord, there is no god but You. You created me and I am Your servant. I keep my covenant and promise to You as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your blessing upon me and I confess my sin. Forgive me, for none forgives sins but You."
+      },
+      "lap-4": {
+        "title": "Fourth Lap",
+        "meaning": "Our Lord! Do not hold us to account if we forget or make a mistake. Our Lord! Do not lay on us a burden like the one You laid on those before us. Our Lord! Do not make us carry what we have no strength for. Pardon us, forgive us, have mercy on us. You are our Protector, so help us against those who disbelieve."
+      },
+      "lap-5": {
+        "title": "Fifth Lap",
+        "meaning": "Our Lord! Make our spouses and children the joy of our eyes, and make us an example for those who are mindful of You. O Allah! Shade me beneath Your Throne on the Day when there is no shade but Yours and nothing remains but You."
+      },
+      "lap-6": {
+        "title": "Sixth Lap",
+        "meaning": "Our Lord! Grant us mercy from Yourself and guide us rightly in our affair. Our Lord! Forgive us and our brothers who came to faith before us. Leave no resentment in our hearts toward those who believe. Our Lord! You are the Most Kind, the Most Merciful."
+      },
+      "lap-7": {
+        "title": "Seventh Lap",
+        "meaning": "O Allah! I ask You for guidance, mindfulness, chastity and contentment. O Allah! Forgive all my past sins and protect me in what remains of my life. Grant me pure deeds with which You will be pleased."
+      },
+      "tawaf-4": {
+        "title": "A Dua to Recite During Tawaf",
+        "meaning": "Glory be to Allah, praise be to Allah, there is no god but Allah, Allah is the Greatest, and there is no power or strength except with Allah."
+      },
+      "tawaf-3": {
+        "title": "Between the Yemeni Corner and the Black Stone",
+        "meaning": "Our Lord! Give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire."
+      },
+      "tawaf-5": {
+        "title": "Completing the Tawaf",
+        "meaning": "O Allah! Accept it from me and help me to obey You."
+      },
       "makam-1": {
-        "title": "After the prayer at Maqam Ibrahim",
+        "title": "After the Prayer at Maqam Ibrahim",
         "meaning": "My Lord! Make me and my descendants among those who establish prayer. Our Lord, accept my dua. Our Lord! Forgive me, my parents and the believers on the Day the reckoning is established."
+      },
+      "makam-2": {
+        "title": "After the Tawaf Prayer",
+        "meaning": "O Allah! As we stand here, leave us no sin unforgiven, no sorrow unlifted, no hardship unrelieved, no debt unpaid, none of our sick unhealed and none of our dead without Your mercy."
       },
       "zemzem-1": {
         "title": "Drinking Zamzam",
@@ -701,27 +744,100 @@
         "title": "At the Multazam",
         "meaning": "O Allah! I am Your servant, the son of Your servant and Your maidservant. You carried me on what You made subservient to me among Your creation and had me travel through Your lands, until by Your grace You brought me to Your House."
       },
+      "say-5": {
+        "title": "Intention for the Umrah Sa'y",
+        "meaning": "O Allah! I intend to perform the sa'y of umrah, so make it easy for me and accept it from me."
+      },
+      "say-1": {
+        "title": "Starting the Sa'y (Going Up Safa)",
+        "meaning": "Indeed, Safa and Marwa are among the symbols of Allah. So whoever makes hajj to the House or performs umrah, there is no blame on him for walking between them."
+      },
+      "say-2": {
+        "title": "On Safa and Marwa (3 Times)",
+        "meaning": "Allah is the Greatest, Allah is the Greatest, Allah is the Greatest. Praise belongs to Allah. There is no god but Allah, alone, without partner. His is the dominion and His is the praise. He gives life and causes death, and He has power over all things."
+      },
+      "say-6": {
+        "title": "On Safa, Facing the Kaaba",
+        "meaning": "There is no god but Allah alone. He kept His promise, helped His servant and defeated the confederates by Himself. There is no god but Allah. We worship none but Him, devoting our faith to Him alone, even if the disbelievers dislike it."
+      },
+      "say-3": {
+        "title": "During the Sa'y",
+        "meaning": "My Lord! Forgive and have mercy. Surely You are the Most Mighty, the Most Generous."
+      },
+      "say-4": {
+        "title": "Between the Green Pillars",
+        "meaning": "My Lord! Forgive and have mercy, and pardon the sins You know of. Surely You are the Most Mighty, the Most Generous."
+      },
+      "say-7": {
+        "title": "On Marwa After the Sa'y",
+        "meaning": "O Allah, Turner of hearts! Keep my heart firm in Your religion. O Allah! Help me to remember You, to thank You and to worship You well."
+      },
+      "ihram-3": {
+        "title": "When Leaving Ihram",
+        "meaning": "Praise be to Allah, who granted me to complete my worship."
+      },
+      "ihram-6": {
+        "title": "After Leaving Ihram",
+        "meaning": "O Allah! Increase us in faith, certainty and success, and increase Your help to us. Forgive us, our fathers, our mothers and all Muslims."
+      },
+      "veda-1": {
+        "title": "After the Farewell Tawaf",
+        "meaning": "O Allah! Grant health to my body, protect my religion and make my return a good one. Let me obey You for as long as You let me live. Bring together for me the good of the Hereafter and of this world. You have power over all things."
+      },
+      "veda-2": {
+        "title": "Parting from the Kaaba",
+        "meaning": "O Allah! I hope for Your mercy, so do not leave me to myself even for the blink of an eye. Set all my affairs right. There is no god but You."
+      },
+      "medina-1": {
+        "title": "On Seeing Medina",
+        "meaning": "O Allah! Open the doors of Your mercy to me. Grant me what You granted Your friends and those who obey You. Forgive me and have mercy on me, O Best of those who are asked!"
+      },
+      "medina-2": {
+        "title": "Entering the Prophet's Mosque",
+        "meaning": "In the name of Allah and upon the way of the Messenger of Allah. My Lord! Let me enter with truth and leave with truth, and grant me a helping power from Yourself. O Allah! Forgive my sins and open the doors of Your mercy to me."
+      },
+      "medina-3": {
+        "title": "Greeting the Prophet",
+        "meaning": "Blessings and peace be upon you, O Messenger of Allah! O Beloved of Allah! O Mercy to the worlds! O Master of the messengers! O Seal of the prophets! O Prophet, blessings and peace, and the mercy and grace of Allah be upon you!"
+      },
+      "medina-4": {
+        "title": "Greeting Abu Bakr",
+        "meaning": "Peace be upon you, O Abu Bakr as-Siddiq! Peace be upon you, O successor of the Messenger of Allah! Peace be upon you, O friend of the Messenger of Allah and his companion in the cave! May Allah give you the best reward on our behalf."
+      },
+      "medina-5": {
+        "title": "Greeting Umar",
+        "meaning": "Peace be upon you, O Commander of the Faithful, Umar al-Faruq! Peace be upon you, O you who made Islam prevail! Peace be upon you, O breaker of idols! May Allah give you the best reward on our behalf."
+      },
+      "medina-6": {
+        "title": "At al-Baqi and Uhud",
+        "meaning": "Peace be upon you, dwellers of the home of the believers! Allah willing, we shall join you. You went ahead of us and we are following. May Allah forgive us and you, and have mercy on those of you who went first and those who come later. We ask Allah for well-being for us and for you."
+      },
+      "medina-7": {
+        "title": "Leaving Medina",
+        "meaning": "O Allah! Do not let this be my last visit to the sanctuary of Your Messenger. By Your grace and favor make it easy for me to return to Mecca and Medina. Grant me pardon and well-being in this world and the Hereafter. Bring us back to our homelands safe, enriched and secure."
+      },
       "genel-1": {
-        "title": "Dua of repentance and forgiveness",
+        "title": "Dua of Repentance and Forgiveness",
         "meaning": "Our Lord! We have wronged ourselves. If You do not forgive us and have mercy on us, we will surely be among the losers."
       },
       "genel-2": {
-        "title": "Dua for acceptance",
+        "title": "Dua for Acceptance",
         "meaning": "Our Lord! Accept from us. Surely You are the All-Hearing, the All-Knowing."
       },
       "genel-3": {
-        "title": "Dua for guidance",
+        "title": "Dua for Guidance",
         "meaning": "Our Lord! Do not let our hearts deviate after You have guided us, and grant us mercy from Yourself. Surely You are the Bestower."
       },
       "genel-4": {
-        "title": "Dua for parents",
+        "title": "Dua for Parents",
         "meaning": "My Lord! Have mercy on them as they raised me when I was small."
       },
       "genel-5": {
-        "title": "Dua to die in faith",
+        "title": "Dua to Die in Faith",
         "meaning": "Our Lord! Pour patience upon us and take our souls as Muslims."
       }
-    }
+    },
+    "source": "Most of the duas are from Kutsal İklimde Dua (2020), published by the Presidency of Religious Affairs of Türkiye. The meanings are simplified."
   },
   "umrahGuideScreen": {
     "schools": {
@@ -2459,6 +2575,9 @@
       {
         "date": "December 28, 2026",
         "bullets": [
+          "Umrah Duas is renewed: the duas now follow the order of the umrah, with no boxes to open",
+          "Umrah Duas now has duas for the journey, the seven laps, the sa'y, the farewell and Medina, from Diyanet's book Kutsal İklimde Dua",
+          "While the tawaf counter is counting, Umrah Duas shows the duas of the lap you are on",
           "Accounts left as an unnamed user now pick up the name from their sign-in",
           "When you change your name, it also changes right away on the hatims you created"
         ]
