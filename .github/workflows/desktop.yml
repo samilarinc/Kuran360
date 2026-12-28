@@ -1,0 +1,59 @@
+name: Desktop app
+
+# Builds the installers, installs them on a clean machine and starts the app; the files are the run's artifacts
+on:
+  push:
+    branches: [master, feature/desktop]
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: desktop
+      - run: npm run build
+        working-directory: desktop
+
+      - name: Install and start (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-Item builds/desktop/Kuran360-*.exe
+          Start-Process $setup.FullName -ArgumentList '/S' -Wait
+          $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter Kuran360.exe | Select-Object -First 1
+          node desktop/smoke.js $app.FullName builds/desktop/screenshot.png
+          exit $LASTEXITCODE
+      - name: Install and start (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb ./builds/desktop/Kuran360-*.deb
+          xvfb-run -a node desktop/smoke.js /opt/Kuran360/kuran360-desktop builds/desktop/screenshot.png
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: kuran360-${{ runner.os }}
+          path: |
+            builds/desktop/Kuran360-*
+            builds/desktop/screenshot.png

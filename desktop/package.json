@@ -1,0 +1,56 @@
+{
+  "name": "kuran360-desktop",
+  "productName": "Kuran360",
+  "version": "1.0.0",
+  "description": "Kur'an okuma ve dinleme",
+  "homepage": "https://kuran360.com",
+  "author": "Kuran360",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --x64 --publish never",
+    "smoke": "node smoke.js"
+  },
+  "build": {
+    "appId": "com.kuran360.desktop",
+    "directories": {
+      "output": "../builds/desktop"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "offline.html",
+      "icon.png"
+    ],
+    "artifactName": "${productName}-${version}.${ext}",
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Education",
+      "icon": "icon.png",
+      "maintainer": "Kuran360 (https://kuran360.com/support.html)",
+      "syncDesktopName": true
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    },
+    "toolsets": {
+      "appimage": "1.0.3"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "desktopName": "kuran360-desktop.desktop"
+}
