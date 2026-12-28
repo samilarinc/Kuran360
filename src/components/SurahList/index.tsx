@@ -9,6 +9,7 @@ import { revelationOrderOf } from '@/data/revelationOrder';
 import { getSurahName } from '@/utils/surahName';
 import { MenuListRow } from '../MenuListRow';
 import { RubElHizb } from '../RubElHizb';
+import { VerseRose } from '../VerseRose';
 import { FONT_SIZES, SPACING, RADIUS } from '@/theme';
 
 const NUMBER_SIZE = 50;
@@ -38,18 +39,19 @@ const SurahItem: React.FC<SurahItemProps> = ({ surah, onPress, theme, byRevelati
     <MenuListRow
       variant="list"
       containerStyle={styles.surahItem}
-      // The place in the revelation order stands in the mushaf's star, so it isn't taken for the surah number
-      icon={byRevelation ? (
+      // Two shapes, so the place in the revelation order isn't taken for the surah number
+      icon={(
         <>
-          <RubElHizb size={NUMBER_SIZE} color={theme.featured} fill={theme.featured} />
-          <View style={styles.revelationNumber}>
-            <Text style={styles.revelationNumberText}>{revelationOrderOf(surah.number)}</Text>
+          {byRevelation
+            ? <RubElHizb size={NUMBER_SIZE} color={theme.featured} fill={theme.featured} />
+            : <VerseRose size={NUMBER_SIZE} fill={theme.featured} ring={theme.featuredIcon} />}
+          <View style={styles.numberOverlay}>
+            <Text style={styles.numberText}>{byRevelation ? revelationOrderOf(surah.number) : surah.number}</Text>
           </View>
         </>
-      ) : String(surah.number)}
-      iconColor={byRevelation ? 'transparent' : theme.primary}
+      )}
+      iconColor="transparent"
       iconStyle={styles.surahNumber}
-      iconTextStyle={styles.surahNumberText}
       title={getSurahName(t, surah)}
       titleStyle={common.title}
       subtitle={surah.arabicName}
@@ -124,24 +126,18 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     ...SHADOW.sm,
   },
   surahNumber: {
-    borderRadius: NUMBER_SIZE / 2,
     width: NUMBER_SIZE,
     height: NUMBER_SIZE,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: SPACING.md,
   },
-  surahNumberText: {
-    color: theme.headerText,
-    fontSize: FONT_SIZES.medium,
-    fontWeight: 'bold',
-  },
-  revelationNumber: {
+  numberOverlay: {
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  revelationNumberText: {
+  numberText: {
     color: theme.featuredIcon,
     fontSize: FONT_SIZES.medium,
     fontWeight: 'bold',
