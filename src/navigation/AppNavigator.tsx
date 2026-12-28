@@ -142,7 +142,7 @@ type NavigationHistoryItem = {
     toVerse?: number; // MyVersesPassage
     topicId?: number; // Hadiths
     hadithNumber?: number; // Hadith
-    hash?: string; // DesktopSignIn: the first address's hash, which the address bar then loses
+    hash?: string; // DesktopSignIn: the address's hash
     root?: string;
     duaId?: string;
     startDataUpdate?: boolean;
@@ -316,7 +316,8 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
       case 'Welcome':
         return '/tanitim';
       case 'DesktopSignIn':
-        return '/masaustu-giris';
+        // With its hash, so a reload still knows where the app waits
+        return `/masaustu-giris${route.params?.hash ?? ''}`;
       case 'Hadiths':
         return route.params?.topicId ? `/hadisler/konu/${route.params.topicId}` : '/hadisler';
       case 'Hadith':
@@ -706,7 +707,8 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
             // Kept aside: the replaceState below changes location.pathname to '/'
             const { pathname, hash } = windowObj.location;
             const initialRoute = await parseUrl(pathname);
-            if (initialRoute?.screen === 'DesktopSignIn') initialRoute.params = { hash };
+            const isDesktopSignIn = initialRoute?.screen === 'DesktopSignIn';
+            if (isDesktopSignIn) initialRoute.params = { hash };
             if (initialRoute && initialRoute.screen !== 'Main') {
               const mainRoute: NavigationHistoryItem = { screen: 'Main' };
               setNavigationHistory([mainRoute, initialRoute]);
@@ -714,7 +716,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
               currentIndexRef.current = 1;
               // Inject Main into browser history, then push the deep-linked route
               windowObj.history.replaceState({ navIndex: 0, session: webSession }, 'Kuran360', '/');
-              windowObj.history.pushState({ navIndex: 1, session: webSession }, 'Kuran360', pathname);
+              windowObj.history.pushState({ navIndex: 1, session: webSession }, 'Kuran360', isDesktopSignIn ? pathname + hash : pathname);
             } else {
               windowObj.history.replaceState({ navIndex: 0, session: webSession }, 'Kuran360', pathname);
             }

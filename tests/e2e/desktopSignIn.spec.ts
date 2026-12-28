@@ -10,8 +10,9 @@ test('the desktop app opens a sign-in page that knows where to answer', async ({
     await page.goto(`/masaustu-giris#port=40123&state=${'ab'.repeat(32)}`);
     await expect(page.getByText(title)).toBeVisible();
     await expect(page.getByRole('button', { name: button })).toBeVisible();
-    // The one-time code does not stay in the address
-    expect(new URL(page.url()).hash).toBe('');
+    // A browser new to the site reloads it once
+    await page.reload();
+    await expect(page.getByRole('button', { name: button })).toBeVisible();
 });
 
 test('the page says when the sign-in is done or was not started by the app', async ({ page }) => {

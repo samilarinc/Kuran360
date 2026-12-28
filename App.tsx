@@ -182,7 +182,8 @@ const App: React.FC = () => {
                 // Reload page when new service worker takes control
                 let refreshing = false;
                 nav.serviceWorker.addEventListener('controllerchange', () => {
-                  if (refreshing) return;
+                  // The first visit ends here too: a reload would cut off the desktop app's sign-in
+                  if (refreshing || (win as any).location.pathname === '/masaustu-giris') return;
                   refreshing = true;
                   (win as any).location.reload();
                 });
