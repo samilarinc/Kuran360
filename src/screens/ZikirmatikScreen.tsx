@@ -1,6 +1,6 @@
 import { logDhikr } from '@/services/activityLog';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, Alert, Platform, Animated, Pressable } from 'react-native';
+import { View, Text, TouchableOpacity, Alert } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +17,8 @@ import { DhikrTargetPicker } from '@/components/DhikrTargetPicker';
 import { LoadingView } from '@/components/LoadingView';
 import { ProgressRing } from '@/components/ProgressRing';
 import { SearchFilterPill } from '@/components/SearchFilterPill';
+import { Tasbih } from '@/components/Tasbih';
+import { strandOf } from '@/components/Tasbih/strand';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { useGlobalAudio } from '@/contexts/AudioContext';
@@ -43,7 +45,15 @@ import {
     ZikirmatikState,
 } from '@/services/zikirmatik';
 import { screenLinkProps } from '@/navigation/webLinks';
-import { createStyles, RING_STROKE, TAP_RING } from './ZikirmatikScreen.styles';
+import { createStyles } from './ZikirmatikScreen.styles';
+
+const SECTION = 33;
+
+/** A light touch per bead, a firmer one at every 33rd */
+const beadHaptic = (count: number) => {
+    const style = count % SECTION === 0 ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Light;
+    Haptics.impactAsync(style).catch(() => { });
+};
 
 interface ZikirmatikScreenProps {
     navigation: any;
@@ -62,10 +72,6 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
     const [targetOpen, setTargetOpen] = useState(false);
     // Tapping can outrun re-rendering, so taps build on the latest state held here
     const stateRef = useRef(state);
-    // The counter bead sinks a little while pressed
-    const pressScale = useRef(new Animated.Value(1)).current;
-    const pressTo = (toValue: number) =>
-        Animated.spring(pressScale, { toValue, useNativeDriver: Platform.OS !== 'web', speed: 40, bounciness: 6 }).start();
 
     useEffect(() => {
         void loadState().then(saved => {
@@ -91,6 +97,8 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
         commit({ ...current, progress: { ...current.progress, [id]: next } });
     };
 
+    const latestProgress = (id: string) => stateRef.current.progress[id] ?? EMPTY_PROGRESS;
+
     const audio = activeId ? DHIKR_AUDIO[activeId] : undefined;
     // Where the recording last moved the counter, so it only writes when it moves on
     const followedRef = useRef<DhikrProgress | null>(null);
@@ -101,7 +109,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
         const last = followedRef.current;
         if (last && last.step === next.step && last.count === next.count) return;
         followedRef.current = next;
-        if (last && next.count > 0) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
+        if (last && next.count > 0) beadHaptic(next.count);
         setProgress(activeId, next);
     };
 
@@ -167,9 +175,11 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
 
     const handleTap = () => {
         if (!preset || !activeId) return;
-        const result = tap(preset, progress);
+        const current = latestProgress(activeId);
+        const result = tap(preset, current);
+        if (result.progress === current) return;
         if (result.reachedTarget) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => { });
-        else Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
+        else beadHaptic(result.progress.count);
         setProgress(activeId, result.progress);
         logDhikr();
     };
@@ -375,9 +385,12 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
     const locked = player.state.isPlaying;
     const overall = getProgressFraction(preset, progress) * 100;
 
+    const isCounted = target > 0 || !!step.unlimited;
+    const strand = strandOf(preset.steps, progress.step);
+
     const stepTotal = preset.steps.length;
     const stepNumber = Math.min(progress.step + 1, stepTotal);
-    // Previous/next flank the counter on multi-step presets
+    // Previous/next flank the actions on multi-step presets
     const sideButton = (direction: 'previous' | 'next') => {
         if (!multiStep) return null;
         const isPrevious = direction === 'previous';
@@ -490,6 +503,20 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                 )}
 
                 <View style={styles.controls}>
+                    {isCounted && (
+                        <View style={styles.tasbih}>
+                            <Tasbih
+                                key={`${activeId}:${strand.firstStep}`}
+                                lengths={strand.lengths}
+                                pulled={strand.before + progress.count}
+                                count={progress.count}
+                                target={target}
+                                onCount={handleTap}
+                                disabled={locked || progress.done}
+                                accessibilityLabel={t('zikirmatik.tapToCount')}
+                            />
+                        </View>
+                    )}
                     {progress.done ? (
                         <View style={styles.buttonRow}>
                             <AppButton
@@ -499,43 +526,19 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                             />
                             <AppButton title={t('zikirmatik.backToList')} variant="outline" onPress={closePreset} />
                         </View>
-                    ) : target > 0 || step.unlimited ? (
+                    ) : isCounted ? (
                         <>
-                            <View style={styles.tapRow}>
-                                {sideButton('previous') ?? <View style={styles.sideButtonPlaceholder} />}
-                                <ProgressRing
-                                    progress={target > 0 ? (progress.count / target) * 100 : 0}
-                                    size={TAP_RING}
-                                    strokeWidth={RING_STROKE}
-                                >
-                                    <Animated.View style={{ transform: [{ scale: pressScale }] }}>
-                                        <Pressable
-                                            style={[styles.tapButton, locked && common.disabled]}
-                                            onPress={handleTap}
-                                            onPressIn={() => pressTo(0.95)}
-                                            onPressOut={() => pressTo(1)}
-                                            disabled={locked}
-                                            accessibilityRole="button"
-                                            accessibilityLabel={t('zikirmatik.tapToCount')}
-                                            accessibilityValue={{ text: target > 0 ? `${progress.count} / ${target}` : String(progress.count) }}
-                                        >
-                                            <Text style={styles.tapCount}>{progress.count}</Text>
-                                            {target > 0 && <Text style={styles.tapTarget}>/ {target}</Text>}
-                                        </Pressable>
-                                    </Animated.View>
-                                </ProgressRing>
-                                {sideButton('next') ?? <View style={styles.sideButtonPlaceholder} />}
-                            </View>
                             {preset.adjustableTarget && targetOpen && (
                                 <DhikrTargetPicker value={target} onChange={handleTargetChange} allowNone={activeId === FREE_COUNTER_ID} />
                             )}
                             <View style={styles.actionRow}>
+                                {sideButton('previous')}
                                 <AppButton
                                     title={t('zikirmatik.undo')}
                                     icon={<Undo2 size={16} color={theme.primary} />}
                                     variant="ghost"
                                     size="small"
-                                    onPress={() => setProgress(activeId, undo(preset, progress))}
+                                    onPress={() => setProgress(activeId, undo(preset, latestProgress(activeId)))}
                                     disabled={locked || progress.count === 0}
                                 />
                                 <AppButton
@@ -555,6 +558,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                                         onPress={() => setTargetOpen(open => !open)}
                                     />
                                 )}
+                                {sideButton('next')}
                             </View>
                         </>
                     ) : (

@@ -2583,11 +2583,11 @@
       {
         "date": "December 29, 2026",
         "bullets": [
+          "The dhikr counter is now a string of prayer beads: tap, or pull the beads to count",
           "Seerah, Hadiths, videos, the Friday sermon and Ablution Fountains are right on the main menu",
           "The qibla compass no longer gets stuck on getting your location",
           "Prayer time notifications in the desktop app: on time or ahead, with your own adhan sound if you like",
-          "The desktop app stays in the background when closed; its icon's menu has the next prayer, where you left off and pause",
-          "In the Windows and Linux app, Google sign-in opens in your own browser; the app gets new versions by itself"
+          "The desktop app stays in the background when closed and updates itself; Google sign-in opens in your own browser"
         ]
       },
       {

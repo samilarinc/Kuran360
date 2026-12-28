@@ -3,11 +3,6 @@ import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 import type { CommonStyles } from '@/contexts/ThemeContext';
 import { TRANSLATION_FONT_FAMILY } from '@/constants/fonts';
 
-// Counter: the gilded ring is drawn TAP_RING wide, the green bead inside leaves a gap of RING_GAP
-export const TAP_RING = 216;
-export const RING_STROKE = 6;
-const RING_GAP = 10;
-const TAP_SIZE = TAP_RING - 2 * (RING_STROKE + RING_GAP);
 const SIDE_BUTTON = 44;
 const CONTENT_MAX_WIDTH = 640;
 // Between FONT_SIZES.small (12) and medium (16): secondary lines that still read comfortably
@@ -205,11 +200,10 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         alignItems: 'center',
         gap: SPACING.md,
     },
-    tapRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: SPACING.sm,
+    // The cord runs past the content's padding, to the screen's edges on a phone
+    tasbih: {
+        alignSelf: 'stretch',
+        marginHorizontal: -SPACING.lg,
     },
     sideButton: {
         width: SIDE_BUTTON,
@@ -220,30 +214,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         borderWidth: 1,
         borderColor: theme.border,
         backgroundColor: theme.cardBackground,
-    },
-    sideButtonPlaceholder: {
-        width: SIDE_BUTTON,
-    },
-    tapButton: {
-        width: TAP_SIZE,
-        height: TAP_SIZE,
-        borderRadius: TAP_SIZE / 2,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: theme.featured,
-        borderWidth: 1,
-        borderColor: theme.featuredBorder,
-    },
-    tapCount: {
-        fontSize: 60,
-        fontWeight: '700',
-        color: theme.featuredText,
-        fontVariant: ['tabular-nums'],
-    },
-    tapTarget: {
-        fontSize: FONT_SIZES.medium,
-        color: theme.featuredMuted,
-        fontVariant: ['tabular-nums'],
     },
     actionRow: {
         ...common.row,
