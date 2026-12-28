@@ -283,6 +283,8 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
     minimumViewTime: 300
   }).current;
 
+  // The verse the screen opened at, which stays put while the list scrolls
+  const [guidedIndex] = useState(() => route.params.verseIndex ?? 0);
   const renderVerse = ({ item, index }: { item: VerseType; index: number }) => (
     <View nativeID={`verse-item-${index}`}>
       <Verse
@@ -291,6 +293,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
         onPlayPress={handleVersePress}
         surahVerseCount={surah.verses.length > 0 ? surah.verses.length : surah.verseCount}
         showBookmarkButton
+        guided={index === guidedIndex}
         navigation={navigation}
       />
     </View>
@@ -364,6 +367,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
                     onPlayPress={handleVersePress}
                     surahVerseCount={surah.verses.length > 0 ? surah.verses.length : surah.verseCount}
                     showBookmarkButton
+                    guided={index === guidedIndex}
                     navigation={navigation}
                   />
                 </View>

@@ -12,6 +12,7 @@ import { Bug, Settings } from 'lucide-react-native';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { useStatusAreaColor } from '@/contexts/StatusAreaContext';
 import { screenLinkProps } from '@/navigation/webLinks';
+import { guideTarget } from '@/services/guide';
 
 const LANGUAGES = [
     { code: 'tr', label: 'Türkçe' },
@@ -132,7 +133,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
             {/* Right Buttons */}
             {showControls && (
-                <View style={styles.rightButtons}>
+                <View ref={guideTarget('header-controls')} collapsable={false} style={styles.rightButtons}>
                     {useMenu ? (
                         <HeaderMenu accessibilityLabel={t('header.menu')}>{controls}</HeaderMenu>
                     ) : controls}

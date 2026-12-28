@@ -2581,7 +2581,7 @@
         "date": "December 28, 2026",
         "bullets": [
           "Hadiths: more than 2,000 hadiths by topic with explanations, ready to share, and a Hadith of the Day on the main menu",
-          "A tour on the first launch: features, reading settings, prayer times and the main menu; open it again from About",
+          "An app tour shows the main menu and the surah page; new users set the app up step by step on the first launch",
           "The surah list can now also be shown in the order of revelation",
           "Umrah Duas renewed: in the order of the umrah, and during tawaf it shows the duas of your lap",
           "Fixed page audio that broke off, and the last letters of words that went missing on some Android phones"
@@ -3661,8 +3661,46 @@
       "114_1": "Surat an-Nas: refuge in the Lord of mankind from the whisperer"
     }
   },
+  "guide": {
+    "title": "App Tour",
+    "stops": {
+      "surahs": {
+        "title": "Surahs",
+        "text": "Read all 114 surahs with a translation and listen verse by verse."
+      },
+      "shortcuts": {
+        "title": "My shortcuts",
+        "text": "Add the tools you use most here."
+      },
+      "verse-finder": {
+        "title": "Verse Shazam",
+        "text": "Let it hear a recitation and it finds the verse."
+      },
+      "header-controls": {
+        "title": "Look and Layout",
+        "text": "Language, theme and the main menu's cards are here."
+      },
+      "verse-play": {
+        "title": "Listening",
+        "text": "Listen from this verse on."
+      },
+      "verse-word": {
+        "title": "Word Translation",
+        "text": "Tap a word to see its meaning.",
+        "hover": "Point at a word to see its meaning."
+      },
+      "verse-tafsir": {
+        "title": "Tafsir",
+        "text": "Read the verse explained."
+      },
+      "verse-more": {
+        "title": "More Actions",
+        "text": "Add a note, repeat the verse, see all translations."
+      }
+    }
+  },
   "welcome": {
-    "tour": "App Tour",
+    "tour": "First Setup",
     "skip": "Skip",
     "back": "Back",
     "next": "Continue",

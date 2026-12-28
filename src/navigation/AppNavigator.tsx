@@ -69,6 +69,7 @@ import { RoadmapScreen } from '@/screens/RoadmapScreen';
 import { ForumProvider } from '@/contexts/ForumContext';
 import { ScreenWrapper } from '@/components/ScreenWrapper';
 import { FloatingButton } from '@/components/FloatingButton';
+import { GuideTour } from '@/components/GuideTour';
 import { SPACING } from '@/theme';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -957,6 +958,8 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
                   {currentRoute.screen !== 'DataManagement' && currentRoute.screen !== 'OfflineAudio' && <DownloadPill />}
                   {!showsWelcome && <FloatingButton screen={currentRoute.screen} />}
                 </View>
+                {currentRoute.screen === 'Main' && !showsWelcome && <GuideTour key="menu" id="menu" />}
+                {currentRoute.screen === 'SurahDetail' && <GuideTour key="reading" id="reading" />}
               </>
             }
           >

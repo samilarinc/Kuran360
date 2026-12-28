@@ -31,6 +31,7 @@ import { markWordCardTap, registerOpenWordCard, unregisterWordCard } from '@/uti
 import { createStyles } from './index.styles';
 import type { CommonStyles } from '@/theme/common.styles';
 import { screenLinkProps } from '@/navigation/webLinks';
+import { guideTarget } from '@/services/guide';
 
 
 // Mouse/trackpad that can hover. Touch screens (phones on web, native) open the card with a tap instead.
@@ -46,7 +47,8 @@ const InlineArabicWithHover: React.FC<{
   common: CommonStyles;
   styles: ReturnType<typeof createStyles>;
   onWordPress: (word: WordTranslation) => void;
-}> = ({ verse, inlineWordTranslations, surahFontSize, arabicFontFamily, common, styles, onWordPress }) => {
+  guided: boolean;
+}> = ({ verse, inlineWordTranslations, surahFontSize, arabicFontFamily, common, styles, onWordPress, guided }) => {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   // Height of the open card, so it sits right above its word. A percentage offset lands far off on Android.
   const [cardHeight, setCardHeight] = useState(0);
@@ -103,6 +105,8 @@ const InlineArabicWithHover: React.FC<{
         return (
           <View
             key={idx}
+            ref={guided && idx === 0 && hasHoverWords ? guideTarget('verse-word') : undefined}
+            collapsable={guided ? false : undefined}
             // Raised while its card is open, so the card draws over the words after it
             style={[styles.inlineArabicWordWrap, isHover && styles.inlineArabicWordWrapActive]}
             // @ts-ignore web-only hover handlers: on the wrapper, so the pointer can move from the word onto its card
@@ -181,10 +185,12 @@ interface VerseProps {
   showTransliteration?: boolean;
   /** false leaves out the translations and the word translation boxes */
   showTranslations?: boolean;
+  /** The verse the reading tour points its controls out on (services/guide) */
+  guided?: boolean;
   /** Translation-only reading: just the translations, sized with the surah font size; no Arabic, transliteration, word boxes or memorization */
 }
 
-export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, surahVerseCount, showBookmarkButton = false, showMemorization = true, navigation, label, showActions = true, showTransliteration, showTranslations = true }) => {
+export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, surahVerseCount, showBookmarkButton = false, showMemorization = true, navigation, label, showActions = true, showTransliteration, showTranslations = true, guided = false }) => {
   const { settings } = useSettings();
   const { theme, common } = useTheme();
   const { t } = useTranslation();
@@ -302,6 +308,7 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
           )}
           {showActions && navigation && (
             <TouchableOpacity
+              ref={guided ? guideTarget('verse-tafsir') : undefined}
               style={styles.iconButton}
               onPress={() => navigation.navigate('Tafsir', { surahNumber: verse.surahNumber, verseNumber: verse.number })}
               accessibilityRole="button"
@@ -313,6 +320,7 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
           )}
           {moreActions.length > 0 && (
             <TouchableOpacity
+              ref={guided ? guideTarget('verse-more') : undefined}
               style={styles.iconButton}
               onPress={() => setMoreOpen(true)}
               accessibilityRole="button"
@@ -322,6 +330,7 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
             </TouchableOpacity>
           )}
           <TouchableOpacity
+            ref={guided ? guideTarget('verse-play') : undefined}
             style={[
               styles.playButton,
               isPlaying && styles.playButtonActive
@@ -348,6 +357,7 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
           common={common}
           styles={styles}
           onWordPress={setSelectedWord}
+          guided={guided}
         />}
 
         {(showTransliteration ?? settings.showTransliteration) && !!verse.transliteration && (

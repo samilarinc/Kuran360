@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { isAvailableTool } from '@/data/menuTools';
 import { useShortcutPin } from '@/hooks/useShortcutTools';
+import { guideTarget } from '@/services/guide';
 import { recordToolUse } from '@/services/menuShortcuts';
 import { linkMenuProps } from '@/navigation/webLinks';
 import { createStyles, MENU_MAX_WIDTH } from './index.styles';
@@ -57,6 +58,7 @@ export const MenuTileGrid: React.FC<MenuTileGridProps> = ({ items }) => {
             {featured.map(item => (
                 <TouchableOpacity
                     key={item.id}
+                    ref={item.id === 'verse-finder' ? guideTarget('verse-finder') : undefined}
                     style={[styles.tile, styles.tileInline, styles.featuredTile]}
                     onPress={() => press(item)}
                     onLongPress={() => longPress(item)}

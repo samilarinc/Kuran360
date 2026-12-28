@@ -25,6 +25,8 @@ test('the first launch opens the tour, and its choices shape the main menu', asy
     // The first switch is the Hadith of the Day, off for a newcomer
     await page.getByRole('switch').first().click();
     await page.getByRole('button', { name: 'Başla' }).click();
+    // The main menu's own tour follows
+    await page.getByRole('button', { name: 'Geç', exact: true }).click();
 
     await expect(page.getByText('Sureler', { exact: true })).toBeVisible();
     await expect(page.getByText('Günün Hadisi', { exact: true })).toBeVisible();

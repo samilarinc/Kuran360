@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Alert, View, Text, TouchableOpacity } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,6 +20,7 @@ import { HAS_SPEECH } from '@/data/menuTools';
 import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
 import { useShortcutTool } from '@/hooks/useShortcutTools';
 import { useToolTile } from '@/hooks/useToolTile';
+import { guideTarget, setGuideScroller } from '@/services/guide';
 import { recordToolUse } from '@/services/menuShortcuts';
 import { linkMenuProps, screenLinkProps } from '@/navigation/webLinks';
 import { ThreeMonthsCard } from '@/components/ThreeMonthsCard';
@@ -48,6 +49,13 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
     const shortcutTool = useShortcutTool();
     const [shortcutsSheetOpen, setShortcutsSheetOpen] = useState(false);
     const [homeCardsOpen, setHomeCardsOpen] = useState(false);
+    const scrollRef = useRef<ScrollView>(null);
+    const scrollOffset = useRef(0);
+
+    useEffect(() => {
+        setGuideScroller(distance => scrollRef.current?.scrollTo({ y: Math.max(0, scrollOffset.current + distance), animated: false }));
+        return () => setGuideScroller(null);
+    }, []);
 
     // A newer app version can bring newer data (translations, word meanings): offer to download it
     useEffect(() => {
@@ -118,6 +126,9 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
 
             {/* Main Content */}
             <ScrollView
+                ref={scrollRef}
+                onScroll={event => { scrollOffset.current = event.nativeEvent.contentOffset.y; }}
+                scrollEventThrottle={16}
                 contentContainerStyle={styles.contentContainer}
                 showsVerticalScrollIndicator={false}
             >
@@ -125,6 +136,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
 
                 {/* Featured action: the surah list */}
                 <TouchableOpacity
+                    ref={guideTarget('surahs')}
                     style={styles.heroCard}
                     onPress={() => onNavigate('Home')}
                     activeOpacity={0.85}
@@ -156,12 +168,12 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                 {/* Shortcuts: pinned tools, or while none is pinned the most opened; any tool, submenus' included */}
                 {shortcuts.hidden ? null : shortcuts.shown.length === 0 ? (
                     // Nothing pinned or used often yet: only a way to pin, without a section of its own
-                    <TouchableOpacity style={styles.shortcutsAdd} onPress={() => setShortcutsSheetOpen(true)} accessibilityRole="button">
+                    <TouchableOpacity ref={guideTarget('shortcuts')} style={styles.shortcutsAdd} onPress={() => setShortcutsSheetOpen(true)} accessibilityRole="button">
                         <Plus size={16} color={theme.iconPrimary} />
                         <Text style={styles.shortcutsAddText}>{t('shortcuts.add')}</Text>
                     </TouchableOpacity>
                 ) : (
-                <View style={common.mbLg}>
+                <View ref={guideTarget('shortcuts')} collapsable={false} style={common.mbLg}>
                     <View style={common.groupHeader}>
                         <Text style={common.groupHeaderLabel}>{shortcuts.auto ? t('shortcuts.autoTitle') : t('shortcuts.title')}</Text>
                         <TouchableOpacity onPress={() => setShortcutsSheetOpen(true)} accessibilityRole="button" hitSlop={8}>

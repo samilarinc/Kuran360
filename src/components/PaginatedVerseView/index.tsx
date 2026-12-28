@@ -408,6 +408,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
                                         onPlayPress={toggleFromVerse}
                                         surahVerseCount={verses.length}
                                         showBookmarkButton
+                                        guided={index === currentVerseIndex}
                                         navigation={navigation}
                                     />
                                 </ScrollView>
