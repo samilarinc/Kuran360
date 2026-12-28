@@ -110,3 +110,6 @@ public/app-review-demo.mp4
 # Test output
 test-results/
 playwright-report/
+
+# Hadith texts built by scripts/build_hadith.py; deployed with the web build, not kept in git
+public/hadith-data/

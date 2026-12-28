@@ -2,7 +2,7 @@ import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { BookMarked, History, Landmark, Zap } from 'lucide-react-native';
+import { BookMarked, History, Landmark, Quote, Zap } from 'lucide-react-native';
 import { SettingItem } from '@/components/SettingItem';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -33,6 +33,13 @@ export const HomeCardsSheet: React.FC<HomeCardsSheetProps> = ({ visible, onClose
                         </TouchableOpacity>
                     </View>
                     <View style={styles.body}>
+                        <SettingItem
+                            title={t('hadiths.daily')}
+                            value={!settings.hideDailyHadith}
+                            onValueChange={value => updateSettings({ hideDailyHadith: !value })}
+                            icon={<Quote size={18} color={theme.iconPrimary} />}
+                            theme={theme}
+                        />
                         <SettingItem
                             title={t('siyer.daily')}
                             value={!settings.hideDailySiyer}

@@ -2425,6 +2425,7 @@
       "tajweedColorsTitle": "Colored Tajweed",
       "paginatedViewTitle": "Paginated View",
       "arabicVerseNumbersTitle": "Arabic Verse Numbers",
+      "dailyHadithTitle": "Hadith of the Day on the Main Menu",
       "dailySiyerTitle": "Seerah Card on the Main Menu"
     },
     "fonts": {
@@ -2577,9 +2578,9 @@
       {
         "date": "December 28, 2026",
         "bullets": [
+          "Hadiths: more than 2,000 hadiths by topic with explanations, and a Hadith of the Day on the main menu",
           "The surah list can now also be shown in the order of revelation",
           "Umrah Duas renewed: in the order of the umrah, and during tawaf it shows the duas of your lap",
-          "Add to My Verses on a verse now asks for the first and last verse",
           "Page audio that broke off is fixed, and the small translation window's buttons move verse by verse",
           "On some Android phones the last letter of a word in a verse no longer goes missing"
         ]
@@ -3648,6 +3649,21 @@
       "113_1": "Surat al-Falaq: refuge in the Lord of daybreak",
       "114_1": "Surat an-Nas: refuge in the Lord of mankind from the whisperer"
     }
+  },
+  "hadiths": {
+    "title": "Hadiths",
+    "one": "Hadith",
+    "daily": "Hadith of the Day",
+    "all": "All Hadiths",
+    "search": "Search the hadiths",
+    "noResults": "No hadith found",
+    "explanation": "Explanation",
+    "lessons": "Lessons",
+    "source": "Source: {{name}}",
+    "missing": "This hadith was not found.",
+    "loadError": "The hadiths could not be loaded. Check your internet connection.",
+    "retry": "Try Again",
+    "hideMessage": "Hide the Hadith of the Day card from the main menu?"
   },
   "siyer": {
     "title": "Seerah",

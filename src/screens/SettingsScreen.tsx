@@ -23,7 +23,7 @@ import {
     Palette,
     Zap,
     PictureInPicture2,
-    History,
+    History, Quote,
     BookMarked,
     Landmark,
 } from 'lucide-react-native';
@@ -289,6 +289,15 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                         value={!settings.hideMenuShortcuts}
                         onValueChange={(value) => updateSettings({ hideMenuShortcuts: !value })}
                         icon={<Zap size={16} color={iconColor} />}
+                        iconColor={iconColor}
+                        theme={theme}
+                    />
+
+                    <SettingItem
+                        title={t('settingsScreen.items.dailyHadithTitle')}
+                        value={!settings.hideDailyHadith}
+                        onValueChange={(value) => updateSettings({ hideDailyHadith: !value })}
+                        icon={<Quote size={16} color={iconColor} />}
                         iconColor={iconColor}
                         theme={theme}
                     />

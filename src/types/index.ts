@@ -66,6 +66,8 @@ export interface AppSettings {
   hideMenuShortcuts?: boolean;
   /** Hides the main menu's daily Seerah card */
   hideDailySiyer?: boolean;
+  /** Hides the main menu's daily hadith card */
+  hideDailyHadith?: boolean;
   /** Hides the floating button back to the last-read verse */
   hideResumeButton?: boolean;
   /** Hides the floating reminder of a prayer whose time is running out */

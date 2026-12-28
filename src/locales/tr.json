@@ -2421,6 +2421,7 @@
       "tajweedColorsTitle": "Renkli Tecvit",
       "paginatedViewTitle": "Sayfalı Görünüm",
       "arabicVerseNumbersTitle": "Arapça Durak Numaraları",
+      "dailyHadithTitle": "Ana Menüde Günün Hadisi",
       "dailySiyerTitle": "Ana Menüde Siyer Kartı"
     },
     "fonts": {
@@ -2573,9 +2574,9 @@
       {
         "date": "28 Aralık 2026",
         "bullets": [
+          "Hadisler: 2000'den fazla hadis konularına göre, açıklamalarıyla; ana menüde Günün Hadisi",
           "Sure listesi artık nüzul (iniş) sırasıyla da görülebiliyor",
           "Umre Duaları yenilendi: umrenin sırasıyla geliyor, tavafta bulunduğun şavtın dualarını gösteriyor",
-          "Ayetteki Ezberlerime ekle artık başlangıç ve bitiş ayetini soruyor",
           "Yarıda kesilen sayfa sesleri düzeldi, küçük çeviri penceresinin tuşları ayet ayet ilerliyor",
           "Bazı Android telefonlarda ayetlerdeki kelimelerin son harfi artık kaybolmuyor"
         ]
@@ -3643,6 +3644,21 @@
       "113_1": "Felak suresi: sabahın Rabbine sığınma",
       "114_1": "Nâs suresi: insanların Rabbine, vesveseciden sığınma"
     }
+  },
+  "hadiths": {
+    "title": "Hadisler",
+    "one": "Hadis",
+    "daily": "Günün Hadisi",
+    "all": "Bütün Hadisler",
+    "search": "Hadislerde ara",
+    "noResults": "Hadis bulunamadı",
+    "explanation": "Açıklama",
+    "lessons": "Çıkarılan Dersler",
+    "source": "Kaynak: {{name}}",
+    "missing": "Bu hadis bulunamadı.",
+    "loadError": "Hadisler yüklenemedi. İnternet bağlantınızı kontrol edin.",
+    "retry": "Tekrar Dene",
+    "hideMessage": "Günün Hadisi kartı ana menüden gizlensin mi?"
   },
   "siyer": {
     "title": "Siyer",

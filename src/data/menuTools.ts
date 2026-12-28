@@ -5,7 +5,7 @@
 import { Platform } from 'react-native';
 import {
     AudioLines, BookCheck, Droplets, BookText, Coins, BookHeart, Footprints, Bookmark, BookMarked, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
-    GraduationCap, HandHeart, History, Landmark, Lightbulb, ListChecks, LucideIcon, MapPin, MonitorPlay, Moon, MoonStar, Navigation, Navigation2, Scroll, Search,
+    GraduationCap, HandHeart, History, Landmark, Lightbulb, ListChecks, LucideIcon, MapPin, MonitorPlay, Quote, Moon, MoonStar, Navigation, Navigation2, Scroll, Search,
     Sparkle, Sparkles, Star,
 } from 'lucide-react-native';
 import { RoseIcon } from '@/components/Rose/Rose';
@@ -65,6 +65,7 @@ const TOOLS = {
     'dua-list': { titleKey: 'mainScreen.menu.duaList', Icon: ListChecks, tone: 'worship', screen: 'DuaList' },
     'hijri-calendar': { titleKey: 'mainScreen.menu.hijriCalendar', Icon: Moon, tone: 'worship', screen: 'HijriCalendar' },
     talks: { titleKey: 'talks.title', Icon: MonitorPlay, tone: 'worship', screen: 'Talks' },
+    hadiths: { titleKey: 'hadiths.title', Icon: Quote, tone: 'worship', screen: 'Hadiths' },
     siyer: { titleKey: 'siyer.title', Icon: RoseIcon, tone: 'worship', screen: 'Siyer' },
     'three-months': { titleKey: 'threeMonths.title', Icon: MoonStar, tone: 'worship', screen: 'ThreeMonths' },
     zakat: { titleKey: 'zakat.title', Icon: Coins, tone: 'worship', screen: 'Zakat' },
@@ -125,7 +126,7 @@ export const TOOL_GROUPS: { id: string; titleKey: string; tools: MenuToolId[] }[
         titleKey: 'mainScreen.sections.duaZikir',
         tools: ['zikirmatik', 'esmaul-husna', 'duas', 'quran-duas', 'dua-list', ...DUAS.map(dua => duaToolId(dua.id))],
     },
-    { id: 'learn', titleKey: 'mainScreen.sections.learn', tools: ['siyer', 'talks', 'hutbe'] },
+    { id: 'learn', titleKey: 'mainScreen.sections.learn', tools: ['hadiths', 'siyer', 'talks', 'hutbe'] },
 ];
 
 /** Shortcut id of a My Verses passage; not in MENU_TOOLS, as any range can be one */

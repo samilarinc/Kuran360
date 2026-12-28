@@ -26,6 +26,7 @@ import { ThreeMonthsCard } from '@/components/ThreeMonthsCard';
 import { FastQuestionCard } from '@/components/FastQuestionCard';
 import { HeaderIconButton } from '@/components/HeaderIconButton';
 import { HomeCardsSheet } from '@/components/HomeCardsSheet';
+import { DailyHadithCard } from '@/components/DailyHadithCard';
 import { DailySiyerCard } from '@/components/DailySiyerCard';
 import { IhramHomeCard } from '@/components/IhramHomeCard';
 import { UpdateReadyBanner } from '@/components/UpdateReadyBanner';
@@ -36,7 +37,7 @@ const hasSpeech = HAS_SPEECH;
 let dataUpdatePromptShown = false;
 
 interface MainScreenProps {
-    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'UmrahProgress' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'Kandil' | 'PrayerTimes' | 'QuranPage' | 'MealReader' | 'Sadirvan' | 'MosqueReviews' | 'Siyer' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'MyVerses' | 'Talks' | 'ToolMenu', params?: any) => void;
+    onNavigate: (screen: 'Home' | 'Settings' | 'Search' | 'SearchMenu' | 'About' | 'Profile' | 'RandomVerse' | 'Hatim' | 'UmrahMenu' | 'UmrahProgress' | 'HijriCalendar' | 'Hutbe' | 'ThreeMonths' | 'Kandil' | 'PrayerTimes' | 'QuranPage' | 'MealReader' | 'Sadirvan' | 'MosqueReviews' | 'Siyer' | 'VerseFinder' | 'Memorization' | 'Tafsir' | 'DataManagement' | 'Bookmarks' | 'MyVerses' | 'Talks' | 'Hadiths' | 'Hadith' | 'ToolMenu', params?: any) => void;
 }
 
 export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
@@ -90,7 +91,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
         {
             // Reading and watching to learn
             title: t('mainScreen.sections.learn'),
-            items: [submenuTile('learn')],
+            items: [tile('hadiths'), submenuTile('learn')],
         },
         {
             title: t('mainScreen.sections.app'),
@@ -146,6 +147,8 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
 
                 {/* After iftar on a fasting day: did you fast? */}
                 <FastQuestionCard />
+
+                <DailyHadithCard onOpen={hadithNumber => onNavigate('Hadith', { hadithNumber })} />
 
                 {/* A Seerah event a day, opening the Siyer page at it */}
                 <DailySiyerCard onOpen={eventId => onNavigate('Siyer', { eventId })} />

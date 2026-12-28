@@ -19,6 +19,8 @@ export const WebLinkMenu: React.FC = () => {
     const own: ContextMenuItem[] = [];
     if (request?.action === 'hide:dailySiyer') {
         own.push({ key: 'hide', icon: EyeOff, label: t('siyer.hideFromMenu'), onPress: () => updateSettings({ hideDailySiyer: true }) });
+    } else if (request?.action === 'hide:dailyHadith') {
+        own.push({ key: 'hide', icon: EyeOff, label: t('siyer.hideFromMenu'), onPress: () => updateSettings({ hideDailyHadith: true }) });
     } else if (request?.action?.startsWith('pin:')) {
         const id = request.action.slice('pin:'.length);
         const pinned = isPinned(id);

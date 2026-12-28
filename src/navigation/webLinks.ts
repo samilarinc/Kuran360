@@ -89,7 +89,7 @@ const screenLinkAt = (target: any) => target?.closest?.(SCREEN_LINK) ?? null;
 export const screenLinkProps: object = isWeb ? { dataSet: { screenLink: 'true' } } : {};
 
 /** What else the right click menu offers on an element: pinning a tool to the shortcuts, or hiding a main menu card */
-export type LinkMenuAction = `pin:${string}` | 'hide:dailySiyer';
+export type LinkMenuAction = `pin:${string}` | 'hide:dailySiyer' | 'hide:dailyHadith';
 
 const MENU_TARGET = `${SCREEN_LINK},[data-menu-action],[data-external-url]`;
 
