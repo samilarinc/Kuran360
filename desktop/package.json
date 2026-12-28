@@ -23,7 +23,7 @@
       "offline.html",
       "icon.png"
     ],
-    "artifactName": "${productName}-${version}.${ext}",
+    "artifactName": "${productName}.${ext}",
     "linux": {
       "target": [
         "AppImage",
@@ -42,7 +42,8 @@
     },
     "nsis": {
       "oneClick": true,
-      "perMachine": false
+      "perMachine": false,
+      "artifactName": "${productName}-Setup.${ext}"
     },
     "toolsets": {
       "appimage": "1.0.3"

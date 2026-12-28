@@ -1,0 +1,107 @@
+name: Release
+
+# Every push to master goes out: the site, then the over-the-air update. When the push changes the version in
+# app.config.js, Google Play gets a signed AAB instead of the over-the-air update. The desktop app has its own
+# workflow (desktop.yml).
+#
+# To release from your own computer, put [skip ci] in the commit message and run scripts/release.sh.
+#
+# Runs only while the repository variable RELEASES is "on". scripts/ci_setup.sh sets it and the secrets, which sit in
+# the "production" environment, open to master only.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      what:
+        type: choice
+        options: [web-and-ota, aab-build-only, aab-publish]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  WHAT: ${{ inputs.what }}
+
+jobs:
+  plan:
+    if: vars.RELEASES == 'on'
+    runs-on: ubuntu-latest
+    outputs:
+      web: ${{ steps.plan.outputs.web }}
+      ota: ${{ steps.plan.outputs.ota }}
+      aab: ${{ steps.plan.outputs.aab }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: scripts/release_plan.sh >> "$GITHUB_OUTPUT"
+
+  site:
+    needs: plan
+    if: needs.plan.outputs.web == 'true' || needs.plan.outputs.ota == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: production
+      url: https://kuran360.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          app-env: ${{ secrets.APP_ENV }}
+          ssh-key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      - run: npx --no-install playwright install --with-deps chromium
+      # The site first: phones read data from it
+      - run: scripts/deploy.sh prod
+      - if: needs.plan.outputs.ota == 'true'
+        run: |
+          node scripts/publish_ota.mjs --platform android --live --skip-tests
+          node scripts/publish_ota.mjs --platform ios --live --skip-tests
+
+  aab:
+    needs: plan
+    if: needs.plan.outputs.aab != 'none'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    environment: production
+    steps:
+      # The build needs more disk than the machine has free
+      - run: sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          app-env: ${{ secrets.APP_ENV }}
+      - run: mkdir -p builds && scripts/build_aab.sh
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
+      # Goes into public/app-versions.json once Play has approved the build
+      - run: 'echo "Runtime: $(unzip -p builds/app-release.aab base/assets/fingerprint)" >> "$GITHUB_STEP_SUMMARY"'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aab
+          path: builds/app-release.aab
+          retention-days: 14
+      - if: needs.plan.outputs.aab == 'publish'
+        env:
+          PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+        run: |
+          mkdir -p credentials
+          printf '%s' "$PLAY_SERVICE_ACCOUNT" > credentials/play-service-account.json
+          node scripts/play-publish.mjs

@@ -1,9 +1,10 @@
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Mail, CodeXml, Compass, SlidersHorizontal, Droplet, Globe, Map } from 'lucide-react-native';
+import { Mail, CodeXml, Compass, Monitor, SlidersHorizontal, Droplet, Globe, Map } from 'lucide-react-native';
 import { GitHubLogo, LinkedInLogo } from '@/components/BrandLogos';
 import { useTranslation } from 'react-i18next';
 import { restartGuides } from '@/services/guide';
+import { DESKTOP_DOWNLOADS } from '@/utils/desktopApp';
 import {
     AboutScreen as MsarincAboutScreen,
     type AboutSection,
@@ -62,6 +63,7 @@ const AboutScreenContent: React.FC<AboutScreenProps> = ({ navigation }) => {
                         { icon: Map, label: t('screenTitles.roadmap'), url: '/roadmap', onPress: () => navigation.navigate('Roadmap') },
                         { icon: Compass, label: t('guide.title'), url: '/', onPress: () => { restartGuides(); navigation.navigate('Main'); } },
                         { icon: SlidersHorizontal, label: t('welcome.tour'), url: '/tanitim', onPress: () => navigation.navigate('Welcome') },
+                        ...DESKTOP_DOWNLOADS.map(({ id, url }) => ({ icon: Monitor, label: t(`about.desktop.${id}`), url })),
                     ],
                 },
             }}

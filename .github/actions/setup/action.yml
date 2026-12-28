@@ -1,0 +1,43 @@
+name: Set up the project
+description: Data files, packages, the built shared library, .env and the server's SSH key
+inputs:
+  app-env:
+    required: true
+    description: The .env file
+  ssh-key:
+    required: false
+    description: Key that may write to the site's folder
+  known-hosts:
+    required: false
+    description: The server's known_hosts lines
+runs:
+  using: composite
+  steps:
+    # allVerses.json and the topic search data; a deploy without them would put LFS pointers on the site
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .git/lfs
+        key: lfs-all-${{ hashFiles('public/allVerses.json', 'public/embeddings/*.bin') }}
+    - run: git lfs pull
+      shell: bash
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 22
+        cache: npm
+    - run: |
+        npm ci --no-audit --no-fund
+        (cd msarinc-common && npm ci --no-audit --no-fund && npm run build)
+      shell: bash
+    - run: |
+        printf '%s\n' "$APP_ENV" > .env
+        if [ -n "$SSH_KEY" ]; then
+          mkdir -p -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+        fi
+      shell: bash
+      env:
+        APP_ENV: ${{ inputs.app-env }}
+        SSH_KEY: ${{ inputs.ssh-key }}
+        KNOWN_HOSTS: ${{ inputs.known-hosts }}

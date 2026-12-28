@@ -2576,13 +2576,18 @@
     "hadithCreditsTitle": "Hadiths",
     "hadithCreditsText": "The text, translation and explanations of the hadiths come from HadeethEnc.com (Encyclopedia of Translated Prophetic Hadiths) and are used without modification.\nRetrieved: December 28, 2026\nWebsite: hadeethenc.com",
     "updatesSectionTitle": "Release Notes",
+    "desktop": {
+      "windows": "Windows App",
+      "deb": "Linux App (.deb)",
+      "appImage": "Linux App (AppImage)"
+    },
     "updates": [
       {
         "date": "December 28, 2026",
         "bullets": [
           "Hadiths: more than 2,000 hadiths by topic with explanations, ready to share, and a Hadith of the Day on the main menu",
           "An app tour shows the main menu and the surah page; new users set the app up step by step on the first launch",
-          "The surah list can now also be shown in the order of revelation",
+          "The Windows and Linux app can be downloaded from the About page; the surah list also comes in the order of revelation",
           "Umrah Duas renewed: in the order of the umrah, and during tawaf it shows the duas of your lap",
           "Following along while listening no longer jumps; page audio that broke off and missing last letters on some Android phones are fixed"
         ]

@@ -6,5 +6,10 @@
       "895959c5fcdfcb8f87e795f33f7a4f89acf34f9b"
     ],
     "storeUrl": "market://details?id=com.kuran360"
+  },
+  "ios": {
+    "runtimes": [
+      "0a2e11b40dcb03f7698076f6dcf68d869fc527d2"
+    ]
   }
 }
