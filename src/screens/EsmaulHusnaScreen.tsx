@@ -120,7 +120,7 @@ export const EsmaulHusnaScreen: React.FC<EsmaulHusnaScreenProps> = ({ navigation
             accessibilityLabel={`${item.number}. ${nameOf(item)}, ${meaningOf(item)}`}
         >
             <Text style={styles.tileNumber}>{item.number}</Text>
-            <ArabicText style={[styles.tileArabic, item.arabic.length > LONG_ARABIC && styles.tileArabicLong]} numberOfLines={item.arabic.length > LONG_ARABIC ? 2 : 1}>{item.arabic}</ArabicText>
+            <ArabicText singleWord={item.arabic.length <= LONG_ARABIC} style={[styles.tileArabic, item.arabic.length > LONG_ARABIC && styles.tileArabicLong]} numberOfLines={item.arabic.length > LONG_ARABIC ? 2 : 1}>{item.arabic}</ArabicText>
             <Text style={[styles.tileName, nameOf(item).length > LONG_NAME && styles.tileNameLong]} numberOfLines={2}>{nameOf(item)}</Text>
         </TouchableOpacity>
     );
@@ -138,7 +138,7 @@ export const EsmaulHusnaScreen: React.FC<EsmaulHusnaScreenProps> = ({ navigation
                 >
                     <View style={styles.frame}>
                         <Text style={styles.dayLabel}>{t('esmaulHusna.nameOfDay')}</Text>
-                        <ArabicText style={styles.dayArabic}>{dayName.arabic}</ArabicText>
+                        <ArabicText style={styles.dayArabic} singleWord>{dayName.arabic}</ArabicText>
                         <Text style={styles.dayName}>{nameOf(dayName)}</Text>
                         <Text style={styles.dayMeaning}>{meaningOf(dayName)}</Text>
                     </View>
@@ -189,7 +189,7 @@ export const EsmaulHusnaScreen: React.FC<EsmaulHusnaScreenProps> = ({ navigation
                                             </Text>
                                             <Text style={styles.rowVerse}>{verseLabel(item.verse)}</Text>
                                         </View>
-                                        <ArabicText style={styles.rowArabic}>{item.arabic}</ArabicText>
+                                        <ArabicText style={styles.rowArabic} singleWord>{item.arabic}</ArabicText>
                                     </TouchableOpacity>
                                 </React.Fragment>
                             ))}
@@ -336,7 +336,7 @@ const PlaqueViewer: React.FC<PlaqueViewerProps> = ({ items, initialIndex, onClos
         <ScrollView style={{ width, height: pageHeight }} contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
             <View style={styles.pageFrame}>
                 <View style={styles.pageFrameInner}>
-                    <ArabicText style={[styles.pageArabic, item.arabic.length > LONG_ARABIC && styles.pageArabicLong]}>
+                    <ArabicText singleWord={item.arabic.length <= LONG_ARABIC} style={[styles.pageArabic, item.arabic.length > LONG_ARABIC && styles.pageArabicLong]}>
                         {item.arabic}
                     </ArabicText>
                     <Text style={styles.pageTitle}>{item.title}</Text>

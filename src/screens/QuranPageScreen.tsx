@@ -390,7 +390,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
                 <View key={segment.surahNumber}>
                   {segment.isSurahStart && (
                     <View style={styles.surahHeader}>
-                      <ArabicText style={styles.surahHeaderArabic}>{segment.surahArabicName}</ArabicText>
+                      <ArabicText style={styles.surahHeaderArabic} singleWord>{segment.surahArabicName}</ArabicText>
                       <Text style={styles.surahHeaderName}>
                         {getSurahNameByNumber(t, segment.surahNumber)}
                       </Text>
@@ -451,7 +451,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
                                   disabled={!settings.showWordRoots || !word.root}
                                   onPress={() => setSelectedWord(word)}
                                 >
-                                  <ArabicText style={common.wordArabic}>{word.arabic}</ArabicText>
+                                  <ArabicText style={common.wordArabic} singleWord>{word.arabic}</ArabicText>
                                   <Text style={[common.wordTranslation, styles.translationFont]}>{word.translation}</Text>
                                 </TouchableOpacity>
                               ))}

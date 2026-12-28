@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { LayoutChangeEvent, Linking, StyleProp, Text, TextStyle, TouchableOpacity, View } from 'react-native';
+import { LayoutChangeEvent, Linking, StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, View } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ import { MenuTileGrid, type MenuTile } from '@/components/MenuTileGrid';
 import { RecitedBackdrop, SpokenWordMarker, useHiddenWordStyle } from '@/components/SpokenWordMarker';
 import { createStyles as createVerseStyles } from '@/components/Verse/index.styles';
 import { getArabicFontFamily, getFontOption, SURAH_FONT_SIZE, withArabicMarkRoom } from '@/constants/fonts';
+import { WORD_END, wordEndStyle } from '@/utils/wordEndRoom';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -279,6 +280,7 @@ const TrackedArabic: React.FC<{
     isPlaying: boolean;
     rate: number;
 }> = ({ text, textStyle, active, isPlaying, rate }) => {
+    const wordStyle = [textStyle, wordEndStyle(StyleSheet.flatten(textStyle)?.fontSize ?? 14)];
     const verseStyles = useThemedStyles(createVerseStyles);
     const hiddenWordStyle = useHiddenWordStyle();
     // The recited-word bands extend half the space between words on each side
@@ -291,13 +293,13 @@ const TrackedArabic: React.FC<{
                 <View key={index} style={verseStyles.inlineArabicWordWrap}>
                     <View style={verseStyles.spokenWordBox}>
                         {active && index < active.index && <RecitedBackdrop padX={spaceWidth / 2} />}
-                        <Text style={[textStyle, active && index < active.index && verseStyles.recitedWord, active?.index === index && hiddenWordStyle]}>
-                            {word}
+                        <Text style={[wordStyle, active && index < active.index && verseStyles.recitedWord, active?.index === index && hiddenWordStyle]}>
+                            {word}{WORD_END}
                         </Text>
                         {active?.index === index && (
                             <SpokenWordMarker
                                 word={word}
-                                textStyle={textStyle}
+                                textStyle={wordStyle}
                                 elapsedMs={active.elapsedMs}
                                 durationMs={active.durationMs}
                                 isPlaying={isPlaying}

@@ -26,13 +26,13 @@ export const WordRootModal: React.FC<WordRootModalProps> = ({ word, onClose, onS
                 <View style={styles.modalContent}>
                     {word && (
                         <>
-                            <ArabicText style={styles.word}>{word.arabic}</ArabicText>
+                            <ArabicText style={styles.word} singleWord>{word.arabic}</ArabicText>
                             <Text style={styles.translation}>{word.translation}</Text>
 
                             {!!word.root && (
                                 <View style={styles.rootBox}>
                                     <Text style={common.smallText}>{t('wordRootModal.root')}</Text>
-                                    <ArabicText style={styles.root}>{formatRoot(word.root)}</ArabicText>
+                                    <ArabicText style={styles.root} singleWord>{formatRoot(word.root)}</ArabicText>
                                 </View>
                             )}
 

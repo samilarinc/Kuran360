@@ -26,6 +26,7 @@ import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { formatVerseNumber } from '@/utils/numerals';
 import { formatRoot, getWordSegments } from '@/utils/arabicText';
 import { hasStackedStopSigns } from '@/utils/stopSigns';
+import { WORD_END, wordEndStyle } from '@/utils/wordEndRoom';
 import { markWordCardTap, registerOpenWordCard, unregisterWordCard } from '@/utils/wordCard';
 import { createStyles } from './index.styles';
 import type { CommonStyles } from '@/theme/common.styles';
@@ -62,7 +63,7 @@ const InlineArabicWithHover: React.FC<{
   const hasHoverWords = inlineWordTranslations && verse.wordTranslations.length > 0;
   const arabicLineStyle = { fontFamily: arabicFontFamily, fontSize: surahFontSize, lineHeight: surahFontSize * 2 };
   const wordStyleFor = (stackedSigns: boolean) =>
-    withArabicMarkRoom([common.arabicText, arabicLineStyle, hasHoverWords && styles.inlineArabicWord], getFontOption(settings.arabicFont), stackedSigns);
+    withArabicMarkRoom([common.arabicText, arabicLineStyle, hasHoverWords && styles.inlineArabicWord, wordEndStyle(surahFontSize)], getFontOption(settings.arabicFont), stackedSigns);
   const plainWordStyle = wordStyleFor(false);
   const stackedWordStyle = wordStyleFor(true);
 
@@ -118,6 +119,7 @@ const InlineArabicWithHover: React.FC<{
                 {tajweedRuns
                   ? <TajweedRuns runs={tajweedRuns[idx]} plain={isHover || !!(activeWord && idx <= activeWord.index)} />
                   : segment.arabic}
+                {WORD_END}
               </Text>
               {activeWord?.index === idx && (
                 <SpokenWordMarker
@@ -141,7 +143,7 @@ const InlineArabicWithHover: React.FC<{
                       <Text style={styles.hoverCardText}>{tr}</Text>
                       {showRoots && !!segment.root && (
                         <TouchableOpacity style={styles.hoverCardRootChip} onPress={() => { markWordCardTap(); onWordPress(segment); if (!CAN_HOVER) setHoveredIndex(null); }}>
-                          <ArabicText style={styles.hoverCardRoot}>{formatRoot(segment.root)}</ArabicText>
+                          <ArabicText style={styles.hoverCardRoot} singleWord>{formatRoot(segment.root)}</ArabicText>
                         </TouchableOpacity>
                       )}
                     </View>
@@ -264,7 +266,7 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
               disabled={!settings.showWordRoots || !word.root}
               onPress={() => setSelectedWord(word)}
             >
-              <ArabicText style={common.wordArabic}>{word.arabic}</ArabicText>
+              <ArabicText style={common.wordArabic} singleWord>{word.arabic}</ArabicText>
               <Text style={common.wordTranslation}>{word.translation}</Text>
             </TouchableOpacity>
           ))}
