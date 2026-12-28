@@ -4,7 +4,7 @@ name: Desktop app
 # desktop/package.json becomes the release that the site's download links point to.
 on:
   push:
-    branches: [master, feature/desktop]
+    branches: [master, 'feature/desktop*']
     paths: ['desktop/**', '.github/workflows/desktop.yml']
   workflow_dispatch:
 
@@ -57,6 +57,7 @@ jobs:
           name: kuran360-${{ runner.os }}
           path: |
             builds/desktop/Kuran360*
+            builds/desktop/latest*.yml
             builds/desktop/screenshot.png
 
   release:
@@ -69,7 +70,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: |
           gh run download "$GITHUB_RUN_ID" --dir artifacts
-          mkdir installers && find artifacts -name 'Kuran360*' -type f -exec mv {} installers/ \;
+          mkdir installers && find artifacts \( -name 'Kuran360*' -o -name 'latest*.yml' \) -type f -exec mv {} installers/ \;
           scripts/release_desktop.sh installers
         env:
           GH_TOKEN: ${{ github.token }}

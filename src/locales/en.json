@@ -2583,6 +2583,12 @@
     },
     "updates": [
       {
+        "date": "December 29, 2026",
+        "bullets": [
+          "In the Windows and Linux app, Google sign-in opens in your own browser; the app gets new versions by itself"
+        ]
+      },
+      {
         "date": "December 28, 2026",
         "bullets": [
           "Hadiths: more than 2,000 hadiths by topic with explanations, ready to share, and a Hadith of the Day on the main menu",
@@ -3703,6 +3709,13 @@
         "text": "Add a note, repeat the verse, see all translations."
       }
     }
+  },
+  "desktopSignIn": {
+    "title": "Desktop App Sign-In",
+    "doneTitle": "Signed In",
+    "doneText": "You can close this tab and go back to the Kuran360 app.",
+    "expired": "This sign-in has expired. Start it again from the Kuran360 app.",
+    "failed": "Couldn't sign in, try again."
   },
   "welcome": {
     "tour": "First Setup",

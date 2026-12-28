@@ -2579,6 +2579,12 @@
     },
     "updates": [
       {
+        "date": "29 Aralık 2026",
+        "bullets": [
+          "Windows ve Linux uygulamasında Google girişi kendi tarayıcında açılıyor; uygulama yeni sürümleri kendisi alıyor"
+        ]
+      },
+      {
         "date": "28 Aralık 2026",
         "bullets": [
           "Hadisler: 2000'den fazla hadis konularına göre, açıklamalarıyla; paylaşılabiliyor, ana menüde Günün Hadisi",
@@ -3698,6 +3704,13 @@
         "text": "Ayete not ekleyin, tekrar ettirin, bütün mealleri görün."
       }
     }
+  },
+  "desktopSignIn": {
+    "title": "Masaüstü Uygulamasına Giriş",
+    "doneTitle": "Giriş Yapıldı",
+    "doneText": "Bu sekmeyi kapatıp Kuran360 uygulamasına dönebilirsin.",
+    "expired": "Bu girişin süresi doldu. Kuran360 uygulamasından yeniden başlat.",
+    "failed": "Giriş yapılamadı, tekrar dene."
   },
   "welcome": {
     "tour": "İlk Ayarlar",

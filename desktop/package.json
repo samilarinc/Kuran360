@@ -1,7 +1,7 @@
 {
   "name": "kuran360-desktop",
   "productName": "Kuran360",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Kur'an okuma ve dinleme",
   "homepage": "https://kuran360.com",
   "author": "Kuran360",
@@ -19,6 +19,8 @@
     },
     "files": [
       "main.js",
+      "signIn.js",
+      "updates.js",
       "preload.js",
       "offline.html",
       "icon.png"
@@ -47,11 +49,18 @@
     },
     "toolsets": {
       "appimage": "1.0.3"
+    },
+    "publish": {
+      "provider": "generic",
+      "url": "https://github.com/samilarinc/Kuran360/releases/latest/download"
     }
   },
   "devDependencies": {
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0"
   },
-  "desktopName": "kuran360-desktop.desktop"
+  "desktopName": "kuran360-desktop.desktop",
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
 }

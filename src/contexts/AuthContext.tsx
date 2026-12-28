@@ -26,6 +26,7 @@ import { doc, getDoc, setDeletingAccount, setDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
 import { isAdminUid } from '@/constants/admin';
 import { claimDevice, flushBeforeSignOut, noteSignOutWipe } from '@/services/deviceAccount';
+import { desktopBridge, desktopGoogleCredential } from '@/services/desktopSignIn';
 import { HatimService } from '@/services/HatimService';
 import { flushActivityLog } from '@/services/activityLog';
 import { pushNewerTalks } from '@/services/talks';
@@ -254,7 +255,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const signInWithGoogle = async () => {
         try {
             if (Platform.OS === 'web') {
-                await signInWithPopup(auth, googleProvider);
+                const bridge = desktopBridge();
+                if (bridge) {
+                    const credential = await desktopGoogleCredential(bridge);
+                    if (credential) await signInWithCredential(auth, credential);
+                } else {
+                    await signInWithPopup(auth, googleProvider);
+                }
             } else {
                 await promptAsync();
             }
@@ -335,7 +342,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 await revokeAccessToken(auth, result.apple.authorizationCode).catch(e => console.error('Error revoking Apple token:', e));
             }
         } else if (Platform.OS === 'web') {
-            await reauthenticateWithPopup(current, googleProvider);
+            const bridge = desktopBridge();
+            if (bridge) {
+                const credential = await desktopGoogleCredential(bridge);
+                if (!credential) return 'cancelled';
+                await reauthenticateWithCredential(current, credential);
+            } else {
+                await reauthenticateWithPopup(current, googleProvider);
+            }
         }
         // Native Google sign-in comes back through a redirect, so it cannot be re-run inline. Check the server-side
         // auth time of a fresh token before touching any data: once the data is gone deleteUser must not be refused.

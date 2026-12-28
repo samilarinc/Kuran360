@@ -1,11 +1,12 @@
-const { app, BrowserWindow, Menu, screen, session, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, screen, session, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
+const { signInInBrowser } = require('./signIn');
+const { startUpdates } = require('./updates');
 
 // The site is the app: this shell gives kuran360.com its own window, so every web deploy updates it too
 const HOME = (!app.isPackaged && process.env.KURAN360_URL) || 'https://kuran360.com';
 const ORIGIN = new URL(HOME).origin;
-const SIGN_IN = 'https://kuran-360.firebaseapp.com/__/auth/';
 
 const PERMISSIONS = new Set([
     'media', 'geolocation', 'notifications', 'fullscreen', 'clipboard-sanitized-write', 'screen-wake-lock', 'persistent-storage',
@@ -18,9 +19,6 @@ let mainWindow = null;
 
 const parse = (url) => { try { return new URL(url); } catch { return null; } };
 const isOwn = (url) => parse(url)?.origin === ORIGIN;
-/** Firebase's sign-in page, which moves on to Google inside the same small window */
-const isSignIn = (url) => url.startsWith(SIGN_IN);
-const signInWindows = new WeakSet();
 /** The window name preload.js opens the subtitles with */
 const SUBTITLES = 'kuran360-subtitles';
 
@@ -99,20 +97,15 @@ app.on('web-contents-created', (event, contents) => {
         if (frameName === SUBTITLES && isOwn(contents.getURL())) {
             return { action: 'allow', overrideBrowserWindowOptions: { ...WINDOW, minWidth: 220, minHeight: 90, alwaysOnTop: true } };
         }
-        if (isOwn(url) || isSignIn(url) || url.startsWith(`blob:${ORIGIN}/`)) {
-            return { action: 'allow', overrideBrowserWindowOptions: isSignIn(url) ? { ...WINDOW, width: 500, height: 650 } : WINDOW };
-        }
+        if (isOwn(url) || url.startsWith(`blob:${ORIGIN}/`)) return { action: 'allow', overrideBrowserWindowOptions: WINDOW };
         openOutside(url);
         return { action: 'deny' };
     });
 
-    contents.on('did-create-window', (window, { url }) => {
-        window.setMenuBarVisibility(false);
-        if (isSignIn(url)) signInWindows.add(window.webContents);
-    });
+    contents.on('did-create-window', (window) => window.setMenuBarVisibility(false));
 
     const keepInside = (details) => {
-        if (!details.isMainFrame || signInWindows.has(contents) || isOwn(details.url)) return;
+        if (!details.isMainFrame || isOwn(details.url)) return;
         details.preventDefault();
         openOutside(details.url);
     };
@@ -134,6 +127,7 @@ if (!app.requestSingleInstanceLock()) {
     app.setAppUserModelId('com.kuran360.desktop');
 
     app.on('second-instance', () => {
+        if (!mainWindow || mainWindow.isDestroyed()) return;
         if (mainWindow.isMinimized()) mainWindow.restore();
         mainWindow.focus();
     });
@@ -148,7 +142,17 @@ if (!app.requestSingleInstanceLock()) {
         });
         session.defaultSession.setPermissionCheckHandler((contents, permission, origin, details) =>
             PERMISSIONS.has(permission) && details.mediaType !== 'video' && isOwn(origin));
+        ipcMain.handle('sign-in', async ({ senderFrame }) => {
+            if (!senderFrame || senderFrame.parent || !isOwn(senderFrame.url)) throw new Error('Not allowed');
+            const tokens = await signInInBrowser(ORIGIN);
+            if (tokens && mainWindow && !mainWindow.isDestroyed()) {
+                if (mainWindow.isMinimized()) mainWindow.restore();
+                mainWindow.focus();
+            }
+            return tokens;
+        });
         setShortcuts();
         createMainWindow();
+        startUpdates(mainWindow, turkish());
     });
 }

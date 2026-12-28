@@ -61,6 +61,7 @@ const TITLE_KEYS: Record<string, string> = {
     Hadiths: 'hadiths.title',
     Hadith: 'hadiths.one',
     Welcome: 'welcome.tour',
+    DesktopSignIn: 'desktopSignIn.title',
 };
 
 /** The web tab title for a screen: "<screen> | Kuran360", the surah's, root's or kandil night's name where there is one, just the app name on the main menu. */

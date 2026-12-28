@@ -1,6 +1,6 @@
 #!/bin/bash
 # Publishes the desktop installers in a folder as the GitHub release the site's download links point to
-# (src/utils/desktopApp.ts), unless this version of desktop/package.json is already out.
+# (src/utils/desktopApp.ts) and installed apps update from (latest*.yml), unless this version of desktop/package.json is already out.
 #   scripts/release_desktop.sh <folder>
 set -e
 cd "$(dirname "$0")/.."
@@ -13,4 +13,4 @@ if gh release view "$TAG" >/dev/null 2>&1; then
   exit 0
 fi
 gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "Kuran360 Masaüstü $VERSION" --notes "Windows ve Linux için Kuran360." \
-  "$FILES/Kuran360-Setup.exe" "$FILES/Kuran360.deb" "$FILES/Kuran360.AppImage"
+  "$FILES/Kuran360-Setup.exe" "$FILES/Kuran360.deb" "$FILES/Kuran360.AppImage" "$FILES/latest.yml" "$FILES/latest-linux.yml"
