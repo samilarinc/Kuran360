@@ -6,7 +6,7 @@ import { loadSurah } from '@/data/quranData';
 import { useSettings } from '@/contexts/SettingsContext';
 import logger from '@/utils/logger';
 import { getPageAudioUrl, getSurahAudioUrl, getVerseAudioUrl } from '@/utils/audioUrls';
-import { getPageVerseIndex, getPageVerseStarts } from '@/utils/pageAudio';
+import { getPageVerseIndex, getPageVerseStarts, getVerseIndexAfterBreak, getVerseStepIndex } from '@/utils/pageAudio';
 import { getPageVerseShares } from '@/services/pageAudio';
 import { getSurahVerseTimings } from '@/services/surahAudio';
 import { getDownloadedFiles, hasPageSurahDownloaded, loadOfflineAudio, resolveVerseAudio } from '@/services/offlineAudio';
@@ -52,6 +52,14 @@ type PositionListener = (verseId: string, positionMillis: number) => void;
 
 /** A verse by its place in the Quran */
 type VerseRef = { surahNumber: number; number: number };
+
+/** The rest of a page whose recording broke off, read from verse files before going back to page recordings */
+type PageTail = { page: number; verses: VerseType[] };
+
+const lastVerseOfPage = (pageNumber: number): VerseRef => {
+  const [surahNumber, , number] = getVerseRangesForPage(pageNumber).slice(-1)[0];
+  return { surahNumber, number };
+};
 
 // After a seek, statuses that still report the old position are ignored until it lands (or for this long at most)
 const SEEK_SETTLE_MS = 1500;
@@ -105,6 +113,10 @@ export const useAudioPlayer = () => {
   const pageRef = useRef<number | null>(null);
   // Where that page starts in the file being played (ms): 0 for a page file, the first verse's start in a surah file
   const pageStartMsRef = useRef(0);
+  // Set while playVerse reads the rest of a page whose recording broke off
+  const pageTailRef = useRef<PageTail | null>(null);
+  // Goes a verse back or on in the page or surah file being played; false when its verse times aren't known
+  const stepVerseInFileRef = useRef<(command: LockScreenCommand) => boolean>(() => false);
   // Latest previous/next handler; the notification listener calls it through this ref
   const lockCommandRef = useRef<(command: LockScreenCommand) => void>(() => { });
   // Set while the next verse is started just before the current one ends (see OVERLAP_LEAD_MS)
@@ -223,12 +235,27 @@ export const useAudioPlayer = () => {
     return pending;
   };
 
+  /** The verse after `verse` in a page's tail; null when the page, or the surah reading is to stop at, ends with it */
+  const getTailVerseAfter = (tail: PageTail, verse: VerseType): VerseType | null => {
+    if (settingsRef.current.pagePlayMode === 'stopAtSurah' && verse.number === getSurahVerseCount(verse.surahNumber)) return null;
+    return tail.verses[tail.verses.findIndex(v => v.id === verse.id) + 1] ?? null;
+  };
+
+  /** A page has been read to its end: the next page, the same one again or nothing, by the page play mode */
+  const goOnAfterPage = (pageNumber: number, surahEnded: boolean) => {
+    const mode = settingsRef.current.pagePlayMode;
+    if (mode === 'loopPage') void playPage(pageNumber);
+    else if ((mode === 'continue' || (mode === 'stopAtSurah' && !surahEnded)) && pageNumber < TOTAL_MUSHAF_PAGES) void playPage(pageNumber + 1);
+    else void stop();
+  };
+
   /**
    * The verse that will play after `verse` finishes, mirroring the finish handler below
    * (repeat session > loopVerse > autoplay > end-of-surah mode). Used to preload its audio.
    * Returns null when nothing follows or it isn't loaded yet (next surah is handled separately).
    */
   const getUpcomingVerse = (verse: VerseType): VerseType | null => {
+    if (pageTailRef.current) return getTailVerseAfter(pageTailRef.current, verse);
     const versesArr = allVersesRef.current;
     const findInSurah = (num: number) => versesArr.find(v => v.surahNumber === verse.surahNumber && v.number === num) ?? null;
 
@@ -257,6 +284,7 @@ export const useAudioPlayer = () => {
       if (upcoming.id !== verse.id) preloadVerse(upcoming);
       return;
     }
+    if (pageTailRef.current) return;
     const versesArr = allVersesRef.current;
     const isLastVerse = versesArr.length > 0 && versesArr[versesArr.length - 1].id === verse.id;
     if (!repeatRef.current && isLastVerse && settingsRef.current.audioPlayMode === 'nextSurah' && verse.surahNumber < 114) {
@@ -409,13 +437,18 @@ export const useAudioPlayer = () => {
   /**
    * `keepPause`: this goes on with a load already under way, so a pause pressed during it still holds.
    * `single`: the verse was asked for on its own; when its surah's verses aren't the loaded list, playback ends with it.
+   * `pageTail`: the verse belongs to a page being read; its other verses and the page play mode decide what follows.
    */
-  const playVerse = async (verse: VerseType, { keepPause = false, single = false } = {}) => {
+  const playVerse = async (
+    verse: VerseType,
+    { keepPause = false, single = false, pageTail = null }: { keepPause?: boolean; single?: boolean; pageTail?: PageTail | null } = {},
+  ) => {
     try {
       // Start a new play session; invalidate previous timers/callbacks
       const myToken = ++playTokenRef.current;
       clearGap();
       pageRef.current = null;
+      pageTailRef.current = pageTail;
       if (!keepPause) pausedRef.current = false;
       setAudioState(prev => ({ ...prev, isPlaying: !pausedRef.current, isLoading: true, loadError: false, page: null }));
 
@@ -568,6 +601,12 @@ export const useAudioPlayer = () => {
         const handleFinished = async () => {
           // Abort if a new play/stop happened
           if (myToken !== playTokenRef.current) return;
+          if (pageTail) {
+            const next = getTailVerseAfter(pageTail, verse);
+            if (next) await playVerse(next, { pageTail });
+            else goOnAfterPage(pageTail.page, verse.number === getSurahVerseCount(verse.surahNumber));
+            return;
+          }
           // A repeat session overrides autoplay and the play mode
           const repeat = repeatRef.current;
           if (repeat) {
@@ -790,6 +829,17 @@ export const useAudioPlayer = () => {
       rearmRef.current?.();
       current?.seekTo(0).then(() => current.play()).catch(() => { });
     };
+
+    const pageTail = pageTailRef.current;
+    if (pageTail) {
+      const index = pageTail.verses.findIndex(v => v.id === verse.id);
+      const target = pageTail.verses[command === 'next' ? index + 1 : index - 1];
+      if (command === 'previous' && ((current?.currentTime ?? 0) > RESTART_THRESHOLD_SECONDS || (!target && pageTail.page <= 1))) restart();
+      else if (target) void playVerse(target, { pageTail });
+      else if (command === 'previous') void playPage(pageTail.page - 1, lastVerseOfPage(pageTail.page - 1));
+      else if (pageTail.page < TOTAL_MUSHAF_PAGES) void playPage(pageTail.page + 1);
+      return;
+    }
 
     if (command === 'previous') {
       const playedSeconds = current?.currentTime ?? 0;
@@ -1141,6 +1191,7 @@ export const useAudioPlayer = () => {
     const myToken = ++playTokenRef.current;
     endRepeat();
     pageRef.current = pageNumber;
+    pageTailRef.current = null;
     pageStartMsRef.current = 0;
     pausedRef.current = false;
     setAudioState(prev => ({ ...prev, isPlaying: true, isLoading: true, loadError: false, page: { number: pageNumber, verseKnown: false } }));
@@ -1232,26 +1283,49 @@ export const useAudioPlayer = () => {
 
       const handleFinished = () => {
         if (myToken !== playTokenRef.current) return;
-        const mode = settingsRef.current.pagePlayMode;
-        if (mode === 'loopPage') void playPage(pageNumber);
-        else if (mode === 'continue' && pageNumber < TOTAL_MUSHAF_PAGES) void playPage(pageNumber + 1);
-        else if (mode === 'stopAtSurah' && !surahEndsOnPage && pageNumber < TOTAL_MUSHAF_PAGES) void playPage(pageNumber + 1);
-        else void stop();
+        goOnAfterPage(pageNumber, surahEndsOnPage);
       };
       // Index of the verse read at the last status update, to notice a surah ending mid-page
       let lastIndex = startIndex;
+
+      stepVerseInFileRef.current = command => {
+        if (myToken !== playTokenRef.current || !starts) return false;
+        // Presses in quick succession count from where the last one is heading
+        const positionMs = pendingSeek?.targetMs ?? player.currentTime * 1000;
+        const index = getVerseStepIndex(starts, positionMs, command, RESTART_THRESHOLD_SECONDS * 1000);
+        if (index >= verses.length) {
+          if (pageNumber < TOTAL_MUSHAF_PAGES) void playPage(pageNumber + 1);
+          return true;
+        }
+        if (index < 0 && pageNumber > 1) {
+          void playPage(pageNumber - 1, lastVerseOfPage(pageNumber - 1));
+          return true;
+        }
+        // Set by hand, so that skipping into the next surah isn't taken for this one having ended
+        lastIndex = Math.max(0, index);
+        const targetMs = starts[lastIndex];
+        pendingSeek = { targetMs, since: Date.now() };
+        pausedRef.current = false;
+        void player.seekTo(targetMs / 1000).catch(() => { }).then(() => {
+          if (myToken === playTokenRef.current && !pausedRef.current) player.play();
+        });
+        return true;
+      };
 
       let finishHandled = false;
       const statusSubscription = onStatus(player, (status: PlayerStatus) => {
         if (myToken !== playTokenRef.current) return;
         if (status.error) {
+          // Some page recordings join mono and stereo verses, and browsers stop where the channels change. The
+          // verses' own files still play: they read the rest of the page, and page recordings go on after it.
           logger.warn(`Page audio playback error: ${uri}`, status.error);
-          playTokenRef.current++;
+          const resumeIndex = !starts ? 0
+            : pendingSeek ? getPageVerseIndex(starts, pendingSeek.targetMs)
+              : getVerseIndexAfterBreak(starts, player.currentTime * 1000);
+          // playVerse replaces this sound, which has no more to say
           detachRef.current?.();
           detachRef.current = null;
-          player.clearLockScreenControls();
-          releasePlayer(player);
-          failPlayback(currentVerseRef.current ?? firstVerse);
+          void playVerse(verses[resumeIndex], { keepPause: true, pageTail: { page: pageNumber, verses } });
           return;
         }
         const positionMillis = (status.currentTime || 0) * 1000;
@@ -1344,6 +1418,7 @@ export const useAudioPlayer = () => {
     endRepeat();
     const startPage = getPageForVerse(surahNumber, fromVerse) ?? 1;
     pageRef.current = startPage;
+    pageTailRef.current = null;
     pausedRef.current = false;
     setAudioState(prev => ({ ...prev, isPlaying: true, isLoading: true, loadError: false, page: { number: startPage, verseKnown: false } }));
     const releasePrevious = takeOverPrevious();
@@ -1457,6 +1532,30 @@ export const useAudioPlayer = () => {
         else if ((mode === 'stopAtPage' || mode === 'loopPage') && continuesOnPage) void playSurahAudio(surahNumber + 1, 1);
         else if (mode === 'loopPage') restartPage(page);
         else void stop();
+      };
+
+      stepVerseInFileRef.current = command => {
+        if (myToken !== playTokenRef.current) return false;
+        const positionMs = pendingSeek?.targetMs ?? player.currentTime * 1000;
+        const index = getVerseStepIndex(timings.starts, positionMs, command, RESTART_THRESHOLD_SECONDS * 1000);
+        if (index >= verses.length) {
+          if (surahNumber < 114) void playSurahAudio(surahNumber + 1, 1);
+          return true;
+        }
+        if (index < 0 && surahNumber > 1) {
+          void playSurahAudio(surahNumber - 1, getSurahVerseCount(surahNumber - 1));
+          return true;
+        }
+        const target = Math.max(0, index);
+        // Turned here, so that the play mode doesn't stop or repeat at a page left by hand
+        const targetPage = getPageForVerse(surahNumber, verses[target].number) ?? page;
+        if (targetPage !== page) showPage(targetPage);
+        surahEndHandled = false;
+        pausedRef.current = false;
+        void seekTo(timings.starts[target]).then(() => {
+          if (myToken === playTokenRef.current && !pausedRef.current) player.play();
+        });
+        return true;
       };
 
       const statusSubscription = onStatus(player, (status: PlayerStatus) => {
@@ -1640,8 +1739,11 @@ export const useAudioPlayer = () => {
     }
   };
 
-  // The media notification's previous/next, for other controls (the subtitle window) to reuse
-  const skip = useCallback((command: LockScreenCommand) => lockCommandRef.current(command), []);
+  // Previous/next for controls that show the verse (the subtitle window). They go by verse in a page or surah file
+  // too, where the media notification, which names the page, turns the page.
+  const skip = useCallback((command: LockScreenCommand) => {
+    if (pageRef.current === null || !stepVerseInFileRef.current(command)) lockCommandRef.current(command);
+  }, []);
 
   return {
     audioState,
