@@ -183,6 +183,15 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
         logDhikr();
     };
 
+    const handleUndo = () => {
+        if (!preset || !activeId) return;
+        const current = latestProgress(activeId);
+        const next = undo(preset, current);
+        if (next === current) return;
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
+        setProgress(activeId, next);
+    };
+
     const handleTargetChange = (target: number) => {
         if (!activeId) return;
         const current = stateRef.current;
@@ -387,6 +396,17 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
     const isCounted = target > 0 || !!step.unlimited;
     const strand = strandOf(preset.steps, progress.step);
 
+    const undoButton = (
+        <AppButton
+            title={t('zikirmatik.undo')}
+            icon={<Undo2 size={16} color={theme.primary} />}
+            variant="ghost"
+            size="small"
+            onPress={handleUndo}
+            disabled={locked || undo(preset, progress) === progress}
+        />
+    );
+
     const stepTotal = preset.steps.length;
     const stepNumber = Math.min(progress.step + 1, stepTotal);
     // Previous/next flank the actions on multi-step presets
@@ -521,20 +541,25 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                                 count={progress.count}
                                 target={target}
                                 onCount={handleTap}
-                                disabled={locked || progress.done}
+                                onUndo={handleUndo}
+                                finished={progress.done}
+                                disabled={locked}
                                 accessibilityLabel={t('zikirmatik.tapToCount')}
                             />
                         </View>
                     )}
                     {progress.done ? (
-                        <View style={styles.buttonRow}>
-                            <AppButton
-                                title={t('zikirmatik.restart')}
-                                icon={<RotateCcw size={16} color={theme.headerText} />}
-                                onPress={() => moveTo(EMPTY_PROGRESS)}
-                            />
-                            <AppButton title={t('zikirmatik.backToList')} variant="outline" onPress={closePreset} />
-                        </View>
+                        <>
+                            {isCounted && undoButton}
+                            <View style={styles.buttonRow}>
+                                <AppButton
+                                    title={t('zikirmatik.restart')}
+                                    icon={<RotateCcw size={16} color={theme.headerText} />}
+                                    onPress={() => moveTo(EMPTY_PROGRESS)}
+                                />
+                                <AppButton title={t('zikirmatik.backToList')} variant="outline" onPress={closePreset} />
+                            </View>
+                        </>
                     ) : isCounted ? (
                         <>
                             {preset.adjustableTarget && targetOpen && (
@@ -542,14 +567,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                             )}
                             <View style={styles.actionRow}>
                                 {sideButton('previous')}
-                                <AppButton
-                                    title={t('zikirmatik.undo')}
-                                    icon={<Undo2 size={16} color={theme.primary} />}
-                                    variant="ghost"
-                                    size="small"
-                                    onPress={() => setProgress(activeId, undo(preset, latestProgress(activeId)))}
-                                    disabled={locked || progress.count === 0}
-                                />
+                                {undoButton}
                                 <AppButton
                                     title={t('zikirmatik.reset')}
                                     icon={<RotateCcw size={16} color={theme.primary} />}

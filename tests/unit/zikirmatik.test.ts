@@ -91,6 +91,7 @@ describe('counting through the steps', () => {
         expect(undo(preset, at(2, 2, true))).toEqual(at(2, 1));
         expect(undo(preset, at(1, 2))).toEqual(at(1, 1));
         expect(undo(preset, at(1, 0))).toEqual(at(1, 0));
+        expect(undo(preset, at(2, 0))).toEqual(at(1, 2));
         expect(undo({ id: 'r', steps: [{ id: 'read' }] }, at(0, 0, true))).toEqual(at(0, 0));
     });
 

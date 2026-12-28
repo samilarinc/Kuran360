@@ -6,7 +6,7 @@
 export const BEAD = 30;
 /** Bare cord between the pulled beads and the waiting ones, center to center */
 export const GAP = 92;
-/** How far a bead can be pushed the wrong way, as a share of the gap */
+/** How far a bead moves when it cannot go over, as a share of the gap */
 const GIVE = 0.08;
 const SECTION = 33;
 const ROUND = 99;
@@ -175,12 +175,17 @@ export const itemPath = (cord: Cord, lengths: number[], item: StrandItem): ItemP
     return path;
 };
 
-/** Share of the gap a bead has crossed for a finger moved `dx`: beads are pulled to the left. */
-export const pullProgress = (dx: number) => Math.max(-GIVE, Math.min(1, -dx / GAP));
+/**
+ * Share of the gap a bead has crossed for a finger moved `dx`: beads are pulled to the left, and negative is the last
+ * one going back. A way that is closed only gives a little.
+ */
+export const pullProgress = (dx: number, forward: boolean, back: boolean) =>
+    Math.max(back ? -1 : -GIVE, Math.min(forward ? 1 : GIVE, -dx / GAP));
 
 export const isPullStart = (dx: number, dy: number) => Math.abs(dx) > TAP_SLOP && Math.abs(dx) > Math.abs(dy) * 1.2;
 
 export const passesPull = (dx: number) => -dx >= PULL_DISTANCE;
+export const passesPullBack = (dx: number) => dx >= PULL_DISTANCE;
 
 /**
  * Whether a drag let go before the threshold still counts: a flick, or a tap whose finger slid a little.
@@ -188,3 +193,6 @@ export const passesPull = (dx: number) => -dx >= PULL_DISTANCE;
  */
 export const countsOnRelease = (dx: number, vx: number, ms: number) =>
     (-dx >= FLICK_DISTANCE && -vx >= FLICK_SPEED) || (ms <= TAP_MS && Math.abs(dx) <= TAP_DRIFT);
+
+/** A flick to the right takes one back; further than a tap can drift, so a sloppy tap never does. */
+export const undoesOnRelease = (dx: number, vx: number) => dx > TAP_DRIFT && vx >= FLICK_SPEED;

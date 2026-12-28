@@ -107,13 +107,15 @@ export const advance = (preset: DhikrPreset, progress: DhikrProgress): DhikrProg
         ? { step: progress.step + 1, count: 0, done: false }
         : { step: progress.step, count: preset.steps[progress.step]?.count ?? 0, done: true };
 
-/** Takes back the last tap on the current step. */
+/** Takes back the last tap, also the one that finished the dhikr or the counted step before this one. */
 export const undo = (preset: DhikrPreset, progress: DhikrProgress): DhikrProgress => {
     if (progress.done) {
         const last = preset.steps[progress.step];
         return { step: progress.step, count: last?.count ? last.count - 1 : 0, done: false };
     }
-    return progress.count > 0 ? { ...progress, count: progress.count - 1 } : progress;
+    if (progress.count > 0) return { ...progress, count: progress.count - 1 };
+    const before = preset.steps[progress.step - 1]?.count;
+    return before ? { step: progress.step - 1, count: before - 1, done: false } : progress;
 };
 
 /** Clears the current step's count, or goes back to the very start when it's already clear. */

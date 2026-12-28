@@ -1,6 +1,6 @@
 import {
-    BEAD, countsOnRelease, GAP, hangCord, isPullStart, itemPath, markerAfter, passesPull, PULL_DISTANCE, pullProgress,
-    restOffset, strandOf, visibleItems,
+    BEAD, countsOnRelease, GAP, hangCord, isPullStart, itemPath, markerAfter, passesPull, passesPullBack,
+    PULL_DISTANCE, pullProgress, restOffset, strandOf, undoesOnRelease, visibleItems,
 } from '../../src/components/Tasbih/strand';
 import { DHIKR_PRESETS } from '../../src/data/dhikrPresets';
 
@@ -91,7 +91,18 @@ describe('pulling', () => {
         expect(passesPull(-PULL_DISTANCE)).toBe(true);
         expect(passesPull(-PULL_DISTANCE + 1)).toBe(false);
         expect(passesPull(PULL_DISTANCE)).toBe(false);
-        expect(pullProgress(-GAP * 3)).toBe(1);
+        expect(pullProgress(-GAP * 3, true, true)).toBe(1);
+    });
+
+    it('takes a bead back to the right, but only where one can go', () => {
+        expect(passesPullBack(PULL_DISTANCE)).toBe(true);
+        expect(passesPullBack(-PULL_DISTANCE)).toBe(false);
+        expect(pullProgress(GAP * 3, true, true)).toBe(-1);
+        expect(pullProgress(GAP * 3, true, false)).toBeGreaterThan(-0.2);
+        expect(pullProgress(-GAP * 3, false, true)).toBeLessThan(0.2);
+        expect(undoesOnRelease(25, 0.6)).toBe(true);
+        expect(undoesOnRelease(15, 0.6)).toBe(false);
+        expect(undoesOnRelease(25, 0.1)).toBe(false);
     });
 
     it('counts a flick and a tap that slid, but no slow short drag', () => {

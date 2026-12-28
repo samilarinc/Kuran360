@@ -8,7 +8,8 @@ import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { FONT_SIZES, Theme } from '@/theme';
 import {
-    BEAD, Cord, countsOnRelease, FADE, hangCord, isPullStart, itemPath, passesPull, pullProgress, StrandItem, visibleItems,
+    BEAD, Cord, countsOnRelease, FADE, hangCord, isPullStart, itemPath, passesPull, passesPullBack, pullProgress,
+    StrandItem, undoesOnRelease, visibleItems,
 } from './strand';
 
 const isWeb = Platform.OS === 'web';
@@ -42,6 +43,10 @@ interface TasbihProps {
     /** 0 for none */
     target: number;
     onCount: () => void;
+    /** Takes the last bead back */
+    onUndo: () => void;
+    /** Every bead is over: they only go back */
+    finished?: boolean;
     disabled?: boolean;
     accessibilityLabel: string;
 }
@@ -124,10 +129,10 @@ CordLine.displayName = 'CordLine';
 
 /**
  * Prayer beads as a counter. The pulled beads rest on the left of a stretch of bare cord and the waiting ones on the
- * right; a tap anywhere, or pulling a bead across, counts one.
+ * right; a tap anywhere, or pulling a bead across, counts one. Pulling to the right takes one back.
  */
 export const Tasbih: React.FC<TasbihProps> = ({
-    lengths, pulled, count, target, onCount, disabled = false, accessibilityLabel,
+    lengths, pulled, count, target, onCount, onUndo, finished = false, disabled = false, accessibilityLabel,
 }) => {
     const themed = useThemedStyles(createStyles);
     const reduceMotion = useReduceMotion();
@@ -143,12 +148,12 @@ export const Tasbih: React.FC<TasbihProps> = ({
 
     const position = useRef(new Animated.Value(pulled)).current;
     const shown = useRef(pulled);
-    const drag = useRef({ active: false, counted: false, start: 0, lead: 0, touchedAt: 0, endedAt: 0 }).current;
+    const drag = useRef({ active: false, moved: false, forward: true, back: false, start: 0, lead: 0, touchedAt: 0, endedAt: 0 }).current;
     const fingers = useRef(0);
 
     // The pan responder is created once; it reads the latest props through this ref
-    const latest = useRef({ pulled, onCount, disabled, reduceMotion, windowWidth });
-    latest.current = { pulled, onCount, disabled, reduceMotion, windowWidth };
+    const latest = useRef({ pulled, onCount, onUndo, finished, disabled, reduceMotion, windowWidth });
+    latest.current = { pulled, onCount, onUndo, finished, disabled, reduceMotion, windowWidth };
 
     const settle = () => {
         const { pulled: toValue, reduceMotion: still } = latest.current;
@@ -192,21 +197,33 @@ export const Tasbih: React.FC<TasbihProps> = ({
         },
         onPanResponderGrant: () => {
             drag.active = true;
-            drag.counted = false;
+            drag.moved = false;
             drag.start = latest.current.pulled;
+            // Which ways are open is settled here: the count changes under the finger halfway
+            drag.forward = !latest.current.finished;
+            drag.back = drag.start > 0;
             position.stopAnimation();
         },
         onPanResponderMove: (_, g) => {
-            if (!drag.counted && !latest.current.disabled && passesPull(g.dx)) {
-                drag.counted = true;
-                latest.current.onCount();
+            if (!drag.moved && !latest.current.disabled) {
+                if (drag.forward && passesPull(g.dx)) {
+                    drag.moved = true;
+                    drag.back = false;
+                    latest.current.onCount();
+                } else if (drag.back && passesPullBack(g.dx)) {
+                    drag.moved = true;
+                    drag.forward = false;
+                    latest.current.onUndo();
+                }
             }
-            if (!latest.current.reduceMotion) position.setValue(drag.start + pullProgress(g.dx));
+            if (!latest.current.reduceMotion) position.setValue(drag.start + pullProgress(g.dx, drag.forward, drag.back));
         },
         onPanResponderRelease: (_, g) => {
             release();
-            if (drag.counted || latest.current.disabled) return;
-            if (countsOnRelease(drag.lead + g.dx, g.vx, Date.now() - drag.touchedAt)) latest.current.onCount();
+            if (drag.moved || latest.current.disabled) return;
+            const dx = drag.lead + g.dx;
+            if (drag.forward && countsOnRelease(dx, g.vx, Date.now() - drag.touchedAt)) latest.current.onCount();
+            else if (drag.back && undoesOnRelease(dx, g.vx)) latest.current.onUndo();
         },
         onPanResponderTerminate: release,
         onPanResponderTerminationRequest: () => false,
@@ -220,7 +237,7 @@ export const Tasbih: React.FC<TasbihProps> = ({
     // Two thumbs tapping in turn overlap: the press only ends with the last finger, so the earlier ones count here
     const liftFinger = (e: GestureResponderEvent) => {
         fingers.current = Math.max(0, fingers.current - e.nativeEvent.changedTouches.length);
-        if (fingers.current > 0 && !drag.active && !disabled) onCount();
+        if (fingers.current > 0 && !drag.active && !disabled && !finished) onCount();
     };
 
     const total = target > 0 ? `${count} / ${target}` : String(count);
@@ -236,7 +253,7 @@ export const Tasbih: React.FC<TasbihProps> = ({
             <Pressable
                 style={styles.fill}
                 onPress={press}
-                disabled={disabled}
+                disabled={disabled || finished}
                 accessibilityRole="button"
                 // Browsers read no value on a button, so there the count is part of the label
                 accessibilityLabel={isWeb ? `${accessibilityLabel}, ${total}` : accessibilityLabel}
