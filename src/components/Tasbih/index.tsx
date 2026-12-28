@@ -8,7 +8,7 @@ import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { FONT_SIZES, Theme } from '@/theme';
 import {
-    BEAD, Cord, countsOnRelease, FADE, hangCord, isPullStart, itemPath, passesPull, passesPullBack, pullProgress,
+    BEAD, Cord, countsOnRelease, FADE, hangCord, isPullStart, itemPath, pullProgress, pullShift, Shift,
     StrandItem, undoesOnRelease, visibleItems,
 } from './strand';
 
@@ -148,7 +148,9 @@ export const Tasbih: React.FC<TasbihProps> = ({
 
     const position = useRef(new Animated.Value(pulled)).current;
     const shown = useRef(pulled);
-    const drag = useRef({ active: false, moved: false, forward: true, back: false, start: 0, lead: 0, touchedAt: 0, endedAt: 0 }).current;
+    const drag = useRef({
+        active: false, moved: false, shift: 0 as Shift, forward: true, back: false, start: 0, lead: 0, touchedAt: 0, endedAt: 0,
+    }).current;
     const fingers = useRef(0);
 
     // The pan responder is created once; it reads the latest props through this ref
@@ -198,6 +200,7 @@ export const Tasbih: React.FC<TasbihProps> = ({
         onPanResponderGrant: () => {
             drag.active = true;
             drag.moved = false;
+            drag.shift = 0;
             drag.start = latest.current.pulled;
             // Which ways are open is settled here: the count changes under the finger halfway
             drag.forward = !latest.current.finished;
@@ -205,17 +208,11 @@ export const Tasbih: React.FC<TasbihProps> = ({
             position.stopAnimation();
         },
         onPanResponderMove: (_, g) => {
-            if (!drag.moved && !latest.current.disabled) {
-                if (drag.forward && passesPull(g.dx)) {
-                    drag.moved = true;
-                    drag.back = false;
-                    latest.current.onCount();
-                } else if (drag.back && passesPullBack(g.dx)) {
-                    drag.moved = true;
-                    drag.forward = false;
-                    latest.current.onUndo();
-                }
-            }
+            const shift = latest.current.disabled ? drag.shift : pullShift(drag.shift, g.dx, drag.forward, drag.back);
+            // A fast swing can go from one side to the other between two moves
+            for (; drag.shift < shift; drag.shift++) latest.current.onCount();
+            for (; drag.shift > shift; drag.shift--) latest.current.onUndo();
+            if (shift !== 0) drag.moved = true;
             if (!latest.current.reduceMotion) position.setValue(drag.start + pullProgress(g.dx, drag.forward, drag.back));
         },
         onPanResponderRelease: (_, g) => {

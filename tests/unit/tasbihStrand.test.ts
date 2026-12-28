@@ -1,6 +1,6 @@
 import {
-    BEAD, countsOnRelease, GAP, hangCord, isPullStart, itemPath, markerAfter, passesPull, passesPullBack,
-    PULL_DISTANCE, pullProgress, restOffset, strandOf, undoesOnRelease, visibleItems,
+    BEAD, countsOnRelease, GAP, hangCord, isPullStart, itemPath, markerAfter, PULL_DISTANCE, pullProgress, pullShift,
+    restOffset, strandOf, undoesOnRelease, visibleItems,
 } from '../../src/components/Tasbih/strand';
 import { DHIKR_PRESETS } from '../../src/data/dhikrPresets';
 
@@ -88,21 +88,29 @@ describe('pulling', () => {
     });
 
     it('counts past the threshold, to the left', () => {
-        expect(passesPull(-PULL_DISTANCE)).toBe(true);
-        expect(passesPull(-PULL_DISTANCE + 1)).toBe(false);
-        expect(passesPull(PULL_DISTANCE)).toBe(false);
+        expect(pullShift(0, -PULL_DISTANCE, true, true)).toBe(1);
+        expect(pullShift(0, -PULL_DISTANCE + 1, true, true)).toBe(0);
+        expect(pullShift(0, -PULL_DISTANCE, false, true)).toBe(0);
         expect(pullProgress(-GAP * 3, true, true)).toBe(1);
     });
 
     it('takes a bead back to the right, but only where one can go', () => {
-        expect(passesPullBack(PULL_DISTANCE)).toBe(true);
-        expect(passesPullBack(-PULL_DISTANCE)).toBe(false);
+        expect(pullShift(0, PULL_DISTANCE, true, true)).toBe(-1);
+        expect(pullShift(0, PULL_DISTANCE, true, false)).toBe(0);
         expect(pullProgress(GAP * 3, true, true)).toBe(-1);
         expect(pullProgress(GAP * 3, true, false)).toBeGreaterThan(-0.2);
         expect(pullProgress(-GAP * 3, false, true)).toBeLessThan(0.2);
         expect(undoesOnRelease(25, 0.6)).toBe(true);
         expect(undoesOnRelease(15, 0.6)).toBe(false);
         expect(undoesOnRelease(25, 0.1)).toBe(false);
+    });
+
+    it('puts the bead back when the finger turns around, without flickering at the threshold', () => {
+        expect(pullShift(-1, PULL_DISTANCE - 5, true, true)).toBe(-1);
+        expect(pullShift(-1, 5, true, true)).toBe(0);
+        expect(pullShift(1, -5, true, true)).toBe(0);
+        expect(pullShift(-1, -PULL_DISTANCE, true, true)).toBe(1);
+        expect(pullShift(1, 30, true, true)).toBe(0);
     });
 
     it('counts a flick and a tap that slid, but no slow short drag', () => {

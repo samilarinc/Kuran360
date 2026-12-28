@@ -13,6 +13,7 @@ const ROUND = 99;
 
 /** Finger travel that carries a bead over */
 export const PULL_DISTANCE = GAP * 0.45;
+const RETURN_DISTANCE = GAP * 0.25;
 /** Movement under which a touch is still a tap */
 export const TAP_SLOP = 8;
 const FLICK_DISTANCE = 14;
@@ -184,8 +185,18 @@ export const pullProgress = (dx: number, forward: boolean, back: boolean) =>
 
 export const isPullStart = (dx: number, dy: number) => Math.abs(dx) > TAP_SLOP && Math.abs(dx) > Math.abs(dy) * 1.2;
 
-export const passesPull = (dx: number) => -dx >= PULL_DISTANCE;
-export const passesPullBack = (dx: number) => dx >= PULL_DISTANCE;
+/** Beads a held one has moved the count by: 1 over, -1 taken back */
+export type Shift = -1 | 0 | 1;
+
+/**
+ * The shift once the finger is `dx` from where it took hold. Turning around in the same touch puts the bead back; that
+ * happens nearer to its start than the pull did, so a finger resting at the threshold does not count back and forth.
+ */
+export const pullShift = (shift: Shift, dx: number, forward: boolean, back: boolean): Shift => {
+    if (forward && -dx >= PULL_DISTANCE) return 1;
+    if (back && dx >= PULL_DISTANCE) return -1;
+    return Math.abs(dx) <= RETURN_DISTANCE || Math.sign(-dx) !== shift ? 0 : shift;
+};
 
 /**
  * Whether a drag let go before the threshold still counts: a flick, or a tap whose finger slid a little.

@@ -16,6 +16,7 @@ import { DhikrAudioBar } from '@/components/DhikrAudioBar';
 import { DhikrTargetPicker } from '@/components/DhikrTargetPicker';
 import { LoadingView } from '@/components/LoadingView';
 import { ProgressRing } from '@/components/ProgressRing';
+import { RuledChoice } from '@/components/RuledChoice';
 import { Tasbih } from '@/components/Tasbih';
 import { strandOf } from '@/components/Tasbih/strand';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -447,24 +448,14 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                         )}
                         {hasBothScripts && (
                             <View style={styles.textModeRow}>
-                                {(['arabic', 'transliteration'] as const).map(mode => {
-                                    const selected = state.textMode === mode;
-                                    return (
-                                        <TouchableOpacity
-                                            key={mode}
-                                            style={styles.textMode}
-                                            onPress={() => commit({ ...stateRef.current, textMode: mode })}
-                                            activeOpacity={0.6}
-                                            accessibilityRole="button"
-                                            accessibilityState={{ selected }}
-                                        >
-                                            <Text style={[styles.textModeLabel, selected && styles.textModeLabelSelected]}>
-                                                {t(`zikirmatik.textMode.${mode}`)}
-                                            </Text>
-                                            {selected && <View style={styles.textModeRule} />}
-                                        </TouchableOpacity>
-                                    );
-                                })}
+                                {(['arabic', 'transliteration'] as const).map(mode => (
+                                    <RuledChoice
+                                        key={mode}
+                                        label={t(`zikirmatik.textMode.${mode}`)}
+                                        selected={state.textMode === mode}
+                                        onPress={() => commit({ ...stateRef.current, textMode: mode })}
+                                    />
+                                ))}
                             </View>
                         )}
                     </View>

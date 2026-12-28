@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, TextInput, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { SearchFilterPill } from '@/components/SearchFilterPill';
+import { RuledChoice } from '@/components/RuledChoice';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { TARGET_OPTIONS } from '@/data/dhikrPresets';
 import { MAX_TARGET, NO_TARGET } from '@/services/zikirmatik';
@@ -16,10 +16,10 @@ interface DhikrTargetPickerProps {
     onDraft?: (target: number) => void;
 }
 
-const isChipValue = (v: number, allowNone: boolean) => TARGET_OPTIONS.includes(v) || (allowNone && v === NO_TARGET);
+const isListedTarget = (v: number, allowNone: boolean) => TARGET_OPTIONS.includes(v) || (allowNone && v === NO_TARGET);
 
 /**
- * Target chips (33 / 99 / 100 / 500 / 1000) plus a field for any other number. The typed number is applied when
+ * Target choices (33 / 99 / 100 / 500 / 1000) plus a field for any other number. The typed number is applied when
  * the field is left (done key, tap elsewhere, panel closed), not digit by digit: typing 1000 past a count of 150
  * would otherwise set 1 first and finish the dhikr.
  */
@@ -27,12 +27,12 @@ export const DhikrTargetPicker: React.FC<DhikrTargetPickerProps> = ({ value, onC
     const { theme, common } = useTheme();
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
-    const [customOpen, setCustomOpen] = useState(!isChipValue(value, allowNone));
-    const [customText, setCustomText] = useState(isChipValue(value, allowNone) ? '' : String(value));
+    const [customOpen, setCustomOpen] = useState(!isListedTarget(value, allowNone));
+    const [customText, setCustomText] = useState(isListedTarget(value, allowNone) ? '' : String(value));
 
     // A target changed from outside (another dhikr was opened) resets the field
     useEffect(() => {
-        const isPreset = isChipValue(value, allowNone);
+        const isPreset = isListedTarget(value, allowNone);
         setCustomOpen(!isPreset);
         setCustomText(isPreset ? '' : String(value));
     }, [value, allowNone]);
@@ -59,9 +59,9 @@ export const DhikrTargetPicker: React.FC<DhikrTargetPickerProps> = ({ value, onC
 
     return (
         <View style={styles.container}>
-            <View style={styles.pills}>
+            <View style={styles.choices}>
                 {allowNone && (
-                    <SearchFilterPill
+                    <RuledChoice
                         label={t('zikirmatik.noTarget')}
                         selected={!customOpen && value === NO_TARGET}
                         onPress={() => {
@@ -72,7 +72,7 @@ export const DhikrTargetPicker: React.FC<DhikrTargetPickerProps> = ({ value, onC
                     />
                 )}
                 {TARGET_OPTIONS.map(option => (
-                    <SearchFilterPill
+                    <RuledChoice
                         key={option}
                         label={String(option)}
                         selected={!customOpen && value === option}
@@ -83,7 +83,7 @@ export const DhikrTargetPicker: React.FC<DhikrTargetPickerProps> = ({ value, onC
                         }}
                     />
                 ))}
-                <SearchFilterPill
+                <RuledChoice
                     label={t('zikirmatik.customTarget')}
                     selected={customOpen}
                     onPress={() => setCustomOpen(true)}
@@ -111,9 +111,9 @@ const createStyles = (_theme: Theme, common: CommonStyles) => StyleSheet.create(
     container: {
         gap: SPACING.sm,
     },
-    pills: {
+    choices: {
         ...common.rowWrap,
-        gap: SPACING.sm,
+        columnGap: SPACING.lg,
     },
     customInput: {
         fontSize: FONT_SIZES.medium,

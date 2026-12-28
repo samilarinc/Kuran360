@@ -136,27 +136,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         gap: SPACING.lg,
         marginLeft: 'auto',
     },
-    textMode: {
-        minHeight: 44,
-        justifyContent: 'center',
-    },
-    textModeLabel: {
-        fontSize: BODY_SMALL,
-        color: theme.textSecondary,
-    },
-    textModeLabelSelected: {
-        fontWeight: '600',
-        color: theme.text,
-    },
-    textModeRule: {
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        bottom: 8,
-        height: 2,
-        borderRadius: 1,
-        backgroundColor: theme.accent,
-    },
     stepCaption: {
         fontSize: BODY_SMALL,
         color: theme.textSecondary,
