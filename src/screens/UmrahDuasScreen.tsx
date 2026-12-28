@@ -5,7 +5,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
-import { RuledHeading } from '@/components/RuledHeading';
 import { UmrahDuaText } from '@/components/UmrahDuaText';
 import { UMRAH_DUAS, tawafLapDuas } from '@/data/umrahDuas';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -164,8 +163,8 @@ export const UmrahDuasScreen: React.FC<UmrahDuasScreenProps> = ({ onNavigate, na
                     {isTawaf && laps}
                     <ScrollView ref={page} style={common.flex1} contentContainerStyle={styles.page}>
                         {duas.map(dua => (
-                            <View key={dua.id}>
-                                <RuledHeading title={t(`umrahDuasScreen.duas.${dua.id}.title`)} />
+                            <View key={dua.id} style={[common.groupCard, styles.dua]}>
+                                <Text style={styles.duaTitle} accessibilityRole="header">{t(`umrahDuasScreen.duas.${dua.id}.title`)}</Text>
                                 <UmrahDuaText dua={dua} />
                             </View>
                         ))}
@@ -244,8 +243,19 @@ const createStyles = (theme: Theme) => StyleSheet.create({
         fontSize: FONT_SIZES.medium,
     },
     page: {
-        paddingHorizontal: SPACING.md,
+        padding: SPACING.md,
         paddingBottom: SPACING.xl,
+        gap: SPACING.md,
+    },
+    dua: {
+        gap: SPACING.sm,
+        paddingHorizontal: SPACING.md,
+        paddingTop: SPACING.md,
+    },
+    duaTitle: {
+        fontSize: FONT_SIZES.medium,
+        fontWeight: '700',
+        color: theme.accent,
     },
     onward: {
         flexDirection: 'row',
@@ -253,7 +263,6 @@ const createStyles = (theme: Theme) => StyleSheet.create({
         justifyContent: 'flex-end',
         gap: SPACING.xs,
         minHeight: TOUCH.primary,
-        marginTop: SPACING.md,
     },
     onwardText: {
         fontSize: FONT_SIZES.medium,
@@ -261,7 +270,6 @@ const createStyles = (theme: Theme) => StyleSheet.create({
         color: theme.iconPrimary,
     },
     source: {
-        marginTop: SPACING.lg,
         lineHeight: LINE_HEIGHTS.small,
     },
 });

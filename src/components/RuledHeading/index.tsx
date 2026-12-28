@@ -25,13 +25,10 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     },
     rule: {
         flex: 1,
-        minWidth: SPACING.md,
         height: 1,
         backgroundColor: theme.accent + '55',
     },
     title: {
-        flexShrink: 1,
-        textAlign: 'center',
         fontSize: FONT_SIZES.medium,
         fontWeight: '600',
         color: theme.accent,

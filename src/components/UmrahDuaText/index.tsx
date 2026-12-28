@@ -18,7 +18,7 @@ export const UmrahDuaText: React.FC<{ dua: UmrahDua }> = ({ dua }) => {
         <View style={styles.dua}>
             <ArabicText style={styles.arabicText}>{dua.arabic}</ArabicText>
             <Text style={[common.text, styles.reading]}>{dua.transliteration}</Text>
-            <Text style={[common.mealText, styles.meaning]}>{t(`umrahDuasScreen.duas.${dua.id}.meaning`)}</Text>
+            <Text style={common.mealText}>{t(`umrahDuasScreen.duas.${dua.id}.meaning`)}</Text>
         </View>
     );
 };
@@ -36,12 +36,9 @@ const createStyles = (theme: Theme) => StyleSheet.create({
         writingDirection: 'rtl',
         color: theme.text,
     },
+    // Told from the meaning under it by its muted color and the meaning's serif, not by a line
     reading: {
         lineHeight: LINE_HEIGHTS.medium,
-    },
-    meaning: {
-        paddingTop: SPACING.md,
-        borderTopWidth: StyleSheet.hairlineWidth,
-        borderTopColor: theme.border,
+        color: theme.textSecondary,
     },
 });
