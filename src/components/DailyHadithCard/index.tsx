@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { EyeOff, Quote } from 'lucide-react-native';
 import { HadithColophon } from '@/components/HadithColophon';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useToday } from '@/hooks/useToday';
-import { linkMenuProps } from '@/navigation/webLinks';
+import { linkMenuProps, webSelectable } from '@/navigation/webLinks';
 import { DailyHadith, getDailyHadith, hadithLanguage } from '@/services/hadith';
 import { FONT_SIZES, SPACING } from '@/theme';
 
@@ -44,7 +44,7 @@ export const DailyHadithCard: React.FC<DailyHadithCardProps> = ({ onOpen }) => {
         <TouchableOpacity
             style={[common.sectionCardCompact, styles.card]}
             onPress={() => onOpen(hadith.id)}
-            onLongPress={askHide}
+            onLongPress={Platform.OS === 'web' ? undefined : askHide}
             activeOpacity={0.85}
             accessibilityRole="button"
             {...linkMenuProps('hide:dailyHadith')}
@@ -56,7 +56,7 @@ export const DailyHadithCard: React.FC<DailyHadithCardProps> = ({ onOpen }) => {
                     <EyeOff size={16} color={theme.textSecondary} />
                 </TouchableOpacity>
             </View>
-            <Text style={[common.mealText, styles.text]}>{hadith.title}</Text>
+            <Text style={[common.mealText, styles.text, webSelectable]}>{hadith.title}</Text>
             <HadithColophon attribution={hadith.attribution} grade={hadith.grade} />
         </TouchableOpacity>
     );

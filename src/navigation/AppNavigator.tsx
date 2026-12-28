@@ -15,6 +15,9 @@ import { AllTranslationsScreen } from '@/screens/AllTranslationsScreen';
 import { TafsirScreen } from '@/screens/TafsirScreen';
 import { HadithsScreen } from '@/screens/HadithsScreen';
 import { HadithScreen } from '@/screens/HadithScreen';
+import { WelcomeScreen } from '@/screens/WelcomeScreen';
+import { finishWelcome, isWelcomePending } from '@/services/welcome';
+import { isViewAsActive } from '@/services/viewAsMode';
 import { MealReaderScreen } from '@/screens/MealReaderScreen';
 import { SiyerScreen } from '@/screens/SiyerScreen';
 import { MosquesScreen } from '@/screens/MosquesScreen';
@@ -113,7 +116,7 @@ const newWebSession = () => Math.random().toString(36).slice(2);
 let webSession = newWebSession();
 
 type NavigationHistoryItem = {
-  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'ToolMenu';
+  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'ToolMenu';
   params?: {
     menu?: SubmenuId;
     surah?: Surah;
@@ -307,6 +310,8 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
       }
       case 'Roadmap':
         return '/roadmap';
+      case 'Welcome':
+        return '/tanitim';
       case 'Hadiths':
         return route.params?.topicId ? `/hadisler/konu/${route.params.topicId}` : '/hadisler';
       case 'Hadith':
@@ -564,6 +569,8 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
       return { screen: 'QuranPage', params: { pageNumber: Number.parseInt(pageMatch[1], 10) } };
     }
 
+    if (pathname === '/tanitim') return { screen: 'Welcome' };
+
     // Hadiths: /hadisler, /hadisler/konu/282 (a topic), /hadisler/5913 (a hadith)
     const hadithMatch = pathname.match(/^\/hadisler(?:\/(konu\/)?(\d+))?$/);
     if (hadithMatch) {
@@ -743,7 +750,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
   }, [user, pendingRedirect, navigateToRoute]);
 
   const navigation = useMemo(() => ({
-    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'ToolMenu', params?: any) => {
+    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'ToolMenu', params?: any) => {
       const route: NavigationHistoryItem = { screen, params };
 
       // Auth protection for Hatim screens (a new tab, or a right click asking for the address, asks in its own tab)
@@ -857,6 +864,15 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
   };
 
   const currentRoute = navigationHistory[currentIndex];
+  // The first launch's tour stands in for the main menu; a link to any other page still opens that page
+  const [welcoming, setWelcoming] = useState(() => isWelcomePending() && !isViewAsActive());
+  const showsWelcome = currentRoute.screen === 'Welcome' || (currentRoute.screen === 'Main' && welcoming);
+  const leaveWelcome = (signIn: boolean) => {
+    finishWelcome();
+    setWelcoming(false);
+    if (signIn) navigation.navigate('Profile');
+    else if (currentRoute.screen === 'Welcome') navigation.goBack();
+  };
   useEffect(() => { setCurrentScreen(currentRoute.screen); }, [currentRoute.screen, setCurrentScreen]);
 
   // Web tab title follows the screen (React Navigation's own title only sees its container, not this history)
@@ -939,12 +955,14 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
                 <View style={styles.floatingRow} pointerEvents="box-none">
                   {/* The data management and offline audio pages show the same downloads themselves */}
                   {currentRoute.screen !== 'DataManagement' && currentRoute.screen !== 'OfflineAudio' && <DownloadPill />}
-                  <FloatingButton screen={currentRoute.screen} />
+                  {!showsWelcome && <FloatingButton screen={currentRoute.screen} />}
                 </View>
               </>
             }
           >
-            {currentRoute.screen === 'Main' ? (
+            {showsWelcome ? (
+              <WelcomeScreen firstRun={welcoming} onDone={() => leaveWelcome(false)} onSignIn={() => leaveWelcome(true)} />
+            ) : currentRoute.screen === 'Main' ? (
               <MainScreen
                 onNavigate={(screen, params) => {
                   navigation.navigate(screen, params);

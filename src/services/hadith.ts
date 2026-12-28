@@ -52,8 +52,16 @@ export const HADITH_SOURCE_NAME = 'HadeethEnc.com';
 
 export const hadithLanguage = (language: string): HadithLanguage => (language === 'en' ? 'en' : 'tr');
 
-export const hadithSourceUrl = (language: HadithLanguage, id: number): string =>
-    `https://hadeethenc.com/${language}/browse/hadith/${id}`;
+export const hadithSourceUrl = (language: HadithLanguage): string => `https://hadeethenc.com/${language}/home`;
+
+/** The whole hadith as a message: Arabic, translation, who recorded it with its grade, and its address */
+export const buildHadithText = (hadith: Hadith): string => [
+    // Right-to-left embedding, so the Arabic keeps its order inside a left-to-right message
+    `\u202B${hadith.arabic}\u202C`,
+    hadith.text,
+    `${hadith.attribution}\n${hadith.grade}`,
+    `https://kuran360.com/hadisler/${hadith.id}`,
+].join('\n\n');
 
 const BASE_URL = Platform.OS === 'web' ? '' : 'https://kuran360.com';
 

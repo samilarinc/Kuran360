@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { Platform, type TextStyle } from 'react-native';
 
 /**
  * Web only: makes the app's pressables behave a little like links. A middle click, or a click with Ctrl/Cmd held,
@@ -58,6 +58,9 @@ export const absoluteUrl = (url: string) => (/^https?:/.test(url) ? url : `${get
 export const openInNewTab = (url: string) => {
     getWindow()?.open(url, '_blank', 'noopener');
 };
+
+/** Text inside a pressable can't be selected on the web unless it says so; a drag that selects doesn't press it */
+export const webSelectable = (isWeb ? { userSelect: 'text' } : {}) as TextStyle;
 
 export const copyToClipboard = (text: string) => {
     getWindow()?.navigator?.clipboard?.writeText(text).catch(() => { });

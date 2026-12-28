@@ -2569,16 +2569,18 @@
     ],
     "mealCreditsTitle": "Kur'an ve Meal",
     "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal, Muhammed Hüseyin (R.A.)'ın âyetlere göre genişletilmiş mealini Arapça metinle birlikte âyet âyet okumanız, kelime kelime incelemeniz ve dinlemeniz için sunuyor; meali başka dillere de çevirmeye devam ediyor. Bu emeği bizimle paylaştıkları için kendilerine çok teşekkür ederiz.\nSite: kuranvemeal.com\nLisans: Yazarın yazılı izniyle kullanılmaktadır.",
+    "hadithCreditsTitle": "Hadisler",
+    "hadithCreditsText": "Hadislerin metni, çevirisi ve açıklamaları HadeethEnc.com'dan (Nebevi Hadisler Ansiklopedisi Tercümesi) alındı, değiştirilmeden kullanılmaktadır.\nAlındığı tarih: 28 Aralık 2026\nSite: hadeethenc.com",
     "updatesSectionTitle": "Güncelleme Notları",
     "updates": [
       {
         "date": "28 Aralık 2026",
         "bullets": [
-          "Hadisler: 2000'den fazla hadis konularına göre, açıklamalarıyla; ana menüde Günün Hadisi",
+          "Hadisler: 2000'den fazla hadis konularına göre, açıklamalarıyla; paylaşılabiliyor, ana menüde Günün Hadisi",
+          "İlk açılışta tanıtım turu: özellikler, okuma ayarları, namaz vakitleri ve ana menü; Hakkında'dan yeniden açılıyor",
           "Sure listesi artık nüzul (iniş) sırasıyla da görülebiliyor",
           "Umre Duaları yenilendi: umrenin sırasıyla geliyor, tavafta bulunduğun şavtın dualarını gösteriyor",
-          "Yarıda kesilen sayfa sesleri düzeldi, küçük çeviri penceresinin tuşları ayet ayet ilerliyor",
-          "Bazı Android telefonlarda ayetlerdeki kelimelerin son harfi artık kaybolmuyor"
+          "Yarıda kesilen sayfa sesleri ve bazı Android telefonlarda kelimelerin kaybolan son harfi düzeldi"
         ]
       },
       {
@@ -3653,6 +3655,47 @@
       "113_1": "Felak suresi: sabahın Rabbine sığınma",
       "114_1": "Nâs suresi: insanların Rabbine, vesveseciden sığınma"
     }
+  },
+  "welcome": {
+    "tour": "Tanıtım Turu",
+    "skip": "Geç",
+    "back": "Geri",
+    "next": "Devam Et",
+    "start": "Başla",
+    "progress": "Adım {{step}} / {{total}}",
+    "signIn": "Hesabım Var",
+    "language": "Dil",
+    "languages": {
+      "tr": "Türkçe",
+      "en": "English"
+    },
+    "titles": {
+      "look": "Hoş Geldiniz",
+      "shortcuts": "Kısayollarınızı Seçin",
+      "reading": "Okuma ve Dinleme",
+      "prayer": "Namaz Vakitleri",
+      "home": "Ana Menünüz"
+    },
+    "features": {
+      "quran-page": "604 sayfalık mushaf",
+      "tafsir": "Ayetlerin açıklaması",
+      "verse-finder": "Okunan ayeti dinleyip bulur",
+      "memorization": "Ezberinizi dinleyip kontrol eder",
+      "hatim": "Tek başınıza ya da birlikte",
+      "prayer-times": "Şehrinizin vakitleri",
+      "qibla": "Kıblenin yönü",
+      "hadiths": "Konularına göre, açıklamalı",
+      "zikirmatik": "Zikirlerinizi sayar",
+      "umrah": "Rehber, dualar ve ilerleme"
+    },
+    "translation": "Meal",
+    "reciter": "Kâri",
+    "download": "Kur'an'ı İndir",
+    "downloadSize": "Kur'an'ı İndir ({{size}} MB)",
+    "downloading": "İndiriliyor, %{{percent}}",
+    "location": "Konum",
+    "locate": "Konumumu Bul",
+    "alerts": "Vakit Girince Bildir"
   },
   "hadiths": {
     "title": "Hadisler",

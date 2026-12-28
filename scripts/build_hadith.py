@@ -6,6 +6,7 @@
 
 HadeethEnc's terms: the texts stay as they are, HadeethEnc.com is named as the source, no inappropriate ads.
 So only line ends and repeated spaces are tidied here; report mistakes in a text to HadeethEnc instead of fixing them.
+They also ask for the version, but publish no number: after --refresh update the date in about.hadithCreditsText.
 
 Output, per language:
     index.json   {"built", "chunkSize", "topics": [[id, parent, title]], "hadiths": [[id, title, [topic ids]]]}

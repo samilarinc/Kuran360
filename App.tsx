@@ -12,6 +12,7 @@ import { AuthProvider } from './src/contexts/AuthContext';
 import { UserDataProvider } from './src/contexts/UserDataContext';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { applyPendingWipe } from './src/services/deviceAccount';
+import { initWelcome } from './src/services/welcome';
 import { ViewAsBanner } from './src/components/ViewAsBanner';
 import { initViewAsMode, isViewAsActive } from './src/services/viewAsMode';
 import { ThemeProvider } from './src/contexts/ThemeContext';
@@ -58,6 +59,7 @@ const App: React.FC = () => {
   useEffect(() => {
     const checkDataAvailability = async () => {
       try {
+        await initWelcome();
         // What the last account left on the device goes before anything reads it
         await applyPendingWipe();
         // Before any provider reads the device's data: an admin viewing as someone else must not see or change their own

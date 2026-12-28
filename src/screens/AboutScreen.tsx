@@ -1,6 +1,6 @@
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Mail, CodeXml, Droplet, Globe, Map } from 'lucide-react-native';
+import { Mail, CodeXml, Compass, Droplet, Globe, Map } from 'lucide-react-native';
 import { GitHubLogo, LinkedInLogo } from '@/components/BrandLogos';
 import { useTranslation } from 'react-i18next';
 import {
@@ -34,6 +34,7 @@ const AboutScreenContent: React.FC<AboutScreenProps> = ({ navigation }) => {
             text: (t('about.creditsSectionBullets', { returnObjects: true }) as string[]).map((b) => `• ${b}`).join('\n'),
         },
         { title: t('about.mealCreditsTitle'), text: t('about.mealCreditsText') },
+        { title: t('about.hadithCreditsTitle'), text: t('about.hadithCreditsText') },
         {
             title: t('about.updatesSectionTitle'),
             updates: t('about.updates', { returnObjects: true }) as AboutUpdate[],
@@ -56,7 +57,10 @@ const AboutScreenContent: React.FC<AboutScreenProps> = ({ navigation }) => {
                 ],
                 appLinks: {
                     title: t('about.appLinksTitle'),
-                    links: [{ icon: Map, label: t('screenTitles.roadmap'), url: '/roadmap', onPress: () => navigation.navigate('Roadmap') }],
+                    links: [
+                        { icon: Map, label: t('screenTitles.roadmap'), url: '/roadmap', onPress: () => navigation.navigate('Roadmap') },
+                        { icon: Compass, label: t('welcome.tour'), url: '/tanitim', onPress: () => navigation.navigate('Welcome') },
+                    ],
                 },
             }}
             sections={sections}

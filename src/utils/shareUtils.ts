@@ -65,8 +65,11 @@ export class ShareService {
 
     /** Shares the verse as text */
     static async shareVerse(verseData: VerseShareData): Promise<void> {
-        const title = getVerseLabel(verseData);
-        const message = buildShareText(verseData);
+        await this.shareText(getVerseLabel(verseData), buildShareText(verseData), i18n.t('share.verseTextCopied'));
+    }
+
+    /** Shares a text through the share sheet; browsers without one copy it and say so with `copiedNotice` */
+    static async shareText(title: string, message: string, copiedNotice?: string): Promise<void> {
         try {
             if (Platform.OS !== 'web') {
                 await Share.share({ message, title });
@@ -77,7 +80,7 @@ export class ShareService {
                 return;
             }
             await navigator.clipboard.writeText(message);
-            Alert.alert(i18n.t('common.copied'), i18n.t('share.verseTextCopied'));
+            Alert.alert(i18n.t('common.copied'), copiedNotice);
         } catch (error) {
             if (isCancelled(error)) return;
             console.error('Text share error:', error);

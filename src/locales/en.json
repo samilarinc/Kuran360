@@ -2573,16 +2573,18 @@
     ],
     "mealCreditsTitle": "Kur'an ve Meal",
     "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal offers Muhammed Hüseyin (R.A.)'s verse-by-verse expanded Turkish translation alongside the Arabic text, to read verse by verse, study word by word and listen to, and keeps translating it into other languages. Thank you very much for sharing this work with us.\nWebsite: kuranvemeal.com\nLicense: Used with the author's written permission.",
+    "hadithCreditsTitle": "Hadiths",
+    "hadithCreditsText": "The text, translation and explanations of the hadiths come from HadeethEnc.com (Encyclopedia of Translated Prophetic Hadiths) and are used without modification.\nRetrieved: December 28, 2026\nWebsite: hadeethenc.com",
     "updatesSectionTitle": "Release Notes",
     "updates": [
       {
         "date": "December 28, 2026",
         "bullets": [
-          "Hadiths: more than 2,000 hadiths by topic with explanations, and a Hadith of the Day on the main menu",
+          "Hadiths: more than 2,000 hadiths by topic with explanations, ready to share, and a Hadith of the Day on the main menu",
+          "A tour on the first launch: features, reading settings, prayer times and the main menu; open it again from About",
           "The surah list can now also be shown in the order of revelation",
           "Umrah Duas renewed: in the order of the umrah, and during tawaf it shows the duas of your lap",
-          "Page audio that broke off is fixed, and the small translation window's buttons move verse by verse",
-          "On some Android phones the last letter of a word in a verse no longer goes missing"
+          "Fixed page audio that broke off, and the last letters of words that went missing on some Android phones"
         ]
       },
       {
@@ -3658,6 +3660,47 @@
       "113_1": "Surat al-Falaq: refuge in the Lord of daybreak",
       "114_1": "Surat an-Nas: refuge in the Lord of mankind from the whisperer"
     }
+  },
+  "welcome": {
+    "tour": "App Tour",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Continue",
+    "start": "Start",
+    "progress": "Step {{step}} of {{total}}",
+    "signIn": "I Have an Account",
+    "language": "Language",
+    "languages": {
+      "tr": "Türkçe",
+      "en": "English"
+    },
+    "titles": {
+      "look": "Welcome",
+      "shortcuts": "Choose Your Shortcuts",
+      "reading": "Reading and Listening",
+      "prayer": "Prayer Times",
+      "home": "Your Main Menu"
+    },
+    "features": {
+      "quran-page": "The 604-page mushaf",
+      "tafsir": "Verses explained",
+      "verse-finder": "Listens and finds the verse",
+      "memorization": "Listens and checks your recitation",
+      "hatim": "On your own or together",
+      "prayer-times": "The times for your city",
+      "qibla": "The direction of prayer",
+      "hadiths": "By topic, with explanations",
+      "zikirmatik": "Counts your dhikr",
+      "umrah": "Guide, duas and progress"
+    },
+    "translation": "Translation",
+    "reciter": "Reciter",
+    "download": "Download the Quran",
+    "downloadSize": "Download the Quran ({{size}} MB)",
+    "downloading": "Downloading, {{percent}}%",
+    "location": "Location",
+    "locate": "Find My Location",
+    "alerts": "Notify at Prayer Times"
   },
   "hadiths": {
     "title": "Hadiths",

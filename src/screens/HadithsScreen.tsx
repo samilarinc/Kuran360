@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { NativeScrollEvent, NativeSyntheticEvent, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react-native';
@@ -10,8 +10,10 @@ import { RuledHeading } from '@/components/RuledHeading';
 import { FlatList } from '@/components/Scrollable';
 import { SearchInput } from '@/components/SearchInput';
 import { CommonStyles, useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { screenLinkProps } from '@/navigation/webLinks';
-import { getHadithIndex, hadithLanguage, HadithIndex, HadithSummary, HadithTopic, searchHadiths } from '@/services/hadith';
+import { externalLinkProps, screenLinkProps } from '@/navigation/webLinks';
+import {
+    getHadithIndex, HADITH_SOURCE_NAME, hadithLanguage, HadithIndex, hadithSourceUrl, HadithSummary, HadithTopic, searchHadiths,
+} from '@/services/hadith';
 import { LINE_HEIGHTS, SPACING, Theme } from '@/theme';
 
 type Row =
@@ -63,6 +65,7 @@ export const HadithsScreen: React.FC<HadithsScreenProps> = ({ navigation, topicI
     }, [language, attempt]);
 
     const topic = index?.topics.get(topicId);
+    const sourceUrl = hadithSourceUrl(language);
     const searching = query.trim().length > 1;
 
     const rows = useMemo<Row[]>(() => {
@@ -178,6 +181,16 @@ export const HadithsScreen: React.FC<HadithsScreenProps> = ({ navigation, topicI
                         scrollEventThrottle={100}
                         onViewableItemsChanged={onViewableItemsChanged}
                         keyboardShouldPersistTaps="handled"
+                        ListFooterComponent={topicId || searching ? null : (
+                            <Text
+                                style={[common.smallText, styles.credit]}
+                                onPress={() => Linking.openURL(sourceUrl)}
+                                accessibilityRole="link"
+                                {...externalLinkProps(sourceUrl)}
+                            >
+                                {t('hadiths.source', { name: HADITH_SOURCE_NAME })}
+                            </Text>
+                        )}
                         ListEmptyComponent={<Text style={[common.subtitle, common.textCenter, common.pLg]}>{t('hadiths.noResults')}</Text>}
                     />
                 </>
@@ -190,6 +203,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
     // The same column as the hadith page, so wide screens don't stretch the rows
     search: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: SPACING.md, paddingTop: SPACING.md },
     content: { width: '100%', maxWidth: 720, alignSelf: 'center', padding: SPACING.md, paddingBottom: SPACING.xl },
+    credit: { textAlign: 'center', paddingTop: SPACING.xl },
     topicTitle: { lineHeight: LINE_HEIGHTS.medium },
     // A column of its own, so the counts line up down the list
     count: { minWidth: 36, textAlign: 'right', fontVariant: ['tabular-nums'] },

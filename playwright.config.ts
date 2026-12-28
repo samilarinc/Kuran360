@@ -17,6 +17,8 @@ export default defineConfig({
         locale: 'tr-TR',
         timezoneId: 'Europe/Istanbul',
         trace: 'retain-on-failure',
+        // Visitors who have seen the first launch's tour; welcome.spec.ts clears this
+        storageState: { cookies: [], origins: [{ origin: new URL(baseURL).origin, localStorage: [{ name: 'welcome.v1', value: 'done' }] }] },
     },
     projects: [
         { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

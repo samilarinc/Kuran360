@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { EyeOff, History } from 'lucide-react-native';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -7,7 +7,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { SIYER_EVENTS, siyerEventsOn, type SiyerEvent } from '@/data/siyer';
 import { g2jd, jd2h } from '@/utils/hijriCalendar';
 import { useToday } from '@/hooks/useToday';
-import { linkMenuProps } from '@/navigation/webLinks';
+import { linkMenuProps, webSelectable } from '@/navigation/webLinks';
 import { SPACING } from '@/theme';
 
 /** Days since the epoch in local time, so the pick changes at local midnight */
@@ -47,7 +47,7 @@ export const DailySiyerCard: React.FC<DailySiyerCardProps> = ({ onOpen }) => {
         <TouchableOpacity
             style={[common.sectionCardCompact, styles.card]}
             onPress={() => onOpen(event.id)}
-            onLongPress={askHide}
+            onLongPress={Platform.OS === 'web' ? undefined : askHide}
             activeOpacity={0.85}
             accessibilityRole="button"
             {...linkMenuProps('hide:dailySiyer')}
@@ -59,9 +59,9 @@ export const DailySiyerCard: React.FC<DailySiyerCardProps> = ({ onOpen }) => {
                     <EyeOff size={16} color={theme.textSecondary} />
                 </TouchableOpacity>
             </View>
-            <Text style={common.textStrong}>{event.title[lang]}</Text>
-            {meta ? <Text style={common.smallText}>{meta}</Text> : null}
-            <Text style={[common.text, styles.body]} numberOfLines={3}>{event.body[lang]}</Text>
+            <Text style={[common.textStrong, webSelectable]}>{event.title[lang]}</Text>
+            {meta ? <Text style={[common.smallText, webSelectable]}>{meta}</Text> : null}
+            <Text style={[common.text, styles.body, webSelectable]} numberOfLines={3}>{event.body[lang]}</Text>
         </TouchableOpacity>
     );
 };
