@@ -10,6 +10,7 @@ import { useSettings } from '@/contexts/SettingsContext';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import logger from '@/utils/logger';
+import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { formatVerseNumber } from '@/utils/numerals';
 import { createStyles } from './index.styles';
 
@@ -54,6 +55,7 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
     // (resetting the offset before React swapped the verses briefly flashed the old verse).
     const translateX = useRef(new Animated.Value(-initialVerseIndex * initialDimensions.width)).current;
     const [isAnimating, setIsAnimating] = useState(false);
+    const reduceMotion = useReduceMotion();
     const restOffset = (index: number) => -index * screenWidth;
 
     // Keep the strip on the current verse when the index changes without a swipe (init, audio follow, jumps) or the screen resizes
@@ -108,40 +110,6 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
         }
     }, [currentVerseIndex, isInitialized, onVerseChange]);
 
-    // Auto-follow effect: Navigate to verse when audio is playing and tracking is enabled
-    useEffect(() => {
-        if (audioState?.currentVerse &&
-            audioState.isPlaying &&
-            isInitialized &&
-            settings.audioTrackingEnabled &&
-            !isUserNavigating) { // Don't auto-navigate if user is manually navigating
-
-            // Only auto-navigate if we're viewing the same surah as the playing audio
-            const currentSurah = verses[0]; // Get first verse to check surah number
-            if (!currentSurah || currentSurah.surahNumber !== audioState.currentVerse.surahNumber) {
-                return; // Don't auto-navigate if we're on a different surah
-            }
-
-            // Increased debounce to prevent excessive navigation during rapid audio changes
-            const timeoutId = setTimeout(() => {
-                // Find the index of the currently playing verse
-                const playingVerseIndex = verses.findIndex(verse =>
-                    audioState.currentVerse &&
-                    verse.surahNumber === audioState.currentVerse.surahNumber &&
-                    verse.number === audioState.currentVerse.number
-                );
-
-                // Only navigate if the playing verse is different from current verse
-                if (playingVerseIndex !== -1 && playingVerseIndex !== currentVerseIndex) {
-                    logger.debug('PaginatedVerseView: Auto-following audio from verse', currentVerseIndex, 'to', playingVerseIndex);
-                    setCurrentVerseIndex(playingVerseIndex);
-                }
-            }, 300); // Increased to 300ms debounce for better stability
-
-            return () => clearTimeout(timeoutId);
-        }
-    }, [audioState?.currentVerse, audioState?.isPlaying, verses, currentVerseIndex, isInitialized, settings.audioTrackingEnabled, isUserNavigating]);
-
     const goToVerse = (index: number, animated: boolean = true, isUserManual: boolean = false) => {
         if (index >= 0 && index < verses.length && !isAnimating) {
             // Mark as user navigating when manual
@@ -171,6 +139,23 @@ export const PaginatedVerseView: React.FC<PaginatedVerseViewProps> = React.memo(
             }
         }
     };
+
+    // Auto-follow effect: Navigate to verse when audio is playing and tracking is enabled. At once: a delay would
+    // leave the first words being recited off screen. The next verse slides in, farther ones switch directly.
+    useEffect(() => {
+        const playing = audioState?.currentVerse;
+        // Don't auto-navigate if the user is manually navigating; a slide under way re-runs this when it ends
+        if (!playing || !audioState.isPlaying || !isInitialized || !settings.audioTrackingEnabled
+            || isUserNavigating || isAnimating) return;
+        // Not found while viewing a different surah than the playing audio's
+        const playingVerseIndex = verses.findIndex(verse =>
+            verse.surahNumber === playing.surahNumber && verse.number === playing.number);
+        if (playingVerseIndex === -1 || playingVerseIndex === currentVerseIndex) return;
+        logger.debug('PaginatedVerseView: Auto-following audio from verse', currentVerseIndex, 'to', playingVerseIndex);
+        goToVerse(playingVerseIndex, !reduceMotion);
+        // goToVerse is renewed every render and reads only what is listed here
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [audioState?.currentVerse, audioState?.isPlaying, verses, currentVerseIndex, isInitialized, settings.audioTrackingEnabled, isUserNavigating, isAnimating]);
 
     const goToPrevious = () => {
         if (currentVerseIndex > 0) {

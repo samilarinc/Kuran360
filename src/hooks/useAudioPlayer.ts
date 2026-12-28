@@ -7,6 +7,7 @@ import { useSettings } from '@/contexts/SettingsContext';
 import logger from '@/utils/logger';
 import { getPageAudioUrl, getSurahAudioUrl, getVerseAudioUrl } from '@/utils/audioUrls';
 import { getPageVerseIndex, getPageVerseStarts, getVerseIndexAfterBreak, getVerseStepIndex } from '@/utils/pageAudio';
+import { steadyPosition } from '@/utils/playbackFollow';
 import { getPageVerseShares } from '@/services/pageAudio';
 import { getSurahVerseTimings } from '@/services/surahAudio';
 import { getDownloadedFiles, hasPageSurahDownloaded, loadOfflineAudio, resolveVerseAudio } from '@/services/offlineAudio';
@@ -64,6 +65,8 @@ const lastVerseOfPage = (pageNumber: number): VerseRef => {
 // After a seek, statuses that still report the old position are ignored until it lands (or for this long at most)
 const SEEK_SETTLE_MS = 1500;
 const SEEK_GIVE_UP_MS = 4000;
+// A seek may land this far short of the verse's start; read as is, it would show the verse before for a moment
+const SEEK_SHORT_MS = 250;
 
 /** The verses of a mushaf page, in order */
 const loadPageVerses = async (pageNumber: number): Promise<VerseType[]> => {
@@ -1248,6 +1251,8 @@ export const useAudioPlayer = () => {
       // where they are unknown
       let startIndex = 0;
       let pendingSeek: { targetMs: number; since: number } | null = null;
+      // Where the last seek aimed
+      let seekTargetMs = 0;
       if (fromIndex > 0) {
         shares = await sharesPending.catch(() => null);
         if (myToken !== playTokenRef.current) {
@@ -1258,7 +1263,8 @@ export const useAudioPlayer = () => {
         if (shares && player.duration > 0) {
           starts = getPageVerseStarts(shares, player.duration * 1000);
           startIndex = fromIndex;
-          pendingSeek = { targetMs: starts[fromIndex], since: Date.now() };
+          seekTargetMs = starts[fromIndex];
+          pendingSeek = { targetMs: seekTargetMs, since: Date.now() };
           await player.seekTo(starts[fromIndex] / 1000).catch(() => { });
           if (myToken !== playTokenRef.current) {
             releasePlayer(player);
@@ -1291,7 +1297,7 @@ export const useAudioPlayer = () => {
       stepVerseInFileRef.current = command => {
         if (myToken !== playTokenRef.current || !starts) return false;
         // Presses in quick succession count from where the last one is heading
-        const positionMs = pendingSeek?.targetMs ?? player.currentTime * 1000;
+        const positionMs = pendingSeek?.targetMs ?? steadyPosition(seekTargetMs, player.currentTime * 1000, SEEK_SHORT_MS);
         const index = getVerseStepIndex(starts, positionMs, command, RESTART_THRESHOLD_SECONDS * 1000);
         if (index >= verses.length) {
           if (pageNumber < TOTAL_MUSHAF_PAGES) void playPage(pageNumber + 1);
@@ -1304,6 +1310,7 @@ export const useAudioPlayer = () => {
         // Set by hand, so that skipping into the next surah isn't taken for this one having ended
         lastIndex = Math.max(0, index);
         const targetMs = starts[lastIndex];
+        seekTargetMs = targetMs;
         pendingSeek = { targetMs, since: Date.now() };
         pausedRef.current = false;
         void player.seekTo(targetMs / 1000).catch(() => { }).then(() => {
@@ -1328,13 +1335,14 @@ export const useAudioPlayer = () => {
           void playVerse(verses[resumeIndex], { keepPause: true, pageTail: { page: pageNumber, verses } });
           return;
         }
-        const positionMillis = (status.currentTime || 0) * 1000;
+        const reportedMillis = (status.currentTime || 0) * 1000;
         const seek = pendingSeek;
         if (seek) {
-          const landed = positionMillis >= seek.targetMs - 250 && positionMillis <= seek.targetMs + SEEK_SETTLE_MS;
+          const landed = reportedMillis >= seek.targetMs - SEEK_SHORT_MS && reportedMillis <= seek.targetMs + SEEK_SETTLE_MS;
           if (!landed && Date.now() - seek.since < SEEK_GIVE_UP_MS) return;
           pendingSeek = null;
         }
+        const positionMillis = steadyPosition(seekTargetMs, reportedMillis, SEEK_SHORT_MS);
         const pageDurationMillis = (status.duration || 0) * 1000;
         if (shares && !starts && pageDurationMillis > 0) starts = getPageVerseStarts(shares, pageDurationMillis);
 
@@ -1474,7 +1482,9 @@ export const useAudioPlayer = () => {
       let page = startPage;
       // A seek is under way: statuses from before it lands report the old position and are ignored
       let pendingSeek: { targetMs: number; since: number } | null = null;
+      let seekTargetMs = 0;
       const seekTo = (targetMs: number) => {
+        seekTargetMs = targetMs;
         pendingSeek = { targetMs, since: Date.now() };
         return player.seekTo(targetMs / 1000).catch(() => { });
       };
@@ -1536,7 +1546,7 @@ export const useAudioPlayer = () => {
 
       stepVerseInFileRef.current = command => {
         if (myToken !== playTokenRef.current) return false;
-        const positionMs = pendingSeek?.targetMs ?? player.currentTime * 1000;
+        const positionMs = pendingSeek?.targetMs ?? steadyPosition(seekTargetMs, player.currentTime * 1000, SEEK_SHORT_MS);
         const index = getVerseStepIndex(timings.starts, positionMs, command, RESTART_THRESHOLD_SECONDS * 1000);
         if (index >= verses.length) {
           if (surahNumber < 114) void playSurahAudio(surahNumber + 1, 1);
@@ -1570,13 +1580,14 @@ export const useAudioPlayer = () => {
           failPlayback(currentVerseRef.current ?? firstVerse);
           return;
         }
-        const positionMillis = (status.currentTime || 0) * 1000;
+        const reportedMillis = (status.currentTime || 0) * 1000;
         const seek = pendingSeek;
         if (seek) {
-          const landed = positionMillis >= seek.targetMs - 250 && positionMillis <= seek.targetMs + SEEK_SETTLE_MS;
+          const landed = reportedMillis >= seek.targetMs - SEEK_SHORT_MS && reportedMillis <= seek.targetMs + SEEK_SETTLE_MS;
           if (!landed && Date.now() - seek.since < SEEK_GIVE_UP_MS) return;
           pendingSeek = null;
         }
+        const positionMillis = steadyPosition(seekTargetMs, reportedMillis, SEEK_SHORT_MS);
 
         if (status.playing) pausedRef.current = false;
         meter.tick(surahNumber, positionMillis, !!status.playing);

@@ -19,6 +19,8 @@ import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { Dua, DUAS, partAtTime } from '@/data/duas';
 import type { ActiveWord } from '@/hooks/useActiveWordIndex';
 import { useDhikrAudio } from '@/hooks/useDhikrAudio';
+import { useReduceMotion } from '@/hooks/useReduceMotion';
+import { extrapolatePosition, followAlignment, steadyPosition } from '@/utils/playbackFollow';
 import { formatVerseNumber } from '@/utils/numerals';
 import { createStyles } from './DuasScreen.styles';
 import { duaToolId } from '@/data/menuTools';
@@ -28,6 +30,8 @@ import { externalLinkProps } from '@/navigation/webLinks';
 const MAX_WORD_MS = 3000;
 // Between the player's position reports the position is extrapolated from the clock, as for the verses
 const EXTRAPOLATE_INTERVAL_MS = 40;
+// Further back than this is a seek; less is the reports' jitter against the clock
+const BACKWARD_TOLERANCE_MS = 800;
 
 /** The word being recited at `seconds`: its part and index, or null between parts / before the first word. */
 const wordAtTime = (dua: Dua, seconds: number, duration: number) => {
@@ -119,7 +123,11 @@ const DuaReader: React.FC<{ dua: Dua; onBack: () => void; onHome: () => void }> 
     const verseAudio = useGlobalAudio();
     const [rate, setRate] = useState(1);
     const scrollRef = useRef<ScrollView>(null);
-    const partOffsets = useRef<number[]>([]);
+    const partLayouts = useRef<{ y: number; height: number }[]>([]);
+    // What the scroll view shows, to leave a part that is already in view where it is
+    const viewport = useRef({ y: 0, height: 0 });
+    const reduceMotion = useReduceMotion();
+    const shownSeconds = useRef(0);
 
     const meanings = t(`duas.items.${dua.id}.parts`, { returnObjects: true }) as string[];
     const fontSize = settings.surahFontSize;
@@ -146,18 +154,21 @@ const DuaReader: React.FC<{ dua: Dua; onBack: () => void; onHome: () => void }> 
     const { position, isPlaying, duration } = player.state;
     useEffect(() => {
         if (!tracking || duration === 0) {
+            shownSeconds.current = 0;
             setActiveWord(null);
             return;
         }
         // Only re-renders when the word changes, not on every tick
-        const moveTo = (seconds: number) => {
+        const moveTo = (reported: number) => {
+            const seconds = steadyPosition(shownSeconds.current * 1000, reported * 1000, BACKWARD_TOLERANCE_MS) / 1000;
+            shownSeconds.current = seconds;
             const next = wordAtTime(dua, seconds, duration);
             setActiveWord(prev => (prev?.part === next?.part && prev?.index === next?.index ? prev : next));
         };
         moveTo(position);
         const at = Date.now();
         const timer = isPlaying
-            ? setInterval(() => moveTo(position + ((Date.now() - at) / 1000) * rate), EXTRAPOLATE_INTERVAL_MS)
+            ? setInterval(() => moveTo(extrapolatePosition(position * 1000, Date.now() - at, rate) / 1000), EXTRAPOLATE_INTERVAL_MS)
             : null;
         return () => {
             if (timer) clearInterval(timer);
@@ -167,8 +178,10 @@ const DuaReader: React.FC<{ dua: Dua; onBack: () => void; onHome: () => void }> 
     // Keep the part being recited in view
     useEffect(() => {
         if (!player.state.isPlaying || activePart < 0) return;
-        scrollRef.current?.scrollTo({ y: Math.max(0, (partOffsets.current[activePart] ?? 0) - 8), animated: true });
-    }, [activePart, player.state.isPlaying]);
+        const layout = partLayouts.current[activePart];
+        if (!layout || !followAlignment(layout.y - viewport.current.y, layout.height, viewport.current.height)) return;
+        scrollRef.current?.scrollTo({ y: Math.max(0, layout.y - 8), animated: !reduceMotion });
+    }, [activePart, player.state.isPlaying, reduceMotion]);
 
     const toggleAudio = () => {
         if (player.state.isPlaying) {
@@ -218,7 +231,13 @@ const DuaReader: React.FC<{ dua: Dua; onBack: () => void; onHome: () => void }> 
                     />
                 </View>
             )}
-            <ScrollView ref={scrollRef} contentContainerStyle={styles.content}>
+            <ScrollView
+                ref={scrollRef}
+                contentContainerStyle={styles.content}
+                onLayout={event => { viewport.current.height = event.nativeEvent.layout.height; }}
+                onScroll={event => { viewport.current.y = event.nativeEvent.contentOffset.y; }}
+                scrollEventThrottle={100}
+            >
                 <Text style={styles.description}>{t(`duas.items.${dua.id}.description`)}</Text>
                 {dua.parts.map((part, index) => (
                     <TouchableOpacity
@@ -226,7 +245,7 @@ const DuaReader: React.FC<{ dua: Dua; onBack: () => void; onHome: () => void }> 
                         activeOpacity={0.8}
                         disabled={!dua.audio || part.start === undefined}
                         onPress={() => playFrom(part.start)}
-                        onLayout={event => { partOffsets.current[index] = event.nativeEvent.layout.y; }}
+                        onLayout={event => { partLayouts.current[index] = event.nativeEvent.layout; }}
                         style={[verseStyles.container, index === activePart && styles.activePart]}
                     >
                         <View style={[common.row, common.mbMd]}>

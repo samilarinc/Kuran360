@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Verse } from '@/types';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { getWordSegments } from '@/utils/arabicText';
 import { getActiveWordIndex, getVerseWordStarts } from '@/services/wordTimings';
+import { extrapolatePosition, steadyPosition } from '@/utils/playbackFollow';
 
 export interface ActiveWord {
     /** Index in getWordSegments order. */
@@ -19,6 +20,8 @@ export interface ActiveWord {
 // The last word has no following word to end at
 const FALLBACK_LAST_WORD_MS = 1500;
 const EXTRAPOLATE_INTERVAL_MS = 40;
+// Further back than this is a real jump (restart, seek); less is the reports' jitter against the clock
+const BACKWARD_TOLERANCE_MS = 800;
 
 /**
  * The word being recited while this verse plays (or is paused), else null.
@@ -30,6 +33,8 @@ export const useActiveWord = (verse: Verse): ActiveWord | null => {
     const isCurrent = audioState.currentVerse?.id === verse.id && settings.wordTrackingEnabled && !audioState.fromCar;
     const [starts, setStarts] = useState<number[] | null>(null);
     const [active, setActive] = useState<Omit<ActiveWord, 'isPlaying'> | null>(null);
+    // Position the highlight has reached; outlives the effect, which restarts on pause and resume
+    const shownMsRef = useRef(0);
 
     // Timings load only once this verse plays (and once per reciter: the file is cached)
     useEffect(() => {
@@ -47,11 +52,14 @@ export const useActiveWord = (verse: Verse): ActiveWord | null => {
     const playbackRate = settings.playbackRate;
     useEffect(() => {
         if (!isCurrent || !starts) {
+            shownMsRef.current = 0;
             setActive(null);
             return;
         }
         // Only re-renders when the word changes, not on every tick
-        const moveTo = (positionMillis: number) => {
+        const moveTo = (reportedMillis: number) => {
+            const positionMillis = steadyPosition(shownMsRef.current, reportedMillis, BACKWARD_TOLERANCE_MS);
+            shownMsRef.current = positionMillis;
             const index = getActiveWordIndex(starts, positionMillis);
             setActive(prev => {
                 if (prev?.index === index) return prev;
@@ -70,7 +78,7 @@ export const useActiveWord = (verse: Verse): ActiveWord | null => {
         });
         const timer = isPlaying
             ? setInterval(() => {
-                if (lastTick) moveTo(lastTick.position + (Date.now() - lastTick.at) * playbackRate);
+                if (lastTick) moveTo(extrapolatePosition(lastTick.position, Date.now() - lastTick.at, playbackRate));
             }, EXTRAPOLATE_INTERVAL_MS)
             : null;
         return () => {

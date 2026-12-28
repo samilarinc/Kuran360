@@ -23,6 +23,8 @@ import { useDataAvailability } from '@/contexts/DataAvailabilityContext';
 import { QuranDataRequired } from '@/components/QuranDataRequired';
 import logger from '@/utils/logger';
 import { getSurahName } from '@/utils/surahName';
+import { followAlignment } from '@/utils/playbackFollow';
+import { useReduceMotion } from '@/hooks/useReduceMotion';
 
 // A verse counts as last read once it has stayed in view this long, so scrolling past doesn't save
 const LAST_READ_SAVE_DELAY_MS = 3000;
@@ -62,6 +64,9 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
   // Attempts to reach a verse that wasn't rendered yet (see onScrollToIndexFailed)
   const scrollRetries = useRef(0);
   const initialScrollDone = useRef(false);
+  // Native list rows, measured to see whether the recited verse is already in view
+  const verseRows = useRef(new Map<number, View>()).current;
+  const reduceMotion = useReduceMotion();
   const { goToSurahVerse } = useNavigationHelpers();
   // Surah of the last verse audio played, to tell autoplay moving on from the user opening another surah
   const lastAudioSurahRef = useRef(audioState.currentVerse?.surahNumber);
@@ -159,6 +164,35 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
     return () => clearTimeout(timer);
   }, [surah.verses.length, route.params.verseIndex, settings.usePaginatedView]);
 
+  // Brings the recited verse into view; one that is already wholly visible stays where it is
+  const followVerse = useCallback((index: number) => {
+    if (Platform.OS === 'web') {
+      if (typeof document === 'undefined') return;
+      const element = document.getElementById(`verse-item-${index}`);
+      const container = (webScrollRef.current as any)?.getScrollableNode?.() as HTMLElement | undefined;
+      if (!element || !container) return;
+      const view = container.getBoundingClientRect();
+      const rect = element.getBoundingClientRect();
+      const block = followAlignment(rect.top - view.top, rect.height, view.height);
+      if (block) element.scrollIntoView({ block, behavior: reduceMotion ? 'auto' : 'smooth' });
+      return;
+    }
+    const scrollTo = (align: 'start' | 'center') => {
+      scrollRetries.current = 0;
+      flatListRef.current?.scrollToIndex({ index, animated: !reduceMotion, viewPosition: align === 'start' ? 0 : 0.5 });
+    };
+    const list = (flatListRef.current as any)?.getNativeScrollRef?.();
+    const row = verseRows.get(index);
+    // Not rendered yet: there is nothing to measure
+    if (!row || !list?.measureInWindow) return scrollTo('center');
+    list.measureInWindow((_x: number, listTop: number, _width: number, listHeight: number) => {
+      row.measureInWindow((_rowX, rowTop, _rowWidth, rowHeight) => {
+        const align = followAlignment(rowTop - listTop, rowHeight, listHeight);
+        if (align) scrollTo(align);
+      });
+    });
+  }, [reduceMotion, verseRows]);
+
   // Auto-scroll effect: scroll to the currently playing verse in non-paginated mode
   useEffect(() => {
     if (!settings.audioTrackingEnabled || !audioState.currentVerse || !audioState.isPlaying || settings.usePaginatedView || isUserScrolling) return;
@@ -168,18 +202,11 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
         verse.surahNumber === audioState.currentVerse!.surahNumber &&
         verse.number === audioState.currentVerse!.number
       );
-      if (playingVerseIndex === -1) return;
-
-      if (Platform.OS === 'web') {
-        (typeof document !== 'undefined') &&
-          document.getElementById(`verse-item-${playingVerseIndex}`)?.scrollIntoView({ block: 'center' });
-      } else if (flatListRef.current) {
-        flatListRef.current.scrollToIndex({ index: playingVerseIndex, animated: true, viewPosition: 0.5 });
-      }
+      if (playingVerseIndex !== -1) followVerse(playingVerseIndex);
     }, 50);
 
     return () => clearTimeout(timeoutId);
-  }, [audioState.currentVerse, audioState.isPlaying, settings.audioTrackingEnabled, settings.usePaginatedView, surah.verses, isUserScrolling]);
+  }, [audioState.currentVerse, audioState.isPlaying, settings.audioTrackingEnabled, settings.usePaginatedView, surah.verses, isUserScrolling, followVerse]);
 
   const readingIndex = settings.usePaginatedView ? currentPaginatedIndex : visibleVerseIndex;
   useEffect(() => {
@@ -286,7 +313,12 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
   // The verse the screen opened at, which stays put while the list scrolls
   const [guidedIndex] = useState(() => route.params.verseIndex ?? 0);
   const renderVerse = ({ item, index }: { item: VerseType; index: number }) => (
-    <View nativeID={`verse-item-${index}`}>
+    <View
+      nativeID={`verse-item-${index}`}
+      // Android would otherwise flatten the wrapper away, leaving nothing to measure
+      collapsable={false}
+      ref={row => { if (row) verseRows.set(index, row); else verseRows.delete(index); }}
+    >
       <Verse
         verse={item}
         isPlaying={isVerseCurrentlyPlaying(item)}

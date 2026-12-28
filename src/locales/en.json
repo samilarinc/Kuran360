@@ -2584,7 +2584,7 @@
           "An app tour shows the main menu and the surah page; new users set the app up step by step on the first launch",
           "The surah list can now also be shown in the order of revelation",
           "Umrah Duas renewed: in the order of the umrah, and during tawaf it shows the duas of your lap",
-          "Fixed page audio that broke off, and the last letters of words that went missing on some Android phones"
+          "Following along while listening no longer jumps; page audio that broke off and missing last letters on some Android phones are fixed"
         ]
       },
       {
