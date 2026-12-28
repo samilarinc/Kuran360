@@ -27,9 +27,23 @@ export const getVerseAudioUrl = (surahNumber: number, verseNumber: number, recit
 export const getWordTimingsUrl = (reciterId: string): string =>
     Platform.OS === 'web' ? `/wordTimings/${reciterId}.json` : `https://kuran360.com/wordTimings/${reciterId}.json`;
 
+/**
+ * EveryAyah's page files that change channels or sample rate midway: Chrome stops playing there. The site has them
+ * re-encoded to one format (scripts/fix_page_audio.sh), with the same length, so the verse offsets still fit.
+ */
+const FIXED_PAGES: Record<string, number[]> = {
+    Maher_AlMuaiqly_64kbps: [12, 51, 208, 221, 434, 580, 597, 598],
+    Husary_128kbps: [461],
+};
+
 /** e.g. https://everyayah.com/data/Alafasy_128kbps/PageMp3s/Page050.mp3 for a reciter's pageAudioFolder */
-export const getPageAudioUrl = (pageNumber: number, pageAudioFolder: string): string =>
-    `${pageAudioFolder}/PageMp3s/Page${String(pageNumber).padStart(3, '0')}.mp3`;
+export const getPageAudioUrl = (pageNumber: number, pageAudioFolder: string): string => {
+    const file = `Page${String(pageNumber).padStart(3, '0')}.mp3`;
+    const folder = pageAudioFolder.split('/').pop() ?? '';
+    return FIXED_PAGES[folder]?.includes(pageNumber)
+        ? `${getAudioBaseUrl()}/audio/pages/${folder}/${file}`
+        : `${pageAudioFolder}/PageMp3s/${file}`;
+};
 
 /**
  * Where each verse starts in a reciter's page files (public/pageAudio/<folder name>.json, see

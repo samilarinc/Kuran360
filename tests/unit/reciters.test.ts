@@ -50,6 +50,13 @@ describe('page audio', () => {
         expect(getPageAudioUrl(604, folder)).toBe('https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/PageMp3s/Page604.mp3');
     });
 
+    it('plays the site\'s copy of the pages EveryAyah has in mixed formats', () => {
+        const folder = getReciter('ea_maher').pageAudioFolder!;
+        expect(getPageAudioUrl(12, folder)).toBe('https://kuran360.com/audio/pages/Maher_AlMuaiqly_64kbps/Page012.mp3');
+        expect(getPageAudioUrl(13, folder)).toBe('https://everyayah.com/data/Maher_AlMuaiqly_64kbps/PageMp3s/Page013.mp3');
+        expect(getPageAudioUrl(461, getReciter('ea_husary').pageAudioFolder!)).toBe('https://kuran360.com/audio/pages/Husary_128kbps/Page461.mp3');
+    });
+
     it('fetches verse offsets from kuran360.com on native', () => {
         expect(getPageAudioOffsetsUrl(getReciter('ea_ghamdi').pageAudioFolder!)).toBe('https://kuran360.com/pageAudio/Ghamadi_40kbps.json');
     });
