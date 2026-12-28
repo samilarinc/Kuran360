@@ -238,7 +238,8 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
       case 'Qibla':
         return '/qibla';
       case 'Hutbe':
-        return '/hutbe';
+        // Not /hutbe: the server has a folder by that name, and opening the page by its address gave its 403
+        return '/cuma-hutbesi';
       case 'ToolMenu':
         return `/menu/${route.params?.menu}`;
       case 'UmrahMenu':
@@ -442,7 +443,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
       return { screen: 'Qibla' };
     }
 
-    if (pathname === '/hutbe') {
+    if (pathname === '/cuma-hutbesi' || pathname === '/hutbe') {
       return { screen: 'Hutbe' };
     }
 

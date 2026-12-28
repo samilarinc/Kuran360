@@ -2491,9 +2491,7 @@
     "submenus": {
       "reading": "Meal ve Tefsir",
       "memorizing": "Ezber ve Hatim",
-      "mosques": "Camiler",
-      "dues": "Kaza ve Zekât",
-      "learn": "Siyer, Videolar ve Hutbe"
+      "dues": "Kaza ve Zekât"
     }
   },
   "share": {
@@ -2581,6 +2579,8 @@
       {
         "date": "29 Aralık 2026",
         "bullets": [
+          "Siyer, Hadisler, Video Defteri, Cuma Hutbesi ve Şadırvan Bul doğrudan ana menüde",
+          "Kıble pusulası \"Konumunuz alınıyor\" yazısında takılıp kalmıyor",
           "Masaüstü uygulamasında namaz vakti bildirimleri: vaktinde veya önceden, istersen kendi ezan sesinle",
           "Masaüstü uygulaması kapatınca arka planda kalıyor; simgesinin menüsünde sıradaki namaz, kaldığın yer ve duraklatma var",
           "Windows ve Linux uygulamasında Google girişi kendi tarayıcında açılıyor; uygulama yeni sürümleri kendisi alıyor"

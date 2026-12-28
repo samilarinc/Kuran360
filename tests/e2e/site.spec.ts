@@ -21,9 +21,7 @@ test('submenus open from the main menu and by their link', async ({ page }, test
     const menus = {
         'Meal ve Tefsir': ['reading', 'Tefsir'],
         'Ezber ve Hatim': ['memorizing', 'Kaydedilenler'],
-        Camiler: ['mosques', 'Şadırvan Bul'],
         'Kaza ve Zekât': ['dues', 'Kaza Takibi'],
-        'Siyer, Videolar ve Hutbe': ['learn', 'Cuma Hutbesi'],
     };
     await page.goto('/');
     await expect(page.getByText('Sureler', { exact: true })).toBeVisible();
@@ -36,8 +34,8 @@ test('submenus open from the main menu and by their link', async ({ page }, test
         await page.goBack();
         await expect(page).toHaveURL(/\/$/);
     }
-    await page.goto('/menu/mosques');
-    await expect(page).toHaveTitle('Camiler | Kuran360');
+    await page.goto('/menu/dues');
+    await expect(page).toHaveTitle('Kaza ve Zekât | Kuran360');
     await page.goto('/menu/nothing');
     await expect(page.getByText('Sureler', { exact: true })).toBeVisible();
     expect(errors).toEqual([]);
@@ -63,11 +61,10 @@ test('right click offers the element\'s own action and still copies the link', a
     await expect(shown('Zikirmatik')).toHaveCount(1);
 
     // A submenu is no tool of its own, only a link; the sermon asks first, so it has no link
-    await shown('Camiler').click({ button: 'right' });
+    await shown('Kaza ve Zekât').click({ button: 'right' });
     await expect(shown('Yeni sekmede aç')).toBeVisible();
     await expect(shown('Kısayollara ekle')).toHaveCount(0);
     await page.keyboard.press('Escape');
-    await page.goto('/menu/learn');
     await shown('Cuma Hutbesi').click({ button: 'right' });
     await expect(shown('Kısayollara ekle')).toBeVisible();
     await expect(shown('Bağlantıyı kopyala')).toHaveCount(0);

@@ -5,7 +5,7 @@
 import { Platform } from 'react-native';
 import {
     AudioLines, BookCheck, Droplets, BookText, Coins, BookHeart, Footprints, Bookmark, BookMarked, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
-    GraduationCap, HandHeart, History, Landmark, Lightbulb, ListChecks, LucideIcon, MapPin, MonitorPlay, Quote, Moon, MoonStar, Navigation, Navigation2, Scroll, Search,
+    HandHeart, History, Landmark, Lightbulb, ListChecks, LucideIcon, MonitorPlay, Quote, Moon, MoonStar, Navigation, Navigation2, Scroll, Search,
     Sparkle, Sparkles, Star,
 } from 'lucide-react-native';
 import { RoseIcon } from '@/components/Rose/Rose';
@@ -91,15 +91,13 @@ interface Submenu {
     tools: MenuToolId[];
 }
 
-export type SubmenuId = 'reading' | 'memorizing' | 'mosques' | 'dues' | 'learn';
+export type SubmenuId = 'reading' | 'memorizing' | 'dues';
 
 /** The main menu's tiles that open a page of tools, at /menu/<id>. Umrah and Search have pages of their own */
 export const SUBMENUS: Record<SubmenuId, Submenu> = {
     reading: { titleKey: 'mainScreen.submenus.reading', Icon: BookOpenText, tone: 'quran', tools: ['meal-reader', 'tafsir', 'random-verse'] },
     memorizing: { titleKey: 'mainScreen.submenus.memorizing', Icon: BookMarked, tone: 'quran', tools: ['my-verses', 'memorization', 'hatim', 'bookmarks'] },
-    mosques: { titleKey: 'mainScreen.submenus.mosques', Icon: MapPin, tone: 'worship', tools: ['sadirvan', 'mosque-reviews'] },
     dues: { titleKey: 'mainScreen.submenus.dues', Icon: CalendarCheck, tone: 'worship', tools: ['kaza', 'zakat'] },
-    learn: { titleKey: 'mainScreen.submenus.learn', Icon: GraduationCap, tone: 'worship', tools: ['siyer', 'talks', 'hutbe'] },
 };
 
 export const isSubmenuId = (id: string): id is SubmenuId => Object.hasOwn(SUBMENUS, id);

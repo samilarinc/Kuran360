@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, Text, TouchableOpacity, Platform, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
-import * as Location from 'expo-location';
 import Svg, { Circle, Line, Rect, Polygon, G, Text as SvgText } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -11,12 +10,15 @@ import { LoadingView } from '@/components/LoadingView';
 import { LeafletMap, MAP_AVAILABLE } from '@/components/LeafletMap';
 import { LocateButton } from '@/components/LocateButton';
 import { useCompassHeading } from '@/hooks/useCompassHeading';
+import { getCurrentPoint } from '@/services/places';
 import { getQiblaBearing, getKaabaDistanceKm, getQiblaPath, shortestAngleDelta } from '@/utils/qibla';
 import { createStyles } from './QiblaScreen.styles';
 
 const ALIGNED_TOLERANCE_DEG = 3;
 const MAX_COMPASS_SIZE = 320;
 const NEAR_KAABA_KM = 1.5;
+/** The direction barely changes within a city, so an hour-old position beats waiting for a fix indoors */
+const KNOWN_POSITION_AGE_MS = 60 * 60 * 1000;
 
 const MAP_ZOOM = 16;
 
@@ -44,13 +46,12 @@ export const QiblaScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     const locate = useCallback(async () => {
         setLocationState('loading');
         try {
-            const { status } = await Location.requestForegroundPermissionsAsync();
-            if (status !== 'granted') {
+            const point = await getCurrentPoint(false, KNOWN_POSITION_AGE_MS);
+            if (!point) {
                 setLocationState('denied');
                 return;
             }
-            const position = await Location.getCurrentPositionAsync({});
-            setCoords({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+            setCoords({ latitude: point.lat, longitude: point.lng });
             setLocationState('ready');
             if (!needsCompassGesture()) void startCompass();
         } catch (error) {
@@ -62,8 +63,9 @@ export const QiblaScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     // Refreshes the position in place: the map stays open while it looks
     const relocate = async () => {
         try {
-            const { coords: now } = await Location.getCurrentPositionAsync({});
-            setCoords({ latitude: now.latitude, longitude: now.longitude });
+            const now = await getCurrentPoint();
+            if (!now) return false;
+            setCoords({ latitude: now.lat, longitude: now.lng });
             setRecenter(n => n + 1);
             return true;
         } catch {

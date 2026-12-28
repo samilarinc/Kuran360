@@ -12,6 +12,7 @@ import { getDistanceKm } from '@/utils/qibla';
 import { PlannedReminder, SpecialDayReminderSettings, planSpecialDayReminders } from '@/utils/specialDayReminders';
 import { diyanetHijriText, learnMonthStarts } from '@/utils/hijriCalendar';
 import { isFastingDay, isRamadanDay } from '@/utils/fasting';
+import { POSITION_TIMEOUT_MS, withTimeout } from '@/services/places';
 import { desktopSoundUrl } from '@/services/desktopPrayerNotification';
 import { PrayerNotification, PrayerNotificationConfig, PrayerWidgetData } from '../../modules/prayer-notification';
 
@@ -285,7 +286,7 @@ export type DetectResult =
  */
 const getRecentPosition = async () =>
     (await Location.getLastKnownPositionAsync({ maxAge: LAST_KNOWN_MAX_AGE_MS, requiredAccuracy: 5000 }).catch(() => null)) ??
-    (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+    (await withTimeout(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), POSITION_TIMEOUT_MS));
 
 /** Finds the location for the device's position; asks for location permission unless `silent`. */
 export const detectPrayerLocation = async (silent = false): Promise<DetectResult> => {

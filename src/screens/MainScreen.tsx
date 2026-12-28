@@ -90,7 +90,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
         {
             // Prayer and its times, and the pilgrimage
             title: t('mainScreen.sections.worship'),
-            items: [tile('prayer-times'), tile('qibla'), tile('hijri-calendar'), tile('umrah'), submenuTile('mosques'), submenuTile('dues')],
+            items: [tile('prayer-times'), tile('qibla'), tile('hijri-calendar'), tile('umrah'), tile('sadirvan'), submenuTile('dues')],
         },
         {
             title: t('mainScreen.sections.duaZikir'),
@@ -99,7 +99,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
         {
             // Reading and watching to learn
             title: t('mainScreen.sections.learn'),
-            items: [tile('hadiths'), submenuTile('learn')],
+            items: [tile('siyer'), tile('hadiths'), tile('talks'), tile('hutbe')],
         },
         {
             title: t('mainScreen.sections.app'),

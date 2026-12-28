@@ -24,12 +24,12 @@ const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
 /** Thrown when the device is allowed to find its position but can't */
 export class PositionUnavailableError extends Error { }
 
-const POSITION_TIMEOUT_MS = 10_000;
+export const POSITION_TIMEOUT_MS = 10_000;
 const PRECISE_TIMEOUT_MS = 25_000;
 const OVERPASS_TIMEOUT_MS = 20_000;
 
 /** Neither the browser's geolocation nor expo-location gives up by itself: on a computer they may never answer */
-const withTimeout = async <T>(promise: Promise<T>, ms: number): Promise<T> => {
+export const withTimeout = async <T>(promise: Promise<T>, ms: number): Promise<T> => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
         return await Promise.race([
@@ -43,13 +43,13 @@ const withTimeout = async <T>(promise: Promise<T>, ms: number): Promise<T> => {
 
 /**
  * The device's position, asking for permission when needed; null when it is refused.
- * Precise is for pinning a new place; otherwise a recent known position will do.
+ * Precise is for pinning a new place; otherwise a known position not older than `maxAge` will do.
  * Throws PositionUnavailableError when no position comes in time.
  */
-export const getCurrentPoint = async (precise = false): Promise<{ lat: number; lng: number } | null> => {
+export const getCurrentPoint = async (precise = false, maxAge = 2 * 60 * 1000): Promise<{ lat: number; lng: number } | null> => {
     const { status } = await Location.requestForegroundPermissionsAsync();
     if (status !== 'granted') return null;
-    const known = precise ? null : await Location.getLastKnownPositionAsync({ maxAge: 2 * 60 * 1000 }).catch(() => null);
+    const known = precise ? null : await Location.getLastKnownPositionAsync({ maxAge }).catch(() => null);
     const position = known ?? await withTimeout(
         Location.getCurrentPositionAsync({ accuracy: precise ? Location.Accuracy.High : Location.Accuracy.Balanced }),
         precise ? PRECISE_TIMEOUT_MS : POSITION_TIMEOUT_MS,
