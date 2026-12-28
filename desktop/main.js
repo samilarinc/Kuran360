@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain, Menu, screen, session, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
+const { startAlerts } = require('./alerts');
 const { startsHidden } = require('./autostart');
 const { signInInBrowser } = require('./signIn');
 const { keepInTray, show } = require('./tray');
@@ -154,6 +155,10 @@ if (!app.requestSingleInstanceLock()) {
         createMainWindow();
         const inTray = keepInTray(mainWindow, turkish(), isOwnFrame);
         if (!inTray || !startsHidden()) mainWindow.once('ready-to-show', () => mainWindow.show());
+        startAlerts(mainWindow, isOwnFrame, () => {
+            show(mainWindow);
+            mainWindow.webContents.send('tray', 'prayer');
+        });
         startUpdates(mainWindow, turkish());
     });
 }

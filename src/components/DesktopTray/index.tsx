@@ -5,7 +5,8 @@ import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useUserData } from '@/contexts/UserDataContext';
 import { useToday } from '@/hooks/useToday';
-import { desktopBridge, DesktopTrayItem } from '@/services/desktopSignIn';
+import { desktopBridge, DesktopTrayItem } from '@/services/desktopBridge';
+import { loadDesktopSound } from '@/services/desktopPrayerNotification';
 import { fetchPrayerTimes, findPrayerLocation, formatLocationName, getPrayerStatus, PRAYER_KEYS } from '@/services/prayerTimes';
 import { PrayerTime } from '@/types';
 import { getSurahNameByNumber } from '@/utils/surahName';
@@ -71,9 +72,37 @@ export const DesktopTray: React.FC<{ onOpenPrayerTimes: () => void }> = ({ onOpe
         items.push({ id: 'audio', opens: false, label: audioState.isPlaying ? t('desktopTray.pause') : t('desktopTray.resume') });
     }
 
+    // One's own sound of a prayer alert, an adhan perhaps
+    const adhan = useRef<HTMLAudioElement | null>(null);
+    const [adhanPlaying, setAdhanPlaying] = useState(false);
+    if (adhanPlaying) items.push({ id: 'stopSound', opens: false, label: t('desktopTray.stopSound') });
+    const stopSound = () => {
+        adhan.current?.pause();
+        adhan.current = null;
+        setAdhanPlaying(false);
+    };
+    const playSound = async (name: string) => {
+        const url = await loadDesktopSound(name);
+        if (!url) return;
+        if (audioState.isPlaying) await pause();
+        stopSound();
+        const sound = new Audio(url);
+        adhan.current = sound;
+        sound.onended = sound.onerror = () => { if (adhan.current === sound) stopSound(); };
+        setAdhanPlaying(true);
+        await sound.play();
+    };
+    const onAlertSound = useRef(playSound);
+    onAlertSound.current = playSound;
+    useEffect(() => bridge?.onAlertSound?.(name => {
+        onAlertSound.current(name).catch(error => console.warn('The alert sound could not be played:', error));
+    }), [bridge]);
+
     const actions = useRef<Record<string, () => void>>({});
     actions.current = {
-        prayer: onOpenPrayerTimes,
+        // Also a click on the alert itself
+        prayer: () => { stopSound(); onOpenPrayerTimes(); },
+        stopSound,
         read: () => { if (position) void goToSurahVerse(position.surahNumber, position.verseNumber - 1); },
         audio: () => { void (audioState.isPlaying ? pause() : resume()); },
     };

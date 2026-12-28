@@ -1,7 +1,7 @@
 {
   "name": "kuran360-desktop",
   "productName": "Kuran360",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Kur'an okuma ve dinleme",
   "homepage": "https://kuran360.com",
   "author": "Kuran360",
@@ -19,6 +19,7 @@
     },
     "files": [
       "main.js",
+      "alerts.js",
       "signIn.js",
       "updates.js",
       "tray.js",

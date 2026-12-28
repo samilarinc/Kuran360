@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { isViewAsActive } from '@/services/viewAsMode';
 import type { TFunction } from 'i18next';
@@ -93,7 +94,7 @@ let syncing: Promise<void> = Promise.resolve();
 export const syncVerseWidget = (settings: VerseWidgetSettings, t: TFunction): Promise<void> => {
     if (isViewAsActive()) return Promise.resolve();
     const native = PrayerNotification;
-    if (!native) return Promise.resolve();
+    if (!native || Platform.OS === 'web') return Promise.resolve();
     const run = async () => {
         const { mode, fixedVerse, translation, mealOnly } = settings;
         const pool = mode === 'fixed'

@@ -2585,6 +2585,7 @@
       {
         "date": "December 29, 2026",
         "bullets": [
+          "Prayer time notifications in the desktop app: on time or ahead, with your own adhan sound if you like",
           "The desktop app stays in the background when closed; its icon's menu has the next prayer, where you left off and pause",
           "In the Windows and Linux app, Google sign-in opens in your own browser; the app gets new versions by itself"
         ]
@@ -3328,7 +3329,7 @@
       "sahur": "Suhoor in",
       "iftar": "Iftar in"
     },
-    "appOnly": "Notifications are only available in the Android and iPhone apps.",
+    "appOnly": "Notifications are available in the Android, iPhone, Windows and Linux apps.",
     "permissionTitle": "Notification permission needed",
     "permissionMessage": "Allow notifications for the app to show them.",
     "exactAlarmTitle": "Arrive right on time",
@@ -3717,7 +3718,8 @@
     "prayerHours": "{{prayer}} {{time}} ({{place}}), {{hours}} h {{minutes}} min left",
     "read": "Where You Left Off: {{place}}",
     "pause": "Pause",
-    "resume": "Resume"
+    "resume": "Resume",
+    "stopSound": "Stop Sound"
   },
   "desktopSignIn": {
     "title": "Desktop App Sign-In",

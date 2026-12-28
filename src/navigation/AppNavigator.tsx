@@ -17,7 +17,7 @@ import { HadithsScreen } from '@/screens/HadithsScreen';
 import { HadithScreen } from '@/screens/HadithScreen';
 import { WelcomeScreen } from '@/screens/WelcomeScreen';
 import { DesktopTray } from '@/components/DesktopTray';
-import { desktopBridge } from '@/services/desktopSignIn';
+import { desktopBridge } from '@/services/desktopBridge';
 import { DesktopSignInScreen } from '@/screens/DesktopSignInScreen';
 import { finishWelcome, isWelcomePending } from '@/services/welcome';
 import { isViewAsActive } from '@/services/viewAsMode';

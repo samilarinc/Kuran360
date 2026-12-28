@@ -49,7 +49,7 @@ import { AppUpdateSettingsRow } from '@/components/AppUpdateSettingsRow';
 import { ArabicFontPicker } from '@/components/ArabicFontPicker';
 import { TranslationsSection } from '@/components/TranslationsSection';
 import { SPACING } from '@/theme';
-import { isPrayerNotificationSupported } from '@/services/prayerTimes';
+import { areWidgetsSupported, isPrayerNotificationSupported } from '@/services/prayerTimes';
 import { WidgetSettingsSection } from '@/components/WidgetSettingsSection';
 import { AppIconSettingsSection } from '@/components/AppIconSettingsSection';
 import { TafsirSettingsSection } from '@/components/TafsirSettingsSection';
@@ -437,7 +437,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                     <TafsirSettingsSection />
                 </CollapsibleSettingsSection>
 
-                {/* Prayer time notifications need the native module (modules/prayer-notification): Android and iOS */}
+                {/* Prayer time notifications need the native module (modules/prayer-notification) or the desktop app */}
                 {isPrayerNotificationSupported() && (
                     <CollapsibleSettingsSection
                         link
@@ -448,8 +448,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                     />
                 )}
 
-                {/* Home screen widgets come from the same native module as the notifications */}
-                {isPrayerNotificationSupported() && (
+                {areWidgetsSupported() && (
                     <CollapsibleSettingsSection
                         title={t('widgets.sectionTitle')}
                         icon={LayoutGrid}

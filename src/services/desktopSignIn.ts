@@ -1,6 +1,6 @@
-import { Platform } from 'react-native';
 import { initializeApp } from 'firebase/app';
 import { Auth, getAuth, GoogleAuthProvider, inMemoryPersistence, OAuthCredential, setPersistence, signInWithPopup } from 'firebase/auth';
+import type { DesktopBridge } from '@/services/desktopBridge';
 import { auth } from '@/services/firebase';
 
 /**
@@ -8,24 +8,6 @@ import { auth } from '@/services/firebase';
  * where their Google accounts already are, and listens on this computer for the answer. The page posts Google's
  * tokens there; they never appear in an address.
  */
-
-export interface DesktopTrayItem {
-    id: string;
-    label: string;
-    /** Brings the window up before the click is answered */
-    opens: boolean;
-}
-
-/** What desktop/preload.js offers; the tray is there from 1.0.2 on */
-interface DesktopBridge {
-    /** Null when the sign-in was given up or timed out */
-    signIn: () => Promise<{ idToken: string; accessToken: string } | null>;
-    setTray?: (items: DesktopTrayItem[], language: string) => void;
-    onTray?: (listener: (id: string) => void) => () => void;
-}
-
-export const desktopBridge = (): DesktopBridge | undefined =>
-    Platform.OS === 'web' && typeof window !== 'undefined' ? (window as any).kuran360Desktop : undefined;
 
 export const desktopGoogleCredential = async (bridge: DesktopBridge): Promise<OAuthCredential | null> => {
     const tokens = await bridge.signIn();

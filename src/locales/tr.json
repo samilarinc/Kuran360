@@ -2581,6 +2581,7 @@
       {
         "date": "29 Aralık 2026",
         "bullets": [
+          "Masaüstü uygulamasında namaz vakti bildirimleri: vaktinde veya önceden, istersen kendi ezan sesinle",
           "Masaüstü uygulaması kapatınca arka planda kalıyor; simgesinin menüsünde sıradaki namaz, kaldığın yer ve duraklatma var",
           "Windows ve Linux uygulamasında Google girişi kendi tarayıcında açılıyor; uygulama yeni sürümleri kendisi alıyor"
         ]
@@ -3324,7 +3325,7 @@
       "sahur": "Sahura",
       "iftar": "İftara"
     },
-    "appOnly": "Bildirimler yalnızca Android ve iPhone uygulamalarında var.",
+    "appOnly": "Bildirimler Android, iPhone, Windows ve Linux uygulamalarında var.",
     "permissionTitle": "Bildirim izni gerekli",
     "permissionMessage": "Bildirimleri gösterebilmek için uygulamaya bildirim izni vermeniz gerekiyor.",
     "exactAlarmTitle": "Tam vaktinde gelsin",
@@ -3712,7 +3713,8 @@
     "prayerHours": "{{prayer}} {{time}} ({{place}}), {{hours}} sa {{minutes}} dk kaldı",
     "read": "Kaldığın Yer: {{place}}",
     "pause": "Duraklat",
-    "resume": "Devam Et"
+    "resume": "Devam Et",
+    "stopSound": "Sesi Durdur"
   },
   "desktopSignIn": {
     "title": "Masaüstü Uygulamasına Giriş",

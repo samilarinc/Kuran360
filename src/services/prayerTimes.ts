@@ -12,6 +12,7 @@ import { getDistanceKm } from '@/utils/qibla';
 import { PlannedReminder, SpecialDayReminderSettings, planSpecialDayReminders } from '@/utils/specialDayReminders';
 import { diyanetHijriText, learnMonthStarts } from '@/utils/hijriCalendar';
 import { isFastingDay, isRamadanDay } from '@/utils/fasting';
+import { desktopSoundUrl } from '@/services/desktopPrayerNotification';
 import { PrayerNotification, PrayerNotificationConfig, PrayerWidgetData } from '../../modules/prayer-notification';
 
 /** Prayer times data: one JSON file per location (Diyanet times), downloaded from kuran360.com and cached. */
@@ -333,9 +334,12 @@ export const checkTravelLocation = async (currentId: string | undefined): Promis
     return result.location.id !== currentId ? result.location : null;
 };
 
-// --- Notifications (Android and iOS): alerts at prayer times and, on Android, the ongoing countdown ---
+// --- Notifications (Android, iOS and the desktop app): alerts at prayer times and, on Android, the ongoing countdown ---
 
 export const isPrayerNotificationSupported = () => PrayerNotification !== null;
+
+/** Home screen widgets come from the phones' module only */
+export const areWidgetsSupported = () => Platform.OS !== 'web' && PrayerNotification !== null;
 
 export interface PrayerAlertSetting {
     /** Notify when the prayer's time begins */
@@ -346,7 +350,8 @@ export interface PrayerAlertSetting {
     sound: string;
 }
 
-export const BUILT_IN_SOUNDS = ['default', 'vibrate', 'silent'];
+// A computer doesn't vibrate
+export const BUILT_IN_SOUNDS = Platform.OS === 'web' ? ['default', 'silent'] : ['default', 'vibrate', 'silent'];
 
 /** The morning alarm's sound: the system's alarm sound, or one of "Seslerim" */
 export const ALARM_DEFAULT_SOUND = 'alarm';
@@ -681,10 +686,12 @@ export const importAlertSound = async (): Promise<{ name: string; label: string 
  * Local file of a sound in the library, for playing a preview: importSound copies them to filesDir/prayer_sounds
  * on Android and to Library/Sounds (the only folder iOS plays notification sounds from) on iOS.
  */
-export const alertSoundUri = (name: string) =>
-    Platform.OS === 'ios'
+export const alertSoundUri = (name: string) => {
+    if (Platform.OS === 'web') return desktopSoundUrl(name);
+    return Platform.OS === 'ios'
         ? `${FileSystem.documentDirectory?.replace(/Documents\/$/, '')}Library/Sounds/${name}`
         : `${FileSystem.documentDirectory}prayer_sounds/${name}`;
+};
 
 export const deleteAlertSound = (name: string) => PrayerNotification?.deleteSound(name);
 

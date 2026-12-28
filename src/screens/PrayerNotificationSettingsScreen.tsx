@@ -642,49 +642,54 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                             {PRAYER_KEYS.map((key, index) => renderPrayer(settings, key, index))}
                         </View>
 
-                        <Text style={common.groupLabel}>{t('prayerNotifications.optionsTitle')}</Text>
-                        <View style={styles.group}>
-                            <SettingItem
-                                title={t('prayerNotifications.kazaTitle')}
-                                warning={settings.kaza.enabled && missedSummary ? t('prayerNotifications.kazaPending', { list: missedSummary }) : undefined}
-                                value={settings.kaza.enabled}
-                                onValueChange={enabled => update({ ...settings, kaza: { enabled } })}
-                                icon={<CheckCircle2 size={16} color={iconColor} />}
-                                iconColor={iconColor}
-                                theme={theme}
-                            />
-                            {IS_ANDROID && (
-                                <SettingItem
-                                    title={t('prayerNotifications.fullScreenTitle')}
-                                    value={settings.fullScreen}
-                                    onValueChange={fullScreen => update({ ...settings, fullScreen })}
-                                    icon={<Maximize2 size={16} color={iconColor} />}
-                                    iconColor={iconColor}
-                                    theme={theme}
-                                />
-                            )}
-                            {/* The ongoing countdown: a notification on Android, a Live Activity on iOS */}
-                            {isOngoingNotificationSupported() && (
-                                <>
+                        {/* The desktop's notifications have no answer buttons, and none of the other options apply there */}
+                        {Platform.OS !== 'web' && (
+                            <>
+                                <Text style={common.groupLabel}>{t('prayerNotifications.optionsTitle')}</Text>
+                                <View style={styles.group}>
                                     <SettingItem
-                                        title={t(Platform.OS === 'ios' ? 'prayerNotifications.ongoingTitleIos' : 'prayerNotifications.ongoingTitle')}
-                                        description={t(Platform.OS === 'ios' ? 'prayerNotifications.ongoingDescriptionIos' : 'prayerNotifications.ongoingDescription')}
-                                        value={settings.ongoing}
-                                        onValueChange={value => update({ ...settings, ongoing: value })}
-                                        icon={<BellRing size={16} color={iconColor} />}
+                                        title={t('prayerNotifications.kazaTitle')}
+                                        warning={settings.kaza.enabled && missedSummary ? t('prayerNotifications.kazaPending', { list: missedSummary }) : undefined}
+                                        value={settings.kaza.enabled}
+                                        onValueChange={enabled => update({ ...settings, kaza: { enabled } })}
+                                        icon={<CheckCircle2 size={16} color={iconColor} />}
                                         iconColor={iconColor}
                                         theme={theme}
                                     />
-                                    {settings.ongoing && IS_ANDROID && (
-                                        <OngoingStylePicker
-                                            value={settings.ongoingStyle}
-                                            location={formatLocationName(location)}
-                                            onChange={ongoingStyle => update({ ...settings, ongoingStyle })}
+                                    {IS_ANDROID && (
+                                        <SettingItem
+                                            title={t('prayerNotifications.fullScreenTitle')}
+                                            value={settings.fullScreen}
+                                            onValueChange={fullScreen => update({ ...settings, fullScreen })}
+                                            icon={<Maximize2 size={16} color={iconColor} />}
+                                            iconColor={iconColor}
+                                            theme={theme}
                                         />
                                     )}
-                                </>
-                            )}
-                        </View>
+                                    {/* The ongoing countdown: a notification on Android, a Live Activity on iOS */}
+                                    {isOngoingNotificationSupported() && (
+                                        <>
+                                            <SettingItem
+                                                title={t(Platform.OS === 'ios' ? 'prayerNotifications.ongoingTitleIos' : 'prayerNotifications.ongoingTitle')}
+                                                description={t(Platform.OS === 'ios' ? 'prayerNotifications.ongoingDescriptionIos' : 'prayerNotifications.ongoingDescription')}
+                                                value={settings.ongoing}
+                                                onValueChange={value => update({ ...settings, ongoing: value })}
+                                                icon={<BellRing size={16} color={iconColor} />}
+                                                iconColor={iconColor}
+                                                theme={theme}
+                                            />
+                                            {settings.ongoing && IS_ANDROID && (
+                                                <OngoingStylePicker
+                                                    value={settings.ongoingStyle}
+                                                    location={formatLocationName(location)}
+                                                    onChange={ongoingStyle => update({ ...settings, ongoingStyle })}
+                                                />
+                                            )}
+                                        </>
+                                    )}
+                                </View>
+                            </>
+                        )}
 
                         <Text style={common.groupLabel}>{t('prayerNotifications.fastingTitle')}</Text>
                         <View style={styles.group}>

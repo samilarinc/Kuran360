@@ -117,7 +117,7 @@ export interface PrayerWidgetVerses {
 }
 
 /**
- * Android and iOS; null on the web. On iOS alerts are scheduled local notifications (at most 64 ahead,
+ * Android and iOS; the desktop app has its own (index.web.ts). On iOS alerts are scheduled local notifications (at most 64 ahead,
  * topped up on start and whenever the app becomes active), there is no ongoing notification (isActive is
  * always false) and the widgets are a WidgetKit extension (targets/PrayerWidgets).
  */
