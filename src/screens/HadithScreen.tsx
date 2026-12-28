@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { ArabicText } from '@/components/ArabicText';
 import { ErrorView } from '@/components/ErrorView';
+import { HadithColophon } from '@/components/HadithColophon';
 import { LoadingView } from '@/components/LoadingView';
 import { RuledHeading } from '@/components/RuledHeading';
 import { ScrollView } from '@/components/Scrollable';
@@ -56,12 +57,16 @@ export const HadithScreen: React.FC<HadithScreenProps> = ({ navigation, hadithNu
             )}
             {state.status === 'done' && (
                 <ScrollView style={common.flex1} contentContainerStyle={styles.content}>
-                    <ArabicText style={styles.arabic} selectable>{state.hadith.arabic}</ArabicText>
-                    <View style={styles.rule} />
-                    <Text style={styles.text} selectable>{state.hadith.text}</Text>
-                    <Text style={styles.attribution}>{state.hadith.attribution}</Text>
-                    <Text style={common.smallText}>{state.hadith.grade}</Text>
-
+                    <View style={styles.leaf}>
+                        <ArabicText style={styles.arabic} selectable>{state.hadith.arabic}</ArabicText>
+                        <View style={styles.divider}>
+                            <View style={styles.rule} />
+                            <View style={[common.diamondMark, styles.mark]} />
+                            <View style={styles.rule} />
+                        </View>
+                        <Text style={styles.text} selectable>{state.hadith.text}</Text>
+                        <HadithColophon attribution={state.hadith.attribution} grade={state.hadith.grade} centered />
+                    </View>
                     {state.hadith.explanation !== '' && (
                         <>
                             <RuledHeading title={t('hadiths.explanation')} />
@@ -73,7 +78,7 @@ export const HadithScreen: React.FC<HadithScreenProps> = ({ navigation, hadithNu
                             <RuledHeading title={t('hadiths.lessons')} />
                             {state.hadith.lessons.map((lesson, i) => (
                                 <View key={i} style={styles.lesson}>
-                                    <View style={[common.diamondMark, styles.lessonMark]} />
+                                    <View style={[common.diamondMark, styles.mark, styles.lessonMark]} />
                                     <Text style={[common.mealText, common.flex1]} selectable>{lesson}</Text>
                                 </View>
                             ))}
@@ -98,8 +103,15 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
         width: '100%',
         maxWidth: 720,
         alignSelf: 'center',
-        paddingHorizontal: SPACING.lg,
-        paddingVertical: SPACING.lg,
+        padding: SPACING.md,
+        paddingBottom: SPACING.xl,
+    },
+    // The narration itself is one leaf; the commentary under it sits on the page
+    leaf: {
+        ...common.infoCard,
+        paddingHorizontal: SPACING.md,
+        paddingTop: SPACING.lg,
+        paddingBottom: SPACING.md,
     },
     // Prose rather than verse, so without the verse text's bold weight
     arabic: {
@@ -109,30 +121,34 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
         writingDirection: 'rtl',
         color: theme.text,
     },
-    rule: {
-        height: 1,
+    divider: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: SPACING.md,
         marginVertical: SPACING.lg,
+    },
+    rule: {
+        flex: 1,
+        height: 1,
         backgroundColor: theme.accent + '55',
+    },
+    mark: {
+        borderColor: theme.accent,
     },
     text: {
         ...common.mealText,
         fontSize: FONT_SIZES.translation + 3,
         lineHeight: (FONT_SIZES.translation + 3) * 1.6,
-    },
-    attribution: {
-        marginTop: SPACING.md,
-        fontSize: FONT_SIZES.small,
-        fontWeight: '600',
-        color: theme.accent,
+        marginBottom: SPACING.lg,
     },
     lesson: {
         flexDirection: 'row',
         gap: SPACING.md,
-        marginBottom: SPACING.sm,
+        marginBottom: SPACING.md,
     },
+    // Level with the middle of the lesson's first line
     lessonMark: {
-        marginTop: SPACING.sm,
-        borderColor: theme.accent,
+        marginTop: (common.mealText.lineHeight - common.diamondMark.height) / 2,
     },
     credit: {
         textAlign: 'center',

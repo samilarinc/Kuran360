@@ -2,12 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { EyeOff, Quote } from 'lucide-react-native';
+import { HadithColophon } from '@/components/HadithColophon';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useToday } from '@/hooks/useToday';
 import { linkMenuProps } from '@/navigation/webLinks';
 import { DailyHadith, getDailyHadith, hadithLanguage } from '@/services/hadith';
-import { SPACING } from '@/theme';
+import { FONT_SIZES, SPACING } from '@/theme';
 
 interface DailyHadithCardProps {
     onOpen: (hadithNumber: number) => void;
@@ -55,8 +56,8 @@ export const DailyHadithCard: React.FC<DailyHadithCardProps> = ({ onOpen }) => {
                     <EyeOff size={16} color={theme.textSecondary} />
                 </TouchableOpacity>
             </View>
-            <Text style={common.mealText}>{hadith.title}</Text>
-            <Text style={common.smallText}>{hadith.attribution}, {hadith.grade}</Text>
+            <Text style={[common.mealText, styles.text]}>{hadith.title}</Text>
+            <HadithColophon attribution={hadith.attribution} grade={hadith.grade} />
         </TouchableOpacity>
     );
 };
@@ -66,4 +67,9 @@ const styles = StyleSheet.create({
     head: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
     // A comfortable touch target without making the row taller
     hide: { padding: SPACING.sm, margin: -SPACING.sm },
+    text: {
+        fontSize: FONT_SIZES.translation + 2,
+        lineHeight: (FONT_SIZES.translation + 2) * 1.55,
+        marginVertical: SPACING.sm,
+    },
 });

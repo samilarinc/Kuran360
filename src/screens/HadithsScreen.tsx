@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { NativeScrollEvent, NativeSyntheticEvent, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { NativeScrollEvent, NativeSyntheticEvent, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react-native';
@@ -9,10 +9,10 @@ import { LoadingView } from '@/components/LoadingView';
 import { RuledHeading } from '@/components/RuledHeading';
 import { FlatList } from '@/components/Scrollable';
 import { SearchInput } from '@/components/SearchInput';
-import { useTheme } from '@/contexts/ThemeContext';
+import { CommonStyles, useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { screenLinkProps } from '@/navigation/webLinks';
 import { getHadithIndex, hadithLanguage, HadithIndex, HadithSummary, HadithTopic, searchHadiths } from '@/services/hadith';
-import { SPACING } from '@/theme';
+import { LINE_HEIGHTS, SPACING, Theme } from '@/theme';
 
 type Row =
     | { kind: 'heading'; key: string; title: string }
@@ -42,6 +42,7 @@ interface HadithsScreenProps {
 export const HadithsScreen: React.FC<HadithsScreenProps> = ({ navigation, topicId = 0 }) => {
     const { theme, common } = useTheme();
     const { t, i18n } = useTranslation();
+    const styles = useThemedStyles(createStyles);
     const language = hadithLanguage(i18n.language);
     const [index, setIndex] = useState<HadithIndex | null>(null);
     const [failed, setFailed] = useState(false);
@@ -106,7 +107,13 @@ export const HadithsScreen: React.FC<HadithsScreenProps> = ({ navigation, topicI
         const isTopic = item.kind === 'topic';
         return (
             <TouchableOpacity
-                style={[common.listRow, common.listCardCell, item.first && common.listCardCellFirst, item.last && common.listCardCellLast]}
+                style={[
+                    common.listRow,
+                    !isTopic && styles.hadithRow,
+                    common.listCardCell,
+                    item.first && common.listCardCellFirst,
+                    item.last && common.listCardCellLast,
+                ]}
                 onPress={() => (isTopic
                     ? navigation.navigate('Hadiths', { topicId: item.topic.id })
                     : navigation.navigate('Hadith', { hadithNumber: item.hadith.id }))}
@@ -116,12 +123,15 @@ export const HadithsScreen: React.FC<HadithsScreenProps> = ({ navigation, topicI
             >
                 {isTopic ? (
                     <>
-                        <Text style={[common.textStrong, common.flex1]}>{item.topic.title}</Text>
-                        <Text style={common.smallText}>{item.topic.count}</Text>
-                        <ChevronRight size={18} color={theme.textSecondary} />
+                        <Text style={[common.textStrong, common.flex1, styles.topicTitle]}>{item.topic.title}</Text>
+                        <Text style={[common.smallText, styles.count]}>{item.topic.count}</Text>
+                        <ChevronRight size={16} color={theme.accent} />
                     </>
                 ) : (
-                    <Text style={[common.mealText, common.flex1]} numberOfLines={4}>{item.hadith.title}</Text>
+                    <>
+                        <View style={[common.diamondMark, styles.mark]} />
+                        <Text style={[common.mealText, common.flex1]} numberOfLines={4}>{item.hadith.title}</Text>
+                    </>
                 )}
             </TouchableOpacity>
         );
@@ -142,15 +152,16 @@ export const HadithsScreen: React.FC<HadithsScreenProps> = ({ navigation, topicI
                 <LoadingView />
             ) : (
                 <>
-                    <SearchInput
-                        style={styles.search}
-                        icon
-                        value={query}
-                        onChangeText={changeQuery}
-                        onClear={() => changeQuery('')}
-                        placeholder={t('hadiths.search')}
-                        autoCorrect={false}
-                    />
+                    <View style={styles.search}>
+                        <SearchInput
+                            icon
+                            value={query}
+                            onChangeText={changeQuery}
+                            onClear={() => changeQuery('')}
+                            placeholder={t('hadiths.search')}
+                            autoCorrect={false}
+                        />
+                    </View>
                     <FlatList
                         ref={listRef}
                         style={common.flex1}
@@ -175,7 +186,14 @@ export const HadithsScreen: React.FC<HadithsScreenProps> = ({ navigation, topicI
     );
 };
 
-const styles = StyleSheet.create({
-    search: { marginHorizontal: SPACING.md, marginTop: SPACING.md },
-    content: { padding: SPACING.md, paddingBottom: SPACING.xl },
+const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
+    // The same column as the hadith page, so wide screens don't stretch the rows
+    search: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: SPACING.md, paddingTop: SPACING.md },
+    content: { width: '100%', maxWidth: 720, alignSelf: 'center', padding: SPACING.md, paddingBottom: SPACING.xl },
+    topicTitle: { lineHeight: LINE_HEIGHTS.medium },
+    // A column of its own, so the counts line up down the list
+    count: { minWidth: 36, textAlign: 'right', fontVariant: ['tabular-nums'] },
+    hadithRow: { alignItems: 'flex-start', gap: SPACING.md, paddingVertical: SPACING.md },
+    // Where each hadith starts, level with the middle of its first line
+    mark: { borderColor: theme.accent, marginTop: (common.mealText.lineHeight - common.diamondMark.height) / 2 },
 });
