@@ -16,6 +16,8 @@ import { TafsirScreen } from '@/screens/TafsirScreen';
 import { HadithsScreen } from '@/screens/HadithsScreen';
 import { HadithScreen } from '@/screens/HadithScreen';
 import { WelcomeScreen } from '@/screens/WelcomeScreen';
+import { DesktopTray } from '@/components/DesktopTray';
+import { desktopBridge } from '@/services/desktopSignIn';
 import { DesktopSignInScreen } from '@/screens/DesktopSignInScreen';
 import { finishWelcome, isWelcomePending } from '@/services/welcome';
 import { isViewAsActive } from '@/services/viewAsMode';
@@ -960,6 +962,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
             overlay={
               <>
                 {Platform.OS === 'web' && <WebLinkMenu />}
+                {desktopBridge() && <DesktopTray onOpenPrayerTimes={() => { if (currentRoute.screen !== 'PrayerTimes') navigation.navigate('PrayerTimes'); }} />}
                 {/* Downloads on the left, the reading / prayer button on the right; one goes above the other where both don't fit */}
                 <View style={styles.floatingRow} pointerEvents="box-none">
                   {/* The data management and offline audio pages show the same downloads themselves */}

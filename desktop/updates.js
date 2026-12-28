@@ -1,7 +1,9 @@
 const { app, dialog, shell } = require('electron');
 const fs = require('node:fs');
+const { once } = require('node:events');
 const path = require('node:path');
 
+const HOUR = 60 * 60_000;
 const DEB = 'https://github.com/samilarinc/Kuran360/releases/latest/download/Kuran360.deb';
 
 // Written into the .deb by electron-builder
@@ -15,6 +17,8 @@ const startUpdates = (window, turkish) => {
     const { autoUpdater } = require('electron-updater');
     const ask = async (message, action) => {
         if (window.isDestroyed()) return false;
+        // In the tray: the question waits for the window
+        if (!window.isVisible()) await once(window, 'show');
         const { response } = await dialog.showMessageBox(window, {
             type: 'info', title: 'Kuran360', message, buttons: [action, turkish ? 'Sonra' : 'Later'], defaultId: 0, cancelId: 1,
         });
@@ -38,7 +42,24 @@ const startUpdates = (window, turkish) => {
             autoUpdater.quitAndInstall(true, true);
         });
     }
-    void autoUpdater.checkForUpdates().catch(() => { /* the error event has it */ });
+
+    // The app can stay open for days in the tray, and a download breaks off when the network changes
+    let found = false;
+    let failures = 0;
+    const check = async () => {
+        let next = 12 * HOUR;
+        try {
+            const result = await autoUpdater.checkForUpdates();
+            await result?.downloadPromise;
+            found = Boolean(result?.isUpdateAvailable);
+            failures = 0;
+        } catch {
+            // The error event has logged it
+            next = Math.min(2 ** failures++ * 60_000, HOUR);
+        }
+        if (!found) setTimeout(check, next);
+    };
+    void check();
 };
 
 module.exports = { startUpdates };

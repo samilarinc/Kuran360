@@ -9,9 +9,19 @@ import { auth } from '@/services/firebase';
  * tokens there; they never appear in an address.
  */
 
+export interface DesktopTrayItem {
+    id: string;
+    label: string;
+    /** Brings the window up before the click is answered */
+    opens: boolean;
+}
+
+/** What desktop/preload.js offers; the tray is there from 1.0.2 on */
 interface DesktopBridge {
     /** Null when the sign-in was given up or timed out */
     signIn: () => Promise<{ idToken: string; accessToken: string } | null>;
+    setTray?: (items: DesktopTrayItem[]) => void;
+    onTray?: (listener: (id: string) => void) => () => void;
 }
 
 export const desktopBridge = (): DesktopBridge | undefined =>

@@ -2585,6 +2585,7 @@
       {
         "date": "December 29, 2026",
         "bullets": [
+          "The desktop app stays in the background when closed; its icon's menu has the next prayer, where you left off and pause",
           "In the Windows and Linux app, Google sign-in opens in your own browser; the app gets new versions by itself"
         ]
       },
@@ -3709,6 +3710,14 @@
         "text": "Add a note, repeat the verse, see all translations."
       }
     }
+  },
+  "desktopTray": {
+    "prayerTimes": "Prayer Times",
+    "prayerMinutes": "{{prayer}} {{time}}, {{minutes}} min left",
+    "prayerHours": "{{prayer}} {{time}}, {{hours}} h {{minutes}} min left",
+    "read": "Where You Left Off: {{place}}",
+    "pause": "Pause",
+    "resume": "Resume"
   },
   "desktopSignIn": {
     "title": "Desktop App Sign-In",

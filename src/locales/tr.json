@@ -2581,6 +2581,7 @@
       {
         "date": "29 Aralık 2026",
         "bullets": [
+          "Masaüstü uygulaması kapatınca arka planda kalıyor; simgesinin menüsünde sıradaki namaz, kaldığın yer ve duraklatma var",
           "Windows ve Linux uygulamasında Google girişi kendi tarayıcında açılıyor; uygulama yeni sürümleri kendisi alıyor"
         ]
       },
@@ -3704,6 +3705,14 @@
         "text": "Ayete not ekleyin, tekrar ettirin, bütün mealleri görün."
       }
     }
+  },
+  "desktopTray": {
+    "prayerTimes": "Namaz Vakitleri",
+    "prayerMinutes": "{{prayer}} {{time}}, {{minutes}} dk kaldı",
+    "prayerHours": "{{prayer}} {{time}}, {{hours}} sa {{minutes}} dk kaldı",
+    "read": "Kaldığın Yer: {{place}}",
+    "pause": "Duraklat",
+    "resume": "Devam Et"
   },
   "desktopSignIn": {
     "title": "Masaüstü Uygulamasına Giriş",

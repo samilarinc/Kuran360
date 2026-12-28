@@ -1,7 +1,15 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 // src/services/desktopSignIn.ts
-contextBridge.exposeInMainWorld('kuran360Desktop', { signIn: () => ipcRenderer.invoke('sign-in') });
+contextBridge.exposeInMainWorld('kuran360Desktop', {
+    signIn: () => ipcRenderer.invoke('sign-in'),
+    setTray: (items) => ipcRenderer.send('tray', items),
+    onTray: (listener) => {
+        const listen = (event, id) => listener(id);
+        ipcRenderer.on('tray', listen);
+        return () => { ipcRenderer.off('tray', listen); };
+    },
+});
 
 // Electron offers Document Picture-in-Picture but never shows its window. The site's subtitle window gets a plain
 // small window instead, which main.js keeps on top of the others.

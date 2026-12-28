@@ -1,7 +1,9 @@
 const { app, BrowserWindow, ipcMain, Menu, screen, session, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
+const { startsHidden } = require('./autostart');
 const { signInInBrowser } = require('./signIn');
+const { keepInTray, show } = require('./tray');
 const { startUpdates } = require('./updates');
 
 // The site is the app: this shell gives kuran360.com its own window, so every web deploy updates it too
@@ -19,6 +21,8 @@ let mainWindow = null;
 
 const parse = (url) => { try { return new URL(url); } catch { return null; } };
 const isOwn = (url) => parse(url)?.origin === ORIGIN;
+/** The site itself, not something embedded in it */
+const isOwnFrame = (frame) => Boolean(frame) && !frame.parent && isOwn(frame.url);
 /** The window name preload.js opens the subtitles with */
 const SUBTITLES = 'kuran360-subtitles';
 
@@ -53,8 +57,8 @@ const WINDOW = { minWidth: 360, minHeight: 500, autoHideMenuBar: true, icon: pat
 const createMainWindow = () => {
     const state = readState();
     mainWindow = new BrowserWindow({ ...WINDOW, ...state.bounds, title: 'Kuran360', show: false, webPreferences: { preload: path.join(__dirname, 'preload.js') } });
-    if (state.maximized) mainWindow.maximize();
-    mainWindow.once('ready-to-show', () => mainWindow.show());
+    // Maximizing shows a window, which has to wait when the app starts in the tray
+    if (state.maximized) mainWindow.once('show', () => mainWindow.maximize());
     mainWindow.on('close', () => saveState(mainWindow));
     // The sound comes from this window, so nothing the others show outlives it
     mainWindow.on('closed', () => app.quit());
@@ -127,9 +131,7 @@ if (!app.requestSingleInstanceLock()) {
     app.setAppUserModelId('com.kuran360.desktop');
 
     app.on('second-instance', () => {
-        if (!mainWindow || mainWindow.isDestroyed()) return;
-        if (mainWindow.isMinimized()) mainWindow.restore();
-        mainWindow.focus();
+        if (mainWindow) show(mainWindow);
     });
     app.on('window-all-closed', () => app.quit());
 
@@ -143,16 +145,15 @@ if (!app.requestSingleInstanceLock()) {
         session.defaultSession.setPermissionCheckHandler((contents, permission, origin, details) =>
             PERMISSIONS.has(permission) && details.mediaType !== 'video' && isOwn(origin));
         ipcMain.handle('sign-in', async ({ senderFrame }) => {
-            if (!senderFrame || senderFrame.parent || !isOwn(senderFrame.url)) throw new Error('Not allowed');
+            if (!isOwnFrame(senderFrame)) throw new Error('Not allowed');
             const tokens = await signInInBrowser(ORIGIN);
-            if (tokens && mainWindow && !mainWindow.isDestroyed()) {
-                if (mainWindow.isMinimized()) mainWindow.restore();
-                mainWindow.focus();
-            }
+            if (tokens && mainWindow) show(mainWindow);
             return tokens;
         });
         setShortcuts();
         createMainWindow();
+        const inTray = keepInTray(mainWindow, turkish(), isOwnFrame);
+        if (!inTray || !startsHidden()) mainWindow.once('ready-to-show', () => mainWindow.show());
         startUpdates(mainWindow, turkish());
     });
 }
