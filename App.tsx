@@ -18,6 +18,7 @@ import { ThemeProvider } from './src/contexts/ThemeContext';
 import { DataAvailabilityProvider } from './src/contexts/DataAvailabilityContext';
 import { AudioProvider } from './src/contexts/AudioContext';
 import { BugReportProvider } from './src/contexts/BugReportContext';
+import { MyVersesSheetProvider } from './src/contexts/MyVersesSheetContext';
 import { RepeatSheetProvider } from './src/contexts/RepeatSheetContext';
 import { StatusBarManager } from './src/components/StatusBarManager';
 import { ThemeSyncBridge } from './src/components/ThemeSyncBridge';
@@ -236,16 +237,18 @@ const App: React.FC = () => {
                     <AudioProvider>
                       <StatusBarManager />
                       <RepeatSheetProvider>
-                        <BugReportProvider>
-                          <DataAvailabilityProvider value={dataAvailability}>
-                            {/* Every touch ends here too: a tap outside an open word card closes it */}
-                            <View style={ROOT_STYLE} onTouchEnd={onAnyTouchEnd}>
-                              <ViewAsBanner />
-                              <AppNavigator isDataAvailable={isDataAvailable} />
-                            </View>
-                            <DialogHost />
-                          </DataAvailabilityProvider>
-                        </BugReportProvider>
+                        <MyVersesSheetProvider>
+                          <BugReportProvider>
+                            <DataAvailabilityProvider value={dataAvailability}>
+                              {/* Every touch ends here too: a tap outside an open word card closes it */}
+                              <View style={ROOT_STYLE} onTouchEnd={onAnyTouchEnd}>
+                                <ViewAsBanner />
+                                <AppNavigator isDataAvailable={isDataAvailable} />
+                              </View>
+                              <DialogHost />
+                            </DataAvailabilityProvider>
+                          </BugReportProvider>
+                        </MyVersesSheetProvider>
                       </RepeatSheetProvider>
                     </AudioProvider>
                   </ThemeProvider>

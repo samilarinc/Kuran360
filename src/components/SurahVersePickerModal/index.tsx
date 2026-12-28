@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { View, Text, Modal, TouchableOpacity, TextInput, StyleSheet } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Minus, Plus, Play } from 'lucide-react-native';
+import { Play } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
+import { VerseStepper } from '@/components/VerseStepper';
 import { getSurahsList } from '@/data/quranData';
 import { getSurahName } from '@/utils/surahName';
 import { useTheme, useThemedStyles, Theme, CommonStyles } from '@/contexts/ThemeContext';
@@ -37,7 +38,6 @@ interface SurahVersePickerModalProps {
 
 const ROW_HEIGHT = 60;
 const BADGE_SIZE = 36;
-const STEP_BUTTON_SIZE = 36;
 const SCOPES: MemorizationScope[] = ['single', 'range', 'surah'];
 /** A new range starts this long, so it can be tightened instead of built up verse by verse. */
 const DEFAULT_RANGE = 5;
@@ -54,64 +54,6 @@ const normalize = (selection: MemorizationSelection, verseCount: number): Memori
         case 'range':
             return { ...selection, fromVerse, toVerse: Math.max(fromVerse, clamp(selection.toVerse)) };
     }
-};
-
-interface VerseStepperProps {
-    label: string;
-    value: number;
-    min: number;
-    max: number;
-    onChange: (value: number) => void;
-}
-
-/** A verse number with −/+ buttons; it can also be typed, and is clamped when typing ends. */
-const VerseStepper: React.FC<VerseStepperProps> = ({ label, value, min, max, onChange }) => {
-    const { theme, common } = useTheme();
-    const styles = useThemedStyles(createStyles);
-    const [draft, setDraft] = useState(String(value));
-
-    useEffect(() => setDraft(String(value)), [value]);
-
-    const commit = () => {
-        const typed = Number.parseInt(draft, 10);
-        const next = Number.isNaN(typed) ? value : Math.max(min, Math.min(max, typed));
-        setDraft(String(next));
-        if (next !== value) onChange(next);
-    };
-
-    return (
-        <View style={styles.stepper}>
-            <Text style={common.sectionLabel}>{label}</Text>
-            <View style={styles.stepperRow}>
-                <TouchableOpacity
-                    style={[styles.stepButton, value <= min && common.disabled]}
-                    onPress={() => onChange(value - 1)}
-                    disabled={value <= min}
-                    accessibilityLabel="-"
-                >
-                    <Minus size={18} color={theme.primary} />
-                </TouchableOpacity>
-                <TextInput
-                    style={styles.stepInput}
-                    value={draft}
-                    onChangeText={text => setDraft(text.replace(/[^0-9]/g, ''))}
-                    onBlur={commit}
-                    onSubmitEditing={commit}
-                    keyboardType="number-pad"
-                    selectTextOnFocus
-                    maxLength={3}
-                />
-                <TouchableOpacity
-                    style={[styles.stepButton, value >= max && common.disabled]}
-                    onPress={() => onChange(value + 1)}
-                    disabled={value >= max}
-                    accessibilityLabel="+"
-                >
-                    <Plus size={18} color={theme.primary} />
-                </TouchableOpacity>
-            </View>
-        </View>
-    );
 };
 
 /**
@@ -315,37 +257,6 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
         stepperPair: {
             flexDirection: 'row',
             gap: SPACING.md,
-        },
-        stepper: {
-            // Grows to share the row in a range, but keeps its own height in the column (flex: 1 collapses it on Android)
-            flexGrow: 1,
-            alignItems: 'center',
-            gap: SPACING.xs,
-        },
-        stepperRow: {
-            ...common.row,
-            gap: SPACING.sm,
-        },
-        stepButton: {
-            width: STEP_BUTTON_SIZE,
-            height: STEP_BUTTON_SIZE,
-            borderRadius: STEP_BUTTON_SIZE / 2,
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderWidth: 1,
-            borderColor: theme.primary,
-        },
-        stepInput: {
-            width: 56,
-            paddingVertical: SPACING.xs,
-            borderRadius: RADIUS.sm,
-            borderWidth: 1,
-            borderColor: theme.border,
-            backgroundColor: theme.background,
-            color: theme.text,
-            fontSize: FONT_SIZES.large,
-            fontWeight: '600',
-            textAlign: 'center',
         },
     });
 };

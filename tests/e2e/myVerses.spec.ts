@@ -115,12 +115,16 @@ test('my verses: read a ready passage, add, name and remove one of my own', asyn
     await expect(shown('İlk Bölümünü Ekle')).toBeVisible();
     await expect(page.getByText('Âmenerrasûlü', { exact: true }).filter({ visible: true })).toHaveCount(1);
 
-    // One verse from its own menu while reading
+    // A few verses from a verse's own menu while reading
     await page.goto('/surah/112');
     await expect(translation.first()).toBeAttached();
     await page.getByLabel('Diğer işlemler').filter({ visible: true }).first().click();
     await shown('Ezberlerime ekle').click();
+    await page.getByLabel('Bitiş', { exact: true }).fill('3');
+    await expect(shown('İhlas 1-3')).toBeVisible();
+    await page.screenshot({ path: test.info().outputPath('from-verse.png') });
+    await shown('Kaydet').click();
     await page.goto('/my-verses');
-    await expect(shown('İhlas 1')).toBeAttached();
+    await expect(shown('İhlas 1-3')).toBeAttached();
     expect(errors).toEqual([]);
 });

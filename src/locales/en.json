@@ -2579,8 +2579,8 @@
         "bullets": [
           "The surah list can now also be shown in the order of revelation",
           "Umrah Duas renewed: in the order of the umrah, and during tawaf it shows the duas of your lap",
-          "Page audio that broke off with Maher Al-Muaiqly and Husary is fixed",
-          "The next and previous buttons in the small translation window move verse by verse",
+          "Add to My Verses on a verse now asks for the first and last verse",
+          "Page audio that broke off is fixed, and the small translation window's buttons move verse by verse",
           "On some Android phones the last letter of a word in a verse no longer goes missing"
         ]
       },

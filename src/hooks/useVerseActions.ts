@@ -4,9 +4,9 @@ import { Verse } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useRepeatSheet } from '@/contexts/RepeatSheetContext';
-import { isReadyPassage } from '@/data/myVersesPresets';
+import { useMyVersesSheet } from '@/contexts/MyVersesSheetContext';
 import { useVerseBookmark } from '@/hooks/useVerseBookmark';
-import { addMyVerses, removeMyVerses, useMyVerses } from '@/services/myVerses';
+import { removeMyVerses, useMyVerses } from '@/services/myVerses';
 import type { VerseAction } from '@/components/VerseActionsSheet';
 
 interface VerseActionsOptions {
@@ -35,6 +35,7 @@ export const useVerseActions = ({ verse, canSave, showMemorization, navigation, 
     );
     const { repeatSession } = useGlobalAudio();
     const { openRepeatSheet } = useRepeatSheet();
+    const { openMyVersesSheet } = useMyVersesSheet();
     const inRepeat = !!repeatSession && repeatSession.surah === verse.surahNumber
         && verse.number >= repeatSession.plan.start && verse.number <= repeatSession.plan.end;
 
@@ -46,10 +47,10 @@ export const useVerseActions = ({ verse, canSave, showMemorization, navigation, 
             key: 'note', icon: NotebookPen, active: !!saved.note,
             label: t(saved.note ? 'noteSheet.editLabel' : 'noteSheet.addLabel'), onPress: saved.openNote,
         }] : []),
-        // A verse that is a ready passage (Âyetel Kürsî) is on the page already
-        ...(canSave && (inMyVerses || !isReadyPassage(range)) ? [{
+        ...(canSave ? [{
             key: 'myVerses', icon: BookMarked, active: inMyVerses,
-            label: t(inMyVerses ? 'myVerses.removeVerse' : 'myVerses.addVerse'), onPress: () => { void (inMyVerses ? removeMyVerses : addMyVerses)(range); },
+            label: t(inMyVerses ? 'myVerses.removeVerse' : 'myVerses.addVerse'),
+            onPress: () => { if (inMyVerses) void removeMyVerses(range); else openMyVersesSheet(range.surah, range.from); },
         }] : []),
         ...(showMemorization ? [{
             key: 'repeat', icon: Repeat, active: inRepeat,
