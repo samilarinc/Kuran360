@@ -125,12 +125,11 @@ const DhikrVoiceInput: React.FC<{ onHeard: (text: string) => void }> = ({ onHear
             {heardNothing && phase === 'done' && !error && <Text style={common.note}>{t('zikirmatik.form.nothingHeard')}</Text>}
             {error && <Text style={common.note}>{error}</Text>}
             {modelState.status === 'error' && <Text style={common.smallText}>{modelState.message}</Text>}
-            <SpeechStatusRows rows={getSpeechEngineRows(t, theme, support, activeModel, modelState)} />
+            <SpeechStatusRows rows={getSpeechEngineRows(t, theme, activeModel, modelState)} />
 
             <VerseModelManager
                 visible={managerVisible}
                 onClose={() => setManagerVisible(false)}
-                support={support}
                 selectedId={recognizer.selectedId}
                 downloaded={recognizer.downloaded}
                 onSelect={recognizer.selectModel}

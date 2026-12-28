@@ -33,6 +33,7 @@ import { hasAnyData } from './src/data/quranData';
 import { BUNDLED_FONTS } from './src/constants/fonts';
 import { Platform } from 'react-native';
 import { configureAudioMode } from './src/services/audioMode';
+import { deleteWhisperFiles } from './src/services/verseModels';
 import { onAnyTouchEnd } from './src/utils/wordCard';
 import { DialogHost, installWebAlert } from './src/components/AppDialog';
 
@@ -79,6 +80,7 @@ const App: React.FC = () => {
 
     void checkDataAvailability();
     void configureAudioMode();
+    void deleteWhisperFiles();
   }, []);
 
   // Web-only: first title, favicon, manifest and analytics (AppNavigator then titles each screen)

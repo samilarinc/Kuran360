@@ -4,22 +4,15 @@ import * as FileSystem from 'expo-file-system/legacy';
 
 /**
  * Catalog of speech models the verse finder can use, and management of their files.
- * On the web, files are stored in the browser's Cache Storage under their Hugging Face URLs in
- * the 'transformers-cache' cache, which is where Transformers.js looks for them, so the Whisper
- * worker finds a model downloaded here without fetching it again. On Android they are saved in
- * the app's documents folder (see getLocalPath), where the native module loads them from.
+ * On the web, files are stored in the browser's Cache Storage under their own URLs, where the workers read them
+ * (the topic model's Transformers.js looks for them in 'transformers-cache'). On phones they are saved in the app's
+ * documents folder (see getLocalPath), where the native module loads them from.
  */
 
-export type VerseModelId = 'fastconformer' | 'whisper-webgpu' | 'whisper-webgpu-fp16' | 'whisper-cpu';
-export type WorkerKind = 'whisper' | 'fastconformer';
-export type Engine = 'webgpu-fp32' | 'webgpu-fp16' | 'wasm';
+export type VerseModelId = 'fastconformer';
 
 export interface VerseModel {
     id: VerseModelId;
-    worker: WorkerKind;
-    engine: Engine;
-    /** Device feature the model needs beyond WebAssembly. */
-    requires?: 'webgpu' | 'shader-f16';
     files: string[];
     sizeMb: number;
 }
@@ -27,60 +20,17 @@ export interface VerseModel {
 const CACHE_NAME = 'transformers-cache';
 const SELECTED_KEY = 'verseFinder.selectedModel';
 
-const WHISPER = 'https://huggingface.co/YunusZJ/whisper-base-ar-quran-ONNX/resolve/main/';
 const FASTCONFORMER = 'https://huggingface.co/voidwaveDev/fastconformer-quran/resolve/main/';
-const WHISPER_CONFIG = [
-    'config.json',
-    'generation_config.json',
-    'preprocessor_config.json',
-    'tokenizer.json',
-    'tokenizer_config.json',
-].map(file => WHISPER + file);
-
-const ALL_MODELS: VerseModel[] = [
+/** The models offered, on every platform: FastConformer runs on the processor everywhere */
+export const VERSE_MODELS: VerseModel[] = [
     {
         id: 'fastconformer',
-        worker: 'fastconformer',
-        engine: 'wasm',
         files: ['encoder.int8.onnx', 'decoder.int8.onnx', 'tokens.txt'].map(file => FASTCONFORMER + file),
         sizeMb: 137,
-    },
-    {
-        id: 'whisper-webgpu',
-        worker: 'whisper',
-        engine: 'webgpu-fp32',
-        requires: 'webgpu',
-        files: [...WHISPER_CONFIG, WHISPER + 'onnx/encoder_model.onnx', WHISPER + 'onnx/decoder_model_merged_q4.onnx'],
-        sizeMb: 226,
-    },
-    {
-        id: 'whisper-webgpu-fp16',
-        worker: 'whisper',
-        engine: 'webgpu-fp16',
-        requires: 'shader-f16',
-        files: [...WHISPER_CONFIG, WHISPER + 'onnx/encoder_model_fp16.onnx', WHISPER + 'onnx/decoder_model_merged_q4.onnx'],
-        sizeMb: 185,
-    },
-    {
-        id: 'whisper-cpu',
-        worker: 'whisper',
-        engine: 'wasm',
-        files: [...WHISPER_CONFIG, WHISPER + 'onnx/encoder_model_quantized.onnx', WHISPER + 'onnx/decoder_model_merged_quantized.onnx'],
-        sizeMb: 342,
     },
 ];
 
 const isWeb = Platform.OS === 'web';
-
-/**
- * The models offered: FastConformer only, on every platform. The Whisper models (browser only, through
- * Transformers.js) are no longer offered since FastConformer is as accurate and much faster, but their worker
- * and definitions stay so they can come back by listing them here again.
- */
-export const VERSE_MODELS: VerseModel[] = ALL_MODELS.filter(model => model.worker === 'fastconformer');
-
-/** Models no longer offered that may still be downloaded from before: listed in data management only to delete them */
-export const RETIRED_MODELS: VerseModel[] = isWeb ? ALL_MODELS.filter(model => !VERSE_MODELS.includes(model)) : [];
 
 /** The model the verse finder uses unless another one is picked under its technical details */
 export const DEFAULT_MODEL_ID: VerseModelId = 'fastconformer';
@@ -122,7 +72,7 @@ export const areFilesCached = async (files: string[]): Promise<boolean> => {
 /** Which models have every file in the cache. */
 export const getDownloadedModels = async (): Promise<Set<VerseModelId>> => {
     const downloaded = new Set<VerseModelId>();
-    for (const model of [...VERSE_MODELS, ...RETIRED_MODELS]) {
+    for (const model of VERSE_MODELS) {
         if (await areFilesCached(model.files)) downloaded.add(model.id);
     }
     return downloaded;
@@ -206,14 +156,8 @@ export const downloadModel = (
     signal?: AbortSignal,
 ): Promise<void> => downloadFiles(model.files, model.sizeMb, onProgress, signal);
 
-/** Removes a model's files, keeping any that another downloaded model still uses. */
-export const deleteModel = async (model: VerseModel): Promise<void> => {
-    const downloaded = await getDownloadedModels();
-    const stillUsed = new Set(
-        [...VERSE_MODELS, ...RETIRED_MODELS].filter(other => other.id !== model.id && downloaded.has(other.id)).flatMap(other => other.files),
-    );
-    await deleteFiles(model.files.filter(url => !stillUsed.has(url)));
-};
+/** Removes a model's files. */
+export const deleteModel = (model: VerseModel): Promise<void> => deleteFiles(model.files);
 
 /** Removes files from the model cache (the documents folder on Android). */
 export const deleteFiles = async (files: string[]): Promise<void> => {
@@ -223,6 +167,19 @@ export const deleteFiles = async (files: string[]): Promise<void> => {
     }
     const cache = await openCache();
     await Promise.all(files.map(url => cache.delete(url)));
+};
+
+/** Frees the space of the Whisper models (up to 340 MB) that browsers may still hold from when they were offered. */
+export const deleteWhisperFiles = async (): Promise<void> => {
+    if (!isWeb || !g.caches) return;
+    try {
+        if (!(await g.caches.has(CACHE_NAME))) return;
+        const cache = await openCache();
+        const old = (await cache.keys()).filter((request: Request) => request.url.includes('/whisper-base-ar-quran-ONNX/'));
+        await Promise.all(old.map((request: Request) => cache.delete(request)));
+    } catch {
+        // Storage refused, as in some private windows
+    }
 };
 
 export const getSelectedModelId = async (): Promise<VerseModelId | null> => {

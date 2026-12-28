@@ -3157,7 +3157,7 @@
       "progress": "Ses modeli indiriliyor… %{{percent}}",
       "error": "Ses modeli indirilemedi: {{message}}"
     },
-    "insecureWarning": "Sayfa güvenli olmayan bir bağlantıyla (http) açıldı. Tarayıcı bu durumda mikrofonu ve WebGPU'yu kapatır; https üzerinden açın.",
+    "insecureWarning": "Sayfa güvenli olmayan bir bağlantıyla (http) açıldı. Tarayıcı bu durumda mikrofonu kapatır; https üzerinden açın.",
     "status": {
       "title": "Durum",
       "checking": "Kontrol ediliyor…",
@@ -3171,10 +3171,6 @@
         "ready": "Hazır",
         "error": "Yüklenemedi"
       },
-      "webgpu": "WebGPU",
-      "webgpuSoftware": "Yazılımsal (SwiftShader), ekran kartı kullanılmıyor",
-      "webgpuNoAdapter": "Tarayıcıda var ama GPU erişimi kapalı",
-      "webgpuUnsupported": "Desteklenmiyor",
       "microphone": "Mikrofon",
       "recording": "Son ses",
       "lastRun": "Son tanıma süresi",
@@ -3194,26 +3190,9 @@
       "cancel": "İptal",
       "downloadError": "İndirilemedi: {{message}}",
       "note": "Modeller bir kez indirilir ve cihazınızda saklanır; tanıma tamamen cihazınızda yapılır, ses hiçbir yere gönderilmez.",
-      "unsupported": {
-        "webgpu": "Bu cihazda WebGPU yok",
-        "shader-f16": "Bu cihazın GPU'su fp16 desteklemiyor",
-        "software": "Ekran kartı kullanılamıyor (WebGPU yazılımsal çalışıyor)"
-      },
       "fastconformer": {
         "name": "FastConformer",
         "description": "Hızlı ve hafif, her cihazda işlemciyle çalışır. Önerilen."
-      },
-      "whisper-webgpu": {
-        "name": "Whisper · WebGPU",
-        "description": "Tarteel'in Kur'an modeli, ekran kartıyla çalışır."
-      },
-      "whisper-webgpu-fp16": {
-        "name": "Whisper · WebGPU (fp16)",
-        "description": "Daha küçük ve hızlı; bazı cihazlarda hep aynı sonucu verebilir (deneysel)."
-      },
-      "whisper-cpu": {
-        "name": "Whisper · CPU",
-        "description": "WebGPU olmayan cihazlar için; en büyük ve en yavaş seçenek."
       }
     },
     "errors": {
@@ -3222,16 +3201,6 @@
       "recognition": "Tanıma sırasında bir hata oluştu: {{message}}",
       "fileTooLarge": "Dosya çok büyük (en fazla {{size}} MB).",
       "fileUnreadable": "Dosya okunamadı. Bu ses biçimi desteklenmiyor olabilir."
-    },
-    "gpuHelp": {
-      "show": "GPU erişimi nasıl açılır?",
-      "hide": "Rehberi gizle",
-      "intro": "Tarayıcınız ekran kartınızı kullanmıyor: WebGPU ya kapalı ya da işlemcide yazılımsal olarak (SwiftShader) çalışıyor. Aşağıdaki ayarlar, Chrome'un çizimi yazılım yerine ekran kartıyla (donanım hızlandırmayla) yapmasını sağlar:",
-      "step1": "1. Adres çubuğuna aşağıdakini yazın ve \"Unsafe WebGPU Support\" ayarını Enabled yapın:",
-      "step2": "2. Aşağıdakini yazın ve \"Override software rendering list\" ayarını Enabled yapın:",
-      "step3": "3. Aşağıdakini yazın ve \"Vulkan\" ayarını Enabled yapın. Linux'ta Chrome ekran kartına Vulkan üzerinden erişir; bu kapalıyken WebGPU yazılımsal kalır:",
-      "relaunch": "{{step}}. Alttaki \"Relaunch\" düğmesiyle Chrome'u yeniden başlatın ve bu sayfaya dönün. Durum kartında WebGPU satırında ekran kartınızın adı görünüyorsa donanım kullanılıyor demektir.",
-      "note": "Bunlar Chrome'un deneysel ayarlarıdır. Açmasanız da Ayet Shazam işlemciyle (FastConformer) çalışır."
     },
     "pickFile": "Veya bir ses dosyası seçin",
     "fileTruncated": "Dosyanın ilk {{seconds}} saniyesi dinlendi."

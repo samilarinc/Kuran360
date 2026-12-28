@@ -20,8 +20,8 @@ import {
     VERSES_URL,
 } from '@/data/quranData';
 import { deleteEdition, downloadEdition, getEdition, isEditionDownloaded, TAFSIR_SOURCES } from '@/services/tafsir';
-import { deleteModel, downloadModel, getDownloadedModels, RETIRED_MODELS, VERSE_MODELS, VerseModelId } from '@/services/verseModels';
-import { checkDeviceSupport, DeviceSupport, getUnsupportedReason, speechModel } from '@/services/verseFinder';
+import { deleteModel, downloadModel, getDownloadedModels, VERSE_MODELS, VerseModelId } from '@/services/verseModels';
+import { speechModel } from '@/services/verseFinder';
 import { deleteTopicModel, downloadTopicModel, isTopicModelDownloaded, TOPIC_MODEL_SIZE_MB } from '@/services/topicSearch';
 import { SPACING, Theme } from '@/theme';
 import { DOWNLOAD_KEYS, DownloadTask, useDownloadFinished, useDownloads } from '@/services/downloads';
@@ -63,7 +63,6 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
     const [tafsirs, setTafsirs] = useState<Set<string>>(new Set());
     const [models, setModels] = useState<Set<VerseModelId>>(new Set());
     const [topicModel, setTopicModel] = useState(false);
-    const [support, setSupport] = useState<DeviceSupport | null>(null);
     const downloads = useDownloads();
     const { goToOfflineAudio } = useNavigationHelpers();
     const { settings, updateSettings } = useSettings();
@@ -89,7 +88,6 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
 
     useEffect(() => {
         void refresh();
-        void checkDeviceSupport().then(setSupport);
         fetch(VERSES_URL, { method: 'HEAD' })
             .then(response => {
                 const bytes = Number.parseInt(response.headers.get('content-length') ?? '', 10);
@@ -162,14 +160,6 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
         );
 
     const quranUpToDate = dataVersion === CURRENT_VERSION;
-    // The offered models, plus retired ones still on the device so their space can be freed
-    const listedModels = [...VERSE_MODELS, ...RETIRED_MODELS.filter(m => models.has(m.id))];
-    const unsupportedText = (id: VerseModelId) => {
-        const model = listedModels.find(m => m.id === id)!;
-        const reason = support ? getUnsupportedReason(model, support) : null;
-        return reason ? t(`verseFinder.models.unsupported.${reason}`) : null;
-    };
-
     const audioSizes = DOWNLOADABLE_RECITERS.map(reciter => getReciterUsedBytes(reciter.id));
     const audioBytes = audioSizes.reduce((sum, bytes) => sum + bytes, 0);
     const sizeText = (bytes: number) => {
@@ -181,7 +171,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
     const usedMb = Math.round(audioBytes / 1e6) +
         (isDataAvailable ? quranSizeMb ?? 0 : 0) +
         editions.filter(({ edition }) => tafsirs.has(edition)).reduce((sum, { source }) => sum + source.sizeMb, 0) +
-        listedModels.filter(m => models.has(m.id)).reduce((sum, m) => sum + m.sizeMb, 0) +
+        VERSE_MODELS.filter(m => models.has(m.id)).reduce((sum, m) => sum + m.sizeMb, 0) +
         (topicModel ? TOPIC_MODEL_SIZE_MB : 0);
 
     return (
@@ -295,18 +285,16 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                 <View>
                     <Text style={common.groupLabel}>{t('dataManagement.sections.speech')}</Text>
                     <View style={common.groupCard}>
-                        {listedModels.map((model, index) => {
+                        {VERSE_MODELS.map((model, index) => {
                             const key = modelKey(model.id);
                             const name = t(`verseFinder.models.${model.id}.name`);
                             return (
                                 <DownloadItem
                                     key={model.id}
                                     title={name}
-                                    // The one offered model says what it's for; retired ones are only listed to delete
-                                    description={VERSE_MODELS.includes(model) ? t('dataManagement.speechNote') : undefined}
+                                    description={t('dataManagement.speechNote')}
                                     sizeMb={model.sizeMb}
                                     downloaded={models.has(model.id)}
-                                    unavailableReason={unsupportedText(model.id)}
                                     progress={progressOf(key)}
                                     error={errorOf(key)}
                                     onDownload={() => run(key, (onProgress, signal) => downloadModel(model, onProgress, signal))}
@@ -317,7 +305,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                                             await deleteModel(model);
                                         })
                                     }
-                                    isLast={index === listedModels.length - 1}
+                                    isLast={index === VERSE_MODELS.length - 1}
                                 />
                             );
                         })}

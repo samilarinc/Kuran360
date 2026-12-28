@@ -62,8 +62,10 @@ beforeEach(() => {
         open: async () => ({
             match: async (url: string) => cache.get(url),
             put: async (url: string, response: Response) => { cache.set(url, response); },
-            delete: async (url: string) => cache.delete(url),
+            delete: async (request: string | { url: string }) => cache.delete(typeof request === 'string' ? request : request.url),
+            keys: async () => [...cache.keys()].map(url => ({ url })),
         }),
+        has: async () => true,
     };
     fetchMock = jest.fn(async () => new Response('x'.repeat(500)));
     global.fetch = fetchMock;
@@ -71,18 +73,6 @@ beforeEach(() => {
 afterAll(() => {
     global.fetch = realFetch;
     delete g.caches;
-});
-
-describe('the models offered', () => {
-    it('are FastConformer only, with the old ones listed in the browser to delete', () => {
-        const phone = load();
-        expect(phone.VERSE_MODELS.map(model => model.id)).toEqual(['fastconformer']);
-        expect(phone.RETIRED_MODELS).toEqual([]);
-        expect(phone.getVerseModel('whisper-cpu').id).toBe(phone.DEFAULT_MODEL_ID);
-        jest.resetModules();
-        mockOS = 'web';
-        expect(load().RETIRED_MODELS.length).toBeGreaterThan(0);
-    });
 });
 
 describe('files on the phone', () => {
@@ -172,23 +162,13 @@ describe('files in the browser', () => {
         expect(await areFilesCached(FILES)).toBe(false);
     });
 
-    it('keeps the files another old model still needs', async () => {
-        const { RETIRED_MODELS, deleteModel, getDownloadedModels } = load();
-        const [first, second] = [RETIRED_MODELS[0], RETIRED_MODELS.at(-1)!];
-        [...first.files, ...second.files].forEach(url => cache.set(url, new Response('x')));
-        await deleteModel(first);
-        expect([...await getDownloadedModels()]).toEqual([second.id]);
-        await deleteModel(second);
-        expect(cache.size).toBe(0);
-    });
-
-    it('lists and deletes an old model', async () => {
-        const { RETIRED_MODELS, deleteModel, getDownloadedModels } = load();
-        const [old] = RETIRED_MODELS;
-        old.files.forEach(url => cache.set(url, new Response('x')));
-        expect([...await getDownloadedModels()]).toEqual([old.id]);
-        await deleteModel(old);
-        expect(cache.size).toBe(0);
+    it('frees the old Whisper files and leaves the rest', async () => {
+        const old = 'https://huggingface.co/YunusZJ/whisper-base-ar-quran-ONNX/resolve/main/config.json';
+        [old, FILES[0]].forEach(url => cache.set(url, new Response('x')));
+        await load().deleteWhisperFiles();
+        expect([...cache.keys()]).toEqual([FILES[0]]);
+        delete g.caches;
+        await expect(load().deleteWhisperFiles()).resolves.toBeUndefined();
     });
 });
 
@@ -202,7 +182,7 @@ describe('the chosen model', () => {
 
     it('is forgotten when that model is no longer offered', async () => {
         const { getSelectedModelId, setSelectedModelId } = load();
-        await setSelectedModelId('whisper-cpu');
+        await setSelectedModelId('whisper-cpu' as any);
         expect(await getSelectedModelId()).toBeNull();
     });
 

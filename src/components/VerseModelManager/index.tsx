@@ -9,13 +9,12 @@ import { ProgressBar } from '@/components/ProgressBar';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { SPACING, Theme } from '@/theme';
 import { deleteModel, downloadModel, VERSE_MODELS, VerseModel, VerseModelId } from '@/services/verseModels';
-import { DeviceSupport, getUnsupportedReason, speechModel } from '@/services/verseFinder';
+import { speechModel } from '@/services/verseFinder';
 import { DOWNLOAD_KEYS, useDownloadFinished, useDownloads } from '@/services/downloads';
 
 interface VerseModelManagerProps {
     visible: boolean;
     onClose: () => void;
-    support: DeviceSupport | null;
     selectedId: VerseModelId | null;
     downloaded: Set<VerseModelId>;
     onSelect: (id: VerseModelId) => void;
@@ -27,7 +26,6 @@ interface VerseModelManagerProps {
 export const VerseModelManager: React.FC<VerseModelManagerProps> = ({
     visible,
     onClose,
-    support,
     selectedId,
     downloaded,
     onSelect,
@@ -68,23 +66,20 @@ export const VerseModelManager: React.FC<VerseModelManagerProps> = ({
 
                     <ScrollView style={common.pickerList} showsVerticalScrollIndicator={false}>
                         {VERSE_MODELS.map(model => {
-                            const unsupportedReason = support ? getUnsupportedReason(model, support) : null;
-                            const supported = !unsupportedReason;
                             const isDownloaded = downloaded.has(model.id);
                             const isSelected = model.id === selectedId && isDownloaded;
                             const key = DOWNLOAD_KEYS.model(model.id);
                             const progress = downloads.progressOf(key);
                             const isDownloading = progress !== null;
                             const error = downloads.errorOf(key);
-                            const canSelect = supported && isDownloaded;
 
                             return (
                                 <TouchableOpacity
                                     key={model.id}
-                                    style={[common.pickerOption, isSelected && common.pickerOptionSelected, !supported && common.disabled]}
-                                    onPress={() => canSelect && onSelect(model.id)}
-                                    activeOpacity={canSelect ? 0.7 : 1}
-                                    disabled={!canSelect}
+                                    style={[common.pickerOption, isSelected && common.pickerOptionSelected]}
+                                    onPress={() => onSelect(model.id)}
+                                    activeOpacity={isDownloaded ? 0.7 : 1}
+                                    disabled={!isDownloaded}
                                 >
                                     <View style={[common.row, common.gapSm]}>
                                         <View style={[common.pickerRadio, isSelected && common.pickerRadioSelected]}>
@@ -113,10 +108,9 @@ export const VerseModelManager: React.FC<VerseModelManagerProps> = ({
                                                 />
                                             </>
                                         ) : isDownloaded ? (
-                                            // Deletable even when the device can no longer run it
                                             <>
                                                 <Text style={[common.smallText, common.flex1]}>
-                                                    {supported ? t('verseFinder.models.downloaded') : t(`verseFinder.models.unsupported.${unsupportedReason}`)}
+                                                    {t('verseFinder.models.downloaded')}
                                                 </Text>
                                                 <AppButton
                                                     icon={<Trash2 size={14} color={theme.error} />}
@@ -127,8 +121,6 @@ export const VerseModelManager: React.FC<VerseModelManagerProps> = ({
                                                     onPress={() => handleDelete(model)}
                                                 />
                                             </>
-                                        ) : !supported ? (
-                                            <Text style={common.smallText}>{t(`verseFinder.models.unsupported.${unsupportedReason}`)}</Text>
                                         ) : (
                                             <AppButton
                                                 icon={<Download size={14} color={theme.primary} />}

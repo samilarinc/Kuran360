@@ -78,7 +78,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
         {
             title: t('mainScreen.sections.quran'),
             items: [
-                // Speech recognition runs in the browser (WebGPU/WASM) or natively (modules/quran-speech) on Android and iOS
+                // Speech recognition runs in the browser (WASM) or natively (modules/quran-speech) on Android and iOS
                 ...(hasSpeech ? [{ ...tile('verse-finder'), featured: true }] : []),
                 // Topic search and verse finding by voice sit in Search; without speech it opens the classic search directly
                 tile('search'),

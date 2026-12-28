@@ -341,7 +341,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
     // While followed live, a hidden verse opens up word by word; a hint or "show" opens the rest
     const shownLiveWords = liveWords?.filter((word, i) => revealed || i < hintCount || word.status !== 'unread') ?? [];
 
-    const engineRows = getSpeechEngineRows(t, theme, support, activeModel, modelState);
+    const engineRows = getSpeechEngineRows(t, theme, activeModel, modelState);
 
     const liveHint = live.phase === 'downloading'
         ? t('verseFinder.modelDownload.progress', { percent: live.progress })
@@ -669,7 +669,6 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
             <VerseModelManager
                 visible={managerVisible}
                 onClose={() => setManagerVisible(false)}
-                support={support}
                 selectedId={recognizer.selectedId}
                 downloaded={recognizer.downloaded}
                 onSelect={recognizer.selectModel}

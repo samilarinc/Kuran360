@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { checkDeviceSupport, DeviceSupport, isModelSupported, speechModel } from '@/services/verseFinder';
+import { DeviceSupport, getDeviceSupport, speechModel } from '@/services/verseFinder';
 import {
     DEFAULT_MODEL_ID,
     downloadModel,
@@ -8,7 +8,6 @@ import {
     getSelectedModelId,
     getVerseModel,
     setSelectedModelId,
-    VERSE_MODELS,
     VerseModelId,
 } from '@/services/verseModels';
 import { DOWNLOAD_KEYS, useDownload, useDownloadFinished } from '@/services/downloads';
@@ -32,8 +31,8 @@ export const useSpeechModel = () => {
     const defaultModelDownload = useDownload(DOWNLOAD_KEYS.model(DEFAULT_MODEL_ID));
     const modelProgress = defaultModelDownload.progressOrNull;
 
-    // The model the mic uses: the selected one, if it's downloaded and runs on this device
-    const activeModel = selectedId && downloaded.has(selectedId) && (!support || isModelSupported(getVerseModel(selectedId), support))
+    // The model the mic uses: the selected one, if it's downloaded
+    const activeModel = selectedId && downloaded.has(selectedId)
         ? getVerseModel(selectedId)
         : null;
     const activeModelRef = useRef(activeModel);
@@ -45,16 +44,14 @@ export const useSpeechModel = () => {
 
     useEffect(() => {
         void (async () => {
-            const [deviceSupport, saved, available] = await Promise.all([
-                checkDeviceSupport(),
+            const [saved, available] = await Promise.all([
                 getSelectedModelId(),
                 getDownloadedModels(),
             ]);
-            setSupport(deviceSupport);
+            setSupport(getDeviceSupport());
             setDownloaded(available);
             // The saved model if it's still usable, otherwise the default
-            const usable = VERSE_MODELS.filter(m => available.has(m.id) && isModelSupported(m, deviceSupport));
-            setSelectedId(saved && usable.some(m => m.id === saved) ? saved : DEFAULT_MODEL_ID);
+            setSelectedId(saved && available.has(saved) ? saved : DEFAULT_MODEL_ID);
         })();
     }, []);
 

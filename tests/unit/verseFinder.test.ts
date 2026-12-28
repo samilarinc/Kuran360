@@ -1,4 +1,3 @@
-import type { DeviceSupport } from '@/services/verseFinder';
 import type { VerseModel } from '@/services/verseModels';
 
 let mockOS = 'android';
@@ -39,8 +38,7 @@ jest.mock('../../modules/quran-speech', () => ({
 }));
 
 const load = () => require('@/services/verseFinder') as typeof import('@/services/verseFinder');
-const model = (id: VerseModel['id'], requires?: VerseModel['requires']): VerseModel =>
-    ({ id, worker: requires ? 'whisper' : 'fastconformer', engine: 'wasm', requires, files: [], sizeMb: 1 });
+const model = (id: string) => ({ id, files: [], sizeMb: 1 }) as unknown as VerseModel;
 const FAST = model('fastconformer');
 
 beforeEach(() => {
@@ -51,26 +49,8 @@ beforeEach(() => {
     mockPicked = { canceled: true };
 });
 
-describe('which models a device can run', () => {
-    const support = (changes: Partial<DeviceSupport>): DeviceSupport => ({
-        isWeb: true, secureContext: true, webgpu: 'available', softwareGpu: false, shaderF16: true, microphone: true, worker: true, ...changes,
-    });
-
-    it.each([
-        ['nothing special needed', FAST, { webgpu: 'unsupported' }, null],
-        ['no WebGPU', model('whisper-webgpu', 'webgpu'), { webgpu: 'noAdapter' }, 'webgpu'],
-        ['WebGPU on the processor', model('whisper-webgpu', 'webgpu'), { softwareGpu: true }, 'software'],
-        ['no half precision', model('whisper-webgpu-fp16', 'shader-f16'), { shaderF16: false }, 'shader-f16'],
-        ['everything there', model('whisper-webgpu-fp16', 'shader-f16'), {}, null],
-    ] as const)('%s', (_name, asked, changes, reason) => {
-        const { getUnsupportedReason, isModelSupported } = load();
-        expect(getUnsupportedReason(asked, support(changes))).toBe(reason);
-        expect(isModelSupported(asked, support(changes))).toBe(reason === null);
-    });
-
-    it('counts on the native module on the phone', async () => {
-        expect(await load().checkDeviceSupport()).toMatchObject({ isWeb: false, webgpu: 'unsupported', microphone: true, worker: true });
-    });
+it('counts on the native module on the phone', () => {
+    expect(load().getDeviceSupport()).toEqual({ isWeb: false, secureContext: true, microphone: true, worker: true });
 });
 
 describe('the speech model on the phone', () => {
@@ -79,8 +59,8 @@ describe('the speech model on the phone', () => {
         await Promise.all([speechModel.load(FAST), speechModel.load(FAST)]);
         expect(mockSpeech.loadModel.mock.calls).toEqual([['dir/fastconformer']]);
         expect(speechModel).toMatchObject({ ready: true, modelId: 'fastconformer' });
-        await speechModel.load(model('whisper-cpu'));
-        expect(mockSpeech.loadModel).toHaveBeenLastCalledWith('dir/whisper-cpu');
+        await speechModel.load(model('other'));
+        expect(mockSpeech.loadModel).toHaveBeenLastCalledWith('dir/other');
     });
 
     it('can be loaded again after a failure', async () => {

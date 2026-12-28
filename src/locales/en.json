@@ -3161,7 +3161,7 @@
       "progress": "Downloading the speech model… {{percent}}%",
       "error": "Couldn't download the speech model: {{message}}"
     },
-    "insecureWarning": "This page was opened over an insecure connection (http). Browsers turn off the microphone and WebGPU there; open it over https.",
+    "insecureWarning": "This page was opened over an insecure connection (http). Browsers turn off the microphone there; open it over https.",
     "status": {
       "title": "Status",
       "checking": "Checking…",
@@ -3175,10 +3175,6 @@
         "ready": "Ready",
         "error": "Failed to load"
       },
-      "webgpu": "WebGPU",
-      "webgpuSoftware": "Software (SwiftShader), graphics card not used",
-      "webgpuNoAdapter": "In the browser, but GPU access is off",
-      "webgpuUnsupported": "Not supported",
       "microphone": "Microphone",
       "recording": "Last audio",
       "lastRun": "Last recognition time",
@@ -3198,26 +3194,9 @@
       "cancel": "Cancel",
       "downloadError": "Download failed: {{message}}",
       "note": "Models are downloaded once and kept on your device; recognition runs entirely on your device and no audio is sent anywhere.",
-      "unsupported": {
-        "webgpu": "This device has no WebGPU",
-        "shader-f16": "This device's GPU doesn't support fp16",
-        "software": "Graphics card unavailable (WebGPU is running in software)"
-      },
       "fastconformer": {
         "name": "FastConformer",
         "description": "Fast and light, runs on the CPU on any device. Recommended."
-      },
-      "whisper-webgpu": {
-        "name": "Whisper · WebGPU",
-        "description": "Tarteel's Quran model, runs on the graphics card."
-      },
-      "whisper-webgpu-fp16": {
-        "name": "Whisper · WebGPU (fp16)",
-        "description": "Smaller and faster; on some devices it may always return the same result (experimental)."
-      },
-      "whisper-cpu": {
-        "name": "Whisper · CPU",
-        "description": "For devices without WebGPU; the largest and slowest option."
       }
     },
     "errors": {
@@ -3226,16 +3205,6 @@
       "recognition": "Something went wrong during recognition: {{message}}",
       "fileTooLarge": "The file is too large (max {{size}} MB).",
       "fileUnreadable": "Couldn't read the file. This audio format may not be supported."
-    },
-    "gpuHelp": {
-      "show": "How to turn on GPU access?",
-      "hide": "Hide guide",
-      "intro": "Your browser isn't using your graphics card: WebGPU is either off or running in software on the CPU (SwiftShader). The settings below make Chrome render with the graphics card (hardware acceleration) instead of software:",
-      "step1": "1. Type the following into the address bar and set \"Unsafe WebGPU Support\" to Enabled:",
-      "step2": "2. Type the following and set \"Override software rendering list\" to Enabled:",
-      "step3": "3. Type the following and set \"Vulkan\" to Enabled. On Linux, Chrome reaches the graphics card through Vulkan; while it's off, WebGPU stays in software:",
-      "relaunch": "{{step}}. Restart Chrome with the \"Relaunch\" button at the bottom and come back to this page. If the WebGPU row in the status card shows your graphics card's name, the hardware is in use.",
-      "note": "These are experimental Chrome settings. Without them, Verse Shazam still works on the CPU (FastConformer)."
     },
     "pickFile": "Or choose an audio file",
     "fileTruncated": "Listened to the first {{seconds}} seconds of the file."

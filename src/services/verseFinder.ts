@@ -13,71 +13,30 @@ import { QuranSpeech, takeSamples } from '../../modules/quran-speech';
 
 export const SAMPLE_RATE = 16000;
 export const MAX_RECORDING_SECONDS = 15;
-/** Whisper takes 30 s at most; a file is read from its start. */
+/** A file is read from its start, up to this much */
 export const MAX_FILE_SECONDS = 30;
 export const MAX_FILE_MB = 50;
 
 const g = globalThis as any;
 
-export type WebGpuStatus = 'available' | 'noAdapter' | 'unsupported';
-
 export interface DeviceSupport {
     isWeb: boolean;
-    /** WebGPU and the microphone are only exposed on HTTPS (or localhost) pages. */
+    /** The microphone is only exposed on HTTPS (or localhost) pages. */
     secureContext: boolean;
-    webgpu: WebGpuStatus;
-    gpuName?: string;
-    /** The adapter is a CPU emulation (e.g. SwiftShader), not the device's graphics card. */
-    softwareGpu: boolean;
-    shaderF16: boolean;
     microphone: boolean;
     /** A speech model can run: a web worker, or the native module on Android. */
     worker: boolean;
 }
 
-export const checkDeviceSupport = async (): Promise<DeviceSupport> => {
+export const getDeviceSupport = (): DeviceSupport => {
     const isWeb = Platform.OS === 'web';
-    const nav = g.navigator;
-    const support: DeviceSupport = {
+    return {
         isWeb,
         secureContext: !isWeb || g.isSecureContext !== false,
-        webgpu: 'unsupported',
-        softwareGpu: false,
-        shaderF16: false,
-        microphone: isWeb ? !!nav?.mediaDevices?.getUserMedia && typeof g.MediaRecorder !== 'undefined' : !!QuranSpeech,
+        microphone: isWeb ? !!g.navigator?.mediaDevices?.getUserMedia && typeof g.MediaRecorder !== 'undefined' : !!QuranSpeech,
         worker: isWeb ? typeof g.Worker !== 'undefined' : !!QuranSpeech,
     };
-    if (!isWeb || !nav?.gpu) return support;
-    try {
-        const adapter = await nav.gpu.requestAdapter();
-        if (!adapter) {
-            support.webgpu = 'noAdapter';
-            return support;
-        }
-        support.webgpu = 'available';
-        support.shaderF16 = adapter.features.has('shader-f16');
-        const info = adapter.info;
-        const name = [info?.vendor, info?.architecture || info?.description].filter(Boolean).join(' ');
-        if (name) support.gpuName = name;
-        support.softwareGpu = !!(info?.isFallbackAdapter ?? adapter.isFallbackAdapter) || /swiftshader/i.test(name);
-    } catch {
-        support.webgpu = 'noAdapter';
-    }
-    return support;
 };
-
-/** Why a model can't run on this device, or null if it can. */
-export const getUnsupportedReason = (model: VerseModel, support: DeviceSupport): 'webgpu' | 'shader-f16' | 'software' | null => {
-    if (!model.requires) return null;
-    if (support.webgpu !== 'available') return 'webgpu';
-    // SwiftShader runs WebGPU on the CPU, slower than the WASM models
-    if (support.softwareGpu) return 'software';
-    if (model.requires === 'shader-f16' && !support.shaderF16) return 'shader-f16';
-    return null;
-};
-
-export const isModelSupported = (model: VerseModel, support: DeviceSupport): boolean =>
-    getUnsupportedReason(model, support) === null;
 
 type Pending = { resolve: (value: any) => void; reject: (error: Error) => void };
 
@@ -124,7 +83,7 @@ class WorkerSpeechModel implements SpeechModel {
 
         // Not under /verse-finder/: a folder named like the page route makes the server answer
         // the page URL with that folder (403) instead of the app
-        const worker = new g.Worker(`/workers/${model.worker}-worker.js`, { type: 'module' });
+        const worker = new g.Worker('/workers/fastconformer-worker.js', { type: 'module' });
         this.worker = worker;
         this.loadPromise = new Promise<void>((resolve, reject) => {
             const fail = (error: Error) => {
@@ -146,7 +105,7 @@ class WorkerSpeechModel implements SpeechModel {
                     fail(new Error(data.message));
                 }
             };
-            worker.postMessage({ type: 'load', engine: model.engine });
+            worker.postMessage({ type: 'load' });
         });
         return this.loadPromise;
     }

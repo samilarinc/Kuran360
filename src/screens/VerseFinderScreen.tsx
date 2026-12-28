@@ -45,14 +45,6 @@ interface VerseFinderScreenProps {
 
 type Phase = 'idle' | 'recording' | 'recognizing' | 'done';
 
-// Chrome flags that make WebGPU use the graphics card where it's off or falls back to SwiftShader
-// (typically Linux: Dawn reaches the GPU driver only through Vulkan)
-const GPU_FLAGS = [
-    'chrome://flags/#enable-unsafe-webgpu',
-    'chrome://flags/#ignore-gpu-blocklist',
-    'chrome://flags/#enable-vulkan',
-];
-
 interface ResultItem extends VerseMatch {
     /** Each verse of the match with its words, flagged when they were heard. */
     verses: { number: number; words: { text: string; matched: boolean }[] }[];
@@ -78,7 +70,6 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
     const [results, setResults] = useScreenState<ResultItem[]>('results', []);
     const [lastAudio, setLastAudio] = useScreenState<Float32Array | null>('lastAudio', null);
     const [playing, setPlaying] = useState(false);
-    const [gpuHelpVisible, setGpuHelpVisible] = useState(false);
     const [fileTruncated, setFileTruncated] = useScreenState('fileTruncated', false);
     // Engine status, model choice and recording tools stay behind the info button
     const [detailsVisible, setDetailsVisible] = useState(false);
@@ -268,7 +259,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
     const peakPercent = lastAudio ? Math.round(getPeakLevel(lastAudio) * 100) : 0;
 
     const statusRows = [
-        ...getSpeechEngineRows(t, theme, support, activeModel, modelState),
+        ...getSpeechEngineRows(t, theme, activeModel, modelState),
         {
             label: t('verseFinder.status.microphone'),
             color: !support ? muted : support.microphone ? ok : bad,
@@ -321,26 +312,6 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                     <View style={common.sectionCard}>
                         <Text style={[common.sectionLabel, common.mbSm]}>{t('verseFinder.status.title')}</Text>
                         <SpeechStatusRows rows={statusRows} />
-                        {(support?.webgpu === 'noAdapter' || support?.softwareGpu) && (
-                            <>
-                                <TouchableOpacity onPress={() => setGpuHelpVisible(v => !v)} style={common.mtSm}>
-                                    <Text style={common.textAccent}>{t(gpuHelpVisible ? 'verseFinder.gpuHelp.hide' : 'verseFinder.gpuHelp.show')}</Text>
-                                </TouchableOpacity>
-                                {gpuHelpVisible && (
-                                    <View style={styles.helpBox}>
-                                        <Text style={common.text}>{t('verseFinder.gpuHelp.intro')}</Text>
-                                        {GPU_FLAGS.map((flag, i) => (
-                                            <View key={flag} style={common.mtSm}>
-                                                <Text style={common.text}>{t(`verseFinder.gpuHelp.step${i + 1}`)}</Text>
-                                                <Text style={styles.flagText} selectable>{flag}</Text>
-                                            </View>
-                                        ))}
-                                        <Text style={[common.text, common.mtSm]}>{t('verseFinder.gpuHelp.relaunch', { step: GPU_FLAGS.length + 1 })}</Text>
-                                        <Text style={[common.smallText, common.mtSm]}>{t('verseFinder.gpuHelp.note')}</Text>
-                                    </View>
-                                )}
-                            </>
-                        )}
                         {modelState.status === 'error' && <Text style={[common.smallText, common.mtSm]}>{modelState.message}</Text>}
                         <View style={[styles.buttonRow, common.mtMd]}>
                             <AppButton
@@ -459,7 +430,6 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
             <VerseModelManager
                 visible={managerVisible}
                 onClose={() => setManagerVisible(false)}
-                support={support}
                 selectedId={selectedId}
                 downloaded={downloaded}
                 onSelect={handleSelectModel}

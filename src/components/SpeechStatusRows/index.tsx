@@ -1,10 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, Platform } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { TFunction } from 'i18next';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { SPACING, Theme } from '@/theme';
 import type { CommonStyles } from '@/contexts/ThemeContext';
-import type { DeviceSupport } from '@/services/verseFinder';
 import type { VerseModel } from '@/services/verseModels';
 import type { ModelState } from '@/hooks/useSpeechModel';
 
@@ -14,11 +13,10 @@ export interface StatusRow {
     value: string;
 }
 
-/** The "speech model" and (on the web) "WebGPU" rows shared by the screens that recognize speech. */
+/** The "speech model" row shared by the screens that recognize speech. */
 export const getSpeechEngineRows = (
     t: TFunction,
     theme: Theme,
-    support: DeviceSupport | null,
     activeModel: VerseModel | null,
     modelState: ModelState,
 ): StatusRow[] => {
@@ -34,21 +32,7 @@ export const getSpeechEngineRows = (
             value: `${t(`verseFinder.models.${activeModel.id}.name`)} · ${t(`verseFinder.status.modelStates.${modelState.status}`)}`,
         };
 
-    const webgpuRow = !support
-        ? { color: muted, value: t('verseFinder.status.checking') }
-        : support.webgpu === 'available'
-            ? support.softwareGpu
-                ? { color: warn, value: t('verseFinder.status.webgpuSoftware') }
-                : { color: ok, value: support.gpuName ? `${t('verseFinder.status.yes')} · ${support.gpuName}` : t('verseFinder.status.yes') }
-            : support.webgpu === 'noAdapter'
-                ? { color: warn, value: t('verseFinder.status.webgpuNoAdapter') }
-                : { color: warn, value: t('verseFinder.status.webgpuUnsupported') };
-
-    return [
-        { label: t('verseFinder.status.model'), ...modelRow },
-        // The Android app runs its model on the CPU
-        ...(Platform.OS === 'web' ? [{ label: t('verseFinder.status.webgpu'), ...webgpuRow }] : []),
-    ];
+    return [{ label: t('verseFinder.status.model'), ...modelRow }];
 };
 
 export const SpeechStatusRows: React.FC<{ rows: StatusRow[] }> = ({ rows }) => {

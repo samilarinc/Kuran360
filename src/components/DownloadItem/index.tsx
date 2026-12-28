@@ -13,8 +13,6 @@ interface DownloadItemProps {
     /** Size of the download, shown before the button */
     sizeMb?: number;
     downloaded: boolean;
-    /** Why it can't be downloaded here (e.g. no WebGPU); a downloaded item can still be deleted */
-    unavailableReason?: string | null;
     /** A line under the name when there's something to say, e.g. "Up to date, version 3.3" */
     status?: string;
     /** 0–100 while downloading */
@@ -40,7 +38,6 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
     description,
     sizeMb,
     downloaded,
-    unavailableReason,
     status,
     progress,
     error,
@@ -56,10 +53,8 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
     const styles = useThemedStyles(createStyles);
     const downloading = progress !== null && progress !== undefined;
 
-    // Downloaded or not shows in the button; only something more needs a line (up to date, unsupported)
-    const statusText = downloaded ? status ?? unavailableReason : unavailableReason ?? status;
     // The size sits by the button: what downloading takes or deleting frees
-    const showSize = !downloading && sizeMb !== undefined && (downloaded || !unavailableReason);
+    const showSize = !downloading && sizeMb !== undefined;
 
     let action: React.ReactNode = null;
     if (downloading) {
@@ -70,7 +65,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
         ) : onDelete ? (
             <RowIconButton icon={Trash2} color={theme.error} onPress={onDelete} disabled={busy} accessibilityLabel={t('dataManagement.delete')} />
         ) : null;
-    } else if (!unavailableReason) {
+    } else {
         action = <RowIconButton icon={Download} onPress={onDownload} disabled={busy} accessibilityLabel={t('dataManagement.download')} />;
     }
 
@@ -85,7 +80,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
                         <Text style={styles.percent}>%{progress}</Text>
                     </View>
                 ) : (
-                    !!statusText && <Text style={styles.meta}>{statusText}</Text>
+                    !!status && <Text style={styles.meta}>{status}</Text>
                 )}
                 {!!error && <Text style={[styles.meta, styles.error]}>{t('dataManagement.error', { message: error })}</Text>}
             </View>
