@@ -14,9 +14,13 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.location.GnssMeasurementsEvent
+import android.location.GnssNavigationMessage
+import android.location.GnssStatus
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.location.OnNmeaMessageListener
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -52,8 +56,17 @@ private const val FLUSH_EVERY_MS = 10_000L
 /**
  * Writes one gzipped text file per walk. The first line is JSON about the phone; every other one is
  * `type,milliseconds since boot,values`:
- * a accelerometer, g gyroscope, m magnetometer, p barometer, l location (provider, lat, lon, accuracy, altitude,
- * speed, bearing), k mark (its number).
+ * a accelerometer, g gyroscope, m magnetometer, p barometer, k mark (its number),
+ * l location (provider, lat, lon, accuracy, altitude, speed, bearing; since format 2 also UTC ms, vertical, speed and
+ *   bearing accuracy, altitude above sea level and its accuracy, mock, and the provider's extras as key=value;...),
+ * n NMEA sentence as the receiver sent it, commas included (GGA: satellites used, HDOP; GSA: PDOP, HDOP, VDOP),
+ * s one satellite in view (constellation, id, C/N0, elevation, azimuth, used in the fix, ephemeris, almanac, carrier
+ *   Hz, baseband C/N0), a group per second with the same time,
+ * f receiver event (started, stopped, first fix with its ms),
+ * c receiver clock and r raw measurement of one satellite, in the order writeClock and writeMeasurements list them,
+ * b the receiver's gain (constellation, carrier Hz, dB), Android 13+,
+ * v navigation message (satellite, type, message, submessage, status, data in hex).
+ * A value the phone doesn't give is left empty.
  */
 class WalkRecorderService : Service(), LocationListener, SensorEventListener {
   private var thread: HandlerThread? = null
@@ -61,6 +74,10 @@ class WalkRecorderService : Service(), LocationListener, SensorEventListener {
   private var wakeLock: PowerManager.WakeLock? = null
   private var writer: BufferedWriter? = null
   private var partFile: File? = null
+  private var gnssStatus: GnssStatus.Callback? = null
+  private var gnssMeasurements: GnssMeasurementsEvent.Callback? = null
+  private var gnssNavigation: GnssNavigationMessage.Callback? = null
+  private var nmea: OnNmeaMessageListener? = null
   private var title = ""
   private var markLabel = ""
 
@@ -102,10 +119,15 @@ class WalkRecorderService : Service(), LocationListener, SensorEventListener {
       Sensor.TYPE_MAGNETIC_FIELD to 100_000,
       Sensor.TYPE_PRESSURE to 200_000,
     ).mapNotNull { (type, delay) -> sensors.getDefaultSensor(type)?.to(delay) }
+    val locations = getSystemService(LocationManager::class.java)
     output.write(JSONObject()
-      .put("format", 1).put("kind", walk).put("model", "${Build.MANUFACTURER} ${Build.MODEL}").put("sdk", Build.VERSION.SDK_INT)
+      .put("format", 2).put("kind", walk).put("model", "${Build.MANUFACTURER} ${Build.MODEL}").put("sdk", Build.VERSION.SDK_INT)
       .put("startedAt", System.currentTimeMillis()).put("sinceBoot", SystemClock.elapsedRealtime())
-      .put("sensors", used.joinToString { it.first.name }).toString())
+      .put("sensors", used.joinToString { it.first.name })
+      .apply {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) put("gnss", locations.gnssHardwareModelName).put("gnssYear", locations.gnssYearOfHardware)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) put("gnssCapabilities", locations.gnssCapabilities.toString())
+      }.toString())
     output.newLine()
 
     val worker = HandlerThread("walk-recorder").apply { start() }
@@ -114,12 +136,13 @@ class WalkRecorderService : Service(), LocationListener, SensorEventListener {
     this.handler = handler
     for ((sensor, delay) in used) sensors.registerListener(this, sensor, delay, handler)
 
-    val locations = getSystemService(LocationManager::class.java)
     val wanted = mutableListOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) wanted.add(LocationManager.FUSED_PROVIDER)
     for (provider in wanted.filter { it in locations.allProviders }) {
       locations.requestLocationUpdates(provider, 1000L, 0f, this, worker.looper)
     }
+
+    listenToSatellites(locations, handler)
 
     wakeLock = getSystemService(PowerManager::class.java)
       .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "kuran360:walk-recorder")
@@ -165,8 +188,98 @@ class WalkRecorderService : Service(), LocationListener, SensorEventListener {
     line(type, event.timestamp / 1_000_000, if (type == 'p') "${v[0]}" else "${v[0]},${v[1]},${v[2]}")
   }
 
-  override fun onLocationChanged(location: Location) = line('l', location.elapsedRealtimeNanos / 1_000_000,
-    "${location.provider},${location.latitude},${location.longitude},${location.accuracy},${location.altitude},${location.speed},${location.bearing}")
+  override fun onLocationChanged(location: Location) {
+    val precise = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+    val seaLevel = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+    @Suppress("DEPRECATION")
+    val extras = location.extras?.let { all -> all.keySet().joinToString(";") { "$it=${all.get(it)}" } }.orEmpty()
+    line('l', location.elapsedRealtimeNanos / 1_000_000, values(
+      location.provider, location.latitude, location.longitude, location.accuracy, location.altitude, location.speed, location.bearing,
+      location.time,
+      if (precise && location.hasVerticalAccuracy()) location.verticalAccuracyMeters else null,
+      if (precise && location.hasSpeedAccuracy()) location.speedAccuracyMetersPerSecond else null,
+      if (precise && location.hasBearingAccuracy()) location.bearingAccuracyDegrees else null,
+      if (seaLevel && location.hasMslAltitude()) location.mslAltitudeMeters else null,
+      if (seaLevel && location.hasMslAltitudeAccuracy()) location.mslAltitudeAccuracyMeters else null,
+      @Suppress("DEPRECATION") flag(location.isFromMockProvider),
+      extras.replace(',', ' ').replace('\n', ' '),
+    ))
+  }
+
+  private fun values(vararg all: Any?) = all.joinToString(",") { it?.toString().orEmpty() }
+
+  private fun flag(on: Boolean) = if (on) 1 else 0
+
+  /** Each on its own: a receiver that lacks one still gives the others. */
+  @SuppressLint("MissingPermission")
+  private fun listenToSatellites(locations: LocationManager, handler: Handler) {
+    fun listen(what: String, register: () -> Boolean) {
+      val works = try { register() } catch (e: Exception) { Log.w(TAG, "No $what", e); false }
+      line('f', SystemClock.elapsedRealtime(), "$what,${flag(works)}")
+    }
+    val status = object : GnssStatus.Callback() {
+      override fun onStarted() = line('f', SystemClock.elapsedRealtime(), "started")
+      override fun onStopped() = line('f', SystemClock.elapsedRealtime(), "stopped")
+      override fun onFirstFix(ttffMillis: Int) = line('f', SystemClock.elapsedRealtime(), "firstFix,$ttffMillis")
+      override fun onSatelliteStatusChanged(status: GnssStatus) = writeSatellites(status)
+    }
+    val measurements = object : GnssMeasurementsEvent.Callback() {
+      override fun onGnssMeasurementsReceived(event: GnssMeasurementsEvent) = writeMeasurements(event)
+    }
+    val navigation = object : GnssNavigationMessage.Callback() {
+      override fun onGnssNavigationMessageReceived(event: GnssNavigationMessage) = line('v', SystemClock.elapsedRealtime(),
+        values(event.svid, event.type, event.messageId, event.submessageId, event.status, event.data.joinToString("") { "%02x".format(it) }))
+    }
+    val sentences = OnNmeaMessageListener { message, _ -> line('n', SystemClock.elapsedRealtime(), message.trim()) }
+    gnssStatus = status
+    gnssMeasurements = measurements
+    gnssNavigation = navigation
+    nmea = sentences
+    listen("status") { locations.registerGnssStatusCallback(status, handler) }
+    listen("nmea") { locations.addNmeaListener(sentences, handler) }
+    listen("measurements") { locations.registerGnssMeasurementsCallback(measurements, handler) }
+    listen("navigation") { locations.registerGnssNavigationMessageCallback(navigation, handler) }
+  }
+
+  private fun writeSatellites(status: GnssStatus) {
+    val time = SystemClock.elapsedRealtime()
+    for (i in 0 until status.satelliteCount) {
+      line('s', time, values(
+        status.getConstellationType(i), status.getSvid(i), status.getCn0DbHz(i), status.getElevationDegrees(i), status.getAzimuthDegrees(i),
+        flag(status.usedInFix(i)), flag(status.hasEphemerisData(i)), flag(status.hasAlmanacData(i)),
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && status.hasCarrierFrequencyHz(i)) status.getCarrierFrequencyHz(i) else null,
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && status.hasBasebandCn0DbHz(i)) status.getBasebandCn0DbHz(i) else null,
+      ))
+    }
+  }
+
+  private fun writeMeasurements(event: GnssMeasurementsEvent) {
+    val time = SystemClock.elapsedRealtime()
+    val clock = event.clock
+    line('c', time, values(
+      clock.timeNanos, if (clock.hasFullBiasNanos()) clock.fullBiasNanos else null, if (clock.hasBiasNanos()) clock.biasNanos else null,
+      if (clock.hasBiasUncertaintyNanos()) clock.biasUncertaintyNanos else null,
+      if (clock.hasDriftNanosPerSecond()) clock.driftNanosPerSecond else null,
+      if (clock.hasDriftUncertaintyNanosPerSecond()) clock.driftUncertaintyNanosPerSecond else null,
+      if (clock.hasTimeUncertaintyNanos()) clock.timeUncertaintyNanos else null,
+      if (clock.hasLeapSecond()) clock.leapSecond else null, clock.hardwareClockDiscontinuityCount,
+    ))
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      for (gain in event.gnssAutomaticGainControls) line('b', time, values(gain.constellationType, gain.carrierFrequencyHz, gain.levelDb))
+    }
+    for (m in event.measurements) {
+      @Suppress("DEPRECATION")
+      line('r', time, values(
+        m.constellationType, m.svid, m.state, m.receivedSvTimeNanos, m.receivedSvTimeUncertaintyNanos, m.timeOffsetNanos, m.cn0DbHz,
+        m.pseudorangeRateMetersPerSecond, m.pseudorangeRateUncertaintyMetersPerSecond,
+        m.accumulatedDeltaRangeState, m.accumulatedDeltaRangeMeters, m.accumulatedDeltaRangeUncertaintyMeters,
+        if (m.hasCarrierFrequencyHz()) m.carrierFrequencyHz else null, m.multipathIndicator, if (m.hasSnrInDb()) m.snrInDb else null,
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && m.hasAutomaticGainControlLevelDb()) m.automaticGainControlLevelDb else null,
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && m.hasCodeType()) m.codeType else null,
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && m.hasBasebandCn0DbHz()) m.basebandCn0DbHz else null,
+      ))
+    }
+  }
 
   override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
@@ -189,7 +302,13 @@ class WalkRecorderService : Service(), LocationListener, SensorEventListener {
   }
 
   override fun onDestroy() {
-    getSystemService(LocationManager::class.java).removeUpdates(this)
+    getSystemService(LocationManager::class.java).let { locations ->
+      locations.removeUpdates(this)
+      gnssStatus?.let(locations::unregisterGnssStatusCallback)
+      gnssMeasurements?.let(locations::unregisterGnssMeasurementsCallback)
+      gnssNavigation?.let(locations::unregisterGnssNavigationMessageCallback)
+      nmea?.let(locations::removeNmeaListener)
+    }
     getSystemService(SensorManager::class.java).unregisterListener(this)
     handler?.removeCallbacksAndMessages(null)
     val worker = thread
