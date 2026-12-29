@@ -1610,7 +1610,7 @@
     "surahResults_other": "{{surahName}}, {{count}} sonuç",
     "searchAllTranslations": "Bütün Meallerde Ara",
     "resultsMinChars": "Aramak için en az 2 karakter girin",
-    "showMore": "{{count}} sonuç daha göster",
+    "showMore": "{{count}} Sonuç Daha Göster",
     "resultVerse": "{{surahName}} - Ayet {{verseNumber}}",
     "matchField": {
       "arabic": "Arapça",

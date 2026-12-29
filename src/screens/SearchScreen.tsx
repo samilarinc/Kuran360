@@ -1,16 +1,16 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useIsRestoredScreen, useScreenScroll, useScreenState } from '@/hooks/useScreenState';
-import { Alert, Platform, StyleSheet, Text, TextStyle, TouchableOpacity } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
+import { Alert, StyleSheet, Text } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
-import { useTheme, Theme, useThemedStyles } from '@/contexts/ThemeContext';
+import { useTheme } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
 import { DownloadRequired } from '@/components/DownloadRequired';
-import { SearchInput } from '@/components/SearchInput';
+import { WordSearchInput } from '@/components/WordSearchInput';
+import { OtherSearchRow } from '@/components/OtherSearchRow';
 import { SearchFilters, SearchScope } from '@/components/SearchFilters';
 import { SearchHistoryList } from '@/components/SearchHistoryList';
 import { SurahEdge } from '@/components/SurahEdge';
@@ -19,10 +19,9 @@ import { SearchResult } from '@/components/SearchResultItem';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { quranData, loadSurah } from '@/data/quranData';
 import { HAS_SPEECH } from '@/data/menuTools';
-import { TRANSLATION_FONT_FAMILY } from '@/constants/fonts';
-import { isCapturingNavigation, screenLinkProps } from '@/navigation/webLinks';
+import { isCapturingNavigation } from '@/navigation/webLinks';
 import { useDownloadData } from '@/hooks/useDownloadData';
-import { SPACING, TOUCH } from '@/theme';
+import { SPACING } from '@/theme';
 import { findMatchRange, prepareQuery } from '@/utils/verseSearch';
 
 interface SearchScreenProps {
@@ -39,9 +38,8 @@ const PROGRESS_MS = 120;
 
 export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAvailable }) => {
     const { settings, availableTranslations } = useSettings();
-    const { theme, common } = useTheme();
+    const { common } = useTheme();
     const { t } = useTranslation();
-    const styles = useThemedStyles(createStyles);
     const navHelpers = useNavigationHelpers();
 
     const [searchQuery, setSearchQuery] = useScreenState('searchQuery', '');
@@ -317,18 +315,11 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
                 nestedScrollEnabled
                 showsVerticalScrollIndicator={false}
             >
-                <SearchInput
-                    icon
-                    iconColor={theme.accent}
-                    style={styles.searchContainer}
-                    inputStyle={[styles.searchInput, noOutline]}
+                <WordSearchInput
                     value={searchQuery}
                     onChangeText={setSearchQuery}
-                    onClear={() => setSearchQuery('')}
                     onSubmit={() => { void saveSearchToHistory(searchQuery); }}
                     placeholder={t('searchScreen.placeholder')}
-                    returnKeyType="search"
-                    autoFocus={true}
                 />
 
                 {hasQuery ? (
@@ -362,19 +353,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
                     />
                 )}
 
-                {otherSearches.map(({ title, onPress, link }) => (
-                    <TouchableOpacity
-                        key={title}
-                        style={styles.otherSearch}
-                        onPress={onPress}
-                        activeOpacity={0.6}
-                        accessibilityRole={link ? 'link' : 'button'}
-                        {...(link && screenLinkProps)}
-                    >
-                        <Text style={[common.text, common.flex1]}>{title}</Text>
-                        <ChevronRight size={16} color={theme.accent} />
-                    </TouchableOpacity>
-                ))}
+                {otherSearches.map(search => <OtherSearchRow key={search.title} {...search} />)}
 
                 {hasQuery && (
                     <VerseHits
@@ -390,10 +369,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
     );
 };
 
-// The gilded rule under the word stands in for the browser's focus ring
-const noOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : undefined;
-
-const createStyles = (theme: Theme) => StyleSheet.create({
+const styles = StyleSheet.create({
     // The same column as the hadith pages, so wide screens don't stretch the lines
     content: {
         width: '100%',
@@ -403,25 +379,5 @@ const createStyles = (theme: Theme) => StyleSheet.create({
         paddingTop: SPACING.sm,
         paddingBottom: SPACING.xl * 3,
     },
-    searchContainer: {
-        backgroundColor: 'transparent',
-        borderWidth: 0,
-        borderBottomWidth: 2,
-        borderColor: theme.accent,
-        borderRadius: 0,
-        paddingHorizontal: 0,
-    },
-    searchInput: {
-        height: 56,
-        fontFamily: TRANSLATION_FONT_FAMILY,
-        fontSize: 20,
-    },
     minChars: { marginTop: SPACING.sm },
-    otherSearch: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        minHeight: TOUCH.min,
-        borderBottomWidth: 1,
-        borderBottomColor: theme.border,
-    },
 });

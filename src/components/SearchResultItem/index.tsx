@@ -3,7 +3,6 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Type, PenLine, BookOpen } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
-import { Badge } from '@/components/Badge';
 import { ArabicText } from '@/components/ArabicText';
 import { getSurahName } from '@/utils/surahName';
 import { getSpacedArabicText, getWordSegments } from '@/utils/arabicText';
@@ -19,8 +18,8 @@ export interface SearchResult {
     matchedField: 'arabic' | 'translation' | 'transliteration';
     matchedRange?: { start: number; end: number };
     translationName?: string;
-    /** Optional tag next to the verse reference, e.g. how strong a topic match is. */
-    badge?: { label: string; color: string };
+    /** How strong a topic match is, beside the surah's name in a ranked list (VerseHits) */
+    strength?: { label: string; color: string };
     /** Show the verse's Arabic text with the words of this root highlighted. */
     highlightRoot?: string;
 }
@@ -61,7 +60,6 @@ export const SearchResultItem: React.FC<SearchResultItemProps> = ({ result, vers
                     <Text style={styles.resultSurahInfo}>
                         {t('searchScreen.resultVerse', { surahName: getSurahName(t, result.surah), verseNumber: formatVerseNumber(result.verse.number, verseNumberStyle) })}
                     </Text>
-                    {result.badge && <Badge label={result.badge.label} color={result.badge.color} variant="tint" size="small" />}
                 </View>
             </View>
 

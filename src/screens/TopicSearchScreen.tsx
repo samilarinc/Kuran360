@@ -5,14 +5,15 @@ import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
-import { useTheme, Theme, useThemedStyles } from '@/contexts/ThemeContext';
+import { useTheme, Theme } from '@/contexts/ThemeContext';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { AppHeader } from '@/components/AppHeader';
 import { DownloadRequired } from '@/components/DownloadRequired';
 import { LoadingView } from '@/components/LoadingView';
 import { ErrorView } from '@/components/ErrorView';
-import { SearchInput } from '@/components/SearchInput';
-import { SearchResultsList } from '@/components/SearchResultsList';
+import { OtherSearchRow } from '@/components/OtherSearchRow';
+import { VerseHits } from '@/components/VerseHits';
+import { WordSearchInput } from '@/components/WordSearchInput';
 import { SearchResult } from '@/components/SearchResultItem';
 import { loadSurah } from '@/data/quranData';
 import { useDownloadData } from '@/hooks/useDownloadData';
@@ -48,8 +49,12 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
     const { settings } = useSettings();
     const { theme, common } = useTheme();
     const { t } = useTranslation();
-    const styles = useThemedStyles(createStyles);
     const { goToSurahVerse } = useNavigationHelpers();
+    const goToVerse = useRef(goToSurahVerse);
+    goToVerse.current = goToSurahVerse;
+    const openResult = useCallback((result: SearchResult) => {
+        void goToVerse.current(result.surah.number, result.verse.number - 1);
+    }, []);
     const download = useDownloadData({ isDataAvailable });
 
     const [modelState, setModelState] = useState<ModelState>(() =>
@@ -135,7 +140,7 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
                         matchedText: verse.allTranslations?.[translationName] ?? verse.translation,
                         matchedField: 'translation',
                         translationName,
-                        badge: { label: t(`topicSearch.level.${hit.level}`), color: levelColor(hit.level, theme) },
+                        strength: { label: t(`topicSearch.level.${hit.level}`), color: levelColor(hit.level, theme) },
                     });
                 }
                 if (searchId !== latestSearch.current) return;
@@ -226,37 +231,31 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
             {header}
             <ScrollView
                 {...scroll}
-                style={common.contentLarge}
-                contentContainerStyle={common.listContent}
+                style={common.flex1}
+                contentContainerStyle={styles.content}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
             >
-                <SearchInput
-                    style={styles.searchContainer}
-                    inputStyle={styles.searchInput}
+                <WordSearchInput
                     value={query}
                     onChangeText={setQuery}
                     placeholder={t('topicSearch.placeholder')}
-                    placeholderColor={theme.secondary}
-                    returnKeyType="search"
-                    autoFocus={true}
                     loading={searching}
                 />
 
-                {!hasQuery && <Text style={[common.footerText, { color: theme.secondary }]}>{t('topicSearch.hint')}</Text>}
-                {searchError && <Text style={[common.footerText, { color: theme.error }]}>{t('topicSearch.searchError', { message: searchError })}</Text>}
+                {!hasQuery && <Text style={[common.smallText, styles.note]}>{t('topicSearch.hint')}</Text>}
+                {searchError && <Text style={[common.smallText, styles.note, { color: theme.error }]}>{t('topicSearch.searchError', { message: searchError })}</Text>}
                 {hasQuery && !searching && !searchError && results.length === 0 && (
-                    <Text style={[common.footerText, { color: theme.secondary }]}>{t('topicSearch.noResults')}</Text>
+                    <>
+                        <Text style={[common.smallText, styles.note]}>{t('topicSearch.noResults')}</Text>
+                        <OtherSearchRow title={t('searchMenu.classicTitle')} onPress={() => navigation.navigate('Search')} link />
+                    </>
                 )}
                 {hasQuery && results.length > 0 && (
                     <>
-                        <Text style={[common.footerText, styles.disclaimer, { color: theme.secondary }]}>{t('topicSearch.disclaimer')}</Text>
-                        <SearchResultsList
-                            query={query}
-                            results={results}
-                            verseNumberStyle={settings.verseNumberStyle}
-                            onResultPress={result => goToSurahVerse(result.surah.number, result.verse.number - 1)}
-                        />
+                        <Text style={[common.textStrong, styles.note]}>{t('searchScreen.resultsCount', { count: results.length })}</Text>
+                        <Text style={common.smallText}>{t('topicSearch.disclaimer')}</Text>
+                        <VerseHits results={results} searchKey={query} verseNumberStyle={settings.verseNumberStyle} onPress={openResult} />
                     </>
                 )}
             </ScrollView>
@@ -264,23 +263,15 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
     );
 };
 
-const createStyles = (theme: Theme) =>
-    StyleSheet.create({
-        searchContainer: {
-            backgroundColor: 'transparent',
-            borderWidth: 0,
-            paddingHorizontal: 0,
-            marginBottom: SPACING.lg,
-        },
-        searchInput: {
-            height: 50,
-            backgroundColor: theme.cardBackground,
-            borderRadius: 25,
-            paddingHorizontal: SPACING.lg,
-            borderWidth: 2,
-            borderColor: theme.border,
-        },
-        disclaimer: {
-            marginBottom: SPACING.md,
-        },
-    });
+const styles = StyleSheet.create({
+    // The same column as the word search
+    content: {
+        width: '100%',
+        maxWidth: 720,
+        alignSelf: 'center',
+        paddingHorizontal: SPACING.md,
+        paddingTop: SPACING.sm,
+        paddingBottom: SPACING.xl * 3,
+    },
+    note: { marginTop: SPACING.sm },
+});
