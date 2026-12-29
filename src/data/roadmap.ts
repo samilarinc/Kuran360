@@ -101,8 +101,8 @@ export const PLANS: RoadmapPlan[] = [
         area: 'dua',
         title: { tr: 'Tavaf ve Sa\'y Sayacı', en: 'Tawaf and sa\'y counter' },
         detail: {
-            tr: 'Telefonun cebindeyken şavtları kendiliğinden sayan sayaç deneniyor.',
-            en: 'A counter that counts the rounds by itself with the phone in your pocket is being tested.',
+            tr: 'Telefona bakmadan şavtları kendiliğinden sayan sayaç deneniyor.',
+            en: 'A counter that counts the rounds by itself, without looking at the phone, is being tested.',
         },
     },
     {

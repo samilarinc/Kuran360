@@ -1,4 +1,4 @@
-• Tavaf ve sa'y sayacı: şavtları cebinde, ekran kapalıyken de sayar
+• Tavaf ve sa'y sayacı: şavtları ekran kapalıyken de kendiliğinden sayar
 • İhram modu: sıradaki adım ve yasaklar kilit ekranında
 • Adım Adım Umre: dualar, Hanefî ve Şâfiî farklarıyla
 • Umre hazırlık listesi ve ucuz uçuş günleri
