@@ -28,6 +28,8 @@ const CANDIDATES = 50;
 const TAG_WEIGHT = 2;
 /** Verses whose tags match this much worse than the best one are left out. */
 const TAG_WINDOW = 0.35;
+/** A verse that also has a synonym of the query among its tags is more likely about it. */
+const SYNONYM_WEIGHT = 0.6;
 
 export interface DenseIndex {
     /** count × dim int8 values; row i is verse i in Qur'an order. */
@@ -102,7 +104,7 @@ export const buildKeywordIndex = (docs: string[]): KeywordIndex => {
 /** BM25 score per verse for the query's topical words. */
 export const keywordScores = (index: KeywordIndex, query: string): Map<number, number> => {
     const scores = new Map<number, number>();
-    for (const stem of new Set(stemWords(query))) {
+    for (const stem of new Set(stemWords(`${topicOf(query)} ${inOtherWords(topicOf(query)) ?? ''}`))) {
         const list = index.postings.get(stem);
         if (!list || list.length > index.size * COMMON_WORD_SHARE) continue;
         const idf = Math.log(1 + (index.size - list.length + 0.5) / (list.length + 0.5));
@@ -120,6 +122,27 @@ export interface TagIndex {
     words: Map<string, Set<number>>;
     tags: string[][][];
 }
+
+/** Words that turn any topic into an action or a question ("dedikodu yapmak", "abdest nasıl alınır"). */
+const FILLER_WORDS = new Set([
+    'yapmak', 'yapma', 'etmek', 'etme', 'olmak', 'olma', 'nasıl', 'nedir', 'neler', 'neden', 'niçin', 'hangi', 'hakkında', 'ilgili',
+]);
+
+/** The query without filler words, unless it has nothing else. */
+const topicOf = (query: string): string => {
+    const words = query.split(/\s+/).filter(word => !FILLER_WORDS.has(word.toLocaleLowerCase('tr')));
+    return words.length ? words.join(' ') : query;
+};
+
+/** Everyday words and the ones the translations use for the same thing. */
+const SYNONYMS = [['dedikodu', 'gıybet'], ['alkol', 'içki'], ['tefecilik', 'faiz'], ['tesettür', 'örtünmek']];
+
+/** The query with its words replaced by their synonyms; null when none has any. */
+const inOtherWords = (query: string): string | null => {
+    const words = query.toLocaleLowerCase('tr').split(/\s+/);
+    const other = words.map(word => SYNONYMS.find(pair => pair.includes(word))?.find(synonym => synonym !== word) ?? word);
+    return other.some((word, i) => word !== words[i]) ? other.join(' ') : null;
+};
 
 const HATS: Record<string, string> = { â: 'a', î: 'i', û: 'u' };
 
@@ -157,7 +180,7 @@ const wordLikeness = (a: string, b: string): number => {
 };
 
 /** Score per verse: how well its best single tag covers the query's words, rare words counting more. */
-export const tagScores = (index: TagIndex, query: string): Map<number, number> => {
+const coverByTags = (index: TagIndex, query: string): Map<number, number> => {
     const size = index.tags.length;
     const queryWords = [...new Set(tagWords(query))];
     const candidates = new Set<number>();
@@ -175,17 +198,30 @@ export const tagScores = (index: TagIndex, query: string): Map<number, number> =
     });
 
     const scores = new Map<number, number>();
-    let best = 0;
     candidates.forEach(verse => {
         let score = 0;
         for (const tag of index.tags[verse]) {
             const covered = matches.reduce(
                 (sum, { likeness, idf }) => sum + idf * Math.max(0, ...tag.map(word => likeness.get(word) ?? 0)), 0);
-            score = Math.max(score, covered / (1 + 0.15 * Math.max(0, tag.length - queryWords.length)));
+            const extraWords = Math.max(0, tag.length - queryWords.length);
+            score = Math.max(score, covered / (1 + 0.15 * extraWords));
         }
         scores.set(verse, score);
-        best = Math.max(best, score);
     });
+    return scores;
+};
+
+/** Verses whose tags are about the query's topic, in its own words or in synonyms. */
+export const tagScores = (index: TagIndex, query: string): Map<number, number> => {
+    const topic = topicOf(query);
+    const scores = coverByTags(index, topic);
+    const otherWords = inOtherWords(topic);
+    if (otherWords !== null) {
+        coverByTags(index, otherWords).forEach((score, verse) => {
+            scores.set(verse, (scores.get(verse) ?? 0) + SYNONYM_WEIGHT * score);
+        });
+    }
+    const best = Math.max(0, ...scores.values());
     return new Map([...scores].filter(([, score]) => score > 0 && score >= best * TAG_WINDOW));
 };
 

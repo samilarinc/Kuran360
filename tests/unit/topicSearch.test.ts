@@ -70,6 +70,17 @@ describe('tag scores', () => {
         expect(found('')).toEqual([]);
     });
 
+    it('leaves out words that say nothing about the topic, unless there is nothing else', () => {
+        expect(found('sabır nedir')).toEqual(found('sabır'));
+        expect(found('yapmak')).toEqual([1]);
+    });
+
+    it('puts a verse that also has a synonym first', () => {
+        const both = buildTagIndex(['dedikodu', 'gıybet, dedikodu', 'gıybet', 'rahmet', 'sabır', 'şükür', 'hac']);
+        const scores = tagScores(both, 'Dedikodu yapmak');
+        expect([...scores.keys()].sort((x, y) => scores.get(y)! - scores.get(x)!)).toEqual([1, 0, 2]);
+    });
+
     it('puts the closest word first, and a tag of its own before a longer one', () => {
         expect(found('yalnızlık')).toEqual([3, 4, 2]);
     });
