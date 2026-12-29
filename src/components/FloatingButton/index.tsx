@@ -20,7 +20,7 @@ const RESUME_SCREENS = new Set(['Main', 'Home']);
 /** Reading pages and pages with controls in the bottom corner: the prayer reminder would cover them */
 const NO_REMINDER_SCREENS = new Set([
     'SurahDetail', 'QuranPage', 'MealReader', 'Tafsir', 'MyVersesPassage', 'RandomVerse', 'RootVerses', 'Memorization', 'VerseFinder',
-    'Duas', 'QuranDuas', 'UmrahDuas', 'UmrahGuide', 'Hutbe', 'Siyer', 'Zikirmatik', 'Qibla', 'UmrahProgress', 'EsmaulHusna', 'Mosques',
+    'Duas', 'QuranDuas', 'QuranDua', 'UmrahDuas', 'UmrahGuide', 'Hutbe', 'Siyer', 'Zikirmatik', 'Qibla', 'UmrahProgress', 'EsmaulHusna', 'Mosques',
     'Forum', 'ForumThread', 'DuaRequest',
 ]);
 

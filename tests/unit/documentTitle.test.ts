@@ -5,7 +5,7 @@ import en from '@/locales/en.json';
 import tr from '@/locales/tr.json';
 import { getDocumentTitle } from '@/navigation/documentTitle';
 
-jest.mock('@/data/quranData', () => ({ getSurahsList: () => [{ number: 112, name: 'İhlas' }] }));
+jest.mock('@/data/quranData', () => ({ getSurahsList: () => [{ number: 2, name: 'Bakara' }, { number: 112, name: 'İhlas' }] }));
 
 /** Every screen the navigator knows, read from its route type */
 const SCREENS = fs.readFileSync(path.join(__dirname, '../../src/navigation/AppNavigator.tsx'), 'utf8')
@@ -47,5 +47,12 @@ describe.each([['tr', tr], ['en', en]])('web tab title in %s', (lng, translation
     it('names the kandil night', () => {
         const [kandilId, name] = Object.entries(translation.specialDays.names)[0];
         expect(getDocumentTitle({ screen: 'Kandil', params: { kandilId } }, t)).toBe(`${name} | Kuran360`);
+    });
+
+    it('names the dua by who made it and its verses, and a list of duas by its person or topic', () => {
+        const { people, topics } = translation.quranDuas;
+        const surah = (translation.surahNames as Record<string, string>)['2'];
+        expect(getDocumentTitle({ screen: 'QuranDua', params: { duaId: '2_285' } }, t)).toBe(`${people.believers}, ${surah} 285-286 | Kuran360`);
+        expect(getDocumentTitle({ screen: 'QuranDuas', params: { duaGroup: 'family' } }, t)).toBe(`${topics.family} | Kuran360`);
     });
 });

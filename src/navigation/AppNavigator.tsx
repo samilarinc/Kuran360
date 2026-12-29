@@ -62,6 +62,7 @@ import { KandilScreen } from '@/screens/KandilScreen';
 import { ZakatScreen } from '@/screens/ZakatScreen';
 import { EsmaulHusnaScreen } from '@/screens/EsmaulHusnaScreen';
 import { DuasScreen } from '@/screens/DuasScreen';
+import { QuranDuaScreen } from '@/screens/QuranDuaScreen';
 import { QuranDuasScreen } from '@/screens/QuranDuasScreen';
 import { RootVersesScreen } from '@/screens/RootVersesScreen';
 import { BugReportsScreen } from '@/screens/BugReportsScreen';
@@ -80,6 +81,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useBugReport } from '@/contexts/BugReportContext';
 import { Surah } from '@/types';
 import { getSurahsList, loadSurah } from '@/data/quranData';
+import { DuaGroup, getQuranDua, parseDuaAddress } from '@/data/quranDuas';
 import { rootToSlug, slugToRoot } from '@/utils/arabicText';
 import { NavigationProvider } from '@/contexts/NavigationContext';
 import { LoadingView } from '@/components/LoadingView';
@@ -120,7 +122,7 @@ const newWebSession = () => Math.random().toString(36).slice(2);
 let webSession = newWebSession();
 
 type NavigationHistoryItem = {
-  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'DesktopSignIn' | 'ToolMenu';
+  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'QuranDua' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'DesktopSignIn' | 'ToolMenu';
   params?: {
     menu?: SubmenuId;
     surah?: Surah;
@@ -147,6 +149,7 @@ type NavigationHistoryItem = {
     hash?: string; // DesktopSignIn: the address's hash
     root?: string;
     duaId?: string;
+    duaGroup?: DuaGroup; // QuranDuas, and the list a QuranDua was opened from
     startDataUpdate?: boolean;
     reciterId?: string;
     showProhibitions?: boolean;
@@ -295,7 +298,9 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
       case 'Duas':
         return route.params?.duaId ? `/duas/${route.params.duaId}` : '/duas';
       case 'QuranDuas':
-        return '/quran-duas';
+        return route.params?.duaGroup ? `/quran-duas/${route.params.duaGroup}` : '/quran-duas';
+      case 'QuranDua':
+        return `/quran-duas/${route.params?.duaId}`;
       case 'RootVerses':
         return `/root/${rootToSlug(route.params?.root ?? '')}`;
       case 'BugReports':
@@ -524,8 +529,11 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
       return { screen: 'EsmaulHusna' };
     }
 
-    if (pathname === '/quran-duas') {
-      return { screen: 'QuranDuas' };
+    // Duas in the Quran: /quran-duas, /quran-duas/family (a topic or person), /quran-duas/2_126 (a dua)
+    const quranDuaMatch = pathname.match(/^\/quran-duas(?:\/([^/]+))?\/?$/);
+    if (quranDuaMatch) {
+      const params = parseDuaAddress(quranDuaMatch[1]);
+      return { screen: params.duaId ? 'QuranDua' : 'QuranDuas', params };
     }
 
     const duaMatch = pathname.match(/^\/duas(?:\/([^/]+))?$/);
@@ -762,7 +770,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
   }, [user, pendingRedirect, navigateToRoute]);
 
   const navigation = useMemo(() => ({
-    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'DesktopSignIn' | 'ToolMenu', params?: any) => {
+    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'QuranDua' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'DesktopSignIn' | 'ToolMenu', params?: any) => {
       const route: NavigationHistoryItem = { screen, params };
 
       // Auth protection for Hatim screens (a new tab, or a right click asking for the address, asks in its own tab)
@@ -857,6 +865,14 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
     if (entry?.screen === 'Tafsir') entry.params = { surahNumber };
     replaceRouteUrl({ screen: 'Tafsir', params: { surahNumber } });
   }, [replaceRouteUrl]);
+
+  // The previous or next dua takes the open one's place, so back still leads to the list
+  const showQuranDua = useCallback((duaId: string) => {
+    const entry = historyRef.current[currentIndexRef.current];
+    const route: NavigationHistoryItem = { screen: 'QuranDua', params: { ...entry?.params, duaId } };
+    navigateToRoute(route, false);
+    replaceRouteUrl(route);
+  }, [navigateToRoute, replaceRouteUrl]);
 
   const handleSurahSelect = (surah: Surah) => {
     // Update the current Home route to remember the selected surah
@@ -1090,7 +1106,19 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
             ) : currentRoute.screen === 'Duas' ? (
               <DuasScreen navigation={navigation} duaId={currentRoute.params?.duaId} />
             ) : currentRoute.screen === 'QuranDuas' ? (
-              <QuranDuasScreen navigation={navigation} isDataAvailable={isDataAvailable} />
+              <QuranDuasScreen
+                key={`quran-duas-${currentRoute.params?.duaGroup ?? 'index'}`}
+                navigation={navigation}
+                group={currentRoute.params?.duaGroup}
+              />
+            ) : currentRoute.screen === 'QuranDua' && getQuranDua(currentRoute.params?.duaId) ? (
+              <QuranDuaScreen
+                navigation={navigation}
+                dua={getQuranDua(currentRoute.params?.duaId)!}
+                group={currentRoute.params?.duaGroup}
+                onShowDua={showQuranDua}
+                isDataAvailable={isDataAvailable}
+              />
             ) : currentRoute.screen === 'RootVerses' && currentRoute.params?.root ? (
               <RootVersesScreen navigation={navigation} root={currentRoute.params.root} isDataAvailable={isDataAvailable} />
             ) : currentRoute.screen === 'BugReports' ? (

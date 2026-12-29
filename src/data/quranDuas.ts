@@ -31,14 +31,14 @@ export interface QuranDua {
     topics: DuaTopic[];
 }
 
-/** Prophets in the order they came, then everyone else; the order of the "by person" sections. */
+/** Prophets in the order they came, then everyone else; the order of the index. */
 export const DUA_PEOPLE: DuaPerson[] = [
     'adam', 'nuh', 'ibrahim', 'lut', 'yakub', 'yusuf', 'shuayb', 'musa', 'eyyub', 'yunus', 'zekeriya',
     'suleyman', 'isa', 'muhammad',
     'believers', 'angels', 'imranWife', 'asiye', 'belkis', 'disciples', 'talutArmy', 'magicians', 'caveYouths', 'others',
 ];
 
-/** The prophets among DUA_PEOPLE; the person picker lists them apart from everyone else. */
+/** The prophets among DUA_PEOPLE; the index lists them apart from everyone else. */
 export const DUA_PROPHETS: DuaPerson[] = DUA_PEOPLE.slice(0, DUA_PEOPLE.indexOf('muhammad') + 1);
 
 export const DUA_TOPICS: DuaTopic[] = [
@@ -137,6 +137,43 @@ export const QURAN_DUAS: QuranDua[] = [
     dua(113, 1, 5, 'muhammad', ['refuge']),
     dua(114, 1, 6, 'muhammad', ['refuge']),
 ];
+
+/** The list a dua was opened from: every dua, one person's or one topic's. No person and topic share an id. */
+export type DuaGroup = 'all' | DuaPerson | DuaTopic;
+
+const isPerson = (group: string): group is DuaPerson => (DUA_PEOPLE as string[]).includes(group);
+const isGroup = (text: string): text is DuaGroup => text === 'all' || isPerson(text) || (DUA_TOPICS as string[]).includes(text);
+
+export const getQuranDua = (id: string | undefined): QuranDua | undefined => QURAN_DUAS.find(d => d.id === id);
+
+/** A group's duas, in mushaf order. */
+export const duasInGroup = (group: DuaGroup): QuranDua[] => {
+    if (group === 'all') return QURAN_DUAS;
+    return QURAN_DUAS.filter(d => (isPerson(group) ? d.who === group : d.topics.includes(group)));
+};
+
+export const duaGroupTitleKey = (group: DuaGroup): string => {
+    if (group === 'all') return 'quranDuas.all';
+    return `quranDuas.${isPerson(group) ? 'people' : 'topics'}.${group}`;
+};
+
+/** The duas before and after one in its group; in the whole list when the group doesn't have it. */
+export const duaNeighbors = (id: string, group: DuaGroup = 'all'): { previous?: QuranDua; next?: QuranDua } => {
+    const grouped = duasInGroup(group);
+    const duas = grouped.some(d => d.id === id) ? grouped : QURAN_DUAS;
+    const index = duas.findIndex(d => d.id === id);
+    return index < 0 ? {} : { previous: duas[index - 1], next: duas[index + 1] };
+};
+
+/** What /quran-duas/<text> names: a dua (2_126) or a group (family, ibrahim, all); an unknown one opens the index. */
+export const parseDuaAddress = (text: string | undefined): { duaId?: string; duaGroup?: DuaGroup } => {
+    if (!text) return {};
+    if (getQuranDua(text)) return { duaId: text };
+    return isGroup(text) ? { duaGroup: text } : {};
+};
+
+/** The verses of a dua as a range, e.g. for its reference. */
+export const duaRange = ({ surah, from, to }: QuranDua) => ({ surah, from, to: to ?? from });
 
 /** The verse numbers of a dua, from first to last. */
 export const duaVerseNumbers = (d: QuranDua): number[] =>

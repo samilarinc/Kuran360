@@ -1,4 +1,6 @@
 import type { TFunction } from 'i18next';
+import { getRangeLabel } from '@/data/myVersesPresets';
+import { DuaGroup, duaGroupTitleKey, duaRange, getQuranDua } from '@/data/quranDuas';
 import { getSurahNameByNumber } from '@/utils/surahName';
 
 const APP_NAME = 'Kuran360';
@@ -49,6 +51,7 @@ const TITLE_KEYS: Record<string, string> = {
     EsmaulHusna: 'esmaulHusna.title',
     Duas: 'duas.title',
     QuranDuas: 'quranDuas.title',
+    QuranDua: 'quranDuas.title',
     BugReports: 'screenTitles.bugReports',
     Mosques: 'mosquesScreen.title',
     Tafsir: 'screenTitles.tafsir',
@@ -64,16 +67,19 @@ const TITLE_KEYS: Record<string, string> = {
     DesktopSignIn: 'desktopSignIn.title',
 };
 
-/** The web tab title for a screen: "<screen> | Kuran360", the surah's, root's or kandil night's name where there is one, just the app name on the main menu. */
+/** The web tab title for a screen: "<screen> | Kuran360", the surah's, root's, kandil night's or Quran dua's name where there is one, just the app name on the main menu. */
 export const getDocumentTitle = (
-    route: { screen: string; params?: { surah?: { number: number }; root?: string; menu?: string; kandilId?: string } },
+    route: { screen: string; params?: { surah?: { number: number }; root?: string; menu?: string; kandilId?: string; duaId?: string; duaGroup?: DuaGroup } },
     t: TFunction,
 ): string => {
     let name: string | undefined;
+    const dua = route.screen === 'QuranDua' ? getQuranDua(route.params?.duaId) : undefined;
     if (route.screen === 'SurahDetail' && route.params?.surah) name = getSurahNameByNumber(t, route.params.surah.number);
     else if (route.screen === 'RootVerses' && route.params?.root) name = route.params.root;
     else if (route.screen === 'Kandil' && route.params?.kandilId) name = t(`specialDays.names.${route.params.kandilId}`);
     else if (route.screen === 'ToolMenu' && route.params?.menu) name = t(`mainScreen.submenus.${route.params.menu}`);
+    else if (dua) name = `${t(`quranDuas.people.${dua.who}`)}, ${getRangeLabel(t, duaRange(dua))}`;
+    else if (route.screen === 'QuranDuas' && route.params?.duaGroup) name = t(duaGroupTitleKey(route.params.duaGroup));
     else if (TITLE_KEYS[route.screen]) name = t(TITLE_KEYS[route.screen]);
     return name ? `${name} | ${APP_NAME}` : APP_NAME;
 };
