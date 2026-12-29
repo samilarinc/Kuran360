@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The calendar leaf (CalendarLeaf.kt). layout and layout-night differ only in which picture shows. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/leaf_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+  <ImageView
+      android:id="@+id/leaf_light"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:scaleType="fitCenter"
+      android:visibility="visible" />
+
+  <ImageView
+      android:id="@+id/leaf_dark"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:scaleType="fitCenter"
+      android:visibility="gone" />
+
+  <FrameLayout
+      android:id="@+id/leaf_turn"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent" />
+
+  <FrameLayout
+      android:id="@+id/leaf_put_back"
+      android:layout_width="match_parent"
+      android:layout_height="48dp" />
+
+  <FrameLayout
+      android:id="@+id/leaf_tear"
+      android:layout_width="72dp"
+      android:layout_height="72dp"
+      android:layout_gravity="bottom|end" />
+</FrameLayout>

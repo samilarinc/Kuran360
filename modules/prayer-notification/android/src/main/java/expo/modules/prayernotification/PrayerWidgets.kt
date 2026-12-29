@@ -7,7 +7,9 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.TypedValue
@@ -135,13 +137,15 @@ object PrayerWidgets {
     val verseIds = widgetIds(context, manager, VerseWidget::class.java)
     val combinedIds = widgetIds(context, manager, CombinedWidget::class.java)
     val combinedMealIds = widgetIds(context, manager, CombinedMealWidget::class.java)
-    if (countdownIds.isEmpty() && timesIds.isEmpty() && verseIds.isEmpty() && combinedIds.isEmpty() && combinedMealIds.isEmpty()) {
-      cancelRefresh(context)
-      return
-    }
+    val leafIds = CalendarLeaf.widgetIds(context)
     val now = System.currentTimeMillis()
     val config = loadData(context)
     val times = config?.let { PrayerNotifier.computeState(it, now) }?.let { Times(config, it) }
+    CalendarLeaf.update(context, config, times?.state)
+    if (leafIds.isEmpty() && countdownIds.isEmpty() && timesIds.isEmpty() && verseIds.isEmpty() && combinedIds.isEmpty() && combinedMealIds.isEmpty()) {
+      cancelRefresh(context)
+      return
+    }
     val verseData = if (verseIds.isNotEmpty() || combinedIds.isNotEmpty() || combinedMealIds.isNotEmpty()) loadVerses(context) else null
     val verse = verseData?.let { currentVerse(context, it, times) }
 
@@ -181,14 +185,16 @@ object PrayerWidgets {
     }
 
     // No times for today: the app hasn't sent them yet, or the year's data ran out; JS sends new ones when the app opens
-    if (times == null) cancelRefresh(context) else PrayerNotifier.scheduleScreenUpdate(context, times.state.refreshAt, refreshIntent(context))
+    // (the calendar leaf still changes at midnight)
+    val refreshAt = times?.state?.refreshAt ?: PrayerNotifier.startOfDay(now, 1).timeInMillis.takeIf { leafIds.isNotEmpty() }
+    if (refreshAt == null) cancelRefresh(context) else PrayerNotifier.scheduleScreenUpdate(context, refreshAt, refreshIntent(context))
   }
 
   /**
    * The widget's size in dp, as in portrait (the smallest width and the largest height the launcher gives);
    * 0 when the launcher hasn't told it yet.
    */
-  private fun widgetSizeDp(manager: AppWidgetManager, id: Int): Pair<Float, Float> {
+  internal fun widgetSizeDp(manager: AppWidgetManager, id: Int): Pair<Float, Float> {
     val options = manager.getAppWidgetOptions(id)
     return options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).toFloat() to
       options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).toFloat()
@@ -308,9 +314,12 @@ object PrayerWidgets {
     return data.verses[Math.floorMod(index, data.verses.size)]
   }
 
+  internal fun font(context: Context, id: Int): Typeface? =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.resources.getFont(id) else Typeface.DEFAULT_BOLD
+
   private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-  private fun loadData(context: Context): Config? {
+  internal fun loadData(context: Context): Config? {
     val json = prefs(context).getString(KEY_DATA, null) ?: return null
     return try {
       PrayerNotifier.parseConfig(json)
@@ -347,7 +356,7 @@ object PrayerWidgets {
    * Opens the app at `path` ("prayer-times", "surah/2/verse/255"; "" for the home screen): a VIEW
    * intent, which React Native hands to JS as a link (Linking), sent straight to the app's own activity.
    */
-  private fun openAppIntent(context: Context, path: String): PendingIntent? {
+  internal fun openAppIntent(context: Context, path: String): PendingIntent? {
     val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse("kuran360://$path"))
       .setComponent(launch.component)

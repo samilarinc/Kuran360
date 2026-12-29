@@ -12,7 +12,7 @@ import {
     shouldOfferCumaSilence,
     syncPrayerNotifications,
 } from '@/services/prayerTimes';
-import { syncVerseWidget } from '@/services/widgets';
+import { syncLeafWidget, syncVerseWidget } from '@/services/widgets';
 
 /**
  * Background upkeep for prayer times while the app is open, wherever the user is:
@@ -22,6 +22,7 @@ import { syncVerseWidget } from '@/services/widgets';
  * - Cuma silence: offered once, on a Friday (Android)
  * - the verse widgets: re-sent when their settings, the favorite translation or the language change, and
  *   on every return to the app (a new verse pool every two weeks, the data once it is downloaded)
+ * - the calendar leaf widget: re-sent when its settings change
  */
 export const PrayerTimesSync: React.FC = () => {
     const { settings, updateSettings } = useSettings();
@@ -95,6 +96,12 @@ export const PrayerTimesSync: React.FC = () => {
         });
         return () => subscription.remove();
     }, [widgetVerseMode, widgetVerseMealOnly, fixedSurah, fixedVerse, favoriteTranslation, t, i18n.language]);
+
+    const { widgetLeafStyle, widgetLeafTearByHand } = settings;
+    useEffect(() => {
+        syncLeafWidget({ style: widgetLeafStyle, tearByHand: widgetLeafTearByHand })
+            .catch(error => console.warn('Calendar leaf widget refresh failed:', error));
+    }, [widgetLeafStyle, widgetLeafTearByHand]);
 
     return null;
 };

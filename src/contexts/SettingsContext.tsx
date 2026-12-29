@@ -66,6 +66,8 @@ const DEFAULT_SETTINGS: AppSettings = {
     useGPSForPrayer: false,
     widgetVerseMode: 'prayer',
     widgetVerseMealOnly: true,
+    widgetLeafStyle: 'classic',
+    widgetLeafTearByHand: false,
     widgetFixedVerse: { surah: 2, verse: 255 },
 };
 

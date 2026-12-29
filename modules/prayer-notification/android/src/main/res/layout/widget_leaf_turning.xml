@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The leaf turning over. A launcher plays a layoutAnimation when it inflates the layout, so CalendarLeaf shows this one for the moment of the move. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/leaf_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+  <FrameLayout
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:layoutAnimation="@anim/leaf_turn_out_layout">
+
+    <ImageView
+        android:id="@+id/leaf_below"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitCenter" />
+  </FrameLayout>
+
+  <FrameLayout
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:layoutAnimation="@anim/leaf_turn_in_layout">
+
+    <ImageView
+        android:id="@+id/leaf_above"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitCenter" />
+  </FrameLayout>
+</FrameLayout>
