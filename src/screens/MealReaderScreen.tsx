@@ -9,6 +9,7 @@ import { LoadingView } from '@/components/LoadingView';
 import { MushafPager } from '@/components/MushafPager';
 import { useVerseContextMenu } from '@/components/VerseContextMenu';
 import { TranslationPickerModal, TranslationPickerOption } from '@/components/TranslationPickerModal';
+import { READING_FONT_SIZE } from '@/constants/fonts';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useReadAloud } from '@/hooks/useReadAloud';
@@ -25,9 +26,6 @@ import { createStyles as createPageStyles } from './QuranPageScreen.styles';
 import { createStyles } from './MealReaderScreen.styles';
 
 const TOTAL_SURAHS = 114;
-const MIN_FONT_SIZE = 14;
-const MAX_FONT_SIZE = 32;
-const FONT_SIZE_STEP = 2;
 
 type Mode = 'page' | 'surah';
 type Layout = 'verses' | 'flow';
@@ -225,10 +223,10 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
                 onHomePress={() => navigation.navigate('Main')}
                 fontSizeToggle={
                     <FontSizeToggle
-                        onDecrease={() => updateSettings({ mealReaderFontSize: Math.max(MIN_FONT_SIZE, fontSize - FONT_SIZE_STEP) })}
-                        onIncrease={() => updateSettings({ mealReaderFontSize: Math.min(MAX_FONT_SIZE, fontSize + FONT_SIZE_STEP) })}
-                        disabledDecrease={fontSize <= MIN_FONT_SIZE}
-                        disabledIncrease={fontSize >= MAX_FONT_SIZE}
+                        onDecrease={() => updateSettings({ mealReaderFontSize: Math.max(READING_FONT_SIZE.min, fontSize - READING_FONT_SIZE.step) })}
+                        onIncrease={() => updateSettings({ mealReaderFontSize: Math.min(READING_FONT_SIZE.max, fontSize + READING_FONT_SIZE.step) })}
+                        disabledDecrease={fontSize <= READING_FONT_SIZE.min}
+                        disabledIncrease={fontSize >= READING_FONT_SIZE.max}
                         labels={{
                             decrease: t('quranPageScreen.decreaseFontSize'),
                             increase: t('quranPageScreen.increaseFontSize'),

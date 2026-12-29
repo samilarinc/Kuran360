@@ -1448,11 +1448,15 @@
     "createError": "Hatim oluşturulamadı. Bağlantınızı kontrol edip tekrar deneyin."
   },
   "hutbeScreen": {
-    "errorTitle": "Hata",
-    "goBack": "Geri Dön",
-    "openHutbe": "Hutbeyi Aç",
-    "notFound": "Hutbe dosyası bulunamadı.",
-    "tapToOpen": "Hutbeyi okumak için butona tıklayın."
+    "archive": "Önceki Hutbeler",
+    "listen": "Hutbeyi Dinle",
+    "notes": "Dipnotlar",
+    "note": "{{number}}. dipnot",
+    "openPdf": "PDF'yi Aç",
+    "originalPdf": "Özgün PDF",
+    "missing": "Bu hutbe bulunamadı.",
+    "loadError": "Yüklenemedi. İnternet bağlantınızı kontrol edin.",
+    "retry": "Tekrar Dene"
   },
   "surahNames": {
     "1": "Fatiha",
@@ -1634,12 +1638,6 @@
       "related": "İlgili",
       "keyword": "Kelime eşleşmesi"
     }
-  },
-  "prayerMenu": {
-    "hutbeInfoTitle": "Bilgi",
-    "hutbeInfoMessage": "Güncel hutbe henüz yüklenmedi.",
-    "hutbeErrorTitle": "Hata",
-    "hutbeErrorMessage": "Hutbe dosyasına ulaşılamadı. Lütfen daha sonra tekrar deneyin."
   },
   "tv": {
     "menu": {

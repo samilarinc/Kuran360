@@ -1452,11 +1452,15 @@
     "createError": "Couldn't create the hatim. Check your connection and try again."
   },
   "hutbeScreen": {
-    "errorTitle": "Error",
-    "goBack": "Go Back",
-    "openHutbe": "Open Sermon",
-    "notFound": "The sermon file couldn't be found.",
-    "tapToOpen": "Tap the button to read the sermon."
+    "archive": "Previous Sermons",
+    "listen": "Listen to the Sermon",
+    "notes": "Footnotes",
+    "note": "Footnote {{number}}",
+    "openPdf": "Open PDF",
+    "originalPdf": "Original PDF",
+    "missing": "This sermon was not found.",
+    "loadError": "Couldn't load. Check your internet connection.",
+    "retry": "Try Again"
   },
   "surahNames": {
     "1": "The Opening",
@@ -1638,12 +1642,6 @@
       "related": "Related",
       "keyword": "Word match"
     }
-  },
-  "prayerMenu": {
-    "hutbeInfoTitle": "Info",
-    "hutbeInfoMessage": "The latest sermon hasn't been uploaded yet.",
-    "hutbeErrorTitle": "Error",
-    "hutbeErrorMessage": "Couldn't reach the sermon file. Please try again later."
   },
   "tv": {
     "menu": {

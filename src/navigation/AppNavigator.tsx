@@ -36,6 +36,7 @@ import { HatimDetailScreen } from '@/screens/HatimDetailScreen';
 import { PrayerTimesScreen } from '@/screens/PrayerTimesScreen';
 import { PrayerNotificationSettingsScreen } from '@/screens/PrayerNotificationSettingsScreen';
 import { QiblaScreen } from '@/screens/QiblaScreen';
+import { HutbeArchiveScreen } from '@/screens/HutbeArchiveScreen';
 import { HutbeScreen } from '@/screens/HutbeScreen';
 import { UmrahProgressScreen } from '@/screens/UmrahProgressScreen';
 import { DuaListScreen } from '@/screens/DuaListScreen';
@@ -122,7 +123,7 @@ const newWebSession = () => Math.random().toString(36).slice(2);
 let webSession = newWebSession();
 
 type NavigationHistoryItem = {
-  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'QuranDua' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'DesktopSignIn' | 'ToolMenu';
+  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'HutbeArchive' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'QuranDua' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'DesktopSignIn' | 'ToolMenu';
   params?: {
     menu?: SubmenuId;
     surah?: Surah;
@@ -146,6 +147,7 @@ type NavigationHistoryItem = {
     toVerse?: number; // MyVersesPassage
     topicId?: number; // Hadiths
     hadithNumber?: number; // Hadith
+    sermonId?: string; // Hutbe: the newest one without it
     hash?: string; // DesktopSignIn: the address's hash
     root?: string;
     duaId?: string;
@@ -242,7 +244,9 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
         return '/qibla';
       case 'Hutbe':
         // Not /hutbe: the server has a folder by that name, and opening the page by its address gave its 403
-        return '/cuma-hutbesi';
+        return route.params?.sermonId ? `/cuma-hutbesi/${route.params.sermonId}` : '/cuma-hutbesi';
+      case 'HutbeArchive':
+        return '/cuma-hutbesi/onceki';
       case 'ToolMenu':
         return `/menu/${route.params?.menu}`;
       case 'UmrahMenu':
@@ -448,8 +452,18 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
       return { screen: 'Qibla' };
     }
 
-    if (pathname === '/cuma-hutbesi' || pathname === '/hutbe') {
+    if (pathname === '/hutbe') {
       return { screen: 'Hutbe' };
+    }
+
+    if (pathname === '/cuma-hutbesi/onceki') {
+      return { screen: 'HutbeArchive' };
+    }
+
+    // Friday sermons: /cuma-hutbesi (the newest), /cuma-hutbesi/2026-12-25
+    const sermonMatch = pathname.match(/^\/cuma-hutbesi(?:\/(\d{4}-\d{2}-\d{2}(?:-\d+)?))?$/);
+    if (sermonMatch) {
+      return { screen: 'Hutbe', params: { sermonId: sermonMatch[1] } };
     }
 
     if (pathname === '/hijri-calendar') {
@@ -770,7 +784,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
   }, [user, pendingRedirect, navigateToRoute]);
 
   const navigation = useMemo(() => ({
-    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'QuranDua' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'DesktopSignIn' | 'ToolMenu', params?: any) => {
+    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'HutbeArchive' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'QuranDua' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'DesktopSignIn' | 'ToolMenu', params?: any) => {
       const route: NavigationHistoryItem = { screen, params };
 
       // Auth protection for Hatim screens (a new tab, or a right click asking for the address, asks in its own tab)
@@ -1066,7 +1080,9 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
             ) : currentRoute.screen === 'Qibla' ? (
               <QiblaScreen navigation={navigation} />
             ) : currentRoute.screen === 'Hutbe' ? (
-              <HutbeScreen navigation={navigation} />
+              <HutbeScreen key={`hutbe-${currentRoute.params?.sermonId}`} navigation={navigation} sermonId={currentRoute.params?.sermonId} />
+            ) : currentRoute.screen === 'HutbeArchive' ? (
+              <HutbeArchiveScreen navigation={navigation} />
             ) : currentRoute.screen === 'ToolMenu' && currentRoute.params?.menu ? (
               <ToolMenuScreen navigation={navigation} menu={currentRoute.params.menu} />
             ) : currentRoute.screen === 'UmrahMenu' ? (

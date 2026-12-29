@@ -24,6 +24,7 @@ const TITLE_KEYS: Record<string, string> = {
     PrayerNotificationSettings: 'prayerNotifications.title',
     Qibla: 'screenTitles.qibla',
     Hutbe: 'screenTitles.hutbe',
+    HutbeArchive: 'hutbeScreen.archive',
     UmrahMenu: 'screenTitles.umrahMenu',
     UmrahProgress: 'screenTitles.umrahProgress',
     DuaList: 'screenTitles.duaList',

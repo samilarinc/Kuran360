@@ -137,6 +137,9 @@ export const ARABIC_FONT_OPTIONS: ArabicFontOption[] = [
 export const SURAH_FONT_SIZE = { min: 18, max: 44, step: 2 };
 export const DEFAULT_SURAH_FONT_SIZE = 24;
 
+/** Bounds of the reading text size (settings.mealReaderFontSize): the translation reader and the Friday sermons */
+export const READING_FONT_SIZE = { min: 14, max: 32, step: 2 };
+
 export const DEFAULT_ARABIC_FONT_ID = 'scheherazade';
 
 /** Extra room on top of the measured glyph reach, for rounding and the marks' antialiasing */

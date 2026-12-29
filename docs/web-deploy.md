@@ -39,3 +39,5 @@ Both deploys stop before uploading if the typecheck, the unit tests or the brows
   without a key it reads YouTube's RSS feed, which only lists a playlist's newest 15 videos.
 - `kuran360.com/flights/{airport}.json` (cheapest days to fly on the umrah checklist) is written daily by
   `server/flight-prices/fetch_flights.py`; its key and airports are in `~/.serpapi.env`, see the top of the script.
+- `kuran360.com/hutbe/` (Friday sermons) is written on the server by `scripts/hutbe/fetch_sermons.py` (with `worddoc.py` next
+  to it) from cron on Thursdays; see the top of the script. It keeps sermons the Diyanet no longer lists, so don't empty it.
