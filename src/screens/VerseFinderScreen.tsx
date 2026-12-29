@@ -286,8 +286,9 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
     ];
 
     const getLevel = recordingRef.current?.getLevel;
-    const hasOutcome = phase === 'done' && (!!transcript || !!error);
-    const shamsaSize = hasOutcome ? SHAMSA_SIZE_DONE : Math.min(SHAMSA_SIZE, width - SPACING.md * 4);
+    // The medallion makes room only for verses that were found
+    const hasResults = phase === 'done' && results.length > 0;
+    const shamsaSize = hasResults ? SHAMSA_SIZE_DONE : Math.min(SHAMSA_SIZE, width - SPACING.md * 4);
 
     const micHint = !activeModel
         ? modelProgress !== null
@@ -348,7 +349,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                     </View>
                 )}
 
-                <View style={[styles.panel, !hasOutcome && styles.panelTall]}>
+                <View style={[styles.panel, !hasResults && styles.panelTall]}>
                     <TouchableOpacity
                         style={styles.infoButton}
                         onPress={() => setDetailsVisible(v => !v)}
