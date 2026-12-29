@@ -1,8 +1,8 @@
-• Tavaf ve sa'y sayacı: şavtları ekran kapalıyken de kendiliğinden sayar
-• İhram modu: sıradaki adım ve yasaklar kilit ekranında
-• Adım Adım Umre: dualar, Hanefî ve Şâfiî farklarıyla
-• Umre hazırlık listesi ve ucuz uçuş günleri
-• Ayetlerde harekeler artık kesilmiyor
-• Bütün şadırvanlar, filtreler ve kadınlar bölümü puanı
-• Yeni cami sayfası
-• Durak ve okuma işaretleri Diyanet mushafındaki gibi
+• Hadisler: konulara göre, aranabilir, her gün yeni bir hadis
+• Zikirmatik artık tespih gibi çekiliyor
+• Cuma Hutbesi uygulamanın içinde: metin, ses, önceki haftalar
+• Yeni tefsir sayfası: ayet hep tefsirin yanında
+• Tavaf ve sa'y sayacı ekran kapalıyken de sayar; İhram Modu
+• Şadırvanlar ve yeni ana sayfa düzeni
+• İlk açılış ayarları ve tanıtım turu
+• Bildirimde "Kıldım" deyince namaz hatırlatıcısı da kapanır

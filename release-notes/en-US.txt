@@ -1,8 +1,8 @@
-• Tawaf and sa'y counter: counts laps by itself, even with the screen off
-• Ihram mode: next step and prohibitions on the lock screen
-• Umrah Step by Step with duas, Hanafi and Shafi'i differences
-• Umrah checklist and cheap flight days
-• Marks below the letters are no longer cut off in verses
-• All ablution fountains, with filters and women's section ratings
-• New mosque page
-• Stop and reading signs as in the Diyanet mushaf
+• Hadiths by topic, searchable, with a new one every day
+• The dhikr counter now works like a real tasbih
+• Friday sermons inside the app: text, audio, earlier weeks
+• New tafsir page: the verse stays beside its tafsir
+• Tawaf and sa'y counter also counts with the screen off; Ihram Mode
+• Ablution fountain finder and a new home page
+• First-run setup and a guided tour
+• "Prayed" on a notification also closes the prayer reminder
