@@ -217,7 +217,34 @@ export interface Recording {
     /** Stops recording and returns 16 kHz mono samples. */
     stop: () => Promise<Float32Array>;
     cancel: () => void;
+    /** How loud the microphone is right now, 0–1; the native recorder doesn't report it. */
+    getLevel?: () => number;
 }
+
+/** Reads a live stream's loudness; the audio context only opens on the first reading. */
+const createLevelMeter = (stream: any) => {
+    let context: any = null;
+    let analyser: any = null;
+    let samples = new Float32Array(0);
+    return {
+        read: (): number => {
+            if (!context) {
+                context = new g.AudioContext();
+                analyser = context.createAnalyser();
+                analyser.fftSize = 1024;
+                samples = new Float32Array(analyser.fftSize);
+                context.createMediaStreamSource(stream).connect(analyser);
+            }
+            analyser.getFloatTimeDomainData(samples);
+            const rms = Math.sqrt(samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length);
+            // Speech rarely passes an RMS of 0.2, and the square root lifts quiet reciting
+            return Math.min(1, Math.sqrt(rms / 0.2));
+        },
+        close: () => {
+            void context?.close();
+        },
+    };
+};
 
 const startRecordingNative = async (): Promise<Recording> => {
     // On iOS the native module asks for the microphone itself
@@ -245,7 +272,14 @@ export const startRecording = async (): Promise<Recording> => {
     const stopped = new Promise<void>(resolve => {
         recorder.onstop = () => resolve();
     });
-    const release = () => stream.getTracks().forEach((track: any) => track.stop());
+    const meter = createLevelMeter(stream);
+    let released = false;
+    const release = () => {
+        if (released) return;
+        released = true;
+        meter.close();
+        stream.getTracks().forEach((track: any) => track.stop());
+    };
     recorder.start();
 
     return {
@@ -259,6 +293,7 @@ export const startRecording = async (): Promise<Recording> => {
             if (recorder.state !== 'inactive') recorder.stop();
             release();
         },
+        getLevel: () => (released ? 0 : meter.read()),
     };
 };
 

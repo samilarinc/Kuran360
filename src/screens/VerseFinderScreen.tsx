@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useScreenScroll, useScreenState } from '@/hooks/useScreenState';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,7 @@ import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { ArabicText } from '@/components/ArabicText';
 import { DownloadRequired } from '@/components/DownloadRequired';
-import { ProgressBar } from '@/components/ProgressBar';
+import { Shamsa } from '@/components/Shamsa';
 import { VerseModelManager } from '@/components/VerseModelManager';
 import { SpeechStatusRows, getSpeechEngineRows } from '@/components/SpeechStatusRows';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -36,7 +36,12 @@ import {
 } from '@/services/verseFinder';
 import { DEFAULT_MODEL_ID, getVerseModel, VerseModelId } from '@/services/verseModels';
 import { screenLinkProps } from '@/navigation/webLinks';
+import { SPACING } from '@/theme';
 import { createStyles } from './VerseFinderScreen.styles';
+
+const SHAMSA_SIZE = 300;
+/** Makes room for the verses once they are found */
+const SHAMSA_SIZE_DONE = 176;
 
 interface VerseFinderScreenProps {
     navigation: any;
@@ -55,6 +60,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
     const { goToSurahVerse } = useNavigationHelpers();
+    const { width } = useWindowDimensions();
     const download = useDownloadData({ isDataAvailable });
 
     const {
@@ -278,6 +284,9 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
             : []),
     ];
 
+    const hasOutcome = phase === 'done' && (!!transcript || !!error);
+    const shamsaSize = hasOutcome ? SHAMSA_SIZE_DONE : Math.min(SHAMSA_SIZE, width - SPACING.md * 4);
+
     const micHint = !activeModel
         ? modelProgress !== null
             ? t('verseFinder.modelDownload.progress', { percent: modelProgress })
@@ -298,15 +307,6 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                         <Text style={[common.text, common.flex1]}>{t('verseFinder.insecureWarning')}</Text>
                     </View>
                 )}
-
-                <TouchableOpacity
-                    style={[styles.infoButton, detailsVisible && styles.infoButtonActive]}
-                    onPress={() => setDetailsVisible(v => !v)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('verseFinder.details')}
-                >
-                    <Info size={18} color={detailsVisible ? theme.primary : theme.textSecondary} />
-                </TouchableOpacity>
 
                 {detailsVisible && (
                     <View style={common.sectionCard}>
@@ -346,44 +346,59 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                     </View>
                 )}
 
-                <View style={styles.micArea}>
+                <View style={[styles.panel, !hasOutcome && styles.panelTall]}>
                     <TouchableOpacity
-                        style={[styles.micButton, phase === 'recording' && styles.micButtonRecording, (!canRecord || phase === 'recognizing') && common.disabled]}
+                        style={styles.infoButton}
+                        onPress={() => setDetailsVisible(v => !v)}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('verseFinder.details')}
+                        accessibilityState={{ expanded: detailsVisible }}
+                    >
+                        <Info size={20} color={detailsVisible ? theme.featuredIcon : theme.featuredMuted} />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={!canRecord && modelProgress === null && common.disabled}
                         onPress={handleMicPress}
                         disabled={!canRecord || phase === 'recognizing'}
                         activeOpacity={0.85}
+                        accessibilityRole="button"
                         accessibilityLabel={phase === 'recording' ? t('verseFinder.stop') : t('verseFinder.start')}
                     >
-                        {phase === 'recording'
-                            ? <Square size={40} color={theme.headerText} fill={theme.headerText} />
-                            : <Mic size={48} color={theme.headerText} />}
+                        <Shamsa
+                            size={shamsaSize}
+                            state={phase === 'recording' ? 'listening' : phase === 'recognizing' ? 'searching' : 'still'}
+                            progress={modelProgress ?? (phase === 'recording' ? (elapsed / MAX_RECORDING_SECONDS) * 100 : 0)}
+                            getLevel={recordingRef.current?.getLevel}
+                        >
+                            {phase === 'recording'
+                                ? <Square size={shamsaSize * 0.11} color={theme.featured} fill={theme.featured} />
+                                : <Mic size={shamsaSize * 0.16} color={theme.featured} />}
+                        </Shamsa>
                     </TouchableOpacity>
-                    <Text style={styles.micHint}>{support && !support.microphone ? t('verseFinder.errors.unsupported') : micHint}</Text>
-                    {phase === 'recording' && (
-                        <ProgressBar progress={(elapsed / MAX_RECORDING_SECONDS) * 100} style={styles.recordingProgress} />
+                    {phase === 'done' && !error && !!transcript ? (
+                        <View>
+                            <Text style={styles.heardLabel}>{t('verseFinder.heard')}</Text>
+                            <ArabicText style={styles.transcript}>{transcript}</ArabicText>
+                        </View>
+                    ) : (
+                        <Text style={styles.micHint}>{support && !support.microphone ? t('verseFinder.errors.unsupported') : micHint}</Text>
                     )}
-                    {modelProgress !== null && <ProgressBar progress={modelProgress} style={styles.recordingProgress} />}
-                    {modelDownloadError && <Text style={[common.smallText, common.textCenter]}>{t('verseFinder.modelDownload.error', { message: modelDownloadError })}</Text>}
-                    <AppButton
-                        title={t('verseFinder.pickFile')}
-                        icon={<FileUp size={16} color={theme.primary} />}
-                        variant="ghost"
-                        size="small"
+                    {modelDownloadError && <Text style={styles.panelNote}>{t('verseFinder.modelDownload.error', { message: modelDownloadError })}</Text>}
+                    <TouchableOpacity
+                        style={[styles.fileButton, (busy || !activeModel) && common.disabled]}
                         onPress={handlePickFile}
                         disabled={busy || !activeModel}
-                    />
+                        accessibilityRole="button"
+                    >
+                        <FileUp size={16} color={theme.featuredIcon} />
+                        <Text style={styles.fileButtonText}>{t('verseFinder.pickFile')}</Text>
+                    </TouchableOpacity>
                 </View>
 
                 {!!error && <Text style={[common.note, common.textCenter]}>{error}</Text>}
 
                 {phase === 'done' && !error && (
                     <>
-                        {!!transcript && (
-                            <View style={common.sectionCard}>
-                                <Text style={[common.sectionLabel, common.mbSm]}>{t('verseFinder.heard')}</Text>
-                                <ArabicText style={styles.transcript}>{transcript}</ArabicText>
-                            </View>
-                        )}
                         {fileTruncated && (
                             <Text style={[common.smallText, common.textCenter]}>{t('verseFinder.fileTruncated', { seconds: MAX_FILE_SECONDS })}</Text>
                         )}
@@ -393,27 +408,27 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                             results.map((result, i) => (
                                 <TouchableOpacity
                                     key={`${result.surahNumber}:${result.fromVerse}`}
-                                    style={common.sectionCard}
+                                    style={i === 0 ? styles.bestResult : common.sectionCard}
                                     onPress={() => goToSurahVerse(result.surahNumber, result.fromVerse - 1)} {...screenLinkProps}
                                     activeOpacity={0.8}
                                 >
                                     <View style={common.rowBetween}>
-                                        <Text style={i === 0 ? common.title : common.textStrong}>
+                                        <Text style={i === 0 ? styles.bestTitle : [common.textStrong, common.flex1]}>
                                             {getSurahNameByNumber(t, result.surahNumber)}{' '}
                                             {result.toVerse > result.fromVerse
                                                 ? t('verseFinder.verseRange', { from: result.fromVerse, to: result.toVerse })
                                                 : t('verseFinder.verse', { verse: result.fromVerse })}
                                         </Text>
-                                        <Text style={common.smallText}>{t('verseFinder.match', { percent: Math.round(result.score * 100) })}</Text>
+                                        <Text style={i === 0 ? styles.panelNote : common.smallText}>{t('verseFinder.match', { percent: Math.round(result.score * 100) })}</Text>
                                     </View>
                                     {result.verses.map(verse => (
                                         <View key={verse.number}>
                                             {result.verses.length > 1 && (
-                                                <Text style={[common.smallText, common.mtSm]}>{t('verseFinder.verse', { verse: verse.number })}</Text>
+                                                <Text style={[i === 0 ? styles.panelNote : common.smallText, common.mtSm]}>{t('verseFinder.verse', { verse: verse.number })}</Text>
                                             )}
-                                            <ArabicText style={styles.resultArabic} numberOfLines={i === 0 ? undefined : 2}>
+                                            <ArabicText style={i === 0 ? styles.bestArabic : styles.resultArabic} numberOfLines={i === 0 ? undefined : 2}>
                                                 {verse.words.map((word, w) => (
-                                                    <Text key={w} style={word.matched ? styles.matchedWord : styles.unmatchedWord}>
+                                                    <Text key={w} style={i === 0 ? word.matched && styles.bestMatchedWord : word.matched ? styles.matchedWord : styles.unmatchedWord}>
                                                         {word.text}{' '}
                                                     </Text>
                                                 ))}

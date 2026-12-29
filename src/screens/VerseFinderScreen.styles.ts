@@ -1,15 +1,19 @@
 import { StyleSheet } from 'react-native';
-import { SHADOW } from '@msarinc/ui';
-import { SPACING, FONT_SIZES, Theme } from '@/theme';
+import { SPACING, FONT_SIZES, RADIUS, Theme } from '@/theme';
 import type { CommonStyles } from '@/contexts/ThemeContext';
 
-const MIC_SIZE = 112;
-
 export const createStyles = (theme: Theme, common: CommonStyles) => {
+    const featuredPanel = {
+        borderRadius: RADIUS.lg,
+        borderWidth: 1,
+        borderColor: theme.featuredBorder,
+        backgroundColor: theme.featured,
+    } as const;
+
     return StyleSheet.create({
         content: {
+            flexGrow: 1,
             padding: SPACING.md,
-            paddingBottom: SPACING.xl * 2,
             gap: SPACING.md,
         },
         warningCard: {
@@ -18,54 +22,91 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             borderColor: theme.warning,
             backgroundColor: theme.warning + '14',
         },
-        // Opens the technical details (engine status, model choice)
-        infoButton: {
-            alignSelf: 'flex-end',
-            width: 36,
-            height: 36,
-            borderRadius: 18,
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderWidth: StyleSheet.hairlineWidth,
-            borderColor: theme.border,
-            backgroundColor: theme.cardBackground,
-        },
-        infoButtonActive: {
-            borderColor: theme.primary,
-        },
         buttonRow: {
             ...common.rowWrap,
             gap: SPACING.sm,
         },
-        micArea: {
-            alignItems: 'center',
-            paddingVertical: SPACING.lg,
-            gap: SPACING.md,
-        },
-        micButton: {
-            width: MIC_SIZE,
-            height: MIC_SIZE,
-            borderRadius: MIC_SIZE / 2,
+        // The illuminated panel the medallion sits on; the listening rings are clipped at its edges
+        panel: {
+            ...featuredPanel,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: theme.primary,
-            ...SHADOW.md,
+            gap: SPACING.lg,
+            paddingHorizontal: SPACING.md,
+            paddingTop: SPACING.xl,
+            paddingBottom: SPACING.md,
+            overflow: 'hidden',
         },
-        micButtonRecording: {
-            backgroundColor: theme.error,
+        // Fills the page before a result; not flex: 1, whose zero basis would squeeze it under the open details card
+        panelTall: {
+            flexGrow: 1,
+            flexShrink: 0,
         },
-        recordingProgress: {
-            alignSelf: 'stretch',
+        // Opens the technical details (engine status, model choice)
+        infoButton: {
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            width: 44,
+            height: 44,
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1,
         },
         micHint: {
-            ...common.subtitle,
+            fontSize: FONT_SIZES.medium,
+            lineHeight: 24,
+            maxWidth: 320,
             textAlign: 'center',
+            color: theme.featuredText,
+        },
+        panelNote: {
+            fontSize: FONT_SIZES.small,
+            color: theme.featuredMuted,
+        },
+        fileButton: {
+            ...common.row,
+            gap: SPACING.sm,
+            minHeight: 44,
+            paddingHorizontal: SPACING.md,
+        },
+        fileButtonText: {
+            fontSize: FONT_SIZES.small,
+            fontWeight: '600',
+            color: theme.featuredIcon,
+        },
+        heardLabel: {
+            fontSize: FONT_SIZES.small,
+            textAlign: 'center',
+            color: theme.featuredMuted,
         },
         transcript: {
             ...common.arabicText,
             fontSize: FONT_SIZES.large,
             lineHeight: FONT_SIZES.large * 1.8,
             textAlign: 'center',
+            color: theme.featuredText,
+        },
+        // The likeliest verse: the words that were heard are gilded
+        bestResult: {
+            ...featuredPanel,
+            borderColor: theme.featuredIcon,
+            padding: SPACING.lg,
+        },
+        bestTitle: {
+            flex: 1,
+            fontSize: FONT_SIZES.large,
+            fontWeight: '700',
+            color: theme.featuredText,
+        },
+        bestArabic: {
+            ...common.arabicText,
+            lineHeight: FONT_SIZES.arabic * 1.9,
+            marginTop: SPACING.sm,
+            color: theme.featuredMuted,
+        },
+        bestMatchedWord: {
+            color: theme.featuredIcon,
         },
         matchedWord: {
             backgroundColor: theme.primary + '30',

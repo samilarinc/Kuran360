@@ -30,7 +30,6 @@ import { isLiveRecitationSupported, LIVE_MODEL_MB } from '@/services/liveRecitat
 import { MAX_RECORDING_SECONDS } from '@/services/verseFinder';
 import type { LiveRecitation } from '@/utils/liveRecitation';
 import { loadMemorizationSession, saveMemorizationSession } from '@/services/memorizationSession';
-import { createStyles as createFinderStyles } from './VerseFinderScreen.styles';
 import { createStyles } from './MemorizationScreen.styles';
 
 interface MemorizationScreenProps {
@@ -48,8 +47,6 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
     const { theme, common } = useTheme();
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
-    // The microphone button and its hint are shared with the verse finder
-    const micStyles = useThemedStyles(createFinderStyles);
     const download = useDownloadData({ isDataAvailable });
     const surahs = getSurahsList();
 
@@ -564,7 +561,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                         {live.error && <Text style={[common.note, common.textCenter]}>{live.error}</Text>}
                         {error && <Text style={[common.note, common.textCenter]}>{error}</Text>}
                         <TouchableOpacity
-                            style={[micStyles.infoButton, detailsVisible && micStyles.infoButtonActive]}
+                            style={[styles.infoButton, detailsVisible && styles.infoButtonActive]}
                             onPress={() => setDetailsVisible(v => !v)}
                             accessibilityRole="button"
                             accessibilityLabel={t('verseFinder.details')}
@@ -589,9 +586,9 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                             </View>
                         )}
 
-                        <View style={micStyles.micArea}>
+                        <View style={styles.micArea}>
                             <TouchableOpacity
-                                style={[micStyles.micButton, recording && micStyles.micButtonRecording, micDisabled && common.disabled]}
+                                style={[styles.micButton, recording && styles.micButtonRecording, micDisabled && common.disabled]}
                                 onPress={() => {
                                     setAutoAdvance(false);
                                     // The microphone would hear the reciter
@@ -607,12 +604,12 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                                     ? <Square size={40} color={theme.headerText} fill={theme.headerText} />
                                     : <Mic size={48} color={theme.headerText} />}
                             </TouchableOpacity>
-                            <Text style={micStyles.micHint}>{support && !support.microphone ? t('verseFinder.errors.unsupported') : micHint}</Text>
+                            <Text style={styles.micHint}>{support && !support.microphone ? t('verseFinder.errors.unsupported') : micHint}</Text>
                             {phase === 'recording' && (
-                                <ProgressBar progress={(elapsed / MAX_RECORDING_SECONDS) * 100} style={micStyles.recordingProgress} />
+                                <ProgressBar progress={(elapsed / MAX_RECORDING_SECONDS) * 100} style={styles.recordingProgress} />
                             )}
-                            {live.phase === 'downloading' && <ProgressBar progress={live.progress} style={micStyles.recordingProgress} />}
-                            {modelProgress !== null && <ProgressBar progress={modelProgress} style={micStyles.recordingProgress} />}
+                            {live.phase === 'downloading' && <ProgressBar progress={live.progress} style={styles.recordingProgress} />}
+                            {modelProgress !== null && <ProgressBar progress={modelProgress} style={styles.recordingProgress} />}
                             {modelDownloadError && <Text style={[common.smallText, common.textCenter]}>{t('verseFinder.modelDownload.error', { message: modelDownloadError })}</Text>}
                             <View style={styles.buttonRow}>
                                 {lastAudio && (
