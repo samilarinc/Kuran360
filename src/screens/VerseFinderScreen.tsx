@@ -10,6 +10,7 @@ import { AppButton } from '@/components/AppButton';
 import { ArabicText } from '@/components/ArabicText';
 import { DownloadRequired } from '@/components/DownloadRequired';
 import { Shamsa } from '@/components/Shamsa';
+import { VoiceBars } from '@/components/VoiceBars';
 import { VerseModelManager } from '@/components/VerseModelManager';
 import { SpeechStatusRows, getSpeechEngineRows } from '@/components/SpeechStatusRows';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -37,7 +38,7 @@ import {
 import { DEFAULT_MODEL_ID, getVerseModel, VerseModelId } from '@/services/verseModels';
 import { screenLinkProps } from '@/navigation/webLinks';
 import { SPACING } from '@/theme';
-import { createStyles } from './VerseFinderScreen.styles';
+import { createStyles, FILE_BUTTON_HEIGHT } from './VerseFinderScreen.styles';
 
 const SHAMSA_SIZE = 300;
 /** Makes room for the verses once they are found */
@@ -284,6 +285,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
             : []),
     ];
 
+    const getLevel = recordingRef.current?.getLevel;
     const hasOutcome = phase === 'done' && (!!transcript || !!error);
     const shamsaSize = hasOutcome ? SHAMSA_SIZE_DONE : Math.min(SHAMSA_SIZE, width - SPACING.md * 4);
 
@@ -368,7 +370,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                             size={shamsaSize}
                             state={phase === 'recording' ? 'listening' : phase === 'recognizing' ? 'searching' : 'still'}
                             progress={modelProgress ?? (phase === 'recording' ? (elapsed / MAX_RECORDING_SECONDS) * 100 : 0)}
-                            getLevel={recordingRef.current?.getLevel}
+                            getLevel={getLevel}
                         >
                             {phase === 'recording'
                                 ? <Square size={shamsaSize * 0.11} color={theme.featured} fill={theme.featured} />
@@ -384,15 +386,20 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                         <Text style={styles.micHint}>{support && !support.microphone ? t('verseFinder.errors.unsupported') : micHint}</Text>
                     )}
                     {modelDownloadError && <Text style={styles.panelNote}>{t('verseFinder.modelDownload.error', { message: modelDownloadError })}</Text>}
-                    <TouchableOpacity
-                        style={[styles.fileButton, (busy || !activeModel) && common.disabled]}
-                        onPress={handlePickFile}
-                        disabled={busy || !activeModel}
-                        accessibilityRole="button"
-                    >
-                        <FileUp size={16} color={theme.featuredIcon} />
-                        <Text style={styles.fileButtonText}>{t('verseFinder.pickFile')}</Text>
-                    </TouchableOpacity>
+                    {/* The bars take the file button's place, so nothing moves when listening starts */}
+                    {phase === 'recording' && getLevel ? (
+                        <VoiceBars getLevel={getLevel} height={FILE_BUTTON_HEIGHT} color={theme.featuredIcon} />
+                    ) : (
+                        <TouchableOpacity
+                            style={[styles.fileButton, (busy || !activeModel) && common.disabled]}
+                            onPress={handlePickFile}
+                            disabled={busy || !activeModel}
+                            accessibilityRole="button"
+                        >
+                            <FileUp size={16} color={theme.featuredIcon} />
+                            <Text style={styles.fileButtonText}>{t('verseFinder.pickFile')}</Text>
+                        </TouchableOpacity>
+                    )}
                 </View>
 
                 {!!error && <Text style={[common.note, common.textCenter]}>{error}</Text>}

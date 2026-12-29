@@ -2,6 +2,8 @@ import { StyleSheet } from 'react-native';
 import { SPACING, FONT_SIZES, RADIUS, Theme } from '@/theme';
 import type { CommonStyles } from '@/contexts/ThemeContext';
 
+export const FILE_BUTTON_HEIGHT = 44;
+
 export const createStyles = (theme: Theme, common: CommonStyles) => {
     const featuredPanel = {
         borderRadius: RADIUS.lg,
@@ -67,7 +69,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
         fileButton: {
             ...common.row,
             gap: SPACING.sm,
-            minHeight: 44,
+            minHeight: FILE_BUTTON_HEIGHT,
             paddingHorizontal: SPACING.md,
         },
         fileButtonText: {
