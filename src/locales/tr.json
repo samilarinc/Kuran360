@@ -2597,33 +2597,17 @@
         ]
       },
       {
-        "date": "26 Aralık 2026",
-        "bullets": [
-          "Adım Adım Umre: ihramdan tıraşa kadar her adım, dualarıyla tek sayfada",
-          "Tavaf ve sa'y sayacı şavtları telefona bakmadan, kendiliğinden sayıyor",
-          "Ezberlerim: ezberlediğin ayetler ve aşr-ı şerifler tek listede",
-          "Canlı Takip yeni modeliyle yanlış okunan harfi ve harekeyi daha iyi yakalıyor",
-          "Ana menü kısaldı, benzer sayfalar alt menülerde toplandı"
-        ]
-      },
-      {
-        "date": "25 Aralık 2026",
-        "bullets": [
-          "Ayetlerdeki durak ve okuma işaretleri Diyanet mushafındaki gibi",
-          "Web'de Ezber Kontrolü'ne Canlı Takip geldi (beta)",
-          "İnternet yokken yaptığın değişiklikler kaybolmuyor"
-        ]
-      },
-      {
         "date": "Aralık 2026",
         "bullets": [
+          "Adım Adım Umre, İhram Modu ve şavtları kendiliğinden sayan tavaf ve sa'y sayacı",
+          "Canlı Takip: ezberden okurken yanlış okunan harfi ve harekeyi gösteriyor",
           "Siyer: Peygamberimizin hayatı zaman çizelgesinde ve haritada",
           "Üç Aylar: kandil sayfaları, oruç takibi ve paylaşılabilir tebrik kartları",
-          "Şadırvan Bul ve Cami Değerlendir",
           "Kesintisiz sayfa okuması ve çevrimdışı dinleme indirmeleri",
-          "Android Auto desteği",
-          "Renkli tecvit, Meal Oku ve şahsi hatim",
-          "Kaza Takibi, sabah alarmı, fitre ve zekât hesaplayıcı"
+          "Android Auto ve TV desteği, Şadırvan Bul",
+          "Ayetlerde Diyanet mushafındaki durak işaretleri ve renkli tecvit",
+          "Meal Oku, Ezberlerim, şahsi hatim ve Kaza Takibi",
+          "Sabah alarmı, fitre ve zekât hesaplayıcı"
         ]
       },
       {
