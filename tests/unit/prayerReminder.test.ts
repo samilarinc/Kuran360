@@ -10,9 +10,13 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
     setItem: jest.fn(async (key: string, value: string) => { mockStore[key] = value; }),
 }));
 jest.mock('@/services/viewAsMode', () => ({ isViewAsActive: () => false }));
-jest.mock('../../modules/prayer-notification', () => ({ PrayerNotification: { getMissedPrayers: () => ['2026-12-26:3'] } }));
+jest.mock('../../modules/prayer-notification', () => ({
+    PrayerNotification: { getMissedPrayers: () => ['2026-12-26:3'], getAnsweredPrayers: () => ['2026-12-26:2', '2026-12-26:3'], markPrayed: jest.fn() },
+}));
 
-import { endingPrayer, isMarkedMissed, loadPrayed, markPrayed } from '@/services/prayerReminder';
+import { PrayerNotification } from '../../modules/prayer-notification';
+import { endingPrayer, loadPrayed, markPrayed } from '@/services/prayerReminder';
+import { isPrayerAnswered } from '@/services/prayerTimes';
 
 const times: PrayerTime[] = Array.from({ length: 365 }, (_, i) => {
     const date = new Date(2026, 0, i + 1);
@@ -42,10 +46,17 @@ describe('the prayer running out', () => {
         expect(at(26, 5, 40)).toMatchObject({ id: '2026-12-25:5', key: 'yatsi', minutes: 20, startsAt: new Date(2026, 11, 25, 19), endsAt: new Date(2026, 11, 26, 6) });
     });
 
-    it('keeps the marks, and knows what a notification answered as missed', async () => {
+    it('keeps the marks and answers the notification too', async () => {
         for (let i = 0; i < 7; i++) await markPrayed(`2026-12-2${i}:3`);
         expect(await loadPrayed()).toEqual(['2026-12-22:3', '2026-12-23:3', '2026-12-24:3', '2026-12-25:3', '2026-12-26:3']);
-        expect(isMarkedMissed('2026-12-26:3')).toBe(true);
-        expect(isMarkedMissed('2026-12-26:2')).toBe(false);
+        expect(PrayerNotification!.markPrayed).toHaveBeenLastCalledWith('2026-12-26', 3);
+    });
+
+    it('knows what was answered on a notification; older builds only tell the missed ones', () => {
+        expect(isPrayerAnswered('2026-12-26:2')).toBe(true);
+        expect(isPrayerAnswered('2026-12-26:4')).toBe(false);
+        PrayerNotification!.getAnsweredPrayers = undefined;
+        expect(isPrayerAnswered('2026-12-26:2')).toBe(false);
+        expect(isPrayerAnswered('2026-12-26:3')).toBe(true);
     });
 });

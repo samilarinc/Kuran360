@@ -70,6 +70,15 @@ class PrayerNotificationModule : Module() {
       PrayerNotifier.missedPrayers(context)
     }
 
+    /** Prayers of the last week answered on their notification or marked in the app, as "yyyy-MM-dd:index" */
+    Function("getAnsweredPrayers") {
+      PrayerNotifier.answeredPrayers(context)
+    }
+
+    Function("markPrayed") { date: String, index: Int ->
+      PrayerNotifier.markPrayed(context, date, index)
+    }
+
     /** Takes a prayer off the kaza list once it is made up */
     Function("makeUpPrayer") { date: String, index: Int ->
       PrayerNotifier.makeUp(context, date, index)

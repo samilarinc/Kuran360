@@ -277,6 +277,25 @@ final class PrayerNotifier {
   /// The kaza list: prayers answered "Kılmadım" and not made up, as "yyyy-MM-dd:index"
   func missedPrayers() -> [String] { marks(KEY_MISSED).sorted() }
 
+  /// Prayers of the last week answered either way, as "yyyy-MM-dd:index"
+  func answeredPrayers() -> [String] { marks(KEY_ANSWERED).sorted() }
+
+  /// Marked as prayed inside the app: the same as "Kıldım" on the prayer's notification, which goes away
+  func markPrayed(_ date: String, _ index: Int) {
+    guard (0..<PRAYER_COUNT).contains(index) else { return }
+    answer(date, index, prayed: true)
+    let center = UNUserNotificationCenter.current()
+    center.getDeliveredNotifications { delivered in
+      let answered = delivered.map(\.request).filter { request in
+        let info = request.content.userInfo
+        return request.content.categoryIdentifier == QUESTION_CATEGORY
+          && info[INFO_DATE] as? String == date && (info[INFO_INDEX] as? NSNumber)?.intValue == index
+      }
+      center.removeDeliveredNotifications(withIdentifiers: answered.map(\.identifier))
+    }
+    refresh()
+  }
+
   func makeUp(_ date: String, _ index: Int) {
     var missed = Set(marks(KEY_MISSED))
     missed.remove(prayerKey(date, index))

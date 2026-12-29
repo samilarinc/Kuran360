@@ -85,6 +85,10 @@ interface PrayerNotificationModule {
     /** The kaza list: prayers answered "Kılmadım" and not made up, as "yyyy-MM-dd:index" */
     getMissedPrayers(): string[];
     makeUpPrayer(date: string, index: number): void;
+    /** Prayers of the last week answered on a notification or marked with markPrayed, as "yyyy-MM-dd:index" */
+    getAnsweredPrayers?(): string[];
+    /** Same as "Kıldım" on the prayer's notification */
+    markPrayed?(date: string, index: number): void;
     /** Answers to the fasting question on the iftar alert, not taken by the app yet: "yyyy-MM-dd:1" fasted, "yyyy-MM-dd:0" not */
     getFastAnswers?(): string[];
     /** Forgets answers the app has taken into its fasting log */

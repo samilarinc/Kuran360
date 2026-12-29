@@ -542,6 +542,17 @@ object PrayerNotifier {
   /** The kaza list: prayers answered "Kılmadım" and not made up, as "yyyy-MM-dd:index" */
   fun missedPrayers(context: Context): List<String> = marks(context, KEY_MISSED).sorted()
 
+  /** Prayers of the last week answered either way, as "yyyy-MM-dd:index" */
+  fun answeredPrayers(context: Context): List<String> = marks(context, KEY_ANSWERED).sorted()
+
+  /** Marked as prayed inside the app: the same as "Kıldım" on the prayer's notification, which goes away */
+  fun markPrayed(context: Context, date: String, index: Int) {
+    if (index !in 0 until PRAYER_COUNT) return
+    answer(context, date, index, prayed = true)
+    closeAlert(context, ALERT_NOTIFICATION_ID + index)
+    refresh(context)
+  }
+
   fun makeUp(context: Context, date: String, index: Int) {
     val missed = marks(context, KEY_MISSED).toMutableSet()
     missed.remove(prayerKey(date, index))

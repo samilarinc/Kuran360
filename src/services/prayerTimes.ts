@@ -703,6 +703,16 @@ export const getMissedPrayers = () =>
         return { date, index: Number(index) };
     });
 
+/** Whether a prayer ("yyyy-MM-dd:index") was answered on its notification, either way (older native builds only know the missed ones) */
+export const isPrayerAnswered = (id: string) =>
+    (PrayerNotification?.getAnsweredPrayers?.() ?? PrayerNotification?.getMissedPrayers() ?? []).includes(id);
+
+/** Answers the prayer's notification with "Kıldım" (optional: older native builds lack it) */
+export const answerPrayed = (id: string) => {
+    const [date, index] = id.split(':');
+    PrayerNotification?.markPrayed?.(date, Number(index));
+};
+
 /** Answers to the fasting question on the iftar alert not taken into the fasting log yet (optional: older native builds lack it) */
 export const getFastAnswers = () =>
     (PrayerNotification?.getFastAnswers?.() ?? []).map(entry => {

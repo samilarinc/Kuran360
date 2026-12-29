@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useToday } from '@/hooks/useToday';
-import { fetchPrayerTimes, findPrayerLocation } from '@/services/prayerTimes';
-import { EndingPrayer, endingPrayer, isMarkedMissed, loadPrayed, markPrayed } from '@/services/prayerReminder';
+import { fetchPrayerTimes, findPrayerLocation, isPrayerAnswered } from '@/services/prayerTimes';
+import { EndingPrayer, endingPrayer, loadPrayed, markPrayed } from '@/services/prayerReminder';
 import { PrayerTime } from '@/types';
 
 const TICK_MS = 15_000;
@@ -37,7 +37,7 @@ export const useEndingPrayer = () => {
         }
         const check = () => {
             const found = endingPrayer(times);
-            const next = found && !prayed.includes(found.id) && !isMarkedMissed(found.id) ? found : null;
+            const next = found && !prayed.includes(found.id) && !isPrayerAnswered(found.id) ? found : null;
             setEnding(current => (current?.id === next?.id && current?.minutes === next?.minutes ? current : next));
         };
         check();

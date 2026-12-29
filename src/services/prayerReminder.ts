@@ -1,9 +1,9 @@
 /**
  * The floating prayer reminder: the prayer whose time is about to run out, until it is marked as prayed on this
- * device. Nothing is counted as missed here; that is only ever the user's own answer on a notification.
+ * device, here or on its notification. Nothing is counted as missed here; that is only ever the user's own answer on a notification.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getMissedPrayers, getPrayerStatus, PRAYER_KEYS } from '@/services/prayerTimes';
+import { answerPrayed, getPrayerStatus, PRAYER_KEYS } from '@/services/prayerTimes';
 import { PrayerTime } from '@/types';
 
 const PRAYED_KEY = 'prayerReminder.prayed.v1';
@@ -53,9 +53,7 @@ export const loadPrayed = async (): Promise<string[]> => {
 };
 
 export const markPrayed = async (id: string) => {
+    answerPrayed(id);
     const marks = (await loadPrayed()).filter(mark => mark !== id);
     await AsyncStorage.setItem(PRAYED_KEY, JSON.stringify([...marks, id].slice(-KEPT_MARKS)));
 };
-
-/** Already answered "Kılmadım" on its notification */
-export const isMarkedMissed = (id: string) => getMissedPrayers().some(entry => `${entry.date}:${entry.index}` === id);
