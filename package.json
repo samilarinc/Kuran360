@@ -18,7 +18,6 @@
     "build:apk": "scripts/build_apk.sh",
     "build:aab": "scripts/build_aab.sh",
     "build:ipa": "scripts/build_ipa.sh",
-    "android:run": "scripts/run_android.sh",
     "postinstall": "patch-package",
     "eas-build-post-install": "patch-package --error-on-fail"
   },
@@ -79,7 +78,6 @@
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
-    "@babel/preset-env": "^7.25.3",
     "@babel/runtime": "^7.25.0",
     "@bacons/apple-targets": "~4.0.7",
     "@expo/cli": "^0.24.20",
