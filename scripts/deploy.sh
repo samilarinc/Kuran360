@@ -74,6 +74,7 @@ if [[ "$SKIP_TESTS" = 0 ]]; then
 fi
 
 npx --no-install expo export --platform web
+node scripts/name_main_bundle.mjs dist
 node scripts/split_verses.mjs dist
 
 if [[ "$SKIP_TESTS" = 0 ]]; then
