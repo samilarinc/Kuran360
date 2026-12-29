@@ -89,7 +89,7 @@ const DhikrVoiceInput: React.FC<{ onHeard: (text: string) => void }> = ({ onHear
     const hint = !activeModel
         ? recognizer.noModelHint
         : phase === 'recording'
-            ? t('verseFinder.listening', { seconds: elapsed, max: MAX_RECORDING_SECONDS })
+            ? t('memorization.listening', { seconds: elapsed, max: MAX_RECORDING_SECONDS })
             : phase === 'recognizing'
                 ? modelState.status === 'loading' ? t('verseFinder.loadingModel') : t('zikirmatik.form.transcribing')
                 : t('zikirmatik.form.voiceHint');

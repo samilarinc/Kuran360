@@ -351,7 +351,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
     const micHint = liveMode ? liveHint : !activeModel
         ? recognizer.noModelHint
         : phase === 'recording'
-            ? t('verseFinder.listening', { seconds: elapsed, max: MAX_RECORDING_SECONDS })
+            ? t('memorization.listening', { seconds: elapsed, max: MAX_RECORDING_SECONDS })
             : phase === 'recognizing'
                 ? modelState.status === 'loading' ? t('verseFinder.loadingModel') : t('memorization.checking')
                 : t('memorization.tapToStart');

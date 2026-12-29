@@ -294,7 +294,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
             ? t('verseFinder.modelDownload.progress', { percent: modelProgress })
             : t('verseFinder.noModel', { size: getVerseModel(DEFAULT_MODEL_ID).sizeMb })
         : phase === 'recording'
-            ? t('verseFinder.listening', { seconds: elapsed, max: MAX_RECORDING_SECONDS })
+            ? t('verseFinder.listening')
             : phase === 'recognizing'
                 ? modelState.status === 'loading' ? t('verseFinder.loadingModel') : t('verseFinder.recognizing')
                 : t('verseFinder.tapToStart');
