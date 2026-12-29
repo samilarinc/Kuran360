@@ -254,7 +254,6 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
                 {hasQuery && results.length > 0 && (
                     <>
                         <Text style={[common.textStrong, styles.note]}>{t('searchScreen.resultsCount', { count: results.length })}</Text>
-                        <Text style={common.smallText}>{t('topicSearch.disclaimer')}</Text>
                         <VerseHits results={results} searchKey={query} verseNumberStyle={settings.verseNumberStyle} onPress={openResult} />
                     </>
                 )}

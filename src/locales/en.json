@@ -1633,7 +1633,6 @@
     "retry": "Try again",
     "placeholder": "Type a topic or concept…",
     "hint": "For example \"patience\", \"orphans' rights\" or \"being good to parents\". It finds related verses even when the word does not appear in them.",
-    "disclaimer": "Results are verses close in meaning to the topic, not a ruling. The tags show how reliable each match is.",
     "noResults": "No verses found for this topic. Try different words or the classic search.",
     "searchError": "An error occurred while searching: {{message}}",
     "level": {
