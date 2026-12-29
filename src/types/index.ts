@@ -131,15 +131,15 @@ export interface AppSettings {
   widgetFixedVerse: { surah: number; verse: number };
   /** The verse widgets show the translation without the Arabic */
   widgetVerseMealOnly: boolean;
-  /** The calendar leaf widget's look */
-  widgetLeafStyle: WidgetLeafStyle;
+  /** The calendar leaf widget's look, an id from the server's catalog (services/widgetCatalog.ts) */
+  widgetLeafStyle: string;
+  /** The daily card widget's design, from the same catalog; '' for the first */
+  widgetCard: string;
   /** The calendar leaf stays until the user tears it off, instead of changing at midnight */
   widgetLeafTearByHand: boolean;
 }
 
 export type WidgetVerseMode = 'prayer' | 'tap' | 'fixed';
-
-export type WidgetLeafStyle = 'classic' | 'gilded';
 
 export interface PrayerTime {
   date_index: number;

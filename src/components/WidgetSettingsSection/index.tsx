@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react-native';
@@ -8,23 +8,27 @@ import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { Theme, SPACING } from '@/theme';
-import { isLeafWidgetSupported } from '@/services/widgets';
-import { WidgetLeafStyle, WidgetVerseMode } from '@/types';
+import { chosenDesign, designName, isLeafWidgetSupported, loadWidgetCatalog, WidgetCatalog } from '@/services/widgetCatalog';
+import { WidgetVerseMode } from '@/types';
 
 const MODES: WidgetVerseMode[] = ['prayer', 'tap', 'fixed'];
-const LEAF_STYLES: WidgetLeafStyle[] = ['classic', 'gilded'];
 
 /**
  * Settings of the home screen widgets: the calendar leaf's look and how it changes; how the verse widgets'
  * verse changes, and the verse to show when it is fixed.
  */
 export const WidgetSettingsSection: React.FC = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
     const { settings, updateSettings } = useSettings();
     const [pickerVisible, setPickerVisible] = useState(false);
     const fixed = settings.widgetFixedVerse;
+    const [catalog, setCatalog] = useState<WidgetCatalog | null>(null);
+
+    useEffect(() => {
+        if (isLeafWidgetSupported()) void loadWidgetCatalog().then(setCatalog);
+    }, []);
 
     const option = (title: string, selected: boolean, onPress: () => void) => (
         <TouchableOpacity
@@ -41,11 +45,29 @@ export const WidgetSettingsSection: React.FC = () => {
         <View style={styles.container}>
             {isLeafWidgetSupported() && (
                 <View style={styles.leaf}>
-                    <Text style={common.textStrong}>{t('widgets.leaf.title')}</Text>
-                    {LEAF_STYLES.map(style => option(t(`widgets.leaf.styles.${style}`), settings.widgetLeafStyle === style, () => updateSettings({ widgetLeafStyle: style })))}
-                    <Text style={[common.textStrong, styles.leafChange]}>{t('widgets.leaf.changeTitle')}</Text>
+                    {catalog && (
+                        <View style={styles.group}>
+                            <Text style={common.textStrong}>{t('widgets.leaf.title')}</Text>
+                            {catalog.styles.map(style => option(
+                                designName(style, i18n.language),
+                                style === chosenDesign(catalog.styles, settings.widgetLeafStyle),
+                                () => updateSettings({ widgetLeafStyle: style.id }),
+                            ))}
+                        </View>
+                    )}
+                    <Text style={common.textStrong}>{t('widgets.leaf.changeTitle')}</Text>
                     {option(t('widgets.leaf.atMidnight'), !settings.widgetLeafTearByHand, () => updateSettings({ widgetLeafTearByHand: false }))}
                     {option(t('widgets.leaf.byHand'), settings.widgetLeafTearByHand, () => updateSettings({ widgetLeafTearByHand: true }))}
+                    {catalog && catalog.cards.length > 1 && (
+                        <View style={styles.card}>
+                            <Text style={common.textStrong}>{t('widgets.cardTitle')}</Text>
+                            {catalog.cards.map(card => option(
+                                designName(card, i18n.language),
+                                card === chosenDesign(catalog.cards, settings.widgetCard),
+                                () => updateSettings({ widgetCard: card.id }),
+                            ))}
+                        </View>
+                    )}
                 </View>
             )}
 
@@ -85,7 +107,10 @@ const createStyles = (_theme: Theme, _common: CommonStyles) => {
         leaf: {
             marginBottom: SPACING.lg,
         },
-        leafChange: {
+        group: {
+            marginBottom: SPACING.md,
+        },
+        card: {
             marginTop: SPACING.md,
         },
         fixedRow: {

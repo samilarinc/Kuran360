@@ -137,12 +137,20 @@ object PrayerWidgets {
     val verseIds = widgetIds(context, manager, VerseWidget::class.java)
     val combinedIds = widgetIds(context, manager, CombinedWidget::class.java)
     val combinedMealIds = widgetIds(context, manager, CombinedMealWidget::class.java)
-    val leafIds = CalendarLeaf.widgetIds(context)
+    // The widgets whose pictures come from the server and change at midnight
+    val pictured = CalendarLeaf.widgetIds(context).isNotEmpty() || DailyCard.widgetIds(context).isNotEmpty()
     val now = System.currentTimeMillis()
     val config = loadData(context)
     val times = config?.let { PrayerNotifier.computeState(it, now) }?.let { Times(config, it) }
-    CalendarLeaf.update(context, config)
-    if (leafIds.isEmpty() && countdownIds.isEmpty() && timesIds.isEmpty() && verseIds.isEmpty() && combinedIds.isEmpty() && combinedMealIds.isEmpty()) {
+    if (pictured) {
+      val index = LeafStore.index(context)
+      LeafDownload.schedule(context, now = LeafStore.isMissing(context, index))
+      CalendarLeaf.update(context, config, index)
+      DailyCard.update(context, index)
+    } else {
+      LeafDownload.cancel(context)
+    }
+    if (!pictured && countdownIds.isEmpty() && timesIds.isEmpty() && verseIds.isEmpty() && combinedIds.isEmpty() && combinedMealIds.isEmpty()) {
       cancelRefresh(context)
       return
     }
@@ -185,8 +193,8 @@ object PrayerWidgets {
     }
 
     // No times for today: the app hasn't sent them yet, or the year's data ran out; JS sends new ones when the app opens
-    // (the calendar leaf still changes at midnight)
-    val refreshAt = times?.state?.refreshAt ?: PrayerNotifier.startOfDay(now, 1).timeInMillis.takeIf { leafIds.isNotEmpty() }
+    // (the calendar leaf and daily card still change at midnight)
+    val refreshAt = times?.state?.refreshAt ?: PrayerNotifier.startOfDay(now, 1).timeInMillis.takeIf { pictured }
     if (refreshAt == null) cancelRefresh(context) else PrayerNotifier.scheduleScreenUpdate(context, refreshAt, refreshIntent(context))
   }
 

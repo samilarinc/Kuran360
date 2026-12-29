@@ -3449,14 +3449,11 @@
     "sectionTitle": "Widgets",
     "leaf": {
       "title": "Calendar Leaf",
-      "styles": {
-        "classic": "Classic",
-        "gilded": "Gilded"
-      },
       "changeTitle": "Changing the Leaf",
       "atMidnight": "By itself at midnight",
       "byHand": "I tear it off"
     },
+    "cardTitle": "Daily Card",
     "verseTitle": "Verse widget",
     "modes": {
       "prayer": {

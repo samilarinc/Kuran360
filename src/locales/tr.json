@@ -3444,14 +3444,11 @@
     "sectionTitle": "Widget'lar",
     "leaf": {
       "title": "Takvim Yaprağı",
-      "styles": {
-        "classic": "Klasik",
-        "gilded": "Yaldız"
-      },
       "changeTitle": "Yaprak Değişimi",
       "atMidnight": "Gece yarısı kendiliğinden",
       "byHand": "Ben yırtayım"
     },
+    "cardTitle": "Günlük Kart",
     "verseTitle": "Ayet widget'ı",
     "modes": {
       "prayer": {

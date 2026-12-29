@@ -140,6 +140,20 @@
           android:resource="@xml/widget_leaf_info" />
     </receiver>
 
+    <!-- Off until the server has a card design (DailyCard.offer) -->
+    <receiver
+        android:name="expo.modules.prayernotification.DailyCardWidget"
+        android:enabled="false"
+        android:exported="false"
+        android:label="@string/widget_card_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+          android:name="android.appwidget.provider"
+          android:resource="@xml/widget_card_info" />
+    </receiver>
+
     <!-- Fetches the coming days' calendar leaves while their widget is on the home screen -->
     <service
         android:name="expo.modules.prayernotification.LeafDownload"

@@ -6,6 +6,11 @@ front and back (4x4), wide (4x2) and small (2x2), named <day>-<style><theme>-<vi
 Prayer times differ by place, so the phone writes them itself: index.json says where, in the leaf's own units.
 It also has each picture's hash, so the phone fetches only what changed (CalendarLeaf.kt).
 
+catalog.json lists the styles and the daily cards (DailyCard.kt), so the app needs no new version for a new one:
+  a style    a letter here (COLORS, Leaf.face), its entry in the catalog and fonts/times-<id>.ttf for the prayer times
+  a card     its entry in the catalog: id, name, sizes {"wide": [344, 168], ...} in its own units, tap (the app path it
+             opens) or taps {day: path}; its pictures are written here as <day>-card-<id>-<l or d>-<size>.webp
+
   draw_leaves.py <output folder> [--days 31] [--from 2026-12-29] [--times "06:49 08:21 13:11 15:30 17:50 19:17"]
 
 Needs only Pillow (python3-pil). Reads data.json (build_data.ts) and menu.json (fetch_menu.py) next to it.
@@ -15,6 +20,7 @@ import hashlib
 import json
 import math
 import os
+import shutil
 from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -24,7 +30,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = Path(__file__).resolve().parent
 SCALE = 3
 KEEP_PAST = 7       # days a torn-off or not yet torn leaf stays available
-VERSION = 1         # raise when index.json changes in a way older apps can't read
+VERSION = 2         # raise when index.json changes in a way older apps can't read
 TURKEY = timezone(timedelta(hours=3))
 MONTHS = 'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split()
 RUMI = ['K. Sani', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'T. Evvel', 'T. Sani', 'K. Evvel']
@@ -396,6 +402,8 @@ def main():
     a.folder.mkdir(parents=True, exist_ok=True)
     data = json.loads((HERE / 'data.json').read_text())
     menu = json.loads((HERE / 'menu.json').read_text())['days']
+    catalog = json.loads((HERE / 'catalog.json').read_text())
+    styles = [s['id'] for s in catalog['styles']]
     times = a.times.split() if a.times else None
 
     days, problems, slots = [], [], {}
@@ -405,7 +413,7 @@ def main():
             problems.append(f'{day}: not in data.json, run build_data.ts')
             break
         info = day_info(day, data, menu)
-        for style in 'ky':
+        for style in styles:
             for theme in 'ld':
                 name = f'{day}-{style}{theme}'
                 leaf, front_slots, fits = front(info, style, theme, times)
@@ -428,14 +436,21 @@ def main():
     for file in a.folder.glob('????-??-??-*.webp'):
         if file.name[:10] < oldest:
             file.unlink()
-    files = {f.stem: hashlib.sha256(f.read_bytes()).hexdigest()[:16] for f in sorted(a.folder.glob('????-??-??-*.webp'))}
+    for style in styles:
+        shutil.copyfile(HERE / f'fonts/times-{style}.ttf', a.folder / f'font-{style}.ttf')
+    drawn = sorted([*a.folder.glob('????-??-??-*.webp'), *a.folder.glob('font-*.ttf')])
+    files = {f.stem: hashlib.sha256(f.read_bytes()).hexdigest()[:16] for f in drawn}
     index = {
         'version': VERSION, 'drawn': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'days': days,
         'sizes': SIZES, 'scale': SCALE, 'ink': {k: c[1] for k, c in COLORS.items()}, 'times': slots, 'files': files,
+        'styles': catalog['styles'], 'cards': catalog['cards'],
     }
-    part = a.folder / 'index.part'
-    part.write_text(json.dumps(index, ensure_ascii=False, separators=(',', ':')))
-    os.replace(part, a.folder / 'index.json')
+    # The app's settings list the styles and cards from the small catalog
+    names = {kind: [{'id': x['id'], 'name': x['name']} for x in catalog[kind]] for kind in ('styles', 'cards')}
+    for name, content in (('index', index), ('catalog', names)):
+        part = a.folder / f'{name}.part'
+        part.write_text(json.dumps(content, ensure_ascii=False, separators=(',', ':')))
+        os.replace(part, a.folder / f'{name}.json')
     print(datetime.now(TURKEY).isoformat(timespec='seconds'), f'{len(days)} days', *problems, sep='\n  ')
 
 

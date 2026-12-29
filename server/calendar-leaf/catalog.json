@@ -1,0 +1,49 @@
+{
+  "styles": [
+    {
+      "id": "k",
+      "name": {
+        "tr": "Klasik",
+        "en": "Classic"
+      },
+      "binding": 35,
+      "plain": {
+        "l": [
+          "#fdfcf6",
+          "#1c1b19",
+          "#b3261e",
+          "#ffffff"
+        ],
+        "d": [
+          "#1d1c1a",
+          "#ece7da",
+          "#a5312a",
+          "#ffffff"
+        ]
+      }
+    },
+    {
+      "id": "y",
+      "name": {
+        "tr": "Yaldız",
+        "en": "Gilded"
+      },
+      "binding": 35,
+      "plain": {
+        "l": [
+          "#fafbf7",
+          "#1c1b19",
+          "#1e4a38",
+          "#e3c27e"
+        ],
+        "d": [
+          "#0e1512",
+          "#ece7da",
+          "#1e4a38",
+          "#e3c27e"
+        ]
+      }
+    }
+  ],
+  "cards": []
+}
