@@ -2,10 +2,11 @@
  * Gathers everything a leaf shows, except the dishes, into data.json for draw_leaves.py.
  * Run again after changing picks.json, names.json or events.json, and when Diyanet's next year is added to hijriCalendar.ts:
  *
- *   npx esbuild server/calendar-leaf/build_data.ts --bundle --platform=node --log-level=error | node - > server/calendar-leaf/data.json
+ *   npx esbuild server/calendar-leaf/build_data.ts --bundle --platform=node --log-level=error --external:react-native | node - > server/calendar-leaf/data.json
  */
 import { readFileSync, readdirSync } from 'fs';
 import { diyanetHijriText, specialDaysBetween, SpecialDayId } from '../../src/utils/hijriCalendar';
+import { getSpacedArabicText } from '../../src/utils/arabicText';
 import picks from './picks.json';
 import names from './names.json';
 import events from './events.json';
@@ -44,9 +45,10 @@ const hadith = (id: number) => {
 const surahNames = json('src/locales/tr.json').surahNames;
 const verses = new Map<string, any>(Object.values<any>(json('public/allVerses.json')).map(v => [`${v.surah_number}:${v.verse_number}`, v]));
 const verse = (ref: string) => {
-    const text = verses.get(ref)?.translations[TRANSLATION], [surah, number] = ref.split(':');
+    const found = verses.get(ref), text = found?.translations[TRANSLATION], [surah, number] = ref.split(':');
     if (!text) throw new Error(`verse ${ref}`);
-    return [text, `${surahNames[surah]}, ${number}`];
+    const arabic = getSpacedArabicText({ arabicText: found.arabic_text, wordTranslations: found.word_translations });
+    return [text, `${surahNames[surah]}, ${number}`, arabic, ref];
 };
 
 const special: Record<string, string> = {};

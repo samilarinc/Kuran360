@@ -45,5 +45,40 @@
       }
     }
   ],
-  "cards": []
+  "cards": [
+    {
+      "id": "mushaf",
+      "name": {
+        "tr": "Açık Mushaf",
+        "en": "Open Mushaf"
+      },
+      "sizes": {
+        "wide": [
+          344,
+          168
+        ],
+        "small": [
+          164,
+          168
+        ]
+      }
+    },
+    {
+      "id": "levha",
+      "name": {
+        "tr": "Levha",
+        "en": "Calligraphy Panel"
+      },
+      "sizes": {
+        "wide": [
+          344,
+          168
+        ],
+        "small": [
+          164,
+          168
+        ]
+      }
+    }
+  ]
 }

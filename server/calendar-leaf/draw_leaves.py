@@ -8,12 +8,12 @@ It also has each picture's hash, so the phone fetches only what changed (Calenda
 
 catalog.json lists the styles and the daily cards (DailyCard.kt), so the app needs no new version for a new one:
   a style    a letter here (COLORS, Leaf.face), its entry in the catalog and fonts/times-<id>.ttf for the prayer times
-  a card     its entry in the catalog: id, name, sizes {"wide": [344, 168], ...} in its own units, tap (the app path it
-             opens) or taps {day: path}; its pictures are written here as <day>-card-<id>-<l or d>-<size>.webp
+  a card     its entry in the catalog: id, name, sizes {"wide": [344, 168], ...} in its own units, and its drawing in
+             CARDS, which also tells the app page it opens; pictures: <day>-card-<id>-<l or d>-<size>.webp
 
   draw_leaves.py <output folder> [--days 31] [--from 2026-12-29] [--times "06:49 08:21 13:11 15:30 17:50 19:17"]
 
-Needs only Pillow (python3-pil). Reads data.json (build_data.ts) and menu.json (fetch_menu.py) next to it.
+Needs only Pillow (python3-pil) with raqm, which joins the Arabic letters. Reads data.json (build_data.ts) and menu.json (fetch_menu.py) next to it.
 """
 import argparse
 import hashlib
@@ -50,7 +50,7 @@ SIZES = {'front': (344, 408), 'back': (344, 408), 'wide': (344, 168), 'small': (
 
 @lru_cache(maxsize=None)
 def font(name, size):
-    """name: k400 k600 k700 (Archivo Narrow), y400 y600 yi (Lora), n (the classic day number)"""
+    """name: k400 k600 k700 (Archivo Narrow), y400 y600 yi (Lora), n (the classic day number), ar (Arabic)"""
     px = round(size * SCALE)
     if name == 'n':
         f = ImageFont.truetype(str(HERE / 'fonts/BodoniModa.ttf'), px)
@@ -59,7 +59,7 @@ def font(name, size):
         f = ImageFont.truetype(str(HERE / 'fonts/ArchivoNarrow.ttf'), px)
         f.set_variation_by_axes([int(name[1:])])
     else:
-        file = {'y400': 'Lora_400Regular', 'y600': 'Lora_600SemiBold', 'y700': 'Lora_600SemiBold', 'yi': 'Lora_400Regular_Italic'}[name]
+        file = {'y400': 'Lora_400Regular', 'y600': 'Lora_600SemiBold', 'y700': 'Lora_600SemiBold', 'yi': 'Lora_400Regular_Italic', 'ar': 'ScheherazadeNew_400Regular'}[name]
         f = ImageFont.truetype(str(HERE / f'fonts/{file}.ttf'), px)
     return f
 
@@ -392,6 +392,122 @@ def small(info, style, theme):
     return leaf
 
 
+# The verse of the day's cards. ground, Arabic, translation, line, the verse's name
+CARD_COLORS = {
+    'mushaf': {'l': ('#fbf8ee', '#1b2420', '#3b463f', '#b08433', '#966b22'), 'd': ('#121b17', '#ede6d3', '#b9c3bb', '#d2a857', '#d2a857')},
+    'levha': {'l': ('#1e4a38', '#d9b163', '#f4efdf', '#d9b163', '#d9b163'), 'd': ('#0e1512', '#d2a857', '#dde3dc', '#d2a857', '#d2a857')},
+}
+
+
+class Card(Leaf):
+    SMOOTH = 3      # Pillow draws curves without antialiasing: lines are drawn this much larger
+
+    def __init__(self, card, theme, size):
+        self.w, self.h = size
+        self.ground, self.arabic, self.meaning, self.gold, self.name = CARD_COLORS[card][theme]
+        self.image = Image.new('RGB', (self.w * SCALE, self.h * SCALE), self.ground)
+        self.draw = ImageDraw.Draw(self.image)
+
+    def shape(self, color, paint, alpha=255):
+        """paint(draw, k) draws on a mask of k pixels per unit, which then gets the color"""
+        k = SCALE * self.SMOOTH
+        mask = Image.new('L', (self.w * k, self.h * k), 0)
+        paint(ImageDraw.Draw(mask), k)
+        self.image.paste(color, (0, 0), mask.resize(self.image.size, Image.LANCZOS).point(lambda v: v * alpha // 255))
+
+    def frame(self, box, radius, line, alpha=255):
+        self.shape(self.gold, lambda d, k: d.rounded_rectangle([v * k for v in box], radius * k, outline=255, width=round(line * k)), alpha)
+
+    def rose(self, cx, cy, number):
+        """The mushaf's mark at the end of a verse, 24 units wide"""
+        r = 24 / 40
+
+        def petals(d, k):
+            for x, y, q in [(13 * math.sin(i * math.pi / 4), 13 * math.cos(i * math.pi / 4), 5.6) for i in range(8)] + [(0, 0, 14)]:
+                d.ellipse([v * k for v in (cx + (x - q) * r, cy + (y - q) * r, cx + (x + q) * r, cy + (y + q) * r)], fill=255)
+        self.shape(self.gold, petals)
+        ink = '#ffffff' if self.ground == CARD_COLORS['mushaf']['l'][0] else self.ground
+        self.shape(ink, lambda d, k: d.ellipse([v * k for v in (cx - 12 * r, cy - 12 * r, cx + 12 * r, cy + 12 * r)], outline=255, width=round(.55 * k)))
+        size = 6 if len(number) > 2 else 7.5
+        self.draw.text((cx * SCALE, cy * SCALE), number, ink, font('y600', size), anchor='mm')
+
+    def column(self, box, blocks, most, least):
+        """Blocks of centered text in the middle of a box, as large as fits. A block: (kind, text or verse number, color)"""
+        left, top, right, bottom = box
+        room = right - left
+        for step in range(100, 43, -2):
+            k = step / 100
+            sizes = {'ar': most['ar'] * k, 'y400': max(least, most['y400'] * k), 'y600': 12}
+            rows, height = [], 0
+            for i, (kind, text, color, mark) in enumerate(blocks):
+                size = sizes[kind]
+                line = size * {'ar': 1.62, 'y400': 1.36, 'y600': 1.28}[kind]
+                height += 0 if i == 0 else 5 if kind == 'y400' else 6
+                space = width(' ', kind, size)
+                tokens = [(w, kind, size, width(w, kind, size)) for w in text.split()]
+                if mark:        # the rose stays with the last word
+                    tokens[-1] = (*tokens[-1][:3], tokens[-1][3] + 8 + 24)
+                for row in balanced(tokens, room, space):
+                    rows.append((height, line, space, [tokens[j] for j in row], color, mark if row[-1] == len(tokens) - 1 else None))
+                    height += line
+            fits = height <= bottom - top and all(sum(t[3] for t in r[3]) + r[2] * (len(r[3]) - 1) <= room + .5 for r in rows)
+            if fits:
+                break
+        start = top + (bottom - top - height) / 2
+        for y, line, space, tokens, color, mark in rows:
+            total = sum(t[3] for t in tokens) + space * (len(tokens) - 1)
+            kind, size = tokens[0][1:3]
+            if kind != 'ar':
+                self.text((left + right) / 2, start + y, ' '.join(t[0] for t in tokens), kind, size, line, color, 'c')
+                continue
+            f = font(kind, size)
+            up, down = f.getmetrics()
+            base = round((start + y) * SCALE + (line * SCALE - up - down) / 2 + up)
+            text = ' '.join(t[0] for t in tokens)
+            x = (left + right + total) / 2
+            self.draw.text((x * SCALE, base), text, color, f, anchor='rs', direction='rtl', language='ar')
+            if mark:
+                self.rose(x - total + 12, start + y + line / 2 + 1, mark)
+        return fits
+
+
+def mushaf(card, info, size):
+    """An open mushaf: the verse on the right page, its meaning on the left"""
+    text, name, arabic, ref = info['verse']
+    pages = [(9, 170), (174, card.w - 9)] if size == 'wide' else [(9, card.w - 9)]
+    if size == 'wide':
+        shade = Image.new('L', (40 * SCALE, 1))
+        shade.putdata([round((.33 if card.ground == '#fbf8ee' else .66) * 255 * (1 - abs(2 * i / shade.width - 1))) for i in range(shade.width)])
+        card.image.paste('#6b5a2e' if card.ground == '#fbf8ee' else '#000000', (152 * SCALE, 0), shade.resize((shade.width, card.h * SCALE)))
+    for left, right in pages:
+        card.frame((left, 9, right, card.h - 9), 4, 1)
+        card.frame((left + 3, 12, right - 3, card.h - 12), 2, .6)
+    if size == 'small':
+        return card.column((17, 14, card.w - 17, card.h - 14), [('y400', text, card.arabic, None), ('y600', name, card.name, None)], {'ar': 0, 'y400': 16}, 10.5)
+    left = card.column((18, 15, 162, card.h - 14), [('y400', text, card.meaning, None), ('y600', name, card.name, None)], {'ar': 0, 'y400': 14.5}, 10.5)
+    return card.column((182, 13, card.w - 17, card.h - 13), [('ar', arabic, card.arabic, ref.split(':')[1])], {'ar': 27, 'y400': 0}, 0) and left
+
+
+def levha(card, info, size):
+    """A framed panel of calligraphy, gold on the binding's green"""
+    text, name, arabic, _ = info['verse']
+    card.frame((7, 7, card.w - 7, card.h - 7), 16, 1.6)
+    card.frame((10.5, 10.5, card.w - 10.5, card.h - 10.5), 12.5, .8, 140)
+    side = 24 if size == 'wide' else 16
+    blocks = [('y400', text, card.meaning, None), ('y600', name, card.name, None)]
+    if size == 'wide':
+        blocks.insert(0, ('ar', arabic, card.arabic, None))
+    return card.column((side, 16, card.w - side, card.h - 15), blocks, {'ar': 29, 'y400': 14.5 if size == 'wide' else 16}, 10.5)
+
+
+def verse_page(info):
+    return 'surah/{}/verse/{}'.format(*info['verse'][3].split(':'))
+
+
+# id in the catalog: its drawing, which tells whether the text fits, and the app page of the day
+CARDS = {'mushaf': (mushaf, verse_page), 'levha': (levha, verse_page)}
+
+
 def main():
     args = argparse.ArgumentParser()
     args.add_argument('folder', type=Path)
@@ -407,6 +523,7 @@ def main():
     times = a.times.split() if a.times else None
 
     days, problems, slots = [], [], {}
+    taps = {card['id']: {} for card in catalog['cards']}
     for i in range(a.days):
         day = a.first + timedelta(days=i)
         if day.isoformat() not in data['hijri']:
@@ -428,6 +545,16 @@ def main():
             # a special day pushes the times down, so their place is told per day
             slots.setdefault(day.isoformat(), {})[style] = front_slots
             slots[day.isoformat()][style + '-wide'] = wide_slots
+        for card in catalog['cards']:
+            paint, page = CARDS[card['id']]
+            taps[card['id']][day.isoformat()] = page(info)
+            for theme in 'ld':
+                for size, units in card['sizes'].items():
+                    name = f"{day}-card-{card['id']}-{theme}-{size}"
+                    picture = Card(card['id'], theme, units)
+                    if not paint(picture, info, size):
+                        problems.append(f'{name}: text does not fit')
+                    picture.save(a.folder / f'{name}.webp')
         if day.isoformat() not in menu:
             problems.append(f'{day}: no menu')
         days.append(day.isoformat())
@@ -443,7 +570,7 @@ def main():
     index = {
         'version': VERSION, 'drawn': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'days': days,
         'sizes': SIZES, 'scale': SCALE, 'ink': {k: c[1] for k, c in COLORS.items()}, 'times': slots, 'files': files,
-        'styles': catalog['styles'], 'cards': catalog['cards'],
+        'styles': catalog['styles'], 'cards': [{**card, 'taps': taps[card['id']]} for card in catalog['cards']],
     }
     # The app's settings list the styles and cards from the small catalog
     names = {kind: [{'id': x['id'], 'name': x['name']} for x in catalog[kind]] for kind in ('styles', 'cards')}
