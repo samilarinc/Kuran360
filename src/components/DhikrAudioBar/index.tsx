@@ -9,7 +9,7 @@ import { FONT_SIZES, SPACING, Theme } from '@/theme';
 
 const PLAY_SIZE = 40;
 // Slower than normal too, for reciting along
-const RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
+export const RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
 
 interface DhikrAudioBarProps {
     title: string;
@@ -22,7 +22,7 @@ interface DhikrAudioBarProps {
     onRateChange: (rate: number) => void;
 }
 
-const formatClock = (seconds: number) => {
+export const formatClock = (seconds: number) => {
     const whole = Math.floor(seconds);
     return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 };

@@ -25,6 +25,8 @@ interface SpokenWordMarkerProps {
     playbackRate: number;
     /** Half the space between words, so the bands of neighboring words meet without gap or overlap. */
     padX: number;
+    /** Fills the letters with this color alone, without the band and the pointer */
+    ink?: string;
 }
 
 /**
@@ -32,7 +34,7 @@ interface SpokenWordMarkerProps {
  * While the word is recited its letters are colored from the right, and a small triangle under the word
  * points at the edge of the colored part. Mount it per word so every word starts its own sweep.
  */
-export const SpokenWordMarker: React.FC<SpokenWordMarkerProps> = ({ word, textStyle, elapsedMs, durationMs, isPlaying, playbackRate, padX }) => {
+export const SpokenWordMarker: React.FC<SpokenWordMarkerProps> = ({ word, textStyle, elapsedMs, durationMs, isPlaying, playbackRate, padX, ink }) => {
     const styles = useThemedStyles(createStyles);
     const progress = useRef(new Animated.Value(Math.min(Math.max(elapsedMs / durationMs, 0), 1))).current;
     const [wordWidth, setWordWidth] = useState(0);
@@ -71,7 +73,7 @@ export const SpokenWordMarker: React.FC<SpokenWordMarkerProps> = ({ word, textSt
                 <Text style={[textStyle, styles.word]}>{word}</Text>
             ) : (
                 <>
-                    <Animated.View style={[styles.backdrop, { right: -(padX + BACKDROP_OVERLAP), width: backdropWidth }]} />
+                    {!ink && <Animated.View style={[styles.backdrop, { right: -(padX + BACKDROP_OVERLAP), width: backdropWidth }]} />}
                     {/* Both copies are as wide as the word (plus slack) and right-aligned, so the letters coincide with the plain word */}
                     <Animated.View style={[styles.pendingClip, { width: pendingWidth }]}>
                         <View style={[styles.pendingInner, { width: wordWidth + WIDTH_SLACK }]}>
@@ -80,12 +82,12 @@ export const SpokenWordMarker: React.FC<SpokenWordMarkerProps> = ({ word, textSt
                     </Animated.View>
                     <Animated.View style={[styles.recitedClip, { width: recitedWidth }]}>
                         <View style={[styles.recitedInner, { width: wordWidth + WIDTH_SLACK }]}>
-                            <Text style={[textStyle, styles.word, styles.recitedText]}>{word}</Text>
+                            <Text style={[textStyle, styles.word, styles.recitedText, ink ? { color: ink } : null]}>{word}</Text>
                         </View>
                     </Animated.View>
                 </>
             )}
-            <Animated.View style={[styles.pointer, { right: pointerRight }]} />
+            {!ink && <Animated.View style={[styles.pointer, { right: pointerRight }]} />}
         </View>
     );
 };

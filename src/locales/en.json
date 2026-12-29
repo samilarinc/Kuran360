@@ -2581,7 +2581,7 @@
           "The dhikr counter is now a string of prayer beads: tap, or pull the beads to count; Verse Shazam has a golden medallion, and search has golden threads showing the surahs a word is in",
           "Seerah, Hadiths, videos and Ablution Fountains are on the main menu; read, listen to and share the Friday sermon inside the app",
           "The desktop app notifies you of prayer times, updates itself and installs on Linux with one command; every version is under Desktop Version in About",
-          "Tafsir now keeps the verse and its translation beside the commentary and switches sources with one tap; Duas in the Quran is simpler, by topic and person",
+          "Tafsir now keeps the verse and its translation beside the commentary and switches sources with one tap; Duas in the Quran is simpler, by topic and person, and the Qunut Dua fills with gold as it is recited",
           "Ask to become a tester from your profile, and try new pages first; your role is shown there too"
         ]
       },
@@ -3474,13 +3474,18 @@
   },
   "duas": {
     "title": "Duas",
-    "listen": "Listen",
-    "listenWith": "Listen to {{reciter}}",
-    "articleLink": "An essay on this part (in Turkish): {{title}}",
+    "articleLink": "On This Part (in Turkish): {{title}}",
     "items": {
       "kunutKadir": {
         "title": "Qunut Dua",
-        "description": "The qunut recited on Laylat al-Qadr 2010 at the Al-Qaid Ibrahim Mosque in Alexandria: the qunut narrated by Hasan ibn Ali, with prayers for pardon and a farewell to Ramadan",
+        "description": "Alexandria, Laylat al-Qadr 2010",
+        "sections": {
+          "hasan": "The Qunut of Hasan ibn Ali",
+          "plea": "Pleading",
+          "pardon": "Pardon",
+          "farewell": "Farewell to Ramadan",
+          "salawat": "Salawat"
+        },
         "parts": [
           "O Allah! Guide us among those You have guided, grant us well-being among those You have granted well-being, take us into Your care among those You have taken into Your care, bless us in what You have given, and protect us from the evil of what You have decreed.",
           "For You decree and none decrees over You. Whoever You befriend is never humbled, and whoever You oppose is never honored. Blessed and exalted are You, our Lord. There is no refuge from You except in You.",

@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
  *
  * The Arabic and the transliteration live here; titles, descriptions and the meaning of each part are
  * translated and live in the locale files:
- *   duas.items.<dua id>.title / .description / .source
+ *   duas.items.<dua id>.title / .description / .sections
  *   duas.items.<dua id>.parts (one meaning per part, in order)
  */
 
@@ -24,6 +24,8 @@ export interface Dua {
     id: string;
     parts: DuaPart[];
     audio?: { url: string; reciter?: string };
+    /** Where its sections begin (part index), the first at 0; named in the locale files: duas.items.<dua id>.sections.<id> */
+    sections?: { id: string; from: number }[];
 }
 
 const BASE_URL = Platform.OS === 'web' ? '' : 'https://kuran360.com';
@@ -32,6 +34,13 @@ export const DUAS: Dua[] = [
     {
         id: 'kunutKadir',
         audio: { url: `${BASE_URL}/audio/kunut-kadir.m4a`, reciter: 'Hatem Farid Al Wa\'er' },
+        sections: [
+            { id: 'hasan', from: 0 },
+            { id: 'plea', from: 2 },
+            { id: 'pardon', from: 8 },
+            { id: 'farewell', from: 11 },
+            { id: 'salawat', from: 14 },
+        ],
         parts: [
             {
                 start: 0.7,
@@ -131,3 +140,9 @@ export const DUAS: Dua[] = [
 /** Index of the part a recording is in at `seconds`, or -1 before the first one. */
 export const partAtTime = (dua: Dua, seconds: number) =>
     dua.parts.reduce((current, part, index) => (part.start !== undefined && part.start <= seconds ? index : current), -1);
+
+/** The stretch of the recording each section takes, in seconds; the whole recording for a dua without sections. */
+export const duaStretches = (dua: Dua, duration: number): { from: number; to: number }[] => {
+    const starts = (dua.sections ?? [{ from: 0 }]).map(({ from }, index) => (index === 0 ? 0 : dua.parts[from].start ?? 0));
+    return starts.map((from, index) => ({ from, to: starts[index + 1] ?? Math.max(duration, from) }));
+};

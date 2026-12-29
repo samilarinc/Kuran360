@@ -2577,7 +2577,7 @@
           "Zikirmatik artık bir tespih: dokunarak ya da taneleri çekerek sayabilirsin; Ayet Shazam altın bir şemseyle, arama da kelimenin geçtiği sureleri gösteren altın tellerle yenilendi",
           "Siyer, Hadisler, Video Defteri ve Şadırvan Bul ana menüde; Cuma Hutbesi'ni uygulamanın içinde oku, dinle, paylaş",
           "Masaüstü uygulaması namaz vaktini bildiriyor, kendini güncelliyor, Linux'a tek komutla kuruluyor; tüm sürümleri Hakkında'daki Masaüstü Sürümü tuşunda",
-          "Tefsirde ayet ve meali artık hep yanında, kaynak tek dokunuşla değişiyor; Kur'an'daki Dualar da konu ve kişiye göre sadeleşti",
+          "Tefsirde ayet ve meali artık hep yanında, kaynak tek dokunuşla değişiyor; Kur'an'daki Dualar da konu ve kişiye göre sadeleşti, Kunut Duası okundukça altınla doluyor",
           "Profilinden tester olmak isteyebilirsin: yeni sayfaları önce sen dene; rolün de orada yazıyor"
         ]
       },
@@ -3469,13 +3469,18 @@
   },
   "duas": {
     "title": "Dualar",
-    "listen": "Sesli dinleyin",
-    "listenWith": "{{reciter}} okuyuşuyla dinleyin",
-    "articleLink": "Bu bölüm üzerine bir yazı: {{title}}",
+    "articleLink": "Bu Bölüm Üzerine: {{title}}",
     "items": {
       "kunutKadir": {
         "title": "Kunut Duası",
-        "description": "İskenderiye'deki Kaid İbrahim Camii'nde 2010 Kadir Gecesi okunan kunut duası; Hasan b. Ali'nin rivayet ettiği kunut ile af ve Ramazan'a veda duaları",
+        "description": "İskenderiye, 2010 Kadir Gecesi",
+        "sections": {
+          "hasan": "Hasan b. Ali'nin Kunutu",
+          "plea": "Yakarış",
+          "pardon": "Af",
+          "farewell": "Ramazan'a Veda",
+          "salawat": "Salavat"
+        },
         "parts": [
           "Allah'ım! Hidayet verdiklerinle birlikte bizi de hidayete erdir. Afiyet verdiklerinle birlikte bize de afiyet ver. Dost edindiklerinle birlikte bizi de dost edin. Verdiklerini bize bereketli kıl. Hükmettiklerinin şerrinden bizi koru.",
           "Çünkü hükmeden Sensin, Sana hükmedilmez. Senin dost edindiğin zelil olmaz, düşman olduğun aziz olmaz. Rabbimiz, Sen mübareksin, yücesin. Senden kaçıp sığınılacak yer yine ancak Sensin.",
