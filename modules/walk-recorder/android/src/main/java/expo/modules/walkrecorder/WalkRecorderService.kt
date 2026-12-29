@@ -33,6 +33,7 @@ import android.os.Vibrator
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedWriter
 import java.io.File
@@ -57,6 +58,9 @@ private const val FLUSH_EVERY_MS = 10_000L
  * Writes one gzipped text file per walk. The first line is JSON about the phone; every other one is
  * `type,milliseconds since boot,values`:
  * a accelerometer, g gyroscope, m magnetometer, p barometer, k mark (its number),
+ * A, G, M the same three before the phone's own correction, followed by the bias it estimates on each axis,
+ * q orientation (rotation vector x, y, z, w, accuracy in radians), w the same without the magnetometer,
+ * y a sensor's accuracy changed (Android's sensor type, 0 unreliable to 3 high),
  * l location (provider, lat, lon, accuracy, altitude, speed, bearing; since format 2 also UTC ms, vertical, speed and
  *   bearing accuracy, altitude above sea level and its accuracy, mock, and the provider's extras as key=value;...),
  * n NMEA sentence as the receiver sent it, commas included (GGA: satellites used, HDOP; GSA: PDOP, HDOP, VDOP),
@@ -118,12 +122,22 @@ class WalkRecorderService : Service(), LocationListener, SensorEventListener {
       Sensor.TYPE_GYROSCOPE to SensorManager.SENSOR_DELAY_GAME,
       Sensor.TYPE_MAGNETIC_FIELD to 100_000,
       Sensor.TYPE_PRESSURE to 200_000,
+      Sensor.TYPE_ACCELEROMETER_UNCALIBRATED to SensorManager.SENSOR_DELAY_GAME,
+      Sensor.TYPE_GYROSCOPE_UNCALIBRATED to SensorManager.SENSOR_DELAY_GAME,
+      Sensor.TYPE_MAGNETIC_FIELD_UNCALIBRATED to 100_000,
+      Sensor.TYPE_ROTATION_VECTOR to SensorManager.SENSOR_DELAY_GAME,
+      Sensor.TYPE_GAME_ROTATION_VECTOR to SensorManager.SENSOR_DELAY_GAME,
     ).mapNotNull { (type, delay) -> sensors.getDefaultSensor(type)?.to(delay) }
     val locations = getSystemService(LocationManager::class.java)
     output.write(JSONObject()
       .put("format", 2).put("kind", walk).put("model", "${Build.MANUFACTURER} ${Build.MODEL}").put("sdk", Build.VERSION.SDK_INT)
       .put("startedAt", System.currentTimeMillis()).put("sinceBoot", SystemClock.elapsedRealtime())
       .put("sensors", used.joinToString { it.first.name })
+      // Range and resolution in the sensor's unit, shortest time between two samples in microseconds
+      .put("sensorDetails", JSONArray(used.map { (sensor, _) ->
+        JSONObject().put("type", sensor.type).put("name", sensor.name).put("vendor", sensor.vendor).put("version", sensor.version)
+          .put("range", sensor.maximumRange.toString()).put("resolution", sensor.resolution.toString()).put("minDelay", sensor.minDelay)
+      }))
       .apply {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) put("gnss", locations.gnssHardwareModelName).put("gnssYear", locations.gnssYearOfHardware)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) put("gnssCapabilities", locations.gnssCapabilities.toString())
@@ -178,14 +192,20 @@ class WalkRecorderService : Service(), LocationListener, SensorEventListener {
   }
 
   override fun onSensorChanged(event: SensorEvent) {
-    val v = event.values
     val type = when (event.sensor.type) {
       Sensor.TYPE_ACCELEROMETER -> 'a'
       Sensor.TYPE_GYROSCOPE -> 'g'
       Sensor.TYPE_MAGNETIC_FIELD -> 'm'
+      Sensor.TYPE_ACCELEROMETER_UNCALIBRATED -> 'A'
+      Sensor.TYPE_GYROSCOPE_UNCALIBRATED -> 'G'
+      Sensor.TYPE_MAGNETIC_FIELD_UNCALIBRATED -> 'M'
+      Sensor.TYPE_ROTATION_VECTOR -> 'q'
+      Sensor.TYPE_GAME_ROTATION_VECTOR -> 'w'
       else -> 'p'
     }
-    line(type, event.timestamp / 1_000_000, if (type == 'p') "${v[0]}" else "${v[0]},${v[1]},${v[2]}")
+    // Some phones pad the array of the simple sensors
+    val count = when (type) { 'p' -> 1; 'a', 'g', 'm' -> 3; else -> event.values.size }
+    line(type, event.timestamp / 1_000_000, event.values.take(count).joinToString(","))
   }
 
   override fun onLocationChanged(location: Location) {
@@ -281,7 +301,7 @@ class WalkRecorderService : Service(), LocationListener, SensorEventListener {
     }
   }
 
-  override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+  override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = line('y', SystemClock.elapsedRealtime(), values(sensor?.type, accuracy))
 
   // Abstract before Android 11
   override fun onProviderEnabled(provider: String) {}
