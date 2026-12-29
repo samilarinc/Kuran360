@@ -9,7 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useViewAs } from '@/contexts/ViewAsContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { DirectoryUser, fetchUserDirectory, matchesUser } from '@/services/adminUsers';
-import { fetchRoles, fetchTesterRequests, giveRole, removeTesterRequest, Role, ROLES, TesterRequest } from '@/services/roles';
+import { fetchRoles, fetchTesterRequests, GivenRole, giveRole, removeTesterRequest, Role, ROLES, TesterRequest } from '@/services/roles';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 
 const MAX_ROWS = 60;
@@ -24,7 +24,7 @@ export const AdminUsersList: React.FC<{ navigation: any; refreshKey: number }> =
     const { user } = useAuth();
     const { startViewAs } = useViewAs();
     const [users, setUsers] = useState<DirectoryUser[]>([]);
-    const [roles, setRoles] = useState<Map<string, Role>>(new Map());
+    const [roles, setRoles] = useState<Map<string, GivenRole>>(new Map());
     const [requests, setRequests] = useState<TesterRequest[]>([]);
     const [openUid, setOpenUid] = useState<string | null>(null);
     const [saveError, setSaveError] = useState('');
@@ -75,25 +75,31 @@ export const AdminUsersList: React.FC<{ navigation: any; refreshKey: number }> =
     };
     const dropRequest = (uid: string) => setRequests((list) => list.filter((request) => request.uid !== uid));
 
-    const setRole = (uid: string, role: Role) => save(() => giveRole(uid, role), () => {
+    const setRole = (uid: string, role: Role, email: string) => save(() => giveRole(uid, { role, email }), () => {
         setRoles((given) => {
             const next = new Map(given);
             if (role === 'user') next.delete(uid);
-            else next.set(uid, role);
+            else next.set(uid, { role, email });
             return next;
         });
         dropRequest(uid);
     });
 
     const chooseRole = (uid: string, name: string, role: Role) => {
-        if (role === (roles.get(uid) ?? 'user')) return;
+        if (role === (roles.get(uid)?.role ?? 'user')) return;
+        const email = roles.get(uid)?.email || requests.find((request) => request.uid === uid)?.email || '';
         if (role !== 'admin') {
-            void setRole(uid, role);
+            void setRole(uid, role, email);
             return;
         }
-        Alert.alert(t('adminUsers.adminTitle'), t('adminUsers.adminConfirm', { name }), [
+        // Names and profile emails are written by the user: an admin must be someone whose account is known
+        if (!email) {
+            Alert.alert(t('adminUsers.adminTitle'), t('adminUsers.adminNeedsEmail'));
+            return;
+        }
+        Alert.alert(t('adminUsers.adminTitle'), `${email}\nUID: ${uid}\n\n${t('adminUsers.adminConfirm', { name })}`, [
             { text: t('contentReports.cancel'), style: 'cancel' },
-            { text: t('adminUsers.adminTitle'), onPress: () => setRole(uid, 'admin') },
+            { text: t('adminUsers.adminTitle'), onPress: () => setRole(uid, 'admin', email) },
         ]);
     };
 
@@ -132,11 +138,10 @@ export const AdminUsersList: React.FC<{ navigation: any; refreshKey: number }> =
                                 {requests.map((request, i) => (
                                     <View key={request.uid} style={[styles.request, i > 0 && common.listRowDivider]}>
                                         <Text style={styles.name} numberOfLines={1}>{request.name}</Text>
-                                        <Text style={common.smallText} numberOfLines={1}>
-                                            {users.find((u) => u.uid === request.uid)?.email || request.uid}
-                                        </Text>
+                                        <Text style={common.smallText} selectable>{request.email || t('adminUsers.noVerifiedEmail')}</Text>
+                                        <Text style={common.smallText} selectable>UID: {request.uid}</Text>
                                         <View style={[common.rowGap, common.mtSm]}>
-                                            <AppButton title={t('adminUsers.accept')} size="small" onPress={() => setRole(request.uid, 'tester')} />
+                                            <AppButton title={t('adminUsers.accept')} size="small" onPress={() => setRole(request.uid, 'tester', request.email)} />
                                             <AppButton
                                                 title={t('adminUsers.reject')}
                                                 size="small"
@@ -159,7 +164,7 @@ export const AdminUsersList: React.FC<{ navigation: any; refreshKey: number }> =
                             {rows.map((u, i) => {
                                 const title = u.name || u.email || u.uid;
                                 const initial = (u.name || u.email || '?').trim().charAt(0).toLocaleUpperCase('tr-TR');
-                                const role = roles.get(u.uid) ?? 'user';
+                                const { role, email: verified } = roles.get(u.uid) ?? { role: 'user' as const, email: '' };
                                 const expanded = openUid === u.uid;
                                 return (
                                     <View key={u.uid} style={i > 0 && common.listRowDivider}>
@@ -186,6 +191,14 @@ export const AdminUsersList: React.FC<{ navigation: any; refreshKey: number }> =
                                                 </Text>
                                             )}
                                         </TouchableOpacity>
+                                        {expanded && (
+                                            <View style={styles.identity}>
+                                                <Text style={common.smallText} selectable>
+                                                    {verified ? t('adminUsers.verifiedEmail', { email: verified }) : t('adminUsers.noVerifiedEmail')}
+                                                </Text>
+                                                <Text style={common.smallText} selectable>UID: {u.uid}</Text>
+                                            </View>
+                                        )}
                                         {expanded && (
                                             <View style={styles.actions}>
                                                 {ROLES.map((choice) => (
@@ -256,6 +269,9 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
     },
     request: {
         padding: SPACING.md,
+    },
+    identity: {
+        paddingHorizontal: SPACING.md,
     },
     actions: {
         flexDirection: 'row',

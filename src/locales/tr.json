@@ -4225,7 +4225,10 @@
     "reject": "Reddet",
     "roleError": "Rol kaydedilemedi.",
     "adminTitle": "Admin Yap",
-    "adminConfirm": "{{name}} hata raporlarını ve şikâyetleri görebilecek, herkesin paylaştığı içerikleri silebilecek."
+    "adminConfirm": "{{name}} hata raporlarını ve şikâyetleri görebilecek, herkesin paylaştığı içerikleri silebilecek.",
+    "adminNeedsEmail": "Admin yapabilmek için kişinin Hakkında'dan Tester Ol isteği göndermiş olması gerekir; e-postası öyle doğrulanır.",
+    "noVerifiedEmail": "Doğrulanmış e-posta yok",
+    "verifiedEmail": "Doğrulanmış e-posta: {{email}}"
   },
   "roles": {
     "title": "Rolün",

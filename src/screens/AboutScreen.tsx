@@ -48,7 +48,7 @@ const AboutScreenContent: React.FC<AboutScreenProps> = ({ navigation }) => {
         }
         setRequested(!requested);
         try {
-            await (requested ? removeTesterRequest(uid) : requestTesting(uid, userProfile?.displayName || user?.displayName || ''));
+            await (requested ? removeTesterRequest(uid) : requestTesting(uid, userProfile?.displayName || user?.displayName || '', (user?.emailVerified && user.email) || ''));
         } catch (error) {
             console.error('Error sending the tester request:', error);
             setRequested(requested);

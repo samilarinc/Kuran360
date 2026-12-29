@@ -12,8 +12,17 @@ export const ROLES: Role[] = ['user', 'tester', 'admin'];
 
 export interface TesterRequest {
     uid: string;
+    /** Written by the user, as is everything in their profile */
     name: string;
+    /** Checked by firestore.rules against the account they signed in with; '' without one */
+    email: string;
     createdAt: number;
+}
+
+export interface GivenRole {
+    role: Role;
+    /** The verified email from their request; '' when the role was given without one */
+    email: string;
 }
 
 /** The last known role, so testers keep their pages offline: "uid:role" */
@@ -68,16 +77,16 @@ export const watchRole = (uid: string | null): (() => void) => {
 };
 
 /** Owner only: everyone with a role */
-export const fetchRoles = async (): Promise<Map<string, Role>> => {
+export const fetchRoles = async (): Promise<Map<string, GivenRole>> => {
     const snapshot = await getDocs(collection(db, 'roles'));
-    return new Map(snapshot.docs.map(d => [d.id, toRole(d.data().role)]));
+    return new Map(snapshot.docs.map(d => [d.id, { role: toRole(d.data().role), email: String(d.data().email ?? '') }]));
 };
 
 /** Owner only; also answers the user's request to be a tester */
-export const giveRole = async (uid: string, role: Role) => {
+export const giveRole = async (uid: string, { role, email }: GivenRole) => {
     const batch = writeBatch(db);
     if (role === 'user') batch.delete(doc(db, 'roles', uid));
-    else batch.set(doc(db, 'roles', uid), { role, updatedAt: Date.now() });
+    else batch.set(doc(db, 'roles', uid), { role, email, updatedAt: Date.now() });
     batch.delete(doc(db, 'testerRequests', uid));
     await batch.commit();
 };
@@ -85,14 +94,14 @@ export const giveRole = async (uid: string, role: Role) => {
 export const fetchTesterRequests = async (): Promise<TesterRequest[]> => {
     const snapshot = await getDocs(collection(db, 'testerRequests'));
     return snapshot.docs
-        .map(d => ({ uid: d.id, name: String(d.data().name ?? ''), createdAt: Number(d.data().createdAt) || 0 }))
+        .map(d => ({ uid: d.id, name: String(d.data().name ?? ''), email: String(d.data().email ?? ''), createdAt: Number(d.data().createdAt) || 0 }))
         .sort((a, b) => a.createdAt - b.createdAt);
 };
 
 export const hasTesterRequest = async (uid: string) => (await getDoc(doc(db, 'testerRequests', uid))).exists();
 
-export const requestTesting = (uid: string, name: string) =>
-    setDoc(doc(db, 'testerRequests', uid), { name: name.trim().slice(0, 100) || uid.slice(0, 8), createdAt: Date.now() });
+export const requestTesting = (uid: string, name: string, verifiedEmail: string) =>
+    setDoc(doc(db, 'testerRequests', uid), { name: name.trim().slice(0, 100) || uid.slice(0, 8), email: verifiedEmail, createdAt: Date.now() });
 
 /** Taken back by the user, or turned down by the owner */
 export const removeTesterRequest = (uid: string) => deleteDoc(doc(db, 'testerRequests', uid));

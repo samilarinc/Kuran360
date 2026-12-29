@@ -18,6 +18,7 @@ service cloud.firestore {
       return given != null && given.data.role in roles;
     }
 
+    // Moderates what users share and handles reports. What says who wrote or rated something stays with the owner
     function isAdmin() {
       return isOwner() || hasRole(['admin']);
     }
@@ -138,18 +139,22 @@ service cloud.firestore {
     match /roles/{uid} {
       allow read: if isOwner() || (isSignedIn() && request.auth.uid == uid);
       allow create, update: if isOwner()
-        && request.resource.data.keys().hasOnly(['role', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['role', 'email', 'updatedAt'])
+        && isStringUpTo(request.resource.data.get('email', ''), 320)
         && request.resource.data.role in ['tester', 'admin']
         && request.resource.data.updatedAt is int;
       allow delete: if isOwner() || (isSignedIn() && request.auth.uid == uid);
     }
 
-    // "Let me test": one per user, answered by the owner, who removes it either way
+    // "Let me test": one per user, answered by the owner, who removes it either way. Names and profiles are whatever their
+    // user writes, so the email must be the one Google or Apple verified: it tells the owner who is really asking
     match /testerRequests/{uid} {
       allow read, delete: if isOwner() || (isSignedIn() && request.auth.uid == uid);
       allow create: if isSignedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'email', 'createdAt'])
         && isShortString(request.resource.data.name, 100)
+        && (request.resource.data.email == ''
+          || (request.resource.data.email == request.auth.token.email && request.auth.token.email_verified == true))
         && aboutNow(request.resource.data.createdAt);
     }
 
@@ -196,7 +201,9 @@ service cloud.firestore {
         && counted('bugReport', 'all', reportId);
       // Signed-in senders can see their own reports (anonymous ones carry no uid, so they can't be listed back)
       allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
-      allow update, delete: if isAdmin();
+      allow update: if isOwner() || (isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'resolutionNote', 'resolvedAt']));
+      allow delete: if isAdmin();
     }
 
     // Reports of public content (hatims, şadırvans, mosque comments) for the admin: anyone may send one, only the admin reads and handles them.
@@ -212,7 +219,8 @@ service cloud.firestore {
         && request.resource.data.status == 'new'
         && notInFuture(request.resource.data.createdAt)
         && counted('contentReport', 'all', reportId);
-      allow read, update, delete: if isAdmin();
+      allow read, delete: if isAdmin();
+      allow update: if isOwner() || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']));
     }
 
     function validMentions(mentions) {
@@ -289,7 +297,7 @@ service cloud.firestore {
         return k is string && k.matches('^[A-Za-z0-9]{20}$');
       }
 
-      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow read: if isSignedIn() && (request.auth.uid == uid || isOwner());
       allow create: if isSignedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['sadirvan', 'mosque'])
         && isKey(request.resource.data.sadirvan) && isKey(request.resource.data.mosque)
@@ -319,7 +327,7 @@ service cloud.firestore {
                 : (q.windowStart == request.time && q.adds == 1))));
       }
 
-      allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
+      allow read: if (isSignedIn() && request.auth.uid == uid) || isOwner();
       allow create, update: if isSignedIn() && request.auth.uid == uid && quotaStepOk();
     }
 
@@ -443,12 +451,12 @@ service cloud.firestore {
         && getAfter(quotaPath()).data.lastAt == request.time
         // One quota step covers exactly one şadırvan: the step records which one
         && getAfter(quotaPath()).data.lastId == sadirvanId;
-      allow update: if isAdmin() || (isSignedIn()
+      allow update: if isOwner() || (isSignedIn()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stats', 'updatedAt'])
         && request.resource.data.updatedAt == request.time
         && statsFollowRating())
-        // Its creator may rename it
-        || (isCreator()
+        // Its creator or an admin may rename it
+        || ((isCreator() || isAdmin())
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'updatedAt'])
           && isShortString(request.resource.data.name, 80)
           && request.resource.data.updatedAt == request.time
@@ -466,7 +474,8 @@ service cloud.firestore {
           return /databases/$(database)/documents/sadirvans/$(sadirvanId);
         }
 
-        allow read, delete: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+        allow read: if isOwner() || (isSignedIn() && resource.data.uid == request.auth.uid);
+        allow delete: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
         // Only together with the şadırvan itself, or anyone could claim one whose creator left
         allow create: if isSignedIn()
           && request.resource.data.keys().hasOnly(['uid'])
@@ -499,8 +508,8 @@ service cloud.firestore {
             && getAfter(sadirvanPath()).data.updatedAt == request.time;
         }
 
-        // Who rated which place when says where people have been: only the rater and the admin see it
-        allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+        // Who rated which place when says where people have been: only the rater and the owner see it
+        allow read: if isSignedIn() && (request.auth.uid == uid || isOwner());
         allow create: if isSignedIn() && request.auth.uid == uid && validRating();
         allow update: if isSignedIn() && request.auth.uid == uid && validRating()
           && request.time > resource.data.updatedAt + duration.value(10, 's');
@@ -532,7 +541,7 @@ service cloud.firestore {
                 : (q.windowStart == request.time && q.saves == 1))));
       }
 
-      allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
+      allow read: if (isSignedIn() && request.auth.uid == uid) || isOwner();
       allow create, update: if isSignedIn() && request.auth.uid == uid && quotaStepOk();
     }
 
@@ -657,7 +666,7 @@ service cloud.firestore {
             && getAfter(mosqueReviewQuotaPath()).data.lastId == mosqueId;
         }
 
-        allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+        allow read: if isSignedIn() && (request.auth.uid == uid || isOwner());
         allow create, update: if isSignedIn() && request.auth.uid == uid && validRating();
         // Taken back together with the sums
         allow delete: if isAdmin() || (isSignedIn() && request.auth.uid == uid
@@ -849,18 +858,29 @@ service cloud.firestore {
           || request.resource.data.get('isCompleted', false) == allPartsCompleted(request.resource.data.parts);
       }
 
-      allow read: if resource.data.get('isPrivate', false) == false
+      function adminOfPublic() {
+        return resource.data.get('isPrivate', false) == false && isAdmin();
+      }
+
+      allow get: if resource.data.get('isPrivate', false) == false
         || (isSignedIn() && resource.data.creatorId == request.auth.uid)
-        || isAdmin();
+        || isOwner();
+      // A query knows only the fields it filters on: get() with a default would call every hatim public in one that
+      // doesn't ask for isPrivate, and hand out the private ones
+      allow list: if resource.data.isPrivate == false
+        || (isSignedIn() && resource.data.creatorId == request.auth.uid)
+        || isOwner();
       allow create: if isSignedIn()
         && request.resource.data.creatorId == request.auth.uid
         && validHatim(request.resource.data)
         && allPartsFree()
         && counted('hatim', '', hatimId);
-      // Admin: anything except ownership. Creator: the same, in the shapes the app can show. Others: only their own
-      // parts, and only while the hatim is public and unlocked.
+      // Owner: anything except who created it. Creator, and an admin on a public one: the same, in the shapes the app can
+      // show. Others: only their own parts, and only while the hatim is public and unlocked.
       allow update: if isSignedIn() && request.resource.data.creatorId == resource.data.creatorId && (
-        isAdmin() || (resource.data.creatorId == request.auth.uid && managedChangeOk()) || (
+        isOwner()
+        || ((resource.data.creatorId == request.auth.uid || adminOfPublic()) && managedChangeOk())
+        || (
           !resource.data.get('isLocked', false)
           && resource.data.get('isPrivate', false) == false
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parts', 'isCompleted'])
@@ -868,7 +888,7 @@ service cloud.firestore {
           && completedFlagHonest()
         )
       );
-      allow delete: if isSignedIn() && (resource.data.creatorId == request.auth.uid || isAdmin());
+      allow delete: if isSignedIn() && (resource.data.creatorId == request.auth.uid || isOwner() || adminOfPublic());
     }
   }
 }

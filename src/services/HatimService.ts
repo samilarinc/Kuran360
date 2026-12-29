@@ -14,6 +14,7 @@ import {
 import { db } from './firebase';
 import { createWithQuota } from './quota';
 import { Hatim, HatimPart } from '@/types';
+import { isOwnerUid } from '@/constants/admin';
 import { isAdminUid } from '@/services/roles';
 
 /** The creator and the admin may edit a hatim and manage everyone's parts */
@@ -116,9 +117,9 @@ export const HatimService = {
     async getHatims(userId?: string): Promise<Hatim[]> {
         const hatims = collection(db, HATIMS_COLLECTION);
         const newest = [orderBy('createdAt', 'desc'), limit(LIST_LIMIT)] as const;
-        // The admin sees every hatim, private ones included; everyone else the public ones and their own.
+        // The owner sees every hatim, private ones included; everyone else the public ones and their own.
         // The public query needs the (isPrivate, createdAt) index in firestore.indexes.json.
-        const queries = isAdminUid(userId)
+        const queries = isOwnerUid(userId)
             ? [query(hatims, ...newest)]
             : [
                 query(hatims, where('isPrivate', '==', false), ...newest),

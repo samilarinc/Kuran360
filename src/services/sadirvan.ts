@@ -3,7 +3,7 @@ import {
     updateDoc, writeBatch,
 } from '@/services/firestore';
 import { geohashForLocation, geohashQueryBounds } from 'geofire-common';
-import { isAdminUid } from '@/services/roles';
+import { isOwnerUid } from '@/constants/admin';
 import { ensureAuthorKeys, fetchAuthorKeys } from '@/services/authorKeys';
 import { auth, db } from '@/services/firebase';
 import { distanceM, LinkedMosque } from '@/services/places';
@@ -177,10 +177,10 @@ export const rateSadirvan = (id: string, uid: string, rating: SadirvanRating) =>
 export const renameSadirvan = (id: string, name: string) =>
     updateDoc(doc(db, COLLECTION, id), { name: name.trim().slice(0, MAX_NAME_LENGTH), updatedAt: serverTimestamp() });
 
-/** Deletes a şadırvan (its creator or the admin). Only the admin may see its ratings, so only then are they deleted too. */
+/** Deletes a şadırvan (its creator or an admin). Only the owner may see its ratings, so only then are they deleted too. */
 export const deleteSadirvan = async (id: string) => {
     const removal = writeBatch(db).delete(ownerRef(id)).delete(doc(db, COLLECTION, id));
-    if (!isAdminUid(auth.currentUser?.uid)) {
+    if (!isOwnerUid(auth.currentUser?.uid)) {
         await removal.commit();
         return;
     }

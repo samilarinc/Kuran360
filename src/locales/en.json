@@ -4236,7 +4236,10 @@
     "reject": "Decline",
     "roleError": "Couldn't save the role.",
     "adminTitle": "Make Admin",
-    "adminConfirm": "{{name}} will see bug reports and complaints, and can delete content anyone has shared."
+    "adminConfirm": "{{name}} will see bug reports and complaints, and can delete content anyone has shared.",
+    "adminNeedsEmail": "To become an admin, this person must first ask to be a tester from About; that verifies their email.",
+    "noVerifiedEmail": "No verified email",
+    "verifiedEmail": "Verified email: {{email}}"
   },
   "roles": {
     "title": "Your Role",
