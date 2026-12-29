@@ -6,11 +6,12 @@ import tr from '../../src/locales/tr.json';
 import en from '../../src/locales/en.json';
 
 describe('TAFSIR_SOURCES', () => {
-    it('has a name, description and credit for every source in both languages', () => {
+    it('has a name, short name, description and credit for every source in both languages', () => {
         for (const locale of [tr, en]) {
             for (const source of [...TAFSIR_SOURCES, ...PENDING_TAFSIR_SOURCES]) {
                 const texts = (locale.tafsir.sources as Record<string, Record<string, string>>)[source.id];
                 expect(texts?.name).toBeTruthy();
+                expect(texts?.short).toBeTruthy();
                 expect(texts?.description).toBeTruthy();
                 expect(texts?.credit).toBeTruthy();
             }

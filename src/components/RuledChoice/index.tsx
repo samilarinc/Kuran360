@@ -1,7 +1,10 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useThemedStyles } from '@/contexts/ThemeContext';
-import { SPACING, Theme } from '@/theme';
+import { SPACING, Theme, TOUCH } from '@/theme';
+
+const HEIGHT = 44;
+const SLOP_Y = (TOUCH.min - HEIGHT) / 2;
 
 interface RuledChoiceProps {
     label: string;
@@ -17,7 +20,7 @@ export const RuledChoice: React.FC<RuledChoiceProps> = ({ label, selected, onPre
             style={styles.choice}
             onPress={onPress}
             activeOpacity={0.6}
-            hitSlop={{ left: SPACING.sm, right: SPACING.sm }}
+            hitSlop={{ left: SPACING.sm, right: SPACING.sm, top: SLOP_Y, bottom: SLOP_Y }}
             accessibilityRole="button"
             accessibilityState={{ selected }}
         >
@@ -29,7 +32,7 @@ export const RuledChoice: React.FC<RuledChoiceProps> = ({ label, selected, onPre
 
 const createStyles = (theme: Theme) => StyleSheet.create({
     choice: {
-        minHeight: 44,
+        minHeight: HEIGHT,
         minWidth: 24,
         alignItems: 'center',
         justifyContent: 'center',

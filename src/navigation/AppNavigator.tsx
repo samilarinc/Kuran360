@@ -859,12 +859,16 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
     replaceRouteUrl({ screen: 'QuranPage', params: { pageNumber } });
   }, [replaceRouteUrl]);
 
-  // Picking another surah on the tafsir screen; kept in the history entry so coming back from a verse reopens it
-  const updateTafsirUrl = useCallback((surahNumber: number) => {
+  // Moving to another passage on the tafsir screen; kept in the history entry so coming back from a verse reopens it
+  const updateTafsirUrl = useCallback((surahNumber: number, verseNumber: number) => {
     const entry = historyRef.current[currentIndexRef.current];
-    if (entry?.screen === 'Tafsir') entry.params = { surahNumber };
-    replaceRouteUrl({ screen: 'Tafsir', params: { surahNumber } });
-  }, [replaceRouteUrl]);
+    if (entry?.screen !== 'Tafsir') return;
+    entry.params = { surahNumber, verseNumber };
+    const route: NavigationHistoryItem = { screen: 'Tafsir', params: entry.params };
+    replaceRouteUrl(route);
+    // replaceRouteUrl resets the tab title, and the title effect doesn't run again for the same screen
+    if (Platform.OS === 'web' && typeof document !== 'undefined') document.title = getDocumentTitle(route, t);
+  }, [replaceRouteUrl, t]);
 
   // The previous or next dua takes the open one's place, so back still leads to the list
   const showQuranDua = useCallback((duaId: string) => {
@@ -1034,6 +1038,8 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
               <HadithScreen navigation={navigation} hadithNumber={currentRoute.params.hadithNumber} />
             ) : currentRoute.screen === 'Tafsir' ? (
               <TafsirScreen
+                // A new instance per history entry: a link to another verse opens there even over an open tafsir
+                key={`tafsir-${currentIndex}`}
                 navigation={navigation}
                 surahNumber={currentRoute.params?.surahNumber}
                 verseNumber={currentRoute.params?.verseNumber}

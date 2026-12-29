@@ -2587,7 +2587,7 @@
           "Seerah, Hadiths, videos, the Friday sermon and Ablution Fountains are right on the main menu",
           "The qibla compass no longer gets stuck on getting your location",
           "The desktop app has prayer time notifications, stays in the background when closed and updates itself",
-          "Duas in the Quran is simpler: pick a topic or person, and each dua opens on its own page"
+          "Tafsir now keeps the verse and its translation beside the commentary and switches sources with one tap; Duas in the Quran is simpler, by topic and person"
         ]
       },
       {
@@ -2770,78 +2770,96 @@
     }
   },
   "tafsir": {
-    "surahOption": "{{number}}. {{name}}",
     "blockVerse": "Verse {{verse}}",
     "blockRange": "Verses {{from}}–{{to}}",
-    "surahEmpty": "This source has no tafsir for this surah.",
     "open": "Open tafsir",
     "loadError": "Couldn't load the tafsir. Check your internet connection.",
-    "downloadHint": "To read it offline, download the tafsir under Settings > Data Management.",
-    "retry": "Try again",
+    "retry": "Try Again",
     "settingsTitle": "Tafsir",
+    "noCommentary": "This source has no tafsir for this verse.",
+    "allVerses": "All Verses ({{count}})",
+    "fewerVerses": "Fewer Verses",
+    "readInSurah": "Read in Surah",
+    "pickVerse": "{{place}}, choose surah and verse",
+    "openVerse": "Open",
+    "previous": "Previous: {{place}}",
+    "next": "Next: {{place}}",
     "sources": {
       "muhtasar": {
         "name": "Al-Mukhtasar Tafsir",
+        "short": "Al-Mukhtasar",
         "description": "A short, plain explanation of every verse. Tafsir Center for Quranic Studies.",
         "credit": "Source: Al-Mukhtasar fi Tafsir al-Quran al-Karim, Tafsir Center for Quranic Studies · QuranEnc.com"
       },
       "saadi": {
         "name": "Tafsir As-Sa'di",
+        "short": "As-Sa'di",
         "description": "Abdurrahman As-Sa'di's detailed tafsir, in Turkish. Some verses are explained as a group.",
         "credit": "Source: Taysir al-Karim ar-Rahman fi Tafsir Kalam al-Mannan, Abdurrahman As-Sa'di · QuranEnc.com"
       },
       "kuranyolu": {
         "name": "Kur'an Yolu Tafsir (Diyanet)",
+        "short": "Kur'an Yolu",
         "description": "The Turkish Presidency of Religious Affairs' Kur'an Yolu tafsir, in Turkish. Verses are explained in thematic groups.",
         "credit": "Source: Kur'an Yolu Türkçe Meal ve Tefsir, Diyanet İşleri Başkanlığı Yayınları · used with permission"
       },
       "elmalili": {
         "name": "Hak Dini Kur'an Dili (Elmalılı)",
+        "short": "Elmalılı",
         "description": "Elmalılı Muhammed Hamdi Yazır's tafsir in simplified Turkish. Long, in-depth explanations; a few verses have none.",
         "credit": "Source: Elmalılı Muhammed Hamdi Yazır, Hak Dini Kur'an Dili (simplified)"
       },
       "elmalilitam": {
         "name": "Hak Dini Kur'an Dili (Elmalılı, full text)",
+        "short": "Elmalılı (Full)",
         "description": "Elmalılı Muhammed Hamdi Yazır's tafsir in its full original Turkish, not simplified. With surah introductions; verses are explained in the groups of his translation. Arabic quotations and footnotes are left out.",
         "credit": "Source: Elmalılı Muhammed Hamdi Yazır, Hak Dini Kur'an Dili (ed. Asım Cüneyd Köksal, Murat Kaya), Türkiye Yazma Eserler Kurumu Başkanlığı, 2021"
       },
       "bilmen": {
         "name": "Ömer Nasuhi Bilmen Tefsiri",
+        "short": "Bilmen",
         "description": "Ömer Nasuhi Bilmen's tafsir in simplified Turkish, explaining every verse on its own. With surah introductions; a few verses have none.",
         "credit": "Source: Ömer Nasuhi Bilmen, Kur'ân-ı Kerîm'in Türkçe Meâl-i Âlîsi ve Tefsiri (simplified by H. Vanlıoğlu, F. Kalender), Kitap Kalbi Yayıncılık"
       },
       "tefhim": {
         "name": "Tafhim al-Qur'an (Mawdudi)",
+        "short": "Tafhim",
         "description": "Abul A'la Mawdudi's Tafhim al-Qur'an in Turkish. With surah introductions and verse-by-verse notes; not every verse is explained.",
         "credit": "Source: Abul A'la Mawdudi, Tafhim al-Qur'an (Turkish translation), islam-tr.net"
       },
       "saadiArabic": {
         "name": "Tafsir as-Sa'di (Arabic)",
+        "short": "As-Sa'di (Arabic)",
         "description": "The Arabic original of as-Sa'di's tafsir.",
         "credit": "Source: Taysir al-Karim ar-Rahman fi Tafsir Kalam al-Mannan, Abd ar-Rahman as-Sa'di · QuranEnc.com"
       },
       "celaleyn": {
         "name": "Tafsir al-Jalalayn",
+        "short": "Al-Jalalayn",
         "description": "The short classical tafsir of Jalal ad-Din al-Mahalli and Jalal ad-Din as-Suyuti, explaining the verses word by word. In English.",
         "credit": "Source: Tafsir al-Jalalayn, al-Mahalli and as-Suyuti · Quran.com / QUL"
       },
       "ibnkesir": {
         "name": "Tafsir Ibn Kathir",
+        "short": "Ibn Kathir",
         "description": "Ibn Kathir's classical tafsir, explaining verses through other verses and hadith. Abridged English translation.",
         "credit": "Source: Tafsir al-Qur'an al-'Azim, Ibn Kathir (abridged) · Quran.com / QUL"
       },
       "taberi": {
         "name": "Jami' al-Bayan, at-Tabari (Arabic)",
+        "short": "At-Tabari",
         "description": "At-Tabari's tafsir, the earliest great collection of the Companions' and Successors' explanations. Very detailed; Arabic original.",
         "credit": "Source: Jami' al-Bayan 'an Ta'wil Ay al-Qur'an, Ibn Jarir at-Tabari · Quran.com / QUL"
       },
       "kurtubi": {
         "name": "Al-Jami' li-Ahkam al-Qur'an, al-Qurtubi (Arabic)",
+        "short": "Al-Qurtubi",
         "description": "Al-Qurtubi's tafsir, focused on the legal rulings in the verses. Very detailed; Arabic original.",
         "credit": "Source: al-Jami' li-Ahkam al-Qur'an, al-Qurtubi · Quran.com / QUL"
       },
       "elik": {
         "name": "Tevhit Mesajı (Hasan Elik)",
+        "short": "Tevhit Mesajı",
         "description": "Hasan Elik and Muhammed Coşkun's tafsir, explaining the verses in the light of the time they were revealed. Surah introductions and the footnotes of each verse group; not every verse has commentary.",
         "credit": "Source: Hasan Elik, Muhammed Coşkun, İndirildiği Dönemin Işığında Kur'an Tefsiri – Tevhit Mesajı, Fikir Yayınları"
       }

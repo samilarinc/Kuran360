@@ -2583,7 +2583,7 @@
           "Siyer, Hadisler, Video Defteri, Cuma Hutbesi ve Şadırvan Bul doğrudan ana menüde",
           "Kıble pusulası \"Konumunuz alınıyor\" yazısında takılıp kalmıyor",
           "Masaüstü uygulamasında namaz vakti bildirimleri var; kapatınca arka planda kalıyor ve kendini güncelliyor",
-          "Kur'an'daki Dualar sadeleşti: konu ya da kişi seç, her dua kendi sayfasında açılsın"
+          "Tefsirde ayet ve meali artık hep yanında, kaynak tek dokunuşla değişiyor; Kur'an'daki Dualar da konu ve kişiye göre sadeleşti"
         ]
       },
       {
@@ -2766,78 +2766,96 @@
     }
   },
   "tafsir": {
-    "surahOption": "{{number}}. {{name}}",
-    "blockVerse": "{{verse}}. ayet",
-    "blockRange": "{{from}}–{{to}}. ayetler",
-    "surahEmpty": "Bu kaynakta bu sure için tefsir yok.",
+    "blockVerse": "{{verse}}. Ayet",
+    "blockRange": "{{from}}–{{to}}. Ayetler",
     "open": "Tefsiri aç",
     "loadError": "Tefsir yüklenemedi. İnternet bağlantınızı kontrol edin.",
-    "downloadHint": "İnternetsiz okumak için tefsiri Ayarlar > Veri Yönetimi'nden indirebilirsiniz.",
-    "retry": "Tekrar dene",
+    "retry": "Tekrar Dene",
     "settingsTitle": "Tefsir",
+    "noCommentary": "Bu kaynakta bu ayetin tefsiri yok.",
+    "allVerses": "Tüm Ayetler ({{count}})",
+    "fewerVerses": "Daha Az Ayet",
+    "readInSurah": "Surede Oku",
+    "pickVerse": "{{place}}, sure ve ayet seç",
+    "openVerse": "Aç",
+    "previous": "Önceki: {{place}}",
+    "next": "Sonraki: {{place}}",
     "sources": {
       "muhtasar": {
         "name": "el-Muhtasar Tefsiri",
+        "short": "Muhtasar",
         "description": "Her ayet için kısa ve sade açıklama. Tefsir Araştırmaları Merkezi.",
         "credit": "Kaynak: el-Muhtasar fi Tefsîri'l-Kur'âni'l-Kerîm, Tefsir Araştırmaları Merkezi · QuranEnc.com"
       },
       "saadi": {
         "name": "Tefsîru's-Sa'dî",
+        "short": "Sa'dî",
         "description": "Abdurrahman es-Sa'dî'nin ayrıntılı tefsiri. Bazı ayetler grup halinde açıklanır.",
         "credit": "Kaynak: Teysîru'l-Kerîmi'r-Rahmân fî Tefsîri Kelâmi'l-Mennân, Abdurrahman es-Sa'dî · QuranEnc.com"
       },
       "kuranyolu": {
         "name": "Kur'an Yolu Tefsiri (Diyanet)",
+        "short": "Kur'an Yolu",
         "description": "Diyanet İşleri Başkanlığı'nın Kur'an Yolu Türkçe Meal ve Tefsiri. Ayetler konu gruplarıyla açıklanır.",
         "credit": "Kaynak: Kur'an Yolu Türkçe Meal ve Tefsir, Diyanet İşleri Başkanlığı Yayınları · izinle kullanılmıştır"
       },
       "elmalili": {
         "name": "Hak Dini Kur'an Dili (Elmalılı)",
+        "short": "Elmalılı",
         "description": "Elmalılı Muhammed Hamdi Yazır'ın tefsirinin sadeleştirilmiş hali. Uzun ve derinlikli açıklamalar; bazı ayetlerin tefsiri eksik.",
         "credit": "Kaynak: Elmalılı Muhammed Hamdi Yazır, Hak Dini Kur'an Dili (sadeleştirilmiş)"
       },
       "elmalilitam": {
         "name": "Hak Dini Kur'an Dili (Elmalılı, tam metin)",
+        "short": "Elmalılı (Tam)",
         "description": "Elmalılı Muhammed Hamdi Yazır'ın tefsirinin sadeleştirilmemiş tam metni. Sure girişleriyle; ayetler meal gruplarıyla açıklanır. Arapça alıntılar ve dipnotlar alınmadı.",
         "credit": "Kaynak: Elmalılı Muhammed Hamdi Yazır, Hak Dini Kur'an Dili (haz. Asım Cüneyd Köksal, Murat Kaya), Türkiye Yazma Eserler Kurumu Başkanlığı, 2021"
       },
       "bilmen": {
         "name": "Ömer Nasuhi Bilmen Tefsiri",
+        "short": "Bilmen",
         "description": "Ömer Nasuhi Bilmen'in her ayeti tek tek açıklayan tefsirinin sadeleştirilmiş baskısı. Sure girişleriyle; birkaç ayetin açıklaması eksik.",
         "credit": "Kaynak: Ömer Nasuhi Bilmen, Kur'ân-ı Kerîm'in Türkçe Meâl-i Âlîsi ve Tefsiri (sadeleştiren: H. Vanlıoğlu, F. Kalender), Kitap Kalbi Yayıncılık"
       },
       "tefhim": {
         "name": "Tefhîmu'l-Kur'ân (Mevdûdî)",
+        "short": "Tefhim",
         "description": "Ebu'l A'lâ Mevdûdî'nin Tefhîmu'l-Kur'ân tefsiri. Sure girişleri ve ayet ayet notlarla; her ayetin açıklaması yoktur.",
         "credit": "Kaynak: Ebu'l A'lâ Mevdûdî, Tefhîmu'l-Kur'ân (Türkçe tercümesi), islam-tr.net"
       },
       "saadiArabic": {
         "name": "Tefsîru's-Sa'dî (Arapça)",
+        "short": "Sa'dî (Arapça)",
         "description": "Sa'dî tefsirinin Arapça aslı.",
         "credit": "Kaynak: Teysîru'l-Kerîmi'r-Rahmân fî Tefsîri Kelâmi'l-Mennân, Abdurrahman es-Sa'dî · QuranEnc.com"
       },
       "celaleyn": {
         "name": "Tefsîru'l-Celâleyn (Arapça)",
+        "short": "Celâleyn",
         "description": "Celâleddîn el-Mahallî ve Celâleddîn es-Suyûtî'nin kısa, kelime kelime açıklayan klasik tefsiri. Arapça aslı.",
         "credit": "Kaynak: Tefsîru'l-Celâleyn, el-Mahallî ve es-Suyûtî · Quran.com / QUL"
       },
       "ibnkesir": {
         "name": "Tefsîru İbn Kesîr (Arapça)",
+        "short": "İbn Kesîr",
         "description": "İbn Kesîr'in ayetleri ayetler ve hadislerle açıklayan klasik tefsiri. Arapça aslı.",
         "credit": "Kaynak: Tefsîru'l-Kur'âni'l-Azîm, İbn Kesîr · Quran.com / QUL"
       },
       "taberi": {
         "name": "Câmiu'l-Beyân, Taberî (Arapça)",
+        "short": "Taberî",
         "description": "Taberî'nin sahabe ve tâbiîn rivayetlerini toplayan en eski büyük tefsiri. Çok ayrıntılı; Arapça aslı.",
         "credit": "Kaynak: Câmiu'l-Beyân an Te'vîli Âyi'l-Kur'ân, İbn Cerîr et-Taberî · Quran.com / QUL"
       },
       "kurtubi": {
         "name": "el-Câmi' li-Ahkâmi'l-Kur'ân, Kurtubî (Arapça)",
+        "short": "Kurtubî",
         "description": "Kurtubî'nin ayetlerin fıkhi hükümlerine ağırlık veren tefsiri. Çok ayrıntılı; Arapça aslı.",
         "credit": "Kaynak: el-Câmi' li-Ahkâmi'l-Kur'ân, el-Kurtubî · Quran.com / QUL"
       },
       "elik": {
         "name": "Tevhit Mesajı (Hasan Elik)",
+        "short": "Tevhit Mesajı",
         "description": "Hasan Elik ve Muhammed Coşkun'un, ayetleri indirildiği dönemin ışığında açıklayan tefsiri. Sure girişleri ve ayet gruplarının dipnotlarıyla; her ayetin açıklaması yoktur.",
         "credit": "Kaynak: Hasan Elik, Muhammed Coşkun, İndirildiği Dönemin Işığında Kur'an Tefsiri – Tevhit Mesajı, Fikir Yayınları"
       }

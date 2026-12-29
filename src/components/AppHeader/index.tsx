@@ -1,14 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, StatusBar, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, StatusBar, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ThemeToggle, LanguageSelector, HeaderNavButtons, FontSizeToggle, HeaderMenu } from '@msarinc/ui';
 import { useTheme } from '@/contexts/ThemeContext';
-import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { FONT_SIZES, SPACING, Theme, TOUCH } from '@/theme';
 import { HeaderReciterButton } from '@/components/HeaderReciterButton';
 import { ReciterPickerModal } from '@/components/ReciterPickerModal';
 import { HeaderIconButton } from '@/components/HeaderIconButton';
 import { useBugReport } from '@/contexts/BugReportContext';
-import { Bug, Settings } from 'lucide-react-native';
+import { Bug, ChevronDown, Settings } from 'lucide-react-native';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { useStatusAreaColor } from '@/contexts/StatusAreaContext';
 import { screenLinkProps } from '@/navigation/webLinks';
@@ -31,6 +31,9 @@ const toMenuForm = (node: React.ReactNode, menuProps: Record<string, unknown>, t
 
 interface AppHeaderProps {
     title?: string;
+    /** Makes the title a button with a small chevron, e.g. to pick what the screen shows */
+    onTitlePress?: () => void;
+    titleAccessibilityLabel?: string;
     subtitle?: string;
     large?: boolean;
     showBackButton?: boolean;
@@ -54,6 +57,8 @@ interface AppHeaderProps {
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
     title,
+    onTitlePress,
+    titleAccessibilityLabel,
     subtitle,
     large = false,
     showBackButton = false,
@@ -143,10 +148,22 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             )}
 
             <View style={[styles.contentContainer, { marginHorizontal: sideInset }]}>
-                {!!title && (
+                {!!title && !onTitlePress && (
                     <Text style={styles.title} numberOfLines={2}>
                         {title}
                     </Text>
+                )}
+                {!!title && !!onTitlePress && (
+                    <TouchableOpacity
+                        style={styles.titleButton}
+                        onPress={onTitlePress}
+                        activeOpacity={0.6}
+                        accessibilityRole="button"
+                        accessibilityLabel={titleAccessibilityLabel ?? title}
+                    >
+                        <Text style={[styles.title, styles.titleButtonText]} numberOfLines={2}>{title}</Text>
+                        <ChevronDown size={16} color={foregroundColor ?? theme.accent} strokeWidth={2.5} />
+                    </TouchableOpacity>
                 )}
                 {!!subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
             </View>
@@ -176,6 +193,21 @@ const createStyles = (theme: Theme, large: boolean, hasSubtitle: boolean, backgr
         color: foregroundColor ?? theme.headerForeground,
         marginBottom: hasSubtitle ? 2 : 0,
         textAlign: 'center',
+    },
+    // Its height reaches over the header's own padding, so the bar stays as low as with a plain title
+    titleButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: SPACING.xs,
+        minHeight: TOUCH.min,
+        maxWidth: '100%',
+        marginVertical: hasSubtitle ? 0 : -SPACING.xs,
+        paddingHorizontal: SPACING.sm,
+    },
+    titleButtonText: {
+        flexShrink: 1,
+        marginBottom: 0,
     },
     subtitle: {
         fontSize: FONT_SIZES.small,
