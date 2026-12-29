@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
@@ -125,5 +127,23 @@
           android:name="android.appwidget.provider"
           android:resource="@xml/widget_combined_meal_info" />
     </receiver>
+
+    <receiver
+        android:name="expo.modules.prayernotification.LeafWidget"
+        android:exported="false"
+        android:label="@string/widget_leaf_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+          android:name="android.appwidget.provider"
+          android:resource="@xml/widget_leaf_info" />
+    </receiver>
+
+    <!-- Fetches the coming days' calendar leaves while their widget is on the home screen -->
+    <service
+        android:name="expo.modules.prayernotification.LeafDownload"
+        android:exported="false"
+        android:permission="android.permission.BIND_JOB_SERVICE" />
   </application>
 </manifest>

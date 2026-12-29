@@ -3406,7 +3406,8 @@
     "noteAndroid": "The new icon shows on the home screen after you leave the app. Shortcuts you added to the home screen may be removed.",
     "noteIos": "iPhone shows a short notice when the icon changes.",
     "icons": {
-      "default": "Green",
+      "default": "Three Sixty",
+      "green": "Green",
       "night": "Night",
       "paper": "Paper",
       "gold": "Gold",
@@ -3444,6 +3445,16 @@
   },
   "widgets": {
     "sectionTitle": "Widgets",
+    "leaf": {
+      "title": "Calendar Leaf",
+      "styles": {
+        "classic": "Classic",
+        "gilded": "Gilded"
+      },
+      "changeTitle": "Changing the Leaf",
+      "atMidnight": "By itself at midnight",
+      "byHand": "I tear it off"
+    },
     "verseTitle": "Verse widget",
     "modes": {
       "prayer": {

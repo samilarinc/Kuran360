@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Takvim yaprağı widget'ı</title>
+<meta name="claude:search" content="Design page for a tear-off calendar leaf home screen widget in a Quran app. Two leaf styles, classic red and gilded green, in three sizes with light and dark modes, a back side with a daily menu and names, and a holy night leaf. Tap a leaf to turn it over, its corner to tear it off, its binding to put it back. Turkish. Also: takvim yaprağı, duvar takvimi, saatli maarif.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600;700&family=Bodoni+Moda:opsz,wght@11..96,800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0ea,#0e1512);--ink:light-dark(#1b2420,#e6eae5);--mute:light-dark(#5d6862,#9aa69f);--line:light-dark(#cdd4c9,#2a3831);--gold:light-dark(#966b22,#d2a857)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lora,Georgia,serif;overflow-x:clip}
+.in{max-width:1120px;margin:auto;padding:0 20px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:600}
+h2{font-size:28px;line-height:1.15;margin:0 0 24px;font-weight:600}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0}
+.wall{background:#16265c;color:#f4f1e6;padding:36px 0 44px}
+.top{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:end;justify-content:space-between;margin-bottom:32px}
+.ctl{display:flex;gap:24px;flex-wrap:wrap}
+button{font:600 16px Lora,serif;color:inherit;background:none;border:0;border-bottom:2px solid transparent;min-height:44px;padding:0 2px;cursor:pointer}
+button[aria-pressed=true]{border-color:#e3c27e}
+button:focus-visible,.leaf:focus-visible{outline:2px solid #e3c27e;outline-offset:4px}
+.pair{display:flex;flex-wrap:wrap;gap:36px 72px;justify-content:center}
+figure{margin:0}figcaption{margin-top:14px;text-align:center;font-weight:600}
+section{padding:52px 0;border-bottom:1px solid var(--line)}section:last-of-type{border:0}
+.sizes{display:grid;gap:36px}
+.row{display:flex;flex-wrap:wrap;gap:24px;align-items:start}
+.row figcaption,.two figcaption{text-align:left;font-weight:400;color:var(--mute);font-size:14px;margin-top:8px}
+.two{display:flex;flex-wrap:wrap;gap:32px 24px}
+.note{margin-top:20px;color:var(--mute)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px}
+.flow p{color:var(--mute)}
+.flow div{border-top:2px solid var(--gold);padding-top:12px}
+
+/* leaf */
+.back h4 span{float:right;font-weight:400;color:var(--m)}.vr{font-size:1em;line-height:1.32}
+.leaf .menu{font-size:1em;line-height:1.32}.leaf .back{gap:2px;padding-block:12px}
+.leaf .q.lg{font-size:14px;line-height:1.3;padding:2px 34px 2px 22px}.k .q.lg{padding-left:34px}.leaf .q.lg small{display:inline;font-size:12px}
+.menu{margin:0;padding:0;list-style:none;font-size:16px;line-height:1.5}
+.back h4{margin:0;font-size:.92em;font-weight:600;color:var(--a)}
+.y .back h4{color:var(--g)}.dark .k .back h4{color:#e0685f}
+.leaf .back{flex:1;box-sizing:border-box}.back hr{width:100%;border:0;border-top:1px solid var(--r);margin:auto 0}
+.back .nm{font-size:1em;line-height:1.32}.back .td{font-size:1em;line-height:1.32}
+/* type size is set by fitBack; what is left over is shared equally, top and bottom included */
+.back>:first-child{margin-top:auto}.back>:last-child{margin-bottom:auto}
+.stage{position:relative;width:344px;max-width:100%}
+.leaf{--p:#fdfcf6;--i:#1c1b19;--m:#5f5b52;--a:#b3261e;--r:#d9d2c0;position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:var(--p);color:var(--i);text-align:center;font:400 13px/1.35 'Archivo Narrow',Arial,sans-serif;width:344px;max-width:100%}
+.leaf.y{--p:#fafbf7;--i:#1b2420;--m:#5d6862;--a:#1e4a38;--g:#966b22;--r:#d9cfb4;font-family:Lora,Georgia,serif;text-align:left}
+.dark .leaf{--p:#1d1c1a;--i:#ece7da;--m:#a8a293;--a:#a5312a;--r:#3b3831}
+.dark .leaf.y{--p:#0e1512;--i:#e6eae5;--m:#9aa69f;--a:#1e4a38;--g:#d2a857;--r:#3a3a26}
+button.leaf{border:0;padding:0;min-height:0}
+.big{height:408px}.mid{height:168px}.sml{width:164px;height:168px}
+.bind{background:var(--a);color:#fff;height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-weight:600;font-size:16px;position:relative}
+.bind::after{content:"";position:absolute;inset:auto 0 -2px;height:4px;background:radial-gradient(circle at 4px 2px,var(--p) 1.6px,transparent 2px) 0 0/8px 4px}
+.y .bind{color:#e3c27e}
+.sml .bind,.mid .bind{height:26px;font-size:13px;padding:0 12px}
+.n{font:800 146px/.86 'Bodoni Moda',Didot,serif;color:var(--i);font-variant-numeric:lining-nums;font-variation-settings:'opsz' 28}
+.hol .n,.hol .wd{color:#b3261e}.dark .hol .n,.dark .hol .wd{color:#e0685f}
+.y .n{font:600 122px/.86 Lora,serif;color:var(--a);letter-spacing:-.03em}
+.dark .y .n{color:#e6eae5}
+.dates{display:grid;grid-template-columns:68px 1fr 68px;align-items:center;padding:14px 12px 0}
+.dates b{display:block;font-size:27px;line-height:1.1}
+.wd{font-weight:700;font-size:27px;line-height:1.1;margin:7px 0 2px}
+.sub{color:var(--m)}
+.times{display:grid;grid-template-columns:repeat(6,1fr);border-block:1px solid var(--r);margin:12px 14px 0;padding:7px 0;text-align:center}
+.times b{display:block;font-size:16px;font-weight:600;color:var(--i)}
+.times span{color:var(--m);font-size:12px}
+.q{text-wrap:balance;margin:auto;padding:4px 20px;font-size:15px;line-height:1.35}
+.q small{display:block;color:var(--m);font-size:12px;margin-top:2px}
+.yh{display:flex;justify-content:space-between;align-items:center;padding:16px 22px 0}
+.y.big .times{margin-inline:22px}.y.big .times b{font-size:15px}
+.y .wd{font-size:23px;font-weight:600;margin:12px 22px 0}
+.y .hj{margin:2px 22px 0;color:var(--g);font-weight:600;font-size:16px}
+.y .q{margin:auto 0;padding:4px 22px;font-style:italic}.y .q small{font-style:normal}
+.mid .body{flex:1;display:grid;grid-template-columns:132px 1fr;align-items:center;padding:0 14px 0 6px}
+.mid .n{font-size:70px;text-align:center}.mid .wd{font-size:17px;margin:4px 0 0;text-align:center}
+.mid .hj{margin:0 0 6px;font-size:15px;font-weight:600;text-align:left}
+.mid .times{grid-template-columns:repeat(3,1fr);margin:0;padding:5px 0;gap:4px 0;text-align:left}
+.mid .times b{font-size:15px;line-height:1.15}.mid .times span{line-height:1.1;display:block}
+.sml .body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.sml .n{font-size:72px}.sml .wd{font-size:17px;margin:6px 0 0}.sml .hj{margin:0;font-size:13px;font-weight:600}
+.back{display:flex;flex-direction:column;padding:16px 22px;gap:5px;text-align:left}
+.spec{margin:10px 14px 0;padding:7px;text-align:center;font-weight:700;font-size:17px;background:#b3261e;color:#fff}
+.y .spec{background:none;color:var(--g);border-block:1px solid var(--g);margin-inline:22px;padding-inline:0;text-align:left}
+.stage{height:408px}.under{position:absolute;inset:0}.top1{position:absolute;inset:0;transform-origin:50% 0}
+.hit{position:absolute;min-height:0;border:0;padding:0}.turn{inset:44px 0 0}.re{inset:0 0 auto;height:44px}
+.cut{right:0;bottom:0;width:64px;height:64px;overflow:hidden;border-radius:0 0 20px}
+.cut::after{content:"";position:absolute;right:0;bottom:0;border:solid;border-width:0 0 30px 30px;border-color:transparent transparent #16265c transparent;filter:drop-shadow(-1px -1px 1px rgba(0,0,0,.35))}
+.cut::before{content:"";position:absolute;right:0;bottom:0;width:30px;height:30px;background:linear-gradient(135deg,#cfc7b0 50%,transparent 50%);z-index:1}
+.shadow{filter:drop-shadow(0 14px 18px rgba(0,0,0,.28))}
+</style></head><body>
+<div class="wall" id="wall"><div class="in">
+ <div class="top"><h1>Takvim yaprağı widget'ı</h1>
+ <div class="ctl"><button id="light" aria-pressed="true">Açık</button><button id="dark" aria-pressed="false">Koyu</button></div></div>
+ <div class="pair">
+  <figure><div class="stage shadow" id="hk"></div><figcaption>Klasik</figcaption></figure>
+  <figure><div class="stage shadow" id="hy"></div><figcaption>Yaldız</figcaption></figure>
+ </div></div></div>
+<div class="in" id="rest">
+ <section><h2>Üç boy</h2><div class="sizes" id="sizes"></div></section>
+ <section><h2>Dokununca arka yüz</h2><div class="two" id="two"></div><p class="note">Yemekler Sahan'ın günün menüsü. İsimler şimdilik örnek.</p></section>
+ <section><h2>Kandil gecesi</h2><div class="two" id="kandil"></div></section>
+ <section><h2>Webden nasıl yayınlanır</h2><div class="flow">
+  <div><h3>Yaprağı sunucu çizer</h3><p>kuran360.com her günün yaprağını resim olarak hazırlar. Tasarımı ya da içeriği sunucuda değiştiririz, uygulama güncellemesi gerekmez.</p></div>
+  <div><h3>Telefon önceden indirir</h3><p>Önümüzdeki 30 gün telefonda durur. İnternet yoksa da yaprak gece yarısı değişir.</p></div>
+  <div><h3>Vakitleri telefon yazar</h3><p>Vakitler şehre göre değiştiği için resmin üstüne telefonda yazılır. Yerleri sabit kalır, taşımak yeni sürüm ister.</p></div>
+  <div><h3>Bir kez yeni sürüm gerekir</h3><p>Widget'ın listeye girmesi için küçük bir Kotlin ve Swift parçası mağazadan geçer. Sonrası sunucudan.</p></div>
+ </div></section>
+</div>
+<script>{
+const D=[
+{"d": "2026-12-29", "h": [20, "Recep", 1448], "t": "06:49 08:21 13:11 15:30 17:50 19:17", "q": "Veren el, alan elden daha hayırlıdır", "s": "Muttefekun aleyh", "f": ["Toyga Çorbası", "Antep Usulü Patlıcan Kebabı", "Fırında Sebze", "Mücver", "Sarımsak Ezicili Kurabiye"], "nm": [["Nazlı", "naz eden, kıymetli"], ["Mahir", "becerikli, usta"]], "v": "Nefsini arındıran elbette kurtuluşa ermiştir.", "r": "Şems, 9", "e": [1703, "II. Mustafa vefat etti"]},
+{"d": "2026-12-30", "h": [21, "Recep", 1448], "t": "06:50 08:22 13:11 15:30 17:51 19:18", "q": "Zarar vermek yoktur, zarara zararla karşılık vermek de yoktur", "s": "Hadisi İbn Mâce, Dârekutnî ve diğerleri müsned olarak", "f": ["Yüksük Çorbası", "Sarılmış Tavuk But", "Fırında Sebze", "Kabak Çiçeği Dolması", "Baklavalı Muhallebi"], "nm": [["Kevser", "cennette bir ırmak; bolluk"], ["Zülfikar", "Hz. Ali'nin kılıcı"]], "v": "Ve şöyle niyaz et: “Rabbim! Girilecek yere doğrulukla girmemi, çıkılacak yerden de doğrulukla çıkmamı sağla, bana tarafından yardımcı bir güç ver!”", "r": "İsra, 80", "e": [1516, "Yavuz Sultan Selim, Kudüs'e girdi"]},
+{"d": "2026-12-31", "h": [22, "Recep", 1448], "t": "06:50 08:22 13:12 15:31 17:52 19:18", "q": "Allah bu Kur’an’la bazı kavimleri yükseltir, bazılarını da alçaltır.", "s": "Müslim", "f": ["Sütlü Ispanak Çorbası", "Sebzeli Tavuk Kavurması", "Aşotu Buğlaması", "Çoban Salatası", "Malaga Pasta"], "nm": [["Özlem", "görme isteği, hasret"], ["Burhan", "kesin kanıt"]], "v": "“Yavrucuğum, namazını özenle kıl, iyi olanı emret, kötü olana karşı koy, başına gelene sabret. İşte bunlar, kararlılık gerektiren işlerdendir.”", "r": "Lokman, 17", "e": [1830, "Mısır hidivi İsmail Paşa doğdu"]},
+{"d": "2027-01-01", "h": [23, "Recep", 1448], "t": "06:50 08:22 13:12 15:32 17:53 19:19", "q": "Üzerine Güneş doğan en hayırlı gün cuma günüdür", "s": "Müslim", "f": ["Mercimek Çorbası", "Zeytinyağlı Taze Fasulye", "Fırında Karnabahar", "Kısır", "Cevizli Baklava"], "nm": [["Defne", "yaprağı kokulu ağaç"], ["Mesut", "mutlu"]], "v": "Ey iman edenler! Cuma günü namaz için çağrı yapıldığında Allah’ı anmaya koşun ve alışverişi bırakın. Bilirseniz, bu sizin için çok hayırlıdır.", "r": "Cuma, 9", "e": [1927, "Kur'an kârisi Abdülbâsit Abdüssamed doğdu"]},
+{"d": "2027-01-02", "h": [24, "Recep", 1448], "t": "06:50 08:22 13:13 15:33 17:54 19:20", "q": "Namaza dikkat edin! Ve elinizin altındaki kimselere iyi davranın", "s": "Nesâî (Sünen-i) el-Kübrâ'da ve İbn Mâce", "f": ["Yayla Çorbası", "Nohut Yemeği", "Püsküllü Pilav", "Çoban Salatası", "Kedi Dili Tiramisu"], "nm": [["Ülkü", "erişilmek istenen amaç"], ["Bedir", "dolunay"]], "v": "Hastalandığım zaman bana şifa verendir.", "r": "Şuara, 80", "e": [1492, "Gırnata düştü, Endülüs'teki son İslam devleti yıkıldı"]},
+{"d": "2027-01-03", "h": [25, "Recep", 1448], "t": "06:50 08:22 13:13 15:33 17:54 19:21", "q": "Anne-babanın yanına dön, onlara güzel bir şekilde iyilik ve ihsanda bulun.", "s": "Muttefekun Aleyh", "f": ["Ezogelin Çorbası", "Kıymalı Kabak Yemeği", "Püsküllü Pilav", "Fava", "Pratik Pasta"], "nm": [["Şeyma", "benli, vücudunda ben olan"], ["Sefa", "gönül rahatlığı"]], "v": "Eğer Allah seni bir zarara uğratırsa onu kendisinden başka giderecek yoktur; ve eğer sana bir hayır verirse bilesin ki O her şeye kādirdir.", "r": "Enam, 17", "e": [1501, "Şair Ali Şîr Nevâî vefat etti"]},
+{"d": "2027-01-04", "h": [26, "Recep", 1448], "t": "06:51 08:22 13:14 15:34 17:55 19:21", "q": "Küçük görülen günahlardan sakının!", "s": "Ahmed", "f": ["4 Kaşık Çorbası", "Karnıyarık", "Mısır Ekmeği", "Yoğurtlu Kabak Mezesi", "Bayram Kahkesi"], "nm": [["Serap", "çölde su gibi görünen yansıma"], ["İrfan", "bilme, anlama, sezme"]], "sp": "Bu gece Miraç Kandili", "v": "Ey Âdemoğulları! Her namaz kılacağınızda güzelce giyinin, yiyin için fakat israf etmeyin. Çünkü Allah israf edenleri sevmez.", "r": "Araf, 31", "e": [1927, "Şair Süleyman Nazif vefat etti"]},
+{"d": "2027-01-05", "h": [27, "Recep", 1448], "t": "06:51 08:22 13:14 15:35 17:56 19:22", "q": "Dilinin daima Allah’ı zikretmekle ıslak kalmasına devam et", "s": "Tirmizî, İbn Mâce ve Ahmed", "f": ["Ezogelin Çorbası", "Kıymalı Kaşarlı Fırın Mantar", "Firik Pilavı", "Pancarlı Meze", "Sarımsak Ezicili Kurabiye"], "nm": [["Gönül", "sevgi ve duyguların kaynağı"], ["Kadir", "gücü yeten; değer"]], "v": "(Resulüm!) De ki: “Bağışla ve acı rabbim! Sen merhametlilerin üstünüsün.”", "r": "Muminun, 118", "e": [1922, "Adana işgalden kurtuldu"]},
+{"d": "2027-01-06", "h": [28, "Recep", 1448], "t": "06:51 08:22 13:15 15:36 17:57 19:23", "q": "Kolaylaştırınız, zorlaştırmayınız. Müjdeleyiniz, ürkütmeyiniz", "s": "Muttefekun aleyh", "f": ["Toyga Çorbası", "Patlıcan Musakka", "Fırında Karnabahar", "Pancarlı Kısır", "Kütük Kurabiye"], "nm": [["Remziye", "simgesel, işaretle anlatılan"], ["Aziz", "değerli, saygın"]], "v": "Allah yolunda harcama yapın; kendi ellerinizle kendinizi tehlikeye atmayın. İyilik edin, kuşkusuz Allah iyilik edenleri sever.", "r": "Bakara, 195", "e": [1921, "Birinci İnönü Muharebesi başladı"]},
+{"d": "2027-01-07", "h": [29, "Recep", 1448], "t": "06:51 08:22 13:15 15:37 17:58 19:24", "q": "Her kim Bakara Suresi'nin son iki ayetini geceleyin okursa ona yeter", "s": "Muttefekun aleyh", "f": ["Sütlü Ispanak Çorbası", "Kıymalı Kabak Yemeği", "Fırında Sebze", "Kabak Çiçeği Dolması", "Kütük Kurabiye"], "nm": [["Safiye", "saf, seçilmiş"], ["Kâmil", "olgun, eksiksiz"]], "v": "Rabbimiz! Bizi doğru yola eriştirdikten sonra kalplerimizi saptırma, bize tarafından bir rahmet bağışla. Hiç kuşku yok, lütfu bol olan yalnız sensin.", "r": "Al-i İmran, 8", "e": [1858, "Tanzimat'ın mimarı Mustafa Reşid Paşa vefat etti"]},
+{"d": "2027-01-08", "h": [30, "Recep", 1448], "t": "06:51 08:22 13:16 15:38 17:59 19:25", "q": "Sizden kim cuma namazına gelirse gusül alsın", "s": "Muttefekun aleyh", "f": ["Sütlü Ispanak Çorbası", "Deniz Ürünlü Risotto", "Firik Pilavı", "Humus", "Kalburabastı"], "nm": [["Revan", "yürüyen, akan; ruh"], ["Mazhar", "erişen, kavuşan"]], "v": "Namaz kılındı mı artık yeryüzüne dağılın ve Allah’ın lutfundan nasip arayın. Allah’ı da daima çok anın ki kurtuluşa eresiniz.", "r": "Cuma, 10", "e": [1784, "Osmanlı, Kırım'ın Rusya'ya geçtiğini tanıdı"]},
+{"d": "2027-01-09", "h": [1, "Şaban", 1448], "t": "06:51 08:22 13:16 15:39 18:00 19:26", "q": "Din samimiyettir", "s": "Müslim", "f": ["Kuru Bamya Çorbası", "Ekmek Köftesi", "Fırında Sebze", "Yeşil Elmalı Havuçlu Kereviz Salatası", "Aşure"], "nm": [["Şükriye", "şükreden"], ["Vedat", "sevgi, dostluk"]], "v": "Allah’ın izni olmadan hiçbir musibet başa gelmez. Kim Allah’a iman ederse Allah onun gönlünü doğruya yöneltir. Allah her şeyi bilmektedir.", "r": "Teğabün, 11", "e": [1916, "Son düşman askerleri Çanakkale'den çekildi"]},
+{"d": "2027-01-10", "h": [2, "Şaban", 1448], "t": "06:51 08:22 13:16 15:40 18:01 19:27", "q": "Biriniz kardeşini (Allah için) seviyorsa ona sevdiğini söylesin", "s": "Ebû Dâvûd, Tirmizî, Ahmed ve Nesâî de (Sünen-i) el-Kübrâ'da", "f": ["Toyga Çorbası", "Mantarlı Ispanaklı Tavuk", "Aşotu Buğlaması", "Fava", "Kedi Dili Pasta"], "nm": [["Mualla", "yüce, yüksek"], ["Hanefi", "Hanefi mezhebinden olan"]], "v": "Namazı kılın, zekâtı verin. Önceden kendiniz için ne hayır yaparsanız onu Allah katında bulursunuz. Şüphesiz Allah yaptıklarınızı eksiksiz görür.", "r": "Bakara, 110", "e": [1919, "Fahreddin Paşa'nın Medine müdafaası sona erdi"]},
+{"d": "2027-01-11", "h": [3, "Şaban", 1448], "t": "06:51 08:21 13:17 15:40 18:02 19:27", "q": "Kim insanlara merhamet etmezse; Allah -Azze ve Celle- de ona merhamet etmez", "s": "Muttefekun aleyh", "f": ["Yayla Çorbası", "Hamsili Pilav", "Fırında Sebze", "Zeytin Salatası", "Kadayıflı Şerbetli Tatlı"], "nm": [["Melike", "kadın hükümdar"], ["Haydar", "aslan; yiğit"]], "v": "De ki: “Hak geldi bâtıl yıkılıp gitti! Zaten bâtıl yıkılmaya mahkûmdur.”", "r": "İsra, 81", "e": [630, "Mekke fethedildi"]},
+{"d": "2027-01-12", "h": [4, "Şaban", 1448], "t": "06:50 08:21 13:17 15:41 18:03 19:28", "q": "Mazlumun duasından sakının. Zira o bir şerâre/kıvılcım gibi semaya yükselir.", "s": "Hâkim", "f": ["Lebeniye Çorbası", "Akçaabat Köfte", "Fırında Karnabahar", "Zeytinyağlı Enginar", "Şerbetli Pandispanya Tatlısı"], "nm": [["Suna", "erkek ördek; boylu poslu"], ["Salim", "sağlam, esen"]], "v": "Ey iman edenler! Sabır ve namazla yardım dileyin. Şüphesiz Allah sabredenlerin yanındadır.", "r": "Bakara, 153", "e": [1876, "Mareşal Fevzi Çakmak doğdu"]},
+{"d": "2027-01-13", "h": [5, "Şaban", 1448], "t": "06:50 08:21 13:18 15:42 18:04 19:29", "q": "Mü'min aynı delikten iki defa sokulmaz, ısırılmaz.", "s": "Muttefekun Aleyh", "f": ["Sütlü Ispanak Çorbası", "Mantarlı Ispanaklı Tavuk", "Pirinç Pilavı", "Haydari", "Islak Kek"], "nm": [["Özge", "başka, farklı"], ["Eren", "gönlü ermiş kişi"]], "v": "Ve seni ancak âlemlere rahmet olarak gönderdik.", "r": "Enbiya, 107", "e": [1920, "İşgale karşı Sultanahmet'te büyük miting yapıldı"]},
+{"d": "2027-01-14", "h": [6, "Şaban", 1448], "t": "06:50 08:21 13:18 15:43 18:05 19:30", "q": "Malını Allah yolunda harcayana, harcadığının yedi yüz katı sevap verilir.", "s": "Tirmizî", "f": ["Düğün Çorbası", "Etli Maklube (Sebzesiz)", "Mısır Ekmeği", "Şakşuka", "Şerbetli Pandispanya Tatlısı"], "nm": [["Leyla", "gece; karanlık gece"], ["Nafiz", "içe işleyen, etkili"]], "v": "Kullarıma söyle, sözün en güzelini söylesinler; yoksa şeytan aralarına girer. Kuşkusuz şeytan insanların apaçık düşmanıdır.", "r": "İsra, 53", "e": [1923, "Zübeyde Hanım vefat etti"]},
+{"d": "2027-01-15", "h": [7, "Şaban", 1448], "t": "06:50 08:20 13:18 15:44 18:06 19:31", "q": "Üzerine Güneş doğan en hayırlı gün cuma günüdür", "s": "Müslim", "f": ["Buğdaylı Nohutlu Yoğurt Çorbası", "Biber Dolması", "Domates Sosu", "Köz Patlıcan Salatası", "Piyano Pasta"], "nm": [["Aynur", "ay ışığı"], ["Cihat", "Allah yolunda çaba"]], "v": "Ey iman edenler! Cuma günü namaz için çağrı yapıldığında Allah’ı anmaya koşun ve alışverişi bırakın. Bilirseniz, bu sizin için çok hayırlıdır.", "r": "Cuma, 9", "e": null},
+{"d": "2027-01-16", "h": [8, "Şaban", 1448], "t": "06:50 08:20 13:19 15:45 18:08 19:32", "q": "Hepiniz çobansınız; hepiniz güttüğünüz sürüden sorumlusunuz", "s": "Muttefekun aleyh", "f": ["Beyran", "Sarılmış Tavuk But", "Bulgur Pilavı", "Pancar Mezesi", "Keşkül"], "nm": [["Nafia", "faydalı"], ["Remzi", "simgesel, işaretle anlatılan"]], "v": "Kullarıma benim gerçekten çok bağışlayıcı, çok esirgeyici olduğumu bildir.", "r": "Hicr, 49", "e": [1595, "III. Murad vefat etti"]},
+{"d": "2027-01-17", "h": [9, "Şaban", 1448], "t": "06:49 08:19 13:19 15:46 18:09 19:33", "q": "Müezzini duyduğunuzda siz de müezzinin söylediği gibi söyleyin", "s": "Muttefekun aleyh", "f": ["4 Kaşık Çorbası", "Kıymalı Ispanak Yemeği", "Mercimekli Pilav (Müceddere)", "Pancarlı Kısır", "Bisküvili Pasta"], "nm": [["Habibe", "sevgili"], ["Semih", "cömert, eli açık"]], "v": "Kesin olan şey gelinceye kadar rabbine kulluk et.", "r": "Hicr, 99", "e": [1886, "Devlet adamı Abdüllatif Subhi Paşa vefat etti"]},
+{"d": "2027-01-18", "h": [10, "Şaban", 1448], "t": "06:49 08:19 13:19 15:47 18:10 19:34", "q": "Ben lanetçi olarak gönderilmedim! Ben ancak ve ancak rahmet olarak gönderildim!", "s": "Müslim", "f": ["Toyga Çorbası", "Kabak Sandal", "Portakallı Ayvalı Kereviz", "Yufka Çanağında Salata", "Şehrazat Tatlısı"], "nm": [["Feyza", "bolluk, bereket"], ["İsmet", "günahsızlık, temizlik"]], "v": "Sen rabbinin hükmünü sabırla bekle, kuşkusuz sen bizim gözetim ve korumamız altındasın. Her kalktığında rabbini hamd ile tesbih et.", "r": "Tur, 48", "e": [1919, "Osmanlı'nın geleceğini de görüşen Paris Konferansı açıldı"]},
+{"d": "2027-01-19", "h": [11, "Şaban", 1448], "t": "06:49 08:18 13:20 15:48 18:11 19:35", "q": "Mümin kınayan, lanet eden, kaba ve çirkin sözlü ve edepsiz değildir", "s": "Tirmizî", "f": ["Mercimek Çorbası", "Arpacık Soğanlı Yahni", "Mısır Ekmeği", "Çoban Salatası", "İki Renkli Muhallebi"], "nm": [["Hilal", "yeni ay"], ["Rahmi", "merhametli"]], "v": "İyi sayılan bir söz ve bir bağışlama, arkasından eziyet gelen bir sadakadan daha iyidir. Allah zengindir, halîmdir.", "r": "Bakara, 263", "e": [1910, "Çırağan Sarayı yandı"]},
+{"d": "2027-01-20", "h": [12, "Şaban", 1448], "t": "06:48 08:18 13:20 15:49 18:12 19:36", "q": "Küçük olan büyüğe, yürüyen oturana, az çoğa selam verir.", "s": "Muttefekun Aleyh", "f": ["Mercimek Çorbası", "Orman Kebabı", "Mercimekli Pilav (Müceddere)", "Tavuklu Salata", "Kedi Dili Kalp Pasta"], "nm": [["Aysel", "ay gibi parlak, ışığı sel gibi"], ["Cemal", "yüz güzelliği"]], "v": "Allah ve melekler peygambere salât ediyorlar; ey iman edenler, siz de ona salât ve selâm okuyun.", "r": "Ahzab, 56", "e": [820, "İmam Şâfiî vefat etti"]},
+{"d": "2027-01-21", "h": [13, "Şaban", 1448], "t": "06:48 08:17 13:20 15:50 18:13 19:37", "q": "İlim tahsil etmek için (evinden) çıkan kimse, dönünceye kadar Allah yolundadır.", "s": "Tirmizî", "f": ["Terbiyeli Tavuk Suyu Çorbası", "Duvaklı Pilav", "Domates Sosu", "Acılı Ezme", "Kedi Dili Rulo Pasta"], "nm": [["Tuba", "cennetteki ağaç"], ["İlyas", "Kur'an'da geçen bir peygamber"]], "v": "Sabır ve namazla Allah’tan yardım isteyin. Şüphesiz bunlar, Allah’a huşû ile boyun eğenlerden başkasına ağır gelir.", "r": "Bakara, 45", "e": [1774, "III. Mustafa vefat etti, I. Abdülhamid tahta çıktı"]},
+{"d": "2027-01-22", "h": [14, "Şaban", 1448], "t": "06:47 08:16 13:20 15:51 18:15 19:38", "q": "Sizden kim cuma namazına gelirse gusül alsın", "s": "Muttefekun aleyh", "f": ["Mercimek Çorbası", "İslim Kebabı", "Kışlık Domates Biber Sosu", "Çoban Salatası", "Tavada Kazandibi"], "nm": [["Oya", "iğneyle yapılan ince dantel"], ["Kemal", "olgunluk, eksiksizlik"]], "v": "Namaz kılındı mı artık yeryüzüne dağılın ve Allah’ın lutfundan nasip arayın. Allah’ı da daima çok anın ki kurtuluşa eresiniz.", "r": "Cuma, 10", "e": [1517, "Yavuz Sultan Selim, Ridâniye'de Memlükleri yendi"]},
+{"d": "2027-01-23", "h": [15, "Şaban", 1448], "t": "06:47 08:16 13:21 15:53 18:16 19:39", "q": "Merhamet etmeyen kimseye merhamet olunmaz.", "s": "Muttefekun Aleyh", "f": ["Düğün Çorbası", "Etli Maklube (Sebzesiz)", "Portakallı Ayvalı Kereviz", "Etimek Salatası", "Kivili Pasta"], "nm": [["Canan", "sevgili"], ["Ferit", "eşi olmayan, tek"]], "v": "Ey iman edenler! Rükû edin, secdeye kapanın, rabbinize ibadet edin, dünya ve âhiret için faydalı işler yapın ki kurtuluşa eresiniz.", "r": "Hac, 77", "e": [1924, "Kitap dostu Ali Emîrî Efendi vefat etti"]}];
+const K=D.find(x=>x.sp);
+const M='Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split(' ');
+const W='Pazar Pazartesi Salı Çarşamba Perşembe Cuma Cumartesi'.split(' ');
+const L='İmsak Güneş Öğle İkindi Akşam Yatsı'.split(' ');
+const DAY=864e5;
+// Rumi months follow the Julian calendar; the year starts in March
+const R=['K. Sani','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','T. Evvel','T. Sani','K. Evvel'];
+function info(x){const u=new Date(x.d+'T00:00Z'),y=u.getUTCFullYear(),j=new Date(u-13*DAY);
+ const doy=(u-Date.UTC(y,0,1))/DAY+1,len=(Date.UTC(y+1,0,1)-Date.UTC(y,0,1))/DAY;
+ const ks=Date.UTC(u.getUTCMonth()>9?y:y-1,10,8);
+ return{...x,n:u.getUTCDate(),m:M[u.getUTCMonth()],y,w:W[u.getUTCDay()],doy,left:len-doy,kasim:(u-ks)/DAY+1,rd:j.getUTCDate(),rm:R[j.getUTCMonth()],ry:j.getUTCFullYear()-(j.getUTCMonth()<2?585:584),jd:u/DAY+2440587.5}}
+function moon(jd,r){const f=((jd-2451550.1)%29.530588853)/29.530588853,il=(1-Math.cos(2*Math.PI*f))/2,wx=f<.5;
+ const rx=r*Math.abs(1-2*il),R=r+1,a=wx?0:1,b=(il<.5)===wx?0:1;
+ return`<svg width="${2*r+4}" height="${2*r+4}" viewBox="${-r-2} ${-r-2} ${2*r+4} ${2*r+4}" role="img" aria-label="Ay evresi"><clipPath id="c${r}"><circle r="${r}"/></clipPath><g clip-path="url(#c${r})"><circle r="${r}" fill="#e9d9a8"/><g fill="#8a7440" opacity=".22"><circle cx="${-r*.4}" cy="${-r*.35}" r="${r*.2}"/><circle cx="${-r*.15}" cy="${r*.3}" r="${r*.24}"/><circle cx="${-r*.62}" cy="${r*.2}" r="${r*.12}"/></g><path fill="#24352d" d="M0 ${-R}A${R} ${R} 0 0 ${a} 0 ${R}L0 ${r}A${rx} ${r} 0 0 ${b} 0 ${-r}Z"/></g><circle r="${r}" fill="none" stroke="#b08a3c"/></svg>`}
+const times=x=>`<div class="times">${x.t.split(' ').map((t,i)=>`<div><span>${L[i]}</span><b>${t}</b></div>`).join('')}</div>`;
+const quote=x=>x.sp?'':`<div class="q${x.q.length>80?' lg':''}">${x.q} <small>${x.s}</small></div>`;
+const bind=x=>`<div class="bind"><span>${x.m}</span><span>${x.y}</span></div>`;
+function leaf(st,sz,x,back){x=info(x);const y=st==='y',hj=`${x.h.join(' ')}`;let b;
+ if(back)b=`<div class="back"><h4>Günün ayeti<span>${x.r}</span></h4><div class="vr">${x.v}</div><hr><h4>Günün menüsü</h4><ul class="menu">${x.f.map(f=>`<li>${f}</li>`).join('')}</ul><hr><h4>Günün isimleri</h4>${x.nm.map(([n,a])=>`<div class="nm"><b>${n}</b> <span class="sub">${a}</span></div>`).join('')}${x.e?`<hr><h4>Tarihte bugün<span>${x.e[0]}</span></h4><div class="td">${x.e[1]}</div>`:''}</div>`;
+ else if(sz==='sml')b=`<div class="body"><div class="n">${x.n}</div><div class="wd">${x.w}</div><div class="hj">${hj}</div></div>`;
+ else if(sz==='mid')b=`<div class="body"><div><div class="n">${x.n}</div><div class="wd">${x.w}</div></div><div><div class="hj">${hj}</div>${times(x)}</div></div>`;
+ else if(y)b=`<div class="yh"><div class="n">${x.n}</div>${moon(x.jd,42)}</div><div class="wd">${x.w}</div><div class="hj">${hj}</div>${x.sp?`<div class="spec">${x.sp}</div>`:''}${times(x)}${quote(x)}`;
+ else b=`<div class="dates"><div><span class="sub">Hicri</span><b>${x.h[0]}</b>${x.h[1]}<br>${x.h[2]}</div><div class="n">${x.n}</div><div><span class="sub">Rumi</span><b>${x.rd}</b>${x.rm}<br>${x.ry}</div></div><div class="wd">${x.w}</div><div class="sub">Yılın ${x.doy}. günü, kalan ${x.left}. Kasım ${x.kasim}</div>${x.sp?`<div class="spec">${x.sp}</div>`:''}${times(x)}${quote(x)}`;
+ return`<div class="leaf ${st} ${sz}${x.w==='Pazar'?' hol':''}">${bind(x)}${b}</div>`}
+const $=i=>document.getElementById(i);
+const fitBack=el=>el.querySelectorAll('.back').forEach(b=>{const l=b.closest('.leaf');for(const s of [17,16,15,14,13,12.5]){b.style.fontSize=s+'px';if(l.scrollHeight<=l.clientHeight+1)break}});
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// One hanging pad: tap turns the leaf, the corner tears it off, the binding puts the last one back
+function pad(el,st){let k=0,back=false,busy=false;
+ el.innerHTML='<div class="under"></div><div class="top1"></div><button class="hit turn"></button><button class="hit re" aria-label="Son yaprağı geri tak"></button><button class="hit cut" aria-label="Yaprağı yırt"></button>';
+ const q=c=>el.querySelector(c),top=q('.top1'),under=q('.under');
+ const draw=()=>{top.innerHTML=leaf(st,'big',D[k],back);fitBack(top);q('.turn').setAttribute('aria-label',back?'Ön yüze çevir':'Arka yüze çevir');q('.re').hidden=!k;q('.cut').hidden=k>=D.length-1||back};
+ const play=async(kf,o)=>{if(!calm)await top.animate(kf,o).finished};
+ const loose=on=>{top.style.clipPath=on?'inset(35px 0 0 0 round 0 0 20px 20px)':''};
+ const act=f=>async()=>{if(busy)return;busy=true;await f();busy=false};
+ const flat={transform:'none',opacity:1},torn={transform:'translate(60px,430px) rotate(26deg)',opacity:0};
+ q('.turn').onclick=act(async()=>{await play([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:160,easing:'ease-in'});back=!back;draw();await play([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:200,easing:'ease-out'})});
+ q('.cut').onclick=act(async()=>{under.innerHTML=leaf(st,'big',D[k+1]);loose(1);await play([flat,{transform:'rotate(5deg)',opacity:1,offset:.3},{transform:'translate(45px,320px) rotate(20deg)',opacity:1,offset:.8},torn],{duration:650,easing:'ease-in'});k++;draw();loose();under.innerHTML=''});
+ q('.re').onclick=act(async()=>{under.innerHTML=leaf(st,'big',D[k]);k--;back=false;draw();loose(1);await play([torn,{transform:'translate(45px,320px) rotate(20deg)',opacity:1,offset:.2},{transform:'rotate(3deg)',opacity:1,offset:.75},flat],{duration:600,easing:'ease-out'});loose();under.innerHTML=''});
+ draw()}
+const mode=d=>{$('wall').classList.toggle('dark',d);$('rest').classList.toggle('dark',d);$('dark').setAttribute('aria-pressed',d);$('light').setAttribute('aria-pressed',!d)};
+$('dark').onclick=()=>mode(true);$('light').onclick=()=>mode(false);
+const fig=(h,c)=>`<figure>${h}<figcaption>${c}</figcaption></figure>`;
+$('sizes').innerHTML=['k','y'].map(s=>`<div class="row">${fig(leaf(s,'big',D[0]),(s==='k'?'Klasik':'Yaldız')+', 4×4')}${fig(leaf(s,'mid',D[0]),'4×2')}${fig(leaf(s,'sml',D[0]),'2×2')}</div>`).join('');
+$('two').innerHTML=fig(leaf('k','big',D[0],1),'Klasik, arka yüz')+fig(leaf('y','big',D[0],1),'Yaldız, arka yüz');$('kandil').innerHTML=fig(leaf('k','big',K),'Klasik, 4 Ocak')+fig(leaf('y','big',K),'Yaldız, 4 Ocak');
+fitBack($('two'));pad($('hk'),'k');pad($('hy'),'y');
+}</script></body></html>

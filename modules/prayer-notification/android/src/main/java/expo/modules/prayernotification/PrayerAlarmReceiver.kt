@@ -18,7 +18,7 @@ private val HANDLED_ACTIONS = setOf(
  * when the clock or time zone changes; schedules it back when the user swipes it away; shows alerts
  * and handles their "Kıldım" / "Kılmadım" / "Kaza kıldım" buttons; rings the morning alarm and handles
  * its "Ertele" / "Kapat" buttons; rebuilds the home screen widgets too and moves their verse on when it
- * is tapped.
+ * is tapped, and turns or tears off the calendar leaf.
  */
 class PrayerAlarmReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
@@ -32,6 +32,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
       ACTION_ALARM_DISMISS -> PrayerMorningAlarm.dismiss(context)
       ACTION_WIDGET_REFRESH -> PrayerWidgets.updateAll(context)
       ACTION_WIDGET_NEXT_VERSE -> PrayerWidgets.nextVerse(context)
+      ACTION_LEAF_TURN, ACTION_LEAF_TEAR, ACTION_LEAF_PUT_BACK -> CalendarLeaf.onTap(context, intent.action!!, goAsync())
       in HANDLED_ACTIONS -> {
         PrayerNotifier.refresh(context)
         PrayerWidgets.updateAll(context)

@@ -6,3 +6,6 @@ import { requireOptionalNativeModule } from 'expo';
  * Cuma silence and the Cami and Hilal icons, which all came with the same build.
  */
 export const HAS_VC56_NATIVE = Platform.OS !== 'android' || !!requireOptionalNativeModule('ExpoNetwork');
+
+/** False on the builds before the calendar leaf widget, whose default app icon is still the green one (no Green to pick). */
+export const HAS_LEAF_NATIVE = !!requireOptionalNativeModule<{ setLeafSettings?: unknown }>('PrayerNotification')?.setLeafSettings;

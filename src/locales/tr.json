@@ -3401,7 +3401,8 @@
     "noteAndroid": "Yeni simge, uygulamadan çıkınca ana ekranda görünür. Ana ekrana eklediğiniz kısayollar kaldırılabilir.",
     "noteIos": "iPhone, simge değişince kısa bir uyarı gösterir.",
     "icons": {
-      "default": "Yeşil",
+      "default": "Üç Yüz Altmış",
+      "green": "Yeşil",
       "night": "Gece",
       "paper": "Kağıt",
       "gold": "Altın",
@@ -3439,6 +3440,16 @@
   },
   "widgets": {
     "sectionTitle": "Widget'lar",
+    "leaf": {
+      "title": "Takvim Yaprağı",
+      "styles": {
+        "classic": "Klasik",
+        "gilded": "Yaldız"
+      },
+      "changeTitle": "Yaprak Değişimi",
+      "atMidnight": "Gece yarısı kendiliğinden",
+      "byHand": "Ben yırtayım"
+    },
     "verseTitle": "Ayet widget'ı",
     "modes": {
       "prayer": {

@@ -104,6 +104,7 @@ const IS_DEV_VARIANT = process.env.APP_VARIANT === 'dev';
 
 // Alternate app icons: [native name, file in assets/app-icons, adaptive icon background]
 const ALTERNATE_APP_ICONS = [
+    ["Green", "green", "#10422C"],
     ["Night", "night", "#0E1512"],
     ["Paper", "paper", "#F3F5EF"],
     ["Gold", "gold", "#C29A48"],
@@ -138,7 +139,7 @@ export default ({ config }) => ({
     splash: {
         image: "./public/favicon.png",
         resizeMode: "contain",
-        backgroundColor: "#2E7D32"
+        backgroundColor: "#1E4A38"
     },
     assetBundlePatterns: [
         "**/*"
@@ -190,7 +191,7 @@ export default ({ config }) => ({
     android: {
         adaptiveIcon: {
             foregroundImage: "./assets/app-icons/default-foreground.png",
-            backgroundColor: "#10422C"
+            backgroundColor: "#1E4A38"
         },
         package: IS_DEV_VARIANT ? "com.kuran360.dev" : "com.kuran360",
         softwareKeyboardLayoutMode: "pan",

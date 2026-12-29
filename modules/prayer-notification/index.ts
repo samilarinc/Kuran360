@@ -77,6 +77,8 @@ interface PrayerNotificationModule {
     setWidgetData(json: string): Promise<void>;
     /** Stores the verses for the verse widgets (a PrayerWidgetVerses) and updates them */
     setWidgetVerses(json: string): Promise<void>;
+    /** Android only: stores the calendar leaf widget's settings (a LeafWidgetSettings) and updates it */
+    setLeafSettings?(json: string): Promise<void>;
     /** Whether the ongoing notification is on (always false on iOS, which has none) */
     isActive(): boolean;
     /** Copies a picked audio file into the sound library (on iOS converted to caf and cut to 30 seconds); returns the name to use as a prayer's `sound` */
@@ -118,6 +120,14 @@ export interface PrayerWidgetVerses {
     /** The verse and combined widgets show the translation without the Arabic */
     mealOnly: boolean;
     verses: { surah: number; verse: number; ref: string; arabic: string; meal: string }[];
+}
+
+/** The calendar leaf widget; its leaves come from `url` (server/calendar-leaf). */
+export interface LeafWidgetSettings {
+    style: 'classic' | 'gilded';
+    /** The user tears off each day's leaf; otherwise it changes at midnight */
+    tearByHand: boolean;
+    url: string;
 }
 
 /**

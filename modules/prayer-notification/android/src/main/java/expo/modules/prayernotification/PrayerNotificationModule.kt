@@ -36,6 +36,11 @@ class PrayerNotificationModule : Module() {
       PrayerWidgets.setVerses(context, json)
     }
 
+    /** Stores the calendar leaf widget's settings (a LeafWidgetSettings) and updates it. */
+    AsyncFunction("setLeafSettings") { json: String ->
+      CalendarLeaf.saveSettings(context, json)
+    }
+
     AsyncFunction("stop") {
       PrayerNotifier.stop(context)
     }

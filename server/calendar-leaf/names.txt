@@ -1,0 +1,442 @@
+# Girls
+Elif|alfabenin ilk harfi; ince uzun
+Zeynep|babasının süsü
+Meryem|ibadete düşkün kadın
+Hatice|erken doğan kız
+Ayşe|rahat ve huzur içinde yaşayan
+Fatma|sütten kesilmiş çocuk
+Rukiye|yükselen, ilerleyen
+Safiye|saf, seçilmiş
+Hafsa|aslan yavrusu
+Zehra|parlak, ay yüzlü
+Kübra|en büyük, ulu
+Betül|kendini ibadete vermiş
+Sümeyye|yüce, değerli
+Esma|adlar
+Hacer|yurdunu bırakıp giden
+Sare|neşe veren, sevindiren
+Asiye|dertlilere yardım eden
+Rabia|dördüncü
+Halime|yumuşak huylu
+Emine|güvenilir
+Nur|ışık, aydınlık
+Hilal|yeni ay
+Şevval|Ramazan'dan sonraki ay
+İkra|"oku"
+Kevser|cennette bir ırmak; bolluk
+Büşra|müjde
+Beyza|bembeyaz
+Tuba|cennetteki ağaç
+Sena|övgü
+Sidre|yedinci kat gökteki ağaç
+Şura|danışma, birlikte karar verme
+Ravza|bahçe
+Merve|sa'yin yapıldığı iki tepeden biri
+Safa|gönül rahatlığı; Mekke'de bir tepe
+Medine|şehir; Peygamberimizin şehri
+Hira|ilk vahyin geldiği mağara
+Rahime|merhametli
+Kerime|cömert; kız evlat
+Azize|değerli, saygın
+Latife|ince, hoş; şaka
+Cemile|güzel
+Hamide|şükreden, öven
+Nafia|faydalı
+Saliha|iyi, dinine bağlı
+Salime|sağlam, esen
+Abide|çok ibadet eden
+Zahide|dünyaya düşkün olmayan
+Arife|bilen, anlayışlı
+Adile|adaletli
+Fazilet|erdem
+Hikmet|bilgelik
+Hidayet|doğru yol
+İffet|namus, temizlik
+Edibe|terbiyeli; yazar
+Nezaket|incelik, kibarlık
+Merhamet|acıma, şefkat
+Şefika|şefkatli
+Vefa|sözünde durma, bağlılık
+Sevde|esmer, kara gözlü
+Reyhan|güzel kokulu bitki, fesleğen
+Yasemin|güzel kokulu beyaz çiçek
+Lale|ilkbahar çiçeği
+Gül|çiçeklerin en sevileni
+Gülsüm|dolgun yanaklı
+Gülşen|gül bahçesi
+Gülnur|ışık saçan gül
+Gülbahar|bahar gülü
+Nilüfer|suda açan çiçek
+Sümbül|mor çiçekli, güzel kokulu bitki
+Menekşe|mor kır çiçeği
+Defne|yaprağı kokulu ağaç
+Çiğdem|baharı haber veren kır çiçeği
+Nergis|beyaz, sarı kokulu çiçek
+Leyla|gece; karanlık gece
+Dilara|gönül süsleyen, gönül alan
+Dilek|istek, arzu
+Hande|gülüş
+Ferah|iç açıcı, sevinçli
+Sevinç|mutluluk, neşe
+Neşe|sevinç
+Huriye|cennet kızı
+Melek|nurdan yaratılmış varlık
+Melike|kadın hükümdar
+Sultan|hükümdar
+Hatun|soylu kadın
+Bahar|yılın ilk mevsimi
+Yağmur|gökten inen bereket
+Damla|küçük su tanesi
+Pınar|suyun yerden çıktığı yer
+Derya|deniz
+Irmak|büyük akarsu
+Ebru|kâğıt süsleme sanatı; bulut renkli
+İnci|istiridyeden çıkan değerli tane
+Mercan|denizde yetişen kırmızı süs taşı
+Yakut|kırmızı değerli taş
+Zümrüt|yeşil değerli taş
+Elmas|en sert değerli taş
+Sedef|incinin yetiştiği kabuk
+Seher|tan ağarmadan önceki vakit
+Şafak|güneş doğmadan önceki aydınlık
+Aylin|ayın çevresindeki ışık halkası
+Aysel|ay gibi parlak, ışığı sel gibi
+Aynur|ay ışığı
+Ayla|ayın çevresindeki hale
+Aysun|ay gibi güzel
+Mehtap|ay ışığı
+Meltem|yazın denizden esen hafif yel
+Esin|ilham; sabah yeli
+Nesrin|yaban gülü
+Nermin|yumuşak
+Nazan|nazlı
+Nazlı|naz eden, kıymetli
+Narin|ince yapılı
+Zarife|ince, hoş, kibar
+Nadide|az görülen, değerli
+Nadire|az bulunan
+Müjde|sevinçli haber
+Müberra|arınmış, temize çıkmış
+Mübeccel|yüceltilmiş, saygı gören
+Mükerrem|saygı duyulan
+Münevver|aydınlanmış
+Mualla|yüce, yüksek
+Muazzez|çok değerli, aziz tutulan
+Neslihan|han soyundan gelen
+Nihal|fidan, ince uzun
+Nihan|gizli, saklı
+Nida|çağrı, seslenme
+Nisa|kadınlar
+Şeyma|benli, vücudunda ben olan
+Şule|alev, ışık
+Şükran|iyilik bilme, teşekkür
+Şükriye|şükreden
+Tülay|ince ay ışığı
+Türkan|kraliçe
+Ülkü|erişilmek istenen amaç
+Ümmügülsüm|dolgun yanaklının annesi
+Vildan|çocuklar; cennet hizmetçileri
+Yıldız|gökteki ışıklı cisim
+Zübeyde|öz, seçkin
+Züleyha|Hz. Yusuf kıssasındaki kadın
+Saadet|mutluluk
+Selma|barış içinde, esen
+Semiha|cömert, eli açık
+Semra|esmer
+Serap|çölde su gibi görünen yansıma
+Sevgi|insanı bağlayan duygu
+Sevim|sevimlilik, cana yakınlık
+Sibel|buğday başağı; yağmur damlası
+Suna|erkek ördek; boylu poslu
+Suzan|yakan, yakıcı
+Songül|en son açan gül
+Rana|güzel, hoş
+Remziye|simgesel, işaretle anlatılan
+Revan|yürüyen, akan; ruh
+Pelin|acı, güzel kokulu bitki
+Pervin|Ülker yıldız kümesi
+Perihan|perilerin hükümdarı
+Pakize|temiz, tertemiz
+Özlem|görme isteği, hasret
+Özge|başka, farklı
+Oya|iğneyle yapılan ince dantel
+Nurcan|içi ışıklı, canı nurlu
+Nurhan|ışıklı hükümdar
+Nuran|ışıklı, nurlu
+Müzeyyen|süslenmiş
+Mine|süslü cam kaplama; bir çiçek
+Mihriban|sevgi dolu, güler yüzlü
+Mahinur|ay ışığı
+Lütfiye|iyilik, güzellik gören
+Leman|parlayan, ışıldayan
+Kadriye|değer, saygınlık
+Hülya|tatlı hayal
+Hümeyra|beyaz tenli, pembe yanaklı
+Handan|gülen, şen
+Hale|ayın çevresindeki ışık halkası
+Habibe|sevgili
+Güler|hep neşeli
+Gönül|sevgi ve duyguların kaynağı
+Gonca|açılmamış çiçek
+Füsun|büyü, sihir
+Firdevs|cennet, cennet bahçesi
+Feride|eşi benzeri olmayan
+Feyza|bolluk, bereket
+Ferda|yarın, gelecek
+Fadime|sütten kesilmiş çocuk
+Eda|davranış, tavır; naz
+Ece|kraliçe; güzel kadın
+Duygu|his
+Cansu|can suyu, hayat veren su
+Canan|sevgili
+Belgin|açık, belirgin
+Berra|temiz, saf
+Belkıs|Sebe melikesinin adı
+Bedia|benzersiz güzellik
+Banu|soylu kadın, hanım
+Asude|rahat, sakin
+Asuman|gökyüzü
+Arzu|istek, dilek
+Aliye|yüce, yüksek
+Afife|namuslu, temiz
+Ahsen|en güzel
+Rümeysa|gökteki bir yıldız
+Nesibe|soyu temiz
+Ümmühan|hükümdarın annesi
+# Boys
+Muhammed|çok övülmüş
+Ahmed|çok övülen, çok şükreden
+Mustafa|seçilmiş
+Mahmut|övülmüş
+Ali|yüce, yüksek
+Hasan|güzel, iyi
+Hüseyin|küçük ve güzel
+Ömer|yaşayan, uzun ömürlü
+Osman|toy kuşu yavrusu
+Bekir|genç deve
+Hamza|aslan
+Bilal|su, ıslaklık
+Enes|dost, cana yakın
+Talha|bir tür çöl ağacı
+Zübeyir|güçlü, sağlam
+Sad|uğur, kutluluk
+Selman|esen, sağlıklı
+Ammar|bayındır eden; ömrü uzun
+Musab|dayanıklı, güçlü
+Halid|sonsuz, sürekli
+Zeyd|artma, çoğalma
+Cafer|küçük akarsu
+Abbas|sert bakışlı; aslan
+Abdullah|Allah'ın kulu
+Abdurrahman|Rahman'ın kulu
+Yusuf|Hz. Yakub'un oğlu
+Yakup|izinden gelen
+İbrahim|milletlerin babası
+İsmail|Allah işitir
+İshak|gülen
+Musa|sudan gelen
+Harun|Hz. Musa'nın kardeşi
+Davut|sevilen
+Süleyman|huzur içinde
+Yunus|bir deniz canlısı, yunus balığı
+Yahya|yaşayan
+Zekeriya|Allah'ın hatırladığı
+İsa|Allah'ın yardımı
+Nuh|tufandan kurtulan peygamber
+Salih|iyi, dinine bağlı
+Eyüp|sabrıyla bilinen peygamber
+İdris|çok okuyan
+İlyas|Kur'an'da geçen bir peygamber
+Âdem|ilk insan, ilk peygamber
+Lokman|hikmetiyle bilinen kişi
+Taha|yirminci sure
+Yasin|otuz altıncı sure
+Furkan|doğruyu yanlıştan ayıran
+Mirac|yükseliş, göğe çıkma
+Ramazan|oruç ayı
+Recep|üç ayların ilki
+Şaban|Ramazan'dan önceki ay
+Kadir|gücü yeten; değer
+Emin|güvenilir
+Sıddık|çok doğru, özü sözü bir
+Faruk|haklıyı haksızdan ayıran
+Haydar|aslan; yiğit
+Murtaza|beğenilmiş, seçilmiş
+Sadık|bağlı, dürüst
+Adil|adaletli
+Akif|bir işte sebat eden
+Alim|çok bilen
+Arif|bilen, anlayışlı
+Asım|günahtan uzak duran
+Ata|baba, dede
+Aziz|değerli, saygın
+Bahadır|yiğit, kahraman
+Baran|yağmur
+Batuhan|güçlü hükümdar
+Bedir|dolunay
+Behçet|güzellik, güler yüz
+Berat|kurtuluş belgesi; bağışlanma
+Burak|Peygamberimizin Miraç bineği
+Burhan|kesin kanıt
+Bünyamin|sağ elin oğlu
+Can|ruh, yaşam
+Celal|ululuk, yücelik
+Cemal|yüz güzelliği
+Cemil|güzel
+Cengiz|güçlü, yılmaz
+Cevat|cömert, eli açık
+Cihan|dünya
+Cihat|Allah yolunda çaba
+Cüneyt|küçük asker
+Dursun|yaşasın, ömrü uzun olsun
+Ebubekir|deve yavrusunun babası
+Edip|terbiyeli; yazar
+Efe|yiğit; ağabey
+Ekrem|çok cömert
+Emir|buyruk; komutan
+Emre|âşık, gönül vermiş
+Ender|çok az bulunan
+Engin|ucu bucağı görünmeyen
+Enver|çok nurlu, çok parlak
+Erdem|iyi ahlak
+Eren|gönlü ermiş kişi
+Ertuğrul|dürüst, yiğit er
+Esad|çok mutlu, çok uğurlu
+Eşref|çok şerefli
+Fahri|gönüllü, onur için yapılan
+Faik|üstün, seçkin
+Fatih|fetheden, açan
+Fazıl|erdemli
+Ferit|eşi olmayan, tek
+Fevzi|üstünlük, zafer
+Feyzullah|Allah'ın bereketi
+Fikret|düşünme, düşünce
+Fuat|kalp, gönül
+Galip|yenen, üstün gelen
+Gökhan|göğün hükümdarı
+Habib|sevgili
+Hakan|hükümdarlar hükümdarı
+Hakkı|doğruluktan ayrılmayan
+Haldun|sürekli olanlar
+Halil|içten, samimi dost
+Halim|yumuşak huylu
+Hamdi|övme, şükretme
+Hanefi|Hanefi mezhebinden olan
+Haşim|cömertçe ikram eden
+Hayati|yaşamla ilgili, çok önemli
+Hayri|iyilikle ilgili, uğurlu
+Hayrettin|dinin hayırlısı
+Hilmi|yumuşak huylu, sakin
+Hulusi|içten, temiz yürekli
+Hurşit|güneş
+Hüsrev|hükümdar
+İhsan|iyilik, bağış
+İlhan|ülke hükümdarı
+İlhami|içe doğanla ilgili
+İrfan|bilme, anlama, sezme
+İsmet|günahsızlık, temizlik
+İzzet|değer, yücelik
+Kâmil|olgun, eksiksiz
+Kazım|öfkesini yenen
+Kemal|olgunluk, eksiksizlik
+Kenan|Hz. Yakub'un yurdu
+Kerem|cömertlik, soyluluk
+Kerim|cömert, ulu
+Korkut|büyük dolu tanesi
+Levent|Osmanlı deniz eri; yakışıklı
+Lütfi|iyilikle ilgili, hoş
+Mahir|becerikli, usta
+Mazhar|erişen, kavuşan
+Mehmet|çok övülmüş
+Melih|güzel, şirin
+Mert|sözünün eri, yiğit
+Mesut|mutlu
+Metin|sağlam, dayanıklı
+Mikail|dört büyük melekten biri
+Mithat|övme
+Muammer|uzun ömürlü
+Muharrem|hicri yılın ilk ayı
+Muhsin|iyilik eden
+Muhterem|saygıdeğer
+Muhtar|seçilmiş; özgür
+Mümtaz|seçkin
+Murat|istek, dilek
+Muslih|düzelten, barıştıran
+Muzaffer|üstün gelen, zafer kazanan
+Müslüm|İslam'dan olan
+Nabi|haberci
+Naci|kurtulan
+Nafiz|içe işleyen, etkili
+Naim|bolluk içinde; bir cennet
+Namık|yazar, kâtip
+Nasuh|temiz, içten; öğüt veren
+Nazım|düzenleyen; şiir yazan
+Necati|kurtulmuş
+Necip|soyu temiz
+Necmettin|dinin yıldızı
+Nedim|sohbet arkadaşı
+Nihat|yaradılış, huy
+Nizam|düzen
+Numan|kan; gelincik çiçeği
+Nurettin|dinin ışığı
+Nuri|ışıklı, nurlu
+Oğuz|Türklerin bir boyu; iyi huylu
+Orhan|şehrin hükümdarı
+Rafet|acıma, esirgeme
+Ragıp|istekli
+Rahmi|merhametli
+Raif|acıyan, esirgeyen
+Ramiz|işaretlerle anlatan
+Rasim|resim yapan
+Raşit|doğru yolda giden
+Rauf|çok esirgeyen
+Refik|arkadaş, yoldaş
+Remzi|simgesel, işaretle anlatılan
+Rıdvan|hoşnutluk; cennet kapıcısı
+Rıfat|yücelik, yükseklik
+Rıza|hoşnutluk, razı olma
+Rüştü|doğru yolda, ergin
+Sabri|sabırlı
+Sait|mutlu, uğurlu
+Salim|sağlam, esen
+Sami|işiten; yüce
+Samet|kimseye muhtaç olmayan
+Sefa|gönül rahatlığı
+Selahattin|dinine bağlı
+Selçuk|güzel konuşan
+Selim|sağlam, kusursuz
+Semih|cömert, eli açık
+Serdar|başkomutan
+Serhat|sınır boyu
+Seyit|efendi; Peygamber soyundan
+Suat|mutluluk, uğur
+Şakir|şükreden
+Şamil|kapsayan, içine alan
+Şemsettin|dinin güneşi
+Şerif|soylu, onurlu
+Şükrü|şükreden
+Tahir|temiz
+Tarık|sabah yıldızı
+Tayfun|büyük okyanus fırtınası
+Tayyip|iyi, güzel, temiz
+Tevfik|Allah'ın yardımı, başarı
+Turgut|konut, oturulan yer
+Ubeyde|küçük kul
+Ufuk|yerle göğün birleştiği çizgi
+Umut|güvenle bekleme
+Ünal|adın duyulsun, ün kazan
+Vahit|tek, bir
+Vedat|sevgi, dostluk
+Vehbi|Allah vergisi
+Veli|Allah'a yakın kişi; koruyan
+Veysel|yoksul, muhtaç
+Yaşar|uzun ömürlü olsun
+Yavuz|güçlü, çetin
+Yekta|tek, eşsiz
+Yiğit|yürekli, mert
+Zafer|üstün gelme, başarı
+Zahit|dünyaya düşkün olmayan
+Zeki|anlayışlı, zekâsı parlak
+Ziya|ışık, aydınlık
+Zülfikar|Hz. Ali'nin kılıcı
+Ziyad|çoğalma, artış

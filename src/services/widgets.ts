@@ -5,8 +5,9 @@ import type { TFunction } from 'i18next';
 import { getSurahsList, loadVerse } from '@/data/quranData';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { getSpacedArabicText } from '@/utils/arabicText';
+import { HAS_LEAF_NATIVE } from '@/constants/nativeFeatures';
 import { WidgetVerseMode } from '@/types';
-import { PrayerNotification, PrayerWidgetVerses } from '../../modules/prayer-notification';
+import { LeafWidgetSettings, PrayerNotification, PrayerWidgetVerses } from '../../modules/prayer-notification';
 
 /**
  * The verses of the home screen verse widgets (Android). The widgets go through a pool of random short
@@ -107,4 +108,15 @@ export const syncVerseWidget = (settings: VerseWidgetSettings, t: TFunction): Pr
     };
     syncing = syncing.catch(() => { }).then(run);
     return syncing;
+};
+
+const LEAF_URL = 'https://kuran360.com/leaf';
+
+/** The calendar leaf widget came with a later app build than the other widgets. */
+export const isLeafWidgetSupported = () => HAS_LEAF_NATIVE;
+
+export const syncLeafWidget = async ({ style, tearByHand }: Pick<LeafWidgetSettings, 'style' | 'tearByHand'>): Promise<void> => {
+    if (!isLeafWidgetSupported() || isViewAsActive()) return;
+    const data: LeafWidgetSettings = { style, tearByHand, url: LEAF_URL };
+    await PrayerNotification?.setLeafSettings?.(JSON.stringify(data));
 };
