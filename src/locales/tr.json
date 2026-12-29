@@ -3401,7 +3401,8 @@
     "noteAndroid": "Yeni simge, uygulamadan çıkınca ana ekranda görünür. Ana ekrana eklediğiniz kısayollar kaldırılabilir.",
     "noteIos": "iPhone, simge değişince kısa bir uyarı gösterir.",
     "icons": {
-      "default": "Yeşil",
+      "default": "Üç Yüz Altmış",
+      "green": "Yeşil",
       "night": "Gece",
       "paper": "Kağıt",
       "gold": "Altın",

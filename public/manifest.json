@@ -4,8 +4,8 @@
   "description": "Quran reading and listening application",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#2E7D32",
-  "theme_color": "#2E7D32",
+  "background_color": "#1E4A38",
+  "theme_color": "#1E4A38",
   "orientation": "portrait",
   "icons": [
     {

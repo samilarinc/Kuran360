@@ -3,9 +3,10 @@
 Draws the app icons (the default and the alternates picked in Settings > App icon) as SVG and renders them with
 Inkscape into assets/app-icons: <name>.png, the full 1024 px icon (iOS, and Android before adaptive icons);
 <name>-foreground.png, the mark alone on transparent for the Android adaptive icon (its background color is in
-ICONS and app.config.js); <name>-thumb.png for the picker. Run it after changing a drawing:
+ICONS and app.config.js); <name>-thumb.png for the picker. The default one also goes to the site (public/) and the
+desktop app. Run it after changing a drawing (tv/scripts/build_tv_assets.py uses the default one too):
 
-    python3 scripts/build_app_icons.py
+    python3 scripts/build_app_icons.py [name…]
 """
 import math
 import os
@@ -40,6 +41,20 @@ def stand(color):
 
 def book_mark(page, ray=None, base=None):
     return f'{rays(ray or page)}{pages(page)}{stand(base or page)}'
+
+def full_circle(gold, pale):
+    """Three hundred and sixty: an open mushaf whose light goes all the way round."""
+    def at(r, a):
+        return f'{512 + r * math.sin(a):.1f} {512 - r * math.cos(a):.1f}'
+
+    def ray(i):
+        a, long = i * math.pi / 8, i % 2 == 0
+        outer, half = (440, 0.075) if long else (404, 0.06)
+        middle = 322 + (outer - 322) * 0.38
+        return f'<path d="M{at(322, a)}L{at(middle, a + half)}L{at(outer, a)}L{at(middle, a - half)}Z" fill="{gold if long else pale}"/>'
+    base = 'M214 602 C330 606 428 656 488 712 Q512 734 536 712 C596 656 694 606 810 602'
+    book = f'{pages(gold)}<path d="{base}" fill="none" stroke="{gold}" stroke-width="32" stroke-linecap="round"/>'
+    return ''.join(ray(i) for i in range(16)) + f'<g transform="translate(512,512) scale(0.92) translate(-512,-580)">{book}</g>'
 
 def star8(cx, cy, r, color, extra=''):
     """Hatem: two squares, one turned 45 degrees, with sharp corners."""
@@ -107,8 +122,9 @@ def crescent(gold, star):
     )
 
 ICONS = {
-    # name: (background, mark); the default is the original mark, drawn clean, in its colors
-    'default': ('#10422C', book_mark('#7DB36F')),
+    # name: (background, mark); green is the original mark, the default until the calendar leaf's build
+    'default': ('#1E4A38', full_circle('#D2A857', '#F3E2B3')),
+    'green':   ('#10422C', book_mark('#7DB36F')),
     'night':   ('#0E1512', book_mark('#D2A857')),
     'paper':   ('#F3F5EF', book_mark('#1E4A38', ray='#B07D26')),
     'gold':    ('#C29A48', book_mark('#14281E')),
@@ -148,3 +164,8 @@ for name, (bg, mark) in ICONS.items():
     render(svg(scaled(mark, ADAPTIVE_SCALE)), f'{OUT}/{name}-foreground.png', 1024)
     render(svg(mark, bg), f'{OUT}/{name}-thumb.png', 144)
     print(name, bg)
+    if name == 'default':
+        root = os.path.join(OUT, '..', '..')
+        copies = {'public/favicon.png': 1024, 'desktop/icon.png': 512, **{f'public/icons/icon-{n}x{n}.png': n for n in (72, 96, 128, 144, 152, 192, 384, 512)}}
+        for path, size in copies.items():
+            subprocess.run(['convert', f'{OUT}/default.png', '-resize', f'{size}x{size}', os.path.join(root, path)], check=True)
