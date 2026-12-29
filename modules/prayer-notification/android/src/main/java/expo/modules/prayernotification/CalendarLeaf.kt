@@ -1,5 +1,6 @@
 package expo.modules.prayernotification
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
@@ -41,11 +42,13 @@ private const val KEY_SHOWN = "shown"
 /** The day torn-off leaves can be put back to */
 private const val KEY_FLOOR = "floor"
 private const val KEY_BACK = "back"
-/** The day and prayer time the leaf was last settled in, see settle */
-private const val KEY_PERIOD = "period"
+/** When the leaf was last tapped */
+private const val KEY_TOUCHED = "touched"
 private const val DEFAULT_URL = "https://kuran360.com/leaf"
 /** A little longer than the longest animation in res/anim/leaf_*.xml */
 private const val MOVE_MS = 700L
+/** Left alone this long, the leaf goes back to today's front */
+private const val IDLE_MS = 15 * 60_000L
 /** The binding and the folded corner, in the leaf's own units (see draw_leaves.py) */
 private const val BINDING = 35f
 private const val FOLD = 30f
@@ -130,8 +133,8 @@ internal object LeafStore {
 /**
  * The calendar leaf widget. The leaves are pictures drawn on the server and fetched by LeafDownload; the
  * prayer times are written on them here, as they differ by place. Tapping the leaf turns it over, its
- * folded corner tears it off and the binding puts the last one back. A leaf torn off ahead of its day
- * comes back at the next prayer time, so the date is never wrong for long.
+ * folded corner tears it off and the binding puts the last one back. Left alone for a while it goes back
+ * to today's front, unless the user tears the leaves off by hand.
  */
 internal object CalendarLeaf {
   private class Scene(
@@ -166,16 +169,17 @@ internal object CalendarLeaf {
   }
 
   /** Called with every widget update: the prayer times, midnight, a new picture, a resize */
-  fun update(context: Context, config: Config?, state: State?) {
+  fun update(context: Context, config: Config?) {
     val ids = widgetIds(context)
     if (ids.isEmpty()) {
       LeafDownload.cancel(context)
       return
     }
-    settle(context, state)
+    settle(context)
     val index = LeafStore.index(context)
     val style = LeafStore.style(context)
-    val missing = viewsInUse(context).any { LeafStore.picture(context, index, today(), style, LeafTheme.LIGHT, it) == null }
+    val days = index?.days.orEmpty().filter { it >= today() }.take(METERED_DAYS).ifEmpty { listOf(today()) }
+    val missing = viewsInUse(context).any { view -> days.any { LeafStore.picture(context, index, it, style, LeafTheme.LIGHT, view) == null } }
     LeafDownload.schedule(context, now = missing)
     val manager = AppWidgetManager.getInstance(context)
     for (id in ids) manager.updateAppWidget(id, still(scene(context, manager, id, config, index)))
@@ -201,7 +205,8 @@ internal object CalendarLeaf {
       return
     }
     val turnedBack = action == ACTION_LEAF_TURN && !back
-    prefs.edit().putString(KEY_SHOWN, next).putBoolean(KEY_BACK, turnedBack).apply()
+    prefs.edit().putString(KEY_SHOWN, next).putBoolean(KEY_BACK, turnedBack).putLong(KEY_TOUCHED, System.currentTimeMillis()).apply()
+    if (!LeafStore.tearsByHand(context)) settleLater(context)
 
     val theme = currentTheme(context)
     for ((id, scene) in scenes) {
@@ -225,18 +230,32 @@ internal object CalendarLeaf {
   }
 
   /**
-   * At a new prayer time or day the leaf goes back to its front, one torn off ahead of its day comes back,
-   * and yesterday's leaf gives way to today's unless the user tears them off by hand.
+   * Today's leaf, front up, once the shown one is past or was left alone for IDLE_MS. Torn off by hand, the
+   * leaves stay as the user left them, and those torn off a while ago can't be put back.
    */
-  private fun settle(context: Context, state: State?) {
+  private fun settle(context: Context) {
     val prefs = LeafStore.prefs(context)
     val today = today()
-    val byHand = LeafStore.tearsByHand(context)
-    val shown = prefs.getString(KEY_SHOWN, null)
-    val period = "$today|${state?.currentDate}:${state?.currentIndex}"
-    if (shown != null && period == prefs.getString(KEY_PERIOD, null) && (byHand || shown >= today)) return
-    val settled = if (shown != null && byHand && shown < today) maxOf(shown, plusDays(today, -OLDEST_LEAF_DAYS)) else today
-    prefs.edit().putString(KEY_SHOWN, settled).putString(KEY_FLOOR, settled).putBoolean(KEY_BACK, false).putString(KEY_PERIOD, period).apply()
+    val shown = prefs.getString(KEY_SHOWN, null) ?: today
+    val floor = prefs.getString(KEY_FLOOR, null) ?: today
+    val idle = System.currentTimeMillis() - prefs.getLong(KEY_TOUCHED, 0) !in 0 until IDLE_MS
+    val edit = prefs.edit()
+    if (LeafStore.tearsByHand(context)) {
+      val kept = maxOf(shown, plusDays(today, -OLDEST_LEAF_DAYS))
+      edit.putString(KEY_SHOWN, kept).putString(KEY_FLOOR, minOf(kept, if (idle) today else floor))
+    } else if (idle || shown < today) {
+      edit.putString(KEY_SHOWN, today).putString(KEY_FLOOR, today).putBoolean(KEY_BACK, false)
+    } else {
+      edit.putString(KEY_FLOOR, maxOf(floor, today))
+    }
+    edit.apply()
+  }
+
+  /** Doesn't wake the phone: a leaf nobody sees can wait for the screen */
+  private fun settleLater(context: Context) {
+    val intent = Intent(context, PrayerAlarmReceiver::class.java).setAction(ACTION_WIDGET_REFRESH)
+    val pending = PendingIntent.getBroadcast(context, 6, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    context.getSystemService(AlarmManager::class.java).set(AlarmManager.RTC, System.currentTimeMillis() + IDLE_MS, pending)
   }
 
   private fun canTear(context: Context, index: LeafIndex?, style: String, shown: String) =

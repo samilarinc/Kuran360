@@ -20,14 +20,14 @@ private const val JOB_DAILY = 3601
 private const val JOB_NOW = 3602
 private const val HALF_DAY_MS = 12 * 60 * 60 * 1000L
 /** On mobile data only the next days are fetched, the rest waits for Wi-Fi */
-private const val METERED_DAYS = 7
+internal const val METERED_DAYS = 7
 private const val TIMEOUT_MS = 15_000
 private const val MAX_FILE_BYTES = 2_000_000
 
 /**
  * Fetches the calendar leaves drawn by server/calendar-leaf/draw_leaves.py: twice a day while a leaf
  * widget is on the home screen, and at once when a leaf it needs is missing. Only pictures whose hash
- * changed are fetched, for the chosen style and the widget sizes in use.
+ * changed are fetched, for the chosen style and the widget sizes in use (today's for every size).
  */
 class LeafDownload : JobService() {
   @Volatile private var stopped = false
@@ -63,7 +63,8 @@ class LeafDownload : JobService() {
     val firstTime = views.any { LeafStore.picture(this, stored, CalendarLeaf.today(), style, LeafTheme.LIGHT, it) == null }
     val days = index.days.filter { it >= CalendarLeaf.today() }.let { if (metered) it.take(METERED_DAYS) else it }
     for ((i, day) in days.withIndex()) {
-      for (theme in LeafTheme.entries) for (view in views) {
+      // Today's in every size: a resized widget has its picture at once
+      for (theme in LeafTheme.entries) for (view in if (i == 0) LeafView.entries else views) {
         if (stopped) return
         val name = LeafStore.pictureName(day, style, theme, view)
         val hash = index.files[name] ?: continue

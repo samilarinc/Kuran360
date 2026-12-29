@@ -141,7 +141,7 @@ object PrayerWidgets {
     val now = System.currentTimeMillis()
     val config = loadData(context)
     val times = config?.let { PrayerNotifier.computeState(it, now) }?.let { Times(config, it) }
-    CalendarLeaf.update(context, config, times?.state)
+    CalendarLeaf.update(context, config)
     if (leafIds.isEmpty() && countdownIds.isEmpty() && timesIds.isEmpty() && verseIds.isEmpty() && combinedIds.isEmpty() && combinedMealIds.isEmpty()) {
       cancelRefresh(context)
       return
