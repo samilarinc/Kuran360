@@ -10,6 +10,7 @@ import { isAvailableTool, MenuToolId, passageToolId, RESUME_TOOL_ID, TOOL_GROUPS
 import { MY_VERSES_PRESETS } from '@/data/myVersesPresets';
 import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
 import { useShortcutTool } from '@/hooks/useShortcutTools';
+import { useTestingTools } from '@/hooks/useTestingTools';
 import { MAX_SHORTCUTS } from '@/services/menuShortcuts';
 import { useMyVerses } from '@/services/myVerses';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
@@ -27,6 +28,7 @@ export const ShortcutsSheet: React.FC<ShortcutsSheetProps> = ({ visible, onClose
     const insets = useSafeAreaInsets();
     const { pinned, isFull, toggle, move, setHidden } = useMenuShortcuts();
     const shortcutTool = useShortcutTool();
+    const { isTesting } = useTestingTools();
     const own = useMyVerses();
     const { lastRead } = useUserData();
     const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export const ShortcutsSheet: React.FC<ShortcutsSheetProps> = ({ visible, onClose
         .map(group => {
             const passages = group.id === 'my-verses' ? [...own, ...MY_VERSES_PRESETS].map(passageToolId) : [];
             const tools = [...new Set([...group.tools, ...passages])];
-            return { ...group, tools: tools.filter(id => isAvailableTool(id) && !pinned.includes(id)) };
+            return { ...group, tools: tools.filter(id => isAvailableTool(id) && !isTesting(id) && !pinned.includes(id)) };
         })
         .filter(group => group.tools.length > 0);
 

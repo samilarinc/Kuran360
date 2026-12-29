@@ -218,6 +218,7 @@
     "roadmap": "Roadmap",
     "umrahGuide": "Umrah Step by Step",
     "users": "Users",
+    "menuTools": "Menu Tools",
     "testing": "Things to Test"
   },
   "allTranslationsScreen": {
@@ -4247,6 +4248,10 @@
     "user": "User",
     "tester": "Tester",
     "admin": "Admin"
+  },
+  "menuTools": {
+    "open": "Open",
+    "testing": "Testing"
   },
   "testing": {
     "request": "Become a Tester",

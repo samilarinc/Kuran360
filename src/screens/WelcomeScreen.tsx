@@ -19,6 +19,7 @@ import { CommonStyles, useTheme, useThemedStyles } from '@/contexts/ThemeContext
 import { isAvailableTool, MENU_TOOLS } from '@/data/menuTools';
 import { useDownloadData } from '@/hooks/useDownloadData';
 import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
+import { useTestingTools } from '@/hooks/useTestingTools';
 import {
     detectPrayerLocation, findPrayerLocation, getNotificationSettings, isPrayerNotificationSupported, PRAYER_KEYS, PrayerLocation,
     PrayerNotificationSettings, requestNotificationPermission, saveNotificationSettings, syncPrayerNotifications,
@@ -167,10 +168,11 @@ const ShortcutsStep: React.FC = () => {
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
     const shortcuts = useMenuShortcuts();
+    const { isTesting } = useTestingTools();
 
     return (
         <View style={styles.features}>
-            {FEATURES.map(id => {
+            {FEATURES.filter(id => !isTesting(id)).map(id => {
                 const { Icon, titleKey, tone } = MENU_TOOLS[id];
                 const picked = shortcuts.isPinned(id);
                 const full = shortcuts.isFull && !picked;

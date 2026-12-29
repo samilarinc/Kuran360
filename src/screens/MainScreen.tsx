@@ -16,9 +16,10 @@ import { isDataUpdateAvailable } from '@/data/quranData';
 import { createStyles } from './MainScreen.styles';
 import { MenuTileGrid, type MenuTile } from '@/components/MenuTileGrid';
 import { ShortcutsSheet } from '@/components/ShortcutsSheet';
-import { HAS_SPEECH } from '@/data/menuTools';
+import { HAS_SPEECH, isAvailableTool, SUBMENUS, SubmenuId } from '@/data/menuTools';
 import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
 import { useShortcutTool } from '@/hooks/useShortcutTools';
+import { useTestingTools } from '@/hooks/useTestingTools';
 import { useToolTile } from '@/hooks/useToolTile';
 import { guideTarget, setGuideScroller } from '@/services/guide';
 import { recordToolUse } from '@/services/menuShortcuts';
@@ -72,6 +73,9 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
     }, [onNavigate, t]);
 
     const { tile, submenuTile } = useToolTile(onNavigate);
+    const { isTesting } = useTestingTools();
+    // A submenu goes when all it holds is kept for testers
+    const submenu = (id: SubmenuId) => (SUBMENUS[id].tools.some(tool => isAvailableTool(tool) && !isTesting(tool)) ? [submenuTile(id)] : []);
 
     const sections: { title: string; items: MenuTile[] }[] = [
 
@@ -83,14 +87,14 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                 // Topic search and verse finding by voice sit in Search; without speech it opens the classic search directly
                 tile('search'),
                 tile('quran-page'),
-                submenuTile('reading'),
-                submenuTile('memorizing'),
+                ...submenu('reading'),
+                ...submenu('memorizing'),
             ],
         },
         {
             // Prayer and its times, and the pilgrimage
             title: t('mainScreen.sections.worship'),
-            items: [tile('prayer-times'), tile('qibla'), tile('hijri-calendar'), tile('umrah'), tile('sadirvan'), submenuTile('dues')],
+            items: [tile('prayer-times'), tile('qibla'), tile('hijri-calendar'), tile('umrah'), tile('sadirvan'), tile('mosque-reviews'), ...submenu('dues')],
         },
         {
             title: t('mainScreen.sections.duaZikir'),
@@ -111,7 +115,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
         },
     ];
 
-    const gridSections = sections.slice(0, -1);
+    const gridSections = sections.slice(0, -1).filter(section => section.items.some(item => !isTesting(item.id)));
     const appSection = sections[sections.length - 1];
 
     return (
@@ -155,15 +159,15 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                 <IhramHomeCard onPress={() => onNavigate('UmrahProgress')} />
 
                 {/* The three holy months, only in their season */}
-                <ThreeMonthsCard onPress={() => onNavigate('ThreeMonths')} onSendCard={kandilId => onNavigate('Kandil', { kandilId })} />
+                {!isTesting('three-months') && <ThreeMonthsCard onPress={() => onNavigate('ThreeMonths')} onSendCard={kandilId => onNavigate('Kandil', { kandilId })} />}
 
                 {/* After iftar on a fasting day: did you fast? */}
                 <FastQuestionCard />
 
-                <DailyHadithCard onOpen={hadithNumber => onNavigate('Hadith', { hadithNumber })} />
+                {!isTesting('hadiths') && <DailyHadithCard onOpen={hadithNumber => onNavigate('Hadith', { hadithNumber })} />}
 
                 {/* A Seerah event a day, opening the Siyer page at it */}
-                <DailySiyerCard onOpen={eventId => onNavigate('Siyer', { eventId })} />
+                {!isTesting('siyer') && <DailySiyerCard onOpen={eventId => onNavigate('Siyer', { eventId })} />}
 
                 {/* Shortcuts: pinned tools, or while none is pinned the most opened; any tool, submenus' included */}
                 {shortcuts.hidden ? null : shortcuts.shown.length === 0 ? (

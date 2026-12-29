@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, RefreshControl, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, Footprints, MapPin, Star, Trash2 } from 'lucide-react-native';
+import { ChevronRight, Footprints, MapPin, Trash2 } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
 import { AppHeader } from '@/components/AppHeader';
 import { LoadingView } from '@/components/LoadingView';
@@ -11,7 +11,9 @@ import { ScrollView } from '@/components/Scrollable';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBugReport } from '@/contexts/BugReportContext';
 import { CommonStyles, useTheme, useThemedStyles } from '@/contexts/ThemeContext';
+import { AVAILABLE_TOOLS, MENU_TOOLS } from '@/data/menuTools';
 import { useRole } from '@/hooks/useRole';
+import { useTestingTools } from '@/hooks/useTestingTools';
 import {
     addTestItems, fetchAllAnswers, fetchMyAnswers, fetchTestItems, removeTestItem, saveMyAnswers, splitTestItems, TestAnswer, TestAnswers, TesterAnswers, TestItem,
 } from '@/services/testing';
@@ -28,6 +30,7 @@ export const TestingScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     const { user, userProfile, loading: authLoading } = useAuth();
     const { openBugReport } = useBugReport();
     const { isAdmin, isTester } = useRole();
+    const { testing } = useTestingTools();
     const uid = user?.uid;
 
     const [items, setItems] = useState<TestItem[]>([]);
@@ -103,9 +106,12 @@ export const TestingScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     ]);
 
     const links = [
-        { key: 'MosqueReviews', Icon: Star, title: t('mainScreen.menu.mosqueReviews') },
-        { key: 'Mosques', Icon: MapPin, title: t('mosquesScreen.title') },
-        ...(WalkRecorderNative ? [{ key: 'UmrahProgress', Icon: Footprints, title: t('walkRecorder.title') }] : []),
+        ...AVAILABLE_TOOLS.filter(id => testing.has(id)).map(id => {
+            const { Icon, titleKey, screen, params } = MENU_TOOLS[id];
+            return { key: id, Icon, title: t(titleKey), screen, params };
+        }),
+        { key: 'mosques', Icon: MapPin, title: t('mosquesScreen.title'), screen: 'Mosques', params: undefined },
+        ...(WalkRecorderNative ? [{ key: 'walk-recorder', Icon: Footprints, title: t('walkRecorder.title'), screen: 'UmrahProgress', params: undefined }] : []),
     ];
 
     const renderItem = (item: TestItem, index: number) => {
@@ -173,11 +179,11 @@ export const TestingScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
 
                     <Text style={common.groupLabel}>{t('testing.pages')}</Text>
                     <View style={common.groupCard}>
-                        {links.map(({ key, Icon, title }, index) => (
+                        {links.map(({ key, Icon, title, screen, params }, index) => (
                             <TouchableOpacity
                                 key={key}
                                 style={[common.listRow, index > 0 && common.listRowDivider]}
-                                onPress={() => navigation.navigate(key)}
+                                onPress={() => navigation.navigate(screen, params)}
                                 accessibilityRole="button"
                             >
                                 <Icon size={20} color={theme.iconPrimary} />

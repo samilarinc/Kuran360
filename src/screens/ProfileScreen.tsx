@@ -12,7 +12,7 @@ import { hasTesterRequest, removeTesterRequest, requestTesting } from '@/service
 import { restartApp } from '@/services/viewAsMode';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useRole } from '@/hooks/useRole';
-import { Bookmark, Bug, ChevronRight, CloudUpload, FlaskConical, MapPin, Pencil, ListChecks, Star, Users } from 'lucide-react-native';
+import { Bookmark, Bug, ChevronRight, CloudUpload, FlaskConical, LayoutGrid, MapPin, Pencil, ListChecks, Star, Users } from 'lucide-react-native';
 import { GoogleLogo } from '@/components/GoogleLogo';
 import { RADIUS } from '@/theme';
 import { createStyles } from './ProfileScreen.styles';
@@ -143,7 +143,10 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             title: isAdmin ? t('profileScreen.bugReports') : t('profileScreen.myBugReports'),
             onPress: () => navigation.navigate('BugReports'),
         },
-        ...(isOwner ? [{ key: 'users', icon: linkIcon(Users), title: t('screenTitles.users'), onPress: () => navigation.navigate('Users') }] : []),
+        ...(isOwner ? [
+            { key: 'users', icon: linkIcon(Users), title: t('screenTitles.users'), onPress: () => navigation.navigate('Users') },
+            { key: 'menu-tools', icon: linkIcon(LayoutGrid), title: t('screenTitles.menuTools'), onPress: () => navigation.navigate('MenuTools') },
+        ] : []),
         ...(isTester ? [
             { key: 'testing', icon: linkIcon(ListChecks), title: t('screenTitles.testing'), onPress: () => navigation.navigate('Testing') },
             { key: 'mosque-reviews', icon: linkIcon(Star), title: t('mainScreen.menu.mosqueReviews'), onPress: () => navigation.navigate('MosqueReviews') },

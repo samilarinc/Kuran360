@@ -158,6 +158,15 @@ service cloud.firestore {
         && aboutNow(request.resource.data.createdAt);
     }
 
+    // Menu tools kept for testers, see src/services/toolAccess.ts: every app reads it, the owner writes it in the app
+    match /config/menuTools {
+      allow read: if true;
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(['testing', 'updatedAt'])
+        && request.resource.data.testing is list && request.resource.data.testing.size() <= 100
+        && request.resource.data.updatedAt is int;
+    }
+
     // What testers should try, written by the admin in the app
     match /testItems/{itemId} {
       allow read: if isTester();

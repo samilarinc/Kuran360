@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { isAvailableTool } from '@/data/menuTools';
 import { useShortcutPin } from '@/hooks/useShortcutTools';
+import { useTestingTools } from '@/hooks/useTestingTools';
 import { guideTarget } from '@/services/guide';
 import { recordToolUse } from '@/services/menuShortcuts';
 import { linkMenuProps } from '@/navigation/webLinks';
@@ -29,11 +30,12 @@ const INLINE_TILES_MIN_WIDTH = 460;
 
 /**
  * Menu as a two-column grid of tiles (main menu and its submenus).
- * Featured items come first at full width; an odd last tile spans the row.
+ * Tools kept for testers are left out. Featured items come first at full width; an odd last tile spans the row.
  */
 export const MenuTileGrid: React.FC<MenuTileGridProps> = ({ items }) => {
     const styles = useThemedStyles(createStyles);
     const { askPin } = useShortcutPin();
+    const { isTesting } = useTestingTools();
 
     // A tool's tile counts its opens for the automatic shortcuts, and a long press pins or unpins it
     const press = (item: MenuTile) => {
@@ -48,8 +50,8 @@ export const MenuTileGrid: React.FC<MenuTileGridProps> = ({ items }) => {
     // Icon beside the title once a tile is wide enough to keep titles on one line; on phones the icon sits on top
     const inline = Math.min(windowWidth, MENU_MAX_WIDTH) >= INLINE_TILES_MIN_WIDTH;
 
-    const featured = items.filter(item => item.featured);
-    const gridItems = items.filter(item => !item.featured);
+    const featured = items.filter(item => item.featured && !isTesting(item.id));
+    const gridItems = items.filter(item => !item.featured && !isTesting(item.id));
 
     return (
         <View style={styles.container}>

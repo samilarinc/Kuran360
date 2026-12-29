@@ -215,6 +215,7 @@
     "roadmap": "Yol Haritası",
     "umrahGuide": "Adım Adım Umre",
     "users": "Kullanıcılar",
+    "menuTools": "Menü Araçları",
     "testing": "Denenecekler"
   },
   "allTranslationsScreen": {
@@ -4236,6 +4237,10 @@
     "user": "Kullanıcı",
     "tester": "Tester",
     "admin": "Admin"
+  },
+  "menuTools": {
+    "open": "Açık",
+    "testing": "Testte"
   },
   "testing": {
     "request": "Tester Ol",

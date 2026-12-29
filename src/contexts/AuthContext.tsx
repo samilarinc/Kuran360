@@ -26,6 +26,7 @@ import { doc, getDoc, setDeletingAccount, setDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
 import { isOwnerUid } from '@/constants/admin';
 import { watchRole } from '@/services/roles';
+import { watchTestingTools } from '@/services/toolAccess';
 import { claimDevice, flushBeforeSignOut, noteSignOutWipe } from '@/services/deviceAccount';
 import { desktopBridge } from '@/services/desktopBridge';
 import { desktopGoogleCredential } from '@/services/desktopSignIn';
@@ -139,6 +140,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     );
     const uid = user?.uid ?? null;
     useEffect(() => watchRole(uid), [uid]);
+    useEffect(() => watchTestingTools(), []);
     const queryClient = useQueryClient();
     const profileQueryKey = ['userProfile', user?.uid ?? null];
 

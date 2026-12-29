@@ -64,6 +64,12 @@ export const togglePinned = (pinned: readonly string[] | undefined, id: MenuTool
     return cleanPinned(list).length >= MAX_SHORTCUTS ? list : [...list, id];
 };
 
+/** Pins hidden for now (`isHidden`) keep their places; the shown ones around them take `shown`'s order */
+export const keepHiddenPins = (pinned: readonly string[], shown: readonly string[], isHidden: (id: string) => boolean): string[] => {
+    const next = [...shown];
+    return pinned.map(id => (isHidden(id) ? id : next.shift()!));
+};
+
 export const movePinned = (pinned: readonly string[], id: string, by: -1 | 1): string[] => {
     const list = [...pinned];
     const from = list.indexOf(id);
