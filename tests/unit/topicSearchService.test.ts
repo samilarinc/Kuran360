@@ -40,6 +40,9 @@ jest.mock('@/data/quranData', () => ({
     loadSurah: (number: number) => mockLoadSurah(number),
     onQuranDataChanged: (listener: () => void) => { mockDataListener = listener; },
 }));
+jest.mock('@/data/topicTags', () => ({
+    loadTopicTags: async () => ({ 1: Array(20).fill('dağ'), 2: ['gemi yolculuğu', ...Array(19).fill('dağ')] }),
+}));
 jest.mock('@/services/verseModels', () => ({
     areFilesCached: async () => true,
     deleteFiles: (files: string[]) => mockDeleteFiles(files),
@@ -188,6 +191,14 @@ describe('searching', () => {
             { surahNumber: 1, verseNumber: 1, level: 'strong' },
             { surahNumber: 2, verseNumber: 20, level: 'keyword' },
         ]);
+    });
+
+    it('finds a verse by a tag that its text does not have', async () => {
+        const service = await loadWeb();
+        const search = service.searchTopics('yolculuk');
+        await tick();
+        send({ type: 'result', id: worker.postMessage.mock.lastCall[0].id, vector: new Float32Array([0, 1]) });
+        expect(await search).toEqual([{ surahNumber: 2, verseNumber: 1, level: 'related' }]);
     });
 
     it('prepares once, and reads the verses again when the data changes', async () => {

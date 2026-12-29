@@ -1,6 +1,8 @@
 import { loadSurah, onQuranDataChanged, quranData } from '@/data/quranData';
+import { loadTopicTags } from '@/data/topicTags';
 import {
     buildKeywordIndex,
+    buildTagIndex,
     denseScores,
     DenseIndex,
     KEYWORD_MEALS,
@@ -8,6 +10,8 @@ import {
     KeywordIndex,
     MatchLevel,
     rankTopics,
+    TagIndex,
+    tagScores,
 } from '@/utils/topicSearch';
 import { Platform } from 'react-native';
 import { File } from 'expo-file-system';
@@ -17,7 +21,8 @@ import { QuranSpeech } from '../../modules/quran-speech';
 /**
  * Plumbing for the topic search: the embedding model (multilingual-e5-small), which runs in a worker
  * under public/workers/ on the web and in the native speech module on Android, the precomputed verse
- * vectors in public/embeddings/, and the keyword index built from the downloaded translations.
+ * vectors in public/embeddings/, the keyword index built from the downloaded translations, and the
+ * topic tags in data/topicTags.json.
  * The ranking itself is in utils/topicSearch.ts.
  */
 
@@ -188,6 +193,7 @@ const getDenseIndex = (): Promise<DenseIndex> => {
 
 interface VerseTable {
     keywords: KeywordIndex;
+    tags: TagIndex;
     /** Verse row (Qur'an order, as in the vectors) → surah and verse number. */
     verses: { surahNumber: number; verseNumber: number }[];
 }
@@ -195,20 +201,23 @@ interface VerseTable {
 let tablePromise: Promise<VerseTable> | null = null;
 onQuranDataChanged(() => { tablePromise = null; });
 
-/** Builds the keyword index over every verse once; later calls reuse it. */
+/** Builds the keyword and tag indexes over every verse once; later calls reuse it. */
 const getVerseTable = (): Promise<VerseTable> => {
     tablePromise ??= (async () => {
+        const topicTags = await loadTopicTags();
         const docs: string[] = [];
+        const tagDocs: string[] = [];
         const verses: VerseTable['verses'] = [];
         for (const { number } of [...quranData.surahs].sort((a, b) => a.number - b.number)) {
             const surah = await loadSurah(number);
             surah?.verses.forEach(verse => {
                 const texts = KEYWORD_MEALS.map(meal => verse.allTranslations?.[meal]).filter(Boolean);
                 docs.push(texts.length ? texts.join(' ') : verse.translation);
+                tagDocs.push(topicTags[number]?.[verse.number - 1] ?? '');
                 verses.push({ surahNumber: number, verseNumber: verse.number });
             });
         }
-        return { keywords: buildKeywordIndex(docs), verses };
+        return { keywords: buildKeywordIndex(docs), tags: buildTagIndex(tagDocs), verses };
     })().catch(error => {
         tablePromise = null;
         throw error;
@@ -238,6 +247,10 @@ export const searchTopics = async (query: string): Promise<TopicHit[]> => {
         tablePromise = null;
         throw new Error('Verse data does not match the topic index');
     }
-    const ranking = rankTopics(denseScores(index, vector), keywordScores(table.keywords, query));
+    const ranking = rankTopics(
+        denseScores(index, vector),
+        keywordScores(table.keywords, query),
+        tagScores(table.tags, query),
+    );
     return ranking.map(({ verse, level }) => ({ ...table.verses[verse], level }));
 };

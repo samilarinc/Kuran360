@@ -51,7 +51,21 @@ If one wins: new vectors under a new file name (old app versions keep reading `t
 e5's own tokenizer and mean pooling, so another model needs native work and a new AAB/iOS build; the web can switch first.
 
 If none wins clearly, the model isn't the limit: have a large language model write topic tags per verse offline and
-add them to the keyword index. That needs no download and closes the "alkol" kind of gap.
+add them to the keyword index. That needs no download and closes the "alkol" kind of gap. Done, see "Topic tags".
+
+## Running it
+
+`scripts/topic-models/compare.py` does steps 1-3 (its head says how); `questions.json` beside it holds the questions below
+and 50 everyday ones. The keyword search alone, 29 December 2026: hit@10 0.66, MRR 0.50, recall@10 0.28 over all 83.
+
+Models with 4 translations and the keyword search (hit@10 / MRR / recall@10, 83 questions): e5-small 0.73 / 0.58 / 0.30,
+Granite 97M 0.69 / 0.49 / 0.25, EmbeddingGemma 2 0.78 / 0.51 / 0.31, Harrier 270M 0.76 / 0.60 / 0.34. None closed the gap.
+
+## Topic tags (30 December 2026)
+
+`src/data/topicTags.json` holds about 20,000 tags, written per verse by a language model that did not see the questions;
+the rules are in `scripts/topic-models/tag-rules.md`. With the live vectors and the app's own ranking: 0.78 / 0.62 / 0.30
+without tags, 0.95 / 0.78 / 0.47 with them. The matching was tuned on these same questions, so expect a little less.
 
 ## The 34 questions and their verses
 

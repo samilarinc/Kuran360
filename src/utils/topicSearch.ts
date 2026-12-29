@@ -1,8 +1,8 @@
 /**
  * Ranking for the topic search: embedding similarity (multilingual-e5-small vectors, averaged over
- * many translations and stored as int8) combined with a keyword score, so both "sabır" and a topic
- * described in other words find their verses. Pure functions; the model and data live in
- * services/topicSearch.ts.
+ * many translations and stored as int8) combined with a keyword score and with each verse's topic tags
+ * (data/topicTags.json), so both "sabır" and a topic described in other words find their verses. Pure
+ * functions; the model and data live in services/topicSearch.ts.
  */
 
 /** Translations the keyword index is built from (the embeddings average many more). */
@@ -24,6 +24,10 @@ const COMMON_WORD_SHARE = 0.05;
 const STEM_LENGTH = 5;
 const RRF_K = 60;
 const CANDIDATES = 50;
+/** The tags say outright what a verse is about, so their ranking counts double. */
+const TAG_WEIGHT = 2;
+/** Verses whose tags match this much worse than the best one are left out. */
+const TAG_WINDOW = 0.35;
 
 export interface DenseIndex {
     /** count × dim int8 values; row i is verse i in Qur'an order. */
@@ -111,6 +115,80 @@ export const keywordScores = (index: KeywordIndex, query: string): Map<number, n
     return scores;
 };
 
+/** Tag words → the verses that have them, and each verse's tags as words. */
+export interface TagIndex {
+    words: Map<string, Set<number>>;
+    tags: string[][][];
+}
+
+const HATS: Record<string, string> = { â: 'a', î: 'i', û: 'u' };
+
+const tagWords = (text: string): string[] =>
+    text
+        .toLocaleLowerCase('tr')
+        .replace(/[âîû]/g, letter => HATS[letter])
+        .replace(/[^\p{L}\s]/gu, ' ')
+        .split(/\s+/)
+        .filter(word => word.length > 2);
+
+/** `docs`: the comma-separated tags of each verse. */
+export const buildTagIndex = (docs: string[]): TagIndex => {
+    const words: TagIndex['words'] = new Map();
+    const tags = docs.map(doc => doc.split(',').map(tagWords));
+    tags.forEach((verseTags, verse) => verseTags.flat().forEach(word => {
+        const verses = words.get(word);
+        if (verses) verses.add(verse);
+        else words.set(word, new Set([verse]));
+    }));
+    return { words, tags };
+};
+
+/**
+ * 0-1: how alike two words are when only their endings may differ. The 5-letter stems of the keyword
+ * index would take "dedikodu" for "dediklerini", and "yalnızlık" for the "yalnız" of many verses.
+ */
+const wordLikeness = (a: string, b: string): number => {
+    const shorter = Math.min(a.length, b.length);
+    let same = 0;
+    while (same < shorter && a[same] === b[same]) same++;
+    if (same < Math.min(4, shorter) || same < shorter - 2) return 0;
+    const likeness = (same / Math.max(a.length, b.length)) ** 2;
+    return likeness > 0.2 ? likeness : 0;
+};
+
+/** Score per verse: how well its best single tag covers the query's words, rare words counting more. */
+export const tagScores = (index: TagIndex, query: string): Map<number, number> => {
+    const size = index.tags.length;
+    const queryWords = [...new Set(tagWords(query))];
+    const candidates = new Set<number>();
+    const matches = queryWords.map(queryWord => {
+        const likeness = new Map<string, number>();
+        const found = new Set<number>();
+        index.words.forEach((verses, word) => {
+            const value = wordLikeness(queryWord, word);
+            if (value === 0) return;
+            likeness.set(word, value);
+            verses.forEach(verse => found.add(verse));
+        });
+        found.forEach(verse => candidates.add(verse));
+        return { likeness, idf: Math.log(1 + (size - found.size + 0.5) / (found.size + 0.5)) };
+    });
+
+    const scores = new Map<number, number>();
+    let best = 0;
+    candidates.forEach(verse => {
+        let score = 0;
+        for (const tag of index.tags[verse]) {
+            const covered = matches.reduce(
+                (sum, { likeness, idf }) => sum + idf * Math.max(0, ...tag.map(word => likeness.get(word) ?? 0)), 0);
+            score = Math.max(score, covered / (1 + 0.15 * Math.max(0, tag.length - queryWords.length)));
+        }
+        scores.set(verse, score);
+        best = Math.max(best, score);
+    });
+    return new Map([...scores].filter(([, score]) => score > 0 && score >= best * TAG_WINDOW));
+};
+
 /** Similarity of a normalized query vector to every verse. */
 export const denseScores = (index: DenseIndex, query: Float32Array): Float32Array => {
     const scores = new Float32Array(index.count);
@@ -128,9 +206,9 @@ const topBy = (entries: [number, number][], limit: number) =>
     entries.sort((a, b) => b[1] - a[1]).slice(0, limit).map(([verse]) => verse);
 
 /**
- * How much to trust a hit: found by both the embeddings and the keywords, or very close in meaning, is
- * 'strong' (about 3x as often a right verse in our tests); close in meaning only is 'related'; a
- * keyword match alone says the words occur but not that the verse is about the topic.
+ * How much to trust a hit: found in two of the three ways, or very close in meaning, is 'strong'; only
+ * close in meaning or only by its tags is 'related'; a keyword match alone says the words occur but not
+ * that the verse is about the topic.
  */
 export type MatchLevel = 'strong' | 'related' | 'keyword';
 
@@ -140,10 +218,11 @@ export interface TopicMatch {
     level: MatchLevel;
 }
 
-/** Verses best first: dense and keyword rankings merged by reciprocal rank fusion. */
+/** Verses best first: dense, keyword and tag rankings merged by reciprocal rank fusion. */
 export const rankTopics = (
     dense: Float32Array,
     keyword: Map<number, number>,
+    tags: Map<number, number>,
     { limit = 30, minScore = MIN_DENSE_SCORE, window = DENSE_WINDOW } = {},
 ): TopicMatch[] => {
     let best = -Infinity;
@@ -156,21 +235,21 @@ export const rankTopics = (
 
     const denseRanking = topBy(denseHits, CANDIDATES);
     const keywordRanking = topBy([...keyword], CANDIDATES);
+    // Many verses share a tag, so the closest in meaning goes first among equal scores
+    const tagRanking = topBy([...tags].sort(([a], [b]) => dense[b] - dense[a]), CANDIDATES);
     const inDense = new Set(denseRanking);
     const inKeyword = new Set(keywordRanking);
+    const inTags = new Set(tagRanking);
 
     const fused = new Map<number, number>();
-    for (const ranking of [denseRanking, keywordRanking]) {
+    for (const [ranking, weight] of [[denseRanking, 1], [keywordRanking, 1], [tagRanking, TAG_WEIGHT]] as const) {
         ranking.forEach((verse, position) => {
-            fused.set(verse, (fused.get(verse) ?? 0) + 1 / (RRF_K + position));
+            fused.set(verse, (fused.get(verse) ?? 0) + weight / (RRF_K + position));
         });
     }
-    return topBy([...fused], limit).map(verse => ({
-        verse,
-        level: !inDense.has(verse)
-            ? 'keyword'
-            : inKeyword.has(verse) || dense[verse] >= STRONG_DENSE_SCORE
-                ? 'strong'
-                : 'related',
-    }));
+    return topBy([...fused], limit).map(verse => {
+        const ways = [inDense, inKeyword, inTags].filter(found => found.has(verse)).length;
+        const strong = ways > 1 || (inDense.has(verse) && dense[verse] >= STRONG_DENSE_SCORE);
+        return { verse, level: strong ? 'strong' : inKeyword.has(verse) ? 'keyword' : 'related' };
+    });
 };

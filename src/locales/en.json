@@ -2575,6 +2575,12 @@
     },
     "updates": [
       {
+        "date": "December 30, 2026",
+        "bullets": [
+          "Search by Topic now understands everyday Turkish words: type \"kul hakkı\", \"dedikodu\" or \"moralim bozuk\" to find the verses about them"
+        ]
+      },
+      {
         "date": "December 29, 2026",
         "bullets": [
           "The dhikr counter is now a string of prayer beads: tap, or pull the beads to count; Verse Shazam has a golden medallion, and search has golden threads showing the surahs a word is in",
