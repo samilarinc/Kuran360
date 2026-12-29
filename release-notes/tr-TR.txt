@@ -1,8 +1,5 @@
-• Hadisler: konulara göre, aranabilir, her gün yeni bir hadis
-• Zikirmatik artık tespih gibi çekiliyor
-• Cuma Hutbesi uygulamanın içinde: metin, ses, önceki haftalar
-• Yeni tefsir sayfası: ayet hep tefsirin yanında
-• Tavaf ve sa'y sayacı ekran kapalıyken de sayar; İhram Modu
-• Şadırvanlar ve yeni ana sayfa düzeni
-• İlk açılış ayarları ve tanıtım turu
-• Bildirimde "Kıldım" deyince namaz hatırlatıcısı da kapanır
+• Yeni widget: duvar takvimi gibi takvim yaprağı. Vakitler, günün hadisi, arkasında günün ayeti ve menüsü; çevir, yırt, geri tak
+• Yeni widget: her gün yeni bir ayetle Günlük Kart, iki tasarımla
+• Yeni uygulama ikonu; eskisi ikon seçeneklerinde
+• Konuya Göre Ara gündelik kelimeleri de anlıyor: "kul hakkı", "dedikodu"
+• Meal, belleği az telefonlarda da sorunsuz iniyor

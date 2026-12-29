@@ -124,7 +124,11 @@ export interface PrayerWidgetVerses {
 
 /** The calendar leaf widget; its leaves come from `url` (server/calendar-leaf). */
 export interface LeafWidgetSettings {
-    style: 'classic' | 'gilded';
+    /** Ids from the server's catalog; an unknown one shows the first */
+    style: string;
+    card: string;
+    /** The server has a daily card, so its widget joins the widget list */
+    hasCards: boolean;
     /** The user tears off each day's leaf; otherwise it changes at midnight */
     tearByHand: boolean;
     url: string;

@@ -25,8 +25,8 @@ private const val TIMEOUT_MS = 15_000
 private const val MAX_FILE_BYTES = 2_000_000
 
 /**
- * Fetches the calendar leaves drawn by server/calendar-leaf/draw_leaves.py: twice a day while a leaf
- * widget is on the home screen, and at once when a leaf it needs is missing. Only pictures whose hash
+ * Fetches the calendar leaves and daily cards drawn by server/calendar-leaf/draw_leaves.py: twice a day while one of
+ * their widgets is on the home screen, and at once when a picture it needs is missing. Only pictures whose hash
  * changed are fetched, for the chosen style and the widget sizes in use (today's for every size).
  */
 class LeafDownload : JobService() {
@@ -55,24 +55,22 @@ class LeafDownload : JobService() {
     val base = LeafStore.baseUrl(this)
     val indexBytes = get("$base/index.json")
     val index = LeafIndex(JSONObject(String(indexBytes)))
-    val views = CalendarLeaf.viewsInUse(this)
-    val style = LeafStore.style(this)
     val dir = LeafStore.dir(this).apply { mkdirs() }
     val metered = (getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager).isActiveNetworkMetered
     val stored = LeafStore.index(this)
-    val firstTime = views.any { LeafStore.picture(this, stored, CalendarLeaf.today(), style, LeafTheme.LIGHT, it) == null }
-    val days = index.days.filter { it >= CalendarLeaf.today() }.let { if (metered) it.take(METERED_DAYS) else it }
+    val today = CalendarLeaf.today()
+    val firstTime = LeafStore.wanted(this, index, today, everySize = false).any { LeafStore.file(this, stored, it) == null }
+    val days = index.days.filter { it >= today }.let { if (metered) it.take(METERED_DAYS) else it }
     for ((i, day) in days.withIndex()) {
       // Today's in every size: a resized widget has its picture at once
-      for (theme in LeafTheme.entries) for (view in if (i == 0) LeafView.entries else views) {
+      for (name in LeafStore.wanted(this, index, day, everySize = i == 0)) {
         if (stopped) return
-        val name = LeafStore.pictureName(day, style, theme, view)
-        val hash = index.files[name] ?: continue
-        val file = File(dir, "$name.$hash.webp")
+        val hash = index.files.getValue(name)
+        val file = File(dir, LeafStore.fileName(name, hash))
         if (file.exists()) continue
-        val bytes = get("$base/$name.webp?$hash")
+        val bytes = get("$base/$name.${LeafStore.extension(name)}?$hash")
         // The site answers a missing file with its home page, and a nightly redraw may be halfway
-        if (sha256(bytes) != hash) throw IOException("$name isn't the picture in the index")
+        if (sha256(bytes) != hash) throw IOException("$name isn't the file in the index")
         val part = File(dir, "$name.part")
         part.writeBytes(bytes)
         if (!part.renameTo(file)) throw IOException("Can't store $name")
@@ -84,7 +82,7 @@ class LeafDownload : JobService() {
       }
     }
     LeafStore.saveIndex(this, indexBytes)
-    val keep = index.files.mapTo(HashSet()) { (name, hash) -> "$name.$hash.webp" }
+    val keep = index.files.mapTo(HashSet()) { (name, hash) -> LeafStore.fileName(name, hash) }
     dir.listFiles()?.forEach { if (it.name != LeafStore.INDEX_FILE && it.name !in keep) it.delete() }
     PrayerWidgets.updateAll(this)
   }

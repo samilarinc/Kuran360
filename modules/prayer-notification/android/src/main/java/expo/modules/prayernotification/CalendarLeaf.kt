@@ -19,6 +19,7 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -49,8 +50,7 @@ private const val DEFAULT_URL = "https://kuran360.com/leaf"
 private const val MOVE_MS = 700L
 /** Left alone this long, the leaf goes back to today's front */
 private const val IDLE_MS = 15 * 60_000L
-/** The binding and the folded corner, in the leaf's own units (see draw_leaves.py) */
-private const val BINDING = 35f
+/** The folded corner, in the leaf's own units (see draw_leaves.py) */
 private const val FOLD = 30f
 
 /** Resizable (4x4 by default): a tear-off wall calendar. */
@@ -63,6 +63,21 @@ internal enum class LeafView(val code: String) { FRONT("front"), BACK("back"), W
 /** Where the prayer times go on a day's leaf */
 internal class LeafTimes(val centered: Boolean, val size: Float, val line: Float, val slots: List<Pair<Float, Float>>)
 
+/** Paper, ink, accent and the text on the accent: the colors of the leaf the phone draws when a picture is missing */
+internal class PlainColors(val paper: Int, val ink: Int, val accent: Int, val onAccent: Int)
+
+/** A look of the leaf, as told by the server (catalog.json): a new one needs no new app */
+internal class LeafStyle(val id: String, val binding: Float, private val plain: Map<LeafTheme, PlainColors>) {
+  fun plain(theme: LeafTheme) = plain.getValue(theme)
+}
+
+/** A daily card (DailyCard.kt), also told by the server: its sizes in its own units and the app page it opens */
+internal class CardDesign(val id: String, val sizes: Map<String, Pair<Float, Float>>, private val tap: String, private val taps: JSONObject?) {
+  fun tapPath(day: String): String = (taps?.optString(day).orEmpty()).ifEmpty { tap }.takeIf { it.matches(Regex("[0-9a-zA-Z/_-]*")) } ?: ""
+}
+
+private val ID = Regex("[a-z0-9]+")
+
 /** index.json of draw_leaves.py */
 internal class LeafIndex(private val json: JSONObject) {
   val days: List<String> = json.getJSONArray("days").let { a -> List(a.length()) { a.getString(it) } }
@@ -71,9 +86,37 @@ internal class LeafIndex(private val json: JSONObject) {
   val files: Map<String, String> = json.getJSONObject("files").let { f -> f.keys().asSequence().associateWith { f.getString(it) } }
 
   init {
-    require(json.getInt("version") == 1) { "Unknown leaf index version" }
+    require(json.getInt("version") == 2) { "Unknown leaf index version" }
     // They become file names
     require(files.all { (name, hash) -> name.matches(Regex("[0-9a-z-]+")) && hash.matches(Regex("[0-9a-f]+")) }) { "Bad name in the leaf index" }
+  }
+
+  val styles: List<LeafStyle> = json.getJSONArray("styles").let { a ->
+    List(a.length()) { i ->
+      val style = a.getJSONObject(i)
+      LeafStyle(style.getString("id"), style.getDouble("binding").toFloat(), LeafTheme.entries.associateWith { theme ->
+        val colors = style.getJSONObject("plain").getJSONArray(theme.code).let { c -> List(4) { Color.parseColor(c.getString(it)) } }
+        PlainColors(colors[0], colors[1], colors[2], colors[3])
+      })
+    }
+  }
+
+  val cards: List<CardDesign> = json.getJSONArray("cards").let { a ->
+    List(a.length()) { i ->
+      val card = a.getJSONObject(i)
+      val sizes = card.getJSONObject("sizes")
+      CardDesign(
+        card.getString("id"),
+        sizes.keys().asSequence().associateWith { sizes.getJSONArray(it).let { s -> s.getDouble(0).toFloat() to s.getDouble(1).toFloat() } },
+        card.optString("tap"),
+        card.optJSONObject("taps"),
+      )
+    }
+  }
+
+  init {
+    require(styles.isNotEmpty() && (styles.map { it.id } + cards.flatMap { listOf(it.id) + it.sizes.keys }).all { it.matches(ID) }) { "Bad style or card in the leaf index" }
+    require(cards.all { it.sizes.isNotEmpty() }) { "Card without a size in the leaf index" }
   }
 
   fun ink(style: String, theme: LeafTheme) = Color.parseColor(json.getJSONObject("ink").getString(style + theme.code))
@@ -98,8 +141,17 @@ internal object LeafStore {
 
   private fun settings(context: Context) = JSONObject(prefs(context).getString(KEY_SETTINGS, null) ?: "{}")
 
-  /** "k" (classic) or "y" (gilded), as in the picture names */
-  fun style(context: Context) = if (settings(context).optString("style") == "gilded") "y" else "k"
+  /** The chosen style; the first one when it isn't there (any more), and before the index arrives */
+  fun style(context: Context, index: LeafIndex?): String {
+    val chosen = settings(context).optString("style")
+    return index?.styles?.let { styles -> (styles.find { it.id == chosen } ?: styles.first()).id } ?: FIRST_STYLE
+  }
+
+  /** The chosen daily card, or the first one; null when the server has none */
+  fun card(context: Context, index: LeafIndex?): CardDesign? {
+    val chosen = settings(context).optString("card")
+    return index?.cards?.let { cards -> cards.find { it.id == chosen } ?: cards.firstOrNull() }
+  }
 
   /** The user tears off each day's leaf; otherwise it changes at midnight */
   fun tearsByHand(context: Context) = settings(context).optBoolean("tearByHand", false)
@@ -123,10 +175,39 @@ internal object LeafStore {
 
   fun pictureName(day: String, style: String, theme: LeafTheme, view: LeafView) = "$day-$style${theme.code}-${view.code}"
 
-  fun picture(context: Context, index: LeafIndex?, day: String, style: String, theme: LeafTheme, view: LeafView): File? {
-    val name = pictureName(day, style, theme, view)
+  fun picture(context: Context, index: LeafIndex?, day: String, style: String, theme: LeafTheme, view: LeafView): File? =
+    file(context, index, pictureName(day, style, theme, view))
+
+  /** The typeface the prayer times are written in, drawn for the style */
+  fun fontName(style: String) = "font-$style"
+
+  /** Fonts are fetched like the pictures */
+  fun fileName(name: String, hash: String) = "$name.$hash." + extension(name)
+
+  fun extension(name: String) = if (name.startsWith("font-")) "ttf" else "webp"
+
+  fun file(context: Context, index: LeafIndex?, name: String): File? {
     val hash = index?.files?.get(name) ?: return null
-    return File(dir(context), "$name.$hash.webp").takeIf { it.exists() }
+    return File(dir(context), fileName(name, hash)).takeIf { it.exists() }
+  }
+
+  /** What the widgets on the home screen need for a day, of what the server has; `everySize` for a widget resized later */
+  fun wanted(context: Context, index: LeafIndex, day: String, everySize: Boolean): List<String> {
+    val names = mutableListOf<String>()
+    if (CalendarLeaf.widgetIds(context).isNotEmpty()) {
+      val style = style(context, index)
+      val views = if (everySize) LeafView.entries else CalendarLeaf.viewsInUse(context)
+      for (theme in LeafTheme.entries) for (view in views) names += pictureName(day, style, theme, view)
+      names += fontName(style)
+    }
+    if (DailyCard.widgetIds(context).isNotEmpty()) card(context, index)?.let { names += DailyCard.pictureNames(it, day) }
+    return names.filter { it in index.files }
+  }
+
+  /** Whether a widget lacks something for the next days */
+  fun isMissing(context: Context, index: LeafIndex?): Boolean {
+    val days = index?.days.orEmpty().filter { it >= CalendarLeaf.today() }.take(METERED_DAYS)
+    return index == null || days.isEmpty() || days.any { day -> wanted(context, index, day, false).any { file(context, index, it) == null } }
   }
 }
 
@@ -145,12 +226,27 @@ internal object CalendarLeaf {
     val view: LeafView,
     /** Pixels per unit of the leaf */
     val scale: Float,
-  )
+  ) {
+    private val look = index?.styles?.find { it.id == style }
+
+    /** The strip that stays when a leaf is torn off */
+    val binding = look?.binding ?: 35f
+
+    fun plain(theme: LeafTheme) = look?.plain(theme)
+      ?: if (theme == LeafTheme.LIGHT) PlainColors(0xFFFDFCF6.toInt(), 0xFF1C1B19.toInt(), 0xFFB3261E.toInt(), Color.WHITE)
+      else PlainColors(0xFF1D1C1A.toInt(), 0xFFECE7DA.toInt(), 0xFFA5312A.toInt(), Color.WHITE)
+
+    val font: Typeface? by lazy {
+      LeafStore.file(context, index, LeafStore.fontName(style))?.let { runCatching { Typeface.createFromFile(it) }.getOrNull() }
+        ?: PrayerWidgets.font(context, if (style == FIRST_STYLE) R.font.leaf_classic else R.font.leaf_gilded)
+    }
+  }
 
   fun today(): String = PrayerNotifier.dateKey(Calendar.getInstance())
 
   fun saveSettings(context: Context, json: String) {
-    JSONObject(json) // reject bad data before replacing the stored one
+    val settings = JSONObject(json) // throws on bad data, before it replaces the stored one
+    if (settings.optBoolean("hasCards")) DailyCard.offer(context)
     if (json == LeafStore.prefs(context).getString(KEY_SETTINGS, null)) return
     LeafStore.prefs(context).edit().putString(KEY_SETTINGS, json).apply()
     PrayerWidgets.updateAll(context)
@@ -169,18 +265,10 @@ internal object CalendarLeaf {
   }
 
   /** Called with every widget update: the prayer times, midnight, a new picture, a resize */
-  fun update(context: Context, config: Config?) {
+  fun update(context: Context, config: Config?, index: LeafIndex?) {
     val ids = widgetIds(context)
-    if (ids.isEmpty()) {
-      LeafDownload.cancel(context)
-      return
-    }
+    if (ids.isEmpty()) return
     settle(context)
-    val index = LeafStore.index(context)
-    val style = LeafStore.style(context)
-    val days = index?.days.orEmpty().filter { it >= today() }.take(METERED_DAYS).ifEmpty { listOf(today()) }
-    val missing = viewsInUse(context).any { view -> days.any { LeafStore.picture(context, index, it, style, LeafTheme.LIGHT, view) == null } }
-    LeafDownload.schedule(context, now = missing)
     val manager = AppWidgetManager.getInstance(context)
     for (id in ids) manager.updateAppWidget(id, still(scene(context, manager, id, config, index)))
   }
@@ -194,7 +282,7 @@ internal object CalendarLeaf {
     val back = prefs.getBoolean(KEY_BACK, false)
     val manager = AppWidgetManager.getInstance(context)
     val scenes = widgetIds(context).associateWith { scene(context, manager, it, config, index) }.filterValues { it.view == LeafView.FRONT }
-    val style = LeafStore.style(context)
+    val style = LeafStore.style(context, index)
     val next = when (action) {
       ACTION_LEAF_TURN -> shown
       ACTION_LEAF_TEAR -> plusDays(shown, 1).takeIf { !back && canTear(context, index, style, shown) }
@@ -286,7 +374,7 @@ internal object CalendarLeaf {
     val fit = if (size.first > 0f && size.second > 0f) minOf(size.first / width, size.second / height) else 1f
     // A widget may hold pictures of 1.5 screens in all, and it holds two
     val most = kotlin.math.sqrt(0.6f * metrics.widthPixels * metrics.heightPixels / (width * height))
-    return Scene(context, config, index, LeafStore.style(context), view, minOf(fit * metrics.density, most, 3f).coerceAtLeast(0.5f))
+    return Scene(context, config, index, LeafStore.style(context, index), view, minOf(fit * metrics.density, most, 3f).coerceAtLeast(0.5f))
   }
 
   private fun still(scene: Scene): RemoteViews {
@@ -318,6 +406,17 @@ internal object CalendarLeaf {
     val times = scene.config?.days?.get(day)?.times ?: return longDate(day)
     return longDate(day) + ", " + scene.config.labels.zip(times).joinToString { (label, time) -> "$label $time" }
   }
+
+  /** Today's date in a widget's size, for a card whose picture isn't here */
+  fun plainPicture(context: Context, manager: AppWidgetManager, id: Int, index: LeafIndex?, theme: LeafTheme): Bitmap {
+    val scene = scene(context, manager, id, null, index)
+    val (width, height) = units(scene.view)
+    val bitmap = Bitmap.createBitmap((width * scene.scale).toInt(), (height * scene.scale).toInt(), Bitmap.Config.ARGB_8888)
+    plainLeaf(scene, Canvas(bitmap).apply { scale(scene.scale, scene.scale) }, today(), theme, scene.view, null)
+    return bitmap
+  }
+
+  fun longDateToday() = longDate(today())
 
   /** One side of a day's leaf with its prayer times, or a plain one when its picture isn't here */
   private fun side(scene: Scene, day: String, theme: LeafTheme, back: Boolean): Bitmap {
@@ -356,14 +455,14 @@ internal object CalendarLeaf {
   }
 
   private fun withoutBinding(scene: Scene, leaf: Bitmap): Bitmap {
-    Canvas(leaf).drawRect(0f, 0f, leaf.width.toFloat(), BINDING * scene.scale, Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
+    Canvas(leaf).drawRect(0f, 0f, leaf.width.toFloat(), scene.binding * scene.scale, Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
     return leaf
   }
 
   /** Text in a line box, placed like the server places it: the font's ascent and descent centered in the line */
   private fun text(scene: Scene, canvas: Canvas, text: String, x: Float, top: Float, size: Float, line: Float, color: Int, centered: Boolean) {
     val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
-      typeface = PrayerWidgets.font(scene.context, if (scene.style == "k") R.font.leaf_classic else R.font.leaf_gilded)
+      typeface = scene.font
       textSize = size
       this.color = color
       textAlign = if (centered) Paint.Align.CENTER else Paint.Align.LEFT
@@ -375,33 +474,28 @@ internal object CalendarLeaf {
   /** The date and prayer times alone: before the first leaves arrive, or after a month without internet */
   private fun plainLeaf(scene: Scene, canvas: Canvas, day: String, theme: LeafTheme, view: LeafView, times: List<String>?) {
     val (width, height) = units(view)
-    val classic = scene.style == "k"
-    val light = theme == LeafTheme.LIGHT
-    val paper = Color.parseColor(if (classic) (if (light) "#fdfcf6" else "#1d1c1a") else if (light) "#fafbf7" else "#0e1512")
-    val ink = Color.parseColor(if (light) "#1c1b19" else "#ece7da")
-    val accent = Color.parseColor(if (!classic) "#1e4a38" else if (light) "#b3261e" else "#a5312a")
-    val onAccent = Color.parseColor(if (classic) "#ffffff" else "#e3c27e")
+    val colors = scene.plain(theme)
     val tall = height > 200f
     val binding = if (tall) 34f else 26f
     canvas.save()
     canvas.clipPath(Path().apply { addRoundRect(RectF(0f, 0f, width, height), 20f, 20f, Path.Direction.CW) })
-    canvas.drawColor(paper)
-    canvas.drawRect(0f, 0f, width, binding, Paint().apply { color = accent })
+    canvas.drawColor(colors.paper)
+    canvas.drawRect(0f, 0f, width, binding, Paint().apply { color = colors.accent })
     canvas.restore()
     val date = parse(day)
     fun part(pattern: String) = SimpleDateFormat(pattern, Locale.getDefault()).format(date.time)
-    text(scene, canvas, part("LLLL yyyy"), width / 2, 0f, if (tall) 16f else 13f, binding, onAccent, true)
+    text(scene, canvas, part("LLLL yyyy"), width / 2, 0f, if (tall) 16f else 13f, binding, colors.onAccent, true)
     val number = if (tall) 120f else 64f
     val room = height - binding
     val withTimes = tall && times != null && scene.config != null
     val top = binding + if (withTimes) 24f else (room - number - 24f) / 2
-    text(scene, canvas, part("d"), width / 2, top, number, number, ink, true)
-    text(scene, canvas, part("EEEE"), width / 2, top + number + 4f, if (tall) 24f else 16f, if (tall) 30f else 20f, ink, true)
+    text(scene, canvas, part("d"), width / 2, top, number, number, colors.ink, true)
+    text(scene, canvas, part("EEEE"), width / 2, top + number + 4f, if (tall) 24f else 16f, if (tall) 30f else 20f, colors.ink, true)
     if (withTimes) {
       val cell = (width - 28f) / 6
       times!!.forEachIndexed { i, time ->
-        text(scene, canvas, scene.config!!.labels[i], 14f + cell * (i + .5f), top + number + 60f, 12f, 18f, ink, true)
-        text(scene, canvas, time, 14f + cell * (i + .5f), top + number + 78f, 16f, 22f, ink, true)
+        text(scene, canvas, scene.config!!.labels[i], 14f + cell * (i + .5f), top + number + 60f, 12f, 18f, colors.ink, true)
+        text(scene, canvas, time, 14f + cell * (i + .5f), top + number + 78f, 16f, 22f, colors.ink, true)
       }
     }
   }
@@ -423,6 +517,9 @@ internal object CalendarLeaf {
     return PendingIntent.getBroadcast(context, 5, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
   }
 }
+
+/** The classic leaf, whose font and colors come with the app */
+private const val FIRST_STYLE = "k"
 
 /** The server keeps the leaves of a week past */
 private const val OLDEST_LEAF_DAYS = 7
