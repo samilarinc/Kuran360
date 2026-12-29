@@ -11,7 +11,8 @@ import { SayDiagram } from '@/components/SayDiagram';
 import { UmrahHistory } from '@/components/UmrahHistory';
 import { UndoSnackbar } from '@/components/UndoSnackbar';
 import { WalkRecorder } from '@/components/WalkRecorder';
-import { isAdminUid } from '@/constants/admin';
+import { isOwnerUid } from '@/constants/admin';
+import { useRole } from '@/hooks/useRole';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useUmrahProgress } from '@/hooks/useUmrahProgress';
@@ -30,7 +31,8 @@ export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavi
     const { common } = useTheme();
     const { t } = useTranslation();
     const { realUser } = useAuth();
-    const canRecordWalks = canTestLapTracking || isAdminUid(realUser?.uid);
+    const { isTester } = useRole();
+    const canRecordWalks = canTestLapTracking || isTester || isOwnerUid(realUser?.uid);
     // Also follows the laps the automatic counter adds
     const stored = useUmrahProgress();
     const progress = stored ?? EMPTY_PROGRESS;

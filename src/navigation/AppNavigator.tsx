@@ -67,6 +67,8 @@ import { QuranDuaScreen } from '@/screens/QuranDuaScreen';
 import { QuranDuasScreen } from '@/screens/QuranDuasScreen';
 import { RootVersesScreen } from '@/screens/RootVersesScreen';
 import { BugReportsScreen } from '@/screens/BugReportsScreen';
+import { TestingScreen } from '@/screens/TestingScreen';
+import { UsersScreen } from '@/screens/UsersScreen';
 import { MyVersesScreen } from '@/screens/MyVersesScreen';
 import { MyVersesPassageScreen } from '@/screens/MyVersesPassageScreen';
 import { BookmarksScreen } from '@/screens/BookmarksScreen';
@@ -123,7 +125,7 @@ const newWebSession = () => Math.random().toString(36).slice(2);
 let webSession = newWebSession();
 
 type NavigationHistoryItem = {
-  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'HutbeArchive' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'QuranDua' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'DesktopSignIn' | 'ToolMenu';
+  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'HutbeArchive' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'QuranDua' | 'RootVerses' | 'BugReports' | 'Users' | 'Testing' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'DesktopSignIn' | 'ToolMenu';
   params?: {
     menu?: SubmenuId;
     surah?: Surah;
@@ -309,6 +311,10 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
         return `/root/${rootToSlug(route.params?.root ?? '')}`;
       case 'BugReports':
         return '/bug-reports';
+      case 'Users':
+        return '/users';
+      case 'Testing':
+        return '/testing';
       case 'Mosques':
         return '/mosques';
       case 'DataManagement':
@@ -559,6 +565,14 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
       return { screen: 'BugReports' };
     }
 
+    if (pathname === '/users') {
+      return { screen: 'Users' };
+    }
+
+    if (pathname === '/testing') {
+      return { screen: 'Testing' };
+    }
+
     if (pathname === '/mosques') {
       return { screen: 'Mosques' };
     }
@@ -784,7 +798,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
   }, [user, pendingRedirect, navigateToRoute]);
 
   const navigation = useMemo(() => ({
-    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'HutbeArchive' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'QuranDua' | 'RootVerses' | 'BugReports' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'DesktopSignIn' | 'ToolMenu', params?: any) => {
+    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'HutbeArchive' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'QuranDua' | 'RootVerses' | 'BugReports' | 'Users' | 'Testing' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'DesktopSignIn' | 'ToolMenu', params?: any) => {
       const route: NavigationHistoryItem = { screen, params };
 
       // Auth protection for Hatim screens (a new tab, or a right click asking for the address, asks in its own tab)
@@ -1145,6 +1159,10 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
               <RootVersesScreen navigation={navigation} root={currentRoute.params.root} isDataAvailable={isDataAvailable} />
             ) : currentRoute.screen === 'BugReports' ? (
               <BugReportsScreen navigation={navigation} />
+            ) : currentRoute.screen === 'Users' ? (
+              <UsersScreen navigation={navigation} />
+            ) : currentRoute.screen === 'Testing' ? (
+              <TestingScreen navigation={navigation} />
             ) : currentRoute.screen === 'Mosques' ? (
               <MosquesScreen navigation={navigation} />
             ) : currentRoute.screen === 'Bookmarks' ? (

@@ -7,9 +7,23 @@ service cloud.firestore {
     }
 
     // UIDs aren't secrets: request.auth.uid comes from a verified ID token, so knowing it doesn't grant access.
-    // Keep in sync with ADMIN_UID in src/constants/admin.ts
-    function isAdmin() {
+    // The owner alone hands out roles and reads other users' data. Keep in sync with ADMIN_UID in src/constants/admin.ts
+    function isOwner() {
       return isSignedIn() && request.auth.uid == 'gxQzSuAVefQzDlIGMiKUKiSa6Xk1';
+    }
+
+    // Roles the owner gave, in roles/{uid}; someone without one is a plain user
+    function hasRole(roles) {
+      let given = isSignedIn() ? get(/databases/$(database)/documents/roles/$(request.auth.uid)) : null;
+      return given != null && given.data.role in roles;
+    }
+
+    function isAdmin() {
+      return isOwner() || hasRole(['admin']);
+    }
+
+    function isTester() {
+      return isOwner() || hasRole(['admin', 'tester']);
     }
 
     function isShortString(value, maxLength) {
@@ -60,7 +74,7 @@ service cloud.firestore {
           : (scope == 'shared' && request.auth == null && (kind == 'dua' || id == 'all'));
       }
 
-      allow get: if mayUse() || isAdmin();
+      allow get: if mayUse() || isOwner();
       allow create, update: if mayUse() && quotaStepOk();
     }
 
@@ -75,8 +89,8 @@ service cloud.firestore {
     // User data and profiles
     match /users/{userId} {
       allow read, write: if isSignedIn() && request.auth.uid == userId;
-      // The admin may read (never write) any user's data, to reproduce bug reports ("view as" in the app)
-      allow read: if isAdmin();
+      // The owner may read (never write) any user's data, to reproduce bug reports ("view as" in the app)
+      allow read: if isOwner();
 
       // Allow public to see basic profile info (only displayName)
       match /profile/public {
@@ -93,14 +107,14 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/users/$(userId)/profile/public)
           && counted('dua', userId, userId + '/' + requestId);
         allow read, write: if isSignedIn() && request.auth.uid == userId;
-        allow read: if isAdmin();
+        allow read: if isOwner();
       }
 
 
       // Allow access to other subcollections (data, meta, etc.)
       match /{allSubcollections=**} {
         allow read, write: if isSignedIn() && request.auth.uid == userId;
-        allow read: if isAdmin();
+        allow read: if isOwner();
       }
     }
 
@@ -109,15 +123,55 @@ service cloud.firestore {
       return value is string && value.size() <= maxLength;
     }
 
-    // The admin's user list ("view as" without a bug report) reads every profile as a collection group
+    // The owner's user list reads every profile as a collection group
     match /{path=**}/profile/{profileId} {
-      allow read: if isAdmin();
+      allow read: if isOwner();
     }
 
-    // Log of the admin's "view as" sessions: only the admin writes and reads it, entries are never changed
+    // Log of the owner's "view as" sessions: only the owner writes and reads it, entries are never changed
     match /adminViewAsLog/{entryId} {
-      allow create: if isAdmin() && request.resource.data.adminUid == request.auth.uid;
-      allow read: if isAdmin();
+      allow create: if isOwner() && request.resource.data.adminUid == request.auth.uid;
+      allow read: if isOwner();
+    }
+
+    // Roles, see src/services/roles.ts. Users can read and give up their own (account deletion), never set one
+    match /roles/{uid} {
+      allow read: if isOwner() || (isSignedIn() && request.auth.uid == uid);
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(['role', 'updatedAt'])
+        && request.resource.data.role in ['tester', 'admin']
+        && request.resource.data.updatedAt is int;
+      allow delete: if isOwner() || (isSignedIn() && request.auth.uid == uid);
+    }
+
+    // "Let me test": one per user, answered by the owner, who removes it either way
+    match /testerRequests/{uid} {
+      allow read, delete: if isOwner() || (isSignedIn() && request.auth.uid == uid);
+      allow create: if isSignedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'createdAt'])
+        && isShortString(request.resource.data.name, 100)
+        && aboutNow(request.resource.data.createdAt);
+    }
+
+    // What testers should try, written by the admin in the app
+    match /testItems/{itemId} {
+      allow read: if isTester();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['text', 'createdAt'])
+        && isShortString(request.resource.data.text, 300)
+        && request.resource.data.createdAt is int;
+      allow delete: if isAdmin();
+    }
+
+    // Each tester's answers, item id to 'ok' or 'problem'. Values can't be checked one by one; the app ignores others
+    match /testResults/{uid} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow create, update: if isTester() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'results', 'updatedAt'])
+        && isStringUpTo(request.resource.data.name, 100)
+        && request.resource.data.results is map && request.resource.data.results.size() <= 200
+        && request.resource.data.updatedAt is int;
+      allow delete: if isSignedIn() && request.auth.uid == uid;
     }
 
     // Bug reports: anyone (even signed out) may send one; senders see their own, the admin sees and manages all.

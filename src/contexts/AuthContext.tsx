@@ -24,7 +24,8 @@ import * as AuthSession from 'expo-auth-session';
 import { Platform } from 'react-native';
 import { doc, getDoc, setDeletingAccount, setDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
-import { isAdminUid } from '@/constants/admin';
+import { isOwnerUid } from '@/constants/admin';
+import { watchRole } from '@/services/roles';
 import { claimDevice, flushBeforeSignOut, noteSignOutWipe } from '@/services/deviceAccount';
 import { desktopBridge } from '@/services/desktopBridge';
 import { desktopGoogleCredential } from '@/services/desktopSignIn';
@@ -125,9 +126,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const [loading, setLoading] = useState(true);
     // This tab is signing out or deleting the account itself
     const endingSession = useRef(false);
-    // Decided at app start; only the admin may use it, anyone else is sent back to their own app
+    // Decided at app start; only the owner may use it, anyone else is sent back to their own app
     const savedTarget = getViewAsTarget();
-    const viewAs = savedTarget && realUser && isAdminUid(realUser.uid) ? savedTarget : null;
+    const viewAs = savedTarget && realUser && isOwnerUid(realUser.uid) ? savedTarget : null;
     useEffect(() => {
         if (savedTarget && !loading && !viewAs) void exitViewAs();
     }, [savedTarget, loading, viewAs]);
@@ -136,6 +137,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         () => (viewAs ? ({ uid: viewAs.uid, displayName: viewAs.name, email: null, photoURL: null, isAnonymous: false, emailVerified: true, providerData: [], metadata: {} } as unknown as User) : realUser),
         [viewAs, realUser],
     );
+    const uid = user?.uid ?? null;
+    useEffect(() => watchRole(uid), [uid]);
     const queryClient = useQueryClient();
     const profileQueryKey = ['userProfile', user?.uid ?? null];
 

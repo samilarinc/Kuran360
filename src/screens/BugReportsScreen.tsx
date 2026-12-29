@@ -10,12 +10,11 @@ import { LoadingView } from '@/components/LoadingView';
 import { LinkifiedText } from '@/components/LinkifiedText';
 import { SearchFilterPill } from '@/components/SearchFilterPill';
 import { ContentReportsList } from '@/components/ContentReportsList';
-import { AdminUsersList } from '@/components/AdminUsersList';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBugReport } from '@/contexts/BugReportContext';
 import { useViewAs } from '@/contexts/ViewAsContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
-import { isAdminUid } from '@/constants/admin';
+import { useRole } from '@/hooks/useRole';
 import {
     BugReport, BugReportStatus, fetchBugReports, resolveBugReport, reopenBugReport, deleteBugReport, MAX_RESOLUTION_NOTE_LENGTH, BUG_REPORTS_PAGE,
 } from '@/services/bugReport';
@@ -31,7 +30,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     const { user, loading: authLoading } = useAuth();
     const { openBugReport, submittedCount } = useBugReport();
     const { startViewAs } = useViewAs();
-    const isAdmin = isAdminUid(user?.uid);
+    const { isAdmin, isOwner } = useRole();
     const uid = user?.uid;
 
     const [reports, setReports] = useState<BugReport[]>([]);
@@ -47,7 +46,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
     const [noteDraft, setNoteDraft] = useState('');
     const [saving, setSaving] = useState(false);
     // The admin also reviews reported hatims here
-    const [tab, setTab] = useState<'bugs' | 'content' | 'users'>('bugs');
+    const [tab, setTab] = useState<'bugs' | 'content'>('bugs');
     const [contentRefreshKey, setContentRefreshKey] = useState(0);
 
     const load = useCallback(async () => {
@@ -280,7 +279,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                                                 size="small"
                                             />
                                         )}
-                                        {!!report.uid && report.uid !== uid && (
+                                        {isOwner && !!report.uid && report.uid !== uid && (
                                             <AppButton
                                                 title={t('viewAs.start')}
                                                 onPress={() => viewAsSender(report)}
@@ -334,7 +333,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                 >
                     {isAdmin && (
                         <View style={[common.segmented, common.mbMd]} accessibilityRole="tablist">
-                            {(['bugs', 'content', 'users'] as const).map(key => {
+                            {(['bugs', 'content'] as const).map(key => {
                                 const active = tab === key;
                                 return (
                                     <TouchableOpacity
@@ -346,7 +345,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                                         accessibilityState={{ selected: active }}
                                     >
                                         <Text style={[common.segmentText, active && common.segmentTextActive]} numberOfLines={1}>
-                                            {t(key === 'bugs' ? 'contentReports.tabBugs' : key === 'content' ? 'contentReports.tabContent' : 'adminUsers.tab')}
+                                            {t(key === 'bugs' ? 'contentReports.tabBugs' : 'contentReports.tabContent')}
                                         </Text>
                                         {active && <View style={common.segmentGilding} />}
                                     </TouchableOpacity>
@@ -357,8 +356,6 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
 
                     {tab === 'content' ? (
                         <ContentReportsList navigation={navigation} refreshKey={contentRefreshKey} />
-                    ) : tab === 'users' ? (
-                        <AdminUsersList navigation={navigation} refreshKey={contentRefreshKey} />
                     ) : (
                     <>
                     {!isAdmin && (

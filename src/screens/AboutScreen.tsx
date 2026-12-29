@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Mail, CodeXml, Compass, Monitor, SlidersHorizontal, Droplet, Globe, Map } from 'lucide-react-native';
+import { FlaskConical, ListChecks, Mail, CodeXml, Compass, Monitor, SlidersHorizontal, Droplet, Globe, Map } from 'lucide-react-native';
 import { GitHubLogo, LinkedInLogo } from '@/components/BrandLogos';
 import { useTranslation } from 'react-i18next';
 import { restartGuides } from '@/services/guide';
@@ -10,7 +11,10 @@ import {
     type AboutSection,
     type AboutUpdate,
 } from '@msarinc/ui';
+import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useRole } from '@/hooks/useRole';
+import { hasTesterRequest, removeTesterRequest, requestTesting } from '@/services/roles';
 import { AppHeader } from '@/components/AppHeader';
 import { MENU_MAX_WIDTH } from '@/components/MenuTileGrid/index.styles';
 import { SPACING } from '@/theme';
@@ -24,8 +28,36 @@ interface AboutScreenProps {
 
 const AboutScreenContent: React.FC<AboutScreenProps> = ({ navigation }) => {
     const { t } = useTranslation();
+    const { user, userProfile } = useAuth();
+    const { role, isTester } = useRole();
+    const uid = user?.uid;
+    const [requested, setRequested] = useState(false);
+
+    useEffect(() => {
+        setRequested(false);
+        if (!uid || isTester) return;
+        let left = false;
+        hasTesterRequest(uid).then(sent => { if (!left) setRequested(sent); }).catch(() => { });
+        return () => { left = true; };
+    }, [uid, isTester]);
+
+    const toggleRequest = async () => {
+        if (!uid) {
+            navigation.navigate('Profile');
+            return;
+        }
+        setRequested(!requested);
+        try {
+            await (requested ? removeTesterRequest(uid) : requestTesting(uid, userProfile?.displayName || user?.displayName || ''));
+        } catch (error) {
+            console.error('Error sending the tester request:', error);
+            setRequested(requested);
+            Alert.alert(t('testing.request'), t('testing.saveError'));
+        }
+    };
 
     const sections: AboutSection[] = [
+        { title: t('roles.title'), text: t(`roles.${role}`) },
         { title: t('about.projectSectionTitle'), text: t('about.projectSectionText') },
         {
             title: t('about.creditsSectionTitle'),
@@ -59,6 +91,9 @@ const AboutScreenContent: React.FC<AboutScreenProps> = ({ navigation }) => {
                         { icon: Map, label: t('screenTitles.roadmap'), url: '/roadmap', onPress: () => navigation.navigate('Roadmap') },
                         { icon: Compass, label: t('guide.title'), url: '/', onPress: () => { restartGuides(); navigation.navigate('Main'); } },
                         { icon: SlidersHorizontal, label: t('welcome.tour'), url: '/tanitim', onPress: () => navigation.navigate('Welcome') },
+                        isTester
+                            ? { icon: ListChecks, label: t('screenTitles.testing'), url: '/testing', onPress: () => navigation.navigate('Testing') }
+                            : { icon: FlaskConical, label: t(requested ? 'testing.requested' : 'testing.request'), url: '/about', onPress: toggleRequest },
                         ...DESKTOP_DOWNLOADS.map(({ id, url }) => ({ icon: Monitor, label: t(`about.desktop.${id}`), url })),
                     ],
                 },

@@ -10,8 +10,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useUserData } from '@/contexts/UserDataContext';
 import { restartApp } from '@/services/viewAsMode';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { isAdminUid } from '@/constants/admin';
-import { Bookmark, Bug, ChevronRight, CloudUpload, MapPin, Pencil } from 'lucide-react-native';
+import { useRole } from '@/hooks/useRole';
+import { Bookmark, Bug, ChevronRight, CloudUpload, MapPin, Pencil, ListChecks, Star, Users } from 'lucide-react-native';
 import { GoogleLogo } from '@/components/GoogleLogo';
 import { RADIUS } from '@/theme';
 import { createStyles } from './ProfileScreen.styles';
@@ -109,7 +109,7 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     const locale = i18n.language === 'en' ? 'en-US' : 'tr-TR';
     const displayName = userProfile?.displayName || user?.displayName || '';
     const email = user?.email || userProfile?.email || '';
-    const isAdmin = isAdminUid(user?.uid);
+    const { isOwner, isAdmin, isTester } = useRole();
     const linkIcon = (Icon: typeof Bookmark) => <Icon size={20} color={theme.iconPrimary} />;
     const links: { key: string; icon: React.ReactNode; title: string; value?: number; onPress: () => void }[] = [
         { key: 'bookmarks', icon: linkIcon(Bookmark), title: t('screenTitles.bookmarks'), value: bookmarks.length, onPress: () => navigation.navigate('Bookmarks') },
@@ -119,7 +119,12 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             title: isAdmin ? t('profileScreen.bugReports') : t('profileScreen.myBugReports'),
             onPress: () => navigation.navigate('BugReports'),
         },
-        ...(isAdmin ? [{ key: 'mosques', icon: linkIcon(MapPin), title: t('mosquesScreen.title'), onPress: () => navigation.navigate('Mosques') }] : []),
+        ...(isOwner ? [{ key: 'users', icon: linkIcon(Users), title: t('screenTitles.users'), onPress: () => navigation.navigate('Users') }] : []),
+        ...(isTester ? [
+            { key: 'testing', icon: linkIcon(ListChecks), title: t('screenTitles.testing'), onPress: () => navigation.navigate('Testing') },
+            { key: 'mosque-reviews', icon: linkIcon(Star), title: t('mainScreen.menu.mosqueReviews'), onPress: () => navigation.navigate('MosqueReviews') },
+            { key: 'mosques', icon: linkIcon(MapPin), title: t('mosquesScreen.title'), onPress: () => navigation.navigate('Mosques') },
+        ] : []),
     ];
 
     return (

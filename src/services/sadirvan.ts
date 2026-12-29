@@ -3,7 +3,7 @@ import {
     updateDoc, writeBatch,
 } from '@/services/firestore';
 import { geohashForLocation, geohashQueryBounds } from 'geofire-common';
-import { isAdminUid } from '@/constants/admin';
+import { isAdminUid } from '@/services/roles';
 import { ensureAuthorKeys, fetchAuthorKeys } from '@/services/authorKeys';
 import { auth, db } from '@/services/firebase';
 import { distanceM, LinkedMosque } from '@/services/places';

@@ -216,7 +216,9 @@
     "myBugReports": "My Bug Reports",
     "bookmarks": "Saved verses",
     "roadmap": "Roadmap",
-    "umrahGuide": "Umrah Step by Step"
+    "umrahGuide": "Umrah Step by Step",
+    "users": "Users",
+    "testing": "Things to Test"
   },
   "allTranslationsScreen": {
     "noTranslationsFound": "No translations found for this verse.",
@@ -2578,10 +2580,10 @@
         "date": "December 29, 2026",
         "bullets": [
           "The dhikr counter is now a string of prayer beads: tap, or pull the beads to count",
-          "Seerah, Hadiths, videos, the Friday sermon and Ablution Fountains are right on the main menu",
-          "The Friday sermon is read inside the app, with its verses: listen, share, and look back at earlier ones",
+          "Seerah, Hadiths, videos and Ablution Fountains are on the main menu; read, listen to and share the Friday sermon inside the app",
           "The desktop app has prayer time notifications, stays in the background when closed and updates itself",
-          "Tafsir now keeps the verse and its translation beside the commentary and switches sources with one tap; Duas in the Quran is simpler, by topic and person"
+          "Tafsir now keeps the verse and its translation beside the commentary and switches sources with one tap; Duas in the Quran is simpler, by topic and person",
+          "Ask to become a tester from About, and try new pages first"
         ]
       },
       {
@@ -4223,12 +4225,42 @@
     "exit": "Exit user view"
   },
   "adminUsers": {
-    "tab": "Users",
     "searchPlaceholder": "Name, email or UID",
     "count_one": "{{count}} user",
     "count_other": "{{count}} users",
     "empty": "No matching users",
     "loadError": "Couldn't load users",
-    "viewAs": "View as {{name}}"
+    "viewAs": "View as {{name}}",
+    "requests": "Tester Requests",
+    "accept": "Make Tester",
+    "reject": "Decline",
+    "roleError": "Couldn't save the role.",
+    "adminTitle": "Make Admin",
+    "adminConfirm": "{{name}} will see bug reports and complaints, and can delete content anyone has shared."
+  },
+  "roles": {
+    "title": "Your Role",
+    "user": "User",
+    "tester": "Tester",
+    "admin": "Admin"
+  },
+  "testing": {
+    "request": "Become a Tester",
+    "requested": "Tester Request Sent",
+    "testersOnly": "This page is for testers only",
+    "empty": "Nothing to test right now",
+    "pages": "Test Pages",
+    "add": "Add to the List",
+    "addPlaceholder": "One item per line",
+    "removeTitle": "Remove from the List",
+    "loadError": "Couldn't load the list.",
+    "saveError": "Couldn't save, try again.",
+    "answer": {
+      "ok": "Works",
+      "problem": "Has a Problem"
+    },
+    "works_one": "Works for {{count}} person",
+    "works_other": "Works for {{count}} people",
+    "problems": "Has a problem: {{names}}"
   }
 }

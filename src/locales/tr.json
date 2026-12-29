@@ -213,7 +213,9 @@
     "myBugReports": "Hata Raporlarım",
     "bookmarks": "Kaydedilenler",
     "roadmap": "Yol Haritası",
-    "umrahGuide": "Adım Adım Umre"
+    "umrahGuide": "Adım Adım Umre",
+    "users": "Kullanıcılar",
+    "testing": "Denenecekler"
   },
   "allTranslationsScreen": {
     "noTranslationsFound": "Bu ayet için meal bulunamadı.",
@@ -2574,10 +2576,10 @@
         "date": "29 Aralık 2026",
         "bullets": [
           "Zikirmatik artık bir tespih: dokunarak ya da taneleri çekerek sayabilirsin",
-          "Siyer, Hadisler, Video Defteri, Cuma Hutbesi ve Şadırvan Bul doğrudan ana menüde",
-          "Cuma Hutbesi uygulamanın içinde: ayetleriyle oku, dinle, paylaş; önceki hutbeler de burada",
+          "Siyer, Hadisler, Video Defteri ve Şadırvan Bul ana menüde; Cuma Hutbesi'ni uygulamanın içinde oku, dinle, paylaş",
           "Masaüstü uygulamasında namaz vakti bildirimleri var; kapatınca arka planda kalıyor ve kendini güncelliyor",
-          "Tefsirde ayet ve meali artık hep yanında, kaynak tek dokunuşla değişiyor; Kur'an'daki Dualar da konu ve kişiye göre sadeleşti"
+          "Tefsirde ayet ve meali artık hep yanında, kaynak tek dokunuşla değişiyor; Kur'an'daki Dualar da konu ve kişiye göre sadeleşti",
+          "Hakkında'dan tester olmak isteyebilirsin: yeni sayfaları önce sen dene"
         ]
       },
       {
@@ -4212,12 +4214,42 @@
     "exit": "Kullanıcı görünümünden çık"
   },
   "adminUsers": {
-    "tab": "Kullanıcılar",
     "searchPlaceholder": "İsim, e-posta ya da UID",
     "count_one": "{{count}} kullanıcı",
     "count_other": "{{count}} kullanıcı",
     "empty": "Eşleşen kullanıcı yok",
     "loadError": "Kullanıcılar yüklenemedi",
-    "viewAs": "{{name}} olarak gör"
+    "viewAs": "{{name}} olarak gör",
+    "requests": "Tester İstekleri",
+    "accept": "Tester Yap",
+    "reject": "Reddet",
+    "roleError": "Rol kaydedilemedi.",
+    "adminTitle": "Admin Yap",
+    "adminConfirm": "{{name}} hata raporlarını ve şikâyetleri görebilecek, herkesin paylaştığı içerikleri silebilecek."
+  },
+  "roles": {
+    "title": "Rolün",
+    "user": "Kullanıcı",
+    "tester": "Tester",
+    "admin": "Admin"
+  },
+  "testing": {
+    "request": "Tester Ol",
+    "requested": "Tester İsteği Gönderildi",
+    "testersOnly": "Bu sayfa yalnızca testerlar içindir",
+    "empty": "Şu an denenecek bir şey yok",
+    "pages": "Test Sayfaları",
+    "add": "Listeye Ekle",
+    "addPlaceholder": "Her satıra bir madde",
+    "removeTitle": "Listeden Kaldır",
+    "loadError": "Liste yüklenemedi.",
+    "saveError": "Kaydedilemedi, tekrar dene.",
+    "answer": {
+      "ok": "Çalışıyor",
+      "problem": "Sorun Var"
+    },
+    "works_one": "{{count}} kişide çalışıyor",
+    "works_other": "{{count}} kişide çalışıyor",
+    "problems": "Sorun yaşayan: {{names}}"
   }
 }

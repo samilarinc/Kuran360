@@ -14,7 +14,7 @@ import {
 import { db } from './firebase';
 import { createWithQuota } from './quota';
 import { Hatim, HatimPart } from '@/types';
-import { isAdminUid } from '@/constants/admin';
+import { isAdminUid } from '@/services/roles';
 
 /** The creator and the admin may edit a hatim and manage everyone's parts */
 export const canManageHatim = (hatim: Hatim, userId?: string | null) =>

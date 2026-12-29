@@ -13,7 +13,7 @@ import { MosqueRateSheet } from '@/components/MosqueRateSheet';
 import { MosqueScoreCard } from '@/components/MosqueScoreCard';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
-import { isAdminUid } from '@/constants/admin';
+import { useRole } from '@/hooks/useRole';
 import { acceptCommunityRules, blockUser, getBlockedUsers, hasAcceptedCommunityRules, reportContent } from '@/services/moderation';
 import {
     commentReportId, deleteMosqueComment, EMPTY_MOSQUE_RATING, EMPTY_MOSQUE_STATS, fetchMosqueComments, fetchMosqueStatsOne,
@@ -48,6 +48,7 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
     const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
     const { user } = useAuth();
+    const { isAdmin } = useRole();
     const { width } = useWindowDimensions();
     const wide = width >= TWO_COLUMNS_FROM;
     const locale = i18n.language === 'en' ? 'en-US' : 'tr-TR';
@@ -180,7 +181,7 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
         Alert.alert(t('mosqueReviews.commentMenuTitle'), t('mosqueReviews.commentMenuMessage'), [
             { text: t('moderation.report'), onPress: report },
             { text: t('mosqueReviews.blockAuthor'), style: 'destructive', onPress: block },
-            ...(isAdminUid(user?.uid) ? [{ text: t('mosqueReviews.deleteComment'), style: 'destructive' as const, onPress: () => removeComment(comment) }] : []),
+            ...(isAdmin ? [{ text: t('mosqueReviews.deleteComment'), style: 'destructive' as const, onPress: () => removeComment(comment) }] : []),
             { text: t('mosqueReviews.cancel'), style: 'cancel' },
         ]);
     };

@@ -13,7 +13,7 @@ import { SadirvanRenameModal } from '@/components/SadirvanRenameModal';
 import { StarRating } from '@/components/StarRating';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
-import { isAdminUid } from '@/constants/admin';
+import { useRole } from '@/hooks/useRole';
 import { blockUser, reportContent } from '@/services/moderation';
 import {
     criterionScore, deleteSadirvan, directionsUrl, FEATURES, featureVerdict, fetchMyRating, fetchSadirvan, isSadirvanCreator, overallScore,
@@ -34,6 +34,7 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
     const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
     const { user } = useAuth();
+    const { isAdmin } = useRole();
     const locale = i18n.language === 'en' ? 'en-US' : 'tr-TR';
 
     const [sadirvan, setSadirvan] = useState<Sadirvan | null>(null);
@@ -211,7 +212,7 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
             </View>
         );
     });
-    const canDelete = isCreator || isAdminUid(user?.uid);
+    const canDelete = isCreator || isAdmin;
 
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>

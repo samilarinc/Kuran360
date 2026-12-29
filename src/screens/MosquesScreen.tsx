@@ -8,7 +8,7 @@ import { LoadingView } from '@/components/LoadingView';
 import { SearchFilterPill } from '@/components/SearchFilterPill';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
-import { isAdminUid } from '@/constants/admin';
+import { useRole } from '@/hooks/useRole';
 import { Mosque, MosqueCoordSource, loadMosques, mosqueMapUrl } from '@/services/mosques';
 import { SPACING, Theme } from '@/theme';
 import { externalLinkProps } from '@/navigation/webLinks';
@@ -27,8 +27,8 @@ export const MosquesScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     const { t } = useTranslation();
     const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
-    const { user, loading: authLoading } = useAuth();
-    const isAdmin = isAdminUid(user?.uid);
+    const { loading: authLoading } = useAuth();
+    const { isTester } = useRole();
 
     const [mosques, setMosques] = useState<Mosque[]>([]);
     const [index, setIndex] = useState<string[]>([]);
@@ -41,7 +41,7 @@ export const MosquesScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     const [picked, setPicked] = useState<string | null>(null);
 
     useEffect(() => {
-        if (!isAdmin) return;
+        if (!isTester) return;
         loadMosques()
             .then(list => {
                 setMosques(list);
@@ -49,7 +49,7 @@ export const MosquesScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             })
             .catch(() => setError(true))
             .finally(() => setLoading(false));
-    }, [isAdmin]);
+    }, [isTester]);
 
     const counts = useMemo(() => {
         const c: Record<Filter, number> = { all: mosques.length, osm: 0, overture: 0, 'osm-yakın': 0, mahalle: 0, ilçe: 0 };
@@ -160,11 +160,11 @@ export const MosquesScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                 showHomeButton
                 onHomePress={() => navigation.navigate('Main')}
             />
-            {loading && isAdmin || authLoading ? (
+            {loading && isTester || authLoading ? (
                 <LoadingView />
-            ) : !isAdmin ? (
+            ) : !isTester ? (
                 <View style={common.emptyState}>
-                    <Text style={common.emptyStateText}>{t('mosquesScreen.adminOnly')}</Text>
+                    <Text style={common.emptyStateText}>{t('testing.testersOnly')}</Text>
                 </View>
             ) : error ? (
                 <View style={common.emptyState}>
