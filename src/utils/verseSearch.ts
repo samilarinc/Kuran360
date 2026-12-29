@@ -152,3 +152,26 @@ export const findMatchRange = (text: string, query: SearchQuery, fuzzy = false):
     }
     return best ? range(best.index, length) : null;
 };
+
+const EXCERPT_LENGTH = 190;
+// A text only a little longer than an excerpt is shown whole
+const EXCERPT_SLACK = 40;
+
+/** A long text cut at word boundaries around the match, with the match's place in the cut text */
+export const excerptAround = (text: string, { start, end }: { start: number; end: number }) => {
+    if (text.length <= EXCERPT_LENGTH + EXCERPT_SLACK) return { text, start, end };
+    const to = Math.min(text.length, Math.max(end, start - EXCERPT_LENGTH / 2 + EXCERPT_LENGTH, EXCERPT_LENGTH));
+    const from = Math.min(start, Math.max(0, to - EXCERPT_LENGTH));
+    // No space on the way to the match: the cut stays at the match itself
+    const spaceAfterFrom = from === 0 ? -1 : text.indexOf(' ', from);
+    const cutStart = from === 0 ? 0 : spaceAfterFrom >= 0 && spaceAfterFrom < start ? spaceAfterFrom + 1 : from;
+    const spaceBeforeTo = text.lastIndexOf(' ', to);
+    const cutEnd = to === text.length ? to : spaceBeforeTo >= end ? spaceBeforeTo : to;
+    const lead = cutStart > 0 ? '…' : '';
+    const shift = lead.length - cutStart;
+    return {
+        text: `${lead}${text.slice(cutStart, cutEnd)}${cutEnd < text.length ? '…' : ''}`,
+        start: start + shift,
+        end: end + shift,
+    };
+};

@@ -9,12 +9,14 @@ interface SearchInputProps {
     onChangeText: (text: string) => void;
     placeholder: string;
     icon?: boolean;
+    iconColor?: string;
     onClear?: () => void;
     loading?: boolean;
     autoFocus?: boolean;
     returnKeyType?: TextInputProps['returnKeyType'];
     autoCorrect?: boolean;
     autoCapitalize?: TextInputProps['autoCapitalize'];
+    onSubmit?: () => void;
     onFocus?: () => void;
     onBlur?: () => void;
     placeholderColor?: string;
@@ -27,12 +29,14 @@ export const SearchInput: React.FC<SearchInputProps> = ({
     onChangeText,
     placeholder,
     icon = false,
+    iconColor,
     onClear,
     loading = false,
     autoFocus,
     returnKeyType,
     autoCorrect,
     autoCapitalize,
+    onSubmit,
     onFocus,
     onBlur,
     placeholderColor,
@@ -44,7 +48,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
 
     return (
         <View style={[styles.container, style]}>
-            {icon && <Ionicons name="search" size={20} color={theme.textSecondary} />}
+            {icon && <Ionicons name="search" size={20} color={iconColor ?? theme.textSecondary} />}
             <TextInput
                 style={[styles.input, inputStyle]}
                 placeholder={placeholder}
@@ -55,6 +59,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
                 returnKeyType={returnKeyType}
                 autoCorrect={autoCorrect}
                 autoCapitalize={autoCapitalize}
+                onSubmitEditing={onSubmit}
                 onFocus={onFocus}
                 onBlur={onBlur}
             />

@@ -1,4 +1,5 @@
-import { findMatchRange, prepareQuery } from '@/utils/verseSearch';
+import { getMatchedWords } from '@/utils/arabicText';
+import { excerptAround, findMatchRange, prepareQuery } from '@/utils/verseSearch';
 
 const find = (text: string, query: string, fuzzy = false) => {
     const q = prepareQuery(query);
@@ -59,4 +60,47 @@ describe('verse search', () => {
         expect(prepareQuery('  ')).toBeNull();
         expect(prepareQuery('...')).toBeNull();
     });
+});
+
+describe('excerpt around a match', () => {
+    const cut = (text: string, word: string) => {
+        const start = text.indexOf(word);
+        const excerpt = excerptAround(text, { start, end: start + word.length });
+        return { ...excerpt, match: excerpt.text.slice(excerpt.start, excerpt.end) };
+    };
+    const filler = 'birkaç kelime daha '.repeat(30);
+
+    it('leaves a short text as it is', () => {
+        expect(cut('Sabredenleri müjdele!', 'Sabr')).toMatchObject({ text: 'Sabredenleri müjdele!', match: 'Sabr' });
+    });
+
+    it('keeps the match wherever it is and marks what is left out', () => {
+        const atStart = cut(`sabır ${filler}`, 'sabır');
+        const inMiddle = cut(`${filler}sabır ${filler}`, 'sabır');
+        const atEnd = cut(`${filler}sabır`, 'sabır');
+        for (const excerpt of [atStart, inMiddle, atEnd]) {
+            expect(excerpt.match).toBe('sabır');
+            expect(excerpt.text.length).toBeLessThan(200);
+        }
+        expect(atStart.text).toMatch(/^sabır.*…$/);
+        expect(inMiddle.text).toMatch(/^….*…$/);
+        expect(atEnd.text).toMatch(/^….*sabır$/);
+    });
+
+    it('keeps the match in a text without spaces, and a match longer than the excerpt', () => {
+        expect(cut(`${'a'.repeat(300)}sabır${'b'.repeat(300)}`, 'sabır').match).toBe('sabır');
+        expect(cut(`${filler}${'x'.repeat(250)} ${filler}`, 'x'.repeat(250)).match).toBe('x'.repeat(250));
+    });
+});
+
+it('marks the found words of a verse without dropping any letter', () => {
+    const verse = {
+        arabicText: 'وَاسْتَعٖينُوابِالصَّبْرِوَالصَّلٰوةِۜوَاِنَّهَالَكَبٖيرَةٌاِلَّاعَلَىالْخَاشِعٖينَۙ',
+        // عَلَى is missing from the word list, as in the source data
+        wordTranslations: ['وَاسْتَعٖينُوا', 'بِالصَّبْرِ', 'وَالصَّلٰوةِۜ', 'وَاِنَّهَا', 'لَكَبٖيرَةٌ', 'اِلَّا', 'الْخَاشِعٖينَۙ']
+            .map(arabic => ({ arabic, translation: '' })),
+    };
+    const words = getMatchedWords(verse, find(verse.arabicText, 'صبر')!);
+    expect(words.map(word => word.text).join('')).toBe(verse.arabicText);
+    expect(words.filter(word => word.matched).map(word => word.text)).toEqual(['بِالصَّبْرِ']);
 });

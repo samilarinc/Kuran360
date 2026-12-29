@@ -32,6 +32,23 @@ export const getWordSegments = (verse: Pick<Verse, 'arabicText' | 'wordTranslati
     return segments;
 };
 
+/**
+ * The verse in spaced words, those the range of `arabicText` touches marked. The range comes from a search in the
+ * unspaced source text, so each word is found there again.
+ */
+export const getMatchedWords = (
+    verse: Pick<Verse, 'arabicText' | 'wordTranslations'>,
+    range: { start: number; end: number },
+): { text: string; matched: boolean }[] => {
+    let pos = 0;
+    return getSpacedArabicText(verse).split(/\s+/).filter(Boolean).map(text => {
+        const start = verse.arabicText.indexOf(text, pos);
+        if (start < 0) return { text, matched: false };
+        pos = start + text.length;
+        return { text, matched: start < range.end && pos > range.start };
+    });
+};
+
 /** Root letters spaced out for display (كتب → ك ت ب). */
 export const formatRoot = (root: string): string => Array.from(root).join(' ');
 

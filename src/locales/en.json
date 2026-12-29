@@ -1591,9 +1591,8 @@
       "title": "Search History",
       "clear": "Clear"
     },
-    "filtersToggle": "Search Filters",
     "scope": {
-      "title": "Search Scope:",
+      "title": "Search Scope",
       "everywhere": "Everywhere",
       "favorite": "Favorite Translation",
       "selected": "Selected Translation",
@@ -1601,21 +1600,19 @@
       "arabic": "Arabic",
       "transliteration": "Transliteration"
     },
-    "translationSelector": {
-      "title": "Translation Selection:",
-      "selected": "Selected Translation {{translation}}"
-    },
     "surahFilter": {
-      "title": "Surah Filter:",
-      "all": "All Surahs",
-      "selectedSurah": "Selected Surah"
+      "title": "Surah Filter",
+      "all": "All Surahs"
     },
     "matchType": {
-      "type": "Search Type:",
+      "title": "Search Type",
       "exact": "Exact Match",
       "fuzzy": "Fuzzy Search"
     },
     "resultsCount": "{{count}} results found",
+    "surahResults_one": "{{surahName}}, {{count}} result",
+    "surahResults_other": "{{surahName}}, {{count}} results",
+    "searchAllTranslations": "Search All Translations",
     "resultsMinChars": "Enter at least 2 characters to search",
     "showMore": "Show {{count}} more results",
     "resultVerse": "{{surahName}} - Verse {{verseNumber}}",
@@ -2581,7 +2578,7 @@
       {
         "date": "December 29, 2026",
         "bullets": [
-          "The dhikr counter is now a string of prayer beads: tap, or pull the beads to count; Verse Shazam has a new look with a golden medallion",
+          "The dhikr counter is now a string of prayer beads: tap, or pull the beads to count; Verse Shazam has a golden medallion, and search has golden threads showing the surahs a word is in",
           "Seerah, Hadiths, videos and Ablution Fountains are on the main menu; read, listen to and share the Friday sermon inside the app",
           "The desktop app notifies you of prayer times, updates itself and installs on Linux with one command; every version is under Desktop Version in About",
           "Tafsir now keeps the verse and its translation beside the commentary and switches sources with one tap; Duas in the Quran is simpler, by topic and person",

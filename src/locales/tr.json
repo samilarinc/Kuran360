@@ -1587,9 +1587,8 @@
       "title": "Arama Geçmişi",
       "clear": "Temizle"
     },
-    "filtersToggle": "Arama Filtreleri",
     "scope": {
-      "title": "Arama Kapsamı:",
+      "title": "Arama Kapsamı",
       "everywhere": "Her Yerde",
       "favorite": "Favori Meal",
       "selected": "Seçili Meal",
@@ -1597,21 +1596,18 @@
       "arabic": "Arapça",
       "transliteration": "Okunuş"
     },
-    "translationSelector": {
-      "title": "Meal Seçimi:",
-      "selected": "Seçili Meal {{translation}}"
-    },
     "surahFilter": {
-      "title": "Sure Filtresi:",
-      "all": "Tüm Sureler",
-      "selectedSurah": "Seçili Sure"
+      "title": "Sure Filtresi",
+      "all": "Tüm Sureler"
     },
     "matchType": {
-      "type": "Arama Tipi:",
+      "title": "Arama Tipi",
       "exact": "Kesin Eşleşme",
       "fuzzy": "Benzer Arama"
     },
     "resultsCount": "{{count}} sonuç bulundu",
+    "surahResults_other": "{{surahName}}, {{count}} sonuç",
+    "searchAllTranslations": "Bütün Meallerde Ara",
     "resultsMinChars": "Aramak için en az 2 karakter girin",
     "showMore": "{{count}} sonuç daha göster",
     "resultVerse": "{{surahName}} - Ayet {{verseNumber}}",
@@ -2577,7 +2573,7 @@
       {
         "date": "29 Aralık 2026",
         "bullets": [
-          "Zikirmatik artık bir tespih: dokunarak ya da taneleri çekerek sayabilirsin; Ayet Shazam da altın bir şemseyle yenilendi",
+          "Zikirmatik artık bir tespih: dokunarak ya da taneleri çekerek sayabilirsin; Ayet Shazam altın bir şemseyle, arama da kelimenin geçtiği sureleri gösteren altın tellerle yenilendi",
           "Siyer, Hadisler, Video Defteri ve Şadırvan Bul ana menüde; Cuma Hutbesi'ni uygulamanın içinde oku, dinle, paylaş",
           "Masaüstü uygulaması namaz vaktini bildiriyor, kendini güncelliyor, Linux'a tek komutla kuruluyor; tüm sürümleri Hakkında'daki Masaüstü Sürümü tuşunda",
           "Tefsirde ayet ve meali artık hep yanında, kaynak tek dokunuşla değişiyor; Kur'an'daki Dualar da konu ve kişiye göre sadeleşti",

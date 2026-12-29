@@ -152,7 +152,7 @@ test('download the verses, then read and search them', async ({ page }) => {
     await page.goto('/search');
     await page.getByPlaceholder('Aranacak kelime veya cümle...').fill('samed');
     // Search reads all 114 surahs from IndexedDB, which can take a while on a busy machine
-    await expect(page.getByText('İhlas - Ayet 2')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByLabel(/^İhlas - Ayet 2\./)).toBeVisible({ timeout: 60_000 });
 
     // The screens that listen offer to download the speech model, also where the browser refuses storage for it
     const listenScreens = async () => {

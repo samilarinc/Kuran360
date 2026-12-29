@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useIsRestoredScreen, useScreenScroll, useScreenState } from '@/hooks/useScreenState';
-import { Alert, StyleSheet } from 'react-native';
+import { Alert, Platform, StyleSheet, Text, TextStyle, TouchableOpacity } from 'react-native';
+import { ChevronRight } from 'lucide-react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -10,15 +11,18 @@ import { useTheme, Theme, useThemedStyles } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
 import { DownloadRequired } from '@/components/DownloadRequired';
 import { SearchInput } from '@/components/SearchInput';
-import { SearchFiltersPanel } from '@/components/SearchFiltersPanel';
-import { SearchScope } from '@/components/SearchScopeSelector';
-import { SearchHistoryBar } from '@/components/SearchHistoryBar';
-import { SearchResultsList } from '@/components/SearchResultsList';
+import { SearchFilters, SearchScope } from '@/components/SearchFilters';
+import { SearchHistoryList } from '@/components/SearchHistoryList';
+import { SurahEdge } from '@/components/SurahEdge';
+import { VerseHits } from '@/components/VerseHits';
 import { SearchResult } from '@/components/SearchResultItem';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { quranData, loadSurah } from '@/data/quranData';
+import { HAS_SPEECH } from '@/data/menuTools';
+import { TRANSLATION_FONT_FAMILY } from '@/constants/fonts';
+import { isCapturingNavigation, screenLinkProps } from '@/navigation/webLinks';
 import { useDownloadData } from '@/hooks/useDownloadData';
-import { SPACING } from '@/theme';
+import { SPACING, TOUCH } from '@/theme';
 import { findMatchRange, prepareQuery } from '@/utils/verseSearch';
 
 interface SearchScreenProps {
@@ -26,7 +30,12 @@ interface SearchScreenProps {
     isDataAvailable: boolean;
 }
 
-type SurahFilter = 'all' | number;
+const SURAH_COUNT = 114;
+const MIN_QUERY = 2;
+// Near spellings are looked for from this many letters on (utils/verseSearch.ts)
+const MIN_FUZZY_QUERY = 4;
+// How often the results found so far are drawn while the search goes on
+const PROGRESS_MS = 120;
 
 export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAvailable }) => {
     const { settings, availableTranslations } = useSettings();
@@ -38,18 +47,14 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
     const [searchQuery, setSearchQuery] = useScreenState('searchQuery', '');
     const [searchScope, setSearchScope] = useScreenState<SearchScope>('searchScope', 'everywhere');
     const [selectedTranslation, setSelectedTranslation] = useScreenState('selectedTranslation', settings.favoriteTranslation);
-    const [surahFilter, setSurahFilter] = useScreenState<SurahFilter>('surahFilter', 'all');
     const [selectedSurah, setSelectedSurah] = useScreenState<number | null>('selectedSurah', null);
-    const [showSpecificSurah, setShowSpecificSurah] = useScreenState('showSpecificSurah', false);
-    const [showTranslationDropdown, setShowTranslationDropdown] = useState(false);
     const [searchResults, setSearchResults] = useScreenState<SearchResult[]>('searchResults', []);
-    const [isSearching, setIsSearching] = useState(false);
-    const [expandedFilters, setExpandedFilters] = useScreenState('expandedFilters', false);
+    // How many surahs the search has gone through; all of them once it is done
+    const [scanned, setScanned] = useScreenState('scanned', 0);
     const [useFuzzySearch, setUseFuzzySearch] = useScreenState('useFuzzySearch', false);
     const [searchHistory, setSearchHistory] = useState<string[]>([]);
-    const [showHistory, setShowHistory] = useState(false);
     // Back from a verse: the kept results are shown as they were, without searching again
-    const skipRestoredSearch = useRef(useIsRestoredScreen());
+    const skipRestoredSearch = useRef(useIsRestoredScreen() && scanned === SURAH_COUNT);
     const scroll = useScreenScroll();
     const {
         downloading,
@@ -80,7 +85,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
 
     // Save search to history
     const saveSearchToHistory = useCallback(async (query: string) => {
-        if (!query.trim() || query.length < 2) return;
+        if (!query.trim() || query.trim().length < MIN_QUERY) return;
 
         try {
             const newHistory = [query, ...searchHistory.filter(h => h !== query)].slice(0, 10); // Keep last 10 searches
@@ -109,45 +114,41 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
         }
         if (!isDataAvailable) {
             setSearchResults([]);
-            setIsSearching(false);
+            setScanned(0);
             return;
         }
-        if (searchQuery.trim().length < 2) {
+        if (searchQuery.trim().length < MIN_QUERY) {
             setSearchResults([]);
-            setIsSearching(false);
+            setScanned(0);
             return;
         }
 
         const query = prepareQuery(searchQuery);
         if (!query) {
             setSearchResults([]);
-            setIsSearching(false);
+            setScanned(SURAH_COUNT);
             return;
         }
         const getMatchRange = (text: string) => findMatchRange(text, query, useFuzzySearch);
 
-        setIsSearching(true);
         // Reading every surah takes a while: a search overtaken by a newer query or filter drops its results
         let cancelled = false;
         const timeoutId = setTimeout(async () => {
-
-            // Save to search history
-            await saveSearchToHistory(searchQuery);
-
-            setIsSearching(true);
+            setSearchResults([]);
+            setScanned(0);
+            let drawnAt = Date.now();
             const results: SearchResult[] = [];
 
             try {
-                const surahs = surahFilter === 'all'
-                    ? quranData.surahs
-                    : selectedSurah
-                        ? quranData.surahs.filter(s => s.number === selectedSurah)
-                        : quranData.surahs;
-
-                for (const surahData of surahs) {
+                for (const [index, surahData] of quranData.surahs.entries()) {
                     if (!surahData) continue;
                     const surah = await loadSurah(surahData.number);
                     if (cancelled) return;
+                    if (Date.now() - drawnAt >= PROGRESS_MS) {
+                        drawnAt = Date.now();
+                        setSearchResults([...results]);
+                        setScanned(index);
+                    }
                     if (!surah) continue;
                     // Hand the screen back between surahs, or typing and scrolling freeze for the whole search
                     await new Promise(resolve => setTimeout(resolve, 0));
@@ -225,12 +226,11 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
                 }
 
                 setSearchResults(results);
+                setScanned(SURAH_COUNT);
             } catch (error) {
                 if (cancelled) return;
                 console.error('Search error:', error);
                 Alert.alert(t('searchScreen.searchErrorTitle'), t('searchScreen.searchErrorMessage'));
-            } finally {
-                if (!cancelled) setIsSearching(false);
             }
         }, 400);
 
@@ -238,10 +238,27 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
             cancelled = true;
             clearTimeout(timeoutId);
         };
-        // saveSearchToHistory is intentionally excluded: its identity changes with searchHistory,
-        // and including it would re-trigger this search effect right after it saves a history entry.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [searchQuery, searchScope, selectedTranslation, surahFilter, selectedSurah, useFuzzySearch, isDataAvailable, settings.favoriteTranslation, settings.selectedTranslations, t]);
+    }, [searchQuery, searchScope, selectedTranslation, useFuzzySearch, isDataAvailable, settings.favoriteTranslation, settings.selectedTranslations, t, setSearchResults, setScanned]);
+
+    const counts = useMemo(() => {
+        const perSurah = new Array<number>(SURAH_COUNT).fill(0);
+        for (const result of searchResults) perSurah[result.surah.number - 1] += 1;
+        return perSurah;
+    }, [searchResults]);
+    const shownResults = useMemo(
+        () => (selectedSurah ? searchResults.filter(result => result.surah.number === selectedSurah) : searchResults),
+        [searchResults, selectedSurah],
+    );
+
+    const openResult = (result: SearchResult) => {
+        // A right click replays the press only to learn the address
+        if (!isCapturingNavigation()) void saveSearchToHistory(searchQuery);
+        // Verse numbers start at 1, the index at 0
+        void navHelpers.goToSurahVerse(result.surah.number, result.verse.number - 1);
+    };
+    const latestOpenResult = useRef(openResult);
+    latestOpenResult.current = openResult;
+    const handleResultPress = useCallback((result: SearchResult) => latestOpenResult.current(result), []);
 
     if (!isDataAvailable) {
         return (
@@ -267,11 +284,20 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
         );
     }
 
-    const handleResultPress = (result: SearchResult) => {
-        // Verse number'ı 0-based index'e çevir (verse.number 1-based)
-        const verseIndex = result.verse.number - 1;
-        void navHelpers.goToSurahVerse(result.surah.number, verseIndex);
-    };
+    const hasQuery = searchQuery.trim().length >= MIN_QUERY;
+    const nothingFound = hasQuery && scanned === SURAH_COUNT && shownResults.length === 0;
+    // What else to try with the same word
+    const otherSearches = !nothingFound ? [] : [
+        ...(selectedSurah && searchResults.length > 0
+            ? [{ title: t('searchScreen.surahFilter.all'), onPress: () => setSelectedSurah(null) }]
+            : [
+                ...(!useFuzzySearch && searchQuery.trim().length >= MIN_FUZZY_QUERY
+                    ? [{ title: t('searchScreen.matchType.fuzzy'), onPress: () => setUseFuzzySearch(true) }] : []),
+                ...(searchScope !== 'all-translations'
+                    ? [{ title: t('searchScreen.searchAllTranslations'), onPress: () => setSearchScope('all-translations') }] : []),
+            ]),
+        ...(HAS_SPEECH ? [{ title: t('searchMenu.topicTitle'), onPress: () => navigation.navigate('TopicSearch'), link: true }] : []),
+    ];
 
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
@@ -285,97 +311,117 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
 
             <ScrollView
                 {...scroll}
-                style={common.contentLarge}
-                contentContainerStyle={common.listContent}
+                style={common.flex1}
+                contentContainerStyle={styles.content}
                 keyboardShouldPersistTaps="handled"
                 nestedScrollEnabled
                 showsVerticalScrollIndicator={false}
             >
                 <SearchInput
+                    icon
+                    iconColor={theme.accent}
                     style={styles.searchContainer}
-                    inputStyle={styles.searchInput}
+                    inputStyle={[styles.searchInput, noOutline]}
                     value={searchQuery}
                     onChangeText={setSearchQuery}
+                    onClear={() => setSearchQuery('')}
+                    onSubmit={() => { void saveSearchToHistory(searchQuery); }}
                     placeholder={t('searchScreen.placeholder')}
-                    placeholderColor={theme.secondary}
                     returnKeyType="search"
                     autoFocus={true}
-                    loading={isSearching}
-                    onFocus={() => setShowHistory(true)}
-                    onBlur={() => setTimeout(() => setShowHistory(false), 200)}
                 />
 
-                <SearchHistoryBar
-                    visible={showHistory}
-                    history={searchHistory}
-                    onSelect={(query) => {
-                        setSearchQuery(query);
-                        setShowHistory(false);
-                    }}
-                    onClear={clearSearchHistory}
-                />
+                {hasQuery ? (
+                    <SurahEdge counts={counts} scanned={scanned} selectedSurah={selectedSurah} onSelect={setSelectedSurah} />
+                ) : (
+                    <Text style={[common.smallText, styles.minChars]}>{t('searchScreen.resultsMinChars')}</Text>
+                )}
 
-                <SearchFiltersPanel
-                    expanded={expandedFilters}
-                    onToggleExpanded={() => setExpandedFilters(!expandedFilters)}
-                    searchScope={searchScope}
+                <SearchFilters
+                    scope={searchScope}
                     onChangeScope={setSearchScope}
-                    selectedTranslation={selectedTranslation}
-                    availableTranslations={availableTranslations}
-                    showTranslationDropdown={showTranslationDropdown}
-                    onToggleTranslationDropdown={() => setShowTranslationDropdown(!showTranslationDropdown)}
-                    onSelectTranslation={(translation) => {
-                        setSelectedTranslation(translation);
-                        setShowTranslationDropdown(false);
-                    }}
+                    translation={selectedTranslation}
+                    translations={availableTranslations}
+                    onChangeTranslation={setSelectedTranslation}
                     surahs={quranData.surahs}
-                    surahFilter={surahFilter}
+                    counts={counts}
                     selectedSurah={selectedSurah}
-                    showSpecificSurah={showSpecificSurah}
-                    onSelectAllSurahs={() => {
-                        setSurahFilter('all');
-                        setShowSpecificSurah(false);
-                        setSelectedSurah(null);
-                    }}
-                    onToggleSpecificSurah={() => {
-                        if (selectedSurah) setSurahFilter(selectedSurah);
-                        setShowSpecificSurah(!showSpecificSurah);
-                    }}
-                    onSelectSurah={(surahNumber) => {
-                        setSelectedSurah(surahNumber);
-                        setSurahFilter(surahNumber);
-                        setShowSpecificSurah(false);
-                    }}
-                    useFuzzySearch={useFuzzySearch}
-                    onChangeFuzzySearch={setUseFuzzySearch}
+                    onChangeSurah={setSelectedSurah}
+                    fuzzy={useFuzzySearch}
+                    onChangeFuzzy={setUseFuzzySearch}
                 />
 
-                <SearchResultsList
-                    query={searchQuery}
-                    results={searchResults}
-                    verseNumberStyle={settings.verseNumberStyle}
-                    onResultPress={handleResultPress}
-                />
+                {!hasQuery && (
+                    <SearchHistoryList
+                        history={searchHistory}
+                        onSelect={query => {
+                            setSearchQuery(query);
+                            void saveSearchToHistory(query);
+                        }}
+                        onClear={clearSearchHistory}
+                    />
+                )}
+
+                {otherSearches.map(({ title, onPress, link }) => (
+                    <TouchableOpacity
+                        key={title}
+                        style={styles.otherSearch}
+                        onPress={onPress}
+                        activeOpacity={0.6}
+                        accessibilityRole={link ? 'link' : 'button'}
+                        {...(link && screenLinkProps)}
+                    >
+                        <Text style={[common.text, common.flex1]}>{title}</Text>
+                        <ChevronRight size={16} color={theme.accent} />
+                    </TouchableOpacity>
+                ))}
+
+                {hasQuery && (
+                    <VerseHits
+                        results={shownResults}
+                        counts={counts}
+                        searchKey={JSON.stringify([searchQuery, searchScope, selectedTranslation, useFuzzySearch, selectedSurah])}
+                        verseNumberStyle={settings.verseNumberStyle}
+                        onPress={handleResultPress}
+                    />
+                )}
             </ScrollView>
         </SafeAreaView>
     );
 };
 
-const createStyles = (theme: Theme) => {
-    return StyleSheet.create({
+// The gilded rule under the word stands in for the browser's focus ring
+const noOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : undefined;
+
+const createStyles = (theme: Theme) => StyleSheet.create({
+    // The same column as the hadith pages, so wide screens don't stretch the lines
+    content: {
+        width: '100%',
+        maxWidth: 720,
+        alignSelf: 'center',
+        paddingHorizontal: SPACING.md,
+        paddingTop: SPACING.sm,
+        paddingBottom: SPACING.xl * 3,
+    },
     searchContainer: {
         backgroundColor: 'transparent',
         borderWidth: 0,
+        borderBottomWidth: 2,
+        borderColor: theme.accent,
+        borderRadius: 0,
         paddingHorizontal: 0,
-        marginBottom: SPACING.lg,
     },
     searchInput: {
-        height: 50,
-        backgroundColor: theme.cardBackground,
-        borderRadius: 25,
-        paddingHorizontal: SPACING.lg,
-        borderWidth: 2,
-        borderColor: theme.border,
+        height: 56,
+        fontFamily: TRANSLATION_FONT_FAMILY,
+        fontSize: 20,
     },
-    });
-};
+    minChars: { marginTop: SPACING.sm },
+    otherSearch: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        minHeight: TOUCH.min,
+        borderBottomWidth: 1,
+        borderBottomColor: theme.border,
+    },
+});
