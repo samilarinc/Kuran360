@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, Modal, Platform, Alert, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Platform, Alert, StyleSheet } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BookOpen, Ruler, ListOrdered, Minus, Plus } from 'lucide-react-native';
@@ -20,6 +20,7 @@ import { buildVerseRangeShareData, getMaxRangeEnd, getVerseLabel } from '@/utils
 import { getFontOption, getArabicFontFamily } from '@/constants/fonts';
 import { ArabicText } from '../ArabicText';
 import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
+import { SlidingModal } from '@/components/SlidingModal';
 
 interface ShareModalProps {
   isVisible: boolean;
@@ -130,13 +131,11 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   const platforms = ShareService.getAvailablePlatforms();
 
   return (
-    <Modal
+    <SlidingModal
       visible={isVisible}
-      transparent={true}
-      animationType="slide"
       onRequestClose={onClose}
     >
-      <View style={common.modalOverlayBottom}>
+      <View style={common.sheetOverlay}>
         <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.container}>
           <View style={styles.modal}>
             {/* Header */}
@@ -275,7 +274,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           </ViewShot>
         </View>
       )}
-    </Modal>
+    </SlidingModal>
   );
 };
 

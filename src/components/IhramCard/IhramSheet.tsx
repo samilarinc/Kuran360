@@ -1,11 +1,12 @@
 import React, { ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { useTheme } from '@/contexts/ThemeContext';
 import { SPACING } from '@/theme';
+import { SlidingModal } from '@/components/SlidingModal';
 
 interface IhramSheetProps {
     title: string;
@@ -22,7 +23,7 @@ export const IhramSheet: React.FC<IhramSheetProps> = ({ title, visible, onClose,
     const insets = useSafeAreaInsets();
 
     return (
-        <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+        <SlidingModal visible={visible} onRequestClose={onClose}>
             <View style={common.sheetOverlay}>
                 <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('common.close')} />
                 <View style={[common.sheetContainer, { paddingBottom: SPACING.lg + insets.bottom }]}>
@@ -37,7 +38,7 @@ export const IhramSheet: React.FC<IhramSheetProps> = ({ title, visible, onClose,
                     {footer && <View style={[styles.footer, { borderTopColor: theme.border }]}>{footer}</View>}
                 </View>
             </View>
-        </Modal>
+        </SlidingModal>
     );
 };
 

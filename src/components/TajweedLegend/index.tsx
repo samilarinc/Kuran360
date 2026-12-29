@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import { FONT_SIZES, SPACING, Theme } from '@/theme';
 
 const EXAMPLE_FONT_SIZE = FONT_SIZES.arabic + 2;
 import { SHOWN_TAJWEED_GROUPS, TajweedGroup } from '@/utils/tajweed';
+import { SlidingModal } from '@/components/SlidingModal';
 
 // An example word per group in the app's spelling, split into [before, colored part, after]
 const EXAMPLES: Record<TajweedGroup, [string, string, string]> = {
@@ -56,7 +57,7 @@ const TajweedLegendSheet: React.FC<{ visible: boolean; onClose: () => void }> = 
     const insets = useSafeAreaInsets();
 
     return (
-        <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+        <SlidingModal visible={visible} onRequestClose={onClose}>
             <View style={common.sheetOverlay}>
                 <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('tajweed.close')} />
                 <View style={[common.sheetContainer, { paddingBottom: SPACING.lg + insets.bottom }]}>
@@ -89,7 +90,7 @@ const TajweedLegendSheet: React.FC<{ visible: boolean; onClose: () => void }> = 
                     </ScrollView>
                 </View>
             </View>
-        </Modal>
+        </SlidingModal>
     );
 };
 

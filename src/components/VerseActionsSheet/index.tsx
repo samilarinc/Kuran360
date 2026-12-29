@@ -1,10 +1,11 @@
 import React from 'react';
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { SPACING, Theme } from '@/theme';
+import { SlidingModal } from '@/components/SlidingModal';
 
 export interface VerseAction {
     key: string;
@@ -33,7 +34,7 @@ export const VerseActionsSheet: React.FC<VerseActionsSheetProps> = ({ visible, t
     const insets = useSafeAreaInsets();
 
     return (
-        <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+        <SlidingModal visible={visible} onRequestClose={onClose}>
             <View style={common.sheetOverlay}>
                 <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('verseActions.close')} />
                 <View style={[common.sheetContainer, { paddingBottom: SPACING.md + insets.bottom }]}>
@@ -63,7 +64,7 @@ export const VerseActionsSheet: React.FC<VerseActionsSheetProps> = ({ visible, t
                     ))}
                 </View>
             </View>
-        </Modal>
+        </SlidingModal>
     );
 };
 

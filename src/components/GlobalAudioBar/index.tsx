@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, Modal, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SPACING } from '@/theme';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +14,7 @@ import { isSingleListen } from '@/utils/repeatSequence';
 import { PlaybackRateSegments } from '../PlaybackRateSegments';
 import { formatRepeatStatus } from '../RepeatSheet/format';
 import { createStyles } from './index.styles';
+import { SlidingModal } from '@/components/SlidingModal';
 
 const HINT_DURATION_MS = 2000;
 const ICON_SIZE = 18;
@@ -208,7 +209,7 @@ export const GlobalAudioBar: React.FC = () => {
                     </TouchableOpacity>
                 </View>
 
-                <Modal visible={rateSheetVisible} animationType="slide" transparent onRequestClose={() => setRateSheetVisible(false)}>
+                <SlidingModal visible={rateSheetVisible} onRequestClose={() => setRateSheetVisible(false)}>
                     <View style={common.sheetOverlay}>
                         <Pressable style={StyleSheet.absoluteFill} onPress={() => setRateSheetVisible(false)} accessibilityLabel={t('audioBar.close')} />
                         <View style={[common.sheetContainer, { paddingBottom: SPACING.lg + insets.bottom }]}>
@@ -224,7 +225,7 @@ export const GlobalAudioBar: React.FC = () => {
                             </View>
                         </View>
                     </View>
-                </Modal>
+                </SlidingModal>
             </View>
         </View>
     );

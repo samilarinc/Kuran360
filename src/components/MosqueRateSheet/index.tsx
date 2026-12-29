@@ -1,6 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import {
-    View, Text, TextInput, TouchableOpacity, Modal, Pressable, ScrollView, KeyboardAvoidingView, Platform, StyleSheet, useWindowDimensions,
+    View,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    Pressable,
+    ScrollView,
+    KeyboardAvoidingView,
+    Platform,
+    StyleSheet,
+    useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +20,7 @@ import {
     EMPTY_MOSQUE_RATING, isRatingComplete, MAX_COMMENT_LENGTH, MOSQUE_FEATURES, MOSQUE_STAR_CRITERIA, MosqueFeature, MosqueRating,
 } from '@/services/mosqueReviews';
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { SlidingModal } from '@/components/SlidingModal';
 
 const TOUCH_MIN = 44;
 
@@ -69,7 +79,7 @@ export const MosqueRateSheet: React.FC<MosqueRateSheetProps> = ({ visible, initi
     );
 
     return (
-        <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+        <SlidingModal visible={visible} onRequestClose={onClose}>
             <KeyboardAvoidingView style={common.sheetOverlay} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
                 <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('audioBar.close')} />
                 <View style={[common.sheetContainer, { paddingBottom: SPACING.sm + insets.bottom }]}>
@@ -117,7 +127,7 @@ export const MosqueRateSheet: React.FC<MosqueRateSheetProps> = ({ visible, initi
                     </ScrollView>
                 </View>
             </KeyboardAvoidingView>
-        </Modal>
+        </SlidingModal>
     );
 };
 

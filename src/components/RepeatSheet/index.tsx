@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +17,7 @@ import { AppButton } from '../AppButton';
 import { Stepper } from './Stepper';
 import { formatRepeatSummary } from './format';
 import { createStyles } from './index.styles';
+import { SlidingModal } from '@/components/SlidingModal';
 
 // "+5 ayet" chip
 const RANGE_STEP = 5;
@@ -49,7 +50,7 @@ export const RepeatSheet: React.FC<RepeatSheetProps> = ({ target, onClose }) => 
     const shown = lastTarget.current;
 
     return (
-        <Modal visible={!!target} animationType="slide" transparent onRequestClose={onClose}>
+        <SlidingModal visible={!!target} onRequestClose={onClose}>
             <View style={common.sheetOverlay}>
                 <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('audioBar.close')} />
                 <View style={[common.sheetContainer, { paddingBottom: SPACING.sm + insets.bottom }]}>
@@ -63,7 +64,7 @@ export const RepeatSheet: React.FC<RepeatSheetProps> = ({ target, onClose }) => 
                     {shown && <RepeatForm key={shown.id} target={shown} onDone={onClose} />}
                 </View>
             </View>
-        </Modal>
+        </SlidingModal>
     );
 };
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, Text, TouchableOpacity, Pressable, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/AppButton';
@@ -7,6 +7,7 @@ import { StarRating } from '@/components/StarRating';
 import { useTheme } from '@/contexts/ThemeContext';
 import { FEATURES, Feature, SadirvanRating, STAR_CRITERIA } from '@/services/sadirvan';
 import { SPACING } from '@/theme';
+import { SlidingModal } from '@/components/SlidingModal';
 
 interface SadirvanRateSheetProps {
     visible: boolean;
@@ -76,7 +77,7 @@ export const SadirvanRateSheet: React.FC<SadirvanRateSheetProps> = ({ visible, i
     );
 
     return (
-        <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+        <SlidingModal visible={visible} onRequestClose={onClose}>
             <View style={common.sheetOverlay}>
                 <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('audioBar.close')} />
                 <View style={[common.sheetContainer, { paddingBottom: SPACING.sm + insets.bottom }]}>
@@ -99,7 +100,7 @@ export const SadirvanRateSheet: React.FC<SadirvanRateSheetProps> = ({ visible, i
                     </ScrollView>
                 </View>
             </View>
-        </Modal>
+        </SlidingModal>
     );
 };
 

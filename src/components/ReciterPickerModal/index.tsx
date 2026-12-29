@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text, Modal, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,7 @@ import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { useDownloads } from '@/services/downloads';
 import { audioDownloadKey, getDownloadedFiles, loadOfflineAudio, useAudioQueue, useOfflineAudioVersion } from '@/services/offlineAudio';
 import { isDownloadableReciter, unitFileIds } from '@/utils/offlineAudioUnits';
+import { SlidingModal } from '@/components/SlidingModal';
 
 const MARK_SIZE = 20;
 
@@ -68,7 +69,7 @@ export const ReciterPickerModal: React.FC<ReciterPickerModalProps> = ({ visible,
     };
 
     return (
-        <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+        <SlidingModal visible={visible} onRequestClose={onClose}>
             <View style={common.pickerOverlay}>
                 <SafeAreaView edges={['bottom', 'left', 'right']} style={common.modalContainerCentered}>
                     <View style={common.pickerHeader}>
@@ -128,7 +129,7 @@ export const ReciterPickerModal: React.FC<ReciterPickerModalProps> = ({ visible,
                     </ScrollView>
                 </SafeAreaView>
             </View>
-        </Modal>
+        </SlidingModal>
     );
 };
 

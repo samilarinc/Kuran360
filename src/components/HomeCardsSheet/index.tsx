@@ -1,10 +1,11 @@
 import React from 'react';
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { HomeCardSwitches } from '@/components/HomeCardSwitches';
 import { useTheme } from '@/contexts/ThemeContext';
 import { SPACING } from '@/theme';
+import { SlidingModal } from '@/components/SlidingModal';
 
 interface HomeCardsSheetProps {
     visible: boolean;
@@ -18,7 +19,7 @@ export const HomeCardsSheet: React.FC<HomeCardsSheetProps> = ({ visible, onClose
     const insets = useSafeAreaInsets();
 
     return (
-        <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+        <SlidingModal visible={visible} onRequestClose={onClose}>
             <View style={common.sheetOverlay}>
                 <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('shortcuts.close')} />
                 <View style={[common.sheetContainer, { paddingBottom: SPACING.lg + insets.bottom }]}>
@@ -34,7 +35,7 @@ export const HomeCardsSheet: React.FC<HomeCardsSheetProps> = ({ visible, onClose
                     </View>
                 </View>
             </View>
-        </Modal>
+        </SlidingModal>
     );
 };
 

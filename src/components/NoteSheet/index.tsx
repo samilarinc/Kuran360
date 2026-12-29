@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppButton } from '@/components/AppButton';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
 import { NOTE_MAX_LENGTH, cleanNote } from '@/utils/bookmarks';
+import { SlidingModal } from '@/components/SlidingModal';
 
 interface NoteSheetProps {
     visible: boolean;
@@ -42,7 +43,7 @@ export const NoteSheet: React.FC<NoteSheetProps> = ({ visible, title, initialNot
     const left = NOTE_MAX_LENGTH - text.length;
 
     return (
-        <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+        <SlidingModal visible={visible} onRequestClose={onClose}>
             <KeyboardAvoidingView style={common.sheetOverlay} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
                 <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('noteSheet.cancel')} />
                 <View style={[common.sheetContainer, { paddingBottom: SPACING.lg + insets.bottom }]}>
@@ -80,7 +81,7 @@ export const NoteSheet: React.FC<NoteSheetProps> = ({ visible, title, initialNot
                     </View>
                 </View>
             </KeyboardAvoidingView>
-        </Modal>
+        </SlidingModal>
     );
 };
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +14,7 @@ import { useTestingTools } from '@/hooks/useTestingTools';
 import { MAX_SHORTCUTS } from '@/services/menuShortcuts';
 import { useMyVerses } from '@/services/myVerses';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
+import { SlidingModal } from '@/components/SlidingModal';
 
 interface ShortcutsSheetProps {
     visible: boolean;
@@ -95,7 +96,7 @@ export const ShortcutsSheet: React.FC<ShortcutsSheetProps> = ({ visible, onClose
     };
 
     return (
-        <Modal visible={visible} animationType="slide" transparent onRequestClose={close}>
+        <SlidingModal visible={visible} onRequestClose={close}>
             <View style={common.sheetOverlay}>
                 <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel={t('shortcuts.close')} />
                 <View style={[common.sheetContainer, { paddingBottom: SPACING.lg + insets.bottom }]}>
@@ -148,7 +149,7 @@ export const ShortcutsSheet: React.FC<ShortcutsSheetProps> = ({ visible, onClose
                     </ScrollView>
                 </View>
             </View>
-        </Modal>
+        </SlidingModal>
     );
 };
 

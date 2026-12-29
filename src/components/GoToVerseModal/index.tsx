@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, Text, Modal, TouchableOpacity, TextInput, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, StyleSheet } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Verse as VerseType } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles, Theme, CommonStyles } from '@/contexts/ThemeContext';
 import { FONT_SIZES, SPACING, RADIUS } from '@/theme';
+import { SlidingModal } from '@/components/SlidingModal';
 
 interface GoToVerseModalProps {
     visible: boolean;
@@ -60,10 +61,8 @@ export const GoToVerseModal: React.FC<GoToVerseModalProps> = ({
     };
 
     return (
-        <Modal
+        <SlidingModal
             visible={visible}
-            animationType="slide"
-            transparent={true}
             onRequestClose={onClose}
         >
             <View style={common.pickerOverlay}>
@@ -160,7 +159,7 @@ export const GoToVerseModal: React.FC<GoToVerseModalProps> = ({
                     </View>
                 </SafeAreaView>
             </View>
-        </Modal>
+        </SlidingModal>
     );
 };
 

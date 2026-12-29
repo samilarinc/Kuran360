@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, ChevronRight } from 'lucide-react-native';
@@ -12,6 +12,7 @@ import { getSurahsList } from '@/data/quranData';
 import { addMyVerses, renameMyVerses } from '@/services/myVerses';
 import { MY_VERSES_NAME_MAX, MyVersesEntry } from '@/services/myVersesMerge';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
+import { SlidingModal } from '@/components/SlidingModal';
 
 interface MyVersesSheetProps {
     visible: boolean;
@@ -58,7 +59,7 @@ export const MyVersesSheet: React.FC<MyVersesSheetProps> = ({ visible, entry, st
     };
 
     return (
-        <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+        <SlidingModal visible={visible} onRequestClose={onClose}>
             <KeyboardAvoidingView style={common.sheetOverlay} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
                 <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('verseActions.close')} />
                 <View style={[common.sheetContainer, { paddingBottom: SPACING.lg + insets.bottom }]}>
@@ -122,7 +123,7 @@ export const MyVersesSheet: React.FC<MyVersesSheetProps> = ({ visible, entry, st
                 confirmTitle={t('myVerses.pick')}
                 confirmIcon={<Check size={16} color={theme.headerText} />}
             />
-        </Modal>
+        </SlidingModal>
     );
 };
 

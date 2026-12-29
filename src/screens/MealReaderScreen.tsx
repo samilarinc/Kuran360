@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, Pressable, StyleSheet, Platform } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -24,6 +24,7 @@ import { formatVerseNumber } from '@/utils/numerals';
 import { SPACING } from '@/theme';
 import { createStyles as createPageStyles } from './QuranPageScreen.styles';
 import { createStyles } from './MealReaderScreen.styles';
+import { SlidingModal } from '@/components/SlidingModal';
 
 const TOTAL_SURAHS = 114;
 
@@ -302,7 +303,7 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
                 onOpenSettings={() => setSettingsVisible(true)}
             />
 
-            <Modal visible={settingsVisible} animationType="slide" transparent onRequestClose={closeSettings}>
+            <SlidingModal visible={settingsVisible} onRequestClose={closeSettings}>
                 <View style={common.sheetOverlay}>
                     <Pressable style={StyleSheet.absoluteFill} onPress={closeSettings} accessibilityLabel={t('audioBar.close')} />
                     <View style={[common.sheetContainer, { paddingBottom: SPACING.sm + insets.bottom }]}>
@@ -327,7 +328,7 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
                         </View>
                     </View>
                 </View>
-            </Modal>
+            </SlidingModal>
 
             {verseMenu.element}
 

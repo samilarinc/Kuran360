@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, Text, Modal, TouchableOpacity, TextInput, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, StyleSheet } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Play } from 'lucide-react-native';
@@ -11,6 +11,7 @@ import { getSurahName } from '@/utils/surahName';
 import { useTheme, useThemedStyles, Theme, CommonStyles } from '@/contexts/ThemeContext';
 import { FONT_SIZES, RADIUS, SPACING } from '@/theme';
 import { foldForSearch } from '@/utils/searchFold';
+import { SlidingModal } from '@/components/SlidingModal';
 
 /** One verse, a run of verses, or the whole surah, read in order. */
 export type MemorizationScope = 'single' | 'range' | 'surah';
@@ -101,7 +102,7 @@ export const SurahVersePickerModal: React.FC<SurahVersePickerModalProps> = ({
     const filtered = surahs.filter(s => !query || String(s.number).startsWith(query) || foldForSearch(getSurahName(t, s)).includes(query));
 
     return (
-        <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={onClose}>
+        <SlidingModal visible={visible} onRequestClose={onClose}>
             <View style={common.pickerOverlay}>
                 <SafeAreaView edges={['bottom', 'left', 'right']} style={[common.modalContainerCentered, styles.container]}>
                     <View style={common.pickerHeader}>
@@ -188,7 +189,7 @@ export const SurahVersePickerModal: React.FC<SurahVersePickerModalProps> = ({
                     </View>
                 </SafeAreaView>
             </View>
-        </Modal>
+        </SlidingModal>
     );
 };
 

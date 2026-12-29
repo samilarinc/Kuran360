@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, Modal, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/contexts/ThemeContext';
+import { SlidingModal } from '@/components/SlidingModal';
 
 export interface TranslationPickerOption {
     id: string;
@@ -45,7 +46,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
     };
 
     return (
-        <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+        <SlidingModal visible={visible} onRequestClose={onClose}>
             <View style={common.pickerOverlay}>
                 <SafeAreaView edges={['bottom', 'left', 'right']} style={common.modalContainerCentered}>
                     <View style={common.pickerHeader}>
@@ -96,6 +97,6 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                     </ScrollView>
                 </SafeAreaView>
             </View>
-        </Modal>
+        </SlidingModal>
     );
 };

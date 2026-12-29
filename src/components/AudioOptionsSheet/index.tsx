@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Captions, ChevronRight, LocateFixed, Repeat, Square, X } from 'lucide-react-native';
@@ -18,6 +18,7 @@ import { isSingleListen } from '@/utils/repeatSequence';
 import { formatRepeatStatus } from '../RepeatSheet/format';
 import { SPACING } from '@/theme';
 import { createStyles } from './index.styles';
+import { SlidingModal } from '@/components/SlidingModal';
 
 interface AudioOptionsSheetProps {
     visible: boolean;
@@ -75,7 +76,7 @@ export const AudioOptionsSheet: React.FC<AudioOptionsSheetProps> = ({ visible, o
 
     return (
         <>
-            <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+            <SlidingModal visible={visible} onRequestClose={onClose}>
                 <View style={common.sheetOverlay}>
                     <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('audioBar.close')} />
                     <View style={[common.sheetContainer, { paddingBottom: SPACING.md + insets.bottom }]}>
@@ -183,7 +184,7 @@ export const AudioOptionsSheet: React.FC<AudioOptionsSheetProps> = ({ visible, o
                         </ScrollView>
                     </View>
                 </View>
-            </Modal>
+            </SlidingModal>
             <ReciterPickerModal visible={reciterPickerVisible} onClose={() => setReciterPickerVisible(false)} />
         </>
     );

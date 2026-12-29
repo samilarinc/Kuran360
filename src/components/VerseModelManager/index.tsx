@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Modal, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import { SPACING, Theme } from '@/theme';
 import { deleteModel, downloadModel, VERSE_MODELS, VerseModel, VerseModelId } from '@/services/verseModels';
 import { speechModel } from '@/services/verseFinder';
 import { DOWNLOAD_KEYS, useDownloadFinished, useDownloads } from '@/services/downloads';
+import { SlidingModal } from '@/components/SlidingModal';
 
 interface VerseModelManagerProps {
     visible: boolean;
@@ -54,7 +55,7 @@ export const VerseModelManager: React.FC<VerseModelManagerProps> = ({
     };
 
     return (
-        <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+        <SlidingModal visible={visible} onRequestClose={onClose}>
             <View style={common.pickerOverlay}>
                 <SafeAreaView edges={['bottom', 'left', 'right']} style={common.modalContainerCentered}>
                     <View style={common.pickerHeader}>
@@ -143,7 +144,7 @@ export const VerseModelManager: React.FC<VerseModelManagerProps> = ({
                     </ScrollView>
                 </SafeAreaView>
             </View>
-        </Modal>
+        </SlidingModal>
     );
 };
 

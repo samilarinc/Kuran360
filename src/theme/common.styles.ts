@@ -133,6 +133,7 @@ export const createCommonStyles = (theme: Theme) => {
         // Picker modal chrome (GoToVerseModal, TranslationPickerModal, ...)
         pickerOverlay: {
             ...base.modalOverlay,
+            backgroundColor: 'transparent',
             padding: 0,
         },
         pickerList: {
@@ -388,10 +389,10 @@ export const createCommonStyles = (theme: Theme) => {
         },
 
         // Bottom sheet: slides up from the bottom edge, for choosing from a longer list
+        // Inside SlidingModal, which draws the backdrop
         sheetOverlay: {
             flex: 1,
             justifyContent: 'flex-end',
-            backgroundColor: 'rgba(0,0,0,0.45)',
         },
         sheetContainer: {
             maxHeight: screenHeight * 0.8,

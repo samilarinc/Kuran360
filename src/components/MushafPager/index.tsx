@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, Modal, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft, ChevronRight, Ellipsis, Languages, Maximize2, Minimize2, Pause, Play, SlidersHorizontal, Square, Volume2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import { getSurahNameByNumber } from '@/utils/surahName';
 import { SPACING } from '@/theme';
 import { createStyles } from './index.styles';
 import { PageProgressLine } from './PageProgressLine';
+import { SlidingModal } from '@/components/SlidingModal';
 
 // From this window width the translation button names the chosen translation beside its icon
 const WIDE_BREAKPOINT = 600;
@@ -254,7 +255,7 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
                 </View>
             </View>
 
-            <Modal visible={jumpVisible} animationType="slide" transparent onRequestClose={closeJump}>
+            <SlidingModal visible={jumpVisible} onRequestClose={closeJump}>
                 <View style={common.sheetOverlay}>
                     <Pressable style={StyleSheet.absoluteFill} onPress={closeJump} accessibilityLabel={t('quranPageScreen.close')} />
                     <View style={[common.sheetContainer, { paddingBottom: SPACING.lg + insets.bottom }]}>
@@ -335,7 +336,7 @@ export const MushafPager: React.FC<MushafPagerProps> = ({
                         </View>
                     </View>
                 </View>
-            </Modal>
+            </SlidingModal>
         </View>
     );
 };

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Alert, Platform, Share, StyleSheet, Modal, Pressable } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Alert, Platform, Share, StyleSheet, Pressable } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,6 +13,7 @@ import { useUserData } from '@/contexts/UserDataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { DuaRequest } from '@/types';
 import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
+import { SlidingModal } from '@/components/SlidingModal';
 
 declare const navigator: any;
 
@@ -409,7 +410,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                     )}
                 </View>
             </ScrollView>
-            <Modal transparent visible={linkOpen} animationType="slide" onRequestClose={() => setLinkOpen(false)}>
+            <SlidingModal visible={linkOpen} onRequestClose={() => setLinkOpen(false)}>
                 <View style={common.sheetOverlay}>
                     <Pressable style={StyleSheet.absoluteFill} onPress={() => setLinkOpen(false)} accessibilityLabel={t('duaListScreen.ok')} />
                     <View style={[common.sheetContainer, { paddingBottom: SPACING.lg + insets.bottom }]}>
@@ -444,7 +445,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                         </View>
                     </View>
                 </View>
-            </Modal>
+            </SlidingModal>
         </SafeAreaView>
     );
 };
