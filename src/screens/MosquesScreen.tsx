@@ -9,6 +9,7 @@ import { SearchFilterPill } from '@/components/SearchFilterPill';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { useRole } from '@/hooks/useRole';
+import { useTestingTools } from '@/hooks/useTestingTools';
 import { Mosque, MosqueCoordSource, loadMosques, mosqueMapUrl } from '@/services/mosques';
 import { SPACING, Theme } from '@/theme';
 import { externalLinkProps } from '@/navigation/webLinks';
@@ -29,6 +30,8 @@ export const MosquesScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     const styles = useThemedStyles(createStyles);
     const { loading: authLoading } = useAuth();
     const { isTester } = useRole();
+    const { isTesting } = useTestingTools();
+    const canOpen = isTester || !isTesting('mosques');
 
     const [mosques, setMosques] = useState<Mosque[]>([]);
     const [index, setIndex] = useState<string[]>([]);
@@ -41,7 +44,7 @@ export const MosquesScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     const [picked, setPicked] = useState<string | null>(null);
 
     useEffect(() => {
-        if (!isTester) return;
+        if (!canOpen) return;
         loadMosques()
             .then(list => {
                 setMosques(list);
@@ -49,7 +52,7 @@ export const MosquesScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             })
             .catch(() => setError(true))
             .finally(() => setLoading(false));
-    }, [isTester]);
+    }, [canOpen]);
 
     const counts = useMemo(() => {
         const c: Record<Filter, number> = { all: mosques.length, osm: 0, overture: 0, 'osm-yakın': 0, mahalle: 0, ilçe: 0 };
@@ -160,9 +163,9 @@ export const MosquesScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                 showHomeButton
                 onHomePress={() => navigation.navigate('Main')}
             />
-            {loading && isTester || authLoading ? (
+            {loading && canOpen || authLoading ? (
                 <LoadingView />
-            ) : !isTester ? (
+            ) : !canOpen ? (
                 <View style={common.emptyState}>
                     <Text style={common.emptyStateText}>{t('testing.testersOnly')}</Text>
                 </View>

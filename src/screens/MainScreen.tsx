@@ -94,7 +94,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
         {
             // Prayer and its times, and the pilgrimage
             title: t('mainScreen.sections.worship'),
-            items: [tile('prayer-times'), tile('qibla'), tile('hijri-calendar'), tile('umrah'), tile('sadirvan'), tile('mosque-reviews'), ...submenu('dues')],
+            items: [tile('prayer-times'), tile('qibla'), tile('hijri-calendar'), tile('umrah'), tile('sadirvan'), tile('mosque-reviews'), tile('mosques'), ...submenu('dues')],
         },
         {
             title: t('mainScreen.sections.duaZikir'),

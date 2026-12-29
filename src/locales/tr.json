@@ -215,8 +215,7 @@
     "roadmap": "Yol Haritası",
     "umrahGuide": "Adım Adım Umre",
     "users": "Kullanıcılar",
-    "menuTools": "Menü Araçları",
-    "testing": "Denenecekler"
+    "testing": "Test"
   },
   "allTranslationsScreen": {
     "noTranslationsFound": "Bu ayet için meal bulunamadı.",
@@ -4238,11 +4237,9 @@
     "tester": "Tester",
     "admin": "Admin"
   },
-  "menuTools": {
-    "open": "Açık",
-    "testing": "Testte"
-  },
   "testing": {
+    "toolOpen": "Açık",
+    "toolTesting": "Testte",
     "request": "Tester Ol",
     "requested": "Tester İsteği Gönderildi",
     "testersOnly": "Bu sayfa yalnızca testerlar içindir",

@@ -8,14 +8,20 @@ import { doc, onSnapshot, setDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
 
 const CACHE_KEY = 'toolAccess.v1';
-/** Until the owner has chosen */
-const DEFAULT_TESTING: MenuToolId[] = ['mosque-reviews'];
+/** In testing until the owner opens them; a new tool to be tried first goes here */
+const DEFAULT_TESTING: MenuToolId[] = ['mosque-reviews', 'mosques'];
+/** The saved list holds the tools in testing, and with this in front the default ones that were opened */
+const OPENED = '-';
 
 let testing: ReadonlySet<MenuToolId> = new Set(DEFAULT_TESTING);
 const listeners = new Set<() => void>();
 
+const toSaved = (tools: ReadonlySet<MenuToolId>) =>
+    [...tools, ...DEFAULT_TESTING.filter(id => !tools.has(id)).map(id => OPENED + id)];
+
 const setTesting = (ids: unknown) => {
-    testing = new Set(Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : DEFAULT_TESTING);
+    const saved = Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [];
+    testing = new Set([...DEFAULT_TESTING.filter(id => !saved.includes(OPENED + id)), ...saved.filter(id => !id.startsWith(OPENED))]);
     listeners.forEach(listener => listener());
 };
 
@@ -53,7 +59,7 @@ export const watchTestingTools = (): (() => void) => {
         if (!snapshot.exists() && snapshot.metadata.fromCache) return;
         answered = true;
         setTesting(snapshot.data()?.testing);
-        AsyncStorage.setItem(CACHE_KEY, JSON.stringify([...testing])).catch(() => { });
+        AsyncStorage.setItem(CACHE_KEY, JSON.stringify(toSaved(testing))).catch(() => { });
     }, error => console.warn('Could not follow the tools in testing:', error));
     return () => {
         stopped = true;
@@ -63,7 +69,8 @@ export const watchTestingTools = (): (() => void) => {
 
 /** Owner only. The snapshot above shows the change at once, and takes it back if the server refuses it */
 export const setToolTesting = (id: MenuToolId, inTesting: boolean) => {
-    const next = [...testing].filter(other => other !== id);
-    if (inTesting) next.push(id);
-    return setDoc(configDoc(), { testing: next, updatedAt: Date.now() });
+    const next = new Set(testing);
+    if (inTesting) next.add(id);
+    else next.delete(id);
+    return setDoc(configDoc(), { testing: toSaved(next), updatedAt: Date.now() });
 };

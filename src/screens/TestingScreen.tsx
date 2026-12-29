@@ -2,12 +2,13 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, RefreshControl, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, Footprints, MapPin, Trash2 } from 'lucide-react-native';
+import { ChevronRight, Footprints, Trash2 } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
 import { AppHeader } from '@/components/AppHeader';
 import { LoadingView } from '@/components/LoadingView';
 import { RuledChoice } from '@/components/RuledChoice';
 import { ScrollView } from '@/components/Scrollable';
+import { ToolAccessList } from '@/components/ToolAccessList';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBugReport } from '@/contexts/BugReportContext';
 import { CommonStyles, useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -22,14 +23,14 @@ import { WalkRecorderNative } from '../../modules/walk-recorder';
 
 const ANSWERS: TestAnswer[] = ['ok', 'problem'];
 
-/** Testers: the list of things to try, and the pages not open to everyone yet. The admin writes the list and sees the answers */
+/** Testers: the list of things to try, and the pages not open to everyone yet. The admin writes the list and sees the answers; the owner also moves menu tools between testers and everyone */
 export const TestingScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     const { t } = useTranslation();
     const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
     const { user, userProfile, loading: authLoading } = useAuth();
     const { openBugReport } = useBugReport();
-    const { isAdmin, isTester } = useRole();
+    const { isOwner, isAdmin, isTester } = useRole();
     const { testing } = useTestingTools();
     const uid = user?.uid;
 
@@ -110,7 +111,6 @@ export const TestingScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             const { Icon, titleKey, screen, params } = MENU_TOOLS[id];
             return { key: id, Icon, title: t(titleKey), screen, params };
         }),
-        { key: 'mosques', Icon: MapPin, title: t('mosquesScreen.title'), screen: 'Mosques', params: undefined },
         ...(WalkRecorderNative ? [{ key: 'walk-recorder', Icon: Footprints, title: t('walkRecorder.title'), screen: 'UmrahProgress', params: undefined }] : []),
     ];
 
@@ -177,8 +177,8 @@ export const TestingScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                         </View>
                     )}
 
-                    <Text style={common.groupLabel}>{t('testing.pages')}</Text>
-                    <View style={common.groupCard}>
+                    {links.length > 0 && <Text style={common.groupLabel}>{t('testing.pages')}</Text>}
+                    <View style={[links.length > 0 && common.groupCard, common.mbLg]}>
                         {links.map(({ key, Icon, title, screen, params }, index) => (
                             <TouchableOpacity
                                 key={key}
@@ -192,6 +192,8 @@ export const TestingScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                             </TouchableOpacity>
                         ))}
                     </View>
+
+                    {isOwner && <ToolAccessList />}
                 </ScrollView>
             )}
         </SafeAreaView>

@@ -22,18 +22,19 @@ import { getTestingTools, isInTesting, parentTool, setToolTesting, watchTestingT
 
 const answer = (testing?: unknown, fromCache = false) =>
     mockSnapshot!({ exists: () => testing !== undefined, data: () => (testing === undefined ? undefined : { testing }), metadata: { fromCache } });
+const MOSQUES = ['mosque-reviews', 'mosques'];
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 
 describe('tools kept for testers', () => {
-    it('hides only the mosque ratings until the owner chooses, then follows the choice', () => {
+    it('hides only the mosque pages until the owner chooses, then follows the choice', () => {
         const stop = watchTestingTools();
-        expect([...getTestingTools()]).toEqual(['mosque-reviews']);
+        expect([...getTestingTools()]).toEqual(MOSQUES);
         answer(['siyer', 5]);
-        expect([...getTestingTools()]).toEqual(['siyer']);
-        answer([]);
+        expect([...getTestingTools()]).toEqual([...MOSQUES, 'siyer']);
+        answer(['-mosques', '-mosque-reviews']);
         expect(getTestingTools().size).toBe(0);
         answer(undefined);
-        expect([...getTestingTools()]).toEqual(['mosque-reviews']);
+        expect([...getTestingTools()]).toEqual(MOSQUES);
         stop();
     });
 
@@ -42,16 +43,18 @@ describe('tools kept for testers', () => {
         watchTestingTools();
         await settle();
         answer(undefined, true);
-        expect([...getTestingTools()]).toEqual(['zakat']);
+        expect([...getTestingTools()]).toEqual([...MOSQUES, 'zakat']);
     });
 
     it('saves one tool\'s change with the rest unchanged', async () => {
         watchTestingTools();
         answer(['siyer', 'zakat']);
         await setToolTesting('siyer', false);
-        expect(mockSetDoc.mock.calls.at(-1)![1]).toMatchObject({ testing: ['zakat'] });
+        expect(mockSetDoc.mock.calls.at(-1)![1]).toMatchObject({ testing: [...MOSQUES, 'zakat'] });
         await setToolTesting('talks', true);
-        expect(mockSetDoc.mock.calls.at(-1)![1]).toMatchObject({ testing: ['siyer', 'zakat', 'talks'] });
+        expect(mockSetDoc.mock.calls.at(-1)![1]).toMatchObject({ testing: [...MOSQUES, 'siyer', 'zakat', 'talks'] });
+        await setToolTesting('mosques', false);
+        expect(mockSetDoc.mock.calls.at(-1)![1]).toMatchObject({ testing: ['mosque-reviews', 'siyer', 'zakat', '-mosques'] });
     });
 
     it('takes the parts of a tool along', () => {

@@ -218,8 +218,7 @@
     "roadmap": "Roadmap",
     "umrahGuide": "Umrah Step by Step",
     "users": "Users",
-    "menuTools": "Menu Tools",
-    "testing": "Things to Test"
+    "testing": "Test"
   },
   "allTranslationsScreen": {
     "noTranslationsFound": "No translations found for this verse.",
@@ -4249,11 +4248,9 @@
     "tester": "Tester",
     "admin": "Admin"
   },
-  "menuTools": {
-    "open": "Open",
-    "testing": "Testing"
-  },
   "testing": {
+    "toolOpen": "Open",
+    "toolTesting": "Testing",
     "request": "Become a Tester",
     "requested": "Tester Request Sent",
     "testersOnly": "This page is for testers only",
