@@ -3140,7 +3140,7 @@
     "title": "Verse Shazam",
     "downloadTitle": "Quran data required",
     "downloadDescription": "To find recited verses, download the Quran text first.",
-    "tapToStart": "Tap the microphone and start reciting. 5–10 seconds is enough.",
+    "tapToStart": "Tap and recite for 5–10 seconds",
     "listening": "Listening… {{seconds}} / {{max}} s — tap to finish",
     "recognizing": "Searching for the verse…",
     "loadingModel": "Preparing the speech model…",

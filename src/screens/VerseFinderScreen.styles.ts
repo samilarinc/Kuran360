@@ -56,11 +56,10 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             zIndex: 1,
         },
         micHint: {
-            fontSize: FONT_SIZES.medium,
-            lineHeight: 24,
+            ...common.mealText,
             maxWidth: 320,
             textAlign: 'center',
-            color: theme.featuredText,
+            color: theme.featuredMuted,
         },
         panelNote: {
             fontSize: FONT_SIZES.small,
