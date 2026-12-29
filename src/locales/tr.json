@@ -1606,6 +1606,7 @@
       "fuzzy": "Benzer Arama"
     },
     "resultsCount": "{{count}} sonuç bulundu",
+    "surahResults_one": "{{surahName}}, {{count}} sonuç",
     "surahResults_other": "{{surahName}}, {{count}} sonuç",
     "searchAllTranslations": "Bütün Meallerde Ara",
     "resultsMinChars": "Aramak için en az 2 karakter girin",
