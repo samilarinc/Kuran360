@@ -1,8 +1,5 @@
-• Hadiths by topic, searchable, with a new one every day
-• The dhikr counter now works like a real tasbih
-• Friday sermons inside the app: text, audio, earlier weeks
-• New tafsir page: the verse stays beside its tafsir
-• Tawaf and sa'y counter also counts with the screen off; Ihram Mode
-• Ablution fountain finder and a new home page
-• First-run setup and a guided tour
-• "Prayed" on a notification also closes the prayer reminder
+• New widget: a tear-off calendar leaf with prayer times and a hadith, and a verse and menu of the day on its back (in Turkish)
+• New widget: Daily Card, a new verse every day in two designs
+• New app icon; the old one is among the icon choices
+• Search by Topic understands everyday Turkish words
+• Translations download on phones with little memory too
