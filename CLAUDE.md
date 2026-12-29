@@ -1,4 +1,4 @@
-# QuranApp — Claude Instructions
+# Kuran360 — Claude Instructions
 
 ## Localization
 
