@@ -212,7 +212,7 @@
     "bugReports": "Hata Raporları",
     "myBugReports": "Hata Raporlarım",
     "bookmarks": "Kaydedilenler",
-    "roadmap": "Yol haritası",
+    "roadmap": "Yol Haritası",
     "umrahGuide": "Adım Adım Umre"
   },
   "allTranslationsScreen": {
@@ -2551,10 +2551,6 @@
     "role": "Tasarımcı",
     "projectSectionTitle": "Proje Hakkında",
     "projectSectionText": "Bu uygulama tamamen kişisel bir projedir ve herhangi bir ticari/kar amacı yoktur. Kaynak kodu GitHub'da açık olarak paylaşılmaktadır.",
-    "bugsSectionTitle": "Bilinen Hatalar ve Planlanan Güncellemeler",
-    "bugsSectionBullets": [
-      "Sayfa sesleri eklenecek, ayrıca 30. cüzdeki sayfadan daha kısa sureler için sesler üretilmeli"
-    ],
     "creditsSectionTitle": "Kullanılan Modeller",
     "creditsSectionBullets": [
       "Canlı Takip · Quran Muaalem FastConformer, obadx (huggingface.co/obadx/muaalem-fastconformer-base-v1). Lisans: Quran Muaalem License (QML) 1.0. Çalıştırıcı: LiteRT.js, Google (Apache 2.0). Okunuşlar: quran-transcript, obadx (MIT).",
@@ -2655,7 +2651,7 @@
     ],
     "sourceCode": "Kaynak Kod",
     "email": "E-posta",
-    "website": "Web sitesi",
+    "website": "Web Sitesi",
     "buyMeZamzam": "Buy Me a Zamzam",
     "appLinksTitle": "Kuran360"
   },
@@ -3922,7 +3918,7 @@
   },
   "roadmap": {
     "heroTitle": "Kuran360'ın yolu",
-    "heroText": "{{since}}'te bir okuma uygulaması olarak yola çıktı. {{count}} büyük adımdan sonra bugün Android'de, iPhone'da ve web'de.",
+    "heroText": "{{since}}'te bir okuma uygulaması olarak yola çıktı. {{count}} büyük adımdan sonra bugün Android'de, iPhone'da, bilgisayarda ve web'de.",
     "plansTitle": "Sırada ne var",
     "pastTitle": "Bugüne kadar",
     "phase": "{{number}}. faz",

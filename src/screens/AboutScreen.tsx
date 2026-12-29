@@ -28,10 +28,6 @@ const AboutScreenContent: React.FC<AboutScreenProps> = ({ navigation }) => {
     const sections: AboutSection[] = [
         { title: t('about.projectSectionTitle'), text: t('about.projectSectionText') },
         {
-            title: t('about.bugsSectionTitle'),
-            text: (t('about.bugsSectionBullets', { returnObjects: true }) as string[]).map((b) => `• ${b}`).join('\n'),
-        },
-        {
             title: t('about.creditsSectionTitle'),
             text: (t('about.creditsSectionBullets', { returnObjects: true }) as string[]).map((b) => `• ${b}`).join('\n'),
         },

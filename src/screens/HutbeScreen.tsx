@@ -26,6 +26,7 @@ import { copyToClipboard, externalLinkProps, screenLinkProps } from '@/navigatio
 import { buildSermonText, OpenedSermon, openSermon, Sermon, SERMON_SOURCE_NAME } from '@/services/hutbe';
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
 import type { Verse } from '@/types';
+import { getSpacedArabicText } from '@/utils/arabicText';
 import { ShareService } from '@/utils/shareUtils';
 import { fromIsoDate } from '@/utils/umrahTrip';
 
@@ -119,7 +120,7 @@ export const HutbeScreen: React.FC<HutbeScreenProps> = ({ navigation, sermonId }
                     style={common.flex1}
                     contentContainerStyle={styles.content}
                 >
-                    {basmala && <ArabicText style={styles.basmala}>{basmala.arabicText}</ArabicText>}
+                    {basmala && <ArabicText style={styles.basmala}>{getSpacedArabicText(basmala)}</ArabicText>}
                     <Text style={styles.title} accessibilityRole="header">{entry.title}</Text>
                     <Text style={styles.date}>{date}</Text>
                     <View style={styles.actions}>

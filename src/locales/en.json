@@ -2555,10 +2555,6 @@
     "role": "Designer",
     "projectSectionTitle": "About the Project",
     "projectSectionText": "This app is a fully personal project with no commercial purpose. Its source code is openly available on GitHub.",
-    "bugsSectionTitle": "Known Issues and Planned Updates",
-    "bugsSectionBullets": [
-      "Page audio will be added; audio also needs to be generated for the shorter surahs on the page in juz 30"
-    ],
     "creditsSectionTitle": "Models Used",
     "creditsSectionBullets": [
       "Live Tracking · Quran Muaalem FastConformer by obadx (huggingface.co/obadx/muaalem-fastconformer-base-v1). License: Quran Muaalem License (QML) 1.0. Runtime: LiteRT.js by Google (Apache 2.0). Pronunciations: quran-transcript by obadx (MIT).",
@@ -3929,7 +3925,7 @@
   },
   "roadmap": {
     "heroTitle": "The road of Kuran360",
-    "heroText": "It set out in {{since}} as a reading app. {{count}} big steps later, it is on Android, iPhone and the web.",
+    "heroText": "It set out in {{since}} as a reading app. {{count}} big steps later, it is on Android, iPhone, the computer and the web.",
     "plansTitle": "What's next",
     "pastTitle": "So far",
     "phase": "Phase {{number}}",
