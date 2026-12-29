@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Linking } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Download, Mail, CodeXml, Compass, Monitor, Droplet, Globe, Map } from 'lucide-react-native';
+import { Check, Copy, Download, Mail, CodeXml, Compass, Monitor, Droplet, Globe, Map } from 'lucide-react-native';
 import { LinkedInLogo } from '@/components/BrandLogos';
 import { useTranslation } from 'react-i18next';
 import { restartGuides } from '@/services/guide';
-import { DESKTOP_DOWNLOADS, OFFERS_DESKTOP_APP } from '@/utils/desktopApp';
+import { copyToClipboard } from '@/navigation/webLinks';
+import { DESKTOP_DOWNLOADS, LINUX_INSTALL_COMMAND, OFFERS_DESKTOP_APP } from '@/utils/desktopApp';
 import {
     AboutScreen as MsarincAboutScreen,
     type AboutSection,
@@ -13,7 +14,7 @@ import {
 } from '@msarinc/ui';
 import { useTheme } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
-import { VerseActionsSheet } from '@/components/VerseActionsSheet';
+import { VerseActionsSheet, type VerseAction } from '@/components/VerseActionsSheet';
 import { MENU_MAX_WIDTH } from '@/components/MenuTileGrid/index.styles';
 import { SPACING } from '@/theme';
 
@@ -27,6 +28,20 @@ interface AboutScreenProps {
 const AboutScreenContent: React.FC<AboutScreenProps> = ({ navigation }) => {
     const { t } = useTranslation();
     const [showsDownloads, setShowsDownloads] = useState(false);
+    const [copied, setCopied] = useState(false);
+
+    const downloads: VerseAction[] = DESKTOP_DOWNLOADS.map(({ id, url }) => ({
+        key: id, icon: Download, label: t(`about.desktop.${id}`), onPress: () => { Linking.openURL(url).catch(() => { }); },
+    }));
+    if (Platform.OS === 'web') {
+        downloads.splice(1, 0, {
+            key: 'command',
+            icon: copied ? Check : Copy,
+            label: t(copied ? 'common.copied' : 'about.desktop.command'),
+            onPress: () => { copyToClipboard(LINUX_INSTALL_COMMAND); setCopied(true); },
+            keepsOpen: true,
+        });
+    }
 
     const sections: AboutSection[] = [
         { title: t('about.projectSectionTitle'), text: t('about.projectSectionText') },
@@ -71,10 +86,8 @@ const AboutScreenContent: React.FC<AboutScreenProps> = ({ navigation }) => {
             <VerseActionsSheet
                 visible={showsDownloads}
                 title={t('about.desktop.title')}
-                actions={DESKTOP_DOWNLOADS.map(({ id, url }) => ({
-                    key: id, icon: Download, label: t(`about.desktop.${id}`), onPress: () => { Linking.openURL(url).catch(() => { }); },
-                }))}
-                onClose={() => setShowsDownloads(false)}
+                actions={downloads}
+                onClose={() => { setShowsDownloads(false); setCopied(false); }}
             />
         </>
     );

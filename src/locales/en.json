@@ -2573,6 +2573,7 @@
     "desktop": {
       "title": "Desktop Version",
       "windows": "Windows",
+      "command": "Linux (Copy the Install Command)",
       "deb": "Linux (.deb)",
       "appImage": "Linux (AppImage)"
     },

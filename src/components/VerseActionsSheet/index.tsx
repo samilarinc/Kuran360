@@ -13,6 +13,8 @@ export interface VerseAction {
     onPress: () => void;
     /** Gilded icon, e.g. the verse already has a note or is inside the running repeat */
     active?: boolean;
+    /** The sheet stays, e.g. to show that the text was copied */
+    keepsOpen?: boolean;
 }
 
 interface VerseActionsSheetProps {
@@ -42,12 +44,12 @@ export const VerseActionsSheet: React.FC<VerseActionsSheetProps> = ({ visible, t
                             <Text style={common.pickerCloseButtonText}>✕</Text>
                         </TouchableOpacity>
                     </View>
-                    {actions.map(({ key, icon: Icon, label, onPress, active }) => (
+                    {actions.map(({ key, icon: Icon, label, onPress, active, keepsOpen }) => (
                         <TouchableOpacity
                             key={key}
                             style={styles.row}
                             onPress={() => {
-                                onClose();
+                                if (!keepsOpen) onClose();
                                 onPress();
                             }}
                             activeOpacity={0.7}

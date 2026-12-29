@@ -2569,6 +2569,7 @@
     "desktop": {
       "title": "Masaüstü Sürümü",
       "windows": "Windows",
+      "command": "Linux (Kurulum Komutunu Kopyala)",
       "deb": "Linux (.deb)",
       "appImage": "Linux (AppImage)"
     },
