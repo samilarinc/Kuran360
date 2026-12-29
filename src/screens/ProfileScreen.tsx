@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, Image, TextInput, Alert } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,10 +8,11 @@ import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserData } from '@/contexts/UserDataContext';
+import { hasTesterRequest, removeTesterRequest, requestTesting } from '@/services/roles';
 import { restartApp } from '@/services/viewAsMode';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useRole } from '@/hooks/useRole';
-import { Bookmark, Bug, ChevronRight, CloudUpload, MapPin, Pencil, ListChecks, Star, Users } from 'lucide-react-native';
+import { Bookmark, Bug, ChevronRight, CloudUpload, FlaskConical, MapPin, Pencil, ListChecks, Star, Users } from 'lucide-react-native';
 import { GoogleLogo } from '@/components/GoogleLogo';
 import { RADIUS } from '@/theme';
 import { createStyles } from './ProfileScreen.styles';
@@ -109,7 +110,30 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     const locale = i18n.language === 'en' ? 'en-US' : 'tr-TR';
     const displayName = userProfile?.displayName || user?.displayName || '';
     const email = user?.email || userProfile?.email || '';
-    const { isOwner, isAdmin, isTester } = useRole();
+    const { role, isOwner, isAdmin, isTester } = useRole();
+    const uid = user?.uid;
+    const [requested, setRequested] = useState(false);
+
+    useEffect(() => {
+        setRequested(false);
+        if (!uid || isTester) return;
+        let left = false;
+        hasTesterRequest(uid).then(sent => { if (!left) setRequested(sent); }).catch(() => { });
+        return () => { left = true; };
+    }, [uid, isTester]);
+
+    const toggleRequest = async () => {
+        if (!uid) return;
+        setRequested(!requested);
+        try {
+            await (requested ? removeTesterRequest(uid) : requestTesting(uid, displayName, (user?.emailVerified && user.email) || ''));
+        } catch (error) {
+            console.error('Error sending the tester request:', error);
+            setRequested(requested);
+            Alert.alert(t('testing.request'), t('testing.saveError'));
+        }
+    };
+
     const linkIcon = (Icon: typeof Bookmark) => <Icon size={20} color={theme.iconPrimary} />;
     const links: { key: string; icon: React.ReactNode; title: string; value?: number; onPress: () => void }[] = [
         { key: 'bookmarks', icon: linkIcon(Bookmark), title: t('screenTitles.bookmarks'), value: bookmarks.length, onPress: () => navigation.navigate('Bookmarks') },
@@ -124,7 +148,9 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
             { key: 'testing', icon: linkIcon(ListChecks), title: t('screenTitles.testing'), onPress: () => navigation.navigate('Testing') },
             { key: 'mosque-reviews', icon: linkIcon(Star), title: t('mainScreen.menu.mosqueReviews'), onPress: () => navigation.navigate('MosqueReviews') },
             { key: 'mosques', icon: linkIcon(MapPin), title: t('mosquesScreen.title'), onPress: () => navigation.navigate('Mosques') },
-        ] : []),
+        ] : [
+            { key: 'tester-request', icon: linkIcon(FlaskConical), title: t(requested ? 'testing.requested' : 'testing.request'), onPress: toggleRequest },
+        ]),
     ];
 
     return (
@@ -179,6 +205,7 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                                     <View style={common.flex1}>
                                         <Text style={styles.name} numberOfLines={2}>{displayName || t('profileScreen.defaultUserName')}</Text>
                                         {!!email && <Text style={styles.email} numberOfLines={1}>{email}</Text>}
+                                        <Text style={[styles.email, { color: theme.featuredIcon }]}>{t('roles.title')}: {t(`roles.${role}`)}</Text>
                                     </View>
                                     <TouchableOpacity
                                         style={styles.editNameButton}

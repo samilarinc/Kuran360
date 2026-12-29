@@ -2567,9 +2567,10 @@
     "hadithCreditsText": "Hadislerin metni, çevirisi ve açıklamaları HadeethEnc.com'dan (Nebevi Hadisler Ansiklopedisi Tercümesi) alındı, değiştirilmeden kullanılmaktadır.\nAlındığı tarih: 28 Aralık 2026\nSite: hadeethenc.com",
     "updatesSectionTitle": "Güncelleme Notları",
     "desktop": {
-      "windows": "Windows Uygulaması",
-      "deb": "Linux Uygulaması (.deb)",
-      "appImage": "Linux Uygulaması (AppImage)"
+      "title": "Masaüstü Sürümü",
+      "windows": "Windows",
+      "deb": "Linux (.deb)",
+      "appImage": "Linux (AppImage)"
     },
     "updates": [
       {
@@ -2577,9 +2578,9 @@
         "bullets": [
           "Zikirmatik artık bir tespih: dokunarak ya da taneleri çekerek sayabilirsin",
           "Siyer, Hadisler, Video Defteri ve Şadırvan Bul ana menüde; Cuma Hutbesi'ni uygulamanın içinde oku, dinle, paylaş",
-          "Masaüstü uygulamasında namaz vakti bildirimleri var; kapatınca arka planda kalıyor ve kendini güncelliyor",
+          "Masaüstü uygulaması namaz vaktini bildiriyor, kendini güncelliyor; tüm sürümleri Hakkında'daki Masaüstü Sürümü tuşunda",
           "Tefsirde ayet ve meali artık hep yanında, kaynak tek dokunuşla değişiyor; Kur'an'daki Dualar da konu ve kişiye göre sadeleşti",
-          "Hakkında'dan tester olmak isteyebilirsin: yeni sayfaları önce sen dene"
+          "Profilinden tester olmak isteyebilirsin: yeni sayfaları önce sen dene; rolün de orada yazıyor"
         ]
       },
       {

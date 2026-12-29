@@ -931,7 +931,12 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
     finishWelcome();
     setWelcoming(false);
     if (signIn) navigation.navigate('Profile');
-    else if (currentRoute.screen === 'Welcome') navigation.goBack();
+    else if (currentRoute.screen === 'Welcome') {
+      // The main menu takes the setup's place and goes on with its own tour
+      const route: NavigationHistoryItem = { screen: 'Main' };
+      navigateToRoute(route, false);
+      replaceRouteUrl(route);
+    }
   };
   useEffect(() => { setCurrentScreen(currentRoute.screen); }, [currentRoute.screen, setCurrentScreen]);
 

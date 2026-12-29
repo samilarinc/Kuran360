@@ -2571,9 +2571,10 @@
     "hadithCreditsText": "The text, translation and explanations of the hadiths come from HadeethEnc.com (Encyclopedia of Translated Prophetic Hadiths) and are used without modification.\nRetrieved: December 28, 2026\nWebsite: hadeethenc.com",
     "updatesSectionTitle": "Release Notes",
     "desktop": {
-      "windows": "Windows App",
-      "deb": "Linux App (.deb)",
-      "appImage": "Linux App (AppImage)"
+      "title": "Desktop Version",
+      "windows": "Windows",
+      "deb": "Linux (.deb)",
+      "appImage": "Linux (AppImage)"
     },
     "updates": [
       {
@@ -2581,9 +2582,9 @@
         "bullets": [
           "The dhikr counter is now a string of prayer beads: tap, or pull the beads to count",
           "Seerah, Hadiths, videos and Ablution Fountains are on the main menu; read, listen to and share the Friday sermon inside the app",
-          "The desktop app has prayer time notifications, stays in the background when closed and updates itself",
+          "The desktop app notifies you of prayer times and updates itself; every version is under Desktop Version in About",
           "Tafsir now keeps the verse and its translation beside the commentary and switches sources with one tap; Duas in the Quran is simpler, by topic and person",
-          "Ask to become a tester from About, and try new pages first"
+          "Ask to become a tester from your profile, and try new pages first; your role is shown there too"
         ]
       },
       {
