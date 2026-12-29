@@ -2577,7 +2577,8 @@
       {
         "date": "December 30, 2026",
         "bullets": [
-          "Search by Topic now understands everyday Turkish words: type \"kul hakkı\", \"dedikodu\" or \"moralim bozuk\" to find the verses about them"
+          "Search by Topic now understands everyday Turkish words: type \"kul hakkı\", \"dedikodu\" or \"moralim bozuk\" to find the verses about them",
+          "The translations now download on phones with little memory too"
         ]
       },
       {
@@ -2912,7 +2913,6 @@
     "processing": "Processing data...",
     "savingToDb": "Saving to the database...",
     "saving": "Saving...",
-    "savingPercent": "Saving... {{percent}}%",
     "success": "Completed successfully!",
     "done": "Done!",
     "error": "An error occurred: {{message}}"

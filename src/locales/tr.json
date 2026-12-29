@@ -2573,7 +2573,8 @@
       {
         "date": "30 Aralık 2026",
         "bullets": [
-          "Konuya Göre Ara artık gündelik kelimeleri de anlıyor: \"kul hakkı\", \"dedikodu\", \"moralim bozuk\" yaz, ilgili ayetleri bul"
+          "Konuya Göre Ara artık gündelik kelimeleri de anlıyor: \"kul hakkı\", \"dedikodu\", \"moralim bozuk\" yaz, ilgili ayetleri bul",
+          "Meal verisi artık belleği az telefonlarda da sorunsuz iniyor"
         ]
       },
       {
@@ -2908,7 +2909,6 @@
     "processing": "Veri işleniyor...",
     "savingToDb": "Veritabanına kaydediliyor...",
     "saving": "Kaydediliyor...",
-    "savingPercent": "Kaydediliyor... %{{percent}}",
     "success": "Başarıyla tamamlandı!",
     "done": "Tamamlandı!",
     "error": "Hata oluştu: {{message}}"

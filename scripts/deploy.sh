@@ -74,6 +74,7 @@ if [[ "$SKIP_TESTS" = 0 ]]; then
 fi
 
 npx --no-install expo export --platform web
+node scripts/split_verses.mjs dist
 
 if [[ "$SKIP_TESTS" = 0 ]]; then
   echo "Browser tests on the built site..."

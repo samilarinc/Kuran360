@@ -39,10 +39,9 @@ jest.mock('@/services/sqliteService', () => ({
         hasData: async () => mockRows.size >= 6236,
         getVerse: async (surah: number, verse: number) => mockRows.get(`${surah}_${verse}`) ?? null,
         getSurahVerses: (surah: number) => mockGetSurahVerses(surah),
-        setVersesBatch: async (rows: Row[], onProgress: (progress: number) => void) => {
+        setVersesBatch: async (rows: Row[]) => {
             if (mockSaveError) throw mockSaveError;
             rows.forEach(row => mockRows.set(`${row.surah_number}_${row.verse_number}`, row));
-            onProgress(100);
         },
     },
 }));
@@ -58,6 +57,12 @@ const allRows = (text = 'metin'): Row[] => load().getSurahsList().flatMap(surah 
         surah_number: surah.number, verse_number: i + 1, arabic_text: text, transliteration: '', translations: { [DIYANET]: `${surah.number}:${i + 1}` }, word_translations: [],
     })));
 const serve = (rows: Row[], init?: ResponseInit) => fetchMock.mockImplementation(async () => new Response(JSON.stringify(rows), init));
+/** The small files phones download */
+const serveParts = (rows: Row[]) => fetchMock.mockImplementation(async (url: string) => {
+    const size = Math.ceil(rows.length / load().VERSE_PARTS);
+    const part = Number(/verses\/[\d.]+\/(\d+)\.json$/.exec(url)?.[1]);
+    return new Response(JSON.stringify(rows.slice(part * size, (part + 1) * size)));
+});
 const phoneRow = (row: Row) => mockRows.set(`${row.surah_number}_${row.verse_number}`, row);
 
 beforeEach(() => {
@@ -172,18 +177,18 @@ describe('downloading on the phone', () => {
 
     it('saves once, clearing what old versions kept', async () => {
         const data = load();
-        serve(allRows());
+        serveParts(allRows());
         await data.loadAllVerses();
         expect(await data.isDataCached()).toBe(true);
         expect(await data.getStoredDataVersion()).toBe(data.CURRENT_VERSION);
         expect(mockRemoveItem).toHaveBeenCalledWith('quran_verses_data');
         await data.loadAllVerses();
-        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(fetchMock).toHaveBeenCalledTimes(data.VERSE_PARTS);
     });
 
     it('offers an update for data of an older version', async () => {
         const data = load();
-        serve(allRows());
+        serveParts(allRows());
         await data.loadAllVerses();
         mockMeta.set('data_version', '1.0');
         expect(await data.isDataCached()).toBe(false);
@@ -194,12 +199,16 @@ describe('downloading on the phone', () => {
 
     it('is not marked as downloaded when saving or the server fails', async () => {
         const data = load();
-        serve(allRows());
+        serveParts(allRows());
         mockSaveError = new Error('disk full');
         await expect(data.loadAllVerses()).rejects.toThrow('disk full');
         expect(await data.getStoredDataVersion()).toBeNull();
         fetchMock.mockImplementation(async () => new Response('', { status: 404 }));
         await expect(data.loadAllVerses()).rejects.toThrow('404');
+        mockSaveError = null;
+        serveParts(allRows().slice(0, 6000));
+        await expect(data.loadAllVerses()).rejects.toThrow('missing');
+        expect(await data.getStoredDataVersion()).toBeNull();
     });
 });
 
@@ -225,7 +234,7 @@ describe('reading surahs and verses', () => {
         mockPacksListener();
         await data.loadSurah(108);
         expect(mockGetSurahVerses).toHaveBeenCalledTimes(2);
-        serve([kevser(1, 'yeni')]);
+        serveParts(allRows('yeni'));
         await data.loadAllVerses();
         expect((await data.loadSurah(108))!.verses[0].arabicText).toBe('yeni');
     });

@@ -40,6 +40,10 @@ const TOTAL_VERSES = 6236;
 // Where the verse data is downloaded from. EXPO_PUBLIC_DATA_URL overrides the default (e.g. to test a local allVerses.json).
 export const VERSES_URL = process.env.EXPO_PUBLIC_DATA_URL
   || (Platform.OS === 'web' ? '/allVerses.json' : 'https://kuran360.com/allVerses.json');
+// Phones download the same data in this many files (scripts/split_verses.mjs): Android gives an app too little memory
+// on many phones to hold the whole file at once
+export const VERSE_PARTS = 32;
+const versePartUrl = (part: number) => VERSES_URL.replace(/allVerses\.json$/, `verses/${CURRENT_VERSION}/${part}.json`);
 
 // IndexedDB Helper Class
 class IndexedDBHelper {
@@ -529,23 +533,17 @@ const saveAllVerses = async (progressCallback?: ProgressCallback): Promise<void>
       logger.debug('📡 Downloading data from server...');
       progressCallback?.(10, i18n.t('download.fromServer'));
 
-      // Download data from server
-      const response = await fetch(VERSES_URL);
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+      // One file at a time, each stored before the next is fetched, so only one is in memory
+      for (let part = 0; part < VERSE_PARTS; part++) {
+        const response = await fetch(versePartUrl(part));
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const verses: VerseData[] = await response.json();
+        await sqliteHelper.setVersesBatch(verses);
+        progressCallback?.(10 + ((part + 1) / VERSE_PARTS) * 85, i18n.t('download.downloading'));
       }
-
-      progressCallback?.(50, i18n.t('download.processing'));
-      const data = await response.json();
-      const versesArray: VerseData[] = Array.isArray(data) ? data : Object.values(data);
-
-      logger.debug(`📥 Downloaded ${versesArray.length} verses, storing in SQLite...`);
-      progressCallback?.(60, i18n.t('download.savingToDb'));
-
-      // Store in SQLite database
-      await sqliteHelper.setVersesBatch(versesArray, (progress) => {
-        progressCallback?.(60 + progress * 0.35, i18n.t('download.savingPercent', { percent: Math.round(progress) }));
-      });
+      if (!await sqliteHelper.hasData()) throw new Error('Verses are missing');
 
       // Mark as complete
       await sqliteHelper.setMeta(META_VERSION_KEY, CURRENT_VERSION);
