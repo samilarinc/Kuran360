@@ -104,6 +104,5 @@ Arayüz metinleri `src/locales/tr.json` ve `en.json` içindedir; yeni metin ikis
 - **Tecvit:** [quran-tajweed](https://github.com/cpfair/quran-tajweed) (CC BY 4.0)
 - **Hadisler:** [HadeethEnc.com](https://hadeethenc.com)
 - **Tilavetler:** [EveryAyah](https://everyayah.com), ayet zamanlamaları [VerseByVerseQuran.com](https://versebyversequran.com)
-- **Genişletilmiş meal:** Muhammed Hüseyin (R.A.), [kuranvemeal.com](https://kuranvemeal.com), yazarın yazılı izniyle
 
 Tam liste uygulamada Hakkında sayfasında.
