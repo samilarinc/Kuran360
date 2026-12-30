@@ -3,3 +3,4 @@
 • Yeni uygulama ikonu; eskisi ikon seçeneklerinde
 • Konuya Göre Ara gündelik kelimeleri de anlıyor: "kul hakkı", "dedikodu"
 • Meal, belleği az telefonlarda da sorunsuz iniyor
+• Ezberlerim'de bir bölümü istediğin kadar tekrar dinle
