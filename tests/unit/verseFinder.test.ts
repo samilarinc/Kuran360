@@ -53,6 +53,33 @@ it('counts on the native module on the phone', () => {
     expect(load().getDeviceSupport()).toEqual({ isWeb: false, secureContext: true, microphone: true, worker: true });
 });
 
+describe('a recitation the model hears nothing in', () => {
+    const speech = new Float32Array(16000).fill(0.5);
+    const padded = new Float32Array(48000);
+    padded.set(speech, 16000);
+
+    it('is tried again without the silence around it', async () => {
+        const { speechModel } = load();
+        await speechModel.load(FAST);
+        mockSpeech.transcribe.mockResolvedValueOnce({ text: '', ms: 3 });
+        expect(await speechModel.transcribe(padded)).toEqual({ text: 'قل هو الله احد', ms: 8 });
+        const lengths = (mockSpeech.putSamples.mock.calls as unknown as Float32Array[][]).map(([audio]) => audio.length);
+        expect(lengths).toEqual([48000, 16000 + 2 * 1600]);
+    });
+
+    it('is not tried again when there is no silence to cut', async () => {
+        const { speechModel } = load();
+        await speechModel.load(FAST);
+        mockSpeech.transcribe.mockResolvedValueOnce({ text: '', ms: 3 });
+        expect((await speechModel.transcribe(speech)).text).toBe('');
+        expect(mockSpeech.transcribe).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps a silent recording as it is', () => {
+        expect(load().trimSilence(new Float32Array(16000))).toHaveLength(16000);
+    });
+});
+
 describe('the speech model on the phone', () => {
     it('loads once, and again only for another model', async () => {
         const { speechModel } = load();

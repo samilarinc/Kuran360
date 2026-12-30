@@ -51,8 +51,45 @@ interface SpeechModel {
     transcribe(audio: Float32Array): Promise<{ text: string; ms: number }>;
 }
 
+const FRAME = SAMPLE_RATE / 50;
+/** Kept around the speech, so soft first and last letters survive */
+const TRIM_MARGIN = SAMPLE_RATE / 10;
+
+/** The recording without the silence before and after the speech. */
+export const trimSilence = (audio: Float32Array): Float32Array => {
+    const levels: number[] = [];
+    for (let start = 0; start + FRAME <= audio.length; start += FRAME) {
+        let sum = 0;
+        for (let i = start; i < start + FRAME; i++) sum += audio[i] * audio[i];
+        levels.push(Math.sqrt(sum / FRAME));
+    }
+    const threshold = levels.reduce((max, level) => Math.max(max, level), 0) * 0.08;
+    const first = levels.findIndex(level => level > threshold);
+    if (first < 0) return audio;
+    let last = levels.length - 1;
+    while (levels[last] <= threshold) last--;
+    return audio.slice(Math.max(0, first * FRAME - TRIM_MARGIN), (last + 1) * FRAME + TRIM_MARGIN);
+};
+
+abstract class BaseSpeechModel {
+    protected abstract run(audio: Float32Array): Promise<{ text: string; ms: number }>;
+
+    /**
+     * The model sometimes hears nothing at all in a clear short recitation (the Basmala above all),
+     * depending on the silence around it. Without that silence it does; noise alone still gives no text.
+     */
+    async transcribe(audio: Float32Array): Promise<{ text: string; ms: number }> {
+        const result = await this.run(audio);
+        if (result.text.trim()) return result;
+        const speech = trimSilence(audio);
+        if (speech.length === audio.length) return result;
+        const retried = await this.run(speech);
+        return { text: retried.text, ms: result.ms + retried.ms };
+    }
+}
+
 /** Keeps one speech model loaded in its worker (public/workers/) across screen visits. */
-class WorkerSpeechModel implements SpeechModel {
+class WorkerSpeechModel extends BaseSpeechModel implements SpeechModel {
     private worker: any = null;
     private loadPromise: Promise<void> | null = null;
     private pendingTranscribe: Pending | null = null;
@@ -110,7 +147,7 @@ class WorkerSpeechModel implements SpeechModel {
         return this.loadPromise;
     }
 
-    async transcribe(audio: Float32Array): Promise<{ text: string; ms: number }> {
+    protected async run(audio: Float32Array): Promise<{ text: string; ms: number }> {
         if (this.loadPromise === null) throw new Error('Model not loaded');
         await this.loadPromise;
         // Send a copy: transferring detaches the buffer, and the caller keeps the audio for playback
@@ -123,7 +160,7 @@ class WorkerSpeechModel implements SpeechModel {
 }
 
 /** Keeps the model loaded in the native module (Android) across screen visits. */
-class NativeSpeechModel implements SpeechModel {
+class NativeSpeechModel extends BaseSpeechModel implements SpeechModel {
     private loadPromise: Promise<void> | null = null;
     modelId: VerseModelId | null = null;
     ready = false;
@@ -152,7 +189,7 @@ class NativeSpeechModel implements SpeechModel {
         return this.loadPromise;
     }
 
-    async transcribe(audio: Float32Array): Promise<{ text: string; ms: number }> {
+    protected async run(audio: Float32Array): Promise<{ text: string; ms: number }> {
         if (this.loadPromise === null || !QuranSpeech) throw new Error('Model not loaded');
         await this.loadPromise;
         return QuranSpeech.transcribe(QuranSpeech.putSamples(audio));
