@@ -25,6 +25,8 @@ interface AudioContextType {
     setVersesForAutoplay: (verses: VerseType[]) => void;
     /** Repeats start..end of one surah: each verse perVerse times, the range rangeCycles rounds (0 = until stopped), gapMs of silence between plays */
     startRepeat: (surahNumber: number, plan: RepeatPlan) => Promise<void>;
+    /** Other verses or counts for the running repeat session, without starting over */
+    changeRepeat: (plan: RepeatPlan) => void;
     /** Ends the repeat session; playback goes on with the normal play mode */
     cancelRepeat: () => void;
     /** The running repeat session and where it is, or null */

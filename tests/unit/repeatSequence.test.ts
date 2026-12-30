@@ -1,6 +1,6 @@
 import {
     RepeatPlan, RepeatPosition, getFirstRepeatPosition, getJumpPosition, getNextRepeatPosition, getSkipBackPosition,
-    getSkipForwardPosition, isSingleListen, normalizeRepeatPlan,
+    getSkipForwardPosition, isSingleListen, normalizeRepeatPlan, getPositionInChangedPlan,
 } from '@/utils/repeatSequence';
 
 const plan = (overrides: Partial<RepeatPlan> = {}): RepeatPlan => ({ start: 5, end: 7, perVerse: 1, rangeCycles: 1, gapMs: 0, ...overrides });
@@ -96,4 +96,17 @@ it('tells a one-off listen from a repeat', () => {
     expect(isSingleListen(plan())).toBe(true);
     expect(isSingleListen(plan({ rangeCycles: 2 }))).toBe(false);
     expect(isSingleListen(plan({ rangeCycles: 0 }))).toBe(false);
+});
+
+describe('changing a running plan', () => {
+    const running = { start: 285, end: 286, perVerse: 3, rangeCycles: 2, gapMs: 0 };
+
+    it('goes on with the verse being read, within the new counts', () => {
+        expect(getPositionInChangedPlan(running, { verse: 286, repeat: 5, cycle: 4 })).toEqual({ verse: 286, repeat: 3, cycle: 2 });
+        expect(getPositionInChangedPlan({ ...running, perVerse: 10, rangeCycles: 0 }, { verse: 285, repeat: 2, cycle: 9 })).toEqual({ verse: 285, repeat: 2, cycle: 9 });
+    });
+
+    it('starts over when the verse is no longer among them', () => {
+        expect(getPositionInChangedPlan({ ...running, end: 285 }, { verse: 286, repeat: 1, cycle: 1 })).toBeNull();
+    });
 });

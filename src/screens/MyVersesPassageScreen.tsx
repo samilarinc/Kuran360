@@ -6,6 +6,7 @@ import { Play, Square } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
 import { AppHeader } from '@/components/AppHeader';
 import { MyVersesSheet } from '@/components/MyVersesSheet';
+import { PassageRepeat } from '@/components/PassageRepeat';
 import { QuranDataRequired } from '@/components/QuranDataRequired';
 import { FlatList } from '@/components/Scrollable';
 import { Verse } from '@/components/Verse';
@@ -36,6 +37,7 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
     const { settings, updateSettings } = useSettings();
     const showTransliteration = settings.myVersesTransliteration ?? settings.showTransliteration;
     const showTranslation = settings.myVersesTranslation ?? true;
+    const showRepeat = settings.myVersesRepeat ?? false;
     const { surah, from, to } = range;
     const entry = useMyVerses().find(e => myVersesId(e) === myVersesId(range));
     const [verses, setVerses] = useState<VerseType[]>([]);
@@ -58,7 +60,7 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
     const toolId = passageToolId(range);
     const reference = getRangeLabel(t, range);
     const name = getPassageName(t, entry ?? range);
-    const inSession = repeatSession?.surah === surah && repeatSession.plan.start === from && repeatSession.plan.end === to;
+    const inSession = repeatSession?.surah === surah && repeatSession.plan.start >= from && repeatSession.plan.end <= to;
     const playing = inSession && (audioState.isPlaying || audioState.isLoading);
 
     const PlayIcon = playing ? Square : Play;
@@ -109,18 +111,22 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
                 initialNumToRender={8}
                 windowSize={7}
                 ListHeaderComponent={
-                    <View style={styles.toolbar}>
-                        {renderToggle(t('myVerses.transliteration'), showTransliteration, () => updateSettings({ myVersesTransliteration: !showTransliteration }))}
-                        {renderToggle(t('myVerses.translation'), showTranslation, () => updateSettings({ myVersesTranslation: !showTranslation }))}
-                        <View style={common.flex1} />
-                        {/* A single verse has its own play button on its card */}
-                        {to > from && (
-                            <TouchableOpacity style={styles.listen} onPress={togglePassage} activeOpacity={0.6} accessibilityRole="button">
-                                <PlayIcon size={14} color={theme.iconPrimary} fill={theme.iconPrimary} />
-                                <Text style={styles.listenText}>{t(playing ? 'myVerses.stop' : 'myVerses.listenAll')}</Text>
-                            </TouchableOpacity>
-                        )}
-                    </View>
+                    <>
+                        <View style={styles.toolbar}>
+                            {renderToggle(t('myVerses.transliteration'), showTransliteration, () => updateSettings({ myVersesTransliteration: !showTransliteration }))}
+                            {renderToggle(t('myVerses.translation'), showTranslation, () => updateSettings({ myVersesTranslation: !showTranslation }))}
+                            {renderToggle(t('myVerses.repeat.repeat'), showRepeat, () => updateSettings({ myVersesRepeat: !showRepeat }))}
+                            <View style={common.flex1} />
+                            {/* A single verse has its own play button on its card, the repeat panel its own start button */}
+                            {to > from && !showRepeat && (
+                                <TouchableOpacity style={styles.listen} onPress={togglePassage} activeOpacity={0.6} accessibilityRole="button">
+                                    <PlayIcon size={14} color={theme.iconPrimary} fill={theme.iconPrimary} />
+                                    <Text style={styles.listenText}>{t(playing ? 'myVerses.stop' : 'myVerses.listenAll')}</Text>
+                                </TouchableOpacity>
+                            )}
+                        </View>
+                        {showRepeat && <PassageRepeat range={range} />}
+                    </>
                 }
                 ListFooterComponent={
                     <View style={styles.footer}>
@@ -158,7 +164,7 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
     },
     toolbar: {
         ...common.row,
-        gap: SPACING.lg,
+        gap: SPACING.md,
         marginTop: SPACING.xs,
         marginHorizontal: SPACING.md,
     },

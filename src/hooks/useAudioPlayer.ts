@@ -18,7 +18,7 @@ import { hasContinuousPageAudio } from '@/constants/reciters';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import {
   RepeatPlan, RepeatPosition, RepeatSession, getFirstRepeatPosition, getJumpPosition, getNextRepeatPosition,
-  getSkipBackPosition, getSkipForwardPosition, normalizeRepeatPlan,
+  getSkipBackPosition, getSkipForwardPosition, getPositionInChangedPlan, normalizeRepeatPlan,
 } from '@/utils/repeatSequence';
 import {
   AudioPlayer, LockScreenCommand, PlayerStatus, loadPlayer, onLockScreenCommand, onStatus, releasePlayer, showOnLockScreen,
@@ -1112,6 +1112,21 @@ export const useAudioPlayer = () => {
     }
   };
 
+  // New verses or counts for the running session: the verse being read goes on when it is still among them. A pause
+  // between plays belongs to the old plan, so there the new one starts over.
+  const changeRepeat = (options: RepeatPlan) => {
+    const repeat = repeatRef.current;
+    if (!repeat) return;
+    const plan = normalizeRepeatPlan(options, options.end);
+    const position = gapRef.current ? null : getPositionInChangedPlan(plan, repeat.position);
+    if (!position) {
+      void startRepeat(repeat.surah, plan);
+      return;
+    }
+    repeatRef.current = { surah: repeat.surah, plan, position };
+    publishRepeat();
+  };
+
   // Ends the repeat session; playback goes on with the normal play mode. Stops instead when it
   // ends during a pause between plays, as nothing would play next.
   const cancelRepeat = () => {
@@ -1771,6 +1786,7 @@ export const useAudioPlayer = () => {
     changePlaybackRate,
     setVersesForAutoplay,
     startRepeat,
+    changeRepeat,
     cancelRepeat,
     repeatSession,
     playPreviewWithReciter,
