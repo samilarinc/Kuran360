@@ -31,8 +31,8 @@ const VERSES: Partial<Record<SpecialDayId, [number, number][]>> = {
 
 /** The duas shown on a night: the Kadir night dua (Tirmizî, Daavât 84) and the one the Prophet made when Recep began (Ahmed b. Hanbel, Müsned, I, 259) */
 const DUAS: Partial<Record<SpecialDayId, { arabic: string; prefix: string }>> = {
-    regaib: { arabic: 'اللَّهُمَّ بَارِكْ لَنَا فِي رَجَبٍ وَشَعْبَانَ وَبَلِّغْنَا رَمَضَانَ', prefix: 'threeMonthsDua' },
-    qadr: { arabic: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي', prefix: 'qadrDua' },
+    regaib: { arabic: 'اللّٰهُمَّ بَارِكْ لَنَا فِي رَجَبٍ وَشَعْبَانَ وَبَلِّغْنَا رَمَضَانَ', prefix: 'threeMonthsDua' },
+    qadr: { arabic: 'اللّٰهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي', prefix: 'qadrDua' },
 };
 
 const ARABIC_FONT = ARABIC_FONT_OPTIONS.find(f => f.id === 'amiri')!.boldFamily;

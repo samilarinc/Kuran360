@@ -9,7 +9,7 @@ export interface DivineName {
 }
 
 const ARABIC = [
-    'اللَّهُ',
+    'اللّٰهُ',
     'الرَّحْمنُ',
     'الرَّحِيمُ',
     'الْمَلِكُ',
