@@ -25,6 +25,7 @@ import { SPACING } from '@/theme';
 import { createStyles as createPageStyles } from './QuranPageScreen.styles';
 import { createStyles } from './MealReaderScreen.styles';
 import { SlidingModal } from '@/components/SlidingModal';
+import { guideTarget } from '@/services/guide';
 
 const TOTAL_SURAHS = 114;
 
@@ -286,22 +287,24 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
                 </ScrollView>
             )}
 
-            <MushafPager
-                position={position}
-                onGoTo={goTo}
-                unit={mode}
-                direction="book"
-                play={readAloud.available ? {
-                    playing: readAloud.speaking,
-                    loading: continueReading,
-                    onPress: toggleReading,
-                    labels: { play: t('readAloud.listenTranslation'), stop: t('readAloud.stop') },
-                } : undefined}
-                translationLabel={translation}
-                translationActive
-                onOpenTranslation={() => setPickerVisible(true)}
-                onOpenSettings={() => setSettingsVisible(true)}
-            />
+            <View ref={guideTarget('meal-reader-bar')} collapsable={false}>
+                <MushafPager
+                    position={position}
+                    onGoTo={goTo}
+                    unit={mode}
+                    direction="book"
+                    play={readAloud.available ? {
+                        playing: readAloud.speaking,
+                        loading: continueReading,
+                        onPress: toggleReading,
+                        labels: { play: t('readAloud.listenTranslation'), stop: t('readAloud.stop') },
+                    } : undefined}
+                    translationLabel={translation}
+                    translationActive
+                    onOpenTranslation={() => setPickerVisible(true)}
+                    onOpenSettings={() => setSettingsVisible(true)}
+                />
+            </View>
 
             <SlidingModal visible={settingsVisible} onRequestClose={closeSettings}>
                 <View style={common.sheetOverlay}>

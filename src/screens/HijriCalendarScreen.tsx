@@ -24,6 +24,7 @@ import { MONTHS_AR, addHM, getSpecialDay, getTodayH, hMonthLen, hijriToDate, mon
 import { dateLocale } from '@/utils/hijriFormat';
 import { EMERALD, LAPIS, RING_FONT } from '@/utils/hijriRing';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
+import { guideTarget } from '@/services/guide';
 
 type ViewMode = 'ring' | 'grid';
 const VIEW_MODE_KEY = 'hijri-cal-view';
@@ -155,7 +156,7 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
     // The month bar and the grid
     const gridPart = (
         <>
-            <View style={styles.monthBar}>
+            <View ref={guideTarget('hijri-calendar-month')} collapsable={false} style={styles.monthBar}>
                 <TouchableOpacity style={styles.arrow} onPress={() => goMonth(-1)} accessibilityRole="button" accessibilityLabel={t('hijriCalendar.previousMonth')}>
                     <ChevronLeft size={24} color={theme.accent} />
                 </TouchableOpacity>
@@ -194,16 +195,18 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
     // The selected day and the year's special days
     const detailPart = (
         <>
-            <HijriDayCard
-                key={noteKey}
-                year={view.y}
-                month={view.m}
-                day={view.d}
-                special={getSpecialDay(view.y, view.m, view.d)}
-                notes={notes[noteKey] || []}
-                onAddNote={text => addNote(noteKey, text)}
-                onDeleteNote={id => deleteNote(noteKey, id)}
-            />
+            <View ref={guideTarget('hijri-calendar-day')} collapsable={false}>
+                <HijriDayCard
+                    key={noteKey}
+                    year={view.y}
+                    month={view.m}
+                    day={view.d}
+                    special={getSpecialDay(view.y, view.m, view.d)}
+                    notes={notes[noteKey] || []}
+                    onAddNote={text => addNote(noteKey, text)}
+                    onDeleteNote={id => deleteNote(noteKey, id)}
+                />
+            </View>
 
             <SiyerDayLink hijriMonth={view.m} hijriDay={view.d} onOpen={eventId => navigation.navigate('Siyer', { eventId })} />
 
@@ -273,6 +276,7 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
             </Animated.View>
 
             {mode && <TouchableOpacity
+                ref={guideTarget('hijri-calendar-mode')}
                 style={[
                     styles.modeButton,
                     { bottom: SPACING.lg + insets.bottom },

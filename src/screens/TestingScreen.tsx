@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronRight, Footprints, Trash2 } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
 import { AppHeader } from '@/components/AppHeader';
+import { guideTarget } from '@/services/guide';
 import { LoadingView } from '@/components/LoadingView';
 import { RuledChoice } from '@/components/RuledChoice';
 import { ScrollView } from '@/components/Scrollable';
@@ -160,11 +161,11 @@ export const TestingScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                 >
                     {!!error && <Text style={styles.error}>{error}</Text>}
                     {items.length > 0
-                        ? <View style={[common.groupCard, common.mbLg]}>{items.map(renderItem)}</View>
+                        ? <View ref={guideTarget('testing-list')} collapsable={false} style={[common.groupCard, common.mbLg]}>{items.map(renderItem)}</View>
                         : !error && <Text style={[common.emptyStateText, common.mbLg]}>{t('testing.empty')}</Text>}
 
                     {isAdmin && (
-                        <View style={common.mbLg}>
+                        <View ref={guideTarget('testing-add')} collapsable={false} style={common.mbLg}>
                             <TextInput
                                 style={styles.input}
                                 value={draft}
@@ -178,7 +179,11 @@ export const TestingScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                     )}
 
                     {links.length > 0 && <Text style={common.groupLabel}>{t('testing.pages')}</Text>}
-                    <View style={[links.length > 0 && common.groupCard, common.mbLg]}>
+                    <View
+                        ref={links.length > 0 ? guideTarget('testing-pages') : undefined}
+                        collapsable={false}
+                        style={[links.length > 0 && common.groupCard, common.mbLg]}
+                    >
                         {links.map(({ key, Icon, title, screen, params }, index) => (
                             <TouchableOpacity
                                 key={key}

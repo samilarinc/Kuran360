@@ -10,6 +10,7 @@ import {
     View,
 } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
+import { guideLists } from '@/services/guide';
 
 const THUMB_WIDTH = 4;
 const THUMB_MIN_HEIGHT = 36;
@@ -41,6 +42,30 @@ const WithThumb: React.FC<any> = ({ Component, forwardedRef, style, onScroll, on
     const opacity = useRef(new Animated.Value(0)).current;
     const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+    const box = useRef<View>(null);
+    const list = useRef<any>(null);
+    const position = useRef(0);
+    const setList = useCallback((node: any) => {
+        list.current = node;
+        if (typeof forwardedRef === 'function') forwardedRef(node);
+        else if (forwardedRef) forwardedRef.current = node;
+    }, [forwardedRef]);
+
+    // The guided tours scroll to controls further down
+    useEffect(() => {
+        if (!box.current) return;
+        const entry = {
+            box: box.current,
+            scrollBy: (distance: number) => {
+                const y = Math.max(0, position.current + distance);
+                if (list.current?.scrollToOffset) list.current.scrollToOffset({ offset: y, animated: false });
+                else list.current?.scrollTo?.({ y, animated: false });
+            },
+        };
+        guideLists.add(entry);
+        return () => { guideLists.delete(entry); };
+    }, []);
+
     useEffect(() => () => { if (hideTimer.current) clearTimeout(hideTimer.current); }, []);
 
     const show = useCallback(() => {
@@ -68,16 +93,17 @@ const WithThumb: React.FC<any> = ({ Component, forwardedRef, style, onScroll, on
 
     return (
         // Same default as RN's own ScrollView/FlatList, so a list without a style still fills and shrinks to its parent
-        <View style={[{ flexGrow: 1, flexShrink: 1 }, style]}>
+        <View ref={box} collapsable={false} style={[{ flexGrow: 1, flexShrink: 1 }, style]}>
             <Component
-                ref={forwardedRef}
+                ref={setList}
                 {...rest}
                 showsVerticalScrollIndicator={false}
                 scrollEventThrottle={scrollEventThrottle ?? 16}
                 onLayout={(e: LayoutChangeEvent) => { setLayoutHeight(e.nativeEvent.layout.height); onLayout?.(e); }}
                 onContentSizeChange={(w: number, h: number) => { setContentHeight(h); onContentSizeChange?.(w, h); }}
                 onScroll={(e: NativeSyntheticEvent<NativeScrollEvent>) => {
-                    offset.setValue(e.nativeEvent.contentOffset.y);
+                    position.current = e.nativeEvent.contentOffset.y;
+                    offset.setValue(position.current);
                     onScroll?.(e);
                 }}
                 onScrollBeginDrag={(e: any) => { show(); onScrollBeginDrag?.(e); }}

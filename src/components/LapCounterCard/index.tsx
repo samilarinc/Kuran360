@@ -17,6 +17,7 @@ import { loadUmrahProgress, UmrahProgress } from '@/services/umrahProgress';
 import { LAPS } from '@/utils/tawafTracker';
 import { LAP_KEYS, LapCounter } from '@/utils/umrahSteps';
 import { createStyles } from './index.styles';
+import { guideTarget } from '@/services/guide';
 
 /** Starts counting, after asking what to do with laps already on the counter. */
 export const useStartLapTracking = () => {
@@ -83,7 +84,11 @@ export const LapCounterCard: React.FC<LapCounterCardProps> = ({ counter, progres
             <Text style={styles.progressCount}>
                 {count} / {LAPS}
             </Text>
-            <View style={[common.row, common.gapMd]}>
+            <View
+                ref={counter === 'tawaf' ? guideTarget('umrah-progress-laps') : undefined}
+                collapsable={counter === 'tawaf' ? false : undefined}
+                style={[common.row, common.gapMd]}
+            >
                 {([['−', -1], ['+', 1]] as const).map(([sign, by]) => (
                     <AppButton
                         key={sign}

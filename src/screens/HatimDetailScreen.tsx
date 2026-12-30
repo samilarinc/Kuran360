@@ -16,6 +16,7 @@ import { HatimPartsGrid } from '@/components/HatimPartsGrid';
 import { PartActionModal } from '@/components/PartActionModal';
 import { HatimEditModal } from '@/components/HatimEditModal';
 import { blockUser, reportContent } from '@/services/moderation';
+import { guideTarget } from '@/services/guide';
 
 interface HatimDetailScreenProps {
     navigation: any;
@@ -377,13 +378,15 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
             />
 
             <ScrollView contentContainerStyle={{ padding: SPACING.lg }}>
-                <HatimStatsCard
-                    hatim={hatim}
-                    completedCount={completedCount}
-                    claimedCount={claimedCount}
-                    timeLeft={timeLeft}
-                    formattedDeadline={hatim.deadline ? formatDate(hatim.deadline) : null}
-                />
+                <View ref={guideTarget('hatim-detail-stats')} collapsable={false}>
+                    <HatimStatsCard
+                        hatim={hatim}
+                        completedCount={completedCount}
+                        claimedCount={claimedCount}
+                        timeLeft={timeLeft}
+                        formattedDeadline={hatim.deadline ? formatDate(hatim.deadline) : null}
+                    />
+                </View>
 
                 {(canManageHatim(hatim, user?.uid) || hatim.creatorId !== user?.uid) && (
                     <View style={[styles.actionButtonRow, { justifyContent: 'flex-end', marginBottom: SPACING.md }]}>

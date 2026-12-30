@@ -10,6 +10,7 @@ import { useTalks } from '@/hooks/useTalks';
 import { TalkSeries, TalksState, fetchSeries, formatClock, nextVideo, parseYouTubeLink, removeSeries, seriesProgress, watchedCount } from '@/services/talks';
 import { createStyles } from './TalksScreen.styles';
 import { screenLinkProps } from '@/navigation/webLinks';
+import { guideTarget } from '@/services/guide';
 
 interface TalksScreenProps {
     navigation: any;
@@ -141,7 +142,7 @@ export const TalksScreen: React.FC<TalksScreenProps> = ({ navigation }) => {
                     <MonitorPlay size={30} color={theme.featuredIcon} />
                 </View>
             )}
-            <View style={styles.addRow}>
+            <View ref={guideTarget('talks-add')} collapsable={false} style={styles.addRow}>
                 <TextInput
                     style={[common.input, styles.addInput]}
                     value={link}
@@ -189,6 +190,7 @@ export const TalksScreen: React.FC<TalksScreenProps> = ({ navigation }) => {
             // The same green cover the video plays in, so the way back in looks like where it leads
             resume = (
                 <TouchableOpacity
+                    ref={guideTarget('talks-resume')}
                     style={[styles.resume, wide && styles.resumeWide]}
                     onPress={() => open(recent.id)}
                     {...screenLinkProps}
@@ -214,7 +216,7 @@ export const TalksScreen: React.FC<TalksScreenProps> = ({ navigation }) => {
                 {/* Edit sits on the list's own label, beside the rows it removes */}
                 <View style={common.groupHeader}>
                     <Text style={common.groupHeaderLabel}>{t('talks.list')}</Text>
-                    <TouchableOpacity onPress={() => setEditing(e => !e)} accessibilityRole="button" hitSlop={8}>
+                    <TouchableOpacity ref={guideTarget('talks-edit')} onPress={() => setEditing(e => !e)} accessibilityRole="button" hitSlop={8}>
                         <Text style={common.groupHeaderAction}>{t(editing ? 'talks.editDone' : 'talks.edit')}</Text>
                     </TouchableOpacity>
                 </View>
@@ -260,7 +262,7 @@ export const TalksScreen: React.FC<TalksScreenProps> = ({ navigation }) => {
                     {editing ? null : adderOpen ? (
                         <View style={styles.adderInCard}>{adderInput(s)}</View>
                     ) : (
-                        <TouchableOpacity style={styles.adderOpen} onPress={() => setAdderOpen(true)} accessibilityRole="button">
+                        <TouchableOpacity ref={guideTarget('talks-add')} style={styles.adderOpen} onPress={() => setAdderOpen(true)} accessibilityRole="button">
                             <View style={styles.adderIcon}>
                                 <Plus size={18} color={theme.iconPrimary} />
                             </View>

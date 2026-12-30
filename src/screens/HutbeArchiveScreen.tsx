@@ -14,6 +14,7 @@ import { screenLinkProps } from '@/navigation/webLinks';
 import { getSermonIndex, groupByMonth, SermonEntry } from '@/services/hutbe';
 import { SPACING, Theme } from '@/theme';
 import { fromIsoDate } from '@/utils/umrahTrip';
+import { guideTarget } from '@/services/guide';
 
 /** The sermons before the newest one, by month */
 export const HutbeArchiveScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
@@ -38,6 +39,7 @@ export const HutbeArchiveScreen: React.FC<{ navigation: any }> = ({ navigation }
     const renderSermon = (entry: SermonEntry, i: number, entries: SermonEntry[]) => (
         <TouchableOpacity
             key={entry.id}
+            ref={entry.id === sermons?.[0]?.id ? guideTarget('hutbe-archive-sermon') : undefined}
             style={[common.listRow, common.listCardCell, i === 0 && common.listCardCellFirst, i === entries.length - 1 && common.listCardCellLast]}
             onPress={() => navigation.navigate('Hutbe', { sermonId: entry.id })}
             activeOpacity={0.6}

@@ -10,6 +10,7 @@ import { YouTubePlayer, type YouTubePlayerHandle } from '@/components/YouTubePla
 import { useTalks } from '@/hooks/useTalks';
 import { TalkNote, fetchSeries, formatClock, nextVideo, seriesProgress } from '@/services/talks';
 import { externalLinkProps } from '@/navigation/webLinks';
+import { guideTarget } from '@/services/guide';
 import { createStyles } from './TalkSeriesScreen.styles';
 
 interface TalkSeriesScreenProps {
@@ -234,6 +235,7 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
                 <Text style={styles.videoTitle}>{current.title}</Text>
                 <View style={styles.actions}>
                     <TouchableOpacity
+                        ref={guideTarget('talk-series-watched')}
                         style={[styles.chip, watched && styles.chipOn]}
                         onPress={() => setWatched(current.videoId, !watched)}
                         accessibilityRole="checkbox"
@@ -276,7 +278,7 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
                         </View>
                     </View>
                 ))}
-                <View style={styles.line}>
+                <View ref={guideTarget('talk-series-note')} collapsable={false} style={styles.line}>
                     <View style={styles.margin}>
                         <Text style={[styles.stampText, styles.stampNow]} accessibilityLabel={t('talks.noteAtA11y', { time: formatClock(noteTime) })}>
                             {formatClock(noteTime)}
@@ -329,6 +331,7 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
                     return (
                         <TouchableOpacity
                             key={item.videoId}
+                            ref={i === 0 ? guideTarget('talk-series-episode') : undefined}
                             style={[styles.item, i < series.items.length - 1 && styles.itemDivider, playing && styles.itemPlaying]}
                             onPress={() => play(item.videoId)}
                             accessibilityRole="button"

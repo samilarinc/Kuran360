@@ -14,6 +14,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { DuaRequest } from '@/types';
 import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 import { SlidingModal } from '@/components/SlidingModal';
+import { guideTarget } from '@/services/guide';
 
 declare const navigator: any;
 
@@ -187,6 +188,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
             <ScrollView style={common.content} keyboardShouldPersistTaps="handled">
                 {/* The request link opens in a modal */}
                 <TouchableOpacity
+                    ref={guideTarget('dua-list-link')}
                     style={[common.sectionCardCompact, common.rowBetween, common.mbLg]}
                     onPress={() => (requestLink ? setLinkOpen(true) : Alert.alert(t('duaListScreen.errorTitle'), t('duaListScreen.signInToShare')))}
                     accessibilityRole="button"
@@ -211,9 +213,11 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                                 <AppButton title={t('duaListScreen.rejectAll')} onPress={handleRejectAll} variant="ghost" size="small" />
                             )}
                         </View>
-                        {duaRequests.map(request => (
+                        {duaRequests.map((request, index) => (
                             <View
                                 key={request.id}
+                                ref={index === 0 ? guideTarget('dua-list-requests') : undefined}
+                                collapsable={index === 0 ? false : undefined}
                                 style={[common.sectionCardCompact, common.mbSm]}
                             >
                                 <View style={common.mbMd}>
@@ -248,7 +252,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
 
                 {/* Personal Duas Section */}
                 <View style={common.mbXl}>
-                    <View style={[common.rowBetween, common.mbMd]}>
+                    <View ref={guideTarget('dua-list-personal')} collapsable={false} style={[common.rowBetween, common.mbMd]}>
                         <View style={common.rowGap}>
                             <HandHeart size={18} color={theme.text} />
                             <Text style={[common.title, common.mb0]}>
@@ -324,7 +328,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
 
                 {/* Others Duas Section */}
                 <View style={common.mbXl}>
-                    <View style={[common.rowBetween, common.mbMd]}>
+                    <View ref={guideTarget('dua-list-others')} collapsable={false} style={[common.rowBetween, common.mbMd]}>
                         <View style={common.rowGap}>
                             <Users size={18} color={theme.text} />
                             <Text style={[common.title, common.mb0]}>

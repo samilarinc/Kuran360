@@ -20,6 +20,7 @@ import { dateKey, planProgress } from '@/services/threeMonths';
 import { TOTAL_JUZ } from '@/data/pageMapping';
 import { createStyles } from './HatimScreen.styles';
 import { screenLinkProps } from '@/navigation/webLinks';
+import { guideTarget } from '@/services/guide';
 
 interface HatimScreenProps {
     navigation: any;
@@ -146,6 +147,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
 
         return (
             <TouchableOpacity
+                ref={index === 0 ? guideTarget('hatim-shared') : undefined}
                 style={[common.joinedRow, index === 0 ? common.joinedRowFirst : common.joinedRowDivider, last && common.joinedRowLast]}
                 onPress={() => navigation.navigate('HatimDetail', { hatimId: item.id })}
                 {...screenLinkProps}
@@ -211,7 +213,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                         overScrollMode="never"
                         contentContainerStyle={[common.listContent, common.fabClearance]}
                         ListHeaderComponent={personalHatims.length > 0 ? (
-                            <View style={hatims.length > 0 && styles.personalBlock}>
+                            <View ref={guideTarget('hatim-personal')} collapsable={false} style={hatims.length > 0 && styles.personalBlock}>
                                 {personalHatims.map(h => <PersonalHatimCard key={h.id} hatim={h} navigation={navigation} />)}
                             </View>
                         ) : null}
@@ -405,6 +407,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                 </KeyboardAvoidingView>
             </Modal>
             <TouchableOpacity
+                ref={guideTarget('hatim-new')}
                 style={common.fab}
                 onPress={() => setModalVisible(true)}
                 accessibilityRole="button"

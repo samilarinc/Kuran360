@@ -19,6 +19,7 @@ import { BookmarkSort, filterBookmarks, groupBySurah, sortBookmarks } from '@/ut
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { createStyles } from './BookmarksScreen.styles';
 import { screenLinkProps } from '@/navigation/webLinks';
+import { guideTarget } from '@/services/guide';
 
 const SORTS: { id: BookmarkSort; labelKey: string }[] = [
     { id: 'mushaf', labelKey: 'bookmarks.sortMushaf' },
@@ -64,7 +65,7 @@ export const BookmarksScreen: React.FC<{ navigation: any }> = ({ navigation }) =
         setRemoved(null);
     };
 
-    const renderRow = (bookmark: Bookmark, isLast: boolean, inSurahGroup: boolean) => {
+    const renderRow = (bookmark: Bookmark, isLast: boolean, inSurahGroup: boolean, guided: boolean) => {
         const reference = t('bookmarks.reference', { surah: surahNameOf(bookmark.surahNumber), verse: bookmark.verseNumber });
         return (
             <View key={`${bookmark.surahNumber}:${bookmark.verseNumber}`} style={[styles.row, !isLast && styles.rowDivider]}>
@@ -85,7 +86,7 @@ export const BookmarksScreen: React.FC<{ navigation: any }> = ({ navigation }) =
                     )}
                     {!!bookmark.note && <VerseNote note={bookmark.note} numberOfLines={2} style={styles.note} />}
                 </TouchableOpacity>
-                <View style={styles.rowActions}>
+                <View ref={guided ? guideTarget('bookmarks-actions') : undefined} collapsable={guided ? false : undefined} style={styles.rowActions}>
                     <RowIconButton
                         icon={NotebookPen}
                         onPress={() => setEditing(bookmark)}
@@ -113,15 +114,15 @@ export const BookmarksScreen: React.FC<{ navigation: any }> = ({ navigation }) =
         }
         if (sort === 'newest') {
             const items = sortBookmarks(shown, 'newest');
-            return <View style={common.groupCard}>{items.map((b, i) => renderRow(b, i === items.length - 1, false))}</View>;
+            return <View style={common.groupCard}>{items.map((b, i) => renderRow(b, i === items.length - 1, false, i === 0))}</View>;
         }
-        return groupBySurah(shown).map(group => (
+        return groupBySurah(shown).map((group, groupIndex) => (
             <View key={group.surahNumber}>
                 <Text style={common.groupLabel}>
                     {t('bookmarks.surahGroup', { number: group.surahNumber, surah: surahNameOf(group.surahNumber) })}
                 </Text>
                 <View style={common.groupCard}>
-                    {group.items.map((b, i) => renderRow(b, i === group.items.length - 1, true))}
+                    {group.items.map((b, i) => renderRow(b, i === group.items.length - 1, true, groupIndex === 0 && i === 0))}
                 </View>
             </View>
         ));
@@ -157,7 +158,7 @@ export const BookmarksScreen: React.FC<{ navigation: any }> = ({ navigation }) =
                         returnKeyType="search"
                     />
 
-                    <View style={common.segmented} accessibilityRole="tablist">
+                    <View ref={guideTarget('bookmarks-sort')} collapsable={false} style={common.segmented} accessibilityRole="tablist">
                         {SORTS.map(({ id, labelKey }) => {
                             const active = sort === id;
                             return (
@@ -180,7 +181,7 @@ export const BookmarksScreen: React.FC<{ navigation: any }> = ({ navigation }) =
 
                     <View style={styles.filterRow}>
                         <Text style={styles.count}>{t('bookmarks.count', { count: bookmarks.length })}</Text>
-                        <View style={styles.pills}>
+                        <View ref={guideTarget('bookmarks-filter')} collapsable={false} style={styles.pills}>
                             <SearchFilterPill label={t('bookmarks.filterAll')} selected={!notedOnly} onPress={() => setNotedOnly(false)} />
                             <SearchFilterPill
                                 label={t('bookmarks.filterNoted', { count: notedCount })}

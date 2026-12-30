@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, View, Text, TouchableOpacity } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,7 +21,7 @@ import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
 import { useShortcutTool } from '@/hooks/useShortcutTools';
 import { useTestingTools } from '@/hooks/useTestingTools';
 import { useToolTile } from '@/hooks/useToolTile';
-import { guideTarget, setGuideScroller } from '@/services/guide';
+import { guideTarget } from '@/services/guide';
 import { recordToolUse } from '@/services/menuShortcuts';
 import { linkMenuProps, screenLinkProps } from '@/navigation/webLinks';
 import { ThreeMonthsCard } from '@/components/ThreeMonthsCard';
@@ -50,13 +50,6 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
     const shortcutTool = useShortcutTool();
     const [shortcutsSheetOpen, setShortcutsSheetOpen] = useState(false);
     const [homeCardsOpen, setHomeCardsOpen] = useState(false);
-    const scrollRef = useRef<ScrollView>(null);
-    const scrollOffset = useRef(0);
-
-    useEffect(() => {
-        setGuideScroller(distance => scrollRef.current?.scrollTo({ y: Math.max(0, scrollOffset.current + distance), animated: false }));
-        return () => setGuideScroller(null);
-    }, []);
 
     // A newer app version can bring newer data (translations, word meanings): offer to download it
     useEffect(() => {
@@ -130,9 +123,6 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
 
             {/* Main Content */}
             <ScrollView
-                ref={scrollRef}
-                onScroll={event => { scrollOffset.current = event.nativeEvent.contentOffset.y; }}
-                scrollEventThrottle={16}
                 contentContainerStyle={styles.contentContainer}
                 showsVerticalScrollIndicator={false}
             >

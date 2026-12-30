@@ -19,6 +19,7 @@ import { useDownloadData } from '@/hooks/useDownloadData';
 import { screenLinkProps } from '@/navigation/webLinks';
 import { FONT_SIZES, SPACING, Theme, TOUCH } from '@/theme';
 import { Surah } from '@/types';
+import { guideTarget } from '@/services/guide';
 
 interface QuranDuaScreenProps {
     navigation: any;
@@ -129,12 +130,13 @@ export const QuranDuaScreen: React.FC<QuranDuaScreenProps> = ({ navigation, dua,
                         <View style={styles.actions}>
                             {/* A single verse has its own play button on its card */}
                             {to > from && (
-                                <TouchableOpacity style={styles.action} onPress={toggleDua} activeOpacity={0.6} accessibilityRole="button">
+                                <TouchableOpacity ref={guideTarget('quran-dua-listen')} style={styles.action} onPress={toggleDua} activeOpacity={0.6} accessibilityRole="button">
                                     <PlayIcon size={14} color={theme.iconPrimary} fill={theme.iconPrimary} />
                                     <Text style={styles.actionText}>{t(playing ? 'quranDuas.stop' : 'quranDuas.listen')}</Text>
                                 </TouchableOpacity>
                             )}
                             <TouchableOpacity
+                                ref={guideTarget('quran-dua-open')}
                                 style={styles.action}
                                 onPress={() => goToSurahVerse(surah, from - 1)}
                                 activeOpacity={0.6}
@@ -158,7 +160,7 @@ export const QuranDuaScreen: React.FC<QuranDuaScreenProps> = ({ navigation, dua,
                     </>
                 )}
             </ScrollView>
-            <View style={styles.foot}>
+            <View ref={guideTarget('quran-dua-steps')} collapsable={false} style={styles.foot}>
                 <View style={styles.steps}>
                     {renderStep(previous, t('quranDuas.previous'), false)}
                     {renderStep(next, t('quranDuas.next'), true)}

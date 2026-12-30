@@ -29,6 +29,7 @@ import type { Verse } from '@/types';
 import { getSpacedArabicText } from '@/utils/arabicText';
 import { ShareService } from '@/utils/shareUtils';
 import { fromIsoDate } from '@/utils/umrahTrip';
+import { guideTarget } from '@/services/guide';
 
 type State = { status: 'loading' | 'error' | 'missing' } | ({ status: 'done' } & OpenedSermon);
 
@@ -123,7 +124,7 @@ export const HutbeScreen: React.FC<HutbeScreenProps> = ({ navigation, sermonId }
                     {basmala && <ArabicText style={styles.basmala}>{getSpacedArabicText(basmala)}</ArabicText>}
                     <Text style={styles.title} accessibilityRole="header">{entry.title}</Text>
                     <Text style={styles.date}>{date}</Text>
-                    <View style={styles.actions}>
+                    <View ref={guideTarget('hutbe-actions')} collapsable={false} style={styles.actions}>
                         {/* Phones copy from the share sheet */}
                         {Platform.OS === 'web' && action(t(copied ? 'common.copied' : 'common.copy'), copied ? Check : Copy, () => {
                             copyToClipboard(message());
@@ -238,7 +239,7 @@ const SermonAudio: React.FC<{ id: string; title: string; url: string }> = ({ id,
     };
 
     return (
-        <View style={styles.audio}>
+        <View ref={guideTarget('hutbe-audio')} collapsable={false} style={styles.audio}>
             <DhikrAudioBar title={t('hutbeScreen.listen')} state={state} rate={rate} onToggle={toggle} onSeek={seek} onRateChange={setRate} />
         </View>
     );

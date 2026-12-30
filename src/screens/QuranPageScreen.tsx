@@ -31,6 +31,7 @@ import { useVerseContextMenu } from '@/components/VerseContextMenu';
 import { markPersonalHatimPage } from '@/services/personalHatim';
 import { usePageSwipe } from '@/hooks/usePageSwipe';
 import { createStyles } from './QuranPageScreen.styles';
+import { guideTarget } from '@/services/guide';
 
 /** Time on a page after which it counts as read for a personal hatim (the last page has no next to turn to) */
 const HATIM_PAGE_READ_MS = 60_000;
@@ -472,22 +473,24 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
         )}
       </Animated.View>
 
-      <MushafPager
-        position={pageNumber}
-        onGoTo={goToPage}
-        play={{
-          playing: pagePlaying,
-          loading: isReadingThisPage && audioState.isLoading,
-          onPress: handlePagePlay,
-          onOpenOptions: () => setAudioOptionsVisible(true),
-          progressVerseIds: isReadingThisPage && playing ? pageVerseIds : null,
-          readingElsewhere: playing && !isReadingThisPage ? readingPage : null,
-        }}
-        translationLabel={selectedTranslationLabel}
-        translationActive={settings.quranPageTranslation !== NO_TRANSLATION_ID}
-        onOpenTranslation={() => setTranslationModalVisible(true)}
-        focus={{ active: focusMode, onToggle: () => setFocusMode(on => !on), onStep: stepVerse, canStep: hasStep }}
-      />
+      <View ref={guideTarget('quran-page-bar')} collapsable={false}>
+        <MushafPager
+          position={pageNumber}
+          onGoTo={goToPage}
+          play={{
+            playing: pagePlaying,
+            loading: isReadingThisPage && audioState.isLoading,
+            onPress: handlePagePlay,
+            onOpenOptions: () => setAudioOptionsVisible(true),
+            progressVerseIds: isReadingThisPage && playing ? pageVerseIds : null,
+            readingElsewhere: playing && !isReadingThisPage ? readingPage : null,
+          }}
+          translationLabel={selectedTranslationLabel}
+          translationActive={settings.quranPageTranslation !== NO_TRANSLATION_ID}
+          onOpenTranslation={() => setTranslationModalVisible(true)}
+          focus={{ active: focusMode, onToggle: () => setFocusMode(on => !on), onStep: stepVerse, canStep: hasStep }}
+        />
+      </View>
 
       <AudioOptionsSheet
         visible={audioOptionsVisible}

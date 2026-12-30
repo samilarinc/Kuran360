@@ -15,6 +15,7 @@ import { copyToClipboard } from '@/navigation/webLinks';
 import { buildHadithText, getHadith, Hadith, hadithLanguage } from '@/services/hadith';
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
 import { ShareService } from '@/utils/shareUtils';
+import { guideTarget } from '@/services/guide';
 
 type State = { status: 'loading' | 'error' | 'missing' } | { status: 'done'; hadith: Hadith };
 
@@ -82,7 +83,7 @@ export const HadithScreen: React.FC<HadithScreenProps> = ({ navigation, hadithNu
                         </View>
                         <Text style={styles.text} selectable>{state.hadith.text}</Text>
                         <HadithColophon attribution={state.hadith.attribution} grade={state.hadith.grade} centered selectable />
-                        <View style={styles.actions}>
+                        <View ref={guideTarget('hadith-actions')} collapsable={false} style={styles.actions}>
                             {/* Phones copy from the share sheet or by selecting the text */}
                             {Platform.OS === 'web' && action(t(copied ? 'common.copied' : 'common.copy'), copied ? Check : Copy, () => {
                                 copyToClipboard(buildHadithText(state.hadith));

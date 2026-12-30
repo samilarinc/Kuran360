@@ -40,3 +40,22 @@ test('the surah tour starts once the verses are there', async ({ browser, baseUR
     await expect(page.getByText('4 / 4', { exact: true })).toHaveCount(0);
     await context.close();
 });
+
+test('the info button opens a page\'s tour, which never starts by itself', async ({ browser, baseURL }, testInfo) => {
+    const context = await browser.newContext({ ...testInfo.project.use, baseURL, storageState: storage(baseURL, '["menu","reading"]') });
+    const page = await context.newPage();
+    await page.goto('/zekat');
+    const info = page.getByRole('button', { name: 'Bu Sayfayı Tanı' });
+    await expect(info).toBeVisible();
+    const count = page.getByText(/^\d+ \/ \d+$/);
+    await expect(count).toHaveCount(0);
+    await info.click();
+    await expect(count).toHaveText(/^1 \/ /);
+    await page.screenshot({ path: testInfo.outputPath('zakat-intro.png') });
+    await page.getByRole('button', { name: 'Devam Et' }).click();
+    await expect(count).toHaveText(/^2 \/ /);
+    await page.screenshot({ path: testInfo.outputPath('zakat-2.png') });
+    await page.getByRole('button', { name: 'Geç', exact: true }).click();
+    await expect(count).toHaveCount(0);
+    await context.close();
+});

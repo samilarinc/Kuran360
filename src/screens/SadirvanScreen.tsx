@@ -21,6 +21,7 @@ import { acceptCommunityRules, getBlockedUsers, hasAcceptedCommunityRules } from
 import { distanceM, Feature, FEATURES, fetchAllSadirvans, getCurrentPoint, Sadirvan } from '@/services/sadirvan';
 import { filterSadirvans, isFiltering, NO_FILTER, SadirvanSort, scoresWomen, sortSadirvans } from '@/utils/sadirvanFilter';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
+import { guideTarget } from '@/services/guide';
 
 type View_ = 'list' | 'map';
 type Item = Sadirvan & { distanceM: number | null };
@@ -193,7 +194,7 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
     };
 
     const toolbar = MAP_AVAILABLE && (
-        <View style={[common.segmented, styles.toolbar]} accessibilityRole="radiogroup">
+        <View ref={guideTarget('sadirvan-view')} collapsable={false} style={[common.segmented, styles.toolbar]} accessibilityRole="radiogroup">
             {(['list', 'map'] as View_[]).map(option => {
                 const selected = view === option;
                 return (
@@ -213,7 +214,7 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
     );
 
     const filters = (
-        <View style={styles.filters}>
+        <View ref={guideTarget('sadirvan-filters')} collapsable={false} style={styles.filters}>
             <View style={[common.pickerSearchInputContainer, styles.search]}>
                 <Search size={18} color={theme.textSecondary} />
                 <TextInput
@@ -320,7 +321,11 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
                 }
                 renderItem={({ item: row }) => ('title' in row ? (
                     <>
-                        <View style={[common.rowBetween, styles.groupTitle, !row.first && styles.laterGroup]}>
+                        <View
+                            ref={row.first ? guideTarget('sadirvan-sort') : undefined}
+                            collapsable={row.first ? false : undefined}
+                            style={[common.rowBetween, styles.groupTitle, !row.first && styles.laterGroup]}
+                        >
                             <View style={[common.row, common.gapSm]}>
                                 <Text style={common.sectionLabel} accessibilityRole="header">{row.title}</Text>
                                 {row.key === 'near' && (
@@ -379,6 +384,7 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
             {body}
             {ready && here && (
                 <TouchableOpacity
+                    ref={guideTarget('sadirvan-add')}
                     style={[common.fab, view === 'map' && styles.fabOverMap]}
                     onPress={startAdding}
                     accessibilityRole="button"

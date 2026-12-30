@@ -22,6 +22,7 @@ import { TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 import { SHADOW } from '@msarinc/ui';
 import { externalLinkProps, screenLinkProps } from '@/navigation/webLinks';
+import { guideTarget } from '@/services/guide';
 
 interface SiyerScreenProps {
     navigation: any;
@@ -359,6 +360,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                     </View>
                 </View>
                 <TouchableOpacity
+                    ref={event.id === SIYER_EVENTS[0].id ? guideTarget('siyer-event') : undefined}
                     style={[styles.entry, expanded && styles.entryOpen]}
                     onPress={() => toggle(event.id)}
                     activeOpacity={0.7}
@@ -384,7 +386,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
     };
 
     const stepper = (
-        <View style={[common.row, styles.stepper]}>
+        <View ref={guideTarget('siyer-stepper')} collapsable={false} style={[common.row, styles.stepper]}>
             {([[-1, ChevronLeft, 'previous'], [1, ChevronRight, 'next']] as const).map(([offset, Icon, label]) => {
                 const disabled = !SIYER_EVENTS[selectedIndex + offset];
                 return (
@@ -465,6 +467,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
     const player = (
         <View style={styles.player}>
             <TouchableOpacity
+                ref={guideTarget('siyer-play')}
                 style={styles.playButton}
                 onPress={togglePlay}
                 accessibilityRole="button"
@@ -561,7 +564,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
     const floating = mode === 'map';
     const viewSwitch = (
         <View style={[styles.toolbar, floating && styles.toolbarFloating]} pointerEvents="box-none">
-            <View style={[common.segmented, floating && styles.segmentedFloating]} accessibilityRole="radiogroup">
+            <View ref={guideTarget('siyer-view')} collapsable={false} style={[common.segmented, floating && styles.segmentedFloating]} accessibilityRole="radiogroup">
                 {VIEW_MODES.map(option => {
                     const active = mode === option;
                     return (
@@ -604,7 +607,7 @@ export const SiyerScreen: React.FC<SiyerScreenProps> = ({ navigation, route }) =
                     <ScrollView ref={scroll} contentContainerStyle={[common.listContent, styles.content]}>
                         <RoseOrnament />
                         {today.length > 0 && (
-                            <View style={styles.today}>
+                            <View ref={guideTarget('siyer-today')} collapsable={false} style={styles.today}>
                                 <Text style={styles.todayLabel}>{t('siyer.today')}</Text>
                                 {today.map(event => (
                                     <TouchableOpacity

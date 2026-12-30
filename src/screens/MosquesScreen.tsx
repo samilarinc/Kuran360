@@ -13,6 +13,7 @@ import { useTestingTools } from '@/hooks/useTestingTools';
 import { Mosque, MosqueCoordSource, loadMosques, mosqueMapUrl } from '@/services/mosques';
 import { SPACING, Theme } from '@/theme';
 import { externalLinkProps } from '@/navigation/webLinks';
+import { guideTarget } from '@/services/guide';
 
 type Filter = MosqueCoordSource | 'all';
 const FILTERS: Filter[] = ['all', 'osm', 'overture', 'osm-yakın', 'mahalle', 'ilçe'];
@@ -130,7 +131,7 @@ export const MosquesScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                                 onChangeText={setQuery}
                                 autoCorrect={false}
                             />
-                            <View style={[common.rowWrap, common.mbMd]}>
+                            <View ref={guideTarget('mosques-filters')} collapsable={false} style={[common.rowWrap, common.mbMd]}>
                                 {MAP_AVAILABLE && (
                                     <SearchFilterPill
                                         label={t(mapMode ? 'mosquesScreen.list' : 'mosquesScreen.map')}

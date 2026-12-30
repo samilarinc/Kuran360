@@ -14,6 +14,7 @@ import type { ActiveWord } from '@/hooks/useActiveWordIndex';
 import { useDhikrAudio } from '@/hooks/useDhikrAudio';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { extrapolatePosition, followAlignment, steadyPosition } from '@/utils/playbackFollow';
+import { guideTarget } from '@/services/guide';
 import { DuaDock, PlayGlyph } from './DuaDock';
 import { DuaPartRow, DuaSectionHeading } from './DuaPartRow';
 import { createStyles } from './index.styles';
@@ -178,6 +179,7 @@ export const DuaReader: React.FC<{ dua: Dua; onBack: () => void; onHome: () => v
                 <View style={[styles.intro, wide && styles.introWide]}>
                     {dua.audio && (
                         <TouchableOpacity
+                            ref={guideTarget('duas-play')}
                             style={styles.play}
                             onPress={toggleAudio}
                             disabled={player.state.isLoading}

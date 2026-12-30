@@ -32,6 +32,7 @@ import {
 } from '@/services/prayerTimes';
 import { fastingCountdownKind, isFastingDay } from '@/utils/fasting';
 import { createStyles } from './PrayerTimesScreen.styles';
+import { guideTarget } from '@/services/guide';
 
 
 /** "05:09", comparable as a string with the data's times */
@@ -179,6 +180,7 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
                 <View style={styles.hero}>
                     <View style={styles.heroTopRow}>
                         <TouchableOpacity
+                            ref={guideTarget('prayer-times-location')}
                             style={styles.locationButton}
                             onPress={() => setShowLocationPicker(true)}
                             accessibilityLabel={t('prayerTimesScreen.changeLocation')}
@@ -189,7 +191,7 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
                             </Text>
                             <Ionicons name="chevron-down" size={16} color="rgba(255,255,255,0.8)" />
                         </TouchableOpacity>
-                        <View style={common.rowGap}>
+                        <View ref={guideTarget('prayer-times-actions')} collapsable={false} style={common.rowGap}>
                             <AppButton
                                 onPress={locate}
                                 variant="translucent"

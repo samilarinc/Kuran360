@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
+import { guideTarget } from '@/services/guide';
 import { usePosts, useCreatePost, useThread } from '@/contexts/ForumContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -71,7 +72,7 @@ export const ForumThreadScreen: React.FC<{ navigation: any; route: any }> = ({ n
 
         {user ? (
           thread && (
-            <View style={styles.sectionCardCompact}>
+            <View ref={guideTarget('forum-thread-reply')} collapsable={false} style={styles.sectionCardCompact}>
               <TextInput
                 style={[styles.compactInput, styles.textArea]}
                 value={body}

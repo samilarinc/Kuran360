@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, StatusBar, TouchableOpacity, useWindowDimensions } from 'react-native';
+import { Platform, View, Text, StyleSheet, StatusBar, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ThemeToggle, LanguageSelector, HeaderNavButtons, FontSizeToggle, HeaderMenu } from '@msarinc/ui';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -8,11 +8,11 @@ import { HeaderReciterButton } from '@/components/HeaderReciterButton';
 import { ReciterPickerModal } from '@/components/ReciterPickerModal';
 import { HeaderIconButton } from '@/components/HeaderIconButton';
 import { useBugReport } from '@/contexts/BugReportContext';
-import { Bug, ChevronDown, Settings } from 'lucide-react-native';
+import { Bug, ChevronDown, Info, Settings } from 'lucide-react-native';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { useStatusAreaColor } from '@/contexts/StatusAreaContext';
 import { screenLinkProps } from '@/navigation/webLinks';
-import { guideTarget } from '@/services/guide';
+import { guideOfScreen, guideTarget, openGuide } from '@/services/guide';
 
 const LANGUAGES = [
     { code: 'tr', label: 'Türkçe' },
@@ -88,13 +88,15 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     const useMenu = width < MENU_BREAKPOINT;
     const [reciterPickerVisible, setReciterPickerVisible] = useState(false);
     const { openBugReport } = useBugReport();
-    const { goToSettings } = useNavigationHelpers();
+    const { goToSettings, currentEntry } = useNavigationHelpers();
+    // Televisions have no tours (see GuideTour)
+    const guide = Platform.isTV ? null : guideOfScreen(currentEntry.screen);
 
     // The side buttons are absolutely positioned, so the centered title reserves the wider side's width on both sides
     const navButtonCount = (showBackButton ? 1 : 0) + (showHomeButton ? 1 : 0);
     const leftInset = navButtonCount > 0 ? navButtonCount * HEADER_BUTTON_SIZE + (navButtonCount - 1) * HEADER_BUTTON_GAP + HEADER_BUTTON_GAP : 0;
     // Folded into one menu button on narrow screens; otherwise font size, extra control and reciter (optional), language, theme, settings and bug report
-    const rightButtonCount = !showControls ? 0 : useMenu ? 1 : 4 + (fontSizeToggle ? 1 : 0) + (extraControls ? 1 : 0) + (showReciter ? 1 : 0);
+    const rightButtonCount = !showControls ? 0 : (guide ? 1 : 0) + (useMenu ? 1 : 4 + (fontSizeToggle ? 1 : 0) + (extraControls ? 1 : 0) + (showReciter ? 1 : 0));
     const rightInset = rightButtonCount * (HEADER_BUTTON_SIZE + HEADER_BUTTON_GAP);
     const sideInset = Math.max(leftInset, rightInset);
 
@@ -139,6 +141,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             {/* Right Buttons */}
             {showControls && (
                 <View style={styles.rightButtons}>
+                    {/* Beside the menu, not in it, so every screen shows it */}
+                    {guide && <HeaderIconButton icon={Info} accessibilityLabel={t('guide.open')} onPress={() => openGuide(guide)} />}
                     <View ref={guideTarget('header-controls')} collapsable={false} style={styles.controlRow}>
                         {useMenu ? (
                             <HeaderMenu accessibilityLabel={t('header.menu')}>{controls}</HeaderMenu>
@@ -227,7 +231,9 @@ const createStyles = (theme: Theme, large: boolean, hasSubtitle: boolean, backgr
         right: SPACING.md,
         top: 0,
         bottom: 0,
-        justifyContent: 'center',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: HEADER_BUTTON_GAP,
         zIndex: 1,
     },
     controlRow: {

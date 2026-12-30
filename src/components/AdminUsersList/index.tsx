@@ -3,6 +3,7 @@ import { Alert, View, Text, TextInput, TouchableOpacity, StyleSheet } from 'reac
 import { useTranslation } from 'react-i18next';
 import { Eye, Search } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
+import { guideTarget } from '@/services/guide';
 import { LoadingView } from '@/components/LoadingView';
 import { RuledChoice } from '@/components/RuledChoice';
 import { useAuth } from '@/contexts/AuthContext';
@@ -110,7 +111,7 @@ export const AdminUsersList: React.FC<{ navigation: any; refreshKey: number }> =
 
     return (
         <View>
-            <View style={styles.searchBox}>
+            <View ref={guideTarget('users-search')} collapsable={false} style={styles.searchBox}>
                 <Search size={18} color={theme.textSecondary} />
                 <TextInput
                     style={styles.searchInput}
@@ -134,7 +135,7 @@ export const AdminUsersList: React.FC<{ navigation: any; refreshKey: number }> =
                     {requests.length > 0 && (
                         <>
                             <Text style={common.groupLabel}>{t('adminUsers.requests')}</Text>
-                            <View style={[common.groupCard, common.mbLg]}>
+                            <View ref={guideTarget('users-requests')} collapsable={false} style={[common.groupCard, common.mbLg]}>
                                 {requests.map((request, i) => (
                                     <View key={request.uid} style={[styles.request, i > 0 && common.listRowDivider]}>
                                         <Text style={styles.name} numberOfLines={1}>{request.name}</Text>
@@ -167,7 +168,12 @@ export const AdminUsersList: React.FC<{ navigation: any; refreshKey: number }> =
                                 const { role, email: verified } = roles.get(u.uid) ?? { role: 'user' as const, email: '' };
                                 const expanded = openUid === u.uid;
                                 return (
-                                    <View key={u.uid} style={i > 0 && common.listRowDivider}>
+                                    <View
+                                        key={u.uid}
+                                        ref={i === 0 ? guideTarget('users-user') : undefined}
+                                        collapsable={i === 0 ? false : undefined}
+                                        style={i > 0 && common.listRowDivider}
+                                    >
                                         <TouchableOpacity
                                             style={common.listRow}
                                             onPress={() => setOpenUid(expanded ? null : u.uid)}

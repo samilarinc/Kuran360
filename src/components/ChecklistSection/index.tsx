@@ -7,6 +7,7 @@ import { externalLinkProps, screenLinkProps } from '@/navigation/webLinks';
 import { ProgressRing } from '@/components/ProgressRing';
 import { CustomChecklistItem } from '@/utils/umrahTrip';
 import { createStyles, STOP } from './index.styles';
+import { guideTarget } from '@/services/guide';
 
 /** From this window width the groups stand in two columns */
 const WIDE = 900;
@@ -197,7 +198,7 @@ export const ChecklistSection: React.FC<ChecklistSectionProps> = ({
                 </Text>
             </View>
 
-            <View style={styles.route}>
+            <View ref={guideTarget('umrah-checklist-route')} collapsable={false} style={styles.route}>
                 {stops.map(({ key, Icon, itemKeys }, i) => {
                     const total = itemKeys.length;
                     const remaining = leftIn(itemKeys);

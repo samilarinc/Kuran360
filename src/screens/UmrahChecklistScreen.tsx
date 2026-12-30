@@ -20,6 +20,7 @@ import {
 } from '@/utils/umrahTrip';
 import type { FlightTrip } from '@/utils/flightDays';
 import { SPACING } from '@/theme';
+import { guideTarget } from '@/services/guide';
 
 const CHECKLIST_GROUPS: ChecklistGroup[] = [
     {
@@ -271,23 +272,27 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
 
             <ScrollView ref={scrollRef} style={common.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
                 <Text style={[common.groupLabel, { marginTop: SPACING.sm }]}>{t('flightDays.title')}</Text>
-                <FlightDaysCard
-                    cities={TURKISH_CITIES}
-                    airport={trip.outboundFrom}
-                    onChangeAirport={({ code, name }) => update({ outboundFrom: code, outboundFromName: name })}
-                    onSelect={selectFlightDays}
-                    isSelected={isFlightDaysSelected}
-                />
+                <View ref={guideTarget('umrah-checklist-flights')} collapsable={false}>
+                    <FlightDaysCard
+                        cities={TURKISH_CITIES}
+                        airport={trip.outboundFrom}
+                        onChangeAirport={({ code, name }) => update({ outboundFrom: code, outboundFromName: name })}
+                        onSelect={selectFlightDays}
+                        isSelected={isFlightDaysSelected}
+                    />
+                </View>
 
                 <Text style={common.groupLabel}>{t('umrahChecklistScreen.travelPlan')}</Text>
-                <TravelPlannerCard
-                    trip={trip}
-                    cities={TURKISH_CITIES}
-                    onChange={update}
-                    onOpenFlights={openFlights}
-                    onOpenHotel={openHotel}
-                    onOpenTrain={() => openLink(HARAMAIN_TRAIN_URL, t('umrahChecklistScreen.trainLabel'))}
-                />
+                <View ref={guideTarget('umrah-checklist-trip')} collapsable={false}>
+                    <TravelPlannerCard
+                        trip={trip}
+                        cities={TURKISH_CITIES}
+                        onChange={update}
+                        onOpenFlights={openFlights}
+                        onOpenHotel={openHotel}
+                        onOpenTrain={() => openLink(HARAMAIN_TRAIN_URL, t('umrahChecklistScreen.trainLabel'))}
+                    />
+                </View>
 
                 {loaded && (
                     <ChecklistSection

@@ -77,6 +77,7 @@ import { ForumProvider } from '@/contexts/ForumContext';
 import { ScreenWrapper } from '@/components/ScreenWrapper';
 import { FloatingButton } from '@/components/FloatingButton';
 import { GuideTour } from '@/components/GuideTour';
+import { guideOfScreen } from '@/services/guide';
 import { SPACING } from '@/theme';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -927,6 +928,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
   // The first launch's tour stands in for the main menu; a link to any other page still opens that page
   const [welcoming, setWelcoming] = useState(() => isWelcomePending() && !isViewAsActive());
   const showsWelcome = currentRoute.screen === 'Welcome' || (currentRoute.screen === 'Main' && welcoming);
+  const guide = guideOfScreen(currentRoute.screen);
   const leaveWelcome = (signIn: boolean) => {
     finishWelcome();
     setWelcoming(false);
@@ -1023,8 +1025,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
                   {currentRoute.screen !== 'DataManagement' && currentRoute.screen !== 'OfflineAudio' && <DownloadPill />}
                   {!showsWelcome && currentRoute.screen !== 'DesktopSignIn' && <FloatingButton screen={currentRoute.screen} />}
                 </View>
-                {currentRoute.screen === 'Main' && !showsWelcome && <GuideTour key="menu" id="menu" />}
-                {currentRoute.screen === 'SurahDetail' && <GuideTour key="reading" id="reading" />}
+                {guide && !showsWelcome && <GuideTour key={`${guide}-${currentIndex}`} id={guide} />}
               </>
             }
           >

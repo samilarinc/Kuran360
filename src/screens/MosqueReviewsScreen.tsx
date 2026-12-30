@@ -17,6 +17,7 @@ import {
 } from '@/services/mosqueReviews';
 import { fetchNearbyMosques, formatDistance, getCurrentPoint, NearbyMosque, PositionUnavailableError } from '@/services/places';
 import { SPACING, Theme } from '@/theme';
+import { guideTarget } from '@/services/guide';
 
 type View_ = 'list' | 'map';
 
@@ -112,7 +113,7 @@ export const MosqueReviewsScreen: React.FC<{ navigation: any }> = ({ navigation 
 
     const toolbar = MAP_AVAILABLE && (
         <View style={styles.toolbar}>
-            <View style={common.segmented} accessibilityRole="radiogroup">
+            <View ref={guideTarget('mosque-reviews-view')} collapsable={false} style={common.segmented} accessibilityRole="radiogroup">
                 {(['list', 'map'] as View_[]).map(option => {
                     const selected = view === option;
                     return (
@@ -140,7 +141,7 @@ export const MosqueReviewsScreen: React.FC<{ navigation: any }> = ({ navigation 
             ? `${t('mosqueReviews.ratingValue', { value: average.toLocaleString(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 }) })}, ${t('mosqueReviews.ratingCount', { count: item.stats.count })}`
             : t('mosqueReviews.noRatings');
         const label = [item.name, distance, rating, ...features.map(f => t(`mosqueReviews.features.${f}`))].join(', ');
-        return (
+        const row = (
             <PlaceListRow
                 name={item.name}
                 distance={distance}
@@ -153,6 +154,7 @@ export const MosqueReviewsScreen: React.FC<{ navigation: any }> = ({ navigation 
                 style={[common.listCardCell, index === 0 && common.listCardCellFirst, index === items.length - 1 && common.listCardCellLast]}
             />
         );
+        return index === 0 ? <View ref={guideTarget('mosque-reviews-row')} collapsable={false}>{row}</View> : row;
     };
 
     const ready = !denied && !error && !loading;

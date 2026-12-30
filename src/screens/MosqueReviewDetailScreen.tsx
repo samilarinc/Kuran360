@@ -22,6 +22,7 @@ import {
 import { directionsUrl, fetchMosqueByOsmId } from '@/services/places';
 import { LINE_HEIGHTS, RADIUS, SPACING, Theme } from '@/theme';
 import { externalLinkProps } from '@/navigation/webLinks';
+import { guideTarget } from '@/services/guide';
 
 /** From here the map stands on the left, the full height of the page, and the scores are read beside it */
 const TWO_COLUMNS_FROM = 900;
@@ -229,7 +230,7 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
     }
 
     const map = (
-        <View style={wide ? styles.mapWide : styles.map}>
+        <View ref={guideTarget('mosque-review-detail-map')} collapsable={false} style={wide ? styles.mapWide : styles.map}>
             <LeafletMap center={place} zoom={17} markers={[{ id: mosqueId, lat: place.lat, lng: place.lng, label: place.name }]} style={common.flex1} />
             <AppButton
                 title={t('mosqueReviews.directions')}
@@ -242,8 +243,12 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
 
     const reviews = (
         <>
-            <MosqueScoreCard stats={stats} locale={locale} rated={!!mine} onRate={openRating} />
-            <MosqueFeatureGrid stats={stats} />
+            <View ref={guideTarget('mosque-review-detail-score')} collapsable={false}>
+                <MosqueScoreCard stats={stats} locale={locale} rated={!!mine} onRate={openRating} />
+            </View>
+            <View ref={guideTarget('mosque-review-detail-features')} collapsable={false}>
+                <MosqueFeatureGrid stats={stats} />
+            </View>
             {comments.length > 0 && (
                 <View style={common.groupCard}>
                     <View style={[common.listRow, common.rowBetween]}>
