@@ -5,6 +5,7 @@ import { isLiveModelDownloaded, loadLiveEngine, LiveSession, loadSurahSounds, st
 import { getWordSegments } from '@/utils/arabicText';
 import { LiveRecitation } from '@/utils/liveRecitation';
 import type { HeardSound } from '@/utils/phonemeAligner';
+import type { VerseModel } from '@/services/verseModels';
 
 /** Time after the passage's last word before listening stops by itself, so the word can be finished. */
 const END_DELAY_MS = 2000;
@@ -18,8 +19,11 @@ interface LiveRecitationHandlers {
     onEnd: (recitation: LiveRecitation | null) => void;
 }
 
-/** Follows a recitation of several verses live (web only). */
-export const useLiveRecitation = (handlers: LiveRecitationHandlers) => {
+/**
+ * Follows a recitation of several verses live (web only), with `model` when the picked speech model hears sounds,
+ * otherwise with the live following's own one.
+ */
+export const useLiveRecitation = (handlers: LiveRecitationHandlers, model: VerseModel | null) => {
     const { t } = useTranslation();
     const [phase, setPhase] = useState<LivePhase>('idle');
     const [downloaded, setDownloaded] = useState(false);
@@ -107,7 +111,7 @@ export const useLiveRecitation = (handlers: LiveRecitationHandlers) => {
                     if (recitation.completed && !endTimerRef.current) endTimerRef.current = setTimeout(stop, END_DELAY_MS);
                 },
                 onError: e => fail(sessionRef.current, e),
-            });
+            }, model);
         } catch {
             if (!unmountedRef.current) setError(t('verseFinder.errors.microphone'));
             return;
@@ -132,7 +136,7 @@ export const useLiveRecitation = (handlers: LiveRecitationHandlers) => {
         } catch (e: any) {
             fail(session, e);
         }
-    }, [stop, t]);
+    }, [model, stop, t]);
 
-    return { phase, downloaded, progress, error, download, start, stop };
+    return { phase, downloaded: !!model || downloaded, progress, error, download, start, stop };
 };

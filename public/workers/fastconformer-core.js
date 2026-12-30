@@ -50,7 +50,7 @@ const buildWindow = () => {
 
 // In-place iterative radix-2 FFT (bit-reversal needs bitwise ops)
 /* eslint-disable no-bitwise */
-const fft = (re, im) => {
+export const fft = (re, im) => {
   const n = re.length;
   for (let i = 1, j = 0; i < n; i++) {
     let bit = n >> 1;

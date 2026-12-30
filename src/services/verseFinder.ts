@@ -1,7 +1,9 @@
 import { PermissionsAndroid, Platform } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { loadSurah, onQuranDataChanged, quranData } from '@/data/quranData';
-import { buildVerseIndex, findVerses, MatcherVerse, VerseIndex, VerseMatch } from '@/utils/verseMatcher';
+import { buildVerseIndex, findVerses, MatcherVerse, SOUNDS, toSkeleton, VerseIndex, verseLength, VerseMatch } from '@/utils/verseMatcher';
+import type { HeardSound } from '@/utils/phonemeAligner';
+import { SOUND_WORKER } from '@/services/liveRecitationEngine';
 import { getModelDir, VerseModel, VerseModelId } from '@/services/verseModels';
 import { QuranSpeech, takeSamples } from '../../modules/quran-speech';
 
@@ -40,6 +42,14 @@ export const getDeviceSupport = (): DeviceSupport => {
 
 type Pending = { resolve: (value: any) => void; reject: (error: Error) => void };
 
+export interface Transcript {
+    /** Arabic text, or the sounds as letters when the model hears sounds. */
+    text: string;
+    /** Only from a model that hears sounds. */
+    sounds?: HeardSound[];
+    ms: number;
+}
+
 interface SpeechModel {
     /** The model loaded (or loading). */
     modelId: VerseModelId | null;
@@ -48,7 +58,7 @@ interface SpeechModel {
     unload(): void;
     /** Loads the model from the downloaded files; reuses it if already loaded. */
     load(model: VerseModel): Promise<void>;
-    transcribe(audio: Float32Array): Promise<{ text: string; ms: number }>;
+    transcribe(audio: Float32Array): Promise<Transcript>;
 }
 
 const FRAME = SAMPLE_RATE / 50;
@@ -72,19 +82,19 @@ export const trimSilence = (audio: Float32Array): Float32Array => {
 };
 
 abstract class BaseSpeechModel {
-    protected abstract run(audio: Float32Array): Promise<{ text: string; ms: number }>;
+    protected abstract run(audio: Float32Array): Promise<Transcript>;
 
     /**
      * The model sometimes hears nothing at all in a clear short recitation (the Basmala above all),
      * depending on the silence around it. Without that silence it does; noise alone still gives no text.
      */
-    async transcribe(audio: Float32Array): Promise<{ text: string; ms: number }> {
+    async transcribe(audio: Float32Array): Promise<Transcript> {
         const result = await this.run(audio);
         if (result.text.trim()) return result;
         const speech = trimSilence(audio);
         if (speech.length === audio.length) return result;
         const retried = await this.run(speech);
-        return { text: retried.text, ms: result.ms + retried.ms };
+        return { ...retried, ms: result.ms + retried.ms };
     }
 }
 
@@ -120,7 +130,7 @@ class WorkerSpeechModel extends BaseSpeechModel implements SpeechModel {
 
         // Not under /verse-finder/: a folder named like the page route makes the server answer
         // the page URL with that folder (403) instead of the app
-        const worker = new g.Worker('/workers/fastconformer-worker.js', { type: 'module' });
+        const worker = new g.Worker(model.hearsSounds ? SOUND_WORKER : '/workers/fastconformer-worker.js', { type: 'module' });
         this.worker = worker;
         this.loadPromise = new Promise<void>((resolve, reject) => {
             const fail = (error: Error) => {
@@ -136,18 +146,18 @@ class WorkerSpeechModel extends BaseSpeechModel implements SpeechModel {
                     this.ready = true;
                     resolve();
                 } else if (data.type === 'result') {
-                    this.pendingTranscribe?.resolve({ text: data.text, ms: data.ms });
+                    this.pendingTranscribe?.resolve({ text: data.text, sounds: data.sounds, ms: data.ms });
                     this.pendingTranscribe = null;
                 } else if (data.type === 'error') {
                     fail(new Error(data.message));
                 }
             };
-            worker.postMessage({ type: 'load' });
+            worker.postMessage({ type: 'load', files: model.files });
         });
         return this.loadPromise;
     }
 
-    protected async run(audio: Float32Array): Promise<{ text: string; ms: number }> {
+    protected async run(audio: Float32Array): Promise<Transcript> {
         if (this.loadPromise === null) throw new Error('Model not loaded');
         await this.loadPromise;
         // Send a copy: transferring detaches the buffer, and the caller keeps the audio for playback
@@ -189,7 +199,7 @@ class NativeSpeechModel extends BaseSpeechModel implements SpeechModel {
         return this.loadPromise;
     }
 
-    protected async run(audio: Float32Array): Promise<{ text: string; ms: number }> {
+    protected async run(audio: Float32Array): Promise<Transcript> {
         if (this.loadPromise === null || !QuranSpeech) throw new Error('Model not loaded');
         await this.loadPromise;
         return QuranSpeech.transcribe(QuranSpeech.putSamples(audio));
@@ -380,5 +390,38 @@ const getVerseIndex = (): Promise<VerseIndex> => {
 
 export const prepareVerseIndex = () => getVerseIndex().then(() => undefined);
 
-export const matchTranscript = async (transcript: string): Promise<VerseMatch[]> =>
-    findVerses(await getVerseIndex(), transcript);
+let soundIndexPromise: Promise<VerseIndex> | null = null;
+
+/** The same over how every verse sounds (scripts/build_verse_sounds.py), for a model that hears sounds. */
+const getSoundIndex = (): Promise<VerseIndex> => {
+    soundIndexPromise ??= (async () => {
+        const response = await fetch('/phonemes/verses.json');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const surahs: string[][] = await response.json();
+        return buildVerseIndex(
+            surahs.flatMap((verses, s) => verses.map((arabicText, v) => ({ surahNumber: s + 1, verseNumber: v + 1, arabicText }))),
+            SOUNDS,
+        );
+    })().catch(error => {
+        soundIndexPromise = null;
+        throw error;
+    });
+    return soundIndexPromise;
+};
+
+/** Turns places among a verse's sounds into places among its letters, which is what the words are marked by. */
+const toLetterRanges = async (index: VerseIndex, match: VerseMatch): Promise<VerseMatch> => {
+    const surah = await loadSurah(match.surahNumber);
+    const ranges = match.ranges.map(range => {
+        const letters = toSkeleton(surah?.verses[range.verse - 1]?.arabicText ?? '').length;
+        const scale = letters / Math.max(1, verseLength(index, match.surahNumber, range.verse));
+        return { ...range, start: Math.round(range.start * scale), end: Math.round(range.end * scale) };
+    });
+    return { ...match, ranges };
+};
+
+export const matchTranscript = async ({ text, sounds }: Pick<Transcript, 'text' | 'sounds'>): Promise<VerseMatch[]> => {
+    if (!sounds) return findVerses(await getVerseIndex(), text);
+    const index = await getSoundIndex();
+    return Promise.all(findVerses(index, text).map(match => toLetterRanges(index, match)));
+};

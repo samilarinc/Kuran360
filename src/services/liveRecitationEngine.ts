@@ -1,10 +1,12 @@
 import { Platform } from 'react-native';
+import type { VerseModel } from '@/services/verseModels';
 import type { SurahSounds } from '@/utils/liveRecitation';
 import type { HeardSound } from '@/utils/phonemeAligner';
 
 /**
  * Live recitation following (web only): streams the microphone to the Quran Muaalem model in
- * public/workers/muaalem-worker.js, which writes down the sounds it hears. The engine stays loaded across screen visits.
+ * public/workers/muaalem-worker.js, or to the verse finder's model when the picked one hears sounds. Both write down
+ * the sounds they hear. The engine stays loaded across screen visits.
  */
 
 export const LIVE_MODEL_MB = 122;
@@ -38,7 +40,13 @@ interface Listener {
     onError: (error: Error) => void;
 }
 
+// The CDN keeps workers for hours: raise the versions with every change
+const LIVE_WORKER = '/workers/muaalem-worker.js?v=2';
+/** The worker of the verse finder's model that hears sounds. */
+export const SOUND_WORKER = '/workers/sound-model-worker.js?v=1';
+
 let worker: any = null;
+let workerUrl = '';
 let sessionId = 0;
 let listener: Listener | null = null;
 let ended: (() => void) | null = null;
@@ -56,10 +64,13 @@ const fail = (error: Error) => {
     ended = null;
 };
 
-const getWorker = () => {
-    if (worker) return worker;
-    // The CDN keeps workers for hours: raise the version with every change
-    worker = new g.Worker('/workers/muaalem-worker.js?v=1');
+/** `model` is a speech model that hears sounds, or null for the live following's own one. */
+const getWorker = (model: VerseModel | null) => {
+    const url = model ? SOUND_WORKER : LIVE_WORKER;
+    if (worker && workerUrl === url) return worker;
+    worker?.terminate();
+    workerUrl = url;
+    worker = model ? new g.Worker(url, { type: 'module' }) : new g.Worker(url);
     worker.onerror = (event: any) => fail(new Error(event?.message || 'Worker error'));
     worker.onmessage = ({ data }: any) => {
         if (data.type === 'progress') loading?.onProgress(data.fraction);
@@ -78,11 +89,11 @@ const getWorker = () => {
     return worker;
 };
 
-/** Downloads (first time) and starts the engine. */
+/** Downloads (first time) and starts the live following's own model. */
 export const loadLiveEngine = (onProgress: (fraction: number) => void): Promise<void> =>
     new Promise((resolve, reject) => {
         loading = { resolve, reject, onProgress };
-        getWorker().postMessage({ type: 'load' });
+        getWorker(null).postMessage({ type: 'load' });
     });
 
 export interface LiveSession {
@@ -141,15 +152,15 @@ export const loadSurahSounds = async (surah: number): Promise<SurahSounds> => {
 };
 
 /** Starts listening; rejects if the microphone can't be opened. */
-export const startLiveSession = async (callbacks: Listener): Promise<LiveSession> => {
+export const startLiveSession = async (callbacks: Listener, model: VerseModel | null = null): Promise<LiveSession> => {
     const id = ++sessionId;
     const send = (message: object, transfer?: any[]) => {
         if (id === sessionId) worker?.postMessage({ ...message, id }, transfer);
     };
     const closeMicrophone = await openMicrophone((samples, sampleRate) => send({ type: 'audio', samples, sampleRate }, [samples.buffer]));
     listener = callbacks;
-    getWorker();
-    send({ type: 'start' });
+    getWorker(model);
+    send({ type: 'start', files: model?.files });
     return {
         stop: () => {
             closeMicrophone();

@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { buildVerseIndex, findVerses, toSkeleton } from '@/utils/verseMatcher';
+import { buildVerseIndex, findVerses, SOUNDS, toSkeleton } from '@/utils/verseMatcher';
 import { checkRecitation, isFlawless } from '@/utils/recitationCheck';
 import { formatVerseNumber } from '@/utils/numerals';
 
@@ -68,5 +68,39 @@ describe('verse numbers', () => {
     it('writes Arabic-Indic digits', () => {
         expect(formatVerseNumber(286, 'arabic')).toBe('٢٨٦');
         expect(formatVerseNumber(286, 'latin')).toBe('286');
+    });
+});
+
+describe('verse finder over sounds', () => {
+    const surahs: string[][] = JSON.parse(readFileSync(join(__dirname, '../../public/phonemes/verses.json'), 'utf8'));
+    const sounds = buildVerseIndex(
+        surahs.flatMap((list, s) => list.map((arabicText, v) => ({ surahNumber: s + 1, verseNumber: v + 1, arabicText }))),
+        SOUNDS,
+    );
+    const best = (heard: string) => {
+        const [match] = findVerses(sounds, heard);
+        return `${match.surahNumber}:${match.fromVerse}`;
+    };
+
+    it('has every verse of the text', () => {
+        expect(surahs.map(list => list.length)).toEqual(surahs.map((_, s) => verses.filter(v => v.surah_number === s + 1).length));
+    });
+
+    it('finds a verse, also after seeking refuge and the Basmala', () => {
+        expect(best('قُلهُوَلَاهُءَحَدڇ')).toBe('112:1');
+        expect(best('ءَعُۥذُبِلَاهِمِنَشَيطَانِرَجِۦمبِسمِلَاهِرَحمَانِرَحِۦمقُلهُوَلَاهُءَحَدڇ')).toBe('112:1');
+    });
+
+    it('ignores the vowel a reading starts with', () => {
+        expect(best('ءَلحَمدُلِلَاهِرَبِلعَالَمِۦن')).toBe('1:2');
+        expect(best('ءَرَحمَانِرَحِۦم')).toBe('1:3');
+    });
+});
+
+describe('a phrase that stands twice close together', () => {
+    it('is found at both places', () => {
+        const places = findVerses(index, 'الرحمن الرحيم').map(m => `${m.surahNumber}:${m.fromVerse}`);
+        expect(places[0]).toBe('1:3');
+        expect(places).toContain('1:1');
     });
 });

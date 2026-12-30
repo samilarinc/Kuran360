@@ -148,6 +148,17 @@ describe('listening', () => {
         expect(listener.onSounds.mock.calls).toEqual([[[1]], [[2]]]);
     });
 
+    it('listens with the picked model when it hears sounds', async () => {
+        const { startLiveSession } = load();
+        await startLiveSession(callbacks(), { id: 'quranlab', files: ['model', 'tokens'], sizeMb: 73, hearsSounds: true });
+        expect(g.Worker.mock.lastCall[0]).toContain('/workers/sound-model-worker.js');
+        expect(sent()[0]).toMatchObject({ type: 'start', files: ['model', 'tokens'] });
+        const first = worker();
+        await startLiveSession(callbacks());
+        expect(first.terminate).toHaveBeenCalled();
+        expect(g.Worker.mock.lastCall[0]).toContain('/workers/muaalem-worker.js');
+    });
+
     it('drops a cancelled session, leaving the next one alone', async () => {
         const { startLiveSession } = load();
         const first = callbacks();

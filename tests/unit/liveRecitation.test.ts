@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { LiveRecitation, mapReferenceWords, SurahSounds } from '@/utils/liveRecitation';
+import { checkSounds, LiveRecitation, mapReferenceWords, SurahSounds } from '@/utils/liveRecitation';
 import type { HeardSound } from '@/utils/phonemeAligner';
 
 const reference: SurahSounds = JSON.parse(fs.readFileSync(path.join(__dirname, '../../public/phonemes/93.json'), 'utf8'));
@@ -112,5 +112,14 @@ describe('LiveRecitation', () => {
 
     it('hears nothing of the passage in other speech', () => {
         expect(follow('مَرحَبَنكَيفَحَالُك').reachedVerses).toEqual([]);
+    });
+});
+
+describe('checkSounds', () => {
+    const check = (text: string) => checkSounds(reference, 4, displayed[4], hear(text)).words.map(word => word.status);
+
+    it('passes a verse read right and marks a skipped word', () => {
+        expect(check(said(4))).toEqual(['ok', 'ok', 'ok', 'ok']);
+        expect(check(said(4, 1, 1) + said(4, 3))).toEqual(['ok', 'missed', 'ok', 'ok']);
     });
 });

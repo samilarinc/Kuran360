@@ -293,7 +293,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                                 <DownloadItem
                                     key={model.id}
                                     title={name}
-                                    description={t('dataManagement.speechNote')}
+                                    description={t(model.hearsSounds ? `verseFinder.models.${model.id}.description` : 'dataManagement.speechNote')}
                                     sizeMb={model.sizeMb}
                                     downloaded={models.has(model.id)}
                                     progress={progressOf(key)}
