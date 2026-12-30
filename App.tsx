@@ -128,6 +128,19 @@ const App: React.FC = () => {
             }
           } catch { }
 
+          // The browser's focus ring draws a box inside the app's own fields; a gilded caret marks the focused one.
+          // :where keeps the rule weaker than a component's own outline
+          try {
+            if (!doc.getElementById('app-text-fields')) {
+              const style = doc.createElement('style');
+              style.id = 'app-text-fields';
+              style.textContent = `
+                :where(textarea, input:not([type=checkbox], [type=radio], [type=range])) { outline: none; caret-color: rgb(184,145,63); }
+              `;
+              doc.head && doc.head.appendChild(style);
+            }
+          } catch { }
+
           // Add PWA manifest
           try {
             const manifestLinkId = 'pwa-manifest';

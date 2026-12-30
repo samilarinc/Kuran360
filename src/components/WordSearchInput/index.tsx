@@ -1,12 +1,9 @@
 import React from 'react';
-import { Platform, StyleSheet, TextStyle } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { SearchInput } from '@/components/SearchInput';
 import { TRANSLATION_FONT_FAMILY } from '@/constants/fonts';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { Theme } from '@/theme';
-
-// The gilded rule under the word stands in for the browser's focus ring
-const noOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : undefined;
 
 interface WordSearchInputProps {
     value: string;
@@ -25,7 +22,7 @@ export const WordSearchInput: React.FC<WordSearchInputProps> = ({ value, onChang
             icon
             iconColor={theme.accent}
             style={styles.container}
-            inputStyle={[styles.input, noOutline]}
+            inputStyle={styles.input}
             value={value}
             onChangeText={onChangeText}
             onClear={() => onChangeText('')}

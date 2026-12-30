@@ -215,7 +215,6 @@ export const createStyles = (theme: Theme) => {
             paddingHorizontal: SPACING.sm,
             fontSize: FONT_SIZES.medium,
             color: theme.text,
-            outlineColor: theme.accent,
         },
         addButton: {
             minHeight: TOUCH_MIN,
