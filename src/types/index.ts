@@ -117,6 +117,7 @@ export interface AppSettings {
   // Ezberlerim (My Verses): what its verse cards show under the Arabic, apart from the other screens
   myVersesTransliteration?: boolean; // unset = showTransliteration
   myVersesTranslation?: boolean; // unset = shown
+  myVersesRepeat?: boolean; // the repeat panel is open
   verseNumberStyle: 'latin' | 'arabic'; // digit style used for ayet numbers throughout the app
   tafsirSource: string; // TafsirSourceId (services/tafsir.ts) the verse's tafsir button opens
   // Prayer times

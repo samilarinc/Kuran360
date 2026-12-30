@@ -26,3 +26,8 @@ describe('umrah duas', () => {
         expect(laps.map(duas => duas[0].id)).toEqual(['tawaf-6', ...Array(LAPS - 1).fill('tawaf-2')]);
     });
 });
+
+it('writes Allah as the Quran text does: with a plain fatha the fonts show ordinary letters', () => {
+    const plain = UMRAH_DUAS.flatMap(stage => stage.duas).filter(dua => /\u0644\u0650?\u0644(?:\u064E\u0651|\u0651\u064E)\u0647/.test(dua.arabic));
+    expect(plain.map(dua => dua.id)).toEqual([]);
+});

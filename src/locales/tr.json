@@ -296,6 +296,16 @@
     "translation": "Meal",
     "listenAll": "Tümünü Dinle",
     "stop": "Durdur",
+    "repeat": {
+      "repeat": "Tekrar",
+      "start": "Tekrarla",
+      "resume": "Devam Et",
+      "perVerse": "Her Ayet",
+      "rounds": "Baştan Sona",
+      "times": "Kaç Kez",
+      "endless": "Sürekli",
+      "verse": "{{verse}}. ayet"
+    },
     "addVerse": "Ezberlerime ekle",
     "removeVerse": "Ezberlerimden çıkar",
     "presets": {
@@ -2573,10 +2583,11 @@
       {
         "date": "30 Aralık 2026",
         "bullets": [
-          "Android'de iki yeni widget: çevirip yırtabildiğin takvim yaprağı ve her gün yeni bir ayetle Günlük Kart",
-          "Uygulamanın ikonu yenilendi; eskisi ikon seçeneklerinde duruyor",
+          "Android'de iki yeni widget: çevirip yırtabildiğin takvim yaprağı ve her gün yeni bir ayetle Günlük Kart; uygulamanın ikonu da yenilendi",
           "Konuya Göre Ara artık gündelik kelimeleri de anlıyor: \"kul hakkı\", \"dedikodu\", \"moralim bozuk\" yaz, ilgili ayetleri bul",
-          "Meal verisi artık belleği az telefonlarda da sorunsuz iniyor"
+          "Meal verisi artık belleği az telefonlarda da sorunsuz iniyor",
+          "Umre dualarında Allah lafzı artık Kur'an'daki gibi yazılıyor",
+          "Ezberlerim'de bölümünü tekrar tekrar dinle: ayetleri ve kaç kez okunacağını seç, halkalar okundukça altınla dolsun"
         ]
       },
       {

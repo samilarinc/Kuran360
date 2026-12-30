@@ -39,6 +39,24 @@ test('my verses: read a ready passage, add, name and remove one of my own', asyn
     await shown('Tümünü Dinle').click();
     await shown('Durdur').click();
     await expect(shown('Tümünü Dinle')).toBeVisible();
+
+    // Repeating: one verse five times, then both of them
+    await page.getByRole('switch', { name: 'Tekrar', exact: true }).click();
+    await expect(shown('Baştan Sona')).toBeVisible();
+    await page.screenshot({ path: test.info().outputPath('repeat.png') });
+    await page.getByRole('button', { name: '286. ayet', exact: true }).click();
+    await page.getByRole('radio', { name: '5', exact: true }).click();
+    await expect(shown('Baştan Sona')).toHaveCount(0);
+    await shown('Tekrarla').click();
+    await expect(page.getByText(/Tekrar · 2:286 · 1\/5/)).toBeVisible();
+    await page.screenshot({ path: test.info().outputPath('repeat-one.png') });
+    await page.getByRole('button', { name: '285. ayet', exact: true }).click();
+    await expect(page.getByText(/Tekrar · 2:286 · 1\/5/)).toBeVisible();
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.screenshot({ path: test.info().outputPath('repeat-dark.png') });
+    await page.emulateMedia({ colorScheme: 'light' });
+    await shown('Durdur').click();
+    await expect(shown('Tekrarla')).toBeVisible();
     // Settings are saved shortly after the last change
     await page.waitForTimeout(1000);
     await page.goto('/my-verses');

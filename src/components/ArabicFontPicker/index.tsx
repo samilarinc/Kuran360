@@ -9,7 +9,7 @@ import { ARABIC_FONT_OPTIONS, getArabicFontFamily } from '@/constants/fonts';
 type FontKey = 'arabicFont' | 'imageArabicFont';
 
 const TARGETS: FontKey[] = ['arabicFont', 'imageArabicFont'];
-const SAMPLE = 'بِسْمِ ٱللَّهِ';
+const SAMPLE = 'بِسْمِ ٱللّٰهِ';
 const SAMPLE_SIZE = 18;
 
 interface ArabicFontPickerProps {

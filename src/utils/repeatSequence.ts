@@ -78,6 +78,16 @@ export const getSkipBackPosition = (plan: RepeatPlan, position: RepeatPosition):
 export const getJumpPosition = (plan: RepeatPlan, position: RepeatPosition, verse: number): RepeatPosition | null =>
     verse >= plan.start && verse <= plan.end ? { verse, repeat: 1, cycle: position.cycle } : null;
 
+/** The position in a changed plan of a running session: the same verse goes on; null when the plan leaves it out */
+export const getPositionInChangedPlan = (plan: RepeatPlan, position: RepeatPosition): RepeatPosition | null =>
+    position.verse >= plan.start && position.verse <= plan.end
+        ? {
+            verse: position.verse,
+            repeat: Math.min(position.repeat, plan.perVerse),
+            cycle: isInfiniteCycles(plan.rangeCycles) ? position.cycle : Math.min(position.cycle, plan.rangeCycles),
+        }
+        : null;
+
 /** A verse or a range listened to once through: nothing repeats, so it needs no repeat status */
 export const isSingleListen = (plan: RepeatPlan) =>
     plan.perVerse === 1 && plan.rangeCycles === 1;
