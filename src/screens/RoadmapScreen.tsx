@@ -10,6 +10,7 @@ import {
 } from 'lucide-react-native';
 import { GitHubLogo } from '@/components/BrandLogos';
 import { AppHeader } from '@/components/AppHeader';
+import { guideTarget } from '@/services/guide';
 import { RubElHizb } from '@/components/RubElHizb';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useBugReport } from '@/contexts/BugReportContext';
@@ -194,7 +195,7 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                         {t('roadmap.heroText', { since: formatDate(first, lang, false), count: MILESTONES.length })}
                     </Text>
 
-                    <View style={styles.journey}>
+                    <View ref={guideTarget('roadmap-journey')} collapsable={false} style={styles.journey}>
                         <View style={styles.journeyBar}>
                             {segments.map(({ phase, length }) => (
                                 <Pressable
@@ -226,22 +227,24 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                     </View>
                 </View>
 
-                {wide ? (
-                    <View style={[styles.filters, styles.filtersWrap]} accessibilityRole="radiogroup" accessibilityLabel={t('roadmap.filterLabel')}>
-                        {filters}
-                    </View>
-                ) : (
-                    <ScrollView
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        style={styles.filtersScroll}
-                        contentContainerStyle={[styles.filters, styles.filtersInner]}
-                        accessibilityRole="radiogroup"
-                        accessibilityLabel={t('roadmap.filterLabel')}
-                    >
-                        {filters}
-                    </ScrollView>
-                )}
+                <View ref={guideTarget('roadmap-filters')} collapsable={false}>
+                    {wide ? (
+                        <View style={[styles.filters, styles.filtersWrap]} accessibilityRole="radiogroup" accessibilityLabel={t('roadmap.filterLabel')}>
+                            {filters}
+                        </View>
+                    ) : (
+                        <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            style={styles.filtersScroll}
+                            contentContainerStyle={[styles.filters, styles.filtersInner]}
+                            accessibilityRole="radiogroup"
+                            accessibilityLabel={t('roadmap.filterLabel')}
+                        >
+                            {filters}
+                        </ScrollView>
+                    )}
+                </View>
 
                 {plans.length > 0 && (
                     <>
@@ -417,7 +420,7 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                     );
                 })}
 
-                <View style={styles.feedback}>
+                <View ref={guideTarget('roadmap-feedback')} collapsable={false} style={styles.feedback}>
                     <Text style={styles.feedbackTitle} accessibilityRole="header">{t('roadmap.feedbackTitle')}</Text>
                     <Text style={styles.feedbackText}>{t('roadmap.feedbackText')}</Text>
                     <View style={styles.feedbackButtons}>

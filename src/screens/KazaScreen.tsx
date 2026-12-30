@@ -22,6 +22,7 @@ import {
 } from '@/services/kazaTracker';
 import { importFastAnswers } from '@/services/fastLog';
 import { createStyles } from './KazaScreen.styles';
+import { guideTarget } from '@/services/guide';
 
 interface KazaScreenProps {
     navigation: any;
@@ -109,7 +110,12 @@ export const KazaScreen: React.FC<KazaScreenProps> = ({ navigation }) => {
     const label = (key: KazaKey) => t(`kaza.names.${key}`);
 
     const renderRow = (key: KazaKey, Icon: LucideIcon, color: string, last: boolean) => (
-        <View key={key} style={[styles.row, !last && styles.rowDivider]}>
+        <View
+            key={key}
+            ref={key === KAZA_PRAYERS[0] ? guideTarget('kaza-row') : undefined}
+            collapsable={key === KAZA_PRAYERS[0] ? false : undefined}
+            style={[styles.row, !last && styles.rowDivider]}
+        >
             <View style={[styles.iconWrap, { backgroundColor: color + '1F' }]}>
                 <Icon size={18} color={color} />
             </View>
@@ -193,7 +199,7 @@ export const KazaScreen: React.FC<KazaScreenProps> = ({ navigation }) => {
                     {KAZA_PRAYERS.map((key, i) =>
                         renderRow(key, PRAYER_LOOK[key].icon, theme.prayerColors[PRAYER_LOOK[key].color], i === KAZA_PRAYERS.length - 1))}
                 </View>
-                <TouchableOpacity style={[common.button, common.buttonOutline, styles.addButton]} onPress={() => setAdding(true)}>
+                <TouchableOpacity ref={guideTarget('kaza-add-span')} style={[common.button, common.buttonOutline, styles.addButton]} onPress={() => setAdding(true)}>
                     <Plus size={16} color={theme.primary} />
                     <Text style={common.buttonTextOutline}>{t('kaza.addSpan')}</Text>
                 </TouchableOpacity>

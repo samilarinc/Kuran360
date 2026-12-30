@@ -4,15 +4,12 @@ import { View, Text, TouchableOpacity, useWindowDimensions } from 'react-native'
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Mic, Square, Play, RotateCcw, Boxes, TriangleAlert, FileUp, Info } from 'lucide-react-native';
+import { Mic, Square, TriangleAlert, FileUp } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
-import { AppButton } from '@/components/AppButton';
 import { ArabicText } from '@/components/ArabicText';
 import { DownloadRequired } from '@/components/DownloadRequired';
 import { Shamsa } from '@/components/Shamsa';
 import { VoiceBars } from '@/components/VoiceBars';
-import { VerseModelManager } from '@/components/VerseModelManager';
-import { SpeechStatusRows, getSpeechEngineRows } from '@/components/SpeechStatusRows';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { useSpeechModel } from '@/hooks/useSpeechModel';
@@ -23,22 +20,21 @@ import { getWordSegments } from '@/utils/arabicText';
 import { markMatchedWords, VerseMatch } from '@/utils/verseMatcher';
 import {
     FILE_TOO_LARGE,
-    getPeakLevel,
     matchTranscript,
     MAX_FILE_MB,
     MAX_FILE_SECONDS,
     MAX_RECORDING_SECONDS,
     pickAudioFile,
     prepareVerseIndex,
-    playRecording,
     Recording,
     speechModel,
     startRecording,
 } from '@/services/verseFinder';
-import { DEFAULT_MODEL_ID, getVerseModel, VerseModelId } from '@/services/verseModels';
+import { DEFAULT_MODEL_ID, getVerseModel } from '@/services/verseModels';
 import { screenLinkProps } from '@/navigation/webLinks';
 import { SPACING } from '@/theme';
 import { createStyles, FILE_BUTTON_HEIGHT } from './VerseFinderScreen.styles';
+import { guideTarget } from '@/services/guide';
 
 const SHAMSA_SIZE = 300;
 /** Makes room for the verses once they are found */
@@ -65,21 +61,14 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
     const download = useDownloadData({ isDataAvailable });
 
     const {
-        support, downloaded, selectedId, activeModel, modelState, modelProgress, modelDownloadError,
-        refreshDownloaded, downloadDefaultModel, loadModel, selectModel,
+        support, activeModel, modelState, modelProgress, modelDownloadError, downloadDefaultModel, loadModel,
     } = useSpeechModel();
-    const [managerVisible, setManagerVisible] = useState(false);
     const [phase, setPhase] = useScreenState<Phase>('phase', 'idle');
     const [elapsed, setElapsed] = useState(0);
     const [error, setError] = useScreenState<string | null>('error', null);
     const [transcript, setTranscript] = useScreenState('transcript', '');
-    const [inferenceMs, setInferenceMs] = useScreenState<number | null>('inferenceMs', null);
     const [results, setResults] = useScreenState<ResultItem[]>('results', []);
-    const [lastAudio, setLastAudio] = useScreenState<Float32Array | null>('lastAudio', null);
-    const [playing, setPlaying] = useState(false);
     const [fileTruncated, setFileTruncated] = useScreenState('fileTruncated', false);
-    // Engine status, model choice and recording tools stay behind the info button
-    const [detailsVisible, setDetailsVisible] = useState(false);
     const recordingRef = useRef<Recording | null>(null);
     const scroll = useScreenScroll();
     // A recording or check cut short by leaving the screen doesn't come back half done
@@ -111,9 +100,8 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
         setResults([]);
         try {
             await loadModel();
-            const { text, ms } = await speechModel.transcribe(audio);
+            const { text } = await speechModel.transcribe(audio);
             setTranscript(text.trim());
-            setInferenceMs(ms);
             const matches = await matchTranscript(text);
             const items = await Promise.all(matches.map(async match => {
                 const surah = await loadSurah(match.surahNumber);
@@ -131,7 +119,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
         } finally {
             setPhase('done');
         }
-    }, [loadModel, t, setError, setInferenceMs, setPhase, setResults, setTranscript]);
+    }, [loadModel, t, setError, setPhase, setResults, setTranscript]);
 
     const recognize = useCallback(async (recording: Recording) => {
         setPhase('recognizing');
@@ -143,9 +131,8 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
             setPhase('done');
             return;
         }
-        setLastAudio(audio);
         await recognizeAudio(audio);
-    }, [recognizeAudio, t, setError, setLastAudio, setPhase]);
+    }, [recognizeAudio, t, setError, setPhase]);
 
     const stopRecording = useCallback(() => {
         if (timerRef.current) clearInterval(timerRef.current);
@@ -187,7 +174,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
         recordingRef.current = recording;
         if (timerRef.current) clearInterval(timerRef.current);
         // Start the model while the user is reciting, so it's ready when they stop
-        loadModel().catch(() => { /* shown in the status card */ });
+        loadModel().catch(() => { /* shown when recognizing */ });
         setPhase('recording');
         setElapsed(0);
         const startedAt = Date.now();
@@ -208,24 +195,8 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
             return;
         }
         if (!picked) return;
-        setLastAudio(picked.audio);
         setFileTruncated(picked.truncated);
         await recognizeAudio(picked.audio);
-    };
-
-    const handleSelectModel = (id: VerseModelId) => {
-        selectModel(id);
-        setInferenceMs(null);
-    };
-
-    const handlePlay = async () => {
-        if (!lastAudio || playing) return;
-        setPlaying(true);
-        try {
-            await playRecording(lastAudio);
-        } finally {
-            setPlaying(false);
-        }
     };
 
     const header = (
@@ -259,31 +230,6 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
     // Without a model the mic downloads it first
     const canRecord = !!support?.microphone && support.worker && modelProgress === null;
     const busy = phase === 'recording' || phase === 'recognizing' || modelState.status === 'loading';
-    const ok = theme.success;
-    const warn = theme.warning;
-    const bad = theme.error;
-    const muted = theme.textSecondary;
-    const peakPercent = lastAudio ? Math.round(getPeakLevel(lastAudio) * 100) : 0;
-
-    const statusRows = [
-        ...getSpeechEngineRows(t, theme, activeModel, modelState),
-        {
-            label: t('verseFinder.status.microphone'),
-            color: !support ? muted : support.microphone ? ok : bad,
-            value: t(!support ? 'verseFinder.status.checking' : support.microphone ? 'verseFinder.status.yes' : 'verseFinder.status.no'),
-        },
-        ...(lastAudio
-            ? [{
-                label: t('verseFinder.status.recording'),
-                // Under ~5% peak the microphone most likely recorded silence
-                color: peakPercent < 5 ? bad : peakPercent < 20 ? warn : ok,
-                value: t(`verseFinder.status.recordingLevel.${peakPercent < 5 ? 'silent' : peakPercent < 20 ? 'quiet' : 'good'}`),
-            }]
-            : []),
-        ...(inferenceMs !== null
-            ? [{ label: t('verseFinder.status.lastRun'), color: ok, value: t('verseFinder.status.seconds', { value: (inferenceMs / 1000).toFixed(1) }) }]
-            : []),
-    ];
 
     const getLevel = recordingRef.current?.getLevel;
     // The medallion makes room only for verses that were found
@@ -311,55 +257,9 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                     </View>
                 )}
 
-                {detailsVisible && (
-                    <View style={common.sectionCard}>
-                        <Text style={[common.sectionLabel, common.mbSm]}>{t('verseFinder.status.title')}</Text>
-                        <SpeechStatusRows rows={statusRows} />
-                        {modelState.status === 'error' && <Text style={[common.smallText, common.mtSm]}>{modelState.message}</Text>}
-                        <View style={[styles.buttonRow, common.mtMd]}>
-                            <AppButton
-                                title={t('verseFinder.manageModels')}
-                                icon={<Boxes size={16} color={activeModel ? theme.primary : theme.headerText} />}
-                                variant={activeModel ? 'outline' : 'primary'}
-                                size="small"
-                                onPress={() => setManagerVisible(true)}
-                                disabled={busy}
-                            />
-                            {lastAudio && (
-                                <>
-                                    <AppButton
-                                        title={playing ? t('verseFinder.playing') : t('verseFinder.playRecording')}
-                                        icon={<Play size={16} color={theme.primary} />}
-                                        variant="outline"
-                                        size="small"
-                                        onPress={handlePlay}
-                                        disabled={playing || phase === 'recording'}
-                                    />
-                                    <AppButton
-                                        title={t('verseFinder.rerun')}
-                                        icon={<RotateCcw size={16} color={theme.primary} />}
-                                        variant="outline"
-                                        size="small"
-                                        onPress={() => recognizeAudio(lastAudio)}
-                                        disabled={busy || !activeModel}
-                                    />
-                                </>
-                            )}
-                        </View>
-                    </View>
-                )}
-
                 <View style={[styles.panel, !hasResults && styles.panelTall]}>
                     <TouchableOpacity
-                        style={styles.infoButton}
-                        onPress={() => setDetailsVisible(v => !v)}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('verseFinder.details')}
-                        accessibilityState={{ expanded: detailsVisible }}
-                    >
-                        <Info size={20} color={detailsVisible ? theme.featuredIcon : theme.featuredMuted} />
-                    </TouchableOpacity>
-                    <TouchableOpacity
+                        ref={guideTarget('verse-finder-mic')}
                         style={!canRecord && modelProgress === null && common.disabled}
                         onPress={handleMicPress}
                         disabled={!canRecord || phase === 'recognizing'}
@@ -392,6 +292,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                         <VoiceBars getLevel={getLevel} height={FILE_BUTTON_HEIGHT} color={theme.featuredIcon} />
                     ) : (
                         <TouchableOpacity
+                            ref={guideTarget('verse-finder-file')}
                             style={[styles.fileButton, (busy || !activeModel) && common.disabled]}
                             onPress={handlePickFile}
                             disabled={busy || !activeModel}
@@ -449,15 +350,6 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                     </>
                 )}
             </ScrollView>
-
-            <VerseModelManager
-                visible={managerVisible}
-                onClose={() => setManagerVisible(false)}
-                selectedId={selectedId}
-                downloaded={downloaded}
-                onSelect={handleSelectModel}
-                onChanged={refreshDownloaded}
-            />
         </SafeAreaView>
     );
 };

@@ -15,6 +15,7 @@ import {
 import { screenLinkProps } from '@/navigation/webLinks';
 import { LINE_HEIGHTS, SPACING, Theme } from '@/theme';
 import { matchesSearch } from '@/utils/searchFold';
+import { guideTarget } from '@/services/guide';
 
 /** Where each list was left, so coming back from a dua finds the same place */
 const places = new Map<DuaGroup | 'index', { query: string; offset: number }>();
@@ -74,6 +75,7 @@ export const QuranDuasScreen: React.FC<QuranDuasScreenProps> = ({ navigation, gr
         return (
             <TouchableOpacity
                 key={id}
+                ref={id === 'all' ? guideTarget('quran-duas-all') : undefined}
                 style={[common.listRow, cell(index, groups.length)]}
                 // A list of one would only be a stop on the way
                 onPress={() => (inGroup.length === 1
@@ -97,6 +99,7 @@ export const QuranDuasScreen: React.FC<QuranDuasScreenProps> = ({ navigation, gr
         return (
             <TouchableOpacity
                 key={dua.id}
+                ref={index === 0 ? guideTarget('quran-duas-dua') : undefined}
                 style={[common.listRow, styles.dua, cell(index, duas.length)]}
                 onPress={() => navigation.navigate('QuranDua', { duaId: dua.id, duaGroup: group })}
                 activeOpacity={0.6}
@@ -122,7 +125,7 @@ export const QuranDuasScreen: React.FC<QuranDuasScreenProps> = ({ navigation, gr
                 onHomePress={() => navigation.navigate('Main')}
             />
             {!group && (
-                <View style={styles.search}>
+                <View ref={guideTarget('quran-duas-search')} collapsable={false} style={styles.search}>
                     <SearchInput
                         icon
                         value={query}

@@ -24,10 +24,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             borderColor: theme.warning,
             backgroundColor: theme.warning + '14',
         },
-        buttonRow: {
-            ...common.rowWrap,
-            gap: SPACING.sm,
-        },
         // The illuminated panel the medallion sits on; the listening rings are clipped at its edges
         panel: {
             ...featuredPanel,
@@ -39,21 +35,10 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             paddingBottom: SPACING.md,
             overflow: 'hidden',
         },
-        // Fills the page before a result; not flex: 1, whose zero basis would squeeze it under the open details card
+        // Fills the page before a result
         panelTall: {
             flexGrow: 1,
             flexShrink: 0,
-        },
-        // Opens the technical details (engine status, model choice)
-        infoButton: {
-            position: 'absolute',
-            top: 0,
-            right: 0,
-            width: 44,
-            height: 44,
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1,
         },
         micHint: {
             ...common.mealText,

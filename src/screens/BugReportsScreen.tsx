@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Check, Eye, Plus, Trash2 } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
+import { guideTarget } from '@/services/guide';
 import { LoadingView } from '@/components/LoadingView';
 import { LinkifiedText } from '@/components/LinkifiedText';
 import { SearchFilterPill } from '@/components/SearchFilterPill';
@@ -178,7 +179,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
         navigation.navigate('Home');
     };
 
-    const renderReport = (report: BugReport, index: number) => {
+    const renderReport = (report: BugReport, index: number, first: boolean) => {
         const expanded = expandedId === report.id;
         const resolved = report.status === 'resolved';
         const sender = report.name || report.email || t('bugReportsScreen.anonymous');
@@ -189,6 +190,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
         return (
             <View key={report.id} style={[styles.report, index > 0 && common.listRowDivider, expanded && styles.reportOpen]}>
                 <TouchableOpacity
+                    ref={first ? guideTarget('bug-reports-report') : undefined}
                     onPress={() => setExpandedId(expanded ? null : report.id)}
                     style={styles.reportHead}
                     accessibilityRole="button"
@@ -332,7 +334,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                     refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={theme.primary} />}
                 >
                     {isAdmin && (
-                        <View style={[common.segmented, common.mbMd]} accessibilityRole="tablist">
+                        <View ref={guideTarget('bug-reports-tabs')} collapsable={false} style={[common.segmented, common.mbMd]} accessibilityRole="tablist">
                             {(['bugs', 'content'] as const).map(key => {
                                 const active = tab === key;
                                 return (
@@ -359,15 +361,17 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                     ) : (
                     <>
                     {!isAdmin && (
-                        <AppButton
-                            title={t('bugReportsScreen.newReport')}
-                            onPress={openBugReport}
-                            icon={<Plus size={16} color={theme.headerText} />}
-                            style={common.mbMd}
-                        />
+                        <View ref={guideTarget('bug-reports-new')} collapsable={false}>
+                            <AppButton
+                                title={t('bugReportsScreen.newReport')}
+                                onPress={openBugReport}
+                                icon={<Plus size={16} color={theme.headerText} />}
+                                style={common.mbMd}
+                            />
+                        </View>
                     )}
 
-                    <View style={[common.rowWrap, common.mbMd]}>
+                    <View ref={guideTarget('bug-reports-filters')} collapsable={false} style={[common.rowWrap, common.mbMd]}>
                         {FILTERS.map(f => (
                             <SearchFilterPill
                                 key={f}
@@ -386,10 +390,10 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                     {visibleReports.length === 0 ? (
                         <Text style={styles.emptyText}>{t('bugReportsScreen.empty')}</Text>
                     ) : (
-                        days.map(day => (
+                        days.map((day, dayIndex) => (
                             <View key={day.label} style={common.mbMd}>
                                 <Text style={common.groupLabel}>{day.label}</Text>
-                                <View style={common.groupCard}>{day.reports.map((report, index) => renderReport(report, index))}</View>
+                                <View style={common.groupCard}>{day.reports.map((report, index) => renderReport(report, index, dayIndex === 0 && index === 0))}</View>
                             </View>
                         ))
                     )}

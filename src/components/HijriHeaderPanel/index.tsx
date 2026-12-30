@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, LayoutChangeEvent } from 'react-native';
 import { HijriPalette, RING_FONT, ringPanel } from '@/utils/hijriRing';
 import { SPACING } from '@/theme';
+import { guideTarget } from '@/services/guide';
 
 interface HijriHeaderPanelProps {
     P: HijriPalette;
@@ -24,7 +25,7 @@ export const HijriHeaderPanel: React.FC<HijriHeaderPanelProps> = ({
     const s = useMemo(() => createStyles(P), [P]);
 
     return (
-        <View style={[s.headerTL, placement ?? s.corner, { width }]} onLayout={onLayout}>
+        <View ref={guideTarget('hijri-calendar-month')} collapsable={false} style={[s.headerTL, placement ?? s.corner, { width }]} onLayout={onLayout}>
             <Text style={[s.hAr, { fontSize: fTitle, lineHeight: fTitle * 1.3 }]}>{monthAr}</Text>
             <Text style={[s.hLa, { fontSize: fSub }]}>{monthLabel} · {yearLabel}</Text>
             <Text style={[s.hGreg, { fontSize: fSmall }]}>{gregRange}</Text>

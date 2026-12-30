@@ -17,6 +17,7 @@ import { getSurahNameByNumber } from '@/utils/surahName';
 import { nextKandil, seasonFor } from '@/services/threeMonths';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 import { screenLinkProps } from '@/navigation/webLinks';
+import { guideTarget } from '@/services/guide';
 
 interface KandilScreenProps {
     navigation: any;
@@ -104,7 +105,7 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
                 {VERSES[id] && (
                     <>
                         <Text style={common.groupLabel}>{t('threeMonths.verses')}</Text>
-                        <View style={[common.groupCard, common.mbLg]}>
+                        <View ref={guideTarget('kandil-verses')} collapsable={false} style={[common.groupCard, common.mbLg]}>
                             {VERSES[id]!.map(([surah, verse], i) => (
                                 <TouchableOpacity
                                     key={`${surah}:${verse}`}
@@ -146,6 +147,7 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
                 {/* The greeting card: what is shown is what gets sent */}
                 <Text style={styles.sectionTitle}>{t('threeMonths.cardTitle')}</Text>
                 <View
+                    ref={guideTarget('kandil-card')} collapsable={false}
                     style={[styles.cardShot, format === 'story' && styles.cardShotStory]}
                     onLayout={e => setCardWidth(Math.round(e.nativeEvent.layout.width))}
                 >
@@ -196,7 +198,7 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
                 </View>
 
                 {/* Which message goes on it */}
-                <View style={[common.groupCard, common.mbMd]} accessibilityRole="radiogroup">
+                <View ref={guideTarget('kandil-message')} collapsable={false} style={[common.groupCard, common.mbMd]} accessibilityRole="radiogroup">
                     {[...wishes.map((text, i) => ({ key: i as number | 'own', text })), { key: 'own' as const, text: t('threeMonths.cardOwn') }]
                         .map(({ key, text }, i) => {
                             const selected = wish === key;

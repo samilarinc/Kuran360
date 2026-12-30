@@ -12,6 +12,7 @@ import { auth, db } from '@/services/firebase';
 import { createWithQuota } from '@/services/quota';
 
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
+import { guideTarget } from '@/services/guide';
 
 // Same limits as the duaRequests rule in firestore.rules
 const MAX_NAME_LENGTH = 100;
@@ -141,7 +142,7 @@ export const DuaRequestScreen: React.FC<DuaRequestScreenProps> = ({ navigation, 
                         />
                     </View>
 
-                    <View style={common.mbLg}>
+                    <View ref={guideTarget('dua-request-topic')} collapsable={false} style={common.mbLg}>
                         <Text style={[common.sectionLabel, common.mbXs]}>{t('duaRequestScreen.topicLabel')}</Text>
                         <TextInput
                             style={[styles.input, styles.textArea]}

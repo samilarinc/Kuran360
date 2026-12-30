@@ -19,6 +19,7 @@ import { getRandomVerse, loadSurah } from '@/data/quranData';
 import { Surah, Verse as VerseType } from '@/types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createStyles } from './RandomVerseScreen.styles';
+import { guideTarget } from '@/services/guide';
 
 interface RandomVerseScreenProps {
     navigation: {
@@ -235,7 +236,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
                     scrollEnabled={!isAnimating}
                 >
                     {/* Tapping the verse opens it in its surah */}
-                    <TouchableOpacity onPress={handleGoToSurah} activeOpacity={0.8}>
+                    <TouchableOpacity ref={guideTarget('random-verse-card')} onPress={handleGoToSurah} activeOpacity={0.8}>
                         <Verse
                             verse={currentVerse.verse}
                             isPlaying={audioState.isPlaying && audioState.currentVerse?.id === currentVerse.verse.id}
@@ -249,7 +250,7 @@ export const RandomVerseScreen: React.FC<RandomVerseScreenProps> = ({ navigation
                 </ScrollView>
             </Animated.View>
 
-            <View style={styles.bottomActions}>
+            <View ref={guideTarget('random-verse-new')} collapsable={false} style={styles.bottomActions}>
                 <AppButton
                     title={t('randomVerseScreen.newVerseButton')}
                     icon={<Shuffle size={18} color={theme.headerText} />}

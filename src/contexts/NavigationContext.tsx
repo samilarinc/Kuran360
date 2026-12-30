@@ -11,7 +11,7 @@ type NavigationHelpers = {
     /** A reciter's offline downloads page */
     goToOfflineAudio: (reciterId: string) => void;
     /** The history entry on screen; screens keep their state per entry (see useScreenState) */
-    currentEntry: object;
+    currentEntry: { screen: string };
 };
 
 const NavigationContext = createContext<NavigationHelpers | null>(null);

@@ -21,6 +21,7 @@ import {
 import { changeFastLog, importFastAnswers, subscribeFastLog, toggleFastDay } from '@/services/fastLog';
 import { screenLinkProps } from '@/navigation/webLinks';
 import { createStyles } from './ThreeMonthsScreen.styles';
+import { guideTarget } from '@/services/guide';
 
 /** The season's months in Arabic, set in gold on the hero */
 const ARABIC_MONTHS: Record<SeasonMonth, string> = { 7: 'رَجَب', 8: 'شَعْبَان', 9: 'رَمَضَان' };
@@ -36,16 +37,17 @@ interface SectionProps {
     open?: boolean;
     /** Without it the section has nothing more to show */
     onToggle?: () => void;
+    viewRef?: (view: View | null) => void;
     children?: React.ReactNode;
 }
 
 /** A section on the page itself: its title row opens the rest of it */
-const Section: React.FC<SectionProps> = ({ title, value, open = false, onToggle, children }) => {
+const Section: React.FC<SectionProps> = ({ title, value, open = false, onToggle, viewRef, children }) => {
     const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
     const Chevron = open ? ChevronUp : ChevronDown;
     return (
-        <View style={styles.section}>
+        <View ref={viewRef} collapsable={false} style={styles.section}>
             <TouchableOpacity
                 style={styles.sectionHead}
                 onPress={onToggle}
@@ -311,7 +313,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                         from: shortDate(season.recepStart),
                         to: season.fitr.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }),
                     })}</Text>
-                    <View style={styles.path} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                    <View ref={guideTarget('three-months-path')} collapsable={false} style={styles.path} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                         {SEASON_MONTHS.map((m, mi) => {
                             const len = monthLengths[mi];
                             const fill = todayAt ? (m < todayAt.month ? 1 : m === todayAt.month ? todayAt.frac : 0) : season.phase === 'bayram' ? 1 : 0;
@@ -360,6 +362,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
 
                 {/* Fasts: Recep and Şaban voluntary, Ramazan's owed ones going to the kaza tracker. This week, or opened the whole months */}
                 <Section
+                    viewRef={guideTarget('three-months-fasts')}
                     title={t('threeMonths.fastsTitle')}
                     value={(fastsOpen ? month : currentMonth) === 9
                         ? t('threeMonths.ramadanCount', { count: fasted, missed })
@@ -438,6 +441,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                 {/* Reading plan: the whole Quran by the Kadir night or by the end of Ramazan */}
                 {progress ? (
                     <Section
+                        viewRef={guideTarget('three-months-plan')}
                         title={t('threeMonths.planTitle')}
                         value={progress.done ? t('threeMonths.planDone')
                             : progress.ahead >= 0 ? t('threeMonths.planOnTrack')
@@ -468,6 +472,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                     </Section>
                 ) : planOpen && (
                     <Section
+                        viewRef={guideTarget('three-months-plan')}
                         title={t('threeMonths.planTitle')}
                         value={planShown ? undefined : pitch}
                         open={planShown}
@@ -502,7 +507,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                 )}
 
                 {/* The next kandil night, or opened all four, each with its own page; the diamond is the same station as on the path */}
-                <Section title={t('threeMonths.kandils')} open={kandilsOpen} onToggle={() => setKandilsOpen(!kandilsOpen)}>
+                <Section viewRef={guideTarget('three-months-kandils')} title={t('threeMonths.kandils')} open={kandilsOpen} onToggle={() => setKandilsOpen(!kandilsOpen)}>
                     {shownKandils.map((k, i) => {
                         const past = k.daysAway < 0;
                         const when = k.daysAway === 0 ? t('threeMonths.tonightShort')

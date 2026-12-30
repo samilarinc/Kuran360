@@ -21,6 +21,7 @@ import {
 } from '@/services/sadirvan';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
 import { externalLinkProps } from '@/navigation/webLinks';
+import { guideTarget } from '@/services/guide';
 
 interface SadirvanDetailScreenProps {
     navigation: any;
@@ -236,7 +237,7 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
                 </View>
 
                 {stats.count > 0 && (
-                    <View style={common.sectionCardCompact}>
+                    <View ref={guideTarget('sadirvan-detail-scores')} collapsable={false} style={common.sectionCardCompact}>
                         {criteria(false)}
                         {FEATURES.map(feature => {
                             const verdict = featureVerdict(stats, feature);
@@ -260,7 +261,7 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
                     </View>
                 )}
 
-                <View style={[common.rowWrap, styles.actions]}>
+                <View ref={guideTarget('sadirvan-detail-actions')} collapsable={false} style={[common.rowWrap, styles.actions]}>
                     <AppButton
                         title={t('sadirvan.directions')}
                         onPress={() => Linking.openURL(directionsUrl(sadirvan))} linkProps={externalLinkProps(directionsUrl(sadirvan))}

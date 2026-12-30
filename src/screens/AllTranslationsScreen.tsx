@@ -17,6 +17,7 @@ import { TajweedVerseText } from '@/components/TajweedText';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { formatVerseNumber } from '@/utils/numerals';
 import { shadow } from '@msarinc/ui';
+import { guideTarget } from '@/services/guide';
 
 interface AllTranslationsScreenProps {
     navigation: any;
@@ -116,12 +117,14 @@ export const AllTranslationsScreen: React.FC<AllTranslationsScreenProps> = ({ na
 
                 {/* Meal Listesi */}
                 <View style={common.flex1}>
-                    {availableTranslations.map(([translationName, translationText]) => {
+                    {availableTranslations.map(([translationName, translationText], index) => {
                         const isFavorite = translationName === settings.favoriteTranslation;
 
                         return (
                             <View
                                 key={translationName}
+                                ref={index === 0 ? guideTarget('all-translations-first') : undefined}
+                                collapsable={index === 0 ? false : undefined}
                                 style={[
                                     styles.translationItem,
                                     isFavorite && styles.favoriteTranslationItem

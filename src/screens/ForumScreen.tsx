@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
+import { guideTarget } from '@/services/guide';
 import { useThreads, useCreateThread } from '@/contexts/ForumContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -46,7 +47,7 @@ export const ForumScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
 
   // The form scrolls with the list, so a short screen can still reach both
   const composer = user ? (
-    <View style={styles.sectionCardCompact}>
+    <View ref={guideTarget('forum-new')} collapsable={false} style={styles.sectionCardCompact}>
       <Text style={styles.inputLabel}>{t('forumScreen.titleLabel')}</Text>
       <TextInput
         style={styles.compactInput}
@@ -99,8 +100,9 @@ export const ForumScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={composer}
-        renderItem={({ item }) => (
+        renderItem={({ item, index }) => (
           <TouchableOpacity
+            ref={index === 0 ? guideTarget('forum-thread') : undefined}
             style={styles.sectionCardCompact}
             onPress={() => navigation.navigate('ForumThread', { threadId: item.id })}
             {...screenLinkProps}

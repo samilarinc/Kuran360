@@ -21,6 +21,7 @@ import { removeMyVerses, useMyVerses } from '@/services/myVerses';
 import { myVersesId, VerseRange } from '@/services/myVersesMerge';
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
 import { Verse as VerseType } from '@/types';
+import { guideTarget } from '@/services/guide';
 
 interface MyVersesPassageScreenProps {
     navigation: any;
@@ -112,14 +113,14 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
                 windowSize={7}
                 ListHeaderComponent={
                     <>
-                        <View style={styles.toolbar}>
+                        <View ref={guideTarget('my-verses-passage-toolbar')} collapsable={false} style={styles.toolbar}>
                             {renderToggle(t('myVerses.transliteration'), showTransliteration, () => updateSettings({ myVersesTransliteration: !showTransliteration }))}
                             {renderToggle(t('myVerses.translation'), showTranslation, () => updateSettings({ myVersesTranslation: !showTranslation }))}
                             {renderToggle(t('myVerses.repeat.repeat'), showRepeat, () => updateSettings({ myVersesRepeat: !showRepeat }))}
                             <View style={common.flex1} />
                             {/* A single verse has its own play button on its card, the repeat panel its own start button */}
                             {to > from && !showRepeat && (
-                                <TouchableOpacity style={styles.listen} onPress={togglePassage} activeOpacity={0.6} accessibilityRole="button">
+                                <TouchableOpacity ref={guideTarget('my-verses-passage-listen')} style={styles.listen} onPress={togglePassage} activeOpacity={0.6} accessibilityRole="button">
                                     <PlayIcon size={14} color={theme.iconPrimary} fill={theme.iconPrimary} />
                                     <Text style={styles.listenText}>{t(playing ? 'myVerses.stop' : 'myVerses.listenAll')}</Text>
                                 </TouchableOpacity>
@@ -129,7 +130,7 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
                     </>
                 }
                 ListFooterComponent={
-                    <View style={styles.footer}>
+                    <View ref={guideTarget('my-verses-passage-footer')} collapsable={false} style={styles.footer}>
                         <AppButton title={t(isPinned(toolId) ? 'myVerses.unpin' : 'myVerses.pin')} variant="ghost" size="small" onPress={() => togglePin(toolId, name ?? reference)} />
                         {entry && (
                             <>

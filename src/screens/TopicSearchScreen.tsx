@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useIsRestoredScreen, useScreenScroll, useScreenState } from '@/hooks/useScreenState';
-import { Text, StyleSheet } from 'react-native';
+import { Text, StyleSheet, View } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -28,6 +28,7 @@ import {
 } from '@/services/topicSearch';
 import { bestMatchingTranslation, KEYWORD_MEALS, MatchLevel } from '@/utils/topicSearch';
 import { SPACING } from '@/theme';
+import { guideTarget } from '@/services/guide';
 
 interface TopicSearchScreenProps {
     navigation: any;
@@ -236,12 +237,14 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
             >
-                <WordSearchInput
-                    value={query}
-                    onChangeText={setQuery}
-                    placeholder={t('topicSearch.placeholder')}
-                    loading={searching}
-                />
+                <View ref={guideTarget('topic-search-input')} collapsable={false}>
+                    <WordSearchInput
+                        value={query}
+                        onChangeText={setQuery}
+                        placeholder={t('topicSearch.placeholder')}
+                        loading={searching}
+                    />
+                </View>
 
                 {!hasQuery && <Text style={[common.smallText, styles.note]}>{t('topicSearch.hint')}</Text>}
                 {searchError && <Text style={[common.smallText, styles.note, { color: theme.error }]}>{t('topicSearch.searchError', { message: searchError })}</Text>}

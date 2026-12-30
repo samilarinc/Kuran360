@@ -13,6 +13,7 @@ import { useCompassHeading } from '@/hooks/useCompassHeading';
 import { getCurrentPoint } from '@/services/places';
 import { getQiblaBearing, getKaabaDistanceKm, getQiblaPath, shortestAngleDelta } from '@/utils/qibla';
 import { createStyles } from './QiblaScreen.styles';
+import { guideTarget } from '@/services/guide';
 
 const ALIGNED_TOLERANCE_DEG = 3;
 const MAX_COMPASS_SIZE = 320;
@@ -113,7 +114,7 @@ export const QiblaScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
         ];
 
         return (
-            <View style={styles.compassWrap}>
+            <View ref={guideTarget('qibla-compass')} collapsable={false} style={styles.compassWrap}>
                 <Svg width={24} height={24} viewBox="0 0 24 24" style={styles.pointer}>
                     <Polygon points="12,22 3,4 21,4" fill={isAligned ? theme.success : theme.accent} />
                 </Svg>
@@ -221,7 +222,7 @@ export const QiblaScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
                 )}
 
                 {showDial && MAP_AVAILABLE && (
-                    <View style={common.segmented} accessibilityRole="radiogroup">
+                    <View ref={guideTarget('qibla-view')} collapsable={false} style={common.segmented} accessibilityRole="radiogroup">
                         {(['compass', 'map'] as QiblaView[]).map(option => {
                             const selected = view === option;
                             return (

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { ProgressBar } from '@/components/ProgressBar';
+import { guideTarget } from '@/services/guide';
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
 
 export type PartCellState = 'downloaded' | 'downloading' | 'queued' | 'partial' | 'none';
@@ -38,12 +39,13 @@ export const OfflinePartGrid: React.FC<OfflinePartGridProps> = ({ items, columns
 
     return (
         <View style={styles.grid}>
-            {items.map(item => {
+            {items.map((item, index) => {
                 const filled = item.state === 'downloaded';
                 const onColor = filled ? theme.headerText : theme.text;
                 return (
                     <TouchableOpacity
                         key={item.key}
+                        ref={index === 0 ? guideTarget('offline-audio-part') : undefined}
                         style={[
                             common.partCell,
                             { width: size, height: item.caption ? size + SPACING.md : size },

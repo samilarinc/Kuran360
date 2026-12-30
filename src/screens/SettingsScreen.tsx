@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, Platform } from 'react-native';
+import { Alert, Platform, View } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -41,6 +41,7 @@ import {
     TranslationPack,
 } from '@/services/translationPacks';
 import { AppHeader } from '@/components/AppHeader';
+import { guideTarget } from '@/services/guide';
 import { ReciterSelector } from '@/components/ReciterSelector';
 import { QuickThemeSetting } from '@/components/QuickThemeSetting';
 import { CollapsibleSettingsSection } from '@/components/CollapsibleSettingsSection';
@@ -237,166 +238,172 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingHorizontal: SPACING.lg, paddingBottom: SPACING.xl }}
             >
-                <QuickThemeSetting />
+                <View ref={guideTarget('settings-theme')} collapsable={false}>
+                    <QuickThemeSetting />
+                </View>
 
-                <CollapsibleSettingsSection
-                    title={t('settingsScreen.sections.audioTitle')}
-                    icon={Volume2}
-                    color={iconColor}
-                    expanded={expandedSections.audio}
-                    onToggle={() => toggleSection('audio')}
-                >
-                    <SettingItem
-                        title={t('settingsScreen.items.autoplayTitle')}
-                        value={settings.autoplayEnabled}
-                        onValueChange={(value) => updateSettings({ autoplayEnabled: value })}
-                        icon={<Repeat size={17} color={iconColor} />}
-                        iconColor={iconColor}
-                        theme={theme}
-                    />
-                    <PageAudioModeSetting iconColor={iconColor} />
-                    <SettingItem
-                        title={t('settingsScreen.items.wordTrackingTitle')}
-                        warning={t('settingsScreen.items.wordTrackingWarning')}
-                        value={settings.wordTrackingEnabled}
-                        onValueChange={(value) => updateSettings({ wordTrackingEnabled: value })}
-                        icon={<Highlighter size={17} color={iconColor} />}
-                        iconColor={iconColor}
-                        theme={theme}
-                    />
-                    {hasDocumentPip && (
+                <View ref={guideTarget('settings-audio')} collapsable={false}>
+                    <CollapsibleSettingsSection
+                        title={t('settingsScreen.sections.audioTitle')}
+                        icon={Volume2}
+                        color={iconColor}
+                        expanded={expandedSections.audio}
+                        onToggle={() => toggleSection('audio')}
+                    >
                         <SettingItem
-                            title={t('settingsScreen.items.autoPipTitle')}
-                            value={settings.autoPipEnabled}
-                            onValueChange={(value) => updateSettings({ autoPipEnabled: value })}
-                            icon={<PictureInPicture2 size={17} color={iconColor} />}
+                            title={t('settingsScreen.items.autoplayTitle')}
+                            value={settings.autoplayEnabled}
+                            onValueChange={(value) => updateSettings({ autoplayEnabled: value })}
+                            icon={<Repeat size={17} color={iconColor} />}
                             iconColor={iconColor}
                             theme={theme}
                         />
-                    )}
-                    <ReciterSelector />
-                </CollapsibleSettingsSection>
+                        <PageAudioModeSetting iconColor={iconColor} />
+                        <SettingItem
+                            title={t('settingsScreen.items.wordTrackingTitle')}
+                            warning={t('settingsScreen.items.wordTrackingWarning')}
+                            value={settings.wordTrackingEnabled}
+                            onValueChange={(value) => updateSettings({ wordTrackingEnabled: value })}
+                            icon={<Highlighter size={17} color={iconColor} />}
+                            iconColor={iconColor}
+                            theme={theme}
+                        />
+                        {hasDocumentPip && (
+                            <SettingItem
+                                title={t('settingsScreen.items.autoPipTitle')}
+                                value={settings.autoPipEnabled}
+                                onValueChange={(value) => updateSettings({ autoPipEnabled: value })}
+                                icon={<PictureInPicture2 size={17} color={iconColor} />}
+                                iconColor={iconColor}
+                                theme={theme}
+                            />
+                        )}
+                        <ReciterSelector />
+                    </CollapsibleSettingsSection>
+                </View>
 
-                <CollapsibleSettingsSection
-                    title={t('settingsScreen.sections.displayTitle')}
-                    icon={Eye}
-                    color={iconColor}
-                    expanded={expandedSections.display}
-                    onToggle={() => toggleSection('display')}
-                >
-                    <SettingItem
-                        title={t('settingsScreen.items.menuShortcutsTitle')}
-                        value={!settings.hideMenuShortcuts}
-                        onValueChange={(value) => updateSettings({ hideMenuShortcuts: !value })}
-                        icon={<Zap size={16} color={iconColor} />}
-                        iconColor={iconColor}
-                        theme={theme}
-                    />
+                <View ref={guideTarget('settings-display')} collapsable={false}>
+                    <CollapsibleSettingsSection
+                        title={t('settingsScreen.sections.displayTitle')}
+                        icon={Eye}
+                        color={iconColor}
+                        expanded={expandedSections.display}
+                        onToggle={() => toggleSection('display')}
+                    >
+                        <SettingItem
+                            title={t('settingsScreen.items.menuShortcutsTitle')}
+                            value={!settings.hideMenuShortcuts}
+                            onValueChange={(value) => updateSettings({ hideMenuShortcuts: !value })}
+                            icon={<Zap size={16} color={iconColor} />}
+                            iconColor={iconColor}
+                            theme={theme}
+                        />
 
-                    <SettingItem
-                        title={t('settingsScreen.items.dailyHadithTitle')}
-                        value={!settings.hideDailyHadith}
-                        onValueChange={(value) => updateSettings({ hideDailyHadith: !value })}
-                        icon={<Quote size={16} color={iconColor} />}
-                        iconColor={iconColor}
-                        theme={theme}
-                    />
+                        <SettingItem
+                            title={t('settingsScreen.items.dailyHadithTitle')}
+                            value={!settings.hideDailyHadith}
+                            onValueChange={(value) => updateSettings({ hideDailyHadith: !value })}
+                            icon={<Quote size={16} color={iconColor} />}
+                            iconColor={iconColor}
+                            theme={theme}
+                        />
 
-                    <SettingItem
-                        title={t('settingsScreen.items.dailySiyerTitle')}
-                        value={!settings.hideDailySiyer}
-                        onValueChange={(value) => updateSettings({ hideDailySiyer: !value })}
-                        icon={<History size={16} color={iconColor} />}
-                        iconColor={iconColor}
-                        theme={theme}
-                    />
+                        <SettingItem
+                            title={t('settingsScreen.items.dailySiyerTitle')}
+                            value={!settings.hideDailySiyer}
+                            onValueChange={(value) => updateSettings({ hideDailySiyer: !value })}
+                            icon={<History size={16} color={iconColor} />}
+                            iconColor={iconColor}
+                            theme={theme}
+                        />
 
-                    <SettingItem
-                        title={t('floatingButton.resumeSetting')}
-                        value={!settings.hideResumeButton}
-                        onValueChange={value => updateSettings({ hideResumeButton: !value })}
-                        icon={<BookMarked size={16} color={iconColor} />}
-                        iconColor={iconColor}
-                        theme={theme}
-                    />
+                        <SettingItem
+                            title={t('floatingButton.resumeSetting')}
+                            value={!settings.hideResumeButton}
+                            onValueChange={value => updateSettings({ hideResumeButton: !value })}
+                            icon={<BookMarked size={16} color={iconColor} />}
+                            iconColor={iconColor}
+                            theme={theme}
+                        />
 
-                    <SettingItem
-                        title={t('floatingButton.reminderSetting')}
-                        value={!settings.hidePrayerReminder}
-                        onValueChange={value => updateSettings({ hidePrayerReminder: !value })}
-                        icon={<Landmark size={16} color={iconColor} />}
-                        iconColor={iconColor}
-                        theme={theme}
-                    />
+                        <SettingItem
+                            title={t('floatingButton.reminderSetting')}
+                            value={!settings.hidePrayerReminder}
+                            onValueChange={value => updateSettings({ hidePrayerReminder: !value })}
+                            icon={<Landmark size={16} color={iconColor} />}
+                            iconColor={iconColor}
+                            theme={theme}
+                        />
 
-                    <SettingItem
-                        title={t('settingsScreen.items.transliterationTitle')}
-                        value={settings.showTransliteration}
-                        onValueChange={(value) => updateSettings({ showTransliteration: value })}
-                        icon={<PenLine size={16} color={iconColor} />}
-                        iconColor={iconColor}
-                        theme={theme}
-                    />
+                        <SettingItem
+                            title={t('settingsScreen.items.transliterationTitle')}
+                            value={settings.showTransliteration}
+                            onValueChange={(value) => updateSettings({ showTransliteration: value })}
+                            icon={<PenLine size={16} color={iconColor} />}
+                            iconColor={iconColor}
+                            theme={theme}
+                        />
 
-                    <SettingItem
-                        title={t('settingsScreen.items.wordTranslationsTitle')}
-                        value={settings.showWordTranslations}
-                        onValueChange={(value) => updateSettings({ showWordTranslations: value })}
-                        icon={<Type size={16} color={iconColor} />}
-                        iconColor={iconColor}
-                        theme={theme}
-                    />
+                        <SettingItem
+                            title={t('settingsScreen.items.wordTranslationsTitle')}
+                            value={settings.showWordTranslations}
+                            onValueChange={(value) => updateSettings({ showWordTranslations: value })}
+                            icon={<Type size={16} color={iconColor} />}
+                            iconColor={iconColor}
+                            theme={theme}
+                        />
 
-                    <SettingItem
-                        title={t('settingsScreen.items.inlineWordTranslationsTitle')}
-                        value={settings.inlineWordTranslations}
-                        onValueChange={(value) => updateSettings({ inlineWordTranslations: value })}
-                        icon={<MousePointerClick size={16} color={iconColor} />}
-                        iconColor={iconColor}
-                        theme={theme}
-                    />
+                        <SettingItem
+                            title={t('settingsScreen.items.inlineWordTranslationsTitle')}
+                            value={settings.inlineWordTranslations}
+                            onValueChange={(value) => updateSettings({ inlineWordTranslations: value })}
+                            icon={<MousePointerClick size={16} color={iconColor} />}
+                            iconColor={iconColor}
+                            theme={theme}
+                        />
 
-                    <SettingItem
-                        title={t('settingsScreen.items.wordRootsTitle')}
-                        warning={wordViewsOff ? t('settingsScreen.items.wordRootsWarning') : undefined}
-                        warningTone="error"
-                        disabled={wordViewsOff}
-                        value={settings.showWordRoots && !wordViewsOff}
-                        onValueChange={(value) => updateSettings({ showWordRoots: value })}
-                        icon={<Radical size={16} color={iconColor} />}
-                        iconColor={iconColor}
-                        theme={theme}
-                    />
+                        <SettingItem
+                            title={t('settingsScreen.items.wordRootsTitle')}
+                            warning={wordViewsOff ? t('settingsScreen.items.wordRootsWarning') : undefined}
+                            warningTone="error"
+                            disabled={wordViewsOff}
+                            value={settings.showWordRoots && !wordViewsOff}
+                            onValueChange={(value) => updateSettings({ showWordRoots: value })}
+                            icon={<Radical size={16} color={iconColor} />}
+                            iconColor={iconColor}
+                            theme={theme}
+                        />
 
-                    <SettingItem
-                        title={t('settingsScreen.items.tajweedColorsTitle')}
-                        value={settings.tajweedColors}
-                        onValueChange={(value) => updateSettings({ tajweedColors: value })}
-                        icon={<Palette size={16} color={iconColor} />}
-                        iconColor={iconColor}
-                        theme={theme}
-                    />
-                    {/* The color legend, while the colors are on */}
-                    {settings.tajweedColors && <TajweedLegendRow iconColor={iconColor} />}
+                        <SettingItem
+                            title={t('settingsScreen.items.tajweedColorsTitle')}
+                            value={settings.tajweedColors}
+                            onValueChange={(value) => updateSettings({ tajweedColors: value })}
+                            icon={<Palette size={16} color={iconColor} />}
+                            iconColor={iconColor}
+                            theme={theme}
+                        />
+                        {/* The color legend, while the colors are on */}
+                        {settings.tajweedColors && <TajweedLegendRow iconColor={iconColor} />}
 
-                    <SettingItem
-                        title={t('settingsScreen.items.paginatedViewTitle')}
-                        value={settings.usePaginatedView}
-                        onValueChange={(value) => updateSettings({ usePaginatedView: value })}
-                        icon={<FileText size={16} color={iconColor} />}
-                        iconColor={iconColor}
-                        theme={theme}
-                    />
+                        <SettingItem
+                            title={t('settingsScreen.items.paginatedViewTitle')}
+                            value={settings.usePaginatedView}
+                            onValueChange={(value) => updateSettings({ usePaginatedView: value })}
+                            icon={<FileText size={16} color={iconColor} />}
+                            iconColor={iconColor}
+                            theme={theme}
+                        />
 
-                    <SettingItem
-                        title={t('settingsScreen.items.arabicVerseNumbersTitle')}
-                        value={settings.verseNumberStyle === 'arabic'}
-                        onValueChange={(value) => updateSettings({ verseNumberStyle: value ? 'arabic' : 'latin' })}
-                        icon={<Hash size={16} color={iconColor} />}
-                        iconColor={iconColor}
-                        theme={theme}
-                    />
-                </CollapsibleSettingsSection>
+                        <SettingItem
+                            title={t('settingsScreen.items.arabicVerseNumbersTitle')}
+                            value={settings.verseNumberStyle === 'arabic'}
+                            onValueChange={(value) => updateSettings({ verseNumberStyle: value ? 'arabic' : 'latin' })}
+                            icon={<Hash size={16} color={iconColor} />}
+                            iconColor={iconColor}
+                            theme={theme}
+                        />
+                    </CollapsibleSettingsSection>
+                </View>
 
                 <CollapsibleSettingsSection
                     title={t('settingsScreen.sections.fontsTitle')}
@@ -408,24 +415,26 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                     <ArabicFontPicker settings={settings} updateSettings={updateSettings} />
                 </CollapsibleSettingsSection>
 
-                <CollapsibleSettingsSection
-                    title={t('settingsScreen.sections.translationsTitle')}
-                    icon={Languages}
-                    color={iconColor}
-                    expanded={expandedSections.translations}
-                    onToggle={() => toggleSection('translations')}
-                >
-                    <TranslationsSection
-                        translations={filteredTranslations}
-                        selectedTranslations={settings.selectedTranslations}
-                        favoriteTranslation={settings.favoriteTranslation}
-                        onToggleTranslation={toggleTranslation}
-                        onToggleFavorite={toggleFavoriteTranslation}
-                        onSelectAll={selectAllTranslations}
-                        onSelectDefault={selectDefaultTranslations}
-                        notes={translationNotes}
-                    />
-                </CollapsibleSettingsSection>
+                <View ref={guideTarget('settings-translations')} collapsable={false}>
+                    <CollapsibleSettingsSection
+                        title={t('settingsScreen.sections.translationsTitle')}
+                        icon={Languages}
+                        color={iconColor}
+                        expanded={expandedSections.translations}
+                        onToggle={() => toggleSection('translations')}
+                    >
+                        <TranslationsSection
+                            translations={filteredTranslations}
+                            selectedTranslations={settings.selectedTranslations}
+                            favoriteTranslation={settings.favoriteTranslation}
+                            onToggleTranslation={toggleTranslation}
+                            onToggleFavorite={toggleFavoriteTranslation}
+                            onSelectAll={selectAllTranslations}
+                            onSelectDefault={selectDefaultTranslations}
+                            notes={translationNotes}
+                        />
+                    </CollapsibleSettingsSection>
+                </View>
 
                 <CollapsibleSettingsSection
                     title={t('tafsir.settingsTitle')}

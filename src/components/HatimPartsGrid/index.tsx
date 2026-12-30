@@ -5,6 +5,7 @@ import { useTheme, CommonStyles, useThemedStyles } from '@/contexts/ThemeContext
 import { SPACING, FONT_SIZES, Theme } from '@/theme';
 import { HatimPart } from '@/types';
 import { ProgressBar } from '@/components/ProgressBar';
+import { guideTarget } from '@/services/guide';
 
 interface HatimPartsGridProps {
     parts: HatimPart[];
@@ -46,6 +47,7 @@ export const HatimPartsGrid: React.FC<HatimPartsGridProps> = ({
                     return (
                     <TouchableOpacity
                         key={part.partNumber}
+                        ref={part.partNumber === 1 ? guideTarget('hatim-detail-part') : undefined}
                         style={[
                             styles.partItem,
                             {

@@ -46,6 +46,7 @@ import {
 } from '@/services/zikirmatik';
 import { screenLinkProps } from '@/navigation/webLinks';
 import { createStyles } from './ZikirmatikScreen.styles';
+import { guideTarget } from '@/services/guide';
 
 const SECTION = 33;
 
@@ -303,6 +304,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
         const freeTarget = freePreset?.steps[0].count ?? 0;
         return (
             <TouchableOpacity
+                ref={guideTarget('zikirmatik-free')}
                 style={styles.featured}
                 onPress={() => open(FREE_COUNTER_ID)}
                 activeOpacity={0.8}
@@ -363,7 +365,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                     <Text style={styles.sectionTitle} accessibilityRole="header">{t('zikirmatik.sections.custom')}</Text>
                     {renderGroup(
                         state.custom.map(c => CUSTOM_PREFIX + c.id),
-                        <TouchableOpacity style={styles.row} onPress={() => setCreating(true)} activeOpacity={0.6} accessibilityRole="button">
+                        <TouchableOpacity ref={guideTarget('zikirmatik-new')} style={styles.row} onPress={() => setCreating(true)} activeOpacity={0.6} accessibilityRole="button">
                             <Plus size={20} color={theme.primary} />
                             <Text style={[styles.addRowTitle, common.flex1]}>{t('zikirmatik.newDhikr')}</Text>
                         </TouchableOpacity>,
@@ -524,7 +526,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
 
                 <View style={styles.controls}>
                     {isCounted && (
-                        <View style={styles.tasbih}>
+                        <View ref={guideTarget('zikirmatik-tasbih')} collapsable={false} style={styles.tasbih}>
                             <Tasbih
                                 key={`${activeId}:${strand.firstStep}`}
                                 lengths={strand.lengths}
@@ -556,7 +558,7 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                             {preset.adjustableTarget && targetOpen && (
                                 <DhikrTargetPicker value={target} onChange={handleTargetChange} allowNone={activeId === FREE_COUNTER_ID} />
                             )}
-                            <View style={styles.actionRow}>
+                            <View ref={guideTarget('zikirmatik-actions')} collapsable={false} style={styles.actionRow}>
                                 {sideButton('previous')}
                                 {undoButton}
                                 <AppButton

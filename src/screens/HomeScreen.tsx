@@ -15,6 +15,7 @@ import { SPACING } from '@/theme';
 import { useDownloadData } from '@/hooks/useDownloadData';
 import { useTranslation } from 'react-i18next';
 import { getSurahName } from '@/utils/surahName';
+import { guideTarget } from '@/services/guide';
 
 const ORDERS: { id: NonNullable<AppSettings['surahListOrder']>; labelKey: string }[] = [
   { id: 'mushaf', labelKey: 'homeScreen.orderMushaf' },
@@ -111,16 +112,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         showHomeButton={true}
         onHomePress={() => navigation.navigate('Main')}
       />
-      <SearchInput
-        style={[common.mhMd, common.mtMd]}
-        value={searchQuery}
-        onChangeText={setSearchQuery}
-        placeholder={t('homeScreen.searchPlaceholder')}
-        onClear={() => setSearchQuery('')}
-        autoCorrect={false}
-        autoCapitalize="none"
-      />
-      <View style={[common.segmented, styles.order]} accessibilityRole="radiogroup">
+      <View ref={guideTarget('home-search')} collapsable={false}>
+        <SearchInput
+          style={[common.mhMd, common.mtMd]}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder={t('homeScreen.searchPlaceholder')}
+          onClear={() => setSearchQuery('')}
+          autoCorrect={false}
+          autoCapitalize="none"
+        />
+      </View>
+      <View ref={guideTarget('home-order')} collapsable={false} style={[common.segmented, styles.order]} accessibilityRole="radiogroup">
         {ORDERS.map(({ id, labelKey }) => {
           const active = order === id;
           return (

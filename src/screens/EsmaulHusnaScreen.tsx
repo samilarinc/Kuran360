@@ -18,6 +18,7 @@ import { SPACING } from '@/theme';
 import { getSurahNameByNumber } from '@/utils/surahName';
 import { matchesSearch } from '@/utils/searchFold';
 import { isNavigationTakenOver, screenLinkProps } from '@/navigation/webLinks';
+import { guideTarget } from '@/services/guide';
 import { CONTENT_MAX_WIDTH, createStyles, GRID_GAP } from './EsmaulHusnaScreen.styles';
 
 type Tab = 'names' | 'attributes';
@@ -113,6 +114,7 @@ export const EsmaulHusnaScreen: React.FC<EsmaulHusnaScreenProps> = ({ navigation
 
     const renderTile = ({ item }: { item: DivineName }) => (
         <TouchableOpacity
+            ref={item.number === 1 ? guideTarget('esmaul-husna-tile') : undefined}
             style={[styles.tile, { width: tileWidth }]}
             onPress={() => setViewer({ items: namePlaques, index: item.number - 1 })}
             activeOpacity={0.6}
@@ -130,6 +132,7 @@ export const EsmaulHusnaScreen: React.FC<EsmaulHusnaScreenProps> = ({ navigation
         <View style={styles.listHeader}>
             {!query && (
                 <TouchableOpacity
+                    ref={guideTarget('esmaul-husna-day')}
                     style={styles.dayPlaque}
                     onPress={() => setViewer({ items: namePlaques, index: dayIndex })}
                     activeOpacity={0.85}
@@ -144,15 +147,17 @@ export const EsmaulHusnaScreen: React.FC<EsmaulHusnaScreenProps> = ({ navigation
                     </View>
                 </TouchableOpacity>
             )}
-            <SearchInput
-                value={query}
-                onChangeText={setQuery}
-                onClear={() => setQuery('')}
-                placeholder={t('esmaulHusna.searchPlaceholder')}
-                icon
-                autoCorrect={false}
-                autoCapitalize="none"
-            />
+            <View ref={guideTarget('esmaul-husna-search')} collapsable={false}>
+                <SearchInput
+                    value={query}
+                    onChangeText={setQuery}
+                    onClear={() => setQuery('')}
+                    placeholder={t('esmaulHusna.searchPlaceholder')}
+                    icon
+                    autoCorrect={false}
+                    autoCapitalize="none"
+                />
+            </View>
         </View>
     );
 
@@ -174,6 +179,7 @@ export const EsmaulHusnaScreen: React.FC<EsmaulHusnaScreenProps> = ({ navigation
                                 <React.Fragment key={item.id}>
                                     {i > 0 && <View style={styles.rowDivider} />}
                                     <TouchableOpacity
+                                        ref={item === DIVINE_ATTRIBUTES[0] ? guideTarget('esmaul-husna-attribute') : undefined}
                                         style={styles.row}
                                         onPress={() => setViewer({
                                             items: attributePlaques,
@@ -211,7 +217,7 @@ export const EsmaulHusnaScreen: React.FC<EsmaulHusnaScreenProps> = ({ navigation
                 onHomePress={() => navigation.navigate('Main')}
             />
             <View style={styles.tabsWrap}>
-                <View style={styles.tabs} accessibilityRole="tablist">
+                <View ref={guideTarget('esmaul-husna-tabs')} collapsable={false} style={styles.tabs} accessibilityRole="tablist">
                     {(['names', 'attributes'] as const).map(id => (
                         <TouchableOpacity
                             key={id}

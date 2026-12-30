@@ -2585,8 +2585,8 @@
         "bullets": [
           "Android'de iki yeni widget: çevirip yırtabildiğin takvim yaprağı ve her gün yeni bir ayetle Günlük Kart; uygulamanın ikonu da yenilendi",
           "Konuya Göre Ara artık gündelik kelimeleri de anlıyor: \"kul hakkı\", \"dedikodu\", \"moralim bozuk\" yaz, ilgili ayetleri bul",
-          "Ezber Kontrolü ve Ayet Shazam besmele gibi kısa okuyuşları artık kaçırmıyor; meal verisi belleği az telefonlarda da iniyor",
-          "Umre dualarında Allah lafzı artık Kur'an'daki gibi yazılıyor",
+          "Ezber Kontrolü ve Ayet Shazam besmele gibi kısa okuyuşları artık kaçırmıyor; meal verisi belleği az telefonlarda da iniyor; umre dualarında Allah lafzı artık Kur'an'daki gibi yazılıyor",
+          "Her sayfanın sağ üstünde artık bir i tuşu var: dokun, sayfayı adım adım gezdirsin",
           "Ezberlerim'de bölümünü tekrar tekrar dinle: ayetleri ve kaç kez okunacağını seç, halkalar okundukça altınla dolsun"
         ]
       },
@@ -3165,20 +3165,14 @@
     "match": "%{{percent}} eşleşme",
     "playRecording": "Sesi Dinle",
     "playing": "Çalınıyor…",
-    "rerun": "Bu Sesle Tekrar Tanı",
     "manageModels": "Modelleri Yönet",
     "noModel": "Mikrofona dokunun; ilk seferde ses modeli indirilir ({{size}} MB).",
-    "details": "Teknik Ayrıntılar",
     "modelDownload": {
       "progress": "Ses modeli indiriliyor… %{{percent}}",
       "error": "Ses modeli indirilemedi: {{message}}"
     },
     "insecureWarning": "Sayfa güvenli olmayan bir bağlantıyla (http) açıldı. Tarayıcı bu durumda mikrofonu kapatır; https üzerinden açın.",
     "status": {
-      "title": "Durum",
-      "checking": "Kontrol ediliyor…",
-      "yes": "Var",
-      "no": "Yok",
       "model": "Ses Modeli",
       "noModel": "İndirilmedi",
       "modelStates": {
@@ -3186,15 +3180,6 @@
         "loading": "Yükleniyor",
         "ready": "Hazır",
         "error": "Yüklenemedi"
-      },
-      "microphone": "Mikrofon",
-      "recording": "Son Ses",
-      "lastRun": "Son Tanıma Süresi",
-      "seconds": "{{value}} sn",
-      "recordingLevel": {
-        "good": "Sesiniz net duyuldu",
-        "quiet": "Ses biraz kısık, mikrofona yakın okuyun",
-        "silent": "Ses duyulmadı, mikrofonu kontrol edin"
       }
     },
     "models": {
@@ -3662,6 +3647,261 @@
   },
   "guide": {
     "title": "Tanıtım Turu",
+    "open": "Bu Sayfayı Tanı",
+    "intro": {
+      "Home": {
+        "title": "Sureler",
+        "text": "Kur'an'ın 114 suresi burada listelenir. Okumak için bir sureye dokunun."
+      },
+      "QuranPage": {
+        "title": "Sayfa Görünümü",
+        "text": "Kur'an'ı mushaf sayfalarıyla okuyun. Bir ayete dokununca okunur, kaydırınca sayfa döner."
+      },
+      "MealReader": {
+        "title": "Meal Oku",
+        "text": "Tek bir meali kitap gibi okuduğunuz sayfa."
+      },
+      "Tafsir": {
+        "title": "Tefsir",
+        "text": "Ayetlerin açıklamasını meal ile birlikte okuyun. Başlığa dokunarak başka bir ayet seçin."
+      },
+      "AllTranslations": {
+        "title": "Bütün Mealler",
+        "text": "Bir ayetin bütün meallerini alt alta karşılaştırın."
+      },
+      "RandomVerse": {
+        "title": "Rastgele Ayet",
+        "text": "Karşınıza rastgele bir ayet çıkar. Aynı ayet 24 saat boyunca ekranda kalır."
+      },
+      "RootVerses": {
+        "title": "Kök Ayetleri",
+        "text": "Aynı Arapça kökten kelime geçen ayetler, kelimeler vurgulanmış olarak. Ayete dokunup suresinde açın."
+      },
+      "Search": {
+        "title": "Ara",
+        "text": "Meallerde, Arapça metinde veya okunuşta kelime arayın."
+      },
+      "SearchMenu": {
+        "title": "Arama",
+        "text": "Arama yollarından birini seçin: kelimeyle, konuya göre veya sesle."
+      },
+      "TopicSearch": {
+        "title": "Konuya Göre Ara",
+        "text": "Kelime geçmese bile bir konuyla ilgili ayetleri bulur."
+      },
+      "VerseFinder": {
+        "title": "Ayet Shazam",
+        "text": "Okunan bir ayeti dinleyip hangi sure ve ayet olduğunu bulur."
+      },
+      "Memorization": {
+        "title": "Ezber Kontrolü",
+        "text": "Ayeti ezberden okuyun, uygulama yanlış ve atlanan kelimeleri göstersin."
+      },
+      "MyVerses": {
+        "title": "Ezberlerim",
+        "text": "Aşr-ı şerifler ve kendi seçtiğiniz bölümler burada toplanır."
+      },
+      "MyVersesPassage": {
+        "title": "Ezber Bölümü",
+        "text": "Seçtiğiniz bölümü okuyup dinleyerek ezberleyin."
+      },
+      "Bookmarks": {
+        "title": "Kaydedilenler",
+        "text": "Kaydettiğiniz ayetler ve notlarınız burada. Bir ayete dokununca suresinde açılır."
+      },
+      "PrayerTimes": {
+        "title": "Ezan Vakitleri",
+        "text": "Bulunduğunuz yerin namaz vakitlerini ve sıradaki vakte kalan süreyi gösterir."
+      },
+      "PrayerNotificationSettings": {
+        "title": "Ezan Vakti Ayarları",
+        "text": "Hangi vakitlerde, ne zaman ve hangi sesle bildirim alacağınızı belirlersiniz."
+      },
+      "Qibla": {
+        "title": "Kıble Pusulası",
+        "text": "Bulunduğunuz yerden kıble yönünü pusulada veya haritada gösterir."
+      },
+      "HijriCalendar": {
+        "title": "Hicri Takvim",
+        "text": "Hicri ayları, mübarek gün ve geceleri gösterir; günlere not ekleyebilirsiniz."
+      },
+      "ThreeMonths": {
+        "title": "Üç Aylar",
+        "text": "Recep, Şaban ve Ramazan için kandilleri, oruçları ve hatim planını bir arada tutar."
+      },
+      "Kandil": {
+        "title": "Kandil Gecesi",
+        "text": "Bu gecenin ne olduğunu anlatır ve tebrik kartı göndermenizi sağlar."
+      },
+      "Zakat": {
+        "title": "Fitre ve Zekât",
+        "text": "Ailenizin fitresini ve malınızın zekâtını hesaplar."
+      },
+      "Kaza": {
+        "title": "Kaza Takibi",
+        "text": "Kılamadığınız namazların ve tutamadığınız oruçların sayısını tutar."
+      },
+      "Zikirmatik": {
+        "title": "Zikirmatik",
+        "text": "Tesbihat ve zikirlerinizi dokunarak saymanızı sağlar."
+      },
+      "Hatim": {
+        "title": "Hatimler",
+        "text": "Şahsi hatminizi takip edin veya başkalarıyla cüz paylaşarak hatim okuyun."
+      },
+      "HatimDetail": {
+        "title": "Hatim",
+        "text": "Bu hatmin cüzlerini ve ne kadarının okunduğunu gösterir."
+      },
+      "UmrahMenu": {
+        "title": "Umre Rehberi",
+        "text": "Umreye hazırlık, adım adım anlatım, sayaçlar ve dualar buradan açılır."
+      },
+      "UmrahProgress": {
+        "title": "Şu An Neredeyim?",
+        "text": "Umre sırasında hangi adımda olduğunuzu ve şavtlarınızı takip eder."
+      },
+      "UmrahGuide": {
+        "title": "Adım Adım Umre",
+        "text": "Umrenin adımlarını, hükümlerini ve dualarını sırasıyla anlatır."
+      },
+      "UmrahDuas": {
+        "title": "Umre Duaları",
+        "text": "Umrenin her aşamasında okunacak duaları gösterir."
+      },
+      "UmrahChecklist": {
+        "title": "Umre Hazırlık Listesi",
+        "text": "Uçuş, yolculuk planı ve yapılacakları tek yerde toplar."
+      },
+      "Duas": {
+        "title": "Dualar",
+        "text": "Hazır dualar ve Kur'an'daki dualar burada. Bir duayı açıp okuyabilirsiniz."
+      },
+      "QuranDuas": {
+        "title": "Kur'an'daki Dualar",
+        "text": "Kur'an'da geçen dualar, konularına ve dua edene göre listelenir."
+      },
+      "QuranDua": {
+        "title": "Kur'an Duası",
+        "text": "Duayı kimin, ne zaman ettiği ve ayetleri bu sayfada."
+      },
+      "DuaList": {
+        "title": "Dua Listem",
+        "text": "Kendiniz ve başkaları için edeceğiniz duaları burada tutun."
+      },
+      "DuaRequest": {
+        "title": "Dua İsteği Gönder",
+        "text": "Linkin sahibine, sizin için dua etmesi için istek gönderirsiniz."
+      },
+      "EsmaulHusna": {
+        "title": "Esmaül Hüsna",
+        "text": "Allah'ın 99 ismi ve sıfatları, anlamlarıyla birlikte."
+      },
+      "Hadiths": {
+        "title": "Hadisler",
+        "text": "Hadisler konularına göre burada listelenir."
+      },
+      "Hadith": {
+        "title": "Hadis",
+        "text": "Hadisin Arapçası, çevirisi, kaynağı ve varsa açıklaması."
+      },
+      "Hutbe": {
+        "title": "Cuma Hutbesi",
+        "text": "Diyanet'in cuma hutbesini okuyun; kaydı varsa dinleyin."
+      },
+      "HutbeArchive": {
+        "title": "Önceki Hutbeler",
+        "text": "Geçmiş cuma hutbeleri aylara göre sıralanır."
+      },
+      "Talks": {
+        "title": "Video Defteri",
+        "text": "YouTube'dan eklediğiniz videoları izleyin ve not alın."
+      },
+      "TalkSeries": {
+        "title": "Video Defteri",
+        "text": "Videoyu izlerken not alın; kaldığınız yer saklanır."
+      },
+      "Siyer": {
+        "title": "Siyer",
+        "text": "Peygamberimizin hayatı ve sonrasındaki dört halife dönemi, olay olay."
+      },
+      "Sadirvan": {
+        "title": "Şadırvan Bul",
+        "text": "Abdest alabileceğiniz şadırvanları listede ya da haritada bulun."
+      },
+      "SadirvanDetail": {
+        "title": "Şadırvan",
+        "text": "Şadırvanın yeri, puanları ve özellikleri."
+      },
+      "MosqueReviews": {
+        "title": "Cami Değerlendir",
+        "text": "Yakınınızdaki camileri ve aldıkları puanları görün."
+      },
+      "MosqueReviewDetail": {
+        "title": "Cami",
+        "text": "Caminin yeri, puanları, özellikleri ve yorumlar."
+      },
+      "Mosques": {
+        "title": "Camiler",
+        "text": "Türkiye'deki camileri arayın ve haritada açın."
+      },
+      "Settings": {
+        "title": "Ayarlar",
+        "text": "Temayı, sesi, görünümü ve mealleri kendinize göre ayarlayın."
+      },
+      "DataManagement": {
+        "title": "Veri Yönetimi",
+        "text": "Uygulamanın indirdiği her şeyi buradan görün, indirin ya da silin."
+      },
+      "OfflineAudio": {
+        "title": "Çevrimdışı Dinleme",
+        "text": "Seçtiğiniz kârinin seslerini internetsiz dinlemek için indirin."
+      },
+      "Profile": {
+        "title": "Profil",
+        "text": "Hesabınız, son okuduklarınız ve kişisel sayfalarınız burada."
+      },
+      "About": {
+        "title": "Hakkında",
+        "text": "Proje, emeği geçenler, iletişim bağlantıları ve son güncellemeler."
+      },
+      "Roadmap": {
+        "title": "Yol Haritası",
+        "text": "Uygulamanın bugüne kadarki adımları ve sırada olanlar."
+      },
+      "Forum": {
+        "title": "Forum",
+        "text": "Soru sorun, başkalarının konularını okuyup yanıtlayın."
+      },
+      "ForumThread": {
+        "title": "Forum Konusu",
+        "text": "Sorulan soru ve ona verilen yanıtlar."
+      },
+      "BugReports": {
+        "title": "Hata Raporları",
+        "text": "Gönderilen hata raporlarını ve durumlarını buradan takip edin."
+      },
+      "Users": {
+        "title": "Kullanıcılar",
+        "text": "Kullanıcıları, rollerini ve tester isteklerini yönetin."
+      },
+      "Testing": {
+        "title": "Test",
+        "text": "Denenecek maddeler ve henüz herkese açılmamış sayfalar."
+      },
+      "ToolMenu": {
+        "title": "Araçlar",
+        "text": "Bu başlıktaki araçlar. Açmak için dokunun, kısayollara eklemek için uzun basın."
+      },
+      "menu": {
+        "title": "Ana Menü",
+        "text": "Sureler, ibadet araçları ve diğer bütün sayfalar buradan açılır."
+      },
+      "reading": {
+        "title": "Sure Okuma",
+        "text": "Sureyi ayet ayet, mealiyle okuyup dinleyin."
+      }
+    },
     "stops": {
       "surahs": {
         "title": "Sureler",
@@ -3695,6 +3935,610 @@
       "verse-more": {
         "title": "Diğer İşlemler",
         "text": "Ayete not ekleyin, tekrar ettirin, bütün mealleri görün."
+      },
+      "home-search": {
+        "title": "Sure Arama",
+        "text": "Sure adını veya numarasını yazarak listeyi daraltın."
+      },
+      "home-order": {
+        "title": "Liste Sırası",
+        "text": "Sureleri mushaftaki sırayla veya iniş sırasıyla dizin."
+      },
+      "quran-page-bar": {
+        "title": "Sayfa Çubuğu",
+        "text": "Meal seçin, sayfa numarasından başka yere gidin, sayfayı dinleyin."
+      },
+      "meal-reader-bar": {
+        "title": "Okuma Çubuğu",
+        "text": "Meali ve konumu seçin; ayarlardan sayfa ya da sure düzenine geçin."
+      },
+      "tafsir-sources": {
+        "title": "Tefsir Kaynağı",
+        "text": "Okumak istediğiniz tefsiri seçin; seçiminiz hatırlanır."
+      },
+      "tafsir-listen": {
+        "title": "Tefsiri Dinle",
+        "text": "Tefsir metnini sesli okutur, tekrar dokununca durur."
+      },
+      "tafsir-surah-link": {
+        "title": "Surede Oku",
+        "text": "Bu ayeti kendi suresinde açar."
+      },
+      "all-translations-first": {
+        "title": "Meal Kartı",
+        "text": "Favori mealiniz en üsttedir; Paylaş ile bu meali paylaşın."
+      },
+      "random-verse-card": {
+        "title": "Ayet",
+        "text": "Ayete dokununca suresinde açılır."
+      },
+      "random-verse-new": {
+        "title": "Yeni Ayet",
+        "text": "Beklemeden başka bir ayet getirir."
+      },
+      "search-input": {
+        "title": "Arama Kutusu",
+        "text": "En az 2 karakter yazın; sonuçlar kendiliğinden gelir."
+      },
+      "search-filters": {
+        "title": "Filtreler",
+        "text": "Nerede, hangi surede ve ne kadar esnek aranacağını seçin."
+      },
+      "search-edge": {
+        "title": "Sure Dağılımı",
+        "text": "Her çizgi bir suredir; birine dokunursanız yalnız onun sonuçları kalır."
+      },
+      "topic-search-input": {
+        "title": "Konu Kutusu",
+        "text": "Sabır veya yetim hakkı gibi bir konu yazın."
+      },
+      "verse-finder-mic": {
+        "title": "Mikrofon",
+        "text": "Dokunun ve 5–10 saniye okuyun; bitirmek için tekrar dokunun."
+      },
+      "verse-finder-file": {
+        "title": "Ses Dosyası",
+        "text": "Mikrofon yerine kayıtlı bir ses dosyasıyla arayın."
+      },
+      "memorization-selection": {
+        "title": "Ayet Seçimi",
+        "text": "Çalışacağınız sureyi, ayeti veya aralığı seçin."
+      },
+      "memorization-live": {
+        "title": "Canlı Takip",
+        "text": "Açıkken siz okudukça ayet kelime kelime görünür."
+      },
+      "memorization-help": {
+        "title": "Yardım",
+        "text": "Ayeti dinleyin, bir kelimelik ipucu alın veya tamamını gösterin."
+      },
+      "memorization-mic": {
+        "title": "Mikrofon",
+        "text": "Dokunup ayeti ezberden okuyun."
+      },
+      "my-verses-preset": {
+        "title": "Bölüm",
+        "text": "Dokununca açılır, basılı tutunca kısayollara eklenebilir."
+      },
+      "my-verses-add": {
+        "title": "Bölüm Ekle",
+        "text": "Kendi ayet aralığınızı seçip listeye ekleyin."
+      },
+      "my-verses-passage-toolbar": {
+        "title": "Görünüm",
+        "text": "Okunuşu, meali ve tekrar panelini açıp kapatın."
+      },
+      "my-verses-passage-listen": {
+        "title": "Tümünü Dinle",
+        "text": "Bölümü baştan sona bir kez okutur."
+      },
+      "my-verses-passage-footer": {
+        "title": "Bölüm İşlemleri",
+        "text": "Kısayollara ekleyin; kendi bölümünüzü adlandırın veya kaldırın."
+      },
+      "bookmarks-sort": {
+        "title": "Sıralama",
+        "text": "Ayetleri mushaf sırasıyla veya en yeniden eskiye dizin."
+      },
+      "bookmarks-filter": {
+        "title": "Not Filtresi",
+        "text": "Tüm kayıtları veya yalnız not yazdıklarınızı gösterin."
+      },
+      "bookmarks-actions": {
+        "title": "Not ve Silme",
+        "text": "Kalemle not ekleyin, çöp kutusuyla kaydı kaldırın."
+      },
+      "prayer-times-location": {
+        "title": "Konum",
+        "text": "Vakitleri başka bir şehir veya ilçe için görmek üzere dokunun."
+      },
+      "prayer-times-actions": {
+        "title": "Konum ve Ayarlar",
+        "text": "Konumunuzu otomatik bulun; telefonda bildirim ayarları da buradan açılır."
+      },
+      "prayer-notification-settings-location": {
+        "title": "Konum",
+        "text": "Şehrinizi seçin veya seyahat modunu açın."
+      },
+      "prayer-notification-settings-prayer": {
+        "title": "Vakit Bildirimleri",
+        "text": "Bir vakte dokunup bildirimini, hatırlatma süresini ve sesini ayarlayın."
+      },
+      "prayer-notification-settings-fasting": {
+        "title": "Oruç",
+        "text": "Sahur ve iftar bildirimlerini ve Ramazan dışı oruç modunu buradan açın."
+      },
+      "prayer-notification-settings-sound": {
+        "title": "Ses Ekle",
+        "text": "Kendi ses dosyanızı ekleyip bildirim sesi olarak seçebilirsiniz."
+      },
+      "qibla-view": {
+        "title": "Pusula ve Harita",
+        "text": "Kıbleyi pusulada ya da haritadaki çizgiyle görün."
+      },
+      "qibla-compass": {
+        "title": "Pusula",
+        "text": "Üstteki ok Kâbe işaretine denk gelince kıbleye dönüksünüz."
+      },
+      "hijri-calendar-month": {
+        "title": "Ay",
+        "text": "Başka bir aya oklarla veya yana kaydırarak geçin."
+      },
+      "hijri-calendar-day": {
+        "title": "Seçili Gün",
+        "text": "Seçtiğiniz günün bilgisi burada; bu güne not ekleyebilirsiniz."
+      },
+      "hijri-calendar-mode": {
+        "title": "Görünüm",
+        "text": "Ay halkası ile takvim görünümü arasında geçiş yapar."
+      },
+      "three-months-path": {
+        "title": "Üç Ay Yolu",
+        "text": "Üç ayların neresinde olduğunuzu ve kandil gecelerini gösterir."
+      },
+      "three-months-fasts": {
+        "title": "Oruçlar",
+        "text": "Güne dokunarak orucu işaretleyin; başlığa dokununca ayların tamamı açılır."
+      },
+      "three-months-plan": {
+        "title": "Hatim",
+        "text": "Kadir Gecesi veya Ramazan sonuna kadar günlük sayfa planı kurun."
+      },
+      "three-months-kandils": {
+        "title": "Kandiller",
+        "text": "Sıradaki kandili gösterir; dokununca o gecenin sayfası açılır."
+      },
+      "kandil-verses": {
+        "title": "Bu Gecenin Ayetleri",
+        "text": "Bir ayete dokununca okuma ekranında açılır."
+      },
+      "kandil-card": {
+        "title": "Tebrik Kartı",
+        "text": "Göndereceğiniz kart burada göründüğü gibi paylaşılır."
+      },
+      "kandil-message": {
+        "title": "Mesaj",
+        "text": "Hazır mesajlardan birini seçin veya kendiniz yazın."
+      },
+      "zakat-mode": {
+        "title": "Fitre ve Zekât",
+        "text": "Hesaplamak istediğiniz türü seçin."
+      },
+      "zakat-people": {
+        "title": "Kaç Kişi",
+        "text": "Fitre vereceğiniz kişi sayısını artırıp azaltın."
+      },
+      "zakat-rate": {
+        "title": "Oran",
+        "text": "Zekât oranını isterseniz kırkta birin üzerine çıkarabilirsiniz."
+      },
+      "zakat-result": {
+        "title": "Sonuç",
+        "text": "Girdiğiniz bilgilere göre ödenecek tutar burada görünür."
+      },
+      "kaza-row": {
+        "title": "Kaza Sayacı",
+        "text": "Kıldıkça eksiye basın; artı ekler, sayıya dokununca elle yazarsınız."
+      },
+      "kaza-add-span": {
+        "title": "Dönem Ekle",
+        "text": "Bir süre veya tarih aralığı girip tüm vakitlere toplu ekleyin."
+      },
+      "zikirmatik-free": {
+        "title": "Serbest Sayaç",
+        "text": "Metin seçmeden doğrudan saymaya başlayın."
+      },
+      "zikirmatik-new": {
+        "title": "Yeni Zikir",
+        "text": "Kendi zikrinizi ve hedef sayısını ekleyin."
+      },
+      "zikirmatik-tasbih": {
+        "title": "Tesbih",
+        "text": "Saymak için dokunun veya boncuk çekin; geri çekince sayı azalır."
+      },
+      "zikirmatik-actions": {
+        "title": "Sayaç Düğmeleri",
+        "text": "Sayımı geri alın veya sıfırlayın; uygun zikirlerde hedef belirleyin."
+      },
+      "hatim-personal": {
+        "title": "Şahsi Hatim",
+        "text": "Okuduğunuz sayfayı burada izleyin ve kaldığınız yerden devam edin."
+      },
+      "hatim-shared": {
+        "title": "Ortak Hatim",
+        "text": "Dokunarak cüzleri görün ve birini üzerinize alın."
+      },
+      "hatim-new": {
+        "title": "Yeni Hatim",
+        "text": "Herkese açık veya şahsi yeni bir hatim başlatın."
+      },
+      "hatim-detail-stats": {
+        "title": "Durum",
+        "text": "Tamamlanan ve alınan cüz sayısı ile varsa kalan süre."
+      },
+      "hatim-detail-part": {
+        "title": "Cüzler",
+        "text": "Bir cüze dokunarak üzerinize alın veya okumanızı işaretleyin."
+      },
+      "umrah-progress-ihram": {
+        "title": "İhram",
+        "text": "İhrama girince buradan başlatın; sıradaki adımı gösterir."
+      },
+      "umrah-progress-laps": {
+        "title": "Şavt Sayacı",
+        "text": "Şavtları eksi ve artı ile sayın."
+      },
+      "umrah-guide-school": {
+        "title": "Mezhep",
+        "text": "Seçtiğiniz mezhebe göre hükümler gösterilir."
+      },
+      "umrah-guide-step": {
+        "title": "Adımlar",
+        "text": "Bir adıma dokunarak yapılacakları ve duaları okuyun."
+      },
+      "umrah-guide-topic": {
+        "title": "Diğer Konular",
+        "text": "İhram yasakları gibi konuları buradan açın."
+      },
+      "umrah-duas-stage": {
+        "title": "Aşamalar",
+        "text": "Bir aşamaya dokununca o aşamanın duaları açılır."
+      },
+      "umrah-duas-lap": {
+        "title": "Şavt",
+        "text": "Şavtı seçin; tavaf sayacı ilerledikçe kendiliğinden de değişir."
+      },
+      "umrah-checklist-flights": {
+        "title": "Uçuş Günleri",
+        "text": "Uygun fiyatlı günlerden birini seçince yolculuk tarihleri dolar."
+      },
+      "umrah-checklist-trip": {
+        "title": "Yolculuk",
+        "text": "Şehir ve tarihleri girip uçuş ve otel arayın."
+      },
+      "umrah-checklist-route": {
+        "title": "Yapılacaklar",
+        "text": "Bir bölüme dokununca o bölümün listesine gider."
+      },
+      "duas-play": {
+        "title": "Dinle",
+        "text": "Duayı baştan sona sesli dinletir."
+      },
+      "duas-part": {
+        "title": "Dua Bölümü",
+        "text": "Sesi olan dualarda bir bölüme dokununca oradan çalar."
+      },
+      "quran-duas-search": {
+        "title": "Arama",
+        "text": "Kişi, konu, sure ya da açıklamaya göre dua arayın."
+      },
+      "quran-duas-all": {
+        "title": "Bütün Dualar",
+        "text": "Tüm duaları tek listede açar; alttaki başlıklar konuya ve kişiye ayırır."
+      },
+      "quran-duas-dua": {
+        "title": "Dua",
+        "text": "Dokununca duanın ayetleri açılır."
+      },
+      "quran-dua-listen": {
+        "title": "Dinle",
+        "text": "Duanın ayetlerini sırayla bir kez okutur."
+      },
+      "quran-dua-open": {
+        "title": "Ayete Git",
+        "text": "Duanın ilk ayetini sure içinde açar."
+      },
+      "quran-dua-steps": {
+        "title": "Dualar Arası",
+        "text": "Listedeki önceki ya da sonraki duaya geçin."
+      },
+      "dua-list-link": {
+        "title": "Dua İsteme Linki",
+        "text": "Bir link paylaşarak başkalarından dua isteği toplayın."
+      },
+      "dua-list-requests": {
+        "title": "Yeni İstekler",
+        "text": "Gelen isteği kabul edip listenize ekleyin ya da reddedin."
+      },
+      "dua-list-personal": {
+        "title": "Kendim İçin",
+        "text": "Artıya dokunup kendiniz için bir dua ekleyin."
+      },
+      "dua-list-others": {
+        "title": "Başkaları İçin",
+        "text": "Kimin için ve hangi konuda dua edeceğinizi ekleyin."
+      },
+      "dua-request-topic": {
+        "title": "Dua Konusu",
+        "text": "Ne için dua istediğinizi yazın."
+      },
+      "esmaul-husna-tabs": {
+        "title": "İki Bölüm",
+        "text": "İsimler ile Sıfatlar arasında geçiş yapın."
+      },
+      "esmaul-husna-day": {
+        "title": "Günün İsmi",
+        "text": "Her gün başka bir isim; dokununca büyük açılır."
+      },
+      "esmaul-husna-search": {
+        "title": "Arama",
+        "text": "İsim, anlam veya sıra numarasıyla arayın."
+      },
+      "esmaul-husna-tile": {
+        "title": "İsimler",
+        "text": "Bir isme dokununca anlamı açılır; yana kaydırarak gezebilirsiniz."
+      },
+      "esmaul-husna-attribute": {
+        "title": "Sıfatlar",
+        "text": "Bir sıfata dokununca anlamı ve ilgili ayeti açılır."
+      },
+      "hadiths-search": {
+        "title": "Arama",
+        "text": "Açık olan sayfadaki hadisler içinde arayın."
+      },
+      "hadiths-topic": {
+        "title": "Konular",
+        "text": "Dokununca konunun alt başlıkları ve hadisleri açılır."
+      },
+      "hadiths-hadith": {
+        "title": "Hadis",
+        "text": "Dokununca hadisin tamamı ve açıklaması açılır."
+      },
+      "hadith-actions": {
+        "title": "Paylaşma",
+        "text": "Hadisin metnini paylaşabilirsiniz."
+      },
+      "hutbe-actions": {
+        "title": "Paylaş ve Arşiv",
+        "text": "Hutbeyi paylaşın ya da önceki hutbelere geçin."
+      },
+      "hutbe-audio": {
+        "title": "Hutbeyi Dinle",
+        "text": "Hutbenin ses kaydını çalar; metni okurken dinleyebilirsiniz."
+      },
+      "hutbe-archive-sermon": {
+        "title": "Hutbe",
+        "text": "Dokununca o günün hutbesi açılır."
+      },
+      "talks-resume": {
+        "title": "Kaldığın Yer",
+        "text": "Son açtığınız videoya kaldığınız yerden dönün."
+      },
+      "talks-add": {
+        "title": "Video Ekle",
+        "text": "YouTube video ya da playlist linki ekleyin."
+      },
+      "talks-edit": {
+        "title": "Düzenle",
+        "text": "Listeden video ya da playlist kaldırmanızı sağlar."
+      },
+      "talk-series-watched": {
+        "title": "İzledim",
+        "text": "Videoyu izlendi olarak işaretler."
+      },
+      "talk-series-note": {
+        "title": "Notlar",
+        "text": "Not videonun o anına kaydedilir; süresine dokunarak oraya dönersiniz."
+      },
+      "talk-series-episode": {
+        "title": "Bölümler",
+        "text": "Dokunduğunuz bölüm oynatılır; yuvarlak işaret izlendi yapar."
+      },
+      "siyer-view": {
+        "title": "Görünüm",
+        "text": "Dikey, Yatay ya da Harita görünümünü seçin."
+      },
+      "siyer-today": {
+        "title": "Bugün Siyerde",
+        "text": "Bu hicri günde yaşanan olaylar; dokununca olaya gidersiniz."
+      },
+      "siyer-event": {
+        "title": "Olay",
+        "text": "Dokununca ayrıntısı, ilgili ayetleri ve kaynağı açılır."
+      },
+      "siyer-stepper": {
+        "title": "Önceki, Sonraki",
+        "text": "Olaylar arasında sırayla ilerleyin."
+      },
+      "siyer-play": {
+        "title": "Yolculuk",
+        "text": "Olayları haritada sırayla oynatır."
+      },
+      "sadirvan-view": {
+        "title": "Liste, Harita",
+        "text": "Şadırvanları liste ya da harita olarak görün."
+      },
+      "sadirvan-filters": {
+        "title": "Arama ve Süzme",
+        "text": "İsimle arayın ya da aradığınız özellikleri seçin."
+      },
+      "sadirvan-sort": {
+        "title": "Sıralama",
+        "text": "Yakın mesafesini ve listenin sıralamasını buradan değiştirin."
+      },
+      "sadirvan-add": {
+        "title": "Şadırvan Ekle",
+        "text": "Listede olmayan bir şadırvanı ekleyin."
+      },
+      "sadirvan-detail-scores": {
+        "title": "Değerlendirmeler",
+        "text": "Kullanıcıların verdiği puanlar ve bildirdiği özellikler."
+      },
+      "sadirvan-detail-actions": {
+        "title": "İşlemler",
+        "text": "Yol tarifi alın ya da puan verin."
+      },
+      "mosque-reviews-view": {
+        "title": "Liste, Harita",
+        "text": "Camileri liste ya da harita olarak görün."
+      },
+      "mosque-reviews-row": {
+        "title": "Cami",
+        "text": "Dokununca ayrıntıları açılır; değerlendirme de oradan yapılır."
+      },
+      "mosque-review-detail-map": {
+        "title": "Yol Tarifi",
+        "text": "Caminin yeri; Yol Tarifi düğmesi haritalarda açar."
+      },
+      "mosque-review-detail-score": {
+        "title": "Değerlendirme",
+        "text": "Puanları görün ve kendi puanınızı verin."
+      },
+      "mosque-review-detail-features": {
+        "title": "Özellikler",
+        "text": "Kullanıcıların bildirdiği imkânlar."
+      },
+      "mosques-filters": {
+        "title": "Süzme",
+        "text": "Liste ile harita arasında geçin ya da konum kaynağını seçin."
+      },
+      "settings-theme": {
+        "title": "Tema",
+        "text": "Sistem, aydınlık, karanlık ya da siyah temayı seçin."
+      },
+      "settings-audio": {
+        "title": "Ses Ayarları",
+        "text": "Kâriyi, otomatik oynatmayı ve kelime takibini buradan ayarlayın."
+      },
+      "settings-display": {
+        "title": "Görünüm Seçenekleri",
+        "text": "Okunuş, kelime çevirisi ve tecvit renkleri gibi seçenekleri açıp kapatın."
+      },
+      "settings-translations": {
+        "title": "Meal Seçimi",
+        "text": "Görmek istediğiniz mealleri ve favori mealinizi seçin."
+      },
+      "data-management-quran": {
+        "title": "Kur'an Verisi",
+        "text": "Kur'an metnini ve mealleri indirin, yeni sürüm çıkınca güncelleyin."
+      },
+      "data-management-audio": {
+        "title": "Kıraat Sesleri",
+        "text": "Bir kâriye dokunup sesleri internetsiz dinlemek için indirin."
+      },
+      "data-management-tafsir": {
+        "title": "Tefsirler",
+        "text": "Tefsirleri internetsiz okumak için indirin."
+      },
+      "data-management-speech": {
+        "title": "Ses Tanıma",
+        "text": "Sesli tanıma için gereken modelleri indirin ya da silin."
+      },
+      "offline-audio-summary": {
+        "title": "İndirme Durumu",
+        "text": "Cihazda ne kadar ses olduğunu ve süren indirmeyi gösterir."
+      },
+      "offline-audio-tabs": {
+        "title": "Cüz ve Sure",
+        "text": "Listeyi cüzlere ya da surelere göre görün."
+      },
+      "offline-audio-part": {
+        "title": "Bölümler",
+        "text": "Bir kutuya dokununca iner; inmiş kutuya dokunursanız silebilirsiniz."
+      },
+      "profile-sign-in": {
+        "title": "Giriş",
+        "text": "Giriş yapınca kayıtlarınız ve ayarlarınız hesabınızda saklanır."
+      },
+      "profile-account": {
+        "title": "Hesabınız",
+        "text": "Kalem düğmesiyle adınızı değiştirin."
+      },
+      "profile-last-read": {
+        "title": "Son Okuduklarım",
+        "text": "Bir ayete dokunup kaldığınız yere dönün."
+      },
+      "profile-links": {
+        "title": "Sayfalarım",
+        "text": "Kaydedilenler, hata raporları ve diğer sayfalar buradan açılır."
+      },
+      "roadmap-journey": {
+        "title": "Fazlar",
+        "text": "Çubukta bir bölüme dokunup o faza gidin."
+      },
+      "roadmap-filters": {
+        "title": "Konular",
+        "text": "Adımları ve planları konuya göre süzün."
+      },
+      "roadmap-feedback": {
+        "title": "Fikriniz",
+        "text": "Eksik bulduğunuz bir şeyi ya da fikrinizi buradan yazın."
+      },
+      "forum-new": {
+        "title": "Yeni Konu",
+        "text": "Başlık ve sorunuzu yazın, isterseniz bir ayet bağlayın."
+      },
+      "forum-thread": {
+        "title": "Konular",
+        "text": "Bir konuya dokunup yanıtlarını okuyun."
+      },
+      "forum-thread-reply": {
+        "title": "Yanıt",
+        "text": "Yanıtınızı yazıp gönderin."
+      },
+      "bug-reports-tabs": {
+        "title": "Sekmeler",
+        "text": "Hata bildirimleri ile içerik şikâyetleri arasında geçiş yapın."
+      },
+      "bug-reports-new": {
+        "title": "Yeni Rapor",
+        "text": "Karşılaştığınız bir sorunu bize bildirin."
+      },
+      "bug-reports-filters": {
+        "title": "Süzme",
+        "text": "Yeni, çözülmüş ya da bütün raporları gösterin."
+      },
+      "bug-reports-report": {
+        "title": "Rapor",
+        "text": "Bir rapora dokununca tamamı ve varsa çözüm notu açılır."
+      },
+      "users-search": {
+        "title": "Arama",
+        "text": "İsim, e-posta ya da UID ile kullanıcı bulun."
+      },
+      "users-requests": {
+        "title": "Tester İstekleri",
+        "text": "Bekleyen istekleri kabul edin ya da reddedin."
+      },
+      "users-user": {
+        "title": "Kullanıcı",
+        "text": "Dokunup rol verin ya da uygulamayı onun gözünden açın."
+      },
+      "testing-list": {
+        "title": "Deneme Listesi",
+        "text": "Her madde için Çalışıyor ya da Sorun Var seçin."
+      },
+      "testing-add": {
+        "title": "Madde Ekleme",
+        "text": "Her satıra bir madde yazıp listeye ekleyin."
+      },
+      "testing-pages": {
+        "title": "Test Sayfaları",
+        "text": "Testteki sayfaları buradan açın."
+      },
+      "testing-tools": {
+        "title": "Araç Erişimi",
+        "text": "Bir aracın herkese açık mı, testte mi olacağını seçin."
       }
     }
   },

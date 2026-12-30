@@ -6,6 +6,7 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
+import { guideTarget } from '@/services/guide';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserData } from '@/contexts/UserDataContext';
 import { hasTesterRequest, removeTesterRequest, requestTesting } from '@/services/roles';
@@ -167,7 +168,7 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                 {user ? (
                     <View style={styles.page}>
                         {/* The one bold block: the reader's name on the binding green, the initial gilded */}
-                        <View style={styles.plate}>
+                        <View ref={guideTarget('profile-account')} collapsable={false} style={styles.plate}>
                             {user.photoURL ? (
                                 <Image source={{ uri: user.photoURL }} style={styles.avatar} />
                             ) : (
@@ -222,7 +223,7 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
 
                         <Text style={common.groupLabel}>{t('profileScreen.lastReadTitle', { count: lastRead.length })}</Text>
                         {lastRead.length > 0 ? (
-                            <View style={[common.groupCard, common.mbLg]}>
+                            <View ref={guideTarget('profile-last-read')} collapsable={false} style={[common.groupCard, common.mbLg]}>
                                 {lastRead.map((item, index) => (
                                     <TouchableOpacity
                                         key={`${item.surahNumber}-${item.verseNumber}-${item.timestamp}`}
@@ -248,7 +249,7 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                             <Text style={styles.emptyText}>{t('profileScreen.noLastRead')}</Text>
                         )}
 
-                        <View style={[common.groupCard, common.mbLg]}>
+                        <View ref={guideTarget('profile-links')} collapsable={false} style={[common.groupCard, common.mbLg]}>
                             {links.map((link, index) => (
                                 <TouchableOpacity
                                     key={link.key}
@@ -277,7 +278,7 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                         />
                     </View>
                 ) : (
-                    <View style={[common.sectionCard, styles.signInCard]}>
+                    <View ref={guideTarget('profile-sign-in')} collapsable={false} style={[common.sectionCard, styles.signInCard]}>
                         <View style={styles.signInIcon}>
                             <CloudUpload size={26} color={theme.featuredIcon} />
                         </View>

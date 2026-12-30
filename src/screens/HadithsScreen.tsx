@@ -15,6 +15,7 @@ import {
     getHadithIndex, HADITH_SOURCE_NAME, hadithLanguage, HadithIndex, hadithSourceUrl, HadithSummary, HadithTopic, searchHadiths,
 } from '@/services/hadith';
 import { LINE_HEIGHTS, SPACING, Theme } from '@/theme';
+import { guideTarget } from '@/services/guide';
 
 type Row =
     | { kind: 'heading'; key: string; title: string }
@@ -105,11 +106,16 @@ export const HadithsScreen: React.FC<HadithsScreenProps> = ({ navigation, topicI
         if (last != null) seenRows.current = last + ROWS_AT_ONCE;
     }).current;
 
+    const firstTopicKey = rows.find(row => row.kind === 'topic')?.key;
+    const firstHadithKey = rows.find(row => row.kind === 'hadith')?.key;
+
     const renderRow = ({ item }: { item: Row }) => {
         if (item.kind === 'heading') return <RuledHeading title={item.title} />;
         const isTopic = item.kind === 'topic';
         return (
             <TouchableOpacity
+                ref={item.key === firstTopicKey ? guideTarget('hadiths-topic')
+                    : item.key === firstHadithKey ? guideTarget('hadiths-hadith') : undefined}
                 style={[
                     common.listRow,
                     !isTopic && styles.hadithRow,
@@ -155,7 +161,7 @@ export const HadithsScreen: React.FC<HadithsScreenProps> = ({ navigation, topicI
                 <LoadingView />
             ) : (
                 <>
-                    <View style={styles.search}>
+                    <View ref={guideTarget('hadiths-search')} collapsable={false} style={styles.search}>
                         <SearchInput
                             icon
                             value={query}

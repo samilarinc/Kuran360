@@ -5,6 +5,7 @@ import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
+import { guideTarget } from '@/services/guide';
 import { SettingItem } from '@/components/SettingItem';
 import { useSettings } from '@/contexts/SettingsContext';
 import { HAS_VC56_NATIVE } from '@/constants/nativeFeatures';
@@ -190,7 +191,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                     <Text style={styles.usedSize}>{t('dataManagement.size', { size: usedMb })}</Text>
                 </View>
 
-                <View>
+                <View ref={guideTarget('data-management-quran')} collapsable={false}>
                     <Text style={common.groupLabel}>{t('dataManagement.sections.quran')}</Text>
                     <View style={common.groupCard}>
                         <DownloadItem
@@ -211,7 +212,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                     </View>
                 </View>
 
-                <View>
+                <View ref={guideTarget('data-management-audio')} collapsable={false}>
                     <View style={common.groupHeader}>
                         <Text style={common.groupHeaderLabel}>{t('offlineAudio.section')}</Text>
                         {audioBytes > 0 && <Text style={styles.sectionSize}>{sizeText(audioBytes)}</Text>}
@@ -257,7 +258,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                     </View>
                 </View>
 
-                <View>
+                <View ref={guideTarget('data-management-tafsir')} collapsable={false}>
                     <Text style={common.groupLabel}>{t('dataManagement.sections.tafsir')}</Text>
                     <View style={common.groupCard}>
                         {editions.map(({ source, edition }, index) => {
@@ -282,7 +283,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                     </View>
                 </View>
 
-                <View>
+                <View ref={guideTarget('data-management-speech')} collapsable={false}>
                     <Text style={common.groupLabel}>{t('dataManagement.sections.speech')}</Text>
                     <View style={common.groupCard}>
                         {VERSE_MODELS.map((model, index) => {

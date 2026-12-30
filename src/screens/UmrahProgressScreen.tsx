@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Text, useWindowDimensions } from 'react-native';
+import { Text, View, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +20,7 @@ import { LapCounter, removeUmrah } from '@/utils/umrahSteps';
 import { EMPTY_PROGRESS, UmrahProgress, updateUmrahProgress } from '@/services/umrahProgress';
 import { canTestLapTracking, checkInterruptedTracking, getLapTracking, isLapTrackingSupported, stopLapTracking, subscribeLapTracking } from '@/services/lapTracking';
 import { createStyles } from './UmrahProgressScreen.styles';
+import { guideTarget } from '@/services/guide';
 
 interface UmrahProgressScreenProps {
     onNavigate: () => void;
@@ -72,23 +73,25 @@ export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavi
             />
             <ScrollView ref={scroll} style={common.contentLarge}>
                 {stored && (
-                    <IhramCard
-                        progress={stored}
-                        params={params}
-                        onGoToCounter={counter => scroll.current?.scrollTo({ y: counterY.current[counter], animated: true })}
-                        onStartSay={isLapTrackingSupported && !sayTracked ? () => startTracking('say') : undefined}
-                        onOpenGuide={topic => navigation?.navigate('UmrahGuide', { topic })}
-                        onBegin={() => setUndo(null)}
-                        onEnd={(message, before) => setUndo({
-                            id: Date.now(),
-                            message,
-                            restore: async () => {
-                                // A count begun since then belongs to the umrah that goes away again
-                                await stopLapTracking();
-                                await updateUmrahProgress(() => before);
-                            },
-                        })}
-                    />
+                    <View ref={guideTarget('umrah-progress-ihram')} collapsable={false}>
+                        <IhramCard
+                            progress={stored}
+                            params={params}
+                            onGoToCounter={counter => scroll.current?.scrollTo({ y: counterY.current[counter], animated: true })}
+                            onStartSay={isLapTrackingSupported && !sayTracked ? () => startTracking('say') : undefined}
+                            onOpenGuide={topic => navigation?.navigate('UmrahGuide', { topic })}
+                            onBegin={() => setUndo(null)}
+                            onEnd={(message, before) => setUndo({
+                                id: Date.now(),
+                                message,
+                                restore: async () => {
+                                    // A count begun since then belongs to the umrah that goes away again
+                                    await stopLapTracking();
+                                    await updateUmrahProgress(() => before);
+                                },
+                            })}
+                        />
+                    </View>
                 )}
                 {canRecordWalks && <WalkRecorder />}
                 <LapCounterCard

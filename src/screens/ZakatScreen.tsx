@@ -14,6 +14,7 @@ import { getTodayH } from '@/utils/hijriCalendar';
 import { parseAmount } from '@/utils/parseAmount';
 import { TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
+import { guideTarget } from '@/services/guide';
 
 interface ZakatScreenProps {
     navigation: any;
@@ -106,7 +107,7 @@ export const ZakatScreen: React.FC<ZakatScreenProps> = ({ navigation }) => {
                 onHomePress={() => navigation.navigate('Main')}
             />
             <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-                <View style={[common.segmented, common.mbLg]} accessibilityRole="radiogroup">
+                <View ref={guideTarget('zakat-mode')} collapsable={false} style={[common.segmented, common.mbLg]} accessibilityRole="radiogroup">
                     {(['fitre', 'zakat'] as Mode[]).map(m => {
                         const selected = m === mode;
                         return (
@@ -127,7 +128,7 @@ export const ZakatScreen: React.FC<ZakatScreenProps> = ({ navigation }) => {
                 {mode === 'fitre' ? (
                     <>
                         <View style={[common.groupCard, common.mbMd]}>
-                            <View style={common.listRow}>
+                            <View ref={guideTarget('zakat-people')} collapsable={false} style={common.listRow}>
                                 <Text style={styles.rowLabel}>{t('zakat.people')}</Text>
                                 {stepper(String(people), () => setPeople(p => Math.max(1, p - 1)), () => setPeople(p => p + 1),
                                     t('zakat.fewer'), t('zakat.more'), people <= 1)}
@@ -140,7 +141,7 @@ export const ZakatScreen: React.FC<ZakatScreenProps> = ({ navigation }) => {
                                 </Text>
                             </View>
                         </View>
-                        <View style={styles.result}>
+                        <View ref={guideTarget('zakat-result')} collapsable={false} style={styles.result}>
                             <View style={styles.resultLine}>
                                 <Text style={styles.resultLabel}>{t('zakat.fitreTotal')}</Text>
                                 <Text style={styles.resultValue}>{known ? money(fitreTotal) : '—'}</Text>
@@ -164,7 +165,7 @@ export const ZakatScreen: React.FC<ZakatScreenProps> = ({ navigation }) => {
                             {field('other', 'TL')}
                             {field('debts', 'TL')}
                             {/* The rate, never under a fortieth */}
-                            <View style={[common.listRow, common.listRowDivider]}>
+                            <View ref={guideTarget('zakat-rate')} collapsable={false} style={[common.listRow, common.listRowDivider]}>
                                 <Text style={styles.rowLabel}>{t('zakat.rate')}</Text>
                                 {stepper(
                                     t('zakat.ratePercent', { value: (rate * 100).toLocaleString(locale, { maximumFractionDigits: 1 }) }),
@@ -174,7 +175,7 @@ export const ZakatScreen: React.FC<ZakatScreenProps> = ({ navigation }) => {
                                 )}
                             </View>
                         </View>
-                        <View style={styles.result}>
+                        <View ref={guideTarget('zakat-result')} collapsable={false} style={styles.result}>
                             <View style={styles.resultLine}>
                                 <Text style={styles.resultLabel}>{t('zakat.zakatDue')}</Text>
                                 <Text style={styles.resultValue}>{money(zakat.amount)}</Text>

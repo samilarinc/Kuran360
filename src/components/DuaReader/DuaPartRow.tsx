@@ -11,6 +11,7 @@ import type { ActiveWord } from '@/hooks/useActiveWordIndex';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { externalLinkProps } from '@/navigation/webLinks';
 import { WORD_END, wordEndStyle } from '@/utils/wordEndRoom';
+import { guideTarget } from '@/services/guide';
 import { createStyles, STAR_SIZE } from './index.styles';
 
 const DIMMED = 0.42;
@@ -85,6 +86,7 @@ export const DuaPartRow = React.memo<DuaPartRowProps>(({
 
     return (
         <TouchableOpacity
+            ref={index === 0 ? guideTarget('duas-part') : undefined}
             activeOpacity={0.8}
             disabled={!onPlay}
             onPress={() => onPlay?.(index)}

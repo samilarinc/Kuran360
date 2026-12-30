@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useIsRestoredScreen, useScreenScroll, useScreenState } from '@/hooks/useScreenState';
-import { Alert, StyleSheet, Text } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -23,6 +23,7 @@ import { isCapturingNavigation } from '@/navigation/webLinks';
 import { useDownloadData } from '@/hooks/useDownloadData';
 import { SPACING } from '@/theme';
 import { findMatchRange, prepareQuery } from '@/utils/verseSearch';
+import { guideTarget } from '@/services/guide';
 
 interface SearchScreenProps {
     navigation: any;
@@ -315,32 +316,38 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
                 nestedScrollEnabled
                 showsVerticalScrollIndicator={false}
             >
-                <WordSearchInput
-                    value={searchQuery}
-                    onChangeText={setSearchQuery}
-                    onSubmit={() => { void saveSearchToHistory(searchQuery); }}
-                    placeholder={t('searchScreen.placeholder')}
-                />
+                <View ref={guideTarget('search-input')} collapsable={false}>
+                    <WordSearchInput
+                        value={searchQuery}
+                        onChangeText={setSearchQuery}
+                        onSubmit={() => { void saveSearchToHistory(searchQuery); }}
+                        placeholder={t('searchScreen.placeholder')}
+                    />
+                </View>
 
                 {hasQuery ? (
-                    <SurahEdge counts={counts} scanned={scanned} selectedSurah={selectedSurah} onSelect={setSelectedSurah} />
+                    <View ref={guideTarget('search-edge')} collapsable={false}>
+                        <SurahEdge counts={counts} scanned={scanned} selectedSurah={selectedSurah} onSelect={setSelectedSurah} />
+                    </View>
                 ) : (
                     <Text style={[common.smallText, styles.minChars]}>{t('searchScreen.resultsMinChars')}</Text>
                 )}
 
-                <SearchFilters
-                    scope={searchScope}
-                    onChangeScope={setSearchScope}
-                    translation={selectedTranslation}
-                    translations={availableTranslations}
-                    onChangeTranslation={setSelectedTranslation}
-                    surahs={quranData.surahs}
-                    counts={counts}
-                    selectedSurah={selectedSurah}
-                    onChangeSurah={setSelectedSurah}
-                    fuzzy={useFuzzySearch}
-                    onChangeFuzzy={setUseFuzzySearch}
-                />
+                <View ref={guideTarget('search-filters')} collapsable={false}>
+                    <SearchFilters
+                        scope={searchScope}
+                        onChangeScope={setSearchScope}
+                        translation={selectedTranslation}
+                        translations={availableTranslations}
+                        onChangeTranslation={setSelectedTranslation}
+                        surahs={quranData.surahs}
+                        counts={counts}
+                        selectedSurah={selectedSurah}
+                        onChangeSurah={setSelectedSurah}
+                        fuzzy={useFuzzySearch}
+                        onChangeFuzzy={setUseFuzzySearch}
+                    />
+                </View>
 
                 {!hasQuery && (
                     <SearchHistoryList

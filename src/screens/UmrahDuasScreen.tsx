@@ -13,6 +13,7 @@ import type { UmrahProgress } from '@/services/umrahProgress';
 import { LAPS } from '@/utils/tawafTracker';
 import { currentStep, hasUnfinishedCount, UmrahProgressStep } from '@/utils/umrahSteps';
 import { FONT_SIZES, LINE_HEIGHTS, SPACING, Theme, TOUCH } from '@/theme';
+import { guideTarget } from '@/services/guide';
 
 /** From here the stages stand on the left and the duas are read beside them */
 const TWO_COLUMNS_FROM = 900;
@@ -77,6 +78,7 @@ export const UmrahDuasScreen: React.FC<UmrahDuasScreenProps> = ({ onNavigate, na
         return (
             <TouchableOpacity
                 key={id}
+                ref={active ? guideTarget('umrah-duas-stage') : undefined}
                 style={[styles.stage, wide && styles.stageWide]}
                 onPress={() => setPickedStage(id)}
                 onLayout={e => {
@@ -95,7 +97,7 @@ export const UmrahDuasScreen: React.FC<UmrahDuasScreenProps> = ({ onNavigate, na
     });
 
     const laps = (
-        <View style={styles.laps}>
+        <View ref={guideTarget('umrah-duas-lap')} collapsable={false} style={styles.laps}>
             <Text style={common.textStrong}>{t('umrahDuasScreen.lap')}</Text>
             <View style={[common.segmented, common.flex1]} accessibilityRole="radiogroup" accessibilityLabel={t('umrahDuasScreen.lap')}>
                 {LAP_NUMBERS.map(value => {

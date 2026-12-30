@@ -27,6 +27,7 @@ import { getSurahNameByNumber } from '@/utils/surahName';
 import {
     anchorVerse, MAX_VERSES_SHOWN, neighboursOf, passageAt, shortenedVerses, splitParagraphs, TafsirNeighbour, TafsirPlace, toPassages,
 } from '@/utils/tafsirPassages';
+import { guideTarget } from '@/services/guide';
 
 interface TafsirScreenProps {
     navigation: any;
@@ -182,6 +183,7 @@ export const TafsirScreen: React.FC<TafsirScreenProps> = ({ navigation, surahNum
                     </TouchableOpacity>
                 )}
                 <TouchableOpacity
+                    ref={guideTarget('tafsir-surah-link')}
                     style={[styles.action, styles.readerLink]}
                     onPress={() => goToSurahVerse(surah, verse - 1)}
                     activeOpacity={0.6}
@@ -342,7 +344,7 @@ export const TafsirScreen: React.FC<TafsirScreenProps> = ({ navigation, surahNum
                 onHomePress={() => navigation.navigate('Main')}
             />
 
-            <View style={[common.row, styles.sources]}>
+            <View ref={guideTarget('tafsir-sources')} collapsable={false} style={[common.row, styles.sources]}>
                 <RuledChoiceStrip
                     options={TAFSIR_SOURCES.map(({ id }) => ({ value: id, label: t(`tafsir.sources.${id}.short`) }))}
                     value={source.id}
@@ -351,6 +353,7 @@ export const TafsirScreen: React.FC<TafsirScreenProps> = ({ navigation, surahNum
                 />
                 {readAloud.available && !loading && paragraphs.length > 0 && (
                     <TouchableOpacity
+                        ref={guideTarget('tafsir-listen')}
                         style={styles.listenButton}
                         onPress={toggleReading}
                         accessibilityRole="button"

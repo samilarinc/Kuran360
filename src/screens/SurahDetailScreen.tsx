@@ -14,6 +14,7 @@ import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useUserData } from '@/contexts/UserDataContext';
+import { useGuideOpened } from '@/services/guide';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { useTranslation } from 'react-i18next';
 import { Surah, Verse as VerseType } from '@/types';
@@ -310,8 +311,14 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
     minimumViewTime: 300
   }).current;
 
-  // The verse the screen opened at, which stays put while the list scrolls
-  const [guidedIndex] = useState(() => route.params.verseIndex ?? 0);
+  // The verse the tour shows: the one the screen opened at, or the one being read when the info button opens it
+  const [guidedIndex, setGuidedIndex] = useState(() => route.params.verseIndex ?? 0);
+  const guideOpened = useGuideOpened('reading');
+  const [wasGuideOpened, setWasGuideOpened] = useState(guideOpened);
+  if (guideOpened !== wasGuideOpened) {
+    setWasGuideOpened(guideOpened);
+    if (guideOpened) setGuidedIndex(visibleVerseIndex);
+  }
   const renderVerse = ({ item, index }: { item: VerseType; index: number }) => (
     <View
       nativeID={`verse-item-${index}`}

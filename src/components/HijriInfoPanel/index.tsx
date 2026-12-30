@@ -4,6 +4,7 @@ import { HijriPalette, RING_FONT, ringPanel } from '@/utils/hijriRing';
 import { HijriDayInfoRow } from '@/components/HijriDayInfoRow';
 import { SPACING } from '@/theme';
 import { screenLinkProps } from '@/navigation/webLinks';
+import { guideTarget } from '@/services/guide';
 
 interface HijriInfoPanelProps {
     P: HijriPalette;
@@ -43,7 +44,7 @@ export const HijriInfoPanel: React.FC<HijriInfoPanelProps> = ({
     const s = useMemo(() => createStyles(P), [P]);
 
     return (
-        <View style={[s.panelTR, placement ? [s.beside, placement] : s.corner, { width }]} onLayout={onLayout}>
+        <View ref={guideTarget('hijri-calendar-day')} collapsable={false} style={[s.panelTR, placement ? [s.beside, placement] : s.corner, { width }]} onLayout={onLayout}>
             <View style={s.panelCard}>
                 <HijriDayInfoRow
                     P={P}

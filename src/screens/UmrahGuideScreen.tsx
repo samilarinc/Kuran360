@@ -14,6 +14,7 @@ import { directionsUrl } from '@/services/places';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { FONT_SIZES, LINE_HEIGHTS, RADIUS, SPACING, Theme, TOUCH } from '@/theme';
 import { screenLinkProps } from '@/navigation/webLinks';
+import { guideTarget } from '@/services/guide';
 
 const SCHOOL_KEY = '@umrah_guide_school';
 const STEP_KEY = '@umrah_guide_step';
@@ -172,6 +173,7 @@ export const UmrahGuideScreen: React.FC<{ navigation: any; params?: { topic?: st
         const key = `umrahGuideScreen.steps.${step.id}`;
         return (
             <TouchableOpacity
+                ref={i === 0 ? guideTarget('umrah-guide-step') : undefined}
                 style={styles.stepHead}
                 onPress={() => (active && !wide ? close(step.id) : show(step.id))}
                 activeOpacity={0.8}
@@ -199,6 +201,7 @@ export const UmrahGuideScreen: React.FC<{ navigation: any; params?: { topic?: st
         const last = i === UMRAH_TOPICS.length - 1;
         return (
             <TouchableOpacity
+                ref={i === 0 ? guideTarget('umrah-guide-topic') : undefined}
                 style={[
                     common.listRow, common.listCardCell,
                     i === 0 && common.listCardCellFirst,
@@ -235,7 +238,7 @@ export const UmrahGuideScreen: React.FC<{ navigation: any; params?: { topic?: st
     );
 
     const schools = (
-        <View key="schools" style={[common.segmented, common.mbMd]} accessibilityRole="radiogroup">
+        <View key="schools" ref={guideTarget('umrah-guide-school')} collapsable={false} style={[common.segmented, common.mbMd]} accessibilityRole="radiogroup">
             {UMRAH_SCHOOLS.map(s => {
                 const active = school === s;
                 return (

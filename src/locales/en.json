@@ -2589,8 +2589,8 @@
         "bullets": [
           "Two new Android widgets: a calendar leaf you can turn and tear off, and a Daily Card with a new verse every day; the app has a new icon too",
           "Search by Topic now understands everyday Turkish words: type \"kul hakkı\", \"dedikodu\" or \"moralim bozuk\" to find the verses about them",
-          "Memorization Check and Verse Shazam no longer miss short recitations like the Basmala; translations download on phones with little memory too",
-          "Umrah duas now write the name of Allah as in the Quran",
+          "Memorization Check and Verse Shazam no longer miss short recitations like the Basmala; translations download on phones with little memory too; Umrah duas now write the name of Allah as in the Quran",
+          "Every page now has an i button at the top right: tap it for a step by step tour of the page",
           "Repeat a passage in My Verses: pick the verses and how many times, and watch the rings turn gold"
         ]
       },
@@ -3169,20 +3169,14 @@
     "match": "{{percent}}% match",
     "playRecording": "Play Audio",
     "playing": "Playing…",
-    "rerun": "Recognize This Audio Again",
     "manageModels": "Manage Models",
     "noModel": "Tap the mic; the first time, the speech model is downloaded ({{size}} MB).",
-    "details": "Technical Details",
     "modelDownload": {
       "progress": "Downloading the speech model… {{percent}}%",
       "error": "Couldn't download the speech model: {{message}}"
     },
     "insecureWarning": "This page was opened over an insecure connection (http). Browsers turn off the microphone there; open it over https.",
     "status": {
-      "title": "Status",
-      "checking": "Checking…",
-      "yes": "Yes",
-      "no": "No",
       "model": "Speech Model",
       "noModel": "Not downloaded",
       "modelStates": {
@@ -3190,15 +3184,6 @@
         "loading": "Loading",
         "ready": "Ready",
         "error": "Failed to load"
-      },
-      "microphone": "Microphone",
-      "recording": "Last Audio",
-      "lastRun": "Last Recognition Time",
-      "seconds": "{{value}} s",
-      "recordingLevel": {
-        "good": "Your voice came through clearly",
-        "quiet": "A bit quiet, recite closer to the microphone",
-        "silent": "No sound heard, check your microphone"
       }
     },
     "models": {
@@ -3667,6 +3652,261 @@
   },
   "guide": {
     "title": "App Tour",
+    "open": "Page Tour",
+    "intro": {
+      "Home": {
+        "title": "Surahs",
+        "text": "All 114 surahs of the Quran are listed here. Tap a surah to read it."
+      },
+      "QuranPage": {
+        "title": "Page View",
+        "text": "Read the Quran by mushaf page. Tap a verse to hear it, swipe to turn the page."
+      },
+      "MealReader": {
+        "title": "Read Translation",
+        "text": "Read a single translation on its own, like a book."
+      },
+      "Tafsir": {
+        "title": "Tafsir",
+        "text": "Read the commentary on verses with their translation. Tap the title to pick another verse."
+      },
+      "AllTranslations": {
+        "title": "All Translations",
+        "text": "Compare every translation of one verse, one under another."
+      },
+      "RandomVerse": {
+        "title": "Random Verse",
+        "text": "Shows you a verse picked at random. The same verse stays for 24 hours."
+      },
+      "RootVerses": {
+        "title": "Root Verses",
+        "text": "Verses with a word from this Arabic root, with those words highlighted. Tap one to open it."
+      },
+      "Search": {
+        "title": "Search",
+        "text": "Search for words in the translations, the Arabic text or the transliteration."
+      },
+      "SearchMenu": {
+        "title": "Search",
+        "text": "Pick a way to search: by word, by topic or by voice."
+      },
+      "TopicSearch": {
+        "title": "Search by Topic",
+        "text": "Finds verses about a topic even when the word does not appear in them."
+      },
+      "VerseFinder": {
+        "title": "Verse Shazam",
+        "text": "Listens to a recited verse and finds which surah and verse it is."
+      },
+      "Memorization": {
+        "title": "Memorization Check",
+        "text": "Recite a verse from memory and see which words you misread or skipped."
+      },
+      "MyVerses": {
+        "title": "My Verses",
+        "text": "Well-known passages and the ones you pick are gathered here."
+      },
+      "MyVersesPassage": {
+        "title": "Passage",
+        "text": "Read and listen to this passage to memorize it."
+      },
+      "Bookmarks": {
+        "title": "Saved Verses",
+        "text": "Your saved verses and notes are here. Tap a verse to open it in its surah."
+      },
+      "PrayerTimes": {
+        "title": "Prayer Times",
+        "text": "Shows the prayer times for your place and the time left until the next one."
+      },
+      "PrayerNotificationSettings": {
+        "title": "Prayer Time Settings",
+        "text": "Choose which prayers alert you, when, and with which sound."
+      },
+      "Qibla": {
+        "title": "Qibla Compass",
+        "text": "Shows the qibla direction from where you are, on a compass or a map."
+      },
+      "HijriCalendar": {
+        "title": "Hijri Calendar",
+        "text": "Shows the Hijri months and blessed days and nights, and lets you add notes."
+      },
+      "ThreeMonths": {
+        "title": "The Three Months",
+        "text": "Holy nights, fasts and a khatm plan for Rajab, Sha'ban and Ramadan."
+      },
+      "Kandil": {
+        "title": "Holy Night",
+        "text": "Tells what this night is and lets you send a greeting card."
+      },
+      "Zakat": {
+        "title": "Fitra and Zakat",
+        "text": "Works out the fitra for your household and the zakat on what you own."
+      },
+      "Kaza": {
+        "title": "Missed Prayers",
+        "text": "Keeps count of the prayers and fasts you still owe."
+      },
+      "Zikirmatik": {
+        "title": "Dhikr Counter",
+        "text": "Count your tasbihat and dhikr by tapping."
+      },
+      "Hatim": {
+        "title": "Hatims",
+        "text": "Track your own khatm or share the juz of one with others."
+      },
+      "HatimDetail": {
+        "title": "Hatim",
+        "text": "Shows the juz of this hatim and how much has been read."
+      },
+      "UmrahMenu": {
+        "title": "Umrah Guide",
+        "text": "Preparation, step by step guidance, lap counters and duas for your umrah."
+      },
+      "UmrahProgress": {
+        "title": "Where Am I Now?",
+        "text": "Keeps track of your umrah step and your laps."
+      },
+      "UmrahGuide": {
+        "title": "Umrah Step by Step",
+        "text": "Walks through the steps of the umrah with their rulings and duas."
+      },
+      "UmrahDuas": {
+        "title": "Umrah Duas",
+        "text": "Shows the duas to read at each stage of the umrah."
+      },
+      "UmrahChecklist": {
+        "title": "Umrah Checklist",
+        "text": "Flights, your travel plan and your to-do list in one place."
+      },
+      "Duas": {
+        "title": "Duas",
+        "text": "Ready-made duas and the duas in the Quran. Open one to read it."
+      },
+      "QuranDuas": {
+        "title": "Duas in the Quran",
+        "text": "The duas found in the Quran, listed by topic and by who made them."
+      },
+      "QuranDua": {
+        "title": "Quran Dua",
+        "text": "Who made the dua and when, followed by its verses."
+      },
+      "DuaList": {
+        "title": "My Duas",
+        "text": "Keep the duas you want to make for yourself and for others."
+      },
+      "DuaRequest": {
+        "title": "Send a Dua Request",
+        "text": "Ask the owner of the link to pray for you."
+      },
+      "EsmaulHusna": {
+        "title": "Asma ul-Husna",
+        "text": "The 99 names of Allah and His attributes, with their meanings."
+      },
+      "Hadiths": {
+        "title": "Hadiths",
+        "text": "Hadiths listed by topic."
+      },
+      "Hadith": {
+        "title": "Hadith",
+        "text": "The hadith in Arabic and translation, with its source and explanation."
+      },
+      "Hutbe": {
+        "title": "Friday Sermon",
+        "text": "Read the Diyanet's Friday sermon, and listen when there is a recording."
+      },
+      "HutbeArchive": {
+        "title": "Previous Sermons",
+        "text": "Past Friday sermons, grouped by month."
+      },
+      "Talks": {
+        "title": "Video Notebook",
+        "text": "Watch the videos you add from YouTube and take notes."
+      },
+      "TalkSeries": {
+        "title": "Video Notebook",
+        "text": "Take notes as you watch; your place is saved."
+      },
+      "Siyer": {
+        "title": "Seerah",
+        "text": "The Prophet's life and the four caliphs after him, event by event."
+      },
+      "Sadirvan": {
+        "title": "Find Ablution Fountains",
+        "text": "Find places to make wudu, as a list or on a map."
+      },
+      "SadirvanDetail": {
+        "title": "Fountain",
+        "text": "Where the fountain is, with its ratings and features."
+      },
+      "MosqueReviews": {
+        "title": "Rate Mosques",
+        "text": "See the mosques near you and their review scores."
+      },
+      "MosqueReviewDetail": {
+        "title": "Mosque",
+        "text": "Where the mosque is, its scores, features and comments."
+      },
+      "Mosques": {
+        "title": "Mosques",
+        "text": "Search mosques in Turkey and open them on a map."
+      },
+      "Settings": {
+        "title": "Settings",
+        "text": "Set the theme, audio, display and translations to suit you."
+      },
+      "DataManagement": {
+        "title": "Data Management",
+        "text": "See, download or delete everything the app downloads."
+      },
+      "OfflineAudio": {
+        "title": "Offline Listening",
+        "text": "Download this reciter's audio to listen without internet."
+      },
+      "Profile": {
+        "title": "Profile",
+        "text": "Your account, recently read verses and personal pages."
+      },
+      "About": {
+        "title": "About",
+        "text": "The project, credits, contact links and recent updates."
+      },
+      "Roadmap": {
+        "title": "Roadmap",
+        "text": "The steps the app has taken so far and what comes next."
+      },
+      "Forum": {
+        "title": "Forum",
+        "text": "Ask questions, and read and answer other people's threads."
+      },
+      "ForumThread": {
+        "title": "Forum Thread",
+        "text": "The question and the replies to it."
+      },
+      "BugReports": {
+        "title": "Bug Reports",
+        "text": "Follow the bug reports that were sent and their status."
+      },
+      "Users": {
+        "title": "Users",
+        "text": "Manage users, their roles and tester requests."
+      },
+      "Testing": {
+        "title": "Test",
+        "text": "Things to try and pages not yet open to everyone."
+      },
+      "ToolMenu": {
+        "title": "Tools",
+        "text": "The tools in this group. Tap to open one, long press to pin it to shortcuts."
+      },
+      "menu": {
+        "title": "Main Menu",
+        "text": "Open the surahs, worship tools and every other page from here."
+      },
+      "reading": {
+        "title": "Reading a Surah",
+        "text": "Read and listen to the surah verse by verse, with its translation."
+      }
+    },
     "stops": {
       "surahs": {
         "title": "Surahs",
@@ -3700,6 +3940,610 @@
       "verse-more": {
         "title": "More Actions",
         "text": "Add a note, repeat the verse, see all translations."
+      },
+      "home-search": {
+        "title": "Surah Search",
+        "text": "Type a surah name or number to narrow the list."
+      },
+      "home-order": {
+        "title": "List Order",
+        "text": "Order the surahs as in the mushaf or by revelation."
+      },
+      "quran-page-bar": {
+        "title": "Page Bar",
+        "text": "Choose a translation, jump from the page number, or listen to the page."
+      },
+      "meal-reader-bar": {
+        "title": "Reading Bar",
+        "text": "Pick the translation and place; in settings switch between page and surah."
+      },
+      "tafsir-sources": {
+        "title": "Tafsir Source",
+        "text": "Choose the tafsir to read; your choice is remembered."
+      },
+      "tafsir-listen": {
+        "title": "Listen",
+        "text": "Reads the tafsir aloud; tap again to stop."
+      },
+      "tafsir-surah-link": {
+        "title": "Read in Surah",
+        "text": "Opens this verse in its surah."
+      },
+      "all-translations-first": {
+        "title": "Translation Card",
+        "text": "Your favorite comes first; use Share to share that translation."
+      },
+      "random-verse-card": {
+        "title": "Verse",
+        "text": "Tap the verse to open it in its surah."
+      },
+      "random-verse-new": {
+        "title": "New Verse",
+        "text": "Brings another verse without waiting."
+      },
+      "search-input": {
+        "title": "Search Box",
+        "text": "Type at least 2 characters; results appear on their own."
+      },
+      "search-filters": {
+        "title": "Filters",
+        "text": "Choose where to search, in which surah and how closely."
+      },
+      "search-edge": {
+        "title": "Surah Spread",
+        "text": "Each line is a surah; tap one to see only its results."
+      },
+      "topic-search-input": {
+        "title": "Topic Box",
+        "text": "Type a topic such as patience or orphans' rights."
+      },
+      "verse-finder-mic": {
+        "title": "Microphone",
+        "text": "Tap and recite for 5–10 seconds; tap again to finish."
+      },
+      "verse-finder-file": {
+        "title": "Audio File",
+        "text": "Search with a saved audio file instead of the microphone."
+      },
+      "memorization-selection": {
+        "title": "Verse Choice",
+        "text": "Choose the surah, verse or range to practice."
+      },
+      "memorization-live": {
+        "title": "Live Tracking",
+        "text": "When on, the verse appears word by word as you recite."
+      },
+      "memorization-help": {
+        "title": "Help",
+        "text": "Listen to the verse, get a one-word hint or show it all."
+      },
+      "memorization-mic": {
+        "title": "Microphone",
+        "text": "Tap and recite the verse from memory."
+      },
+      "my-verses-preset": {
+        "title": "Passage",
+        "text": "Tap to open it, long press to add it to shortcuts."
+      },
+      "my-verses-add": {
+        "title": "Add Passage",
+        "text": "Pick your own verse range and add it to the list."
+      },
+      "my-verses-passage-toolbar": {
+        "title": "View",
+        "text": "Show or hide the transliteration, translation and repeat panel."
+      },
+      "my-verses-passage-listen": {
+        "title": "Listen to All",
+        "text": "Plays the passage once from start to end."
+      },
+      "my-verses-passage-footer": {
+        "title": "Passage Actions",
+        "text": "Add it to shortcuts; name or remove a passage of your own."
+      },
+      "bookmarks-sort": {
+        "title": "Sort Order",
+        "text": "Order the verses as in the mushaf or newest first."
+      },
+      "bookmarks-filter": {
+        "title": "Note Filter",
+        "text": "Show all saved verses or only the ones with notes."
+      },
+      "bookmarks-actions": {
+        "title": "Note and Remove",
+        "text": "Add a note with the pen, remove the verse with the bin."
+      },
+      "prayer-times-location": {
+        "title": "Location",
+        "text": "Tap to see the times for another city or district."
+      },
+      "prayer-times-actions": {
+        "title": "Location and Settings",
+        "text": "Find your location; on phones, alert settings open here too."
+      },
+      "prayer-notification-settings-location": {
+        "title": "Location",
+        "text": "Choose your city or turn on travel mode."
+      },
+      "prayer-notification-settings-prayer": {
+        "title": "Prayer Alerts",
+        "text": "Tap a prayer to set its alert, reminder time and sound."
+      },
+      "prayer-notification-settings-fasting": {
+        "title": "Fasting",
+        "text": "Turn on suhoor and iftar alerts, or fasting mode outside Ramadan."
+      },
+      "prayer-notification-settings-sound": {
+        "title": "Add a Sound",
+        "text": "Add your own sound file and use it as an alert sound."
+      },
+      "qibla-view": {
+        "title": "Compass and Map",
+        "text": "See the qibla on the compass or as a line on the map."
+      },
+      "qibla-compass": {
+        "title": "Compass",
+        "text": "When the top arrow meets the Kaaba mark, you are facing the qibla."
+      },
+      "hijri-calendar-month": {
+        "title": "Month",
+        "text": "Use the arrows or swipe sideways to change the month."
+      },
+      "hijri-calendar-day": {
+        "title": "Selected Day",
+        "text": "Details of the day you picked; you can add a note to it."
+      },
+      "hijri-calendar-mode": {
+        "title": "View",
+        "text": "Switches between the moon ring and the calendar view."
+      },
+      "three-months-path": {
+        "title": "Season Path",
+        "text": "Shows where you are in the three months and where the holy nights fall."
+      },
+      "three-months-fasts": {
+        "title": "Fasts",
+        "text": "Tap a day to mark a fast; tap the title to open the whole months."
+      },
+      "three-months-plan": {
+        "title": "Khatm",
+        "text": "Plan daily pages to finish by Laylat al-Qadr or the end of Ramadan."
+      },
+      "three-months-kandils": {
+        "title": "Holy Nights",
+        "text": "Shows the next holy night; tap it to open its page."
+      },
+      "kandil-verses": {
+        "title": "Verses of the Night",
+        "text": "Tap a verse to open it in the reader."
+      },
+      "kandil-card": {
+        "title": "Greeting Card",
+        "text": "The card is shared exactly as you see it here."
+      },
+      "kandil-message": {
+        "title": "Message",
+        "text": "Pick a ready message or write your own."
+      },
+      "zakat-mode": {
+        "title": "Fitra and Zakat",
+        "text": "Choose which one to calculate."
+      },
+      "zakat-people": {
+        "title": "People",
+        "text": "Set how many people you are paying fitra for."
+      },
+      "zakat-rate": {
+        "title": "Rate",
+        "text": "You may raise the zakat rate above one fortieth."
+      },
+      "zakat-result": {
+        "title": "Result",
+        "text": "The amount to pay, from what you entered."
+      },
+      "kaza-row": {
+        "title": "Counter",
+        "text": "Press minus as you make one up; plus adds, tap the number to type it."
+      },
+      "kaza-add-span": {
+        "title": "Add a Period",
+        "text": "Enter a length or date range to add it to every prayer at once."
+      },
+      "zikirmatik-free": {
+        "title": "Free Counter",
+        "text": "Start counting right away, without picking a text."
+      },
+      "zikirmatik-new": {
+        "title": "New Dhikr",
+        "text": "Add your own dhikr with a target count."
+      },
+      "zikirmatik-tasbih": {
+        "title": "Tasbih",
+        "text": "Tap or pull a bead to count; pull it back to undo."
+      },
+      "zikirmatik-actions": {
+        "title": "Counter Buttons",
+        "text": "Undo or reset the count; some dhikr also let you set a target."
+      },
+      "hatim-personal": {
+        "title": "Personal Hatim",
+        "text": "Follow the pages you have read and continue where you left off."
+      },
+      "hatim-shared": {
+        "title": "Shared Hatim",
+        "text": "Tap to see its juz and claim one."
+      },
+      "hatim-new": {
+        "title": "New Hatim",
+        "text": "Start a new public or personal hatim."
+      },
+      "hatim-detail-stats": {
+        "title": "Status",
+        "text": "Completed and claimed juz, and the time left if there is a deadline."
+      },
+      "hatim-detail-part": {
+        "title": "Juz",
+        "text": "Tap a juz to claim it or record your reading."
+      },
+      "umrah-progress-ihram": {
+        "title": "Ihram",
+        "text": "Start here when you enter ihram; it shows the next step."
+      },
+      "umrah-progress-laps": {
+        "title": "Lap Counter",
+        "text": "Count your laps with minus and plus."
+      },
+      "umrah-guide-school": {
+        "title": "School",
+        "text": "Rulings are shown for the school you choose."
+      },
+      "umrah-guide-step": {
+        "title": "Steps",
+        "text": "Tap a step to read what to do and its duas."
+      },
+      "umrah-guide-topic": {
+        "title": "Other Topics",
+        "text": "Open topics such as the ihram prohibitions here."
+      },
+      "umrah-duas-stage": {
+        "title": "Stages",
+        "text": "Tap a stage to see its duas."
+      },
+      "umrah-duas-lap": {
+        "title": "Lap",
+        "text": "Pick a lap; it also moves on as your tawaf counter does."
+      },
+      "umrah-checklist-flights": {
+        "title": "Flight Days",
+        "text": "Pick a cheap pair of days to fill in your travel dates."
+      },
+      "umrah-checklist-trip": {
+        "title": "Journey",
+        "text": "Enter cities and dates, then search flights and hotels."
+      },
+      "umrah-checklist-route": {
+        "title": "To-Do Sections",
+        "text": "Tap a section to jump to its list."
+      },
+      "duas-play": {
+        "title": "Listen",
+        "text": "Plays the recording of the dua."
+      },
+      "duas-part": {
+        "title": "Dua Part",
+        "text": "In duas with audio, tap a part to play from there."
+      },
+      "quran-duas-search": {
+        "title": "Search",
+        "text": "Search duas by person, topic, surah or description."
+      },
+      "quran-duas-all": {
+        "title": "All Duas",
+        "text": "Opens every dua in one list; the headings below split them up."
+      },
+      "quran-duas-dua": {
+        "title": "Dua",
+        "text": "Tap to open the verses of the dua."
+      },
+      "quran-dua-listen": {
+        "title": "Listen",
+        "text": "Recites the verses of the dua once, in order."
+      },
+      "quran-dua-open": {
+        "title": "Go to Verse",
+        "text": "Opens the first verse of the dua in its surah."
+      },
+      "quran-dua-steps": {
+        "title": "Other Duas",
+        "text": "Move to the previous or next dua in the list."
+      },
+      "dua-list-link": {
+        "title": "Request Link",
+        "text": "Share a link to collect dua requests from others."
+      },
+      "dua-list-requests": {
+        "title": "New Requests",
+        "text": "Accept a request into your list, or reject it."
+      },
+      "dua-list-personal": {
+        "title": "For Myself",
+        "text": "Tap the plus to add a dua for yourself."
+      },
+      "dua-list-others": {
+        "title": "For Others",
+        "text": "Add who you will pray for and what about."
+      },
+      "dua-request-topic": {
+        "title": "Dua Topic",
+        "text": "Write what you would like prayed for."
+      },
+      "esmaul-husna-tabs": {
+        "title": "Two Sections",
+        "text": "Switch between Names and Attributes."
+      },
+      "esmaul-husna-day": {
+        "title": "Name of the Day",
+        "text": "A different name each day; tap to open it full screen."
+      },
+      "esmaul-husna-search": {
+        "title": "Search",
+        "text": "Search by name, meaning or number."
+      },
+      "esmaul-husna-tile": {
+        "title": "Names",
+        "text": "Tap a name to see its meaning, then swipe to move on."
+      },
+      "esmaul-husna-attribute": {
+        "title": "Attributes",
+        "text": "Tap an attribute to see its meaning and verse."
+      },
+      "hadiths-search": {
+        "title": "Search",
+        "text": "Search the hadiths this page covers."
+      },
+      "hadiths-topic": {
+        "title": "Topics",
+        "text": "Tap to open the topic's subtopics and hadiths."
+      },
+      "hadiths-hadith": {
+        "title": "Hadith",
+        "text": "Tap to read the full hadith and its explanation."
+      },
+      "hadith-actions": {
+        "title": "Sharing",
+        "text": "Share the text of the hadith."
+      },
+      "hutbe-actions": {
+        "title": "Share and Archive",
+        "text": "Share the sermon or browse the previous ones."
+      },
+      "hutbe-audio": {
+        "title": "Listen",
+        "text": "Plays the recording while you follow the text."
+      },
+      "hutbe-archive-sermon": {
+        "title": "Sermon",
+        "text": "Tap to open that day's sermon."
+      },
+      "talks-resume": {
+        "title": "Continue",
+        "text": "Return to your last video where you left off."
+      },
+      "talks-add": {
+        "title": "Add a Video",
+        "text": "Add a YouTube video or playlist link."
+      },
+      "talks-edit": {
+        "title": "Edit",
+        "text": "Lets you remove videos or playlists from the list."
+      },
+      "talk-series-watched": {
+        "title": "Mark Watched",
+        "text": "Marks the video as watched."
+      },
+      "talk-series-note": {
+        "title": "Notes",
+        "text": "A note is saved at that moment; tap its time to go back."
+      },
+      "talk-series-episode": {
+        "title": "Episodes",
+        "text": "Tap an episode to play it; the circle marks it watched."
+      },
+      "siyer-view": {
+        "title": "View",
+        "text": "Choose the Vertical, Horizontal or Map view."
+      },
+      "siyer-today": {
+        "title": "Today",
+        "text": "Events of this Hijri day; tap one to jump to it."
+      },
+      "siyer-event": {
+        "title": "Event",
+        "text": "Tap to see its details, related verses and source."
+      },
+      "siyer-stepper": {
+        "title": "Previous, Next",
+        "text": "Step through the events in order."
+      },
+      "siyer-play": {
+        "title": "Journey",
+        "text": "Plays through the events on the map in order."
+      },
+      "sadirvan-view": {
+        "title": "List, Map",
+        "text": "See the fountains as a list or on a map."
+      },
+      "sadirvan-filters": {
+        "title": "Search and Filters",
+        "text": "Search by name or pick the features you need."
+      },
+      "sadirvan-sort": {
+        "title": "Sorting",
+        "text": "Change the nearby distance and the sort order here."
+      },
+      "sadirvan-add": {
+        "title": "Add Fountain",
+        "text": "Add a fountain that is not listed yet."
+      },
+      "sadirvan-detail-scores": {
+        "title": "Ratings",
+        "text": "Scores and features reported by users."
+      },
+      "sadirvan-detail-actions": {
+        "title": "Actions",
+        "text": "Get directions or rate the fountain."
+      },
+      "mosque-reviews-view": {
+        "title": "List, Map",
+        "text": "See the mosques as a list or on a map."
+      },
+      "mosque-reviews-row": {
+        "title": "Mosque",
+        "text": "Tap to see details and to leave a review."
+      },
+      "mosque-review-detail-map": {
+        "title": "Directions",
+        "text": "The mosque's location; Directions opens it in maps."
+      },
+      "mosque-review-detail-score": {
+        "title": "Review",
+        "text": "See the scores and add your own."
+      },
+      "mosque-review-detail-features": {
+        "title": "Features",
+        "text": "Facilities reported by users."
+      },
+      "mosques-filters": {
+        "title": "Filters",
+        "text": "Switch between list and map, or pick the location source."
+      },
+      "settings-theme": {
+        "title": "Theme",
+        "text": "Choose the system, light, dark or black theme."
+      },
+      "settings-audio": {
+        "title": "Audio Settings",
+        "text": "Set the reciter, autoplay and word tracking here."
+      },
+      "settings-display": {
+        "title": "Display Options",
+        "text": "Turn transliteration, word translations, tajweed colors and more on or off."
+      },
+      "settings-translations": {
+        "title": "Translation Selection",
+        "text": "Choose the translations to show and your favorite one."
+      },
+      "data-management-quran": {
+        "title": "Quran Data",
+        "text": "Download the Quran text and translations, and update them when a new version is out."
+      },
+      "data-management-audio": {
+        "title": "Recitations",
+        "text": "Tap a reciter to download the audio for offline listening."
+      },
+      "data-management-tafsir": {
+        "title": "Tafsirs",
+        "text": "Download tafsirs to read them offline."
+      },
+      "data-management-speech": {
+        "title": "Speech Recognition",
+        "text": "Download or delete the models used for voice recognition."
+      },
+      "offline-audio-summary": {
+        "title": "Download Status",
+        "text": "Shows how much audio is on the device and the running download."
+      },
+      "offline-audio-tabs": {
+        "title": "Juz and Surahs",
+        "text": "View the list by juz or by surah."
+      },
+      "offline-audio-part": {
+        "title": "Parts",
+        "text": "Tap a tile to download it; tap a downloaded one to delete it."
+      },
+      "profile-sign-in": {
+        "title": "Sign In",
+        "text": "Sign in to keep your saved items and settings in your account."
+      },
+      "profile-account": {
+        "title": "Your Account",
+        "text": "Change your name with the pencil button."
+      },
+      "profile-last-read": {
+        "title": "Recently Read",
+        "text": "Tap a verse to go back to where you left off."
+      },
+      "profile-links": {
+        "title": "My Pages",
+        "text": "Open saved verses, bug reports and other pages from here."
+      },
+      "roadmap-journey": {
+        "title": "Phases",
+        "text": "Tap a part of the bar to jump to that phase."
+      },
+      "roadmap-filters": {
+        "title": "Topics",
+        "text": "Filter the steps and plans by topic."
+      },
+      "roadmap-feedback": {
+        "title": "Your Idea",
+        "text": "Tell us about something missing, or share an idea."
+      },
+      "forum-new": {
+        "title": "New Thread",
+        "text": "Write a title and your question, and link a verse if you like."
+      },
+      "forum-thread": {
+        "title": "Threads",
+        "text": "Tap a thread to read its replies."
+      },
+      "forum-thread-reply": {
+        "title": "Reply",
+        "text": "Write your reply and send it."
+      },
+      "bug-reports-tabs": {
+        "title": "Tabs",
+        "text": "Switch between bug reports and content reports."
+      },
+      "bug-reports-new": {
+        "title": "New Report",
+        "text": "Tell us about a problem you ran into."
+      },
+      "bug-reports-filters": {
+        "title": "Filter",
+        "text": "Show new, resolved or all reports."
+      },
+      "bug-reports-report": {
+        "title": "Report",
+        "text": "Tap a report to see all of it and any resolution note."
+      },
+      "users-search": {
+        "title": "Search",
+        "text": "Find a user by name, email or UID."
+      },
+      "users-requests": {
+        "title": "Tester Requests",
+        "text": "Accept or decline the pending requests."
+      },
+      "users-user": {
+        "title": "User",
+        "text": "Tap to give a role or view the app as this user."
+      },
+      "testing-list": {
+        "title": "Test List",
+        "text": "Mark each item as Works or Has a Problem."
+      },
+      "testing-add": {
+        "title": "Add Items",
+        "text": "Write one item per line and add them to the list."
+      },
+      "testing-pages": {
+        "title": "Test Pages",
+        "text": "Open the pages being tested from here."
+      },
+      "testing-tools": {
+        "title": "Tool Access",
+        "text": "Choose whether a tool is open to everyone or in testing."
       }
     }
   },

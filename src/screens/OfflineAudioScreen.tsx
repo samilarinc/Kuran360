@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Pause, Play, X } from 'lucide-react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { AppHeader } from '@/components/AppHeader';
+import { guideTarget } from '@/services/guide';
 import { AppButton } from '@/components/AppButton';
 import { ProgressBar } from '@/components/ProgressBar';
 import { OfflinePartGrid, PartCellItem, PartCellState } from '@/components/OfflinePartGrid';
@@ -154,7 +155,7 @@ export const OfflineAudioScreen: React.FC<OfflineAudioScreenProps> = ({ navigati
             />
             <ScrollView style={common.flex1} contentContainerStyle={styles.content}>
                 <View style={styles.column}>
-                    <View style={[common.groupCard, styles.summary]}>
+                    <View ref={guideTarget('offline-audio-summary')} collapsable={false} style={[common.groupCard, styles.summary]}>
                         <View style={[common.rowBetween, common.gapSm]}>
                             <Text style={styles.used}>{t('offlineAudio.usedOfTotal', { used: toMb(usedBytes), total })}</Text>
                             {!allDone && !running && paused.length === 0 && wholeAllowed && (
@@ -200,7 +201,7 @@ export const OfflineAudioScreen: React.FC<OfflineAudioScreenProps> = ({ navigati
                         )}
                     </View>
 
-                    <View style={common.segmented} accessibilityRole="tablist">
+                    <View ref={guideTarget('offline-audio-tabs')} collapsable={false} style={common.segmented} accessibilityRole="tablist">
                         {(['juz', 'surah'] as Tab[]).map(value => {
                             const active = tab === value;
                             return (

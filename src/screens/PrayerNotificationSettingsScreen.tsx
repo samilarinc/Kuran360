@@ -61,6 +61,7 @@ import {
 } from '@/services/prayerTimes';
 import { SPECIAL_DAY_LEAD_OPTIONS } from '@/utils/specialDayReminders';
 import { createStyles } from './PrayerNotificationSettingsScreen.styles';
+import { guideTarget } from '@/services/guide';
 
 /** The values to choose from, as the app's full-width segmented control; `format` labels each one */
 const Pills = <T extends string | number>({ options, value, onChange, format }: {
@@ -476,6 +477,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
         return (
             <View key={key}>
                 <TouchableOpacity
+                    ref={index === 0 ? guideTarget('prayer-notification-settings-prayer') : undefined}
                     style={[styles.prayerRow, open && styles.prayerRowOpen]}
                     onPress={() => setOpenPrayer(open ? null : index)}
                     activeOpacity={0.7}
@@ -591,7 +593,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
 
             <ScrollView contentContainerStyle={styles.content}>
                 {/* Where the times come from */}
-                <View style={styles.group}>
+                <View ref={guideTarget('prayer-notification-settings-location')} collapsable={false} style={styles.group}>
                     <TouchableOpacity
                         style={styles.locationRow}
                         onPress={() => setLocationPicker(true)}
@@ -692,7 +694,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                         )}
 
                         <Text style={common.groupLabel}>{t('prayerNotifications.fastingTitle')}</Text>
-                        <View style={styles.group}>
+                        <View ref={guideTarget('prayer-notification-settings-fasting')} collapsable={false} style={styles.group}>
                             <SettingItem
                                 title={t('prayerNotifications.ramadanTitle')}
                                 value={settings.fasting.ramadan}
@@ -767,7 +769,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                                     />
                                 </View>
                             ))}
-                            <TouchableOpacity style={styles.addRow} onPress={addSound} activeOpacity={0.7} accessibilityRole="button">
+                            <TouchableOpacity ref={guideTarget('prayer-notification-settings-sound')} style={styles.addRow} onPress={addSound} activeOpacity={0.7} accessibilityRole="button">
                                 <View style={styles.iconWrap}>
                                     <Plus size={16} color={iconColor} />
                                 </View>

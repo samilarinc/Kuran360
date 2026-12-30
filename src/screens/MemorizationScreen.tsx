@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Mic, Square, Play, RotateCcw, Boxes, TriangleAlert, ChevronLeft, ChevronRight, Eye, EyeOff, ChevronDown, Flag, Volume2, Lightbulb, Info, ChevronsLeft, AudioLines } from 'lucide-react-native';
+import { Mic, Square, Play, RotateCcw, TriangleAlert, ChevronLeft, ChevronRight, Eye, EyeOff, ChevronDown, Flag, Volume2, Lightbulb, ChevronsLeft, AudioLines } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { ArabicText } from '@/components/ArabicText';
@@ -14,8 +14,6 @@ import { ModernSwitch } from '@/components/ModernSwitch';
 import { VerseSwipeStage } from '@/components/VerseSwipeStage';
 import { LETTER_WRONG_COLOR, RecitedVerse } from '@/components/RecitedVerse';
 import { MemorizationSelection, SurahVersePickerModal } from '@/components/SurahVersePickerModal';
-import { VerseModelManager } from '@/components/VerseModelManager';
-import { SpeechStatusRows, getSpeechEngineRows } from '@/components/SpeechStatusRows';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useDownloadData } from '@/hooks/useDownloadData';
@@ -31,6 +29,7 @@ import { MAX_RECORDING_SECONDS } from '@/services/verseFinder';
 import type { LiveRecitation } from '@/utils/liveRecitation';
 import { loadMemorizationSession, saveMemorizationSession } from '@/services/memorizationSession';
 import { createStyles } from './MemorizationScreen.styles';
+import { guideTarget } from '@/services/guide';
 
 interface MemorizationScreenProps {
     navigation: any;
@@ -72,9 +71,6 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
     const [revealed, setRevealed] = useState(false);
     // How many of the verse's first words the hint button has shown
     const [hintCount, setHintCount] = useState(0);
-    const [managerVisible, setManagerVisible] = useState(false);
-    // Speech engine details and model choice stay behind the info button
-    const [detailsVisible, setDetailsVisible] = useState(false);
     const sequential = selection.scope !== 'single';
     const surahVerseCount = surahs.find(s => s.number === selection.surahNumber)?.verseCount ?? 0;
     const current = useRef({ words, verseNumber, sequential, hintCount, autoAdvanceEnabled, surahVerseCount });
@@ -338,7 +334,6 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
     // While followed live, a hidden verse opens up word by word; a hint or "show" opens the rest
     const shownLiveWords = liveWords?.filter((word, i) => revealed || i < hintCount || word.status !== 'unread') ?? [];
 
-    const engineRows = getSpeechEngineRows(t, theme, activeModel, modelState);
 
     const liveHint = live.phase === 'downloading'
         ? t('verseFinder.modelDownload.progress', { percent: live.progress })
@@ -361,6 +356,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
     const selectionCard = (
         <View style={common.sectionCard}>
             <TouchableOpacity
+                ref={guideTarget('memorization-selection')}
                 style={[styles.selectionChip, screenBusy && common.disabled]}
                 onPress={() => setPickerVisible(true)}
                 disabled={screenBusy}
@@ -409,7 +405,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                         <ModernSwitch value={autoAdvanceEnabled} onValueChange={toggleAutoAdvance} theme={theme} />
                     </View>
                     {isLiveRecitationSupported && (
-                        <View style={styles.autoRow}>
+                        <View ref={guideTarget('memorization-live')} collapsable={false} style={styles.autoRow}>
                             <AudioLines size={20} color={theme.accent} />
                             <Text style={[common.text, common.flex1]}>{t('memorization.liveSwitch')}</Text>
                             <ModernSwitch value={liveMode} onValueChange={toggleLiveMode} theme={theme} accessibilityLabel={t('memorization.liveSwitch')} />
@@ -465,7 +461,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                             disabled={screenBusy}
                             countdownMs={autoAdvance ? AUTO_ADVANCE_MS : null}
                         >
-                            <View style={styles.verseActions}>
+                            <View ref={guideTarget('memorization-help')} collapsable={false} style={styles.verseActions}>
                                 <AppButton
                                     title={t(listening ? 'memorization.stopListening' : 'memorization.listen')}
                                     icon={listening ? <Square size={14} color={theme.primary} fill={theme.primary} /> : <Volume2 size={16} color={theme.primary} />}
@@ -560,34 +556,10 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                         )}
                         {live.error && <Text style={[common.note, common.textCenter]}>{live.error}</Text>}
                         {error && <Text style={[common.note, common.textCenter]}>{error}</Text>}
-                        <TouchableOpacity
-                            style={[styles.infoButton, detailsVisible && styles.infoButtonActive]}
-                            onPress={() => setDetailsVisible(v => !v)}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('verseFinder.details')}
-                        >
-                            <Info size={18} color={detailsVisible ? theme.primary : theme.textSecondary} />
-                        </TouchableOpacity>
-
-                        {detailsVisible && (
-                            <View style={common.sectionCard}>
-                                <SpeechStatusRows rows={engineRows} />
-                                {modelState.status === 'error' && <Text style={[common.smallText, common.mtSm]}>{modelState.message}</Text>}
-                                <View style={[styles.buttonRow, common.mtMd]}>
-                                    <AppButton
-                                        title={t('verseFinder.manageModels')}
-                                        icon={<Boxes size={16} color={theme.primary} />}
-                                        variant="outline"
-                                        size="small"
-                                        onPress={() => setManagerVisible(true)}
-                                        disabled={screenBusy}
-                                    />
-                                </View>
-                            </View>
-                        )}
 
                         <View style={styles.micArea}>
                             <TouchableOpacity
+                                ref={guideTarget('memorization-mic')}
                                 style={[styles.micButton, recording && styles.micButtonRecording, micDisabled && common.disabled]}
                                 onPress={() => {
                                     setAutoAdvance(false);
@@ -662,14 +634,6 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                 selection={selection}
                 onSelect={startSelection}
                 onClose={() => setPickerVisible(false)}
-            />
-            <VerseModelManager
-                visible={managerVisible}
-                onClose={() => setManagerVisible(false)}
-                selectedId={recognizer.selectedId}
-                downloaded={recognizer.downloaded}
-                onSelect={recognizer.selectModel}
-                onChanged={recognizer.refreshDownloaded}
             />
         </SafeAreaView>
     );

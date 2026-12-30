@@ -2,6 +2,7 @@ import React from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { RuledChoice } from '@/components/RuledChoice';
+import { guideTarget } from '@/services/guide';
 import { useTheme } from '@/contexts/ThemeContext';
 import { MENU_TOOLS, MenuToolId, TOOL_GROUPS } from '@/data/menuTools';
 import { useTestingTools } from '@/hooks/useTestingTools';
@@ -33,8 +34,13 @@ export const ToolAccessList: React.FC = () => {
 
     return (
         <>
-            {groups.map(group => (
-                <View key={group.id} style={common.mbLg}>
+            {groups.map((group, groupIndex) => (
+                <View
+                    key={group.id}
+                    ref={groupIndex === 0 ? guideTarget('testing-tools') : undefined}
+                    collapsable={groupIndex === 0 ? false : undefined}
+                    style={common.mbLg}
+                >
                     <Text style={common.groupLabel}>{t(group.titleKey)}</Text>
                     <View style={common.groupCard}>
                         {group.tools.map((id, index) => {
