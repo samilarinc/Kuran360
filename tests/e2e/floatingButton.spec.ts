@@ -48,10 +48,10 @@ test('floating button: back to the last-read verse, or the prayer running out un
     await expect(prayer).toHaveCount(0);
 
     // The last-read places as shortcuts
-    await shown('Kısayol ekle').click();
+    await shown('Kısayol Ekle').click();
     await shown('Son Okunanlar').click();
-    await page.getByLabel('Kehf 10: Kısayollara ekle').first().click();
-    await page.getByLabel('Kaldığım Yer: Kısayollara ekle').first().click();
+    await page.getByLabel('Kehf 10: Kısayollara Ekle').first().click();
+    await page.getByLabel('Kaldığım Yer: Kısayollara Ekle').first().click();
     await page.screenshot({ path: test.info().outputPath('sheet.png') });
     await page.getByLabel('Kapat', { exact: true }).last().click();
     await expect(shown('Kehf 10')).toBeVisible();
@@ -59,7 +59,7 @@ test('floating button: back to the last-read verse, or the prayer running out un
 
     // Both can be turned off from the main menu; on a phone the header's buttons sit behind one
     const customize = page.getByLabel('Ana Menüyü Düzenle').filter({ visible: true }).first();
-    const headerMenu = page.getByLabel('Görünüm ayarları').filter({ visible: true }).first();
+    const headerMenu = page.getByLabel('Görünüm Ayarları').filter({ visible: true }).first();
     await customize.or(headerMenu).first().click();
     if (test.info().project.name === 'mobile') await customize.click();
     await page.getByLabel('Kaldığım Yer Tuşu').click();

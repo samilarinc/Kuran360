@@ -50,27 +50,27 @@ test('right click offers the element\'s own action and still copies the link', a
 
     await shown('Zikirmatik').click({ button: 'right' });
     await page.screenshot({ path: testInfo.outputPath('tile.png') });
-    await shown('Bağlantıyı kopyala').click();
+    await shown('Bağlantıyı Kopyala').click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/zikirmatik$/);
     await shown('Zikirmatik').click({ button: 'right' });
-    await shown('Kısayollara ekle').click();
+    await shown('Kısayollara Ekle').click();
     await expect(shown('Kısayollarım')).toBeVisible();
     await expect(shown('Zikirmatik')).toHaveCount(2);
     await shown('Zikirmatik').first().click({ button: 'right' });
-    await shown('Kısayollardan çıkar').click();
+    await shown('Kısayollardan Çıkar').click();
     await expect(shown('Zikirmatik')).toHaveCount(1);
 
     // A submenu is no tool of its own, only a link
     await shown('Kaza ve Zekât').click({ button: 'right' });
-    await expect(shown('Yeni sekmede aç')).toBeVisible();
-    await expect(shown('Kısayollara ekle')).toHaveCount(0);
+    await expect(shown('Yeni Sekmede Aç')).toBeVisible();
+    await expect(shown('Kısayollara Ekle')).toHaveCount(0);
     await page.keyboard.press('Escape');
 
     await page.goto('/');
     await shown('Siyerden Bir Kesit').click({ button: 'right' });
     await page.screenshot({ path: testInfo.outputPath('card.png') });
-    await expect(shown('Bağlantıyı kopyala')).toBeVisible();
-    await shown('Ana menüden gizle').click();
+    await expect(shown('Bağlantıyı Kopyala')).toBeVisible();
+    await shown('Ana Menüden Gizle').click();
     await expect(shown('Siyerden Bir Kesit')).toHaveCount(0);
     expect(errors).toEqual([]);
 });
@@ -81,11 +81,11 @@ test('the daily Seerah card can be hidden and brought back', async ({ page }, te
     const openSheet = async () => {
         const button = page.getByLabel('Ana Menüyü Düzenle');
         // On a phone the header buttons are folded into one menu
-        if (testInfo.project.name === 'mobile') await page.getByLabel('Görünüm ayarları', { exact: true }).click();
+        if (testInfo.project.name === 'mobile') await page.getByLabel('Görünüm Ayarları', { exact: true }).click();
         await button.click();
     };
     await page.goto('/');
-    await page.getByLabel('Ana menüden gizle').click();
+    await page.getByLabel('Ana Menüden Gizle').click();
     await expect(page).toHaveURL(/\/$/);
     await page.getByText('Gizle', { exact: true }).click();
     await expect(card).toHaveCount(0);
@@ -158,7 +158,7 @@ test('download the verses, then read and search them', async ({ page }) => {
     const listenScreens = async () => {
         await page.goto('/verse-finder');
         await expect(page.getByText(/ilk seferde ses modeli indirilir/)).toBeVisible();
-        await expect(page.getByLabel('Dinlemeye başla')).toBeEnabled();
+        await expect(page.getByLabel('Dinlemeye Başla')).toBeEnabled();
         await page.goto('/memorization');
         await expect(page.getByText('Ezber Kontrolü').first()).toBeVisible();
     };

@@ -2,16 +2,16 @@
   "header": {
     "backButton": "Back",
     "homeButton": "Home",
-    "menu": "View settings"
+    "menu": "View Settings"
   },
   "bugReport": {
     "title": "Bug Report / Suggestion",
     "intro": "Describe the problem you ran into or your suggestion, and we'll look into it as soon as possible.",
-    "messageLabel": "Your message",
+    "messageLabel": "Your Message",
     "messagePlaceholder": "A problem, or an idea? For a problem, what were you doing?",
-    "nameLabel": "Name (optional)",
+    "nameLabel": "Name (Optional)",
     "namePlaceholder": "Your name",
-    "emailLabel": "E-mail (optional)",
+    "emailLabel": "E-mail (Optional)",
     "emailPlaceholder": "So we can get back to you",
     "attachedInfo": "The app version, device info, the open screen and your app settings are added to the report.",
     "submit": "Send",
@@ -26,8 +26,8 @@
     "restart": "Restart"
   },
   "contentReports": {
-    "tabBugs": "Bug reports",
-    "tabContent": "Content reports",
+    "tabBugs": "Bug Reports",
+    "tabContent": "Content Reports",
     "status": {
       "new": "New",
       "resolved": "Reviewed"
@@ -41,14 +41,14 @@
     "loadMore": "Show More",
     "targetGone": "The content could not be found; it may already be deleted.",
     "targetMismatch": "The owner in the report doesn't match the content's owner, so it was not taken down. Actual content: \"{{title}}\"",
-    "takeDown": "Take down",
+    "takeDown": "Take Down",
     "takeDownConfirm": "\"{{title}}\" will be deleted for everyone and the reports about it marked reviewed.",
-    "deleteReport": "Delete report",
+    "deleteReport": "Delete Report",
     "deleteReportConfirm": "This report will be deleted. The reported content stays as it is.",
     "type": {
       "hatim": "Hatim",
-      "sadirvan": "Ablution fountain",
-      "mosqueComment": "Mosque comment"
+      "sadirvan": "Ablution Fountain",
+      "mosqueComment": "Mosque Comment"
     },
     "delete": "Delete",
     "cancel": "Cancel",
@@ -82,24 +82,24 @@
     "deviceModel": "Device",
     "language": "Language",
     "settings": "Settings",
-    "logs": "Recent warnings and errors",
+    "logs": "Recent Warnings and Errors",
     "noLogs": "No entries",
-    "markResolved": "Mark resolved",
+    "markResolved": "Mark Resolved",
     "reopen": "Reopen",
     "delete": "Delete",
     "cancel": "Cancel",
-    "deleteTitle": "Delete report",
+    "deleteTitle": "Delete Report",
     "deleteConfirm": "Delete this report permanently?",
     "refresh": "Refresh",
     "empty": "No reports in this filter.",
     "loadError": "Couldn't load the reports.",
     "updateError": "Couldn't complete the action, please try again.",
-    "newReport": "New report",
+    "newReport": "New Report",
     "signInToSee": "Sign in to see the reports you've sent. You can still send a report without signing in.",
-    "resolutionNote": "Resolution note",
+    "resolutionNote": "Resolution Note",
     "resolutionNotePlaceholder": "What was done? You can add a link too",
-    "saveResolved": "Save and mark resolved",
-    "editNote": "Edit note",
+    "saveResolved": "Save and Mark Resolved",
+    "editNote": "Edit Note",
     "today": "Today",
     "yesterday": "Yesterday",
     "sender": "Sender"
@@ -120,44 +120,44 @@
     "speedTitle": "Playback Speed",
     "close": "Close",
     "speed": "Playback speed: {{rate}}x",
-    "optionsTitle": "Listening options",
+    "optionsTitle": "Listening Options",
     "reciter": "Reciter",
-    "modeLabel": "At surah end",
+    "modeLabel": "At Surah End",
     "modes": {
       "singleVerse": "Single verse: stop after this verse",
       "nextSurah": "At surah end: go to next surah",
       "loopSurah": "At surah end: start over",
       "stopAtEnd": "At surah end: stop",
-      "loopVerse": "Repeat the same verse"
+      "loopVerse": "Repeat the Same Verse"
     },
-    "pageModeLabel": "Page reading",
+    "pageModeLabel": "Page Reading",
     "pageModes": {
-      "stopAtPage": "Stop at the end of the page",
-      "stopAtSurah": "Stop at the end of the surah",
-      "continue": "Continue with the next pages",
-      "loopPage": "Repeat the same page"
+      "stopAtPage": "Stop at the End of the Page",
+      "stopAtSurah": "Stop at the End of the Surah",
+      "continue": "Continue with the Next Pages",
+      "loopPage": "Repeat the Same Page"
     },
-    "subtitles": "Translation subtitle window",
+    "subtitles": "Translation Subtitle Window",
     "subtitlesOn": "Translation subtitles opened in a separate window",
-    "tracking": "Follow the playing verse",
+    "tracking": "Follow the Playing Verse",
     "trackingOn": "Following the playing verse",
     "trackingOff": "Verse following off"
   },
   "repeat": {
     "title": "Verse Repeat",
-    "open": "Repeat verses",
+    "open": "Repeat Verses",
     "range": "Range",
     "startVerse": "From",
     "endVerse": "To",
-    "thisVerse": "This verse",
+    "thisVerse": "This Verse",
     "plusVerses_one": "+{{count}} verse",
     "plusVerses_other": "+{{count}} verses",
-    "toSurahEnd": "To surah end",
+    "toSurahEnd": "To Surah End",
     "counts": "Repeats",
-    "perVerse": "Each verse",
-    "wholeRange": "Whole range",
+    "perVerse": "Each Verse",
+    "wholeRange": "Whole Range",
     "continuous": "Continuous",
-    "gap": "Pause between",
+    "gap": "Pause Between",
     "gapNone": "None",
     "gapSeconds": "{{count}} s",
     "summaryPerVerse_one": "each verse once",
@@ -167,14 +167,14 @@
     "summaryContinuous": "continuous",
     "summaryGap": "{{count}} s pause",
     "startButton": "Start",
-    "stopSession": "End repeat",
+    "stopSession": "End Repeat",
     "decrease": "{{label}}: decrease",
     "increase": "{{label}}: increase",
     "status": "Repeat",
     "statusCycle": "round {{current}}/{{total}}",
     "statusCycleInfinite": "round {{current}}",
     "statusWaiting": "pausing",
-    "edit": "Open repeat settings",
+    "edit": "Open Repeat Settings",
     "longPressHint": "Long press for verse repeat"
   },
   "floatingButton": {
@@ -202,19 +202,19 @@
     "randomVerse": "Random Verse",
     "profile": "Profile",
     "dataManagement": "Data Management",
-    "offlineAudio": "Offline listening",
+    "offlineAudio": "Offline Listening",
     "allTranslations": "All Translations",
     "tafsir": "Tafsir",
     "umrahChecklist": "Umrah Checklist",
     "umrahMenu": "Umrah Guide",
-    "umrahProgress": "Where am I now?",
+    "umrahProgress": "Where Am I Now?",
     "umrahDuas": "Umrah Duas",
     "qibla": "Qibla Compass",
     "prayerTimes": "Prayer Times",
     "hutbe": "Friday Sermon",
     "bugReports": "Bug Reports",
     "myBugReports": "My Bug Reports",
-    "bookmarks": "Saved verses",
+    "bookmarks": "Saved Verses",
     "roadmap": "Roadmap",
     "umrahGuide": "Umrah Step by Step",
     "users": "Users",
@@ -243,21 +243,21 @@
     "lastReadTitle": "Recently Read ({{count}})",
     "noLastRead": "No verses read yet.",
     "notSignedIn": "Not signed in.",
-    "signInTitle": "Sign in to your account",
+    "signInTitle": "Sign In to Your Account",
     "signInText": "Your saved verses and notes, recently read verses and settings are saved to your account and come with you when you sign in on another device.",
     "signInWithGoogle": "Sign in with Google",
     "bugReports": "Bug Reports",
     "myBugReports": "My Bug Reports",
     "deleteAccount": "Delete Account",
-    "deleteAccountTitle": "Delete account",
+    "deleteAccountTitle": "Delete Account",
     "deleteAccountConfirm": "Your account and all your data on the server (profile, saved verses and notes, settings, received dua requests, hatims you created) will be deleted permanently. This cannot be undone.",
     "deleteAccountDoneTitle": "Account deleted",
     "deleteAccountDoneMessage": "Your account and data have been deleted.",
     "deleteAccountReauthTitle": "Sign in again",
     "deleteAccountReauthMessage": "For security, please sign in again first. After signing in, tap \"Delete Account\" again.",
     "deleteAccountErrorMessage": "Something went wrong while deleting your account. Please try again.",
-    "signInAgain": "Sign in again",
-    "editName": "Edit name"
+    "signInAgain": "Sign In Again",
+    "editName": "Edit Name"
   },
   "bookmarks": {
     "reference": "{{surah}} · {{verse}}",
@@ -266,17 +266,17 @@
     "count_one": "{{count}} verse saved",
     "count_other": "{{count}} verses saved",
     "searchPlaceholder": "Search surah, note or verse",
-    "sortMushaf": "Mushaf order",
+    "sortMushaf": "Mushaf Order",
     "sortNewest": "Newest",
     "filterAll": "All",
-    "filterNoted": "With notes ({{count}})",
+    "filterNoted": "With Notes ({{count}})",
     "emptyTitle": "No saved verses yet",
     "emptyText": "Tap the bookmark icon above a verse to save it, or the pen icon to add a note.",
     "noResults": "No verses match your search.",
     "noNotes": "No verses with notes.",
     "openHint": "Opens the verse in its surah",
-    "save": "Save verse",
-    "unsave": "Remove from saved",
+    "save": "Save Verse",
+    "unsave": "Remove from Saved",
     "remove": "Remove",
     "removed": "Removed",
     "undo": "Undo",
@@ -306,7 +306,7 @@
       "perVerse": "Each Verse",
       "rounds": "Start To End",
       "times": "Times",
-      "endless": "Until stopped",
+      "endless": "Until Stopped",
       "verse": "Verse {{verse}}"
     },
     "addVerse": "Add to My Verses",
@@ -332,24 +332,24 @@
     "unpin": "Remove from Shortcuts"
   },
   "contextMenu": {
-    "openInNewTab": "Open in new tab",
-    "copyLink": "Copy link"
+    "openInNewTab": "Open in New Tab",
+    "copyLink": "Copy Link"
   },
   "verseActions": {
-    "playFromHere": "Play from here",
-    "copy": "Copy verse",
-    "more": "More actions",
+    "playFromHere": "Play from Here",
+    "copy": "Copy Verse",
+    "more": "More Actions",
     "close": "Close",
-    "allTranslations": "All translations"
+    "allTranslations": "All Translations"
   },
   "noteSheet": {
     "label": "Note",
     "placeholder": "Your note on this verse…",
     "save": "Save",
-    "delete": "Delete note",
+    "delete": "Delete Note",
     "cancel": "Cancel",
-    "addLabel": "Add note",
-    "editLabel": "Edit note",
+    "addLabel": "Add Note",
+    "editLabel": "Edit Note",
     "charactersLeft_one": "{{count}} character left",
     "charactersLeft_other": "{{count}} characters left"
   },
@@ -374,11 +374,11 @@
     "selectLocation": "Select Location",
     "searchPlaceholder": "Search city or district...",
     "now": "Now",
-    "changeLocation": "Change location",
-    "useMyLocation": "Use my location",
+    "changeLocation": "Change Location",
+    "useMyLocation": "Use My Location",
     "loadErrorMessage": "Couldn't load the prayer times. Check your internet connection and try again.",
-    "retry": "Try again",
-    "travelModeTitle": "Travel mode"
+    "retry": "Try Again",
+    "travelModeTitle": "Travel Mode"
   },
   "qiblaScreen": {
     "compass": "Compass",
@@ -408,7 +408,7 @@
     "loading": "Loading random verse...",
     "loadError": "Couldn't load the verse",
     "retry": "Try Again",
-    "newVerseButton": "Show another verse",
+    "newVerseButton": "Show Another Verse",
     "verseLabel": "{{surah}}, {{verse}}"
   },
   "duaListScreen": {
@@ -485,7 +485,7 @@
   "umrahMenuScreen": {
     "guideTitle": "Umrah Step by Step",
     "checklistTitle": "Checklist",
-    "progressTitle": "Where am I now?",
+    "progressTitle": "Where Am I Now?",
     "duasTitle": "Umrah Duas",
     "header": "Tools for Your Umrah"
   },
@@ -548,7 +548,7 @@
   "umrahProgressScreen": {
     "safa": "Safa",
     "merve": "Marwa",
-    "greenLights": "Green lights",
+    "greenLights": "Green Lights",
     "blackStone": "Black Stone",
     "yemeniCorner": "Yemeni Corner",
     "tawaf": "Tawaf",
@@ -883,7 +883,7 @@
         },
         "points": [
           {
-            "title": "Flying straight to Jeddah",
+            "title": "Flying Straight to Jeddah",
             "text": "Put on the cloths at the airport. Make the intention and say the talbiyah on the plane, before it passes the miqat (Juhfah). The crew usually announces it, but be early so you do not miss it. You cannot enter ihram in Jeddah, which is already inside the miqat."
           },
           {
@@ -1038,39 +1038,39 @@
         "title": "Ihram Prohibitions",
         "points": [
           {
-            "title": "Clothes, underwear, shoes (men)",
+            "title": "Clothes, Underwear, Shoes (Men)",
             "hanafi": "Worn for a whole day or a whole night: a dam (a sheep or goat). Less than that: charity equal to one fitr.",
             "shafii": "However long it is worn: a dam, three days of fasting, or charity to six poor people."
           },
           {
-            "title": "Covering the head or face",
+            "title": "Covering the Head or Face",
             "text": "Men do not cover the head, women do not cover the face. You may put a blanket over your body as long as your head and face stay uncovered."
           },
           {
-            "title": "Shaving the head, beard or body",
+            "title": "Shaving the Head, Beard or Body",
             "hanafi": "A quarter or more of the hair or beard: a dam. Less: charity. Hair that falls out by itself needs nothing.",
             "shafii": "Three hairs or more: a dam, three days of fasting, or charity to six poor people. Hair that falls out by itself needs nothing."
           },
           {
-            "title": "Cutting nails",
+            "title": "Cutting Nails",
             "hanafi": "All the nails of one hand or foot: a dam. Fewer: charity for each nail. You may pull off a broken nail.",
             "shafii": "Three or more at once: a dam, three days of fasting, or charity to six poor people. One or two: charity."
           },
           {
-            "title": "Perfume, cream, hair dye",
+            "title": "Perfume, Cream, Hair Dye",
             "text": "No perfume, and no cream or gel for looks. Medicine and ointment are fine. Washing with scented soap brings no penalty, but unscented is better."
           },
           {
-            "title": "Sexual intercourse",
+            "title": "Sexual Intercourse",
             "hanafi": "Before the first four rounds of tawaf it breaks the umrah: complete it, make it up later, and each spouse owes a dam. After four rounds but before the haircut the umrah is valid, and each still owes a dam.",
             "shafii": "It is forbidden until you leave ihram. If it happens, ask your group's guide at once."
           },
           {
-            "title": "What is allowed",
+            "title": "What Is Allowed",
             "text": "Showering, glasses, a watch, a belt, a medical mask, bandages, a blanket, and for women changing clothes."
           },
           {
-            "title": "If you do it by mistake",
+            "title": "If You Do It by Mistake",
             "hanafi": "Forgetting or not knowing does not lift the penalty.",
             "shafii": "For clothes and perfume, forgetting or not knowing is an excuse and there is no penalty. For hair and nails it is not."
           }
@@ -1080,53 +1080,53 @@
         "title": "If Something Goes Wrong",
         "points": [
           {
-            "title": "I lost my wudu during tawaf",
+            "title": "I Lost My Wudu During Tawaf",
             "text": "Make wudu and carry on from where you stopped. You may also start again."
           },
           {
-            "title": "I forgot how many rounds I did",
+            "title": "I Forgot How Many Rounds I Did",
             "hanafi": "In the umrah tawaf, do the tawaf again. If you often have such doubts, go by the lower number you are sure of. In sa'y, also continue from the lower number. A doubt that comes after you finish is ignored.",
             "shafii": "Go by the lower number you are sure of and complete it. A doubt that comes after you finish is ignored."
           },
           {
-            "title": "My tawaf was short",
+            "title": "My Tawaf Was Short",
             "hanafi": "If the first four rounds were not done, the tawaf is not valid. If three or fewer are missing, a dam is due. Completing them later lifts it.",
             "shafii": "The tawaf is not valid until all seven rounds are done. Complete what is missing."
           },
           {
-            "title": "It is prayer time",
+            "title": "It Is Prayer Time",
             "text": "Stop and pray with the congregation, then carry on from where you were. It breaks neither tawaf nor sa'y."
           },
           {
-            "title": "I touched someone of the opposite sex in the crowd",
+            "title": "I Touched Someone of the Opposite Sex in the Crowd",
             "hanafi": "Your wudu is not broken.",
             "shafii": "Wudu is broken. You may follow the Hanafi school on this and carry on."
           },
           {
-            "title": "I started bleeding during tawaf",
+            "title": "I Started Bleeding During Tawaf",
             "hanafi": "Wudu is broken: renew it and carry on. If illness, age or a heavy crowd makes that very hard, you may follow the Shafi'i school and continue.",
             "shafii": "Your wudu is not broken. Clean the blood and carry on."
           },
           {
-            "title": "I lost my wudu during sa'y",
+            "title": "I Lost My Wudu During Sa'y",
             "text": "Carry on, your sa'y is valid."
           },
           {
-            "title": "I will use a wheelchair",
+            "title": "I Will Use a Wheelchair",
             "hanafi": "It is fine for those who cannot walk. If someone who can walk uses a wheelchair, a dam is due.",
             "shafii": "Walking is a sunnah. Using a chair when you can walk is disliked, with no penalty."
           },
           {
-            "title": "I cut my hair before sa'y",
+            "title": "I Cut My Hair Before Sa'y",
             "hanafi": "You have left ihram. Still do the sa'y, and a dam is due for breaking the order.",
             "shafii": "You have not left ihram. Put the ihram cloths back on, do the sa'y and cut your hair. There is a penalty for the early cut, and another if you put on clothes."
           },
           {
-            "title": "I forgot to cut my hair",
+            "title": "I Forgot to Cut My Hair",
             "text": "Do it as soon as you remember. Until then you are in ihram, and any prohibition you broke has its penalty."
           },
           {
-            "title": "I passed the miqat without ihram",
+            "title": "I Passed the Miqat Without Ihram",
             "text": "If you go back to a miqat and enter ihram before starting the umrah, there is no penalty. If you do not, enter ihram where you are, and a dam is due."
           }
         ]
@@ -1135,24 +1135,24 @@
         "title": "For Women",
         "points": [
           {
-            "title": "Entering ihram while menstruating",
+            "title": "Entering Ihram While Menstruating",
             "text": "You can, and you should not pass the miqat without it. Skip the ihram prayer, make the intention and say the talbiyah."
           },
           {
-            "title": "What you cannot do while menstruating",
+            "title": "What You Cannot Do While Menstruating",
             "text": "Tawaf. Stay in ihram until your period ends, then take a ghusl and do the tawaf. Dua and dhikr are allowed meanwhile."
           },
           {
-            "title": "If your period starts after the tawaf",
+            "title": "If Your Period Starts After the Tawaf",
             "text": "You can do the sa'y and cut your hair. Your umrah is valid, with no penalty."
           },
           {
-            "title": "The group is leaving and I still have my period",
+            "title": "The Group Is Leaving and I Still Have My Period",
             "hanafi": "If waiting is impossible, you do the tawaf as you are and offer a dam. Repeating it later lifts the penalty. Ask your group's guide before deciding: the board accepts other views too.",
             "shafii": "In the Shafi'i school, tawaf during menstruation is not valid. Ask your group's guide: the board says the views of the other schools may be followed in this case."
           },
           {
-            "title": "Medicine that delays periods",
+            "title": "Medicine That Delays Periods",
             "text": "It is better not to use it, as it can cause irregular bleeding. If you do, your worship is valid."
           },
           {
@@ -1185,22 +1185,22 @@
         "title": "In Mecca After the Umrah",
         "points": [
           {
-            "title": "Another umrah",
+            "title": "Another Umrah",
             "hanafi": "Repeating umrah is rewarded, and you can do one more before you leave. Go outside the Haram boundary, best known at Tan'im (the Mosque of Aisha), and enter ihram there. You do not need to go back to the miqat. Umrah is prohibitively disliked (tahriman makruh) from the morning of Arafah until the evening of the fourth day of Eid al-Adha.",
             "shafii": "Repeating umrah is rewarded, and you can do one more before you leave. Go outside the Haram boundary, best known at Tan'im (the Mosque of Aisha), and enter ihram there. You do not need to go back to the miqat."
           },
           {
-            "title": "Umrah or tawaf?",
+            "title": "Umrah or Tawaf?",
             "hanafi": "In the days you have left, it is fitting to prefer voluntary tawaf over another umrah. Voluntary tawaf needs no ihram, but it does need wudu and the tawaf prayer afterwards.",
             "shafii": "Repeating umrah is better than voluntary tawaf that takes the same time. Voluntary tawaf needs no ihram, but it does need wudu and the tawaf prayer afterwards."
           },
           {
-            "title": "Shortening prayers",
+            "title": "Shortening Prayers",
             "hanafi": "If you stay less than fifteen days, you pray the four-rakat fard prayers as two. Behind an imam you pray them in full.",
             "shafii": "If you stay less than four days, not counting the days you arrive and leave, you are a traveller. Behind an imam you pray in full."
           },
           {
-            "title": "When leaving Mecca",
+            "title": "When Leaving Mecca",
             "hanafi": "Those who came for umrah do not owe a farewell tawaf. If you like, you can do a voluntary tawaf before you leave, with no need for ihram.",
             "shafii": "The farewell tawaf is wajib, and a dam is due if you leave it out. Do it last and then set off: the umrah tawaf does not replace it. Women who are menstruating are excused."
           }
@@ -1229,7 +1229,7 @@
     "title": "Cheapest Days to Fly",
     "nights": "{{range}} nights",
     "anyRoute": "Any Route",
-    "onlyCity": "{{city}} both ways",
+    "onlyCity": "{{city}} Both Ways",
     "route": "Into {{from}}, home from {{to}}",
     "anyMonth": "Any Month",
     "noPrices": "No prices for this airport yet.",
@@ -1282,7 +1282,7 @@
     "linkOpenErrorTitle": "Error",
     "linkOpenError": "Couldn't open {{label}}",
     "linkOpenGenericError": "Something went wrong while opening the link",
-    "selectDate": "Select a date",
+    "selectDate": "Select a Date",
     "missingInfoTitle": "Missing Information",
     "missingInfoMessage": "To search flights, pick the departure and return cities and both dates.",
     "travelPlan": "Journey",
@@ -1301,7 +1301,7 @@
     "mekke": "Makkah",
     "medine": "Madinah",
     "departure": "Departure",
-    "firstStop": "First stop",
+    "firstStop": "First Stop",
     "then": "Then",
     "flyHomeFrom": "Fly home from {{city}}",
     "moveTo": "Move on to {{city}}",
@@ -1310,7 +1310,7 @@
     "nights_one": "{{count}} night",
     "nights_other": "{{count}} nights",
     "searchHotels": "Hotels in {{city}}",
-    "searchFlights": "Search flights",
+    "searchFlights": "Search Flights",
     "flightsHint": "Opens once you pick both cities and both dates",
     "progress": "{{done}} / {{total}} ready",
     "left_one": "{{count}} left",
@@ -1331,11 +1331,11 @@
   "surahDetailScreen": {
     "loadingVerses": "Loading verses...",
     "loadingNote": "(This only happens once)",
-    "decreaseFontSize": "Decrease text size",
-    "increaseFontSize": "Increase text size"
+    "decreaseFontSize": "Decrease Text Size",
+    "increaseFontSize": "Increase Text Size"
   },
   "appUpdate": {
-    "check": "Check for updates",
+    "check": "Check for Updates",
     "checking": "Checking…",
     "downloading": "Downloading the update…",
     "upToDate": "The app is up to date",
@@ -1345,28 +1345,28 @@
     "restart": "Restart"
   },
   "readAloud": {
-    "listenTranslation": "Listen to the translation",
-    "listenTafsir": "Listen to the tafsir",
+    "listenTranslation": "Listen to the Translation",
+    "listenTafsir": "Listen to the Tafsir",
     "stop": "Stop"
   },
   "mealReader": {
     "title": "Read Translation",
-    "settings": "Reading settings",
+    "settings": "Reading Settings",
     "byPage": "Page",
     "bySurah": "Surah",
-    "byVerse": "By verse",
+    "byVerse": "By Verse",
     "flowing": "Flowing"
   },
   "quranPageScreen": {
     "nextVerseA11y": "Next verse",
     "previousVerseA11y": "Previous verse",
-    "focusOn": "One-verse view",
-    "focusOff": "Back to the page view",
-    "playPage": "Listen to the page",
+    "focusOn": "One-Verse View",
+    "focusOff": "Back to the Page View",
+    "playPage": "Listen to the Page",
     "pause": "Pause",
     "loading": "Loading page...",
-    "decreaseFontSize": "Decrease text size",
-    "increaseFontSize": "Increase text size",
+    "decreaseFontSize": "Decrease Text Size",
+    "increaseFontSize": "Increase Text Size",
     "noTranslation": "None",
     "wordByWordTranslation": "Word-by-word Translation",
     "favoriteTranslationNote": "⭐ Your favorite translation",
@@ -1378,14 +1378,14 @@
     "nextPageA11y": "Next page",
     "previousPageA11y": "Previous page",
     "folioA11y": "Page {{page}}, Juz {{juz}}. Go to a page or juz",
-    "goToPage": "Go to page",
+    "goToPage": "Go to Page",
     "pageNumberA11y": "Page number",
     "go": "Go",
     "juzTitle": "Juz",
     "previousSurahA11y": "Previous surah",
     "nextSurahA11y": "Next surah",
     "surahFolioA11y": "Surah {{number}}, {{name}}. Go to a surah",
-    "goToSurah": "Go to surah",
+    "goToSurah": "Go to Surah",
     "surahNumberA11y": "Surah number",
     "close": "Close",
     "readingElsewhereA11y": "Page {{page}} is playing, go to it"
@@ -1438,12 +1438,12 @@
     "selectDateTime": "Select Date and Time",
     "update": "Update",
     "partA11y": "Juz {{number}}, {{state}}",
-    "pagesReadLabel": "Pages read",
-    "onePageLess": "One page less",
-    "onePageMore": "One page more"
+    "pagesReadLabel": "Pages Read",
+    "onePageLess": "One Page Less",
+    "onePageMore": "One Page More"
   },
   "hatimScreen": {
-    "visibilityLabel": "Who sees this hatim",
+    "visibilityLabel": "Who Sees This Hatim",
     "visibilityPublic": "Everyone",
     "visibilityPrivate": "Personal",
     "private": "Private",
@@ -1451,15 +1451,15 @@
     "locked": "Locked",
     "juzProgress": "{{count}} / 30 Juz",
     "empty": "No hatims yet",
-    "createTitle": "New hatim",
+    "createTitle": "New Hatim",
     "titlePlaceholder": "Hatim name",
     "descriptionPlaceholder": "Description (optional)",
-    "setDeadline": "End date",
-    "selectDateTime": "Pick date and time",
+    "setDeadline": "End Date",
+    "selectDateTime": "Pick Date and Time",
     "cancel": "Cancel",
     "create": "Create",
-    "selectDate": "Pick a date",
-    "newHatim": "New hatim",
+    "selectDate": "Pick a Date",
+    "newHatim": "New Hatim",
     "limitError": "You've reached today's limit for new hatims",
     "createError": "Couldn't create the hatim. Check your connection and try again."
   },
@@ -1635,20 +1635,20 @@
   },
   "topicSearch": {
     "title": "Search by Topic",
-    "downloadTitle": "Topic search model",
+    "downloadTitle": "Topic Search Model",
     "downloadDescription": "Topic search finds related verses even when the word does not appear in them. It runs on your device; for that you need to download a small language model once.",
     "downloadButton": "Download Model",
     "loadingModel": "Preparing the model…",
     "modelError": "The model could not be loaded: {{message}}",
-    "retry": "Try again",
+    "retry": "Try Again",
     "placeholder": "Type a topic or concept…",
     "hint": "For example \"patience\", \"orphans' rights\" or \"being good to parents\". It finds related verses even when the word does not appear in them.",
     "noResults": "No verses found for this topic. Try different words or the classic search.",
     "searchError": "An error occurred while searching: {{message}}",
     "level": {
-      "strong": "Strong match",
+      "strong": "Strong Match",
       "related": "Related",
-      "keyword": "Word match"
+      "keyword": "Word Match"
     }
   },
   "tv": {
@@ -1665,7 +1665,7 @@
     "newRandomVerse": "New Random Verse",
     "screensaver": {
       "button": "Screen Saver",
-      "title": "Set as the screen saver",
+      "title": "Set as the Screen Saver",
       "steps": [
         "Open Settings on the TV home screen",
         "Go to Device Preferences > Screen saver",
@@ -1675,37 +1675,37 @@
     },
     "untilIftar": "Time to iftar",
     "untilSahur": "Time to suhoor",
-    "continueReading": "Continue reading",
+    "continueReading": "Continue Reading",
     "continueFrom": "{{surah}}, verse {{verse}}",
     "verseCount": "{{count}} verses"
   },
   "esmaulHusna": {
-    "share": "Share as an image",
+    "share": "Share as an Image",
     "tabs": {
       "names": "Names",
       "attributes": "Attributes"
     },
-    "nameOfDay": "Name of the day",
-    "openVerse": "Open verse",
+    "nameOfDay": "Name of the Day",
+    "openVerse": "Open Verse",
     "verseRef": "{{surah}} {{verse}}",
     "attributesIntro": "Allah's attributes describe how we come to know Him. Tap an attribute to see its explanation and a verse that mentions it.",
     "attributesSource": "Grouped as in the common classification of the ilmihal books; explanations are summarized.",
     "attributes": {
       "groups": {
         "zati": {
-          "title": "Essential attributes",
+          "title": "Essential Attributes",
           "description": "Six attributes that belong to Allah alone and are found in nothing created."
         },
         "subuti": {
-          "title": "Affirmative attributes",
+          "title": "Affirmative Attributes",
           "description": "Eight eternal attributes that describe Allah's perfection."
         },
         "fiili": {
-          "title": "Attributes of action",
+          "title": "Attributes of Action",
           "description": "How Takwīn shows itself in creation; a few of them are listed here."
         },
         "haberi": {
-          "title": "Attributes from revelation",
+          "title": "Attributes from Revelation",
           "description": "Attributes stated in the Quran and hadith, accepted without likening them to created things."
         }
       },
@@ -2211,24 +2211,24 @@
     "title": "Dhikr Counter",
     "sections": {
       "tesbihat": "Tasbihat",
-      "counts": "Dhikr counts",
-      "custom": "My dhikr"
+      "counts": "Dhikr Counts",
+      "custom": "My Dhikr"
     },
-    "newDhikr": "Add new dhikr",
+    "newDhikr": "Add New Dhikr",
     "customDescription": "Your own dhikr",
     "completed": "Completed",
     "inProgress": "In progress · {{percent}}%",
     "step": "Step {{current}} of {{total}}",
-    "openVerse": "Open the verse",
+    "openVerse": "Open the Verse",
     "noText": "Say your dhikr and tap to count it.",
     "doneTitle": "Completed",
     "doneSequence": "You have completed the tasbihat. May Allah accept it.",
     "doneCount": "Completed {{count}} times. May Allah accept it.",
-    "restart": "Start over",
-    "backToList": "Back to list",
+    "restart": "Start Over",
+    "backToList": "Back to List",
     "target": "Target: {{count}}",
-    "noTarget": "No target",
-    "setTarget": "Set a target",
+    "noTarget": "No Target",
+    "setTarget": "Set a Target",
     "customTarget": "Custom",
     "customTargetPlaceholder": "Target count",
     "tapToCount": "Tap to count",
@@ -2237,8 +2237,8 @@
     "previous": "Previous",
     "next": "Next",
     "finish": "Finish",
-    "deleteDhikr": "Delete this dhikr",
-    "deleteTitle": "Delete dhikr",
+    "deleteDhikr": "Delete This Dhikr",
+    "deleteTitle": "Delete Dhikr",
     "deleteConfirm": "Delete this dhikr and its counter?",
     "textMode": {
       "arabic": "Arabic",
@@ -2247,30 +2247,30 @@
     "audio": {
       "title": "Recite along with {{reciter}}",
       "hint": "The counter follows the recitation and counts by itself",
-      "play": "Play audio",
-      "pause": "Pause audio",
+      "play": "Play Audio",
+      "pause": "Pause Audio",
       "loadError": "The audio could not be loaded; check your internet connection",
       "startsAt": "Reciting along with {{reciter}} starts at step {{step}}",
       "locked": "While the audio plays the counter moves by itself; pause it to move by hand"
     },
     "form": {
-      "title": "New dhikr",
-      "textLabel": "Dhikr text",
+      "title": "New Dhikr",
+      "textLabel": "Dhikr Text",
       "textPlaceholder": "Type your dhikr",
       "targetLabel": "Target",
       "save": "Save",
       "voiceHint": "Or tap the microphone and recite the dhikr; what is heard is added above.",
-      "voiceStart": "Write by voice",
+      "voiceStart": "Write by Voice",
       "transcribing": "Transcribing speech…",
       "nothingHeard": "Nothing was heard, please try again."
     },
     "presets": {
       "free": {
-        "name": "Free counter",
+        "name": "Free Counter",
         "description": "Say your dhikr and tap to count it"
       },
       "postPrayer": {
-        "name": "Post-prayer tasbihat",
+        "name": "Post-Prayer Tasbihat",
         "description": "33 Subhanallah, 33 Alhamdulillah, 33 Allahu Akbar and the tawhid"
       },
       "kucukTesbihat": {
@@ -2414,15 +2414,15 @@
     },
     "items": {
       "autoplayTitle": "Autoplay",
-      "pageAudioTitle": "Page reading",
+      "pageAudioTitle": "Page Reading",
       "pageAudioModes": {
-        "page": "Continuous page",
-        "verse": "Verse by verse"
+        "page": "Continuous Page",
+        "verse": "Verse by Verse"
       },
-      "autoPipTitle": "Subtitle window on tab switch",
+      "autoPipTitle": "Subtitle Window on Tab Switch",
       "wordTrackingTitle": "Word Tracking",
       "wordTrackingWarning": "Only works with the Sudais recitation.",
-      "menuShortcutsTitle": "Shortcuts on the main menu",
+      "menuShortcutsTitle": "Shortcuts on the Main Menu",
       "transliterationTitle": "Transliteration",
       "wordTranslationsTitle": "Word Translations",
       "inlineWordTranslationsTitle": "Translation on Hover",
@@ -2436,19 +2436,19 @@
     },
     "fonts": {
       "readingFont": "Reading",
-      "imageFont": "Share images"
+      "imageFont": "Share Images"
     },
     "translations": {
-      "selectAll": "Select all",
+      "selectAll": "Select All",
       "selectDefault": "Default",
       "selectedCount": "{{count}} selected",
-      "favorite": "Make favorite translation",
+      "favorite": "Make Favorite Translation",
       "packSize": "Downloaded when chosen · {{size}} MB",
       "packDownloading": "Downloading {{percent}}%",
       "packFailed": "Download failed · tap to try again",
       "downloadFailedTitle": "Translation could not be downloaded",
       "downloadFailedMessage": "\"{{name}}\" could not be downloaded. Check your internet connection and try again; your selection has not changed.",
-      "retry": "Try again",
+      "retry": "Try Again",
       "cancel": "Cancel"
     }
   },
@@ -2486,7 +2486,7 @@
       "zikirmatik": "Dhikr Counter",
       "hijriCalendar": "Hijri Calendar",
       "about": "About",
-      "bookmarks": "Saved verses"
+      "bookmarks": "Saved Verses"
     },
     "sections": {
       "quran": "Quran",
@@ -2505,10 +2505,10 @@
     }
   },
   "share": {
-    "cardTitle": "Image card",
+    "cardTitle": "Image Card",
     "cardSquare": "Square",
     "cardStory": "Story",
-    "cardShare": "Share the card",
+    "cardShare": "Share the Card",
     "verseLabel": "Surah {{surah}}, Verse {{verse}}",
     "verseRangeLabel": "Surah {{surah}}, Verses {{start}}-{{end}}",
     "verseRange": "Verse Range",
@@ -2704,7 +2704,7 @@
   },
   "dataManagement": {
     "settingsTitle": "Data Management",
-    "used": "Used on this device",
+    "used": "Used on This Device",
     "size": "{{size}} MB",
     "download": "Download",
     "update": "Update",
@@ -2715,18 +2715,18 @@
     "deleteMessage": "{{name}} will be removed from this device. You can download it again any time.",
     "speechNote": "For voice recognition in Verse Finder, Memorization and the Dhikr counter. Recognition runs entirely on the device.",
     "sections": {
-      "quran": "Quran and translations",
+      "quran": "Quran and Translations",
       "tafsir": "Tafsirs",
-      "speech": "Speech recognition",
-      "topic": "Topic search"
+      "speech": "Speech Recognition",
+      "topic": "Topic Search"
     },
     "quran": {
-      "title": "Quran data",
+      "title": "Quran Data",
       "upToDate": "Up to date, version {{version}}",
       "updateAvailable": "New version available"
     },
     "topic": {
-      "title": "Topic search model"
+      "title": "Topic Search Model"
     }
   },
   "tajweed": {
@@ -2758,11 +2758,11 @@
         "hint": "Natural madd: lengthened by two counts"
       },
       "uzunMed": {
-        "name": "Long madd",
+        "name": "Long Madd",
         "hint": "Muttasil, munfasil, arid and lazim madd: lengthened further"
       },
       "silent": {
-        "name": "Silent letter",
+        "name": "Silent Letter",
         "hint": "Hamzat al-wasl, sun lam and letters written but not read"
       }
     }
@@ -2770,7 +2770,7 @@
   "tafsir": {
     "blockVerse": "Verse {{verse}}",
     "blockRange": "Verses {{from}}–{{to}}",
-    "open": "Open tafsir",
+    "open": "Open Tafsir",
     "loadError": "Couldn't load the tafsir. Check your internet connection.",
     "retry": "Try Again",
     "settingsTitle": "Tafsir",
@@ -2866,7 +2866,7 @@
   },
   "wordRootModal": {
     "root": "Root",
-    "searchRoot": "Search root",
+    "searchRoot": "Search Root",
     "close": "Close"
   },
   "rootVerses": {
@@ -2877,7 +2877,7 @@
     "summary": "Appears in {{verses}} verses, {{words}} words",
     "showMore": "Show {{count}} more verses",
     "loadError": "Couldn't read the verses.",
-    "retry": "Try again"
+    "retry": "Try Again"
   },
   "verse": {
     "wordTranslations": "Word translations:",
@@ -2894,18 +2894,18 @@
   },
   "pagedView": {
     "notFound": "Verse not found",
-    "first": "First verse",
-    "last": "Last verse",
+    "first": "First Verse",
+    "last": "Last Verse",
     "previous": "‹ Previous",
     "next": "Next ›",
     "verse": "Verse {{number}}"
   },
   "reciterSelector": {
     "title": "Reciter",
-    "preview": "Play preview",
+    "preview": "Play Preview",
     "sources": {
-      "everyayah": "EveryAyah reciters",
-      "kuran360": "Kuran360 reciters"
+      "everyayah": "EveryAyah Reciters",
+      "kuran360": "Kuran360 Reciters"
     }
   },
   "download": {
@@ -2933,9 +2933,9 @@
   "hijriCalendar": {
     "title": "Hijri Calendar",
     "today": "Today",
-    "goToToday": "Back to today",
-    "previousMonth": "Previous month",
-    "nextMonth": "Next month",
+    "goToToday": "Back to Today",
+    "previousMonth": "Previous Month",
+    "nextMonth": "Next Month",
     "months": [
       "Muharram",
       "Safar",
@@ -2951,31 +2951,31 @@
       "Dhu al-Hijjah"
     ],
     "phases": {
-      "new": "New moon",
-      "waxingCrescent": "Waxing crescent",
-      "firstQuarter": "First quarter",
-      "waxingGibbous": "Waxing gibbous",
-      "full": "Full moon",
-      "waningGibbous": "Waning gibbous",
-      "lastQuarter": "Last quarter",
-      "waningCrescent": "Waning crescent"
+      "new": "New Moon",
+      "waxingCrescent": "Waxing Crescent",
+      "firstQuarter": "First Quarter",
+      "waxingGibbous": "Waxing Gibbous",
+      "full": "Full Moon",
+      "waningGibbous": "Waning Gibbous",
+      "lastQuarter": "Last Quarter",
+      "waningCrescent": "Waning Crescent"
     },
     "illumination": "{{percent}}% lit",
     "nightStarts": "The night begins on the evening of {{date}}",
-    "specialDaysOfYear": "Blessed days and nights of {{year}}",
+    "specialDaysOfYear": "Blessed Days and Nights of {{year}}",
     "daysLeft_one": "{{count}} day left",
     "daysLeft_other": "{{count}} days left",
     "addNotePlaceholder": "Add a note to this day…",
     "add": "Add",
-    "deleteNote": "Delete note",
+    "deleteNote": "Delete Note",
     "noNotes": "No notes yet",
-    "showRing": "Moon ring view",
-    "showGrid": "Calendar view",
+    "showRing": "Moon Ring View",
+    "showGrid": "Calendar View",
     "tonight": "Tonight is {{name}}",
     "todayIs": "Today is {{name}}",
     "noteCount_one": "{{count}} note",
     "noteCount_other": "{{count}} notes",
-    "addNote": "Add a note",
+    "addNote": "Add a Note",
     "ringDaysLeft_one": "{{count}} day",
     "ringDaysLeft_other": "{{count}} days"
   },
@@ -3039,11 +3039,11 @@
       "start": "Start"
     },
     "hiddenVerse": "The verse is hidden. Tap the microphone and recite it from memory.",
-    "showVerse": "Show verse",
+    "showVerse": "Show Verse",
     "listen": "Listen",
     "stopListening": "Stop",
-    "hint": "+1 hint",
-    "hideVerse": "Hide verse",
+    "hint": "+1 Hint",
+    "hideVerse": "Hide Verse",
     "tapToStart": "Tap the microphone and recite the verse from memory; tap again when you're done.",
     "listening": "Listening… {{seconds}} / {{max}} s — tap to finish",
     "checking": "Checking your recitation…",
@@ -3051,14 +3051,14 @@
     "allCorrect": "You recited the verse without mistakes.",
     "summary": "{{wrong}} words misread, {{missed}} words skipped.",
     "nothingHeard": "Couldn't make out any speech. Try reciting a bit louder and clearer.",
-    "retry": "Try again",
-    "nextVerse": "Next verse",
-    "previousVerse": "Previous verse",
+    "retry": "Try Again",
+    "nextVerse": "Next Verse",
+    "previousVerse": "Previous Verse",
     "legend": {
       "ok": "Correct ({{count}})",
       "wrong": "Misread ({{count}})",
       "missed": "Skipped ({{count}})",
-      "letter": "Wrong letter"
+      "letter": "Wrong Letter"
     },
     "progress": "{{read}} / {{count}} verses read",
     "autoAdvance": "Flawless! Moving to the next verse…",
@@ -3070,26 +3070,26 @@
     "liveListening": "Listening… Tap the microphone when you're done.",
     "autoAdvanceSwitch": "Auto-advance",
     "autoAdvanceSwitchHint": "Moves to the next verse after a flawless read",
-    "stay": "Stay on this verse",
-    "showSummary": "See summary",
+    "stay": "Stay on This Verse",
+    "showSummary": "See Summary",
     "finish": "Finish",
     "scope": {
-      "single": "Single verse",
+      "single": "Single Verse",
       "range": "Range",
-      "surah": "Whole surah"
+      "surah": "Whole Surah"
     },
     "summaryView": {
-      "averageAccuracy": "average accuracy",
+      "averageAccuracy": "Average Accuracy",
       "flawless": "Flawless",
-      "withMistakes": "With mistakes",
-      "unread": "Not read",
-      "retryMistakes": "Retry mistakes",
-      "restart": "Start over",
-      "newSelection": "Other surah/verses",
+      "withMistakes": "With Mistakes",
+      "unread": "Not Read",
+      "retryMistakes": "Retry Mistakes",
+      "restart": "Start Over",
+      "newSelection": "Other Surah/Verses",
       "verse": "Verse {{verse}}",
       "hints": "Hints: {{count}}",
       "totalHints": "Hints used: {{count}}",
-      "notRead": "Not read",
+      "notRead": "Not Read",
       "score": "{{percent}}%"
     }
   },
@@ -3103,14 +3103,14 @@
     "juzTab": "Juz",
     "surahTab": "Surahs",
     "juzName": "Juz {{number}}",
-    "downloadAll": "Download all",
-    "deleteAll": "Delete all",
+    "downloadAll": "Download All",
+    "deleteAll": "Delete All",
     "pause": "Pause",
     "resume": "Resume",
     "cancel": "Cancel",
     "downloading": "Downloading {{unit}}",
     "paused": "Paused",
-    "wifiOnly": "Download on Wi-Fi only",
+    "wifiOnly": "Download on Wi-Fi Only",
     "waitingWifi": "Waiting for Wi-Fi",
     "queued": "{{count}} downloads queued",
     "cancelTitle": "Delete?",
@@ -3122,7 +3122,7 @@
     "deleteFailed": "The audio could not be deleted. Please try again.",
     "busyTitle": "Another download is running",
     "busyMessage": "{{name}} is downloading. Wait for it to finish or pause it.",
-    "downloadSurah": "Download this surah",
+    "downloadSurah": "Download This Surah",
     "openOffline": "{{name}}: offline listening",
     "state": {
       "downloaded": "downloaded",
@@ -3160,19 +3160,19 @@
     "listening": "Listening…",
     "recognizing": "Searching for the verse…",
     "loadingModel": "Preparing the speech model…",
-    "start": "Start listening",
-    "stop": "Stop listening",
+    "start": "Start Listening",
+    "stop": "Stop Listening",
     "heard": "Heard",
     "noMatch": "No verse found. Try reciting a little longer and more clearly.",
     "verse": "verse {{verse}}",
     "verseRange": "verses {{from}}–{{to}}",
     "match": "{{percent}}% match",
-    "playRecording": "Play audio",
+    "playRecording": "Play Audio",
     "playing": "Playing…",
-    "rerun": "Recognize this audio again",
-    "manageModels": "Manage models",
+    "rerun": "Recognize This Audio Again",
+    "manageModels": "Manage Models",
     "noModel": "Tap the mic; the first time, the speech model is downloaded ({{size}} MB).",
-    "details": "Technical details",
+    "details": "Technical Details",
     "modelDownload": {
       "progress": "Downloading the speech model… {{percent}}%",
       "error": "Couldn't download the speech model: {{message}}"
@@ -3183,7 +3183,7 @@
       "checking": "Checking…",
       "yes": "Yes",
       "no": "No",
-      "model": "Speech model",
+      "model": "Speech Model",
       "noModel": "Not downloaded",
       "modelStates": {
         "idle": "Not loaded",
@@ -3192,8 +3192,8 @@
         "error": "Failed to load"
       },
       "microphone": "Microphone",
-      "recording": "Last audio",
-      "lastRun": "Last recognition time",
+      "recording": "Last Audio",
+      "lastRun": "Last Recognition Time",
       "seconds": "{{value}} s",
       "recordingLevel": {
         "good": "Your voice came through clearly",
@@ -3202,7 +3202,7 @@
       }
     },
     "models": {
-      "title": "Speech models",
+      "title": "Speech Models",
       "size": "{{size}} MB",
       "downloaded": "Downloaded",
       "download": "Download",
@@ -3263,25 +3263,25 @@
       "day": "{{date}} ({{when}})."
     },
     "settings": {
-      "sectionTitle": "Holy nights and blessed days",
-      "enabledTitle": "Holy night and blessed day reminders",
-      "leadLabel": "Also remind ahead"
+      "sectionTitle": "Holy Nights and Blessed Days",
+      "enabledTitle": "Holy Night and Blessed Day Reminders",
+      "leadLabel": "Also Remind Ahead"
     }
   },
   "prayerNotifications": {
     "title": "Prayer Time Settings",
-    "alertsTitle": "Prayer alerts",
-    "atTime": "Notify when it begins",
-    "before": "Remind me before",
+    "alertsTitle": "Prayer Alerts",
+    "atTime": "Notify When It Begins",
+    "before": "Remind Me Before",
     "off": "None",
-    "ongoingTitle": "Persistent notification",
+    "ongoingTitle": "Persistent Notification",
     "ongoingDescription": "Time left until the next prayer stays in the notification shade.",
-    "ongoingTitleIos": "Countdown on the lock screen",
+    "ongoingTitleIos": "Countdown on the Lock Screen",
     "ongoingDescriptionIos": "Time left until the next prayer shows on the lock screen and in the Dynamic Island. iPhone shows it for up to 8 hours; it is renewed when you open the app.",
     "ongoingUntil": "{{label}} in",
     "styles": {
       "line": {
-        "name": "One line",
+        "name": "One Line",
         "description": "Only the next prayer and the time left. Does not expand."
       },
       "simple": {
@@ -3289,7 +3289,7 @@
         "description": "One line when collapsed, today's times when expanded."
       },
       "simpleTimes": {
-        "name": "Simple with times",
+        "name": "Simple with Times",
         "description": "Today's times show when collapsed too."
       },
       "classic": {
@@ -3317,22 +3317,22 @@
     "appOnly": "Notifications are available in the Android, iPhone, Windows and Linux apps.",
     "permissionTitle": "Notification permission needed",
     "permissionMessage": "Allow notifications for the app to show them.",
-    "exactAlarmTitle": "Arrive right on time",
+    "exactAlarmTitle": "Arrive Right on Time",
     "exactAlarmMessage": "Turn on the \"Alarms & reminders\" permission so notifications arrive the moment a prayer time begins. Without it they may be a few minutes late.",
-    "exactAlarmButton": "Turn on",
+    "exactAlarmButton": "Turn On",
     "later": "Later",
     "errorMessage": "Couldn't load the prayer times, so the notifications weren't set. Check your internet connection and try again.",
-    "cumaTitle": "Friday prayer reminder",
-    "cumaBefore": "Reminder time",
-    "cumaSilenceTitle": "Silence at Friday prayer",
-    "cumaSilenceFor": "Silent for",
+    "cumaTitle": "Friday Prayer Reminder",
+    "cumaBefore": "Reminder Time",
+    "cumaSilenceTitle": "Silence at Friday Prayer",
+    "cumaSilenceFor": "Silent For",
     "cumaSilenceOfferTitle": "Put your phone on vibrate at Friday prayer time?",
     "cumaSilenceOfferButton": "Turn on",
-    "kazaTitle": "Missed prayer tracking",
+    "kazaTitle": "Missed Prayer Tracking",
     "fastingTitle": "Fasting",
-    "ramadanTitle": "Suhoor and iftar alerts in Ramadan",
-    "fastingModeTitle": "Fasting mode outside Ramadan",
-    "sahurBefore": "Suhoor reminder",
+    "ramadanTitle": "Suhoor and Iftar Alerts in Ramadan",
+    "fastingModeTitle": "Fasting Mode Outside Ramadan",
+    "sahurBefore": "Suhoor Reminder",
     "sounds": {
       "default": "Default",
       "vibrate": "Vibrate",
@@ -3351,11 +3351,11 @@
       "iftar": "Iftar time",
       "prayed": "Prayed",
       "kerahat": "Makruh time",
-      "notPrayed": "Not prayed",
-      "madeUp": "Made up",
+      "notPrayed": "Not Prayed",
+      "madeUp": "Made Up",
       "fasted": "Fasted",
-      "notFasted": "Didn't fast",
-      "alarmTitle": "Fajr prayer",
+      "notFasted": "Didn't Fast",
+      "alarmTitle": "Fajr Prayer",
       "snooze": "Snooze ({{minutes}} min)",
       "dismiss": "Dismiss"
     },
@@ -3367,31 +3367,31 @@
       "aksam": "Maghrib",
       "yatsi": "Isha"
     },
-    "mySoundsTitle": "My sounds",
-    "addSound": "Add a sound",
-    "deleteSound": "Delete sound",
-    "pickSoundTitle": "{{label}} sound",
-    "playSound": "Play sound",
+    "mySoundsTitle": "My Sounds",
+    "addSound": "Add a Sound",
+    "deleteSound": "Delete Sound",
+    "pickSoundTitle": "{{label}} Sound",
+    "playSound": "Play Sound",
     "stopSound": "Stop",
-    "fullScreenTitle": "Show full screen when a prayer time begins",
+    "fullScreenTitle": "Show Full Screen When a Prayer Time Begins",
     "fullScreenPermissionTitle": "Full-screen permission is off",
     "fullScreenPermissionMessage": "Turn on full-screen notifications so the morning alarm and the full-screen prayer alert can open on the lock screen.",
-    "fullScreenPermissionButton": "Turn on",
+    "fullScreenPermissionButton": "Turn On",
     "morningAlarm": {
-      "title": "Fajr wake-up alarm",
-      "anchorImsak": "After Fajr begins",
-      "anchorGunes": "Before sunrise",
-      "offsetImsak": "Minutes after Fajr begins",
-      "offsetGunes": "Minutes before sunrise",
+      "title": "Fajr Wake-Up Alarm",
+      "anchorImsak": "After Fajr Begins",
+      "anchorGunes": "Before Sunrise",
+      "offsetImsak": "Minutes After Fajr Begins",
+      "offsetGunes": "Minutes Before Sunrise",
       "nextTime": "Rings at {{time}} with today's times",
-      "defaultSound": "Alarm sound",
-      "pickSoundTitle": "Alarm sound",
+      "defaultSound": "Alarm Sound",
+      "pickSoundTitle": "Alarm Sound",
       "vibrate": "Vibrate",
-      "snooze": "Snooze length",
-      "soundTitle": "Alarm sound"
+      "snooze": "Snooze Length",
+      "soundTitle": "Alarm Sound"
     },
-    "optionsTitle": "Alert options",
-    "soundTitle": "Alert sound",
+    "optionsTitle": "Alert Options",
+    "soundTitle": "Alert Sound",
     "kazaPending": "Prayers to make up: {{list}}.",
     "summary": {
       "atTime": "On time",
@@ -3417,7 +3417,7 @@
     "update": "Download"
   },
   "appIcon": {
-    "sectionTitle": "App icon",
+    "sectionTitle": "App Icon",
     "icons": {
       "default": "360",
       "green": "Green",
@@ -3433,12 +3433,12 @@
   },
   "androidAuto": {
     "offline": "No internet connection",
-    "recents": "Recently played",
+    "recents": "Recently Played",
     "saved": "Saved",
-    "playAll": "Play from the start",
-    "prevSurah": "Previous surah",
-    "nextSurah": "Next surah",
-    "repeatVerse": "Repeat verse",
+    "playAll": "Play from the Start",
+    "prevSurah": "Previous Surah",
+    "nextSurah": "Next Surah",
+    "repeatVerse": "Repeat Verse",
     "resume": "Resume",
     "surahs": "Surahs",
     "juz": "Juz",
@@ -3450,10 +3450,10 @@
     "verseN": "Verse {{n}}",
     "verseCount": "{{n}} verses",
     "modes": {
-      "nextSurah": "Continue to next surah",
-      "loopSurah": "Repeat surah",
-      "loopVerse": "Repeat verse",
-      "stopAtEnd": "Stop at end of surah"
+      "nextSurah": "Continue to Next Surah",
+      "loopSurah": "Repeat Surah",
+      "loopVerse": "Repeat Verse",
+      "stopAtEnd": "Stop at End of Surah"
     }
   },
   "widgets": {
@@ -3461,28 +3461,28 @@
     "leaf": {
       "title": "Calendar Leaf",
       "changeTitle": "Changing the Leaf",
-      "atMidnight": "By itself at midnight",
-      "byHand": "I tear it off"
+      "atMidnight": "By Itself at Midnight",
+      "byHand": "I Tear It Off"
     },
     "cardTitle": "Daily Card",
-    "verseTitle": "Verse widget",
+    "verseTitle": "Verse Widget",
     "modes": {
       "prayer": {
-        "title": "New verse each prayer time"
+        "title": "New Verse Each Prayer Time"
       },
       "tap": {
-        "title": "New verse on tap"
+        "title": "New Verse on Tap"
       },
       "fixed": {
-        "title": "Fixed verse"
+        "title": "Fixed Verse"
       }
     },
     "verseRef": "{{surah}}, {{verse}}",
     "tapHint": "Tap for a new verse",
-    "mealOnlyTitle": "Translation only",
+    "mealOnlyTitle": "Translation Only",
     "mealOnlyDescription": "Verse widgets show only the translation, without the Arabic text",
     "changeVerse": "Change",
-    "pickerTitle": "Widget verse",
+    "pickerTitle": "Widget Verse",
     "pickerConfirm": "Select"
   },
   "duas": {
@@ -3673,7 +3673,7 @@
         "text": "Read all 114 surahs with a translation and listen verse by verse."
       },
       "shortcuts": {
-        "title": "My shortcuts",
+        "title": "My Shortcuts",
         "text": "Add the tools you use most here."
       },
       "verse-finder": {
@@ -3781,24 +3781,24 @@
     "hijriYear": "{{year}} AH",
     "source": "TDV Encyclopedia of Islam",
     "today": "Today in the Seerah",
-    "onThisDay": "On this day in the Seerah",
+    "onThisDay": "On This Day in the Seerah",
     "daily": "From the Seerah",
     "periods": {
       "origins": "Before: Mecca and Quraysh",
-      "beforeProphethood": "Before prophethood",
-      "mecca": "The Meccan years",
+      "beforeProphethood": "Before Prophethood",
+      "mecca": "The Meccan Years",
       "hijra": "The Hijra",
-      "medina": "The Medinan years",
-      "caliphs": "After: the four caliphs"
+      "medina": "The Medinan Years",
+      "caliphs": "After: The Four Caliphs"
     },
     "ancient": "Ancient",
     "previous": "Previous",
     "next": "Next",
-    "play": "Play the journey",
+    "play": "Play the Journey",
     "pause": "Pause",
     "speed": "Speed {{speed}}×",
     "speedValue": "{{speed}}×",
-    "endJourney": "End the journey",
+    "endJourney": "End the Journey",
     "verseRef": "{{surah}} {{verse}}",
     "openVerse": "Open verse: {{verse}}",
     "view": {
@@ -3808,65 +3808,65 @@
     },
     "hide": "Hide",
     "hideMessage": "It leaves the main menu. Bring it back from the top right or from Settings.",
-    "hideFromMenu": "Hide from the main menu"
+    "hideFromMenu": "Hide from the Main Menu"
   },
   "sadirvan": {
     "title": "Find Ablution Fountains",
     "list": "List",
     "map": "Map",
-    "add": "Add fountain",
+    "add": "Add Fountain",
     "empty": "No ablution fountains yet",
     "locationDenied": "Location permission not granted",
     "loadError": "Couldn't load the fountains",
-    "retry": "Try again",
-    "openSettings": "Open settings",
+    "retry": "Try Again",
+    "openSettings": "Open Settings",
     "noRatings": "No ratings yet",
     "ratingValue": "Rated {{value}}",
     "ratingCount_one": "{{count}} rating",
     "ratingCount": "{{count}} ratings",
     "criteria": {
       "cleanliness": "Cleanliness",
-      "comfort": "Ease of ablution",
-      "womenCleanliness": "Cleanliness of the women's section",
-      "womenComfort": "Ease of wudu in the women's section"
+      "comfort": "Ease of Ablution",
+      "womenCleanliness": "Cleanliness of the Women's Section",
+      "womenComfort": "Ease of Wudu in the Women's Section"
     },
     "features": {
-      "hotWater": "Hot water",
-      "women": "Women's section",
+      "hotWater": "Hot Water",
+      "women": "Women's Section",
       "indoor": "Indoor",
-      "towel": "Paper towels"
+      "towel": "Paper Towels"
     },
     "yes": "Yes",
     "no": "No",
-    "unknown": "Don't know",
+    "unknown": "Don't Know",
     "rate": "Rate",
-    "updateRating": "Update your rating",
+    "updateRating": "Update Your Rating",
     "save": "Save",
     "rateError": "Couldn't save the rating",
     "directions": "Directions",
     "delete": "Delete",
     "deleteConfirm": "This fountain will be deleted for everyone.",
     "deleteError": "Couldn't delete the fountain",
-    "rename": "Edit name",
+    "rename": "Edit Name",
     "renameError": "Couldn't save the name",
     "notFound": "Fountain not found",
     "cancel": "Cancel",
-    "signIn": "Sign in",
+    "signIn": "Sign In",
     "signInRequired": "Sign in to add and rate ablution fountains.",
     "name": "Name",
     "namePlaceholder": "Fountain name",
     "defaultName": "{{mosque}} Fountain",
-    "nearbyMosques": "Mosques nearby",
-    "noMosque": "No mosque",
+    "nearbyMosques": "Mosques Nearby",
+    "noMosque": "No Mosque",
     "existingNearby": "A fountain is already here",
-    "myLocation": "Go to my location",
+    "myLocation": "Go to My Location",
     "locating": "Finding your location",
     "addError": "Couldn't add the fountain",
     "limitError": "You've reached today's limit for adding",
     "tooSoonError": "Wait a moment and try again",
-    "menuTitle": "This fountain",
+    "menuTitle": "This Fountain",
     "menuMessage": "You can report inappropriate content to us, or block whoever added it to stop seeing their fountains.",
-    "blockCreator": "Block whoever added it",
+    "blockCreator": "Block Whoever Added It",
     "near": "Nearby",
     "far": "Farther Away",
     "search": "Search fountains or mosques",
@@ -3943,11 +3943,11 @@
     "deleteError": "Couldn't delete the comment"
   },
   "moderation": {
-    "rulesTitle": "Community rules",
+    "rulesTitle": "Community Rules",
     "rulesMessage": "Public hatims, added ablution fountains and mosque comments are visible to all users. Insults, hate speech, sexual, misleading or offensive content is not allowed, nor are comments targeting individuals. Content that breaks these rules is removed and its owner's account may be closed.",
-    "rulesAccept": "I agree",
+    "rulesAccept": "I Agree",
     "report": "Report",
-    "menuTitle": "This hatim",
+    "menuTitle": "This Hatim",
     "menuMessage": "You can report inappropriate content to us, or block its creator to stop seeing their hatims.",
     "block": "Block {{name}}",
     "reportedTitle": "Thank you",
@@ -3955,10 +3955,10 @@
     "reportError": "The report could not be sent. Please try again."
   },
   "roadmap": {
-    "heroTitle": "The road of Kuran360",
+    "heroTitle": "The Road of Kuran360",
     "heroText": "It set out in {{since}} as a reading app. {{count}} big steps later, it is on Android, iPhone, the computer and the web.",
-    "plansTitle": "What's next",
-    "pastTitle": "So far",
+    "plansTitle": "What's Next",
+    "pastTitle": "So Far",
     "phase": "Phase {{number}}",
     "ongoing": "ongoing",
     "commitLabel": "Open commit {{commit}} on GitHub",
@@ -3971,19 +3971,19 @@
     "ahead": "ahead",
     "nowIn": "Now in phase {{number}}:",
     "jumpTo": "Go to phase {{number}}: {{name}}",
-    "filterLabel": "Filter by topic",
+    "filterLabel": "Filter by Topic",
     "filterAll": "All",
     "today": "Today, {{date}}",
     "showSteps": "Show {{count}} steps",
-    "hideSteps": "Hide the steps",
-    "feedbackTitle": "Tell us the next step",
+    "hideSteps": "Hide the Steps",
+    "feedbackTitle": "Tell Us the Next Step",
     "feedbackText": "Missing something, or have an idea? Write to us; the roadmap is shaped by the people who read it.",
-    "feedbackButton": "Write to us",
-    "issuesTitle": "Under discussion",
+    "feedbackButton": "Write to Us",
+    "issuesTitle": "Under Discussion",
     "issuesEmpty": "No open reports on this topic.",
     "issuesAll": "All issues on GitHub ({{count}} open)",
     "issueLabel": "Open #{{number}} on GitHub: {{title}}",
-    "githubButton": "Open an issue on GitHub",
+    "githubButton": "Open an Issue on GitHub",
     "githubIssueIntro": "What happened, or what do you suggest? For a bug, the screen and the steps that led to it help a lot.",
     "issueKind": {
       "bug": "Bug",
@@ -4019,9 +4019,9 @@
     "prayersOwed_other": "prayers owed",
     "fastsOwed_one": "fasting day owed",
     "fastsOwed_other": "fasting days owed",
-    "addSpan": "Add a missed period",
-    "modeSpan": "By length",
-    "modeRange": "By dates",
+    "addSpan": "Add a Missed Period",
+    "modeSpan": "By Length",
+    "modeRange": "By Dates",
     "years": "Years",
     "months": "Months",
     "days": "Days",
@@ -4033,26 +4033,26 @@
     "add": "Add",
     "cancel": "Cancel",
     "save": "Save",
-    "countLabel": "Number owed",
+    "countLabel": "Number Owed",
     "editA11y": "{{name}}: {{count}}, tap to change",
     "makeUpA11y": "Made up one {{name}}",
     "addA11y": "Add one {{name}}",
     "footnote": "Tap a number to type it. Prayers you answer \"Not prayed\" on a notification are added here on their own."
   },
   "talks": {
-    "addOpen": "Add a video or playlist",
+    "addOpen": "Add a Video or Playlist",
     "emptyNote": "Your videos, where you left off and your notes live here.",
     "resumeLabel": "Continue",
     "resumeEpisode": "Episode {{n}}",
     "resumeEpisodeAt": "Episode {{n}}, {{time}}",
-    "resumeStart": "From the start",
+    "resumeStart": "From the Start",
     "metaWithNotes_one": "{{status}}, {{count}} note",
     "metaWithNotes_other": "{{status}}, {{count}} notes",
     "noteAtA11y": "A new note is saved at {{time}}",
     "notEmbeddable": "Its owner lets this video play only on YouTube.",
     "openOnYouTube": "Open on YouTube",
-    "title": "Video notebook",
-    "linkLabel": "YouTube link",
+    "title": "Video Notebook",
+    "linkLabel": "YouTube Link",
     "linkPlaceholder": "YouTube video or playlist link",
     "add": "Add",
     "errorLink": "This isn't a YouTube video or playlist link.",
@@ -4061,29 +4061,29 @@
     "progress": "Playlist, {{done}} / {{total}} watched",
     "singleVideo": "Single video",
     "watched": "Watched",
-    "markWatched": "Mark watched",
+    "markWatched": "Mark Watched",
     "next": "Next",
     "episode": "Episode {{n}} of {{total}}",
     "notes": "Notes",
     "notePlaceholder": "Take a note…",
     "addNote": "Save",
     "seekA11y": "Go to {{time}}",
-    "deleteNote": "Delete note",
+    "deleteNote": "Delete Note",
     "episodes": "Episodes",
     "progressPercent": "{{percent}}%",
     "progressDone": "{{done}} of {{count}} videos watched",
     "leftHours": "{{hours}} h {{minutes}} min left",
     "leftMinutes": "{{minutes}} min left",
     "progressA11y": "Total progress {{percent}}%, {{done}} of {{count}} videos watched",
-    "refresh": "Refresh the list",
+    "refresh": "Refresh the List",
     "partial": "For now YouTube only gives the newest 15 videos of this playlist.",
     "leftAt": "Left off at {{time}}",
     "missing": "This video or playlist is no longer in your list.",
-    "list": "Your list",
+    "list": "Your List",
     "edit": "Edit",
     "editDone": "Done",
-    "removeSeries": "Remove from your list",
-    "removeVideo": "Remove the video from your list",
+    "removeSeries": "Remove from Your List",
+    "removeVideo": "Remove the Video from Your List",
     "removeMessageVideo": "Remove this video from your list? Its notes, watched mark and the place you left off are deleted too.",
     "singleWatched": "Single video, watched",
     "removeMessage": "Remove this playlist from your list? The notes, watched marks and places you left off in its videos are deleted too.",
@@ -4091,29 +4091,29 @@
     "cancel": "Cancel"
   },
   "shortcuts": {
-    "add": "Add shortcuts",
-    "title": "My shortcuts",
+    "add": "Add Shortcuts",
+    "title": "My Shortcuts",
     "resume": "Where I Left Off",
     "lastRead": "Last Read",
-    "autoTitle": "Used most",
+    "autoTitle": "Used Most",
     "edit": "Edit",
-    "pin": "Add to shortcuts",
-    "unpin": "Remove from shortcuts",
+    "pin": "Add to Shortcuts",
+    "unpin": "Remove from Shortcuts",
     "pinMessage": "It sits at the top of the main menu, one tap away.",
     "unpinMessage": "It leaves the main menu's shortcuts.",
     "cancel": "Cancel",
     "full": "Up to {{count}} shortcuts. Remove one first.",
-    "editTitle": "Edit shortcuts",
+    "editTitle": "Edit Shortcuts",
     "close": "Close",
-    "pinnedTitle": "My shortcuts ({{count}}/{{max}})",
+    "pinnedTitle": "My Shortcuts ({{count}}/{{max}})",
     "pinnedEmpty": "Nothing pinned yet; for now the main menu shows the tools you open most. Add some below.",
     "addTitle": "Add",
     "moveUp": "Move {{title}} up",
     "moveDown": "Move {{title}} down",
-    "hide": "Hide from the main menu"
+    "hide": "Hide from the Main Menu"
   },
   "threeMonths": {
-    "title": "The three months",
+    "title": "The Three Months",
     "screenTitle": "The Three Months",
     "nightPage": "Page of the Night",
     "startsIn": "The three months begin in {{count}} days",
@@ -4130,7 +4130,7 @@
     "mukabeleRead": "Read",
     "mukabeleListen": "Listen",
     "tomorrowNightShort": "Tomorrow night",
-    "sendCard": "Send a card",
+    "sendCard": "Send a Card",
     "daysAway": "{{count}} days",
     "toIftar": "To iftar",
     "toSahur": "To sahur",
@@ -4159,17 +4159,17 @@
     "share": "Share",
     "fastCardTitle_one": "I fasted {{count}} day",
     "fastCardTitle_other": "I fasted {{count}} days",
-    "verses": "Verses of the night",
+    "verses": "Verses of the Night",
     "verseRef": "Surah {{surah}}, verse {{verse}}",
-    "qadrDuaTitle": "The dua of Laylat al-Qadr",
+    "qadrDuaTitle": "The Dua of Laylat al-Qadr",
     "qadrDuaReading": "Allahumma innaka 'afuwwun tuhibbul-'afwa fa'fu 'anni",
     "qadrDuaMeaning": "O Allah, You are Pardoning and love to pardon, so pardon me.",
-    "threeMonthsDuaTitle": "The dua of the three holy months",
+    "threeMonthsDuaTitle": "The Dua of the Three Holy Months",
     "threeMonthsDuaReading": "Allahumma barik lana fi Rajab wa Sha'ban wa ballighna Ramadan",
     "threeMonthsDuaMeaning": "O Allah, bless us in Rajab and Sha'ban, and let us reach Ramadan.",
-    "dhikr": "Dhikr counter",
-    "cardTitle": "Greeting card",
-    "cardShare": "Share the card",
+    "dhikr": "Dhikr Counter",
+    "cardTitle": "Greeting Card",
+    "cardShare": "Share the Card",
     "about": {
       "regaib": "The first Friday night of Rajab, the first holy night of the three months: a start to preparing for the months ahead with prayer, repentance and worship.",
       "miraj": "The night the Prophet was taken from al-Masjid al-Haram to al-Masjid al-Aqsa (Isra) and raised to the heavens (Mi'raj). The five daily prayers were made obligatory on this journey.",
@@ -4203,13 +4203,13 @@
         "O Allah, You are Pardoning and love to pardon, so pardon us."
       ]
     },
-    "cardOwn": "My own message",
+    "cardOwn": "My Own Message",
     "cardOwnPlaceholder": "Write your message",
     "cardSquare": "Square",
     "cardStory": "Story",
     "planHatim": {
-      "qadr": "Laylat al-Qadr hatim",
-      "ramadanEnd": "Ramadan hatim"
+      "qadr": "Laylat al-Qadr Hatim",
+      "ramadanEnd": "Ramadan Hatim"
     }
   },
   "zakat": {
@@ -4219,17 +4219,17 @@
     "people": "People",
     "fewer": "One fewer",
     "more": "One more",
-    "fitreTotal": "Total fitra",
+    "fitreTotal": "Total Fitra",
     "fields": {
-      "cash": "Cash and bank",
+      "cash": "Cash and Bank",
       "goldGrams": "Gold",
-      "goldPrice": "Price of a gram of gold",
-      "other": "Currency, receivables and trade goods",
+      "goldPrice": "Price of a Gram of Gold",
+      "other": "Currency, Receivables and Trade Goods",
       "debts": "Debts"
     },
-    "zakatDue": "Zakat due",
+    "zakatDue": "Zakat Due",
     "belowNisab": "Below the nisab ({{nisab}})",
-    "fitrePerPerson": "Fitra per person",
+    "fitrePerPerson": "Fitra Per Person",
     "fitreNotYet": "Not announced",
     "goldPriceLoading": "Loading…",
     "rate": "Rate",
@@ -4239,9 +4239,9 @@
   },
   "personalHatim": {
     "forecast": "At this pace, khatm by {{date}}",
-    "deleteTitle": "Delete hatim",
+    "deleteTitle": "Delete Hatim",
     "delete": "Delete",
-    "pagesRead": "Pages read",
+    "pagesRead": "Pages Read",
     "ofPages": "/ {{total}} pages"
   },
   "fastQuestion": {
@@ -4249,9 +4249,9 @@
     "yesterday": "Did you fast yesterday?"
   },
   "viewAs": {
-    "start": "View as this user",
+    "start": "View as This User",
     "banner": "Viewing as {{name}}",
-    "exit": "Exit user view"
+    "exit": "Exit User View"
   },
   "adminUsers": {
     "searchPlaceholder": "Name, email or UID",

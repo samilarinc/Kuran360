@@ -11,7 +11,7 @@ test('right click copies the address of verses, pages and other sites', async ({
     const expectLink = async (target: ReturnType<typeof shown>, address: RegExp) => {
         const before = page.url();
         await target.click({ button: 'right' });
-        await shown('Bağlantıyı kopyala').click();
+        await shown('Bağlantıyı Kopyala').click();
         expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(address);
         expect(page.url()).toBe(before);
     };
@@ -27,7 +27,7 @@ test('right click copies the address of verses, pages and other sites', async ({
     await page.goto('/esmaul-husna');
     await shown('Sıfatlar').click();
     await shown('Vücûd').click();
-    const openVerse = shown(/^Ayeti aç/i);
+    const openVerse = shown(/^Ayeti Aç/i);
     await expectLink(openVerse, /\/surah\/\d+\/verse\/\d+$/);
     await expect(openVerse).toBeVisible();
 

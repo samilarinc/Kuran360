@@ -134,7 +134,7 @@ Pencerede önceki, duraklat, sonraki ve durdur düğmeleri var. Pencereyi kapatm
 <img src="images/umre.webp" width="240" align="right" alt="Adım Adım Umre">
 
 - **Adım Adım Umre:** Yola çıkmadan tıraşa kadar her adım, Hanefî ve Şâfiî farklarıyla.
-- **İhram Modu:** "Şu an neredeyim?" sayfasında **İhrama Girdim**'e bas. Sıradaki adım, telbiye ve yasaklar elinin altında, telefon uygulamasında kilit ekranında da durur. **Tıraş Oldum, İhramdan Çıktım** ile umren kaydedilir.
+- **İhram Modu:** "Şu An Neredeyim?" sayfasında **İhrama Girdim**'e bas. Sıradaki adım, telbiye ve yasaklar elinin altında, telefon uygulamasında kilit ekranında da durur. **Tıraş Oldum, İhramdan Çıktım** ile umren kaydedilir.
 - **Tavaf ve sa'y sayacı:** Elle say ya da telefon uygulamasında **Otomatik Say**'ı aç; ekran kapalıyken de şavtları sayar. Tam konum izni ister. "Sayı kesin değil" derse kendin kontrol et.
 - **Umre Duaları:** Umrenin sırasıyla; tavafta bulunduğun şavtın duaları.
 - **Hazırlık Listesi:** Vize, ihram, ilaç gibi her şey için işaretlenebilir liste ve en uygun uçuş günleri.

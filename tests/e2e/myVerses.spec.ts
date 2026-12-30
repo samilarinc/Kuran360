@@ -65,7 +65,7 @@ test('my verses: read a ready passage, add, name and remove one of my own', asyn
     await shown('Ayetleri Seç').click();
     await page.getByPlaceholder('Sure adı veya numarası').fill('kevser');
     await shown('Kevser').click();
-    await shown('Bütün sure').click();
+    await shown('Bütün Sure').click();
     await shown('Seç').click();
     await expect(shown('Kevser 1-3')).toBeVisible();
     await page.getByLabel('İsim', { exact: true }).fill('Sabah Namazı');
@@ -93,7 +93,7 @@ test('my verses: read a ready passage, add, name and remove one of my own', asyn
     await page.screenshot({ path: test.info().outputPath('shortcut.png') });
 
     // The sheet lists the tools in groups that open one at a time
-    const add = page.getByLabel('Âmenerrasûlü: Kısayollara ekle');
+    const add = page.getByLabel('Âmenerrasûlü: Kısayollara Ekle');
     await shown('Düzenle').click();
     await expect(page.getByRole('button', { name: /^Öğren/ })).toBeVisible();
     await expect(add).toHaveCount(0);
@@ -104,10 +104,10 @@ test('my verses: read a ready passage, add, name and remove one of my own', asyn
     await page.screenshot({ path: test.info().outputPath('sheet-open.png') });
     await add.click();
     await page.getByLabel('Âmenerrasûlü yukarı').click();
-    await page.getByLabel('Âmenerrasûlü: Kısayollardan çıkar').click();
+    await page.getByLabel('Âmenerrasûlü: Kısayollardan Çıkar').click();
     await expect(add).toHaveCount(1);
     await page.getByRole('button', { name: /^Öğren/ }).click();
-    await expect(page.getByLabel(/^Siyer.*: Kısayollara ekle$/)).toBeVisible();
+    await expect(page.getByLabel(/^Siyer.*: Kısayollara Ekle$/)).toBeVisible();
     await expect(add).toHaveCount(0);
     await page.getByLabel('Kapat', { exact: true }).last().click();
     await shown('Akşam Namazı').click();
@@ -136,8 +136,8 @@ test('my verses: read a ready passage, add, name and remove one of my own', asyn
     // A few verses from a verse's own menu while reading
     await page.goto('/surah/112');
     await expect(translation.first()).toBeAttached();
-    await page.getByLabel('Diğer işlemler').filter({ visible: true }).first().click();
-    await shown('Ezberlerime ekle').click();
+    await page.getByLabel('Diğer İşlemler').filter({ visible: true }).first().click();
+    await shown('Ezberlerime Ekle').click();
     await page.getByLabel('Bitiş', { exact: true }).fill('3');
     await expect(shown('İhlas 1-3')).toBeVisible();
     await page.screenshot({ path: test.info().outputPath('from-verse.png') });

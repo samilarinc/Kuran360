@@ -2,16 +2,16 @@
   "header": {
     "backButton": "Geri",
     "homeButton": "Ana Sayfa",
-    "menu": "Görünüm ayarları"
+    "menu": "Görünüm Ayarları"
   },
   "bugReport": {
     "title": "Hata Raporu / Öneri",
     "intro": "Karşılaştığınız sorunu ya da önerinizi yazın, en kısa sürede inceleyelim.",
     "messageLabel": "Mesajınız",
     "messagePlaceholder": "Bir sorun mu var, yoksa bir fikriniz mi? Sorunsa neyi yaparken oldu?",
-    "nameLabel": "İsim (isteğe bağlı)",
+    "nameLabel": "İsim (İsteğe Bağlı)",
     "namePlaceholder": "Adınız",
-    "emailLabel": "E-posta (isteğe bağlı)",
+    "emailLabel": "E-posta (İsteğe Bağlı)",
     "emailPlaceholder": "Size dönüş yapabilmemiz için",
     "attachedInfo": "Rapora uygulama sürümü, cihaz bilgisi, açık olan ekran ve uygulama ayarları da eklenir.",
     "submit": "Gönder",
@@ -26,8 +26,8 @@
     "restart": "Yeniden Başlat"
   },
   "contentReports": {
-    "tabBugs": "Hata bildirimleri",
-    "tabContent": "İçerik şikâyetleri",
+    "tabBugs": "Hata Bildirimleri",
+    "tabContent": "İçerik Şikâyetleri",
     "status": {
       "new": "Yeni",
       "resolved": "İncelendi"
@@ -37,18 +37,18 @@
     "anonymousReporter": "Bildiren: oturum açmamış kullanıcı",
     "openHatim": "Aç",
     "markReviewed": "İncelendi",
-    "reopen": "Yeniden aç",
+    "reopen": "Yeniden Aç",
     "loadMore": "Daha Fazla Göster",
     "targetGone": "İçerik bulunamadı, zaten silinmiş olabilir.",
     "targetMismatch": "Şikâyetteki sahip, içeriğin sahibiyle uyuşmuyor, kaldırılmadı. Gerçek içerik: \"{{title}}\"",
     "takeDown": "Kaldır",
     "takeDownConfirm": "\"{{title}}\" herkes için silinecek ve bununla ilgili şikâyetler incelendi olarak işaretlenecek.",
-    "deleteReport": "Şikâyeti sil",
+    "deleteReport": "Şikâyeti Sil",
     "deleteReportConfirm": "Bu şikâyet kaydı silinecek. Şikâyet edilen içerik olduğu gibi kalır.",
     "type": {
       "hatim": "Hatim",
       "sadirvan": "Şadırvan",
-      "mosqueComment": "Cami yorumu"
+      "mosqueComment": "Cami Yorumu"
     },
     "delete": "Sil",
     "cancel": "Vazgeç",
@@ -82,24 +82,24 @@
     "deviceModel": "Cihaz",
     "language": "Dil",
     "settings": "Ayarlar",
-    "logs": "Son uyarı ve hatalar",
+    "logs": "Son Uyarı ve Hatalar",
     "noLogs": "Kayıt yok",
-    "markResolved": "Çözüldü işaretle",
-    "reopen": "Yeniden aç",
+    "markResolved": "Çözüldü İşaretle",
+    "reopen": "Yeniden Aç",
     "delete": "Sil",
     "cancel": "Vazgeç",
-    "deleteTitle": "Raporu sil",
+    "deleteTitle": "Raporu Sil",
     "deleteConfirm": "Bu rapor kalıcı olarak silinsin mi?",
     "refresh": "Yenile",
     "empty": "Bu filtrede rapor yok.",
     "loadError": "Raporlar yüklenemedi.",
     "updateError": "İşlem yapılamadı, lütfen tekrar deneyin.",
-    "newReport": "Yeni rapor",
+    "newReport": "Yeni Rapor",
     "signInToSee": "Gönderdiğiniz raporları görmek için giriş yapın. Giriş yapmadan da rapor gönderebilirsiniz.",
-    "resolutionNote": "Çözüm notu",
+    "resolutionNote": "Çözüm Notu",
     "resolutionNotePlaceholder": "Ne yapıldı? İsterseniz bir link de ekleyebilirsiniz",
-    "saveResolved": "Kaydet ve çözüldü işaretle",
-    "editNote": "Notu düzenle",
+    "saveResolved": "Kaydet ve Çözüldü İşaretle",
+    "editNote": "Notu Düzenle",
     "today": "Bugün",
     "yesterday": "Dün",
     "sender": "Gönderen"
@@ -120,43 +120,43 @@
     "speedTitle": "Okuma Hızı",
     "close": "Kapat",
     "speed": "Okuma hızı: {{rate}}x",
-    "optionsTitle": "Dinleme ayarları",
+    "optionsTitle": "Dinleme Ayarları",
     "reciter": "Okuyucu",
-    "modeLabel": "Sure bitince",
+    "modeLabel": "Sure Bitince",
     "modes": {
       "singleVerse": "Tek ayet: ayet bitince dur",
       "nextSurah": "Sure bitince: sonraki sureye geç",
       "loopSurah": "Sure bitince: sureyi baştan oku",
       "stopAtEnd": "Sure bitince: dur",
-      "loopVerse": "Aynı ayeti tekrarla"
+      "loopVerse": "Aynı Ayeti Tekrarla"
     },
-    "pageModeLabel": "Sayfa okuma",
+    "pageModeLabel": "Sayfa Okuma",
     "pageModes": {
-      "stopAtPage": "Sayfa bitince dur",
-      "stopAtSurah": "Sure bitince dur",
-      "continue": "Sonraki sayfalarla devam et",
-      "loopPage": "Aynı sayfayı tekrarla"
+      "stopAtPage": "Sayfa Bitince Dur",
+      "stopAtSurah": "Sure Bitince Dur",
+      "continue": "Sonraki Sayfalarla Devam Et",
+      "loopPage": "Aynı Sayfayı Tekrarla"
     },
-    "subtitles": "Meal altyazı penceresi",
+    "subtitles": "Meal Altyazı Penceresi",
     "subtitlesOn": "Meal altyazısı ayrı pencerede açıldı",
-    "tracking": "Okunan ayeti takip et",
+    "tracking": "Okunan Ayeti Takip Et",
     "trackingOn": "Okunan ayet takip ediliyor",
     "trackingOff": "Ayet takibi kapalı"
   },
   "repeat": {
     "title": "Ayet Tekrarı",
-    "open": "Ayet tekrarı",
+    "open": "Ayet Tekrarı",
     "range": "Aralık",
     "startVerse": "Başlangıç",
     "endVerse": "Bitiş",
-    "thisVerse": "Bu ayet",
+    "thisVerse": "Bu Ayet",
     "plusVerses": "+{{count}} ayet",
-    "toSurahEnd": "Sure sonuna",
-    "counts": "Tekrar sayısı",
-    "perVerse": "Her ayet",
-    "wholeRange": "Tüm aralık",
+    "toSurahEnd": "Sure Sonuna",
+    "counts": "Tekrar Sayısı",
+    "perVerse": "Her Ayet",
+    "wholeRange": "Tüm Aralık",
     "continuous": "Sürekli",
-    "gap": "Arada bekle",
+    "gap": "Arada Bekle",
     "gapNone": "Yok",
     "gapSeconds": "{{count}} sn",
     "summaryPerVerse": "her ayet {{count}} kez",
@@ -164,14 +164,14 @@
     "summaryContinuous": "sürekli",
     "summaryGap": "{{count}} sn ara",
     "startButton": "Başlat",
-    "stopSession": "Tekrarı bitir",
+    "stopSession": "Tekrarı Bitir",
     "decrease": "{{label}}: azalt",
     "increase": "{{label}}: artır",
     "status": "Tekrar",
     "statusCycle": "tur {{current}}/{{total}}",
     "statusCycleInfinite": "tur {{current}}",
     "statusWaiting": "bekleniyor",
-    "edit": "Tekrar ayarlarını aç",
+    "edit": "Tekrar Ayarlarını Aç",
     "longPressHint": "Basılı tutunca ayet tekrarı açılır"
   },
   "floatingButton": {
@@ -199,12 +199,12 @@
     "randomVerse": "Rastgele Ayet",
     "profile": "Profil",
     "dataManagement": "Veri Yönetimi",
-    "offlineAudio": "Çevrimdışı dinleme",
+    "offlineAudio": "Çevrimdışı Dinleme",
     "allTranslations": "Bütün Mealler",
     "tafsir": "Tefsir",
     "umrahChecklist": "Umre Hazırlık Listesi",
     "umrahMenu": "Umre Rehberi",
-    "umrahProgress": "Şu an neredeyim?",
+    "umrahProgress": "Şu An Neredeyim?",
     "umrahDuas": "Umre Duaları",
     "prayerTimes": "Ezan Vakitleri",
     "qibla": "Kıble Pusulası",
@@ -240,21 +240,21 @@
     "lastReadTitle": "Son Okuduklarım ({{count}})",
     "noLastRead": "Henüz okunmuş ayet bulunmuyor.",
     "notSignedIn": "Oturum açılmamış.",
-    "signInTitle": "Hesabınla giriş yap",
+    "signInTitle": "Hesabınla Giriş Yap",
     "signInText": "Kaydettiğin ayetler ve notların, son okuduğun ayetler ve ayarların hesabında saklanır; başka cihazda giriş yapınca hepsi seninle gelir.",
     "signInWithGoogle": "Google ile Giriş Yap",
     "bugReports": "Hata Raporları",
     "myBugReports": "Hata Raporlarım",
     "deleteAccount": "Hesabı Sil",
-    "deleteAccountTitle": "Hesabı sil",
+    "deleteAccountTitle": "Hesabı Sil",
     "deleteAccountConfirm": "Hesabın ve sunucudaki tüm verilerin (profil, kaydedilen ayetler ve notlar, ayarlar, gelen dua istekleri, oluşturduğun hatimler) kalıcı olarak silinecek. Bu işlem geri alınamaz.",
     "deleteAccountDoneTitle": "Hesap silindi",
     "deleteAccountDoneMessage": "Hesabın ve verilerin silindi.",
     "deleteAccountReauthTitle": "Yeniden giriş gerekli",
     "deleteAccountReauthMessage": "Güvenlik için önce tekrar giriş yapman gerekiyor. Giriş yaptıktan sonra \"Hesabı Sil\"e yeniden dokun.",
     "deleteAccountErrorMessage": "Hesap silinirken bir hata oluştu. Lütfen tekrar dene.",
-    "editName": "Adı düzenle",
-    "signInAgain": "Tekrar giriş yap"
+    "editName": "Adı Düzenle",
+    "signInAgain": "Tekrar Giriş Yap"
   },
   "bookmarks": {
     "reference": "{{surah}} · {{verse}}",
@@ -263,8 +263,8 @@
     "count_one": "{{count}} ayet kaydedildi",
     "count_other": "{{count}} ayet kaydedildi",
     "searchPlaceholder": "Sure, not veya ayet ara",
-    "sortMushaf": "Mushaf sırası",
-    "sortNewest": "En yeni",
+    "sortMushaf": "Mushaf Sırası",
+    "sortNewest": "En Yeni",
     "filterAll": "Tümü",
     "filterNoted": "Notlu ({{count}})",
     "emptyTitle": "Henüz kaydedilmiş ayet yok",
@@ -272,11 +272,11 @@
     "noResults": "Aramayla eşleşen ayet yok.",
     "noNotes": "Notlu ayet yok.",
     "openHint": "Ayeti suresinde açar",
-    "save": "Ayeti kaydet",
-    "unsave": "Kaydı kaldır",
+    "save": "Ayeti Kaydet",
+    "unsave": "Kaydı Kaldır",
     "remove": "Kaldır",
     "removed": "Kaldırıldı",
-    "undo": "Geri al",
+    "undo": "Geri Al",
     "removeWithNoteTitle": "Kayıt kaldırılsın mı?",
     "removeWithNoteMessage": "Bu ayetin notu da silinecek."
   },
@@ -306,8 +306,8 @@
       "endless": "Sürekli",
       "verse": "{{verse}}. ayet"
     },
-    "addVerse": "Ezberlerime ekle",
-    "removeVerse": "Ezberlerimden çıkar",
+    "addVerse": "Ezberlerime Ekle",
+    "removeVerse": "Ezberlerimden Çıkar",
     "presets": {
       "ayetelKursi": "Âyetel Kürsî",
       "amenerrasulu": "Âmenerrasûlü",
@@ -329,24 +329,24 @@
     "unpin": "Kısayollardan Çıkar"
   },
   "contextMenu": {
-    "openInNewTab": "Yeni sekmede aç",
-    "copyLink": "Bağlantıyı kopyala"
+    "openInNewTab": "Yeni Sekmede Aç",
+    "copyLink": "Bağlantıyı Kopyala"
   },
   "verseActions": {
-    "playFromHere": "Buradan dinle",
-    "copy": "Ayeti kopyala",
-    "more": "Diğer işlemler",
+    "playFromHere": "Buradan Dinle",
+    "copy": "Ayeti Kopyala",
+    "more": "Diğer İşlemler",
     "close": "Kapat",
-    "allTranslations": "Tüm mealler"
+    "allTranslations": "Tüm Mealler"
   },
   "noteSheet": {
     "label": "Not",
     "placeholder": "Bu ayetle ilgili notun…",
     "save": "Kaydet",
-    "delete": "Notu sil",
+    "delete": "Notu Sil",
     "cancel": "Vazgeç",
-    "addLabel": "Not ekle",
-    "editLabel": "Notu düzenle",
+    "addLabel": "Not Ekle",
+    "editLabel": "Notu Düzenle",
     "charactersLeft_one": "{{count}} karakter kaldı",
     "charactersLeft_other": "{{count}} karakter kaldı"
   },
@@ -371,11 +371,11 @@
     "selectLocation": "Konum Seç",
     "searchPlaceholder": "Şehir veya ilçe ara...",
     "now": "Şimdi",
-    "changeLocation": "Konumu değiştir",
-    "useMyLocation": "Konumumu kullan",
+    "changeLocation": "Konumu Değiştir",
+    "useMyLocation": "Konumumu Kullan",
     "loadErrorMessage": "Vakitler yüklenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.",
-    "retry": "Tekrar dene",
-    "travelModeTitle": "Seyahat modu"
+    "retry": "Tekrar Dene",
+    "travelModeTitle": "Seyahat Modu"
   },
   "qiblaScreen": {
     "compass": "Pusula",
@@ -405,7 +405,7 @@
     "loading": "Rastgele ayet yükleniyor...",
     "loadError": "Ayet yüklenemedi",
     "retry": "Tekrar Dene",
-    "newVerseButton": "Başka bir ayet getir",
+    "newVerseButton": "Başka Bir Ayet Getir",
     "verseLabel": "{{surah}}, {{verse}}"
   },
   "duaListScreen": {
@@ -481,7 +481,7 @@
   "umrahMenuScreen": {
     "guideTitle": "Adım Adım Umre",
     "checklistTitle": "Hazırlık Listesi",
-    "progressTitle": "Şu an neredeyim?",
+    "progressTitle": "Şu An Neredeyim?",
     "duasTitle": "Umre Duaları",
     "header": "Umre İbadetiniz İçin Araçlar"
   },
@@ -544,7 +544,7 @@
   "umrahProgressScreen": {
     "safa": "Safa",
     "merve": "Merve",
-    "greenLights": "Yeşil ışıklar",
+    "greenLights": "Yeşil Işıklar",
     "blackStone": "Hacerülesved",
     "yemeniCorner": "Rükn-i Yemânî",
     "tawaf": "Tavaf",
@@ -761,7 +761,7 @@
         "meaning": "Şüphesiz Safa ile Merve, Allah'ın (dininin) nişanelerindendir. Kim Beytullah'ı hacceder veya umre yaparsa, onların etrafında sa'y etmesinde bir sakınca yoktur."
       },
       "say-2": {
-        "title": "Safa ve Merve Üzerinde (3 kez)",
+        "title": "Safa ve Merve Üzerinde (3 Kez)",
         "meaning": "Allah en büyüktür, Allah en büyüktür, Allah en büyüktür. Hamd Allah'a mahsustur. Allah'tan başka ilah yoktur. O tektir, ortağı yoktur. Mülk O'nundur, hamd O'na mahsustur. O diriltir ve öldürür. O her şeye kadirdir."
       },
       "say-6": {
@@ -879,11 +879,11 @@
         },
         "points": [
           {
-            "title": "Doğrudan Cidde'ye uçuyorsanız",
+            "title": "Doğrudan Cidde'ye Uçuyorsanız",
             "text": "Örtüleri havalimanında giyin. Niyet ve telbiyeyi uçakta, mikat (Cuhfe) hizası geçilmeden yapın. Uçuş ekibi genelde önceden duyurur, duyuruyu kaçırmamak için erken davranın. Cidde'de ihrama girilmez, orası mikatın içindedir."
           },
           {
-            "title": "Medine'den gidiyorsanız",
+            "title": "Medine'den Gidiyorsanız",
             "text": "Mikat Zülhuleyfe'dir (Âbâr-ı Ali). Medine'den çıkınca orada durulur, ihrama orada girilir."
           },
           {
@@ -1034,39 +1034,39 @@
         "title": "İhram Yasakları",
         "points": [
           {
-            "title": "Elbise, iç çamaşırı, ayakkabı (erkekler)",
+            "title": "Elbise, İç Çamaşırı, Ayakkabı (Erkekler)",
             "hanafi": "Bir gündüz ya da bir gece giyilirse dem (koyun veya keçi), daha azında bir fitre miktarı sadaka gerekir.",
             "shafii": "Süresi ne olursa olsun dem, üç gün oruç veya altı fakire sadakadan biri gerekir."
           },
           {
-            "title": "Başı veya yüzü örtmek",
+            "title": "Başı veya Yüzü Örtmek",
             "text": "Erkekler başını, kadınlar yüzünü örtmez. Vücudunuza battaniye örtebilirsiniz, başınız ve yüzünüz açık kalsın."
           },
           {
-            "title": "Saç, sakal ve vücut tıraşı",
+            "title": "Saç, Sakal ve Vücut Tıraşı",
             "hanafi": "Saçın veya sakalın dörtte birinde ve fazlasında dem, daha azında sadaka gerekir. Kendiliğinden dökülen saç için bir şey gerekmez.",
             "shafii": "Üç kıl ve fazlasında dem, üç gün oruç veya altı fakire sadakadan biri gerekir. Kendiliğinden dökülen saç için bir şey gerekmez."
           },
           {
-            "title": "Tırnak kesmek",
+            "title": "Tırnak Kesmek",
             "hanafi": "Bir el ya da bir ayağın bütün tırnaklarında dem, azında her tırnak için sadaka gerekir. Kırılan tırnağı koparabilirsiniz.",
             "shafii": "Bir seferde üç ve fazlasında dem, üç gün oruç veya altı fakire sadakadan biri, bir iki tırnakta sadaka gerekir."
           },
           {
-            "title": "Koku, krem, saç boyası",
+            "title": "Koku, Krem, Saç Boyası",
             "text": "Parfüm ve süslenmek için krem, jöle kullanılmaz. Tedavi için ilaç ve merhem serbesttir. Kokulu sabunla temizlenmek ceza gerektirmez ama kokusuzu daha iyidir."
           },
           {
-            "title": "Cinsel ilişki",
+            "title": "Cinsel İlişki",
             "hanafi": "Tavafın ilk dört şavtından önce olursa umre bozulur. Umre tamamlanır, sonra kaza edilir, eşlerin her birine dem gerekir. Dört şavttan sonra, tıraştan önceyse umre geçerlidir, yine dem gerekir.",
             "shafii": "İhramdan çıkana kadar yasaktır. Olursa hemen kafile görevlinize danışın."
           },
           {
-            "title": "Serbest olanlar",
+            "title": "Serbest Olanlar",
             "text": "Duş almak, gözlük, saat, kemer, tıbbi maske, bandaj, battaniye ve kadınlar için kıyafet değiştirmek."
           },
           {
-            "title": "Unutarak yaparsanız",
+            "title": "Unutarak Yaparsanız",
             "hanafi": "Unutmak veya bilmemek cezayı kaldırmaz.",
             "shafii": "Elbise ve kokuda unutmak veya bilmemek mazerettir, ceza gerekmez. Saç ve tırnakta mazeret değildir."
           }
@@ -1076,53 +1076,53 @@
         "title": "Bir Aksilik Olursa",
         "points": [
           {
-            "title": "Tavafta abdestim bozuldu",
+            "title": "Tavafta Abdestim Bozuldu",
             "text": "Abdest alıp kaldığınız yerden devam edin. İsterseniz baştan da başlayabilirsiniz."
           },
           {
-            "title": "Kaç şavt yaptığımı unuttum",
+            "title": "Kaç Şavt Yaptığımı Unuttum",
             "hanafi": "Umre tavafındaysanız tavafı yeniden yapın. Sık sık şüpheye düşen biriyseniz emin olduğunuz az sayıyı esas alın. Sa'yde de az sayıdan devam edin. Bitirdikten sonra gelen şüpheye bakılmaz.",
             "shafii": "Emin olduğunuz az sayıyı esas alıp tamamlayın. Bitirdikten sonra gelen şüpheye bakılmaz."
           },
           {
-            "title": "Tavafı eksik yapmışım",
+            "title": "Tavafı Eksik Yapmışım",
             "hanafi": "İlk dört şavt yapılmadıysa tavaf geçersizdir. Üç veya daha azı eksikse dem gerekir. Eksikleri sonradan tamamlarsanız ceza düşer.",
             "shafii": "Yedi şavt tamamlanmadan tavaf geçerli olmaz, eksiği tamamlayın."
           },
           {
-            "title": "Namaz vakti girdi",
+            "title": "Namaz Vakti Girdi",
             "text": "Durup cemaatle namazı kılın, sonra kaldığınız yerden devam edin. Tavafı da sa'yi de bozmaz."
           },
           {
-            "title": "Kalabalıkta karşı cinse elim değdi",
+            "title": "Kalabalıkta Karşı Cinse Elim Değdi",
             "hanafi": "Abdestiniz bozulmaz.",
             "shafii": "Abdest bozulur. Ancak bu konuda Hanefî mezhebini taklit edip devam edebilirsiniz."
           },
           {
-            "title": "Tavafta bir yerim kanadı",
+            "title": "Tavafta Bir Yerim Kanadı",
             "hanafi": "Abdest bozulur, yenileyip devam edin. Hastalık, yaşlılık veya aşırı kalabalık yüzünden bu çok zorsa Şâfiî mezhebini taklit ederek sürdürebilirsiniz.",
             "shafii": "Abdestiniz bozulmaz. Kanı temizleyip devam edin."
           },
           {
-            "title": "Sa'yde abdestim bozuldu",
+            "title": "Sa'yde Abdestim Bozuldu",
             "text": "Devam edin, sa'yiniz geçerlidir."
           },
           {
-            "title": "Tekerlekli sandalye kullanacağım",
+            "title": "Tekerlekli Sandalye Kullanacağım",
             "hanafi": "Yürüyemeyenler için sakınca yoktur. Yürüyebilen biri tekerlekli sandalye kullanırsa dem gerekir.",
             "shafii": "Yürümek sünnettir. Yürüyebilenin sandalye kullanması mekruhtur, ceza gerekmez."
           },
           {
-            "title": "Sa'yden önce tıraş oldum",
+            "title": "Sa'yden Önce Tıraş Oldum",
             "hanafi": "İhramdan çıkmış olursunuz. Sa'yi yine yapın, sırayı bozduğunuz için dem gerekir.",
             "shafii": "İhramdan çıkmış olmazsınız. Tekrar ihram örtülerine bürünüp sa'yi yapın ve saçınızı kesin. Erken tıraş, giydiyseniz elbise için de ayrıca ceza gerekir."
           },
           {
-            "title": "Tıraş olmayı unuttum",
+            "title": "Tıraş Olmayı Unuttum",
             "text": "Hatırladığınız anda olun. O zamana kadar ihramlısınız, arada çiğnediğiniz yasakların cezası gerekir."
           },
           {
-            "title": "Mikatı ihramsız geçtim",
+            "title": "Mikatı İhramsız Geçtim",
             "text": "Umreye başlamadan bir mikata dönüp ihrama girerseniz ceza gerekmez. Dönmezseniz bulunduğunuz yerden ihrama girin, dem gerekir."
           }
         ]
@@ -1131,24 +1131,24 @@
         "title": "Kadınlar İçin",
         "points": [
           {
-            "title": "Âdetliyken ihrama girmek",
+            "title": "Âdetliyken İhrama Girmek",
             "text": "Girebilirsiniz ve mikatı ihramsız geçmemelisiniz. İhram namazını kılmadan niyet edip telbiye getirin."
           },
           {
-            "title": "Âdetliyken yapamayacağınız",
+            "title": "Âdetliyken Yapamayacağınız",
             "text": "Tavaf. Temizlenene kadar ihramda bekleyin, sonra gusül alıp tavafı yapın. Bu sırada dua ve zikir serbesttir."
           },
           {
-            "title": "Tavaftan sonra âdet başlarsa",
+            "title": "Tavaftan Sonra Âdet Başlarsa",
             "text": "Sa'yi yapıp saçınızı kesebilirsiniz. Umreniz geçerlidir, ceza gerekmez."
           },
           {
-            "title": "Kafile dönüyor, hâlâ âdetliyim",
+            "title": "Kafile Dönüyor, Hâlâ Âdetliyim",
             "hanafi": "Temizlenmeyi beklemek mümkün değilse tavafı bu hâlde yapıp dem kesersiniz. Sonradan iade ederseniz ceza düşer. Karar vermeden önce kafile görevlinize danışın, kurulun kabul ettiği başka görüşler de var.",
             "shafii": "Şâfiî mezhebinde âdetliyken yapılan tavaf geçerli değildir. Kafile görevlinize danışın, kurul bu durumda diğer mezheplerin görüşleriyle amel edilebileceğini söylüyor."
           },
           {
-            "title": "Âdet geciktirici ilaç",
+            "title": "Âdet Geciktirici İlaç",
             "text": "Kullanmamak daha uygundur, düzensizliğe yol açabilir. Kullanırsanız ibadetiniz geçerlidir."
           },
           {
@@ -1181,22 +1181,22 @@
         "title": "Umreden Sonra Mekke'de",
         "points": [
           {
-            "title": "Yeniden umre",
+            "title": "Yeniden Umre",
             "hanafi": "Umreyi tekrarlamak sevaptır, ayrılmadan önce bir umre daha yapabilirsiniz. Harem sınırının dışına, en bilineni Ten'îm'e (Hz. Âişe Mescidi) çıkıp ihrama girin. Mikata dönmeniz gerekmez. Arefe sabahından bayramın dördüncü günü akşamına kadar umre yapmak tahrîmen mekruhtur.",
             "shafii": "Umreyi tekrarlamak sevaptır, ayrılmadan önce bir umre daha yapabilirsiniz. Harem sınırının dışına, en bilineni Ten'îm'e (Hz. Âişe Mescidi) çıkıp ihrama girin. Mikata dönmeniz gerekmez."
           },
           {
-            "title": "Umre mi, tavaf mı?",
+            "title": "Umre mi, Tavaf mı?",
             "hanafi": "Kalan günlerde nafile umre yerine nafile tavafı tercih etmeniz uygun olur. Nafile tavafta ihram gerekmez, ama abdest gerekir ve ardından tavaf namazı kılınır.",
             "shafii": "Umreyi tekrarlamak, aynı sürede yapılan nafile tavaftan daha faziletlidir. Nafile tavafta ihram gerekmez, ama abdest gerekir ve ardından tavaf namazı kılınır."
           },
           {
-            "title": "Namazları kısaltmak",
+            "title": "Namazları Kısaltmak",
             "hanafi": "On beş günden az kalacaksanız dört rekâtlı farzları iki kılarsınız. İmama uyunca tam kılarsınız.",
             "shafii": "Giriş ve çıkış günleri hariç dört günden az kalacaksanız seferîsiniz. İmama uyunca tam kılarsınız."
           },
           {
-            "title": "Mekke'den ayrılırken",
+            "title": "Mekke'den Ayrılırken",
             "hanafi": "Umre için gelenlere veda tavafı gerekmez. İsterseniz ayrılmadan önce nafile bir tavaf yapabilirsiniz, bunun için ihram gerekmez.",
             "shafii": "Veda tavafı vaciptir, yapılmazsa dem gerekir. En son yapıp yola çıkın, umre tavafı yerine geçmez. Âdetli kadınlardan düşer."
           }
@@ -1225,7 +1225,7 @@
     "title": "En Uygun Uçuş Günleri",
     "nights": "{{range}} gece",
     "anyRoute": "Güzergâh Fark Etmez",
-    "onlyCity": "{{city}} gidiş dönüş",
+    "onlyCity": "{{city}} Gidiş Dönüş",
     "route": "{{from}} varış, {{to}} dönüş",
     "anyMonth": "Bütün Aylar",
     "noPrices": "Bu havalimanı için henüz fiyat yok.",
@@ -1278,7 +1278,7 @@
     "linkOpenErrorTitle": "Hata",
     "linkOpenError": "{{label}} açılamadı",
     "linkOpenGenericError": "Bağlantı açılırken bir hata oluştu",
-    "selectDate": "Tarih seçin",
+    "selectDate": "Tarih Seçin",
     "missingInfoTitle": "Eksik Bilgi",
     "missingInfoMessage": "Uçuş aramak için kalkış ve dönüş şehrini, gidiş ve dönüş tarihini seçin.",
     "travelPlan": "Yolculuk",
@@ -1297,7 +1297,7 @@
     "mekke": "Mekke",
     "medine": "Medine",
     "departure": "Kalkış",
-    "firstStop": "İlk durak",
+    "firstStop": "İlk Durak",
     "then": "Sonra",
     "flyHomeFrom": "{{city}}'den dönüş",
     "moveTo": "{{city}}'ye geçiş",
@@ -1305,8 +1305,8 @@
     "returnHome": "Dönüş",
     "nights_one": "{{count}} gece",
     "nights_other": "{{count}} gece",
-    "searchHotels": "{{city}} otelleri",
-    "searchFlights": "Uçuşları ara",
+    "searchHotels": "{{city}} Otelleri",
+    "searchFlights": "Uçuşları Ara",
     "flightsHint": "Kalkış ve dönüş şehrini, iki tarihi seçince açılır",
     "progress": "{{done}} / {{total}} hazır",
     "left_one": "{{count}} kaldı",
@@ -1327,42 +1327,42 @@
   "surahDetailScreen": {
     "loadingVerses": "Ayetler yükleniyor...",
     "loadingNote": "(Bu işlem sadece bir kez yapılır)",
-    "decreaseFontSize": "Yazıyı küçült",
-    "increaseFontSize": "Yazıyı büyüt"
+    "decreaseFontSize": "Yazıyı Küçült",
+    "increaseFontSize": "Yazıyı Büyüt"
   },
   "appUpdate": {
-    "check": "Güncellemeleri denetle",
+    "check": "Güncellemeleri Denetle",
     "checking": "Denetleniyor…",
     "downloading": "Güncelleme indiriliyor…",
     "upToDate": "Uygulama güncel",
     "storeAvailable": "Mağazada yeni sürüm var, güncelle",
     "error": "Denetlenemedi, tekrar dene",
     "ready": "Güncelleme hazır",
-    "restart": "Yeniden başlat"
+    "restart": "Yeniden Başlat"
   },
   "readAloud": {
-    "listenTranslation": "Meali dinle",
-    "listenTafsir": "Tefsiri dinle",
+    "listenTranslation": "Meali Dinle",
+    "listenTafsir": "Tefsiri Dinle",
     "stop": "Durdur"
   },
   "mealReader": {
     "title": "Meal Oku",
-    "settings": "Okuma ayarları",
+    "settings": "Okuma Ayarları",
     "byPage": "Sayfa",
     "bySurah": "Sure",
-    "byVerse": "Ayet ayet",
+    "byVerse": "Ayet Ayet",
     "flowing": "Akıcı"
   },
   "quranPageScreen": {
     "nextVerseA11y": "Sonraki ayet",
     "previousVerseA11y": "Önceki ayet",
-    "focusOn": "Tek ayet görünümü",
-    "focusOff": "Sayfa görünümüne dön",
-    "playPage": "Sayfayı dinle",
+    "focusOn": "Tek Ayet Görünümü",
+    "focusOff": "Sayfa Görünümüne Dön",
+    "playPage": "Sayfayı Dinle",
     "pause": "Duraklat",
     "loading": "Sayfa yükleniyor...",
-    "decreaseFontSize": "Yazıyı küçült",
-    "increaseFontSize": "Yazıyı büyüt",
+    "decreaseFontSize": "Yazıyı Küçült",
+    "increaseFontSize": "Yazıyı Büyüt",
     "noTranslation": "Hiçbiri",
     "wordByWordTranslation": "Kelime Meali",
     "favoriteTranslationNote": "⭐ Favori mealiniz",
@@ -1374,14 +1374,14 @@
     "nextPageA11y": "Sonraki sayfa",
     "previousPageA11y": "Önceki sayfa",
     "folioA11y": "Sayfa {{page}}, {{juz}}. Cüz. Sayfaya veya cüze git",
-    "goToPage": "Sayfaya git",
+    "goToPage": "Sayfaya Git",
     "pageNumberA11y": "Sayfa numarası",
     "go": "Git",
     "juzTitle": "Cüz",
     "previousSurahA11y": "Önceki sure",
     "nextSurahA11y": "Sonraki sure",
     "surahFolioA11y": "Sure {{number}}, {{name}}. Sureye git",
-    "goToSurah": "Sureye git",
+    "goToSurah": "Sureye Git",
     "surahNumberA11y": "Sure numarası",
     "close": "Kapat",
     "readingElsewhereA11y": "Sayfa {{page}} okunuyor, o sayfaya git"
@@ -1434,28 +1434,28 @@
     "selectDateTime": "Tarih ve Saat Seçin",
     "update": "Güncelle",
     "partA11y": "{{number}}. cüz, {{state}}",
-    "pagesReadLabel": "Okunan sayfa",
-    "onePageLess": "Bir sayfa eksilt",
-    "onePageMore": "Bir sayfa ekle"
+    "pagesReadLabel": "Okunan Sayfa",
+    "onePageLess": "Bir Sayfa Eksilt",
+    "onePageMore": "Bir Sayfa Ekle"
   },
   "hatimScreen": {
-    "visibilityLabel": "Hatmi kim görsün",
-    "visibilityPublic": "Herkese açık",
+    "visibilityLabel": "Hatmi Kim Görsün",
+    "visibilityPublic": "Herkese Açık",
     "visibilityPrivate": "Şahsi",
     "private": "Gizli",
     "completed": "Tamamlandı",
     "locked": "Kilitli",
     "juzProgress": "{{count}} / 30 Cüz",
     "empty": "Henüz hatim yok",
-    "createTitle": "Yeni hatim",
+    "createTitle": "Yeni Hatim",
     "titlePlaceholder": "Hatim adı",
     "descriptionPlaceholder": "Açıklama (isteğe bağlı)",
-    "setDeadline": "Bitiş tarihi",
-    "selectDateTime": "Tarih ve saat seç",
+    "setDeadline": "Bitiş Tarihi",
+    "selectDateTime": "Tarih ve Saat Seç",
     "cancel": "İptal",
     "create": "Oluştur",
-    "selectDate": "Tarih seç",
-    "newHatim": "Yeni hatim",
+    "selectDate": "Tarih Seç",
+    "newHatim": "Yeni Hatim",
     "limitError": "Bugünlük hatim oluşturma sınırına ulaştın",
     "createError": "Hatim oluşturulamadı. Bağlantınızı kontrol edip tekrar deneyin."
   },
@@ -1631,20 +1631,20 @@
   },
   "topicSearch": {
     "title": "Konuya Göre Ara",
-    "downloadTitle": "Konu arama modeli",
+    "downloadTitle": "Konu Arama Modeli",
     "downloadDescription": "Konuya göre arama, kelime geçmese bile ilgili ayetleri bulur. Arama cihazınızda çalışır; bunun için küçük bir anlam modelini bir kez indirmeniz gerekir.",
     "downloadButton": "Modeli İndir",
     "loadingModel": "Model hazırlanıyor…",
     "modelError": "Model yüklenemedi: {{message}}",
-    "retry": "Tekrar dene",
+    "retry": "Tekrar Dene",
     "placeholder": "Bir konu veya kavram yazın…",
     "hint": "Örneğin \"sabır\", \"yetim hakkı\" veya \"anne babaya iyi davranmak\". Kelime geçmese bile konuyla ilgili ayetleri bulur.",
     "noResults": "Bu konuyla ilgili ayet bulunamadı. Farklı kelimelerle veya klasik aramayla deneyin.",
     "searchError": "Arama sırasında bir hata oluştu: {{message}}",
     "level": {
-      "strong": "Güçlü eşleşme",
+      "strong": "Güçlü Eşleşme",
       "related": "İlgili",
-      "keyword": "Kelime eşleşmesi"
+      "keyword": "Kelime Eşleşmesi"
     }
   },
   "tv": {
@@ -1661,7 +1661,7 @@
     "newRandomVerse": "Yeni Rastgele Ayet",
     "screensaver": {
       "button": "Ekran Koruyucu",
-      "title": "Ekran koruyucu olarak ayarla",
+      "title": "Ekran Koruyucu Olarak Ayarla",
       "steps": [
         "TV ana ekranında Ayarlar'ı aç",
         "Cihaz Tercihleri > Ekran koruyucu bölümüne gir",
@@ -1671,37 +1671,37 @@
     },
     "untilIftar": "İftara kalan",
     "untilSahur": "Sahura kalan",
-    "continueReading": "Kaldığın yerden devam",
+    "continueReading": "Kaldığın Yerden Devam",
     "continueFrom": "{{surah}}, {{verse}}. ayet",
     "verseCount": "{{count}} ayet"
   },
   "esmaulHusna": {
-    "share": "Resim olarak paylaş",
+    "share": "Resim Olarak Paylaş",
     "tabs": {
       "names": "İsimler",
       "attributes": "Sıfatlar"
     },
-    "nameOfDay": "Günün ismi",
-    "openVerse": "Ayeti aç",
+    "nameOfDay": "Günün İsmi",
+    "openVerse": "Ayeti Aç",
     "verseRef": "{{surah}} {{verse}}",
     "attributesIntro": "Allah'ın sıfatları, O'nu nasıl tanıdığımızı anlatır. Her sıfata dokunarak açıklamasını ve ilgili ayeti görün.",
     "attributesSource": "Sınıflandırma ilmihal kitaplarındaki yaygın tasnife göredir; açıklamalar özetlenmiştir.",
     "attributes": {
       "groups": {
         "zati": {
-          "title": "Zâtî sıfatlar",
+          "title": "Zâtî Sıfatlar",
           "description": "Yalnız Allah'a ait olan, hiçbir yaratılmışta bulunmayan altı sıfat."
         },
         "subuti": {
-          "title": "Sübûtî sıfatlar",
+          "title": "Sübûtî Sıfatlar",
           "description": "Allah'ın kemalini bildiren, ezelî ve ebedî sekiz sıfat."
         },
         "fiili": {
-          "title": "Fiilî sıfatlar",
+          "title": "Fiilî Sıfatlar",
           "description": "Tekvîn sıfatının yaratılmışlara yönelik tecellileri; burada birkaçı yer alıyor."
         },
         "haberi": {
-          "title": "Haberî sıfatlar",
+          "title": "Haberî Sıfatlar",
           "description": "Kur'an ve hadiste bildirilen, yaratılmışlara benzetilmeden kabul edilen sıfatlar."
         }
       },
@@ -2207,34 +2207,34 @@
     "title": "Zikirmatik",
     "sections": {
       "tesbihat": "Tesbihatlar",
-      "counts": "Zikir sayıları",
-      "custom": "Kendi zikirlerim"
+      "counts": "Zikir Sayıları",
+      "custom": "Kendi Zikirlerim"
     },
-    "newDhikr": "Yeni zikir ekle",
+    "newDhikr": "Yeni Zikir Ekle",
     "customDescription": "Kendi zikriniz",
     "completed": "Tamamlandı",
     "inProgress": "Devam ediyor · %{{percent}}",
     "step": "Adım {{current}} / {{total}}",
-    "openVerse": "Ayeti aç",
+    "openVerse": "Ayeti Aç",
     "noText": "Zikrinizi söyleyip dokunarak sayın.",
     "doneTitle": "Tamamlandı",
     "doneSequence": "Tesbihatı tamamladınız. Allah kabul etsin.",
     "doneCount": "{{count}} defa tamamlandı. Allah kabul etsin.",
-    "restart": "Baştan başla",
-    "backToList": "Listeye dön",
+    "restart": "Baştan Başla",
+    "backToList": "Listeye Dön",
     "target": "Hedef: {{count}}",
     "noTarget": "Hedefsiz",
-    "setTarget": "Hedef koy",
+    "setTarget": "Hedef Koy",
     "customTarget": "Özel",
     "customTargetPlaceholder": "Hedef sayısı",
     "tapToCount": "Saymak için dokunun",
-    "undo": "Geri al",
+    "undo": "Geri Al",
     "reset": "Sıfırla",
     "previous": "Önceki",
     "next": "Sonraki",
     "finish": "Bitir",
-    "deleteDhikr": "Bu zikri sil",
-    "deleteTitle": "Zikri sil",
+    "deleteDhikr": "Bu Zikri Sil",
+    "deleteTitle": "Zikri Sil",
     "deleteConfirm": "Bu zikir ve sayacı silinsin mi?",
     "textMode": {
       "arabic": "Arapça",
@@ -2243,30 +2243,30 @@
     "audio": {
       "title": "{{reciter}} ile birlikte okuyun",
       "hint": "Sayaç okuyanı takip eder, sayılar kendiliğinden ilerler",
-      "play": "Sesi oynat",
-      "pause": "Sesi duraklat",
+      "play": "Sesi Oynat",
+      "pause": "Sesi Duraklat",
       "loadError": "Ses yüklenemedi, internet bağlantınızı kontrol edin",
       "startsAt": "{{reciter}} ile sesli okuma {{step}}. adımdan başlıyor",
       "locked": "Ses çalarken sayaç kendiliğinden ilerler; elle ilerletmek için sesi durdurun"
     },
     "form": {
-      "title": "Yeni zikir",
-      "textLabel": "Zikir metni",
+      "title": "Yeni Zikir",
+      "textLabel": "Zikir Metni",
       "textPlaceholder": "Zikrinizi yazın",
       "targetLabel": "Hedef",
       "save": "Kaydet",
       "voiceHint": "Ya da mikrofona dokunup zikri okuyun; duyulan metin yukarıya eklenir.",
-      "voiceStart": "Sesle yaz",
+      "voiceStart": "Sesle Yaz",
       "transcribing": "Ses yazıya çevriliyor…",
       "nothingHeard": "Bir şey duyulamadı, tekrar deneyin."
     },
     "presets": {
       "free": {
-        "name": "Serbest sayaç",
+        "name": "Serbest Sayaç",
         "description": "Zikrinizi söyleyin, dokunarak sayın"
       },
       "postPrayer": {
-        "name": "Namaz sonrası tesbihat",
+        "name": "Namaz Sonrası Tesbihat",
         "description": "33 Sübhânallah, 33 Elhamdülillah, 33 Allâhu Ekber ve kelime-i tevhid"
       },
       "kucukTesbihat": {
@@ -2410,15 +2410,15 @@
     },
     "items": {
       "autoplayTitle": "Otomatik Oynatma",
-      "pageAudioTitle": "Sayfa okuma",
+      "pageAudioTitle": "Sayfa Okuma",
       "pageAudioModes": {
-        "page": "Kesintisiz sayfa",
-        "verse": "Ayet ayet"
+        "page": "Kesintisiz Sayfa",
+        "verse": "Ayet Ayet"
       },
-      "autoPipTitle": "Sekme değişince altyazı penceresi",
+      "autoPipTitle": "Sekme Değişince Altyazı Penceresi",
       "wordTrackingTitle": "Kelime Takibi",
       "wordTrackingWarning": "Yalnızca Sudais kıraatinde çalışır.",
-      "menuShortcutsTitle": "Ana menüde kısayollar",
+      "menuShortcutsTitle": "Ana Menüde Kısayollar",
       "transliterationTitle": "Türkçe Okunuş",
       "wordTranslationsTitle": "Kelime Çevirileri",
       "inlineWordTranslationsTitle": "Kelime Üstüne Gelince Çeviri",
@@ -2432,19 +2432,19 @@
     },
     "fonts": {
       "readingFont": "Okuma",
-      "imageFont": "Paylaşım görseli"
+      "imageFont": "Paylaşım Görseli"
     },
     "translations": {
-      "selectAll": "Tümünü seç",
+      "selectAll": "Tümünü Seç",
       "selectDefault": "Varsayılan",
       "selectedCount": "{{count}} meal seçili",
-      "favorite": "Favori meal yap",
+      "favorite": "Favori Meal Yap",
       "packSize": "Seçince indirilir · {{size}} MB",
       "packDownloading": "İndiriliyor %{{percent}}",
       "packFailed": "İndirilemedi · tekrar denemek için dokunun",
       "downloadFailedTitle": "Meal indirilemedi",
       "downloadFailedMessage": "\"{{name}}\" indirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin; seçiminiz değişmedi.",
-      "retry": "Tekrar dene",
+      "retry": "Tekrar Dene",
       "cancel": "Vazgeç"
     }
   },
@@ -2501,10 +2501,10 @@
     }
   },
   "share": {
-    "cardTitle": "Resim kartı",
+    "cardTitle": "Resim Kartı",
     "cardSquare": "Kare",
     "cardStory": "Hikâye",
-    "cardShare": "Kartı paylaş",
+    "cardShare": "Kartı Paylaş",
     "verseLabel": "{{surah}} Suresi, {{verse}}. Ayet",
     "verseRangeLabel": "{{surah}} Suresi, {{start}}-{{end}}. Ayetler",
     "verseRange": "Ayet Aralığı",
@@ -2700,7 +2700,7 @@
   },
   "dataManagement": {
     "settingsTitle": "Veri Yönetimi",
-    "used": "Cihazda kullanılan",
+    "used": "Cihazda Kullanılan",
     "size": "{{size}} MB",
     "download": "İndir",
     "update": "Güncelle",
@@ -2711,18 +2711,18 @@
     "deleteMessage": "{{name}} cihazdan silinecek. Gerekirse yeniden indirebilirsiniz.",
     "speechNote": "Ayet Bulucu, Ezber ve Zikirmatik'te sesli tanıma için. Tanıma tamamen cihazda yapılır.",
     "sections": {
-      "quran": "Kur'an ve mealler",
+      "quran": "Kur'an ve Mealler",
       "tafsir": "Tefsirler",
-      "speech": "Ses tanıma",
-      "topic": "Konu araması"
+      "speech": "Ses Tanıma",
+      "topic": "Konu Araması"
     },
     "quran": {
-      "title": "Kur'an verisi",
+      "title": "Kur'an Verisi",
       "upToDate": "Güncel, sürüm {{version}}",
       "updateAvailable": "Yeni sürüm var"
     },
     "topic": {
-      "title": "Konu araması modeli"
+      "title": "Konu Araması Modeli"
     }
   },
   "tajweed": {
@@ -2754,11 +2754,11 @@
         "hint": "Med-i tabîî: bir elif miktarı uzatılır"
       },
       "uzunMed": {
-        "name": "Uzun med",
+        "name": "Uzun Med",
         "hint": "Muttasıl, munfasıl, ârız ve lâzım med: daha uzun çekilir"
       },
       "silent": {
-        "name": "Okunmayan harf",
+        "name": "Okunmayan Harf",
         "hint": "Vasıl elifi, şemsî lâm ve yazılıp okunmayan harfler"
       }
     }
@@ -2766,7 +2766,7 @@
   "tafsir": {
     "blockVerse": "{{verse}}. Ayet",
     "blockRange": "{{from}}–{{to}}. Ayetler",
-    "open": "Tefsiri aç",
+    "open": "Tefsiri Aç",
     "loadError": "Tefsir yüklenemedi. İnternet bağlantınızı kontrol edin.",
     "retry": "Tekrar Dene",
     "settingsTitle": "Tefsir",
@@ -2862,7 +2862,7 @@
   },
   "wordRootModal": {
     "root": "Kök",
-    "searchRoot": "Kökü ara",
+    "searchRoot": "Kökü Ara",
     "close": "Kapat"
   },
   "rootVerses": {
@@ -2873,7 +2873,7 @@
     "summary": "{{verses}} ayette, {{words}} kelimede geçiyor",
     "showMore": "{{count}} ayet daha göster",
     "loadError": "Ayetler okunamadı.",
-    "retry": "Tekrar dene"
+    "retry": "Tekrar Dene"
   },
   "verse": {
     "wordTranslations": "Kelime Çevirileri:",
@@ -2890,18 +2890,18 @@
   },
   "pagedView": {
     "notFound": "Ayet bulunamadı",
-    "first": "İlk ayet",
-    "last": "Son ayet",
+    "first": "İlk Ayet",
+    "last": "Son Ayet",
     "previous": "‹ Önceki",
     "next": "Sonraki ›",
     "verse": "Ayet {{number}}"
   },
   "reciterSelector": {
     "title": "Okuyucu Seçimi",
-    "preview": "Önizleme dinle",
+    "preview": "Önizleme Dinle",
     "sources": {
-      "everyayah": "EveryAyah okuyucuları",
-      "kuran360": "Kuran360 okuyucuları"
+      "everyayah": "EveryAyah Okuyucuları",
+      "kuran360": "Kuran360 Okuyucuları"
     }
   },
   "download": {
@@ -2929,9 +2929,9 @@
   "hijriCalendar": {
     "title": "Hicri Takvim",
     "today": "Bugün",
-    "goToToday": "Bugüne dön",
-    "previousMonth": "Önceki ay",
-    "nextMonth": "Sonraki ay",
+    "goToToday": "Bugüne Dön",
+    "previousMonth": "Önceki Ay",
+    "nextMonth": "Sonraki Ay",
     "months": [
       "Muharrem",
       "Safer",
@@ -2947,31 +2947,31 @@
       "Zilhicce"
     ],
     "phases": {
-      "new": "Yeni ay",
-      "waxingCrescent": "Büyüyen hilal",
-      "firstQuarter": "İlk dördün",
-      "waxingGibbous": "Büyüyen şişkin ay",
+      "new": "Yeni Ay",
+      "waxingCrescent": "Büyüyen Hilal",
+      "firstQuarter": "İlk Dördün",
+      "waxingGibbous": "Büyüyen Şişkin Ay",
       "full": "Dolunay",
-      "waningGibbous": "Küçülen şişkin ay",
-      "lastQuarter": "Son dördün",
-      "waningCrescent": "Küçülen hilal"
+      "waningGibbous": "Küçülen Şişkin Ay",
+      "lastQuarter": "Son Dördün",
+      "waningCrescent": "Küçülen Hilal"
     },
     "illumination": "%{{percent}} aydınlık",
     "nightStarts": "Gecesi {{date}} akşamı başlar",
-    "specialDaysOfYear": "{{year}} yılının mübarek gün ve geceleri",
+    "specialDaysOfYear": "{{year}} Yılının Mübarek Gün ve Geceleri",
     "daysLeft_one": "{{count}} gün kaldı",
     "daysLeft_other": "{{count}} gün kaldı",
     "addNotePlaceholder": "Bu güne not ekle…",
     "add": "Ekle",
-    "deleteNote": "Notu sil",
+    "deleteNote": "Notu Sil",
     "noNotes": "Henüz not yok",
-    "showRing": "Ay halkası görünümü",
-    "showGrid": "Takvim görünümü",
+    "showRing": "Ay Halkası Görünümü",
+    "showGrid": "Takvim Görünümü",
     "tonight": "Bu gece {{name}}",
     "todayIs": "Bugün {{name}}",
     "noteCount_one": "{{count}} not",
     "noteCount_other": "{{count}} not",
-    "addNote": "Not ekle",
+    "addNote": "Not Ekle",
     "ringDaysLeft_one": "{{count}} gün",
     "ringDaysLeft_other": "{{count}} gün"
   },
@@ -3035,11 +3035,11 @@
       "start": "Başla"
     },
     "hiddenVerse": "Ayet gizli. Mikrofona dokunup ezberden okuyun.",
-    "showVerse": "Ayeti göster",
+    "showVerse": "Ayeti Göster",
     "listen": "Dinle",
     "stopListening": "Durdur",
-    "hint": "+1 ipucu",
-    "hideVerse": "Ayeti gizle",
+    "hint": "+1 İpucu",
+    "hideVerse": "Ayeti Gizle",
     "tapToStart": "Mikrofona dokunun ve ayeti ezberden okuyun; bitince tekrar dokunun.",
     "listening": "Dinleniyor… {{seconds}} / {{max}} sn — bitirmek için dokunun",
     "checking": "Okumanız kontrol ediliyor…",
@@ -3047,14 +3047,14 @@
     "allCorrect": "Ayeti hatasız okudunuz.",
     "summary": "{{wrong}} kelime yanlış, {{missed}} kelime atlandı.",
     "nothingHeard": "Ses anlaşılamadı. Biraz daha yüksek ve net okumayı deneyin.",
-    "retry": "Tekrar dene",
-    "nextVerse": "Sonraki ayet",
-    "previousVerse": "Önceki ayet",
+    "retry": "Tekrar Dene",
+    "nextVerse": "Sonraki Ayet",
+    "previousVerse": "Önceki Ayet",
     "legend": {
       "ok": "Doğru ({{count}})",
       "wrong": "Yanlış ({{count}})",
       "missed": "Atlandı ({{count}})",
-      "letter": "Hatalı harf"
+      "letter": "Hatalı Harf"
     },
     "progress": "{{read}} / {{count}} ayet okundu",
     "autoAdvance": "Hatasız! Sonraki ayete geçiliyor…",
@@ -3064,24 +3064,24 @@
     "liveNoticeArabic": "هذا المعلّم القرآني نموذج ذكاء اصطناعي قد يخطئ؛ فهو للإعانة فقط ولا يُعتمد عليه، وليس بديلاً عن معلّمٍ مُتقِنٍ مُجاز؛ لأنّ القرآن لا يُؤخذ إلا بالمشافهة.",
     "liveTapToStart": "Mikrofona dokunup okumaya başlayın.",
     "liveListening": "Dinleniyor… Bitirince mikrofona dokunun.",
-    "autoAdvanceSwitch": "Otomatik ilerle",
+    "autoAdvanceSwitch": "Otomatik İlerle",
     "autoAdvanceSwitchHint": "Ayeti hatasız okuyunca sonrakine geçer",
-    "stay": "Bu ayette kal",
-    "showSummary": "Özeti gör",
+    "stay": "Bu Ayette Kal",
+    "showSummary": "Özeti Gör",
     "finish": "Bitir",
     "scope": {
-      "single": "Tek ayet",
+      "single": "Tek Ayet",
       "range": "Aralık",
-      "surah": "Bütün sure"
+      "surah": "Bütün Sure"
     },
     "summaryView": {
-      "averageAccuracy": "ortalama doğruluk",
+      "averageAccuracy": "Ortalama Doğruluk",
       "flawless": "Hatasız",
       "withMistakes": "Hatalı",
       "unread": "Okunmadı",
-      "retryMistakes": "Hatalıları tekrarla",
-      "restart": "Baştan başla",
-      "newSelection": "Başka sure/ayet",
+      "retryMistakes": "Hatalıları Tekrarla",
+      "restart": "Baştan Başla",
+      "newSelection": "Başka Sure/Ayet",
       "verse": "{{verse}}. ayet",
       "hints": "{{count}} ipucu",
       "totalHints": "Toplam {{count}} ipucu kullanıldı",
@@ -3091,7 +3091,7 @@
   },
   "offlineAudio": {
     "title": "Çevrimdışı",
-    "section": "Kıraat sesleri",
+    "section": "Kıraat Sesleri",
     "sizeMb": "{{size}} MB",
     "sizeGb": "{{size}} GB",
     "approx": "~{{size}}",
@@ -3099,14 +3099,14 @@
     "juzTab": "Cüzler",
     "surahTab": "Sureler",
     "juzName": "{{number}}. Cüz",
-    "downloadAll": "Tümünü indir",
-    "deleteAll": "Hepsini sil",
+    "downloadAll": "Tümünü İndir",
+    "deleteAll": "Hepsini Sil",
     "pause": "Duraklat",
-    "resume": "Devam et",
+    "resume": "Devam Et",
     "cancel": "İptal",
     "downloading": "{{unit}} iniyor",
     "paused": "Duraklatıldı",
-    "wifiOnly": "Yalnızca Wi-Fi ile indir",
+    "wifiOnly": "Yalnızca Wi-Fi ile İndir",
     "waitingWifi": "Wi-Fi bekleniyor",
     "queued": "{{count}} indirme sırada",
     "cancelTitle": "Silinsin mi?",
@@ -3118,7 +3118,7 @@
     "deleteFailed": "Sesler silinemedi. Lütfen tekrar dene.",
     "busyTitle": "Başka bir indirme sürüyor",
     "busyMessage": "{{name}} sesleri iniyor. Bitmesini bekleyin ya da duraklatın.",
-    "downloadSurah": "Bu sureyi indir",
+    "downloadSurah": "Bu Sureyi İndir",
     "openOffline": "{{name}}: çevrimdışı dinleme",
     "state": {
       "downloaded": "indirildi",
@@ -3156,19 +3156,19 @@
     "listening": "Dinleniyor…",
     "recognizing": "Ayet aranıyor…",
     "loadingModel": "Ses modeli hazırlanıyor…",
-    "start": "Dinlemeye başla",
-    "stop": "Dinlemeyi bitir",
+    "start": "Dinlemeye Başla",
+    "stop": "Dinlemeyi Bitir",
     "heard": "Duyulan",
     "noMatch": "Ayet bulunamadı. Biraz daha uzun ve net okumayı deneyin.",
     "verse": "{{verse}}. ayet",
     "verseRange": "{{from}}–{{to}}. ayetler",
     "match": "%{{percent}} eşleşme",
-    "playRecording": "Sesi dinle",
+    "playRecording": "Sesi Dinle",
     "playing": "Çalınıyor…",
-    "rerun": "Bu sesle tekrar tanı",
-    "manageModels": "Modelleri yönet",
+    "rerun": "Bu Sesle Tekrar Tanı",
+    "manageModels": "Modelleri Yönet",
     "noModel": "Mikrofona dokunun; ilk seferde ses modeli indirilir ({{size}} MB).",
-    "details": "Teknik ayrıntılar",
+    "details": "Teknik Ayrıntılar",
     "modelDownload": {
       "progress": "Ses modeli indiriliyor… %{{percent}}",
       "error": "Ses modeli indirilemedi: {{message}}"
@@ -3179,7 +3179,7 @@
       "checking": "Kontrol ediliyor…",
       "yes": "Var",
       "no": "Yok",
-      "model": "Ses modeli",
+      "model": "Ses Modeli",
       "noModel": "İndirilmedi",
       "modelStates": {
         "idle": "Hazır değil",
@@ -3188,8 +3188,8 @@
         "error": "Yüklenemedi"
       },
       "microphone": "Mikrofon",
-      "recording": "Son ses",
-      "lastRun": "Son tanıma süresi",
+      "recording": "Son Ses",
+      "lastRun": "Son Tanıma Süresi",
       "seconds": "{{value}} sn",
       "recordingLevel": {
         "good": "Sesiniz net duyuldu",
@@ -3198,7 +3198,7 @@
       }
     },
     "models": {
-      "title": "Ses modelleri",
+      "title": "Ses Modelleri",
       "size": "{{size}} MB",
       "downloaded": "İndirildi",
       "download": "İndir",
@@ -3259,25 +3259,25 @@
       "day": "{{when}}, {{date}}."
     },
     "settings": {
-      "sectionTitle": "Kandiller ve mübarek günler",
-      "enabledTitle": "Kandil ve mübarek gün hatırlatmaları",
-      "leadLabel": "Önceden de hatırlat"
+      "sectionTitle": "Kandiller ve Mübarek Günler",
+      "enabledTitle": "Kandil ve Mübarek Gün Hatırlatmaları",
+      "leadLabel": "Önceden de Hatırlat"
     }
   },
   "prayerNotifications": {
     "title": "Ezan Vakti Ayarları",
-    "alertsTitle": "Vakit bildirimleri",
-    "atTime": "Vakit girince bildir",
-    "before": "Önceden hatırlat",
+    "alertsTitle": "Vakit Bildirimleri",
+    "atTime": "Vakit Girince Bildir",
+    "before": "Önceden Hatırlat",
     "off": "Yok",
-    "ongoingTitle": "Kalıcı bildirim",
+    "ongoingTitle": "Kalıcı Bildirim",
     "ongoingDescription": "Sonraki vakte kalan süre bildirim panelinde hep görünür.",
-    "ongoingTitleIos": "Kilit ekranında geri sayım",
+    "ongoingTitleIos": "Kilit Ekranında Geri Sayım",
     "ongoingDescriptionIos": "Sonraki vakte kalan süre kilit ekranında ve Dynamic Island'da görünür. iPhone bunu en fazla 8 saat gösterir; uygulamayı açtığınızda yenilenir.",
     "ongoingUntil": "{{label}} vaktine kalan",
     "styles": {
       "line": {
-        "name": "Tek satır",
+        "name": "Tek Satır",
         "description": "Yalnızca sonraki vakit ve kalan süre. Açılmaz."
       },
       "simple": {
@@ -3285,7 +3285,7 @@
         "description": "Kapalıyken tek satır, açınca günün vakitleri."
       },
       "simpleTimes": {
-        "name": "Sade ve vakitler",
+        "name": "Sade ve Vakitler",
         "description": "Günün vakitleri kapalıyken de görünür."
       },
       "classic": {
@@ -3313,22 +3313,22 @@
     "appOnly": "Bildirimler Android, iPhone, Windows ve Linux uygulamalarında var.",
     "permissionTitle": "Bildirim izni gerekli",
     "permissionMessage": "Bildirimleri gösterebilmek için uygulamaya bildirim izni vermeniz gerekiyor.",
-    "exactAlarmTitle": "Tam vaktinde gelsin",
+    "exactAlarmTitle": "Tam Vaktinde Gelsin",
     "exactAlarmMessage": "Bildirimlerin vakit girdiği anda gelmesi için \"Alarmlar ve hatırlatıcılar\" iznini açın. Açmazsanız birkaç dakika gecikebilir.",
-    "exactAlarmButton": "İzni aç",
+    "exactAlarmButton": "İzni Aç",
     "later": "Sonra",
     "errorMessage": "Vakitler yüklenemedi, bildirimler ayarlanamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
-    "cumaTitle": "Cuma namazı hatırlatması",
-    "cumaBefore": "Hatırlatma zamanı",
-    "cumaSilenceTitle": "Cuma vaktinde sessize al",
-    "cumaSilenceFor": "Sessiz kalma süresi",
+    "cumaTitle": "Cuma Namazı Hatırlatması",
+    "cumaBefore": "Hatırlatma Zamanı",
+    "cumaSilenceTitle": "Cuma Vaktinde Sessize Al",
+    "cumaSilenceFor": "Sessiz Kalma Süresi",
     "cumaSilenceOfferTitle": "Cuma vaktinde telefon titreşime alınsın mı?",
     "cumaSilenceOfferButton": "Aç",
-    "kazaTitle": "Kaza takibi",
+    "kazaTitle": "Kaza Takibi",
     "fastingTitle": "Oruç",
-    "ramadanTitle": "Ramazan'da sahur ve iftar bildirimleri",
-    "fastingModeTitle": "Ramazan dışı oruç modu",
-    "sahurBefore": "Sahur hatırlatması",
+    "ramadanTitle": "Ramazan'da Sahur ve İftar Bildirimleri",
+    "fastingModeTitle": "Ramazan Dışı Oruç Modu",
+    "sahurBefore": "Sahur Hatırlatması",
     "sounds": {
       "default": "Varsayılan",
       "vibrate": "Titreşim",
@@ -3337,7 +3337,7 @@
     "soundError": "Ses dosyası eklenemedi.",
     "permissionCardTitle": "Bildirim izni kapalı",
     "permissionCardMessage": "Bildirimlerin gelmesi için uygulamaya bildirim izni verin.",
-    "permissionButton": "İzin ver",
+    "permissionButton": "İzin Ver",
     "texts": {
       "alertAt": "{{label}} vakti",
       "alertBefore": "{{label}} vaktine {{minutes}} dakika",
@@ -3348,10 +3348,10 @@
       "prayed": "Kıldım",
       "kerahat": "Kerahat vakti",
       "notPrayed": "Kılmadım",
-      "madeUp": "Kaza kıldım",
+      "madeUp": "Kaza Kıldım",
       "fasted": "Tuttum",
       "notFasted": "Tutmadım",
-      "alarmTitle": "Sabah namazı",
+      "alarmTitle": "Sabah Namazı",
       "snooze": "Ertele ({{minutes}} dk)",
       "dismiss": "Kapat"
     },
@@ -3364,30 +3364,30 @@
       "yatsi": "Yatsı"
     },
     "mySoundsTitle": "Seslerim",
-    "addSound": "Ses ekle",
-    "deleteSound": "Sesi sil",
-    "pickSoundTitle": "{{label}} sesi",
-    "playSound": "Sesi çal",
+    "addSound": "Ses Ekle",
+    "deleteSound": "Sesi Sil",
+    "pickSoundTitle": "{{label}} Sesi",
+    "playSound": "Sesi Çal",
     "stopSound": "Durdur",
-    "fullScreenTitle": "Vakit girince tam ekran göster",
+    "fullScreenTitle": "Vakit Girince Tam Ekran Göster",
     "fullScreenPermissionTitle": "Tam ekran izni kapalı",
     "fullScreenPermissionMessage": "Sabah alarmının ve tam ekran vakit bildiriminin kilit ekranında açılabilmesi için tam ekran bildirim iznini açın.",
-    "fullScreenPermissionButton": "İzni aç",
+    "fullScreenPermissionButton": "İzni Aç",
     "morningAlarm": {
-      "title": "Sabah namazı alarmı",
-      "anchorImsak": "İmsak'tan sonra",
-      "anchorGunes": "Güneş'ten önce",
-      "offsetImsak": "İmsak'tan kaç dakika sonra",
-      "offsetGunes": "Güneş'ten kaç dakika önce",
+      "title": "Sabah Namazı Alarmı",
+      "anchorImsak": "İmsak'tan Sonra",
+      "anchorGunes": "Güneş'ten Önce",
+      "offsetImsak": "İmsak'tan Kaç Dakika Sonra",
+      "offsetGunes": "Güneş'ten Kaç Dakika Önce",
       "nextTime": "Bugünkü vakitlere göre çalma saati: {{time}}",
-      "defaultSound": "Alarm sesi",
-      "pickSoundTitle": "Alarm sesi",
+      "defaultSound": "Alarm Sesi",
+      "pickSoundTitle": "Alarm Sesi",
       "vibrate": "Titreşim",
-      "snooze": "Erteleme süresi",
-      "soundTitle": "Alarm sesi"
+      "snooze": "Erteleme Süresi",
+      "soundTitle": "Alarm Sesi"
     },
-    "optionsTitle": "Bildirim seçenekleri",
-    "soundTitle": "Bildirim sesi",
+    "optionsTitle": "Bildirim Seçenekleri",
+    "soundTitle": "Bildirim Sesi",
     "kazaPending": "Takipteki kazalar: {{list}}.",
     "summary": {
       "atTime": "Vaktinde",
@@ -3412,7 +3412,7 @@
     "update": "İndir"
   },
   "appIcon": {
-    "sectionTitle": "Uygulama simgesi",
+    "sectionTitle": "Uygulama Simgesi",
     "icons": {
       "default": "360",
       "green": "Yeşil",
@@ -3428,13 +3428,13 @@
   },
   "androidAuto": {
     "offline": "İnternet bağlantısı yok",
-    "recents": "Son dinlenenler",
+    "recents": "Son Dinlenenler",
     "saved": "Kaydedilenler",
-    "playAll": "Baştan çal",
-    "prevSurah": "Önceki sure",
-    "nextSurah": "Sonraki sure",
-    "repeatVerse": "Ayeti tekrarla",
-    "resume": "Devam et",
+    "playAll": "Baştan Çal",
+    "prevSurah": "Önceki Sure",
+    "nextSurah": "Sonraki Sure",
+    "repeatVerse": "Ayeti Tekrarla",
+    "resume": "Devam Et",
     "surahs": "Sureler",
     "juz": "Cüzler",
     "juzN": "{{n}}. Cüz",
@@ -3445,10 +3445,10 @@
     "verseN": "{{n}}. ayet",
     "verseCount": "{{n}} ayet",
     "modes": {
-      "nextSurah": "Sonraki sureye geç",
-      "loopSurah": "Sureyi tekrarla",
-      "loopVerse": "Ayeti tekrarla",
-      "stopAtEnd": "Sure bitince dur"
+      "nextSurah": "Sonraki Sureye Geç",
+      "loopSurah": "Sureyi Tekrarla",
+      "loopVerse": "Ayeti Tekrarla",
+      "stopAtEnd": "Sure Bitince Dur"
     }
   },
   "widgets": {
@@ -3456,28 +3456,28 @@
     "leaf": {
       "title": "Takvim Yaprağı",
       "changeTitle": "Yaprak Değişimi",
-      "atMidnight": "Gece yarısı kendiliğinden",
-      "byHand": "Ben yırtayım"
+      "atMidnight": "Gece Yarısı Kendiliğinden",
+      "byHand": "Ben Yırtayım"
     },
     "cardTitle": "Günlük Kart",
-    "verseTitle": "Ayet widget'ı",
+    "verseTitle": "Ayet Widget'ı",
     "modes": {
       "prayer": {
-        "title": "Her vakitte yeni ayet"
+        "title": "Her Vakitte Yeni Ayet"
       },
       "tap": {
-        "title": "Dokununca yeni ayet"
+        "title": "Dokununca Yeni Ayet"
       },
       "fixed": {
-        "title": "Sabit ayet"
+        "title": "Sabit Ayet"
       }
     },
     "verseRef": "{{surah}}, {{verse}}",
     "tapHint": "Yeni ayet için dokunun",
-    "mealOnlyTitle": "Sadece meal",
+    "mealOnlyTitle": "Sadece Meal",
     "mealOnlyDescription": "Ayet widget'larında Arapça metin olmadan yalnızca meali gösterir",
     "changeVerse": "Değiştir",
-    "pickerTitle": "Widget ayeti",
+    "pickerTitle": "Widget Ayeti",
     "pickerConfirm": "Seç"
   },
   "duas": {
@@ -3775,25 +3775,25 @@
     "approx": "y. {{year}}",
     "hijriYear": "H. {{year}}",
     "source": "TDV İslâm Ansiklopedisi",
-    "today": "Bugün siyerde",
-    "onThisDay": "Siyerde bu gün",
+    "today": "Bugün Siyerde",
+    "onThisDay": "Siyerde Bu Gün",
     "daily": "Siyerden Bir Kesit",
     "periods": {
       "origins": "Öncesi: Mekke ve Kureyş",
-      "beforeProphethood": "Peygamberlikten önce",
-      "mecca": "Mekke dönemi",
+      "beforeProphethood": "Peygamberlikten Önce",
+      "mecca": "Mekke Dönemi",
       "hijra": "Hicret",
-      "medina": "Medine dönemi",
+      "medina": "Medine Dönemi",
       "caliphs": "Sonrası: Dört Halife"
     },
     "ancient": "Kadim",
     "previous": "Önceki",
     "next": "Sonraki",
-    "play": "Yolculuğu oynat",
+    "play": "Yolculuğu Oynat",
     "pause": "Duraklat",
     "speed": "Hız {{speed}}×",
     "speedValue": "{{speed}}×",
-    "endJourney": "Yolculuğu bitir",
+    "endJourney": "Yolculuğu Bitir",
     "verseRef": "{{surah}} {{verse}}",
     "openVerse": "Ayeti aç: {{verse}}",
     "view": {
@@ -3803,64 +3803,64 @@
     },
     "hide": "Gizle",
     "hideMessage": "Ana menüden kaldırılır. Sağ üstten ya da Ayarlar’dan geri açılır.",
-    "hideFromMenu": "Ana menüden gizle"
+    "hideFromMenu": "Ana Menüden Gizle"
   },
   "sadirvan": {
     "title": "Şadırvan Bul",
     "list": "Liste",
     "map": "Harita",
-    "add": "Şadırvan ekle",
+    "add": "Şadırvan Ekle",
     "empty": "Henüz kayıtlı şadırvan yok",
     "locationDenied": "Konum izni verilmedi",
     "loadError": "Şadırvanlar yüklenemedi",
-    "retry": "Tekrar dene",
-    "openSettings": "Ayarları aç",
+    "retry": "Tekrar Dene",
+    "openSettings": "Ayarları Aç",
     "noRatings": "Henüz puan yok",
     "ratingValue": "Puan {{value}}",
     "ratingCount": "{{count}} değerlendirme",
     "criteria": {
       "cleanliness": "Temizlik",
-      "comfort": "Abdest rahatlığı",
-      "womenCleanliness": "Kadınlar bölümünün temizliği",
-      "womenComfort": "Kadınlar bölümünde abdest rahatlığı"
+      "comfort": "Abdest Rahatlığı",
+      "womenCleanliness": "Kadınlar Bölümünün Temizliği",
+      "womenComfort": "Kadınlar Bölümünde Abdest Rahatlığı"
     },
     "features": {
-      "hotWater": "Sıcak su",
-      "women": "Kadınlar bölümü",
-      "indoor": "Kapalı alan",
+      "hotWater": "Sıcak Su",
+      "women": "Kadınlar Bölümü",
+      "indoor": "Kapalı Alan",
       "towel": "Peçete/havlu"
     },
     "yes": "Var",
     "no": "Yok",
     "unknown": "Bilmiyorum",
-    "rate": "Puan ver",
-    "updateRating": "Puanını güncelle",
+    "rate": "Puan Ver",
+    "updateRating": "Puanını Güncelle",
     "save": "Kaydet",
     "rateError": "Puan kaydedilemedi",
-    "directions": "Yol tarifi",
+    "directions": "Yol Tarifi",
     "delete": "Sil",
     "deleteConfirm": "Bu şadırvan herkes için silinecek.",
     "deleteError": "Şadırvan silinemedi",
-    "rename": "İsmi düzenle",
+    "rename": "İsmi Düzenle",
     "renameError": "İsim kaydedilemedi",
     "notFound": "Şadırvan bulunamadı",
     "cancel": "Vazgeç",
-    "signIn": "Giriş yap",
+    "signIn": "Giriş Yap",
     "signInRequired": "Şadırvan eklemek ve puan vermek için giriş yapmalısın.",
     "name": "İsim",
     "namePlaceholder": "Şadırvanın adı",
     "defaultName": "{{mosque}} Şadırvanı",
-    "nearbyMosques": "Yakındaki camiler",
-    "noMosque": "Camiye bağlama",
+    "nearbyMosques": "Yakındaki Camiler",
+    "noMosque": "Camiye Bağlama",
     "existingNearby": "Burada kayıtlı şadırvan var",
-    "myLocation": "Konumuma git",
+    "myLocation": "Konumuma Git",
     "locating": "Konum aranıyor",
     "addError": "Şadırvan eklenemedi",
     "limitError": "Bugünlük ekleme sınırına ulaştın",
     "tooSoonError": "Biraz bekleyip tekrar dene",
-    "menuTitle": "Bu şadırvan",
+    "menuTitle": "Bu Şadırvan",
     "menuMessage": "Uygunsuz içeriği bize bildirebilir veya ekleyen kişinin şadırvanlarını artık görmemek için engelleyebilirsin.",
-    "blockCreator": "Ekleyen kişiyi engelle",
+    "blockCreator": "Ekleyen Kişiyi Engelle",
     "near": "Yakında",
     "far": "Daha Uzakta",
     "search": "Şadırvan veya cami ara",
@@ -3936,11 +3936,11 @@
     "deleteError": "Yorum silinemedi"
   },
   "moderation": {
-    "rulesTitle": "Topluluk kuralları",
+    "rulesTitle": "Topluluk Kuralları",
     "rulesMessage": "Herkese açık hatimleri, eklenen şadırvanları ve cami yorumlarını tüm kullanıcılar görür. Hakaret, nefret söylemi, müstehcen, yanıltıcı veya rahatsız edici içeriğe izin verilmez. Kişileri hedef alan yorumlar da yasaktır. Kurallara uymayan içerikler kaldırılır ve sahiplerinin hesapları kapatılabilir.",
-    "rulesAccept": "Kabul ediyorum",
+    "rulesAccept": "Kabul Ediyorum",
     "report": "Bildir",
-    "menuTitle": "Bu hatim",
+    "menuTitle": "Bu Hatim",
     "menuMessage": "Uygunsuz içeriği bize bildirebilir veya oluşturanın hatimlerini artık görmemek için engelleyebilirsin.",
     "block": "{{name}} adlı kişiyi engelle",
     "reportedTitle": "Teşekkürler",
@@ -3948,10 +3948,10 @@
     "reportError": "Bildirim gönderilemedi. Lütfen tekrar dene."
   },
   "roadmap": {
-    "heroTitle": "Kuran360'ın yolu",
+    "heroTitle": "Kuran360'ın Yolu",
     "heroText": "{{since}}'te bir okuma uygulaması olarak yola çıktı. {{count}} büyük adımdan sonra bugün Android'de, iPhone'da, bilgisayarda ve web'de.",
-    "plansTitle": "Sırada ne var",
-    "pastTitle": "Bugüne kadar",
+    "plansTitle": "Sırada Ne Var",
+    "pastTitle": "Bugüne Kadar",
     "phase": "{{number}}. faz",
     "ongoing": "sürüyor",
     "commitLabel": "{{commit}} commit'ini GitHub'da aç",
@@ -3964,19 +3964,19 @@
     "ahead": "sırada",
     "nowIn": "Şimdi {{number}}. fazda:",
     "jumpTo": "{{number}}. faza git: {{name}}",
-    "filterLabel": "Konuya göre süz",
+    "filterLabel": "Konuya Göre Süz",
     "filterAll": "Hepsi",
     "today": "Bugün, {{date}}",
     "showSteps": "{{count}} adımı göster",
-    "hideSteps": "Adımları gizle",
-    "feedbackTitle": "Sıradaki adımı sen söyle",
+    "hideSteps": "Adımları Gizle",
+    "feedbackTitle": "Sıradaki Adımı Sen Söyle",
     "feedbackText": "Eksik bulduğun bir şey ya da bir fikrin mi var? Yaz; yol haritası okuyanlarla şekilleniyor.",
-    "feedbackButton": "Bize yaz",
-    "issuesTitle": "Şu an konuşulanlar",
+    "feedbackButton": "Bize Yaz",
+    "issuesTitle": "Şu An Konuşulanlar",
     "issuesEmpty": "Bu konuda açık bir bildirim yok.",
     "issuesAll": "GitHub'daki tüm konular ({{count}} açık)",
     "issueLabel": "#{{number}} GitHub'da aç: {{title}}",
-    "githubButton": "GitHub'da konu aç",
+    "githubButton": "GitHub'da Konu Aç",
     "githubIssueIntro": "Ne oldu ya da ne öneriyorsun? Hata ise hangi ekranda, hangi adımlarla olduğunu yazarsan çok yardımcı olur.",
     "issueKind": {
       "bug": "Hata",
@@ -4010,9 +4010,9 @@
     },
     "prayersOwed": "vakit namaz",
     "fastsOwed": "gün oruç",
-    "addSpan": "Kılınmayan dönem ekle",
+    "addSpan": "Kılınmayan Dönem Ekle",
     "modeSpan": "Süreden",
-    "modeRange": "Tarih aralığından",
+    "modeRange": "Tarih Aralığından",
     "years": "Yıl",
     "months": "Ay",
     "days": "Gün",
@@ -4023,25 +4023,25 @@
     "add": "Ekle",
     "cancel": "Vazgeç",
     "save": "Kaydet",
-    "countLabel": "Kaza sayısı",
+    "countLabel": "Kaza Sayısı",
     "editA11y": "{{name}}: {{count}}, değiştirmek için dokunun",
     "makeUpA11y": "Bir {{name}} kazası kıldım",
     "addA11y": "Bir {{name}} kazası ekle",
     "footnote": "Sayıya dokunup elle yazabilirsiniz. Bildirimde \"Kılmadım\" dediğiniz namazlar buraya kendiliğinden eklenir."
   },
   "talks": {
-    "addOpen": "Video ya da playlist ekle",
+    "addOpen": "Video ya da Playlist Ekle",
     "emptyNote": "Videoların, kaldığın yer ve notların burada durur.",
-    "resumeLabel": "Kaldığın yer",
+    "resumeLabel": "Kaldığın Yer",
     "resumeEpisode": "{{n}}. bölüm",
     "resumeEpisodeAt": "{{n}}. bölüm, {{time}}",
     "resumeStart": "Baştan",
     "metaWithNotes": "{{status}}, {{count}} not",
     "noteAtA11y": "Yeni not {{time}} anına kaydedilir",
     "notEmbeddable": "Bu videoyu sahibi yalnızca YouTube'da izlenebilir yapmış.",
-    "openOnYouTube": "YouTube'da aç",
+    "openOnYouTube": "YouTube'da Aç",
     "title": "Video Defteri",
-    "linkLabel": "YouTube linki",
+    "linkLabel": "YouTube Linki",
     "linkPlaceholder": "YouTube video veya playlist linki",
     "add": "Ekle",
     "errorLink": "Bu bir YouTube video ya da playlist linki değil.",
@@ -4057,22 +4057,22 @@
     "notePlaceholder": "Not al…",
     "addNote": "Kaydet",
     "seekA11y": "{{time}} anına git",
-    "deleteNote": "Notu sil",
+    "deleteNote": "Notu Sil",
     "episodes": "Bölümler",
     "progressPercent": "%{{percent}}",
     "progressDone": "{{count}} bölümden {{done}} tanesi izlendi",
     "leftHours": "{{hours}} sa {{minutes}} dk kaldı",
     "leftMinutes": "{{minutes}} dk kaldı",
     "progressA11y": "Toplam ilerleme %{{percent}}, {{count}} bölümden {{done}} tanesi izlendi",
-    "refresh": "Listeyi yenile",
+    "refresh": "Listeyi Yenile",
     "partial": "YouTube şimdilik bu listenin yalnızca son 15 videosunu veriyor.",
     "leftAt": "Kaldığın yer: {{time}}",
     "missing": "Bu video ya da playlist artık listende yok.",
     "list": "Listen",
     "edit": "Düzenle",
     "editDone": "Bitti",
-    "removeSeries": "Listeden kaldır",
-    "removeVideo": "Videoyu listeden kaldır",
+    "removeSeries": "Listeden Kaldır",
+    "removeVideo": "Videoyu Listeden Kaldır",
     "removeMessageVideo": "Bu video listeden kaldırılsın mı? Aldığın notlar, izlendi işareti ve kaldığın yer de silinir.",
     "singleWatched": "Tek video, izlendi",
     "removeMessage": "Bu playlist listeden kaldırılsın mı? Videolarına aldığın notlar, izlendi işaretleri ve kaldığın yerler de silinir.",
@@ -4080,29 +4080,29 @@
     "cancel": "Vazgeç"
   },
   "shortcuts": {
-    "add": "Kısayol ekle",
+    "add": "Kısayol Ekle",
     "title": "Kısayollarım",
     "resume": "Kaldığım Yer",
     "lastRead": "Son Okunanlar",
-    "autoTitle": "Sık kullandıkların",
+    "autoTitle": "Sık Kullandıkların",
     "edit": "Düzenle",
-    "pin": "Kısayollara ekle",
-    "unpin": "Kısayollardan çıkar",
+    "pin": "Kısayollara Ekle",
+    "unpin": "Kısayollardan Çıkar",
     "pinMessage": "Ana menünün en üstünde, tek dokunuşla açılır.",
     "unpinMessage": "Ana menüdeki kısayollardan kaldırılır.",
     "cancel": "Vazgeç",
     "full": "En fazla {{count}} kısayol eklenebilir. Önce birini çıkar.",
-    "editTitle": "Kısayolları düzenle",
+    "editTitle": "Kısayolları Düzenle",
     "close": "Kapat",
     "pinnedTitle": "Kısayollarım ({{count}}/{{max}})",
     "pinnedEmpty": "Henüz sabitlenen yok; ana menü şimdilik en çok açtıklarını gösteriyor. Aşağıdan ekle.",
     "addTitle": "Ekle",
     "moveUp": "{{title}} yukarı",
     "moveDown": "{{title}} aşağı",
-    "hide": "Ana menüden gizle"
+    "hide": "Ana Menüden Gizle"
   },
   "threeMonths": {
-    "title": "Üç aylar",
+    "title": "Üç Aylar",
     "screenTitle": "Üç Aylar",
     "nightPage": "Gecenin Sayfası",
     "startsIn": "Üç aylar {{count}} gün sonra başlıyor",
@@ -4119,7 +4119,7 @@
     "mukabeleRead": "Oku",
     "mukabeleListen": "Dinle",
     "tomorrowNightShort": "Yarın gece",
-    "sendCard": "Kart gönder",
+    "sendCard": "Kart Gönder",
     "daysAway": "{{count}} gün",
     "toIftar": "İftara",
     "toSahur": "Sahura",
@@ -4148,17 +4148,17 @@
     "share": "Paylaş",
     "fastCardTitle_one": "{{count}} gün oruç tuttum",
     "fastCardTitle_other": "{{count}} gün oruç tuttum",
-    "verses": "Bu gecenin ayetleri",
+    "verses": "Bu Gecenin Ayetleri",
     "verseRef": "{{surah}} Suresi, {{verse}}. ayet",
-    "qadrDuaTitle": "Kadir Gecesi duası",
+    "qadrDuaTitle": "Kadir Gecesi Duası",
     "qadrDuaReading": "Allâhümme inneke afüvvün tühibbü'l-afve fa'fü annî",
     "qadrDuaMeaning": "Allah'ım, sen affedicisin, affetmeyi seversin; beni affet.",
-    "threeMonthsDuaTitle": "Üç aylar duası",
+    "threeMonthsDuaTitle": "Üç Aylar Duası",
     "threeMonthsDuaReading": "Allâhümme bârik lenâ fî Receb ve Şa'bân ve belliğnâ Ramazân",
     "threeMonthsDuaMeaning": "Allah'ım, Receb ve Şaban ayını bizim için bereketli kıl ve bizi Ramazan'a ulaştır.",
     "dhikr": "Zikirmatik",
-    "cardTitle": "Tebrik kartı",
-    "cardShare": "Kartı paylaş",
+    "cardTitle": "Tebrik Kartı",
+    "cardShare": "Kartı Paylaş",
     "about": {
       "regaib": "Recep ayının ilk cuma gecesi; üç ayların ilk kandili. Gelecek aylara dua, tövbe ve ibadetle hazırlanmanın başlangıcı sayılır.",
       "miraj": "Peygamberimizin bir gece Mescid-i Haram'dan Mescid-i Aksa'ya götürüldüğü (İsra) ve oradan göklere yükseltildiği (Miraç) gece. Beş vakit namaz bu yolculukta farz kılındı.",
@@ -4192,33 +4192,33 @@
         "Allah'ım, sen affedicisin, affetmeyi seversin; bizi affet."
       ]
     },
-    "cardOwn": "Kendi mesajım",
+    "cardOwn": "Kendi Mesajım",
     "cardOwnPlaceholder": "Mesajını yaz",
     "cardSquare": "Kare",
     "cardStory": "Hikâye",
     "planHatim": {
-      "qadr": "Kadir Gecesi hatmi",
-      "ramadanEnd": "Ramazan hatmi"
+      "qadr": "Kadir Gecesi Hatmi",
+      "ramadanEnd": "Ramazan Hatmi"
     }
   },
   "zakat": {
     "title": "Fitre ve Zekât",
     "fitre": "Fitre",
     "zakat": "Zekât",
-    "people": "Kaç kişi",
+    "people": "Kaç Kişi",
     "fewer": "Bir kişi azalt",
     "more": "Bir kişi ekle",
-    "fitreTotal": "Toplam fitre",
+    "fitreTotal": "Toplam Fitre",
     "fields": {
-      "cash": "Nakit ve banka",
+      "cash": "Nakit ve Banka",
       "goldGrams": "Altın",
-      "goldPrice": "Gram altın fiyatı",
-      "other": "Döviz, alacak ve ticaret malı",
+      "goldPrice": "Gram Altın Fiyatı",
+      "other": "Döviz, Alacak ve Ticaret Malı",
       "debts": "Borçlar"
     },
-    "zakatDue": "Verilecek zekât",
+    "zakatDue": "Verilecek Zekât",
     "belowNisab": "Nisab altında ({{nisab}})",
-    "fitrePerPerson": "Kişi başı fitre",
+    "fitrePerPerson": "Kişi Başı Fitre",
     "fitreNotYet": "Açıklanmadı",
     "goldPriceLoading": "Alınıyor…",
     "rate": "Oran",
@@ -4228,9 +4228,9 @@
   },
   "personalHatim": {
     "forecast": "Bu hızla {{date}} hatim",
-    "deleteTitle": "Hatmi sil",
+    "deleteTitle": "Hatmi Sil",
     "delete": "Sil",
-    "pagesRead": "Okunan sayfa",
+    "pagesRead": "Okunan Sayfa",
     "ofPages": "/ {{total}} sayfa"
   },
   "fastQuestion": {
@@ -4238,9 +4238,9 @@
     "yesterday": "Dün oruç tuttun mu?"
   },
   "viewAs": {
-    "start": "Bu kullanıcı olarak gör",
+    "start": "Bu Kullanıcı Olarak Gör",
     "banner": "{{name}} olarak görüyorsun",
-    "exit": "Kullanıcı görünümünden çık"
+    "exit": "Kullanıcı Görünümünden Çık"
   },
   "adminUsers": {
     "searchPlaceholder": "İsim, e-posta ya da UID",

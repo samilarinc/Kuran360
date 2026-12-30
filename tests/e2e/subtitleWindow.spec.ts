@@ -16,7 +16,7 @@ test('subtitle window: the whole verse shows at any size', async ({ page }, test
     await page.getByLabel('Oynat', { exact: true }).filter({ visible: true }).first().click();
 
     const popup = page.waitForEvent('popup', { timeout: 20_000 });
-    await page.getByLabel('Meal altyazı penceresi').click({ timeout: 20_000 });
+    await page.getByLabel('Meal Altyazı Penceresi').click({ timeout: 20_000 });
     const pip = await popup;
     const text = pip.locator('.text');
     await expect(text).not.toBeEmpty();
