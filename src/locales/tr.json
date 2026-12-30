@@ -3413,10 +3413,8 @@
   },
   "appIcon": {
     "sectionTitle": "Uygulama simgesi",
-    "noteAndroid": "Yeni simge, uygulamadan çıkınca ana ekranda görünür. Ana ekrana eklediğiniz kısayollar kaldırılabilir.",
-    "noteIos": "iPhone, simge değişince kısa bir uyarı gösterir.",
     "icons": {
-      "default": "Üç Yüz Altmış",
+      "default": "360",
       "green": "Yeşil",
       "night": "Gece",
       "paper": "Kağıt",

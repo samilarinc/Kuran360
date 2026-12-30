@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Image, Platform, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { getAppIconName, setAlternateAppIcon } from 'expo-alternate-app-icons';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -26,40 +26,34 @@ export const AppIconSettingsSection: React.FC = () => {
     };
 
     return (
-        <View style={styles.container}>
-            <View style={styles.grid}>
-                {APP_ICONS.map(icon => {
-                    const selected = icon.name === current;
-                    return (
-                        <TouchableOpacity
-                            key={icon.key}
-                            style={styles.tile}
-                            onPress={() => select(icon.name)}
-                            accessibilityRole="radio"
-                            accessibilityState={{ checked: selected }}
-                            accessibilityLabel={t(`appIcon.icons.${icon.key}`)}
-                        >
-                            <View style={[styles.frame, selected && styles.frameSelected]}>
-                                <Image source={icon.thumb} style={styles.thumb} />
-                            </View>
-                            <Text style={[common.smallText, styles.name, selected && common.textAccent]} numberOfLines={1}>
-                                {t(`appIcon.icons.${icon.key}`)}
-                            </Text>
-                        </TouchableOpacity>
-                    );
-                })}
-            </View>
-            <Text style={common.smallText}>{t(Platform.OS === 'android' ? 'appIcon.noteAndroid' : 'appIcon.noteIos')}</Text>
+        <View style={styles.grid}>
+            {APP_ICONS.map(icon => {
+                const selected = icon.name === current;
+                return (
+                    <TouchableOpacity
+                        key={icon.key}
+                        style={styles.tile}
+                        onPress={() => select(icon.name)}
+                        accessibilityRole="radio"
+                        accessibilityState={{ checked: selected }}
+                        accessibilityLabel={t(`appIcon.icons.${icon.key}`)}
+                    >
+                        <View style={[styles.frame, selected && styles.frameSelected]}>
+                            <Image source={icon.thumb} style={styles.thumb} />
+                        </View>
+                        <Text style={[common.smallText, styles.name, selected && common.textAccent]} numberOfLines={1}>
+                            {t(`appIcon.icons.${icon.key}`)}
+                        </Text>
+                    </TouchableOpacity>
+                );
+            })}
         </View>
     );
 };
 
 const createStyles = (theme: Theme) => StyleSheet.create({
-    container: {
-        padding: SPACING.md,
-        gap: SPACING.md,
-    },
     grid: {
+        padding: SPACING.md,
         flexDirection: 'row',
         flexWrap: 'wrap',
         justifyContent: 'space-between',
