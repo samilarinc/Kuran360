@@ -2,6 +2,12 @@ export { };
 
 let mockOS = 'web';
 jest.mock('react-native', () => ({ Platform: { get OS() { return mockOS; } } }));
+const mockListen = jest.fn(async () => 'phone session');
+jest.mock('@/services/nativeSoundModel', () => ({ startNativeListening: (...args: []) => mockListen(...args) }));
+jest.mock('@/services/verseModels', () => ({
+    SURAH_SOUNDS_PATH: 'all',
+    readSounds: async (path: string) => (path === 'all' ? ['Fatiha', 'Bakara'] : `file ${path}`),
+}));
 
 const g = globalThis as any;
 const realFetch = global.fetch;
@@ -15,6 +21,7 @@ let tap: any;
 let track: { stop: jest.Mock };
 let getUserMedia: jest.Mock;
 
+const SMALL = { id: 'quranlab' as const, files: ['model', 'tokens'], sizeMb: 73, hearsSounds: true };
 const load = () => require('@/services/liveRecitationEngine') as typeof import('@/services/liveRecitationEngine');
 const worker = () => workers[workers.length - 1];
 const send = (data: object) => worker().onmessage({ data });
@@ -81,7 +88,12 @@ describe('is the model there', () => {
         mockOS = 'android';
         jest.resetModules();
         expect(await load().isLiveModelDownloaded()).toBe(false);
-        expect(load().isLiveRecitationSupported).toBe(false);
+        const { isLiveRecitationSupported } = load();
+        expect(isLiveRecitationSupported(null)).toBe(false);
+        expect(isLiveRecitationSupported(SMALL)).toBe(true);
+        mockOS = 'web';
+        jest.resetModules();
+        expect(load().isLiveRecitationSupported(null)).toBe(true);
     });
 });
 
@@ -150,7 +162,7 @@ describe('listening', () => {
 
     it('listens with the picked model when it hears sounds', async () => {
         const { startLiveSession } = load();
-        await startLiveSession(callbacks(), { id: 'quranlab', files: ['model', 'tokens'], sizeMb: 73, hearsSounds: true });
+        await startLiveSession(callbacks(), SMALL);
         expect(g.Worker.mock.lastCall[0]).toContain('/workers/sound-model-worker.js');
         expect(sent()[0]).toMatchObject({ type: 'start', files: ['model', 'tokens'] });
         const first = worker();
@@ -202,14 +214,17 @@ describe('listening', () => {
     });
 });
 
-describe('how the surah sounds', () => {
-    it('reads the file of the surah, and fails on a server error', async () => {
-        const fetchMock = jest.fn(async () => new Response(JSON.stringify({ intro: [], verses: [] })));
-        global.fetch = fetchMock;
-        const { loadSurahSounds } = load();
-        expect(await loadSurahSounds(93)).toEqual({ intro: [], verses: [] });
-        expect(fetchMock).toHaveBeenCalledWith('/phonemes/93.json');
-        fetchMock.mockResolvedValueOnce(new Response('', { status: 404 }));
-        await expect(loadSurahSounds(93)).rejects.toThrow('HTTP 404');
-    });
+it('listens with the native module on the phone', async () => {
+    mockOS = 'android';
+    const listener = callbacks();
+    expect(await load().startLiveSession(listener, SMALL)).toBe('phone session');
+    expect(mockListen).toHaveBeenCalledWith(SMALL, listener);
+    expect(getUserMedia).not.toHaveBeenCalled();
+});
+
+it('reads how the surah sounds from its own file, or from the one the phone keeps', async () => {
+    expect(await load().loadSurahSounds(93)).toBe('file /phonemes/93.json');
+    mockOS = 'android';
+    jest.resetModules();
+    expect(await load().loadSurahSounds(2)).toBe('Bakara');
 });

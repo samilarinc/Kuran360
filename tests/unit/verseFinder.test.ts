@@ -23,7 +23,6 @@ const mockLoadSurah = jest.fn(async (number: number) => ({
 
 jest.mock('react-native', () => ({
     Platform: { get OS() { return mockOS; } },
-    PermissionsAndroid: { PERMISSIONS: { RECORD_AUDIO: 'mic' }, RESULTS: { GRANTED: 'granted' }, request: async () => mockGranted },
 }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: async () => mockPicked }));
 jest.mock('@/data/quranData', () => ({
@@ -32,6 +31,12 @@ jest.mock('@/data/quranData', () => ({
     onQuranDataChanged: (listener: () => void) => { mockDataListener = listener; },
 }));
 jest.mock('@/services/verseModels', () => ({ getModelDir: (model: { id: string }) => `dir/${model.id}` }));
+const mockLoadSound = jest.fn(async (_model: object) => { });
+jest.mock('@/services/nativeSoundModel', () => ({
+    loadNativeSoundModel: (picked: object) => mockLoadSound(picked),
+    hearSounds: async () => ({ sounds: [{ id: 3, scores: [] }, { id: 31, scores: [] }], ms: 4 }),
+    requestMicrophone: async () => { if (mockGranted !== 'granted') throw new Error('Microphone permission denied'); },
+}));
 jest.mock('../../modules/quran-speech', () => ({
     QuranSpeech: mockSpeech,
     takeSamples: (samples: { length: number }) => new Float32Array(samples.length),
@@ -88,6 +93,18 @@ describe('the speech model on the phone', () => {
         expect(speechModel).toMatchObject({ ready: true, modelId: 'fastconformer' });
         await speechModel.load(model('other'));
         expect(mockSpeech.loadModel).toHaveBeenLastCalledWith('dir/other');
+    });
+
+    it('runs a model that hears sounds on its own, and passes the sounds on', async () => {
+        const { speechModel } = load();
+        const small = { ...model('quranlab'), hearsSounds: true };
+        await speechModel.load(small);
+        expect(mockLoadSound).toHaveBeenCalledWith(small);
+        expect(mockSpeech.loadModel).not.toHaveBeenCalled();
+        const { text, sounds } = await speechModel.transcribe(new Float32Array(3));
+        expect(Array.from(text)).toHaveLength(2);
+        expect(sounds?.map(({ id }) => id)).toEqual([3, 31]);
+        expect(mockSpeech.transcribe).not.toHaveBeenCalled();
     });
 
     it('can be loaded again after a failure', async () => {

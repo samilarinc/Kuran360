@@ -7,6 +7,12 @@ export interface NativeSamples {
     truncated: boolean;
 }
 
+interface QuranSpeechEvents {
+    /** Token scores of the live session `id`, held as samples. */
+    onHeard: NativeSamples & { id: number };
+    onListeningError: { id: number; message: string };
+}
+
 interface QuranSpeechModule {
     startRecording(): Promise<void>;
     stopRecording(): Promise<NativeSamples>;
@@ -19,6 +25,13 @@ interface QuranSpeechModule {
     loadModel(dir: string): Promise<void>;
     unloadModel(): Promise<void>;
     transcribe(handle: number): Promise<{ text: string; ms: number }>;
+    /** The small model that hears sounds; missing on iOS and in the Android builds before it. */
+    loadSoundModel?(path: string): Promise<void>;
+    hearSounds?(handle: number): Promise<NativeSamples & { ms: number }>;
+    startListening?(id: number): Promise<void>;
+    stopListening?(): Promise<NativeSamples>;
+    cancelListening?(): void;
+    addListener<T extends keyof QuranSpeechEvents>(name: T, listener: (event: QuranSpeechEvents[T]) => void): { remove(): void };
     loadEmbedder(dir: string): Promise<void>;
     unloadEmbedder(): Promise<void>;
     embed(text: string): Promise<number[]>;

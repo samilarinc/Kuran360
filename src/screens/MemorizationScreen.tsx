@@ -61,8 +61,8 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
     const [autoAdvance, setAutoAdvance] = useState(false);
     // The user's switch: move on by itself after a flawless read
     const [autoAdvanceEnabled, setAutoAdvanceEnabled] = useState(true);
-    // Follow the recitation word by word across verses instead of checking one recording per verse (web only)
-    const [liveMode, setLiveMode] = useState(false);
+    // Follow the recitation word by word across verses instead of checking one recording per verse
+    const [liveWanted, setLiveWanted] = useState(false);
     // The current verse's words while it is being followed
     const [liveWords, setLiveWords] = useState<WordResult[] | null>(null);
     const [liveHeardNothing, setLiveHeardNothing] = useState(false);
@@ -89,15 +89,15 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                 setFinished(!!saved.finished);
             }
             if (typeof saved?.autoAdvance === 'boolean') setAutoAdvanceEnabled(saved.autoAdvance);
-            setLiveMode(isLiveRecitationSupported && !!saved?.liveMode);
+            setLiveWanted(!!saved?.liveMode);
             setRestored(true);
         });
     }, []);
 
     useEffect(() => {
         if (!restored) return;
-        void saveMemorizationSession({ selection, verseNumber, queue, attempts, finished, autoAdvance: autoAdvanceEnabled, liveMode });
-    }, [restored, selection, verseNumber, queue, attempts, finished, autoAdvanceEnabled, liveMode]);
+        void saveMemorizationSession({ selection, verseNumber, queue, attempts, finished, autoAdvance: autoAdvanceEnabled, liveMode: liveWanted });
+    }, [restored, selection, verseNumber, queue, attempts, finished, autoAdvanceEnabled, liveWanted]);
 
     const handleTranscript = useCallback(async ({ text, sounds }: Transcript) => {
         const { selection: { surahNumber }, words: verseWords, verseNumber: verse, sequential: inSession, hintCount: hints, autoAdvanceEnabled: auto, surahVerseCount: lastVerse } = current.current;
@@ -117,6 +117,9 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
 
     const recognizer = useSpeechRecognizer(handleTranscript);
     const { support, activeModel, modelState, phase, elapsed, error, lastAudio, playing, canRecord, busy, modelProgress, modelDownloadError } = recognizer;
+    const soundModel = activeModel?.hearsSounds ? activeModel : null;
+    const liveSupported = isLiveRecitationSupported(soundModel);
+    const liveMode = liveWanted && liveSupported;
 
     /** Stores the checks of the given verses of a live recitation. */
     const saveLiveResults = (recitation: LiveRecitation, verses: number[]) => {
@@ -158,7 +161,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                 setAutoAdvance(true);
             }
         },
-    }, activeModel?.hearsSounds ? activeModel : null);
+    }, soundModel);
     const liveListening = live.phase === 'listening';
     const recording = phase === 'recording' || liveListening;
     const recognizing = phase === 'recognizing' || live.phase === 'finishing' || live.phase === 'downloading';
@@ -283,7 +286,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
 
     const toggleLiveMode = (enabled: boolean) => {
         if (screenBusy) return;
-        setLiveMode(enabled);
+        setLiveWanted(enabled);
         setLiveHeardNothing(false);
         recognizer.reset();
     };
@@ -410,7 +413,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                         </View>
                         <ModernSwitch value={autoAdvanceEnabled} onValueChange={toggleAutoAdvance} theme={theme} />
                     </View>
-                    {isLiveRecitationSupported && (
+                    {liveSupported && (
                         <View ref={guideTarget('memorization-live')} collapsable={false} style={styles.autoRow}>
                             <AudioLines size={20} color={theme.accent} />
                             <Text style={[common.text, common.flex1]}>{t('memorization.liveSwitch')}</Text>

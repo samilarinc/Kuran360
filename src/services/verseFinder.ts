@@ -1,10 +1,12 @@
-import { PermissionsAndroid, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { loadSurah, onQuranDataChanged, quranData } from '@/data/quranData';
 import { buildVerseIndex, findVerses, MatcherVerse, SOUNDS, toSkeleton, VerseIndex, verseLength, VerseMatch } from '@/utils/verseMatcher';
 import type { HeardSound } from '@/utils/phonemeAligner';
 import { SOUND_WORKER } from '@/services/liveRecitationEngine';
-import { getModelDir, VerseModel, VerseModelId } from '@/services/verseModels';
+import { hearSounds, loadNativeSoundModel, requestMicrophone } from '@/services/nativeSoundModel';
+import { getModelDir, readSounds, VERSE_SOUNDS_PATH, VerseModel, VerseModelId } from '@/services/verseModels';
+import { soundsToText } from '@/utils/soundDecoder';
 import { QuranSpeech, takeSamples } from '../../modules/quran-speech';
 
 /**
@@ -172,6 +174,7 @@ class WorkerSpeechModel extends BaseSpeechModel implements SpeechModel {
 /** Keeps the model loaded in the native module (Android) across screen visits. */
 class NativeSpeechModel extends BaseSpeechModel implements SpeechModel {
     private loadPromise: Promise<void> | null = null;
+    private hearsSounds = false;
     modelId: VerseModelId | null = null;
     ready = false;
 
@@ -187,7 +190,9 @@ class NativeSpeechModel extends BaseSpeechModel implements SpeechModel {
         if (this.loadPromise !== null) return this.loadPromise;
         if (!QuranSpeech) return Promise.reject(new Error('Speech module missing'));
         this.modelId = model.id;
-        this.loadPromise = QuranSpeech.loadModel(getModelDir(model)).then(
+        this.hearsSounds = !!model.hearsSounds;
+        const loading = this.hearsSounds ? loadNativeSoundModel(model) : QuranSpeech.loadModel(getModelDir(model));
+        this.loadPromise = loading.then(
             () => {
                 this.ready = true;
             },
@@ -202,6 +207,10 @@ class NativeSpeechModel extends BaseSpeechModel implements SpeechModel {
     protected async run(audio: Float32Array): Promise<Transcript> {
         if (this.loadPromise === null || !QuranSpeech) throw new Error('Model not loaded');
         await this.loadPromise;
+        if (this.hearsSounds) {
+            const { sounds, ms } = await hearSounds(audio);
+            return { text: soundsToText(sounds), sounds, ms };
+        }
         return QuranSpeech.transcribe(QuranSpeech.putSamples(audio));
     }
 }
@@ -294,11 +303,7 @@ const createLevelMeter = (stream: any) => {
 };
 
 const startRecordingNative = async (): Promise<Recording> => {
-    // On iOS the native module asks for the microphone itself
-    if (Platform.OS === 'android') {
-        const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
-        if (granted !== PermissionsAndroid.RESULTS.GRANTED) throw new Error('Microphone permission denied');
-    }
+    await requestMicrophone();
     await QuranSpeech!.startRecording();
     return {
         stop: async () => takeSamples(await QuranSpeech!.stopRecording()),
@@ -395,9 +400,7 @@ let soundIndexPromise: Promise<VerseIndex> | null = null;
 /** The same over how every verse sounds (scripts/build_verse_sounds.py), for a model that hears sounds. */
 const getSoundIndex = (): Promise<VerseIndex> => {
     soundIndexPromise ??= (async () => {
-        const response = await fetch('/phonemes/verses.json');
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const surahs: string[][] = await response.json();
+        const surahs = await readSounds<string[][]>(VERSE_SOUNDS_PATH);
         return buildVerseIndex(
             surahs.flatMap((verses, s) => verses.map((arabicText, v) => ({ surahNumber: s + 1, verseNumber: v + 1, arabicText }))),
             SOUNDS,

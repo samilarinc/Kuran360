@@ -1,16 +1,20 @@
 import { Platform } from 'react-native';
-import type { VerseModel } from '@/services/verseModels';
+import { startNativeListening } from '@/services/nativeSoundModel';
+import { readSounds, SURAH_SOUNDS_PATH, VerseModel } from '@/services/verseModels';
 import type { SurahSounds } from '@/utils/liveRecitation';
 import type { HeardSound } from '@/utils/phonemeAligner';
 
 /**
- * Live recitation following (web only): streams the microphone to the Quran Muaalem model in
- * public/workers/muaalem-worker.js, or to the verse finder's model when the picked one hears sounds. Both write down
- * the sounds they hear. The engine stays loaded across screen visits.
+ * Live recitation following: streams the microphone to the Quran Muaalem model in public/workers/muaalem-worker.js
+ * (web only), or to the verse finder's model when the picked one hears sounds. Both write down the sounds they hear.
+ * The engine stays loaded across screen visits.
  */
 
 export const LIVE_MODEL_MB = 122;
-export const isLiveRecitationSupported = Platform.OS === 'web';
+const isWeb = Platform.OS === 'web';
+
+/** `soundModel` is the picked speech model if it hears sounds: phones follow with that one only. */
+export const isLiveRecitationSupported = (soundModel: VerseModel | null) => isWeb || !!soundModel;
 
 const MODEL_CACHE = 'muaalem-v1';
 /** The model and its audio front end. */
@@ -25,7 +29,7 @@ const MIC_WORKLET = `registerProcessor('mic-tap', class extends AudioWorkletProc
 });`;
 
 export const isLiveModelDownloaded = async (): Promise<boolean> => {
-    if (!isLiveRecitationSupported || !g.caches) return false;
+    if (!isWeb || !g.caches) return false;
     try {
         const cache = await g.caches.open(MODEL_CACHE);
         return (await cache.keys()).length >= MODEL_FILE_COUNT;
@@ -145,14 +149,12 @@ const openMicrophone = async (onAudio: (samples: Float32Array, sampleRate: numbe
 };
 
 /** How the surah's words sound (scripts/build_phonemes.py). */
-export const loadSurahSounds = async (surah: number): Promise<SurahSounds> => {
-    const response = await fetch(`/phonemes/${surah}.json`);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return response.json();
-};
+export const loadSurahSounds = async (surah: number): Promise<SurahSounds> =>
+    isWeb ? readSounds(`/phonemes/${surah}.json`) : (await readSounds<SurahSounds[]>(SURAH_SOUNDS_PATH))[surah - 1];
 
 /** Starts listening; rejects if the microphone can't be opened. */
 export const startLiveSession = async (callbacks: Listener, model: VerseModel | null = null): Promise<LiveSession> => {
+    if (!isWeb) return startNativeListening(model!, callbacks);
     const id = ++sessionId;
     const send = (message: object, transfer?: any[]) => {
         if (id === sessionId) worker?.postMessage({ ...message, id }, transfer);
