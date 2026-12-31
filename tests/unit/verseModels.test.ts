@@ -21,7 +21,10 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
         mockStorage.set(key, value);
     },
 }));
+let mockSpeech: object | null = null;
+jest.mock('../../modules/quran-speech', () => ({ get QuranSpeech() { return mockSpeech; } }));
 jest.mock('expo-file-system/legacy', () => ({
+    readAsStringAsync: async (path: string) => JSON.stringify([path]),
     documentDirectory: 'file:///my%20docs/',
     getInfoAsync: async (path: string) => ({ exists: mockFiles.has(path) }),
     makeDirectoryAsync: async () => { },
@@ -53,6 +56,7 @@ beforeEach(() => {
     mockFiles.clear();
     mockStorage.clear();
     mockStorageError = null;
+    mockSpeech = null;
     mockDownload = async (_url, progress) => {
         progress(5e5);
         return { status: 200 };
@@ -122,6 +126,16 @@ describe('files on the phone', () => {
         expect(saved()).toEqual([]);
     });
 
+    it('offers the small model only where it can run, with how the verses sound for offline use', async () => {
+        expect(load().VERSE_MODELS.map(({ id }) => id)).toEqual(['fastconformer']);
+        jest.resetModules();
+        mockSpeech = { loadSoundModel: () => { } };
+        const { getVerseModel, readSounds, VERSE_SOUNDS_PATH } = load();
+        expect(getVerseModel('quranlab').files.map(url => url.split('/').pop()))
+            .toEqual(['zipformer_p_arabic_v3.1.int8.onnx', 'tokens.txt', 'verses.json', 'surahs.json']);
+        expect(await readSounds(VERSE_SOUNDS_PATH)).toEqual(['file:///my%20docs/speech-models/kuran360.com/phonemes/verses.json']);
+    });
+
     it('are removed with the model', async () => {
         const { VERSE_MODELS, deleteModel, downloadModel, getDownloadedModels } = load();
         await downloadModel(VERSE_MODELS[0], () => { });
@@ -134,6 +148,16 @@ describe('files on the phone', () => {
 
 describe('files in the browser', () => {
     beforeEach(() => { mockOS = 'web'; });
+
+    it('offers the small model, and reads how the verses sound from the site', async () => {
+        const { readSounds, VERSE_MODELS } = load();
+        expect(VERSE_MODELS[1].files).toHaveLength(2);
+        fetchMock.mockResolvedValueOnce(new Response('[1]'));
+        expect(await readSounds('/phonemes/93.json')).toEqual([1]);
+        expect(fetchMock).toHaveBeenCalledWith('/phonemes/93.json');
+        fetchMock.mockResolvedValueOnce(new Response('', { status: 404 }));
+        await expect(readSounds('/phonemes/93.json')).rejects.toThrow('HTTP 404');
+    });
 
     it('downloads only what is missing and keeps it in the cache', async () => {
         const { areFilesCached, downloadFiles } = load();

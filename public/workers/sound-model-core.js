@@ -3,6 +3,7 @@
 //
 // The model takes 61 frames of Kaldi filterbanks at a time and moves on by 48, handing its states to the next step.
 // Its tokens hold one to three sounds in the alphabet of the live recitation model (src/utils/phonemeAligner.ts).
+// Android runs SoundModel.kt (modules/quran-speech) and src/utils/soundDecoder.ts instead: keep them in step.
 import { fft } from './fastconformer-core.js?v=2';
 
 const SAMPLE_RATE = 16000;

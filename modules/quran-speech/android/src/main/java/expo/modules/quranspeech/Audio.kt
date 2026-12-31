@@ -19,11 +19,58 @@ import kotlin.math.min
 /** What the speech models expect: 16 kHz mono. */
 const val SAMPLE_RATE = 16000
 
+/** The microphone at 16 kHz mono; the caller checks RECORD_AUDIO first, AudioRecord fails to initialise without it. */
+@SuppressLint("MissingPermission")
+private fun openMicrophone(source: Int): AudioRecord {
+  val minBuffer = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+  val record = AudioRecord(
+    source,
+    SAMPLE_RATE,
+    AudioFormat.CHANNEL_IN_MONO,
+    AudioFormat.ENCODING_PCM_16BIT,
+    max(minBuffer, SAMPLE_RATE / 5 * 2),
+  )
+  if (record.state != AudioRecord.STATE_INITIALIZED) {
+    record.release()
+    throw IllegalStateException("Microphone unavailable")
+  }
+  record.startRecording()
+  return record
+}
+
+/** Hands over what the microphone hears, a tenth of a second at a time, on its own thread until stopped. */
+class LiveMicrophone(private val onSamples: (FloatArray) -> Unit) {
+  // Without the device's gain control, like live following on the web
+  private val record = openMicrophone(MediaRecorder.AudioSource.VOICE_RECOGNITION)
+
+  @Volatile
+  private var running = true
+  private val thread = Thread {
+    val chunk = ShortArray(SAMPLE_RATE / 10)
+    while (running) {
+      val read = record.read(chunk, 0, chunk.size)
+      if (read < 0) break
+      if (read > 0) onSamples(FloatArray(read) { chunk[it] / 32768f })
+    }
+  }.apply { start() }
+
+  /** Once it returns, no more samples come. */
+  @Synchronized
+  fun stop() {
+    if (!running) return
+    running = false
+    thread.join()
+    record.stop()
+    record.release()
+  }
+}
+
 /** Records 16 kHz mono PCM from the microphone on its own thread. */
 class Recorder(maxSeconds: Int) {
   private val samples = ShortArray(maxSeconds * SAMPLE_RATE)
   private var count = 0
-  private val record: AudioRecord
+  // MIC keeps the device's gain control, like autoGainControl on the web
+  private val record = openMicrophone(MediaRecorder.AudioSource.MIC)
   private val thread: Thread
 
   @Volatile
@@ -31,23 +78,6 @@ class Recorder(maxSeconds: Int) {
   private var result: FloatArray? = null
 
   init {
-    val minBuffer = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-    // The caller checks RECORD_AUDIO first; AudioRecord fails to initialise without it
-    @SuppressLint("MissingPermission")
-    val created = AudioRecord(
-      // MIC keeps the device's gain control, like autoGainControl on the web
-      MediaRecorder.AudioSource.MIC,
-      SAMPLE_RATE,
-      AudioFormat.CHANNEL_IN_MONO,
-      AudioFormat.ENCODING_PCM_16BIT,
-      max(minBuffer, SAMPLE_RATE / 5 * 2),
-    )
-    record = created
-    if (record.state != AudioRecord.STATE_INITIALIZED) {
-      record.release()
-      throw IllegalStateException("Microphone unavailable")
-    }
-    record.startRecording()
     thread = Thread {
       while (running && count < samples.size) {
         val read = record.read(samples, count, min(SAMPLE_RATE / 10, samples.size - count))

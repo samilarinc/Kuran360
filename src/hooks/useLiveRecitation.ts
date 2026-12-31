@@ -20,7 +20,7 @@ interface LiveRecitationHandlers {
 }
 
 /**
- * Follows a recitation of several verses live (web only), with `model` when the picked speech model hears sounds,
+ * Follows a recitation of several verses live, with `model` when the picked speech model hears sounds,
  * otherwise with the live following's own one.
  */
 export const useLiveRecitation = (handlers: LiveRecitationHandlers, model: VerseModel | null) => {

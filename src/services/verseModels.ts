@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
+import { QuranSpeech } from '../../modules/quran-speech';
 
 /**
  * Catalog of speech models the verse finder can use, and management of their files.
@@ -27,17 +28,26 @@ const FASTCONFORMER = 'https://huggingface.co/voidwaveDev/fastconformer-quran/re
 const QURANLAB = 'https://huggingface.co/Ahmedhodzic/zipformer_p-arabic-v3-web/resolve/main/';
 const isWeb = Platform.OS === 'web';
 
-/** The models offered: FastConformer runs on the processor everywhere, the small one only in browsers for now */
+/** How every verse, and every word of every surah, sounds (scripts/build_verse_sounds.py). */
+export const VERSE_SOUNDS_PATH = '/phonemes/verses.json';
+export const SURAH_SOUNDS_PATH = '/phonemes/surahs.json';
+const SITE = 'https://kuran360.com';
+
+/** The models offered: FastConformer runs everywhere, the small one in browsers and in the Android builds that have it */
 export const VERSE_MODELS: VerseModel[] = [
     {
         id: 'fastconformer',
         files: ['encoder.int8.onnx', 'decoder.int8.onnx', 'tokens.txt'].map(file => FASTCONFORMER + file),
         sizeMb: 137,
     },
-    ...(isWeb ? [{
+    ...(isWeb || QuranSpeech?.loadSoundModel ? [{
         id: 'quranlab' as const,
-        files: ['zipformer_p_arabic_v3.1.int8.onnx', 'tokens.txt'].map(file => QURANLAB + file),
-        sizeMb: 73,
+        files: [
+            ...['zipformer_p_arabic_v3.1.int8.onnx', 'tokens.txt'].map(file => QURANLAB + file),
+            // Phones keep these with the model, so it works offline
+            ...(isWeb ? [] : [SITE + VERSE_SOUNDS_PATH, SITE + SURAH_SOUNDS_PATH]),
+        ],
+        sizeMb: isWeb ? 73 : 78,
         hearsSounds: true,
     }] : []),
 ];
@@ -61,6 +71,14 @@ export const getLocalPath = (url: string) =>
 export const getModelDir = (model: Pick<VerseModel, 'files'>): string => {
     const path = getLocalPath(model.files[0]);
     return decodeURI(path.slice(0, path.lastIndexOf('/'))).replace(/^file:\/\//, '');
+};
+
+/** Reads one of the files of how verses sound: from the site on the web, from what came with the model on phones. */
+export const readSounds = async <T>(path: string): Promise<T> => {
+    if (!isWeb) return JSON.parse(await FileSystem.readAsStringAsync(getLocalPath(SITE + path)));
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
 };
 
 const isFileSaved = async (url: string) => (await FileSystem.getInfoAsync(getLocalPath(url))).exists;
