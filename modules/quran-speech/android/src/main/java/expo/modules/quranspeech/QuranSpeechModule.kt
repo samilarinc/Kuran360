@@ -1,6 +1,7 @@
 package expo.modules.quranspeech
 
 import android.net.Uri
+import android.system.Os
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
@@ -33,6 +34,11 @@ private const val MAX_RECORDING_SECONDS = 60
  * can only be read on the JS thread; the async functions take or return a handle to them.
  */
 class QuranSpeechModule : Module() {
+  init {
+    // Read when ONNX Runtime's library is loaded, which the first model does
+    Os.setenv("ORT_DISABLE_TELEMETRY", "1", true)
+  }
+
   private val buffers = ConcurrentHashMap<Int, FloatArray>()
   private val nextHandle = AtomicInteger(1)
   @Volatile
