@@ -1,4 +1,4 @@
-import React, { createContext, useContext, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore, ReactNode } from 'react';
 import { useAudioPlayer } from '@/hooks/useAudioPlayer';
 import { useAndroidAutoMirror } from '@/hooks/useAndroidAutoMirror';
 import { Verse as VerseType, AudioState } from '@/types';
@@ -38,6 +38,12 @@ interface AudioContextType {
 
 const AudioContext = createContext<AudioContextType | null>(null);
 
+interface AudioStore {
+    get: () => AudioContextType;
+    subscribe: (listener: () => void) => () => void;
+}
+const AudioStoreContext = createContext<AudioStore | null>(null);
+
 interface AudioProviderProps {
     children: ReactNode;
 }
@@ -46,10 +52,26 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ children }) => {
     // Android Auto's playback shows in (and is controlled from) the same audio state
     const audioPlayer = useAndroidAutoMirror(useAudioPlayer());
 
+    const latest = useRef(audioPlayer);
+    const listeners = useRef(new Set<() => void>()).current;
+    const [store] = useState<AudioStore>(() => ({
+        get: () => latest.current,
+        subscribe: listener => {
+            listeners.add(listener);
+            return () => { listeners.delete(listener); };
+        },
+    }));
+    useLayoutEffect(() => {
+        latest.current = audioPlayer;
+        listeners.forEach(listener => listener());
+    }, [audioPlayer, listeners]);
+
     return (
-        <AudioContext.Provider value={audioPlayer}>
-            {children}
-        </AudioContext.Provider>
+        <AudioStoreContext.Provider value={store}>
+            <AudioContext.Provider value={audioPlayer}>
+                {children}
+            </AudioContext.Provider>
+        </AudioStoreContext.Provider>
     );
 };
 
@@ -59,4 +81,15 @@ export const useGlobalAudio = (): AudioContextType => {
         throw new Error('useGlobalAudio must be used within an AudioProvider');
     }
     return context;
+};
+
+/**
+ * One piece of the audio context; the component redraws only when that piece changes. For the verse cards: a list
+ * holds many, and only one of them plays. The selector must return the same value while nothing it reads changed.
+ */
+export const useAudioSelector = <T,>(selector: (audio: AudioContextType) => T): T => {
+    const store = useContext(AudioStoreContext);
+    if (!store) throw new Error('useAudioSelector must be used within an AudioProvider');
+    const getSnapshot = useCallback(() => selector(store.get()), [selector, store]);
+    return useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
 };

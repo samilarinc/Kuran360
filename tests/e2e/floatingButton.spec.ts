@@ -57,14 +57,12 @@ test('floating button: back to the last-read verse, or the prayer running out un
     await expect(shown('Kehf 10')).toBeVisible();
     await page.screenshot({ path: test.info().outputPath('shortcuts.png') });
 
-    // Both can be turned off from the main menu; on a phone the header's buttons sit behind one
-    const customize = page.getByLabel('Ana Menüyü Düzenle').filter({ visible: true }).first();
-    const headerMenu = page.getByLabel('Görünüm Ayarları').filter({ visible: true }).first();
-    await customize.or(headerMenu).first().click();
-    if (test.info().project.name === 'mobile') await customize.click();
+    // Both can be turned off in Settings
+    await page.getByLabel('Ayarlar', { exact: true }).filter({ visible: true }).first().click();
+    await page.getByText('Ana Menü', { exact: true }).click();
     await page.getByLabel('Kaldığım Yer Tuşu').click();
     await page.screenshot({ path: test.info().outputPath('settings.png') });
-    await page.getByLabel('Kapat', { exact: true }).last().click();
+    await page.goBack();
     await expect(resume).toHaveCount(0);
 
     await shown('Kehf 10').click();

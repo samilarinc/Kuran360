@@ -10,6 +10,10 @@ export const createStyles = (theme: Theme) => {
     // Web: the browser keeps vertical scrolling and pinch zoom, horizontal swipes are left to turn pages
     pageScroll: Platform.OS === 'web' ? ({ touchAction: 'pan-y pinch-zoom' } as unknown as ViewStyle) : {},
     content: {
+      flexGrow: 1,
+    },
+    pageBlank: {
+      flexGrow: 1,
       paddingVertical: SPACING.lg,
       paddingHorizontal: SPACING.md,
       paddingBottom: SPACING.xl,
@@ -18,23 +22,6 @@ export const createStyles = (theme: Theme) => {
     pageColumn: {
       width: '100%',
       maxWidth: 960,
-    },
-    surahHeader: {
-      alignItems: 'center',
-      marginTop: SPACING.lg,
-      marginBottom: SPACING.md,
-      paddingVertical: SPACING.sm,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.border,
-    },
-    surahHeaderArabic: {
-      fontSize: FONT_SIZES.xlarge,
-      color: theme.text,
-    },
-    surahHeaderName: {
-      fontSize: FONT_SIZES.small,
-      color: theme.textSecondary,
-      marginTop: SPACING.xs,
     },
     pageArabicText: {
       color: theme.text,
@@ -82,6 +69,11 @@ export const createStyles = (theme: Theme) => {
     },
     translationFont: {
       fontFamily: TRANSLATION_FONT_FAMILY,
+    },
+    // The verse tapped, whose actions are open
+    selectedVerse: {
+      backgroundColor: theme.accent + '33',
+      borderRadius: RADIUS.sm,
     },
     // The verse being recited
     playingVerse: {

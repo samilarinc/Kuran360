@@ -1,11 +1,12 @@
-import React, { useRef, useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useRef, useEffect, useState } from 'react';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { FlatList } from '@/components/Scrollable';
 import { SHADOW } from '@msarinc/ui';
 import { useTranslation } from 'react-i18next';
 import { Surah } from '@/types';
 import { useTheme, Theme, useThemedStyles } from '@/contexts/ThemeContext';
 import { revelationOrderOf } from '@/data/revelationOrder';
+import { useStableMethods } from '@/hooks/useStableMethods';
 import { getSurahName } from '@/utils/surahName';
 import { MenuListRow } from '../MenuListRow';
 import { RubElHizb } from '../RubElHizb';
@@ -13,6 +14,7 @@ import { VerseRose } from '../VerseRose';
 import { FONT_SIZES, SPACING, RADIUS } from '@/theme';
 
 const NUMBER_SIZE = 50;
+const FIRST_ROWS = 12;
 
 interface SurahListProps {
   surahs: Surah[];
@@ -29,7 +31,7 @@ interface SurahItemProps {
   byRevelation: boolean;
 }
 
-const SurahItem: React.FC<SurahItemProps> = ({ surah, onPress, theme, byRevelation }) => {
+const SurahItem: React.FC<SurahItemProps> = React.memo(({ surah, onPress, theme, byRevelation }) => {
   const { t } = useTranslation();
   const { common } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -60,11 +62,17 @@ const SurahItem: React.FC<SurahItemProps> = ({ surah, onPress, theme, byRevelati
       onPress={() => onPress(surah)}
     />
   );
-};
+});
+SurahItem.displayName = 'SurahItem';
 
 export const SurahList: React.FC<SurahListProps> = ({ surahs, onSurahSelect, scrollToSurah, byRevelation = false }) => {
   const flatListRef = useRef<FlatList>(null);
   const { theme, common } = useTheme();
+  const { select } = useStableMethods({ select: onSurahSelect });
+  // Phones draw the rows as they come into view, down to the surah opened last so the list can go to it at once
+  const [firstRows] = useState(() => Platform.OS === 'web'
+    ? surahs.length
+    : Math.max(FIRST_ROWS, surahs.findIndex(surah => surah.number === scrollToSurah?.number) + FIRST_ROWS));
 
   // Scroll to the surah opened last once; filtering the list afterwards must not keep jumping back to it
   const scrolledTo = useRef<number | null>(null);
@@ -89,7 +97,7 @@ export const SurahList: React.FC<SurahListProps> = ({ surahs, onSurahSelect, scr
       ref={flatListRef}
       data={surahs}
       renderItem={({ item }) => (
-        <SurahItem surah={item} onPress={onSurahSelect} theme={theme} byRevelation={byRevelation} />
+        <SurahItem surah={item} onPress={select} theme={theme} byRevelation={byRevelation} />
       )}
       keyExtractor={(item) => item.number.toString()}
       contentContainerStyle={common.pMd}
@@ -97,20 +105,15 @@ export const SurahList: React.FC<SurahListProps> = ({ surahs, onSurahSelect, scr
       // A tap on a surah opens it even while the search keyboard is up
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
-      // Disable virtualization since we only have 114 surahs - this ensures
-      // all items are always rendered and scrollToIndex works reliably
       removeClippedSubviews={false}
-      windowSize={150} // Render more items at once
-      maxToRenderPerBatch={150} // Render all items in one batch
-      initialNumToRender={114} // Render all items initially
-      // Remove getItemLayout to let FlatList calculate positions accurately
-      // This is more reliable for scrollToIndex positioning
+      initialNumToRender={firstRows}
+      {...(Platform.OS === 'web' ? { windowSize: 150, maxToRenderPerBatch: 150 } : { windowSize: 9, maxToRenderPerBatch: 12 })}
+      // A row not drawn yet: go near it by the average height, then to the row itself
       onScrollToIndexFailed={(info) => {
-        // This should rarely happen now, but keep as fallback
-        const wait = new Promise<void>(resolve => setTimeout(resolve, 500));
-        void wait.then(() => {
-          flatListRef.current?.scrollToIndex({ index: info.index, animated: true });
-        });
+        flatListRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: false });
+        setTimeout(() => {
+          if (info.index < surahs.length) flatListRef.current?.scrollToIndex({ index: info.index, animated: false, viewPosition: 0.5 });
+        }, 300);
       }}
     />
   );

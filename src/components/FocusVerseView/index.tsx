@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { ArabicText } from '@/components/ArabicText';
 import { TajweedVerseText } from '@/components/TajweedText';
@@ -18,8 +18,10 @@ interface FocusVerseViewProps {
     /** The Arabic size the reader chose; the verse is set a little larger on its own screen */
     fontSize: number;
     verseNumberStyle: VerseNumberStyle;
-    /** A tap on the verse plays it, or stops it while it plays */
+    /** A tap on the verse opens its actions */
     onPress: () => void;
+    /** A tap beside the verse, while its actions are open */
+    onPressBlank?: () => void;
     playing: boolean;
 }
 
@@ -27,31 +29,33 @@ interface FocusVerseViewProps {
  * One verse, with its translation, filling the page view: the mukabele look. It follows the recitation verse by verse
  * and turns with a swipe; a verse longer than the screen scrolls.
  */
-export const FocusVerseView: React.FC<FocusVerseViewProps> = ({ verse, reference, translation, fontSize, verseNumberStyle, onPress, playing }) => {
+export const FocusVerseView: React.FC<FocusVerseViewProps> = ({ verse, reference, translation, fontSize, verseNumberStyle, onPress, onPressBlank, playing }) => {
     const styles = useThemedStyles(createStyles);
     const arabicSize = fontSize * 1.2;
     const translationSize = Math.max(16, fontSize * 0.7);
 
     return (
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-            <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={onPress}
-                style={[styles.card, playing && styles.cardPlaying]}
-                accessibilityRole="button"
-                accessibilityLabel={reference}
-            >
-                <Text style={styles.reference}>{reference}</Text>
-                <ArabicText style={[styles.arabic, { fontSize: arabicSize, lineHeight: arabicSize * 2.1 }]}>
-                    <TajweedVerseText verse={verse} />
-                    {' '}
-                    <Text style={[styles.mark, { fontSize: Math.max(14, arabicSize * 0.55) }]}>
-                        {`﴿${formatVerseNumber(verse.number, verseNumberStyle)}﴾`}
-                    </Text>
-                </ArabicText>
-                <View style={styles.rule} />
-                <Text style={[styles.translation, { fontSize: translationSize, lineHeight: translationSize * 1.55 }]}>{translation}</Text>
-            </TouchableOpacity>
+            <Pressable style={styles.blank} onPress={onPressBlank} disabled={!onPressBlank} accessible={false} focusable={false}>
+                <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={onPress}
+                    style={[styles.card, playing && styles.cardPlaying]}
+                    accessibilityRole="button"
+                    accessibilityLabel={reference}
+                >
+                    <Text style={styles.reference}>{reference}</Text>
+                    <ArabicText style={[styles.arabic, { fontSize: arabicSize, lineHeight: arabicSize * 2.1 }]}>
+                        <TajweedVerseText verse={verse} />
+                        {' '}
+                        <Text style={[styles.mark, { fontSize: Math.max(14, arabicSize * 0.55) }]}>
+                            {`﴿${formatVerseNumber(verse.number, verseNumberStyle)}﴾`}
+                        </Text>
+                    </ArabicText>
+                    <View style={styles.rule} />
+                    <Text style={[styles.translation, { fontSize: translationSize, lineHeight: translationSize * 1.55 }]}>{translation}</Text>
+                </TouchableOpacity>
+            </Pressable>
         </ScrollView>
     );
 };
@@ -61,6 +65,9 @@ const createStyles = (theme: Theme) => StyleSheet.create({
         flex: 1,
     },
     content: {
+        flexGrow: 1,
+    },
+    blank: {
         flexGrow: 1,
         justifyContent: 'center',
         alignItems: 'center',

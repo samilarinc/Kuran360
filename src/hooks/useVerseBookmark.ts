@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useUserData } from '@/contexts/UserDataContext';
+import { useVerseBookmarks } from '@/contexts/UserDataContext';
 import { getSurahNameByNumber } from '@/utils/surahName';
 
 /** Asks before something is lost */
@@ -18,7 +18,7 @@ const confirmAction = (title: string, message: string, confirmLabel: string, can
  */
 export const useVerseBookmark = (surahNumber: number, verseNumber: number, verseText: string) => {
     const { t } = useTranslation();
-    const { getBookmark, addBookmark, removeBookmark, updateBookmarkNote } = useUserData();
+    const { getBookmark, addBookmark, removeBookmark, updateBookmarkNote } = useVerseBookmarks();
     const [noteOpen, setNoteOpen] = useState(false);
     const bookmark = getBookmark(surahNumber, verseNumber);
     const surahName = getSurahNameByNumber(t, surahNumber);

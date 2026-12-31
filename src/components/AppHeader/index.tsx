@@ -1,25 +1,19 @@
 import React, { useMemo, useState } from 'react';
 import { Platform, View, Text, StyleSheet, StatusBar, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { ThemeToggle, LanguageSelector, HeaderNavButtons, FontSizeToggle, HeaderMenu } from '@msarinc/ui';
+import { HeaderNavButtons, FontSizeToggle, HeaderMenu } from '@msarinc/ui';
 import { useTheme } from '@/contexts/ThemeContext';
 import { FONT_SIZES, SPACING, Theme, TOUCH } from '@/theme';
 import { HeaderReciterButton } from '@/components/HeaderReciterButton';
 import { ReciterPickerModal } from '@/components/ReciterPickerModal';
 import { HeaderIconButton } from '@/components/HeaderIconButton';
-import { useBugReport } from '@/contexts/BugReportContext';
-import { Bug, ChevronDown, Info, Settings } from 'lucide-react-native';
+import { ChevronDown, Info, Settings } from 'lucide-react-native';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
 import { useStatusAreaColor } from '@/contexts/StatusAreaContext';
 import { screenLinkProps } from '@/navigation/webLinks';
 import { guideOfScreen, guideTarget, openGuide } from '@/services/guide';
 
-const LANGUAGES = [
-    { code: 'tr', label: 'Türkçe' },
-    { code: 'en', label: 'English' },
-];
-
-/** Below this width the right-side controls fold into a single slide-down button. */
+/** Below this width a screen's own controls fold into a single slide-down button with Settings. */
 const MENU_BREAKPOINT = 640;
 // Round header buttons (HeaderIconButton and the @msarinc/ui toggles) and the gap between them
 const HEADER_BUTTON_SIZE = 36;
@@ -74,20 +68,14 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     statusBarStyle,
 }) => {
     const { theme } = useTheme();
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const styles = useMemo(() => createStyles(theme, large, !!subtitle, backgroundColor, foregroundColor), [theme, large, subtitle, backgroundColor, foregroundColor]);
     useStatusAreaColor(backgroundColor);
-    const themeToggleLabels = {
-        system: t('themeToggle.system'),
-        light: t('themeToggle.light'),
-        dark: t('themeToggle.dark'),
-        lightsOut: t('themeToggle.lightsOut'),
-        accessibilityLabel: (current: string, next: string) => t('themeToggle.accessibilityLabel', { current, next }),
-    };
     const { width } = useWindowDimensions();
-    const useMenu = width < MENU_BREAKPOINT;
+    const ownControlCount = (fontSizeToggle ? 1 : 0) + (extraControls ? 1 : 0) + (showReciter ? 1 : 0);
+    // Settings alone needs no menu around it
+    const useMenu = width < MENU_BREAKPOINT && ownControlCount > 0;
     const [reciterPickerVisible, setReciterPickerVisible] = useState(false);
-    const { openBugReport } = useBugReport();
     const { goToSettings, currentEntry } = useNavigationHelpers();
     // Televisions have no tours (see GuideTour)
     const guide = Platform.isTV ? null : guideOfScreen(currentEntry.screen);
@@ -95,8 +83,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     // The side buttons are absolutely positioned, so the centered title reserves the wider side's width on both sides
     const navButtonCount = (showBackButton ? 1 : 0) + (showHomeButton ? 1 : 0);
     const leftInset = navButtonCount > 0 ? navButtonCount * HEADER_BUTTON_SIZE + (navButtonCount - 1) * HEADER_BUTTON_GAP + HEADER_BUTTON_GAP : 0;
-    // Folded into one menu button on narrow screens; otherwise font size, extra control and reciter (optional), language, theme, settings and bug report
-    const rightButtonCount = !showControls ? 0 : (guide ? 1 : 0) + (useMenu ? 1 : 4 + (fontSizeToggle ? 1 : 0) + (extraControls ? 1 : 0) + (showReciter ? 1 : 0));
+    // Folded into one menu button on narrow screens; otherwise the screen's own controls and Settings
+    const rightButtonCount = !showControls ? 0 : (guide ? 1 : 0) + (useMenu ? 1 : 1 + ownControlCount);
     const rightInset = rightButtonCount * (HEADER_BUTTON_SIZE + HEADER_BUTTON_GAP);
     const sideInset = Math.max(leftInset, rightInset);
 
@@ -107,15 +95,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             {fontSizeControl}
             {extraControls}
             {showReciter && <HeaderReciterButton onPress={() => setReciterPickerVisible(true)} />}
-            <LanguageSelector
-                compact
-                value={i18n.language}
-                languages={LANGUAGES}
-                onChange={(code: string) => i18n.changeLanguage(code)}
-            />
-            <ThemeToggle compact includeSystem labels={themeToggleLabels} />
             <HeaderIconButton icon={Settings} accessibilityLabel={t('mainScreen.menu.settings')} onPress={goToSettings} linkProps={screenLinkProps} />
-            <HeaderIconButton icon={Bug} accessibilityLabel={t('bugReport.title')} onPress={openBugReport} />
         </>
     );
 

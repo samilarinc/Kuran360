@@ -4,7 +4,6 @@ import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
     Volume2,
-    Repeat,
     Eye,
     PenLine,
     Type,
@@ -21,11 +20,9 @@ import {
     BookOpenText,
     Smartphone,
     Palette,
-    Zap,
     PictureInPicture2,
-    History, Quote,
-    BookMarked,
-    Landmark,
+    Bug,
+    House,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -44,6 +41,9 @@ import { AppHeader } from '@/components/AppHeader';
 import { guideTarget } from '@/services/guide';
 import { ReciterSelector } from '@/components/ReciterSelector';
 import { QuickThemeSetting } from '@/components/QuickThemeSetting';
+import { LanguageSetting } from '@/components/LanguageSetting';
+import { HomeCardSwitches } from '@/components/HomeCardSwitches';
+import { useBugReport } from '@/contexts/BugReportContext';
 import { CollapsibleSettingsSection } from '@/components/CollapsibleSettingsSection';
 import { SettingItem } from '@/components/SettingItem';
 import { AppUpdateSettingsRow } from '@/components/AppUpdateSettingsRow';
@@ -67,14 +67,13 @@ const hasDocumentPip = Platform.OS === 'web' && typeof window !== 'undefined' &&
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
     const { settings, updateSettings, availableTranslations } = useSettings();
     const { theme, common } = useTheme();
+    const { openBugReport } = useBugReport();
     // Every settings icon takes the app's ink green; the section titles already tell them apart
     const iconColor = theme.iconPrimary;
     const { t } = useTranslation();
-    // Word roots only show up in the word translation views: without either one the switch is off and locked
-    // (the saved choice is kept, so it is back as before once a view is turned on again)
-    const wordViewsOff = !settings.showWordTranslations && !settings.inlineWordTranslations;
     const styles = useTheme().common;
     const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
+        home: false,
         audio: false,
         display: false,
         fonts: false,
@@ -236,11 +235,22 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
             <ScrollView
                 style={common.flex1}
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingHorizontal: SPACING.lg, paddingBottom: SPACING.xl }}
+                contentContainerStyle={{ paddingHorizontal: SPACING.lg, paddingTop: SPACING.md, paddingBottom: SPACING.xl }}
             >
                 <View ref={guideTarget('settings-theme')} collapsable={false}>
                     <QuickThemeSetting />
+                    <LanguageSetting />
                 </View>
+
+                <CollapsibleSettingsSection
+                    title={t('settingsScreen.sections.homeTitle')}
+                    icon={House}
+                    color={iconColor}
+                    expanded={expandedSections.home}
+                    onToggle={() => toggleSection('home')}
+                >
+                    <HomeCardSwitches />
+                </CollapsibleSettingsSection>
 
                 <View ref={guideTarget('settings-audio')} collapsable={false}>
                     <CollapsibleSettingsSection
@@ -250,14 +260,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                         expanded={expandedSections.audio}
                         onToggle={() => toggleSection('audio')}
                     >
-                        <SettingItem
-                            title={t('settingsScreen.items.autoplayTitle')}
-                            value={settings.autoplayEnabled}
-                            onValueChange={(value) => updateSettings({ autoplayEnabled: value })}
-                            icon={<Repeat size={17} color={iconColor} />}
-                            iconColor={iconColor}
-                            theme={theme}
-                        />
                         <PageAudioModeSetting iconColor={iconColor} />
                         <SettingItem
                             title={t('settingsScreen.items.wordTrackingTitle')}
@@ -291,51 +293,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                         onToggle={() => toggleSection('display')}
                     >
                         <SettingItem
-                            title={t('settingsScreen.items.menuShortcutsTitle')}
-                            value={!settings.hideMenuShortcuts}
-                            onValueChange={(value) => updateSettings({ hideMenuShortcuts: !value })}
-                            icon={<Zap size={16} color={iconColor} />}
-                            iconColor={iconColor}
-                            theme={theme}
-                        />
-
-                        <SettingItem
-                            title={t('settingsScreen.items.dailyHadithTitle')}
-                            value={!settings.hideDailyHadith}
-                            onValueChange={(value) => updateSettings({ hideDailyHadith: !value })}
-                            icon={<Quote size={16} color={iconColor} />}
-                            iconColor={iconColor}
-                            theme={theme}
-                        />
-
-                        <SettingItem
-                            title={t('settingsScreen.items.dailySiyerTitle')}
-                            value={!settings.hideDailySiyer}
-                            onValueChange={(value) => updateSettings({ hideDailySiyer: !value })}
-                            icon={<History size={16} color={iconColor} />}
-                            iconColor={iconColor}
-                            theme={theme}
-                        />
-
-                        <SettingItem
-                            title={t('floatingButton.resumeSetting')}
-                            value={!settings.hideResumeButton}
-                            onValueChange={value => updateSettings({ hideResumeButton: !value })}
-                            icon={<BookMarked size={16} color={iconColor} />}
-                            iconColor={iconColor}
-                            theme={theme}
-                        />
-
-                        <SettingItem
-                            title={t('floatingButton.reminderSetting')}
-                            value={!settings.hidePrayerReminder}
-                            onValueChange={value => updateSettings({ hidePrayerReminder: !value })}
-                            icon={<Landmark size={16} color={iconColor} />}
-                            iconColor={iconColor}
-                            theme={theme}
-                        />
-
-                        <SettingItem
                             title={t('settingsScreen.items.transliterationTitle')}
                             value={settings.showTransliteration}
                             onValueChange={(value) => updateSettings({ showTransliteration: value })}
@@ -362,17 +319,17 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                             theme={theme}
                         />
 
-                        <SettingItem
-                            title={t('settingsScreen.items.wordRootsTitle')}
-                            warning={wordViewsOff ? t('settingsScreen.items.wordRootsWarning') : undefined}
-                            warningTone="error"
-                            disabled={wordViewsOff}
-                            value={settings.showWordRoots && !wordViewsOff}
-                            onValueChange={(value) => updateSettings({ showWordRoots: value })}
-                            icon={<Radical size={16} color={iconColor} />}
-                            iconColor={iconColor}
-                            theme={theme}
-                        />
+                        {/* Roots open from the word translations: nothing to switch without either of them */}
+                        {(settings.showWordTranslations || settings.inlineWordTranslations) && (
+                            <SettingItem
+                                title={t('settingsScreen.items.wordRootsTitle')}
+                                value={settings.showWordRoots}
+                                onValueChange={(value) => updateSettings({ showWordRoots: value })}
+                                icon={<Radical size={16} color={iconColor} />}
+                                iconColor={iconColor}
+                                theme={theme}
+                            />
+                        )}
 
                         <SettingItem
                             title={t('settingsScreen.items.tajweedColorsTitle')}
@@ -393,15 +350,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                             iconColor={iconColor}
                             theme={theme}
                         />
-
-                        <SettingItem
-                            title={t('settingsScreen.items.arabicVerseNumbersTitle')}
-                            value={settings.verseNumberStyle === 'arabic'}
-                            onValueChange={(value) => updateSettings({ verseNumberStyle: value ? 'arabic' : 'latin' })}
-                            icon={<Hash size={16} color={iconColor} />}
-                            iconColor={iconColor}
-                            theme={theme}
-                        />
                     </CollapsibleSettingsSection>
                 </View>
 
@@ -413,6 +361,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                     onToggle={() => toggleSection('fonts')}
                 >
                     <ArabicFontPicker settings={settings} updateSettings={updateSettings} />
+                    <SettingItem
+                        title={t('settingsScreen.items.arabicVerseNumbersTitle')}
+                        value={settings.verseNumberStyle === 'arabic'}
+                        onValueChange={(value) => updateSettings({ verseNumberStyle: value ? 'arabic' : 'latin' })}
+                        icon={<Hash size={16} color={iconColor} />}
+                        iconColor={iconColor}
+                        theme={theme}
+                    />
                 </CollapsibleSettingsSection>
 
                 <View ref={guideTarget('settings-translations')} collapsable={false}>
@@ -499,6 +455,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                 />
 
                 <AppUpdateSettingsRow color={iconColor} />
+
+                <CollapsibleSettingsSection title={t('bugReport.title')} icon={Bug} color={iconColor} onToggle={openBugReport} link />
             </ScrollView>
         </SafeAreaView>
     );

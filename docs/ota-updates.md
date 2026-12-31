@@ -61,6 +61,12 @@ Then `sudo nginx -t && sudo systemctl reload nginx`. Test it:
 curl -si https://kuran360.com/ota/manifest -H 'expo-platform: android' -H "expo-runtime-version: <runtime version>" | head -20
 ```
 
+Every runtime's manifest is served from the same URL, and nginx makes the ETag from the file's time and size. Two
+manifests with the same time and size look the same to a phone that moved to a newer store build: it gets 304 and keeps
+its old build's manifest ("Check for updates" downloads and restarts, but nothing changes). The app also
+can't store two updates with the same `createdAt`. The script gives each manifest its own time for both, a second
+apart; keep them different when changing the files by hand.
+
 ## Rolling back
 
 Publish again from the earlier commit (`git switch --detach <commit>` in a worktree, then the script). Phones move to

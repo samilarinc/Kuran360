@@ -79,10 +79,8 @@ test('the daily Seerah card can be hidden and brought back', async ({ page }, te
     const errors = watchErrors(page);
     const card = page.getByText('Siyerden Bir Kesit', { exact: true });
     const openSheet = async () => {
-        const button = page.getByLabel('Ana Menüyü Düzenle');
-        // On a phone the header buttons are folded into one menu
-        if (testInfo.project.name === 'mobile') await page.getByLabel('Görünüm Ayarları', { exact: true }).click();
-        await button.click();
+        await page.goto('/settings');
+        await page.getByText('Ana Menü', { exact: true }).click();
     };
     await page.goto('/');
     await page.getByLabel('Ana Menüden Gizle').click();
@@ -98,8 +96,10 @@ test('the daily Seerah card can be hidden and brought back', async ({ page }, te
     await openSheet();
     await page.waitForTimeout(500);
     await page.screenshot({ path: testInfo.outputPath('home-sheet.png') });
-    await page.getByRole('switch').first().click();
-    await page.getByLabel('Kapat', { exact: true }).last().click();
+    // The switches have no names of their own: the Seerah card's is the second, after the daily hadith's
+    await page.getByRole('switch').nth(1).click();
+    await page.waitForTimeout(1000);
+    await page.goto('/');
     await expect(card).toHaveCount(1);
     await expect(card).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath('home.png') });

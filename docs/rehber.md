@@ -14,7 +14,7 @@ Kuran360'taki her özellik, nerede olduğu ve nasıl kullanıldığı. Kurulum b
 
 **Kısayollarım:** Ana menünün üstüne en fazla 8 kısayol koyabilirsin: bir araç, bir dua, bir ezber bölümü ya da **Kaldığım Yer**. Boş bırakırsan en çok açtıkların görünür.
 
-**Ana menü kartları:** Günün Hadisi ve Siyerden Bir Kesit kartları sağ üstteki görünüm düğmesinden açılıp kapanır.
+**Ana menü kartları:** Günün Hadisi ve Siyerden Bir Kesit kartları Ayarlar > Ana Menü'den açılıp kapanır.
 
 <br clear="right">
 
@@ -27,7 +27,7 @@ Kuran360'taki her özellik, nerede olduğu ve nasıl kullanıldığı. Kurulum b
 </p>
 
 - **Sureler:** 114 sure, mushaf ya da nüzul sırasıyla. Her ayetin altında seçtiğin mealler durur.
-- **Sayfa Görünümü:** 604 sayfalık mushaf düzeni. Alttaki sayfa numarasına dokunup sayfaya ya da cüze git; tek ayet görünümüne de geçebilirsin.
+- **Sayfa Görünümü:** 604 sayfalık mushaf düzeni. Üstteki sure adına ya da alttaki sayfa numarasına dokunup sureye, cüze ya da sayfaya git. Bir ayete dokununca dinleme, tefsir, not ve kaydetme tuşları altta açılır; tek ayet görünümüne de geçebilirsin.
 - **Mealler:** Ayarlar > Meal Seçimi. 59 meal ve ayrıca indirilen 2 meal paketi var. Birini favori yaparsan öne çıkar, altyazı penceresinde de o görünür. Bir ayetin bütün meallerini **Diğer işlemler** (⋯) menüsündeki **Tüm mealler** gösterir.
 - **Meal Oku:** Yalnızca meali, sayfa sayfa ya da sure sure, akıcı metin olarak oku.
 - **Kelime çevirisi:** Kelimeye dokun (bilgisayarda üstüne gel), anlamı açılır. Kökünden, o kökün geçtiği bütün ayetlere gidebilirsin.
@@ -235,7 +235,7 @@ Aynı sayfadan silerek yer açabilirsin.
 - **Giriş:** Google ile, iPhone'da Apple ile de. Kaydedilenler, notlar, son okunanlar ve ayarlar eşitlenir.
 - **Tema:** Sistem, Aydınlık, Karanlık ya da Siyah.
 - **Dil:** Türkçe ve İngilizce.
-- **Hata ya da öneri:** Üstteki böcek simgesine dokun ya da telefonu salla.
+- **Hata ya da öneri:** Ayarlar'ın en altından yaz ya da telefonu salla.
 - **Tester Ol:** Yeni sayfaları önce denemek için profilinden iste.
 - **Yol Haritası ve güncelleme notları:** Hakkında sayfasında.
 - **Hesabı Sil:** Profilinden; sunucudaki bütün verilerin silinir.

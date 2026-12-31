@@ -2,7 +2,7 @@
   "header": {
     "backButton": "Back",
     "homeButton": "Home",
-    "menu": "View Settings"
+    "menu": "Reading Settings"
   },
   "bugReport": {
     "title": "Bug Report / Suggestion",
@@ -136,6 +136,21 @@
       "stopAtSurah": "Stop at the End of the Surah",
       "continue": "Continue with the Next Pages",
       "loopPage": "Repeat the Same Page"
+    },
+    "endTitle": "Stop and Repeat",
+    "idle": "Not playing",
+    "pageEnds": {
+      "stopAtPage": "Stop at Page",
+      "stopAtSurah": "Stop at Surah",
+      "continue": "Keep Going",
+      "loopPage": "Repeat Page"
+    },
+    "verseEnds": {
+      "singleVerse": "Stop at Verse",
+      "nextSurah": "Keep Going",
+      "loopSurah": "Repeat Surah",
+      "stopAtEnd": "Stop at Surah",
+      "loopVerse": "Repeat Verse"
     },
     "subtitles": "Translation Subtitle Window",
     "subtitlesOn": "Translation subtitles opened in a separate window",
@@ -1377,8 +1392,7 @@
     "juz": "Juz {{number}}",
     "nextPageA11y": "Next page",
     "previousPageA11y": "Previous page",
-    "folioA11y": "Page {{page}}, Juz {{juz}}. Go to a page or juz",
-    "goToPage": "Go to Page",
+    "folioA11y": "Page {{page}}, Juz {{juz}}. Go to a surah, page or juz",
     "pageNumberA11y": "Page number",
     "go": "Go",
     "juzTitle": "Juz",
@@ -1388,7 +1402,9 @@
     "goToSurah": "Go to Surah",
     "surahNumberA11y": "Surah number",
     "close": "Close",
-    "readingElsewhereA11y": "Page {{page}} is playing, go to it"
+    "readingElsewhereA11y": "Page {{page}} is playing, go to it",
+    "goTo": "Go To",
+    "surahTitle": "Surah"
   },
   "hatimDetailScreen": {
     "loadErrorTitle": "Error",
@@ -2410,10 +2426,10 @@
       "audioTitle": "Audio Settings",
       "displayTitle": "Display Options",
       "fontsTitle": "Font",
-      "translationsTitle": "Translation Selection"
+      "translationsTitle": "Translation Selection",
+      "homeTitle": "Main Menu"
     },
     "items": {
-      "autoplayTitle": "Autoplay",
       "pageAudioTitle": "Page Reading",
       "pageAudioModes": {
         "page": "Continuous Page",
@@ -2422,17 +2438,13 @@
       "autoPipTitle": "Subtitle Window on Tab Switch",
       "wordTrackingTitle": "Word Tracking",
       "wordTrackingWarning": "Only works with the Sudais recitation.",
-      "menuShortcutsTitle": "Shortcuts on the Main Menu",
       "transliterationTitle": "Transliteration",
       "wordTranslationsTitle": "Word Translations",
       "inlineWordTranslationsTitle": "Translation on Hover",
       "wordRootsTitle": "Word Roots",
-      "wordRootsWarning": "Turn on one of the word translation views first.",
       "tajweedColorsTitle": "Colored Tajweed",
       "paginatedViewTitle": "Paginated View",
-      "arabicVerseNumbersTitle": "Arabic Verse Numbers",
-      "dailyHadithTitle": "Hadith of the Day on the Main Menu",
-      "dailySiyerTitle": "Seerah Card on the Main Menu"
+      "arabicVerseNumbersTitle": "Arabic Verse Numbers"
     },
     "fonts": {
       "readingFont": "Reading",
@@ -2450,7 +2462,8 @@
       "downloadFailedMessage": "\"{{name}}\" could not be downloaded. Check your internet connection and try again; your selection has not changed.",
       "retry": "Try Again",
       "cancel": "Cancel"
-    }
+    },
+    "languageLabel": "Language"
   },
   "homeScreen": {
     "arabicTitle": "القرآن الكريم",
@@ -2497,7 +2510,6 @@
     },
     "footerQuote": "\"Read in the name of your Lord who created.\"",
     "footerReference": "(Surah Al-Alaq, Verse 1)",
-    "customize": "Edit Main Menu",
     "submenus": {
       "reading": "Translation and Tafsir",
       "memorizing": "Memorizing and Hatim",
@@ -2585,6 +2597,16 @@
       "appImage": "Linux (AppImage)"
     },
     "updates": [
+      {
+        "date": "January 1, 2027",
+        "bullets": [
+          "In the page view, tap the surah name at the top to go to any surah; surah openings now have a gilded heading",
+          "Tap a verse on the page and listen, tafsir, note and save open below, each with its name; tap a blank spot to close them",
+          "Language, theme, main menu cards and bug reports are now together in Settings; duplicate settings are gone",
+          "Scrolling long surahs is lighter on older phones",
+          "Listening Options are simpler and look the same whether or not something is playing"
+        ]
+      },
       {
         "date": "December 31, 2026",
         "bullets": [
@@ -2704,11 +2726,8 @@
     "collapse": "Collapse"
   },
   "themeToggle": {
-    "system": "System",
     "light": "Light",
-    "dark": "Dark",
-    "lightsOut": "Black",
-    "accessibilityLabel": "Theme: {{current}}. Tap to switch, next: {{next}}"
+    "dark": "Dark"
   },
   "dataManagement": {
     "settingsTitle": "Data Management",
@@ -3933,8 +3952,8 @@
         "text": "Let it hear a recitation and it finds the verse."
       },
       "header-controls": {
-        "title": "Look and Layout",
-        "text": "Language, theme and the main menu's cards are here."
+        "title": "Settings",
+        "text": "Language, theme, the main menu's cards and bug reports are here."
       },
       "verse-play": {
         "title": "Listening",
@@ -3951,7 +3970,7 @@
       },
       "verse-more": {
         "title": "More Actions",
-        "text": "Add a note, repeat the verse, see all translations."
+        "text": "Add the verse to My Verses, repeat it, see all translations."
       },
       "home-search": {
         "title": "Surah Search",
@@ -3963,7 +3982,7 @@
       },
       "quran-page-bar": {
         "title": "Page Bar",
-        "text": "Choose a translation, jump from the page number, or listen to the page."
+        "text": "Tap a verse to listen, read its tafsir or add a note here. Tap the page number to go to a surah, juz or page."
       },
       "meal-reader-bar": {
         "title": "Reading Bar",
@@ -4430,8 +4449,8 @@
         "text": "Switch between list and map, or pick the location source."
       },
       "settings-theme": {
-        "title": "Theme",
-        "text": "Choose the system, light, dark or black theme."
+        "title": "Theme and Language",
+        "text": "Choose the theme and the app's language."
       },
       "settings-audio": {
         "title": "Audio Settings",

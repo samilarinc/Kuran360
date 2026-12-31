@@ -94,7 +94,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             fontWeight: '500',
         },
         settingLabelDisabled: {
-            color: theme.secondary,
+            color: theme.textSecondary,
         },
         settingDescription: {
             ...common.smallText,

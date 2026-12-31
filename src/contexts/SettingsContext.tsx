@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef, ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, ReactNode } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { doc, getDoc, setDoc } from '@/services/firestore';
@@ -13,6 +13,7 @@ import {
     addPendingSettings, CloudSettings, newerThanCloud, PendingSettings, settingsWrite, withoutSent,
 } from '@/utils/settingsPending';
 import { createSerialQueue } from '@/utils/serialQueue';
+import { useStableMethods } from '@/hooks/useStableMethods';
 
 const ASYNC_STORAGE_KEY = 'quran_app_settings';
 // Rapid changes (toggles, font size steps) are saved once, after they settle
@@ -284,12 +285,13 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
         persistTimer.current = setTimeout(flushSave, PERSIST_DELAY_MS);
     };
 
-    const contextValue: SettingsContextType = {
+    const methods = useStableMethods({ updateSettings });
+    const contextValue = useMemo<SettingsContextType>(() => ({
         settings,
-        updateSettings,
+        ...methods,
         availableTranslations: AVAILABLE_TRANSLATIONS,
         availableReciters: AVAILABLE_RECITERS,
-    };
+    }), [settings, methods]);
 
     // Don't render the app with default settings (light theme) before the saved ones are read
     if (isPending) {

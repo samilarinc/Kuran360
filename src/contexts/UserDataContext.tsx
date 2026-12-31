@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { doc, setDoc } from '@/services/firestore';
 import { db } from '@/services/firebase';
+import { useStableMethods } from '@/hooks/useStableMethods';
 import { useAuth } from './AuthContext';
 import { Bookmark, LastRead, QuranPagePosition, UserData, DuaItem, DuaRequest } from '@/types';
 import { collection, limit, onSnapshot, orderBy, query, deleteDoc } from '@/services/firestore';
@@ -56,6 +57,9 @@ type UserDataContextType = {
 };
 
 const UserDataContext = createContext<UserDataContextType | undefined>(undefined);
+
+type VerseBookmarksContextType = Pick<UserDataContextType, 'getBookmark' | 'addBookmark' | 'removeBookmark' | 'updateBookmarkNote'>;
+const VerseBookmarksContext = createContext<VerseBookmarksContextType | undefined>(undefined);
 
 const EMPTY_USER_DATA: UserData = { bookmarks: [], lastRead: [], duaList: [] };
 
@@ -419,8 +423,10 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         }
     };
 
-    const getBookmark = (surahNumber: number, verseNumber: number): Bookmark | undefined =>
-        bookmarksByVerse.get(bookmarkKey({ surahNumber, verseNumber }));
+    const getBookmark = useCallback((surahNumber: number, verseNumber: number): Bookmark | undefined =>
+        bookmarksByVerse.get(bookmarkKey({ surahNumber, verseNumber })), [bookmarksByVerse]);
+    const bookmarkMethods = useStableMethods({ addBookmark, removeBookmark, updateBookmarkNote });
+    const verseBookmarks = useMemo(() => ({ getBookmark, ...bookmarkMethods }), [getBookmark, bookmarkMethods]);
 
     const isBookmarked = (surahNumber: number, verseNumber: number): boolean => !!getBookmark(surahNumber, verseNumber);
 
@@ -524,7 +530,7 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
 
     return (
         <UserDataContext.Provider value={contextValue}>
-            {children}
+            <VerseBookmarksContext.Provider value={verseBookmarks}>{children}</VerseBookmarksContext.Provider>
         </UserDataContext.Provider>
     );
 };
@@ -534,5 +540,12 @@ export const useUserData = (): UserDataContextType => {
     if (!context) {
         throw new Error('useUserData must be used within UserDataProvider');
     }
+    return context;
+};
+
+/** The verse bookmarks alone: a list of verse cards redraws when they change, not on every last read place saved */
+export const useVerseBookmarks = (): VerseBookmarksContextType => {
+    const context = useContext(VerseBookmarksContext);
+    if (!context) throw new Error('useVerseBookmarks must be used within UserDataProvider');
     return context;
 };

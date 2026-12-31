@@ -6,6 +6,8 @@ const TAP_SIZE = 44;
 const MAX_WIDTH = 560;
 const PROGRESS_HEIGHT = 2;
 const FOLIO_WIDTH = 88;
+/** Fixed, so the list opens at the surah on screen */
+export const SURAH_ROW_HEIGHT = 48;
 
 export const createStyles = (theme: Theme) => StyleSheet.create({
     // Quiet: on the page color with one hairline above it
@@ -178,7 +180,27 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: SPACING.sm,
-        marginBottom: SPACING.lg,
+        marginBottom: SPACING.sm,
+    },
+    jumpChoices: {
+        flexDirection: 'row',
+        gap: SPACING.lg,
+        marginBottom: SPACING.xs,
+    },
+    surahRow: {
+        height: SURAH_ROW_HEIGHT,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: SPACING.md,
+        paddingHorizontal: SPACING.md,
+        borderWidth: 1,
+        borderColor: 'transparent',
+        borderRadius: RADIUS.sm,
+    },
+    surahPage: {
+        fontSize: FONT_SIZES.small,
+        color: theme.textSecondary,
+        fontVariant: ['tabular-nums'],
     },
     pageInput: {
         flex: 1,
