@@ -134,3 +134,10 @@ export class LiveRecitation {
         return { words, accuracy: words.length ? read / words.length : 0, extraChars: 0 };
     }
 }
+
+/** Checks one verse recited from memory against the sounds that were heard. */
+export const checkSounds = (reference: SurahSounds, verse: number, words: string[], sounds: HeardSound[]): RecitationResult => {
+    const recitation = new LiveRecitation(verse, verse, reference, { [verse]: words });
+    recitation.push(sounds);
+    return recitation.getResult(verse, true);
+};

@@ -4,11 +4,12 @@ import { View, Text, TouchableOpacity, useWindowDimensions } from 'react-native'
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Mic, Square, TriangleAlert, FileUp } from 'lucide-react-native';
+import { Mic, Square, TriangleAlert, FileUp, Boxes } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { ArabicText } from '@/components/ArabicText';
 import { DownloadRequired } from '@/components/DownloadRequired';
 import { Shamsa } from '@/components/Shamsa';
+import { VerseModelManager } from '@/components/VerseModelManager';
 import { VoiceBars } from '@/components/VoiceBars';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
@@ -30,7 +31,7 @@ import {
     speechModel,
     startRecording,
 } from '@/services/verseFinder';
-import { DEFAULT_MODEL_ID, getVerseModel } from '@/services/verseModels';
+import { DEFAULT_MODEL_ID, getVerseModel, VERSE_MODELS } from '@/services/verseModels';
 import { screenLinkProps } from '@/navigation/webLinks';
 import { SPACING } from '@/theme';
 import { createStyles, FILE_BUTTON_HEIGHT } from './VerseFinderScreen.styles';
@@ -62,8 +63,10 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
 
     const {
         support, activeModel, modelState, modelProgress, modelDownloadError, downloadDefaultModel, loadModel,
+        selectedId, downloaded, selectModel, refreshDownloaded,
     } = useSpeechModel();
     const [phase, setPhase] = useScreenState<Phase>('phase', 'idle');
+    const [modelsVisible, setModelsVisible] = useState(false);
     const [elapsed, setElapsed] = useState(0);
     const [error, setError] = useScreenState<string | null>('error', null);
     const [transcript, setTranscript] = useScreenState('transcript', '');
@@ -100,9 +103,10 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
         setResults([]);
         try {
             await loadModel();
-            const { text } = await speechModel.transcribe(audio);
-            setTranscript(text.trim());
-            const matches = await matchTranscript(text);
+            const heard = await speechModel.transcribe(audio);
+            // Written down sounds aren't for reading; the found verse shows what was heard
+            setTranscript(heard.sounds ? '' : heard.text.trim());
+            const matches = await matchTranscript(heard);
             const items = await Promise.all(matches.map(async match => {
                 const surah = await loadSurah(match.surahNumber);
                 const verses = match.ranges.map(range => {
@@ -302,6 +306,19 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                             <Text style={styles.fileButtonText}>{t('verseFinder.pickFile')}</Text>
                         </TouchableOpacity>
                     )}
+                    {VERSE_MODELS.length > 1 && (
+                        <TouchableOpacity
+                            style={[styles.fileButton, busy && common.disabled]}
+                            onPress={() => setModelsVisible(true)}
+                            disabled={busy}
+                            accessibilityRole="button"
+                        >
+                            <Boxes size={16} color={theme.featuredIcon} />
+                            <Text style={styles.fileButtonText}>
+                                {t('verseFinder.status.model')}: {t(`verseFinder.models.${selectedId ?? DEFAULT_MODEL_ID}.name`)}
+                            </Text>
+                        </TouchableOpacity>
+                    )}
                 </View>
 
                 {!!error && <Text style={[common.note, common.textCenter]}>{error}</Text>}
@@ -350,6 +367,14 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                     </>
                 )}
             </ScrollView>
+            <VerseModelManager
+                visible={modelsVisible}
+                onClose={() => setModelsVisible(false)}
+                selectedId={selectedId}
+                downloaded={downloaded}
+                onSelect={selectModel}
+                onChanged={refreshDownloaded}
+            />
         </SafeAreaView>
     );
 };

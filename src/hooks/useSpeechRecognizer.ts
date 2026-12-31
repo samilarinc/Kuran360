@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MAX_RECORDING_SECONDS, playRecording, Recording, speechModel, startRecording } from '@/services/verseFinder';
+import { MAX_RECORDING_SECONDS, playRecording, Recording, speechModel, startRecording, Transcript } from '@/services/verseFinder';
 import { DEFAULT_MODEL_ID, getVerseModel } from '@/services/verseModels';
 import { useSpeechModel } from '@/hooks/useSpeechModel';
 
@@ -8,15 +8,16 @@ export type RecognizerPhase = 'idle' | 'recording' | 'recognizing' | 'done';
 
 /**
  * Microphone + speech model plumbing for screens that turn a recitation into text
- * (device checks, the selected model, recording, playback). `onTranscript` gets the text
- * once recognition finishes; what to do with it is up to the screen.
+ * (device checks, the selected model, recording, playback). `onTranscript` gets what
+ * was heard once recognition finishes; what to do with it is up to the screen.
+ * `textOnly` keeps to the models that write Arabic text.
  */
-export const useSpeechRecognizer = (onTranscript: (text: string) => void | Promise<void>) => {
+export const useSpeechRecognizer = (onTranscript: (transcript: Transcript) => void | Promise<void>, textOnly = false) => {
     const { t } = useTranslation();
     const {
         support, downloaded, selectedId, activeModel, activeModelRef, modelState, modelProgress, modelDownloadError,
         refreshDownloaded, downloadDefaultModel, loadModel, selectModel,
-    } = useSpeechModel();
+    } = useSpeechModel(textOnly);
     const [phase, setPhase] = useState<RecognizerPhase>('idle');
     const [elapsed, setElapsed] = useState(0);
     const [error, setError] = useState<string | null>(null);
@@ -44,8 +45,8 @@ export const useSpeechRecognizer = (onTranscript: (text: string) => void | Promi
             const audio = await recording.stop();
             setLastAudio(audio);
             await loadModel();
-            const { text } = await speechModel.transcribe(audio);
-            await onTranscriptRef.current(text.trim());
+            const transcript = await speechModel.transcribe(audio);
+            await onTranscriptRef.current({ ...transcript, text: transcript.text.trim() });
         } catch (e: any) {
             setError(t('verseFinder.errors.recognition', { message: String(e?.message ?? e) }));
         } finally {

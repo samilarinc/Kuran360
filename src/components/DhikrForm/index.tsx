@@ -80,10 +80,10 @@ const DhikrVoiceInput: React.FC<{ onHeard: (text: string) => void }> = ({ onHear
     const [managerVisible, setManagerVisible] = useState(false);
     const [heardNothing, setHeardNothing] = useState(false);
 
-    const recognizer = useSpeechRecognizer(heard => {
+    const recognizer = useSpeechRecognizer(({ text: heard }) => {
         setHeardNothing(!heard);
         onHeard(heard);
-    });
+    }, true);
     const { support, activeModel, modelState, phase, elapsed, error, canRecord, busy } = recognizer;
 
     const hint = !activeModel
@@ -134,6 +134,7 @@ const DhikrVoiceInput: React.FC<{ onHeard: (text: string) => void }> = ({ onHear
                 downloaded={recognizer.downloaded}
                 onSelect={recognizer.selectModel}
                 onChanged={recognizer.refreshDownloaded}
+                textOnly
             />
         </View>
     );

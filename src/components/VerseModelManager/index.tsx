@@ -21,6 +21,8 @@ interface VerseModelManagerProps {
     onSelect: (id: VerseModelId) => void;
     /** Called after a download or delete so the caller can refresh `downloaded`. */
     onChanged: () => void;
+    /** Leaves out the models that hear sounds instead of writing text. */
+    textOnly?: boolean;
 }
 
 /** Lists the verse finder's speech models: download, delete, and pick the one to use. */
@@ -31,6 +33,7 @@ export const VerseModelManager: React.FC<VerseModelManagerProps> = ({
     downloaded,
     onSelect,
     onChanged,
+    textOnly = false,
 }) => {
     const { theme, common } = useTheme();
     const { t } = useTranslation();
@@ -66,7 +69,7 @@ export const VerseModelManager: React.FC<VerseModelManagerProps> = ({
                     </View>
 
                     <ScrollView style={common.pickerList} showsVerticalScrollIndicator={false}>
-                        {VERSE_MODELS.map(model => {
+                        {VERSE_MODELS.filter(model => !(textOnly && model.hearsSounds)).map(model => {
                             const isDownloaded = downloaded.has(model.id);
                             const isSelected = model.id === selectedId && isDownloaded;
                             const key = DOWNLOAD_KEYS.model(model.id);

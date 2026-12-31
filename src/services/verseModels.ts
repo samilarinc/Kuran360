@@ -9,30 +9,40 @@ import * as FileSystem from 'expo-file-system/legacy';
  * documents folder (see getLocalPath), where the native module loads them from.
  */
 
-export type VerseModelId = 'fastconformer';
+export type VerseModelId = 'fastconformer' | 'quranlab';
 
 export interface VerseModel {
     id: VerseModelId;
     files: string[];
     sizeMb: number;
+    /** It writes down sounds instead of Arabic text (src/utils/phonemeAligner.ts); its worker also follows live. */
+    hearsSounds?: boolean;
 }
 
 const CACHE_NAME = 'transformers-cache';
 const SELECTED_KEY = 'verseFinder.selectedModel';
 
 const FASTCONFORMER = 'https://huggingface.co/voidwaveDev/fastconformer-quran/resolve/main/';
-/** The models offered, on every platform: FastConformer runs on the processor everywhere */
+// Quran-Lab zipformer_p v3.1 (NPL-1.2: free and without ads only); the original repository asks for a login
+const QURANLAB = 'https://huggingface.co/Ahmedhodzic/zipformer_p-arabic-v3-web/resolve/main/';
+const isWeb = Platform.OS === 'web';
+
+/** The models offered: FastConformer runs on the processor everywhere, the small one only in browsers for now */
 export const VERSE_MODELS: VerseModel[] = [
     {
         id: 'fastconformer',
         files: ['encoder.int8.onnx', 'decoder.int8.onnx', 'tokens.txt'].map(file => FASTCONFORMER + file),
         sizeMb: 137,
     },
+    ...(isWeb ? [{
+        id: 'quranlab' as const,
+        files: ['zipformer_p_arabic_v3.1.int8.onnx', 'tokens.txt'].map(file => QURANLAB + file),
+        sizeMb: 73,
+        hearsSounds: true,
+    }] : []),
 ];
 
-const isWeb = Platform.OS === 'web';
-
-/** The model the verse finder uses unless another one is picked under its technical details */
+/** The model used unless another one is picked in the verse finder */
 export const DEFAULT_MODEL_ID: VerseModelId = 'fastconformer';
 
 export const getVerseModel = (id: VerseModelId): VerseModel =>

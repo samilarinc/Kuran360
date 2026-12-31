@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Mic, Square, Play, RotateCcw, TriangleAlert, ChevronLeft, ChevronRight, Eye, EyeOff, ChevronDown, Flag, Volume2, Lightbulb, ChevronsLeft, AudioLines } from 'lucide-react-native';
+import { Mic, Square, Play, RotateCcw, TriangleAlert, ChevronLeft, ChevronRight, Eye, EyeOff, ChevronDown, Flag, Volume2, Lightbulb, ChevronsLeft, AudioLines, Boxes } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { ArabicText } from '@/components/ArabicText';
@@ -11,6 +11,7 @@ import { DownloadRequired } from '@/components/DownloadRequired';
 import { MemorizationAttempt, MemorizationSummary } from '@/components/MemorizationSummary';
 import { ProgressBar } from '@/components/ProgressBar';
 import { ModernSwitch } from '@/components/ModernSwitch';
+import { VerseModelManager } from '@/components/VerseModelManager';
 import { VerseSwipeStage } from '@/components/VerseSwipeStage';
 import { LETTER_WRONG_COLOR, RecitedVerse } from '@/components/RecitedVerse';
 import { MemorizationSelection, SurahVersePickerModal } from '@/components/SurahVersePickerModal';
@@ -24,9 +25,10 @@ import { getSurahName } from '@/utils/surahName';
 import { getWordSegments } from '@/utils/arabicText';
 import { checkRecitation, isFlawless, WordResult, WordStatus } from '@/utils/recitationCheck';
 import { toSkeleton } from '@/utils/verseMatcher';
-import { isLiveRecitationSupported, LIVE_MODEL_MB } from '@/services/liveRecitationEngine';
-import { MAX_RECORDING_SECONDS } from '@/services/verseFinder';
-import type { LiveRecitation } from '@/utils/liveRecitation';
+import { isLiveRecitationSupported, LIVE_MODEL_MB, loadSurahSounds } from '@/services/liveRecitationEngine';
+import { MAX_RECORDING_SECONDS, Transcript } from '@/services/verseFinder';
+import { DEFAULT_MODEL_ID, VERSE_MODELS } from '@/services/verseModels';
+import { checkSounds, LiveRecitation } from '@/utils/liveRecitation';
 import { loadMemorizationSession, saveMemorizationSession } from '@/services/memorizationSession';
 import { createStyles } from './MemorizationScreen.styles';
 import { guideTarget } from '@/services/guide';
@@ -67,14 +69,15 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
     // The saved session is loaded before anything is shown or saved
     const [restored, setRestored] = useState(false);
     const [pickerVisible, setPickerVisible] = useState(false);
+    const [modelsVisible, setModelsVisible] = useState(false);
     const [words, setWords] = useState<string[]>([]);
     const [revealed, setRevealed] = useState(false);
     // How many of the verse's first words the hint button has shown
     const [hintCount, setHintCount] = useState(0);
     const sequential = selection.scope !== 'single';
     const surahVerseCount = surahs.find(s => s.number === selection.surahNumber)?.verseCount ?? 0;
-    const current = useRef({ words, verseNumber, sequential, hintCount, autoAdvanceEnabled, surahVerseCount });
-    current.current = { words, verseNumber, sequential, hintCount, autoAdvanceEnabled, surahVerseCount };
+    const current = useRef({ selection, words, verseNumber, sequential, hintCount, autoAdvanceEnabled, surahVerseCount });
+    current.current = { selection, words, verseNumber, sequential, hintCount, autoAdvanceEnabled, surahVerseCount };
 
     useEffect(() => {
         void loadMemorizationSession().then(saved => {
@@ -96,15 +99,18 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
         void saveMemorizationSession({ selection, verseNumber, queue, attempts, finished, autoAdvance: autoAdvanceEnabled, liveMode });
     }, [restored, selection, verseNumber, queue, attempts, finished, autoAdvanceEnabled, liveMode]);
 
-    const handleTranscript = useCallback((text: string) => {
-        const { words: verseWords, verseNumber: verse, sequential: inSession, hintCount: hints, autoAdvanceEnabled: auto, surahVerseCount: lastVerse } = current.current;
+    const handleTranscript = useCallback(async ({ text, sounds }: Transcript) => {
+        const { selection: { surahNumber }, words: verseWords, verseNumber: verse, sequential: inSession, hintCount: hints, autoAdvanceEnabled: auto, surahVerseCount: lastVerse } = current.current;
         // Nothing usable was heard (silence, noise): there's nothing to mark
-        if (toSkeleton(text).length === 0) {
+        if (sounds ? sounds.length === 0 : toSkeleton(text).length === 0) {
             setAttempts(({ [verse]: _, ...rest }) => rest);
             return;
         }
-        const result = checkRecitation(verseWords, text);
-        setAttempts(previous => ({ ...previous, [verse]: { result, transcript: text, hints } }));
+        const result = sounds
+            ? checkSounds(await loadSurahSounds(surahNumber), verse, verseWords, sounds)
+            : checkRecitation(verseWords, text);
+        // Written down sounds aren't for reading
+        setAttempts(previous => ({ ...previous, [verse]: { result, transcript: sounds ? '' : text, hints } }));
         // A single verse moves on to the next verse of the surah; a session to its next verse or the summary
         if (auto && isFlawless(result) && (inSession || verse < lastVerse)) setAutoAdvance(true);
     }, []);
@@ -152,7 +158,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                 setAutoAdvance(true);
             }
         },
-    });
+    }, activeModel?.hearsSounds ? activeModel : null);
     const liveListening = live.phase === 'listening';
     const recording = phase === 'recording' || liveListening;
     const recognizing = phase === 'recognizing' || live.phase === 'finishing' || live.phase === 'downloading';
@@ -411,6 +417,20 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                             <ModernSwitch value={liveMode} onValueChange={toggleLiveMode} theme={theme} accessibilityLabel={t('memorization.liveSwitch')} />
                         </View>
                     )}
+                    {VERSE_MODELS.length > 1 && (
+                        <TouchableOpacity
+                            style={[styles.autoRow, screenBusy && common.disabled]}
+                            onPress={() => setModelsVisible(true)}
+                            disabled={screenBusy}
+                            activeOpacity={0.7}
+                            accessibilityRole="button"
+                        >
+                            <Boxes size={20} color={theme.accent} />
+                            <Text style={[common.text, common.flex1]}>{t('verseFinder.status.model')}</Text>
+                            <Text style={common.smallText}>{t(`verseFinder.models.${recognizer.selectedId ?? DEFAULT_MODEL_ID}.name`)}</Text>
+                            <ChevronDown size={20} color={theme.textSecondary} />
+                        </TouchableOpacity>
+                    )}
                     {/* The model's licence wants this shown before first use, in Arabic too; afterwards it stays in About */}
                     {liveMode && !live.downloaded && (
                         <View style={styles.liveNotice}>
@@ -634,6 +654,14 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                 selection={selection}
                 onSelect={startSelection}
                 onClose={() => setPickerVisible(false)}
+            />
+            <VerseModelManager
+                visible={modelsVisible}
+                onClose={() => setModelsVisible(false)}
+                selectedId={recognizer.selectedId}
+                downloaded={recognizer.downloaded}
+                onSelect={recognizer.selectModel}
+                onChanged={recognizer.refreshDownloaded}
             />
         </SafeAreaView>
     );

@@ -137,6 +137,20 @@ describe('the speech model in the browser', () => {
         expect(await result).toEqual({ text: 'metin', ms: 3 });
     });
 
+    it('starts the other worker for a model that hears sounds, and passes the sounds on', async () => {
+        const { speechModel } = load();
+        const loading = speechModel.load({ ...FAST, hearsSounds: true });
+        expect(worker.url).toContain('/workers/sound-model-worker.js');
+        worker.onmessage({ data: { type: 'ready' } });
+        await loading;
+        const result = speechModel.transcribe(new Float32Array([0.5]));
+        await Promise.resolve();
+        await Promise.resolve();
+        const sounds = [{ id: 2, scores: [] }];
+        worker.onmessage({ data: { type: 'result', text: 'ء', sounds, ms: 3 } });
+        expect(await result).toEqual({ text: 'ء', sounds, ms: 3 });
+    });
+
     it('stops the worker when the model cannot load', async () => {
         const { speechModel } = load();
         const loading = speechModel.load(FAST);
@@ -192,7 +206,7 @@ describe('finding the verse', () => {
     it('matches the text, reading the verses once until the data changes', async () => {
         const { matchTranscript, prepareVerseIndex } = load();
         await prepareVerseIndex();
-        const [best] = await matchTranscript('قل هو الله احد');
+        const [best] = await matchTranscript({ text: 'قل هو الله احد' });
         expect(best).toMatchObject({ surahNumber: 112 });
         expect(mockLoadSurah).toHaveBeenCalledTimes(2);
         mockDataListener();

@@ -18,8 +18,9 @@ export type ModelState =
     | { status: 'ready' }
     | { status: 'error'; message: string };
 
-/** The speech model a screen listens with: what the device supports, which model is picked, its download and loading. */
-export const useSpeechModel = () => {
+/** The speech model a screen listens with: what the device supports, which model is picked, its download and loading.
+ * `textOnly` keeps to the models that write Arabic text. */
+export const useSpeechModel = (textOnly = false) => {
     const { t } = useTranslation();
     const [support, setSupport] = useState<DeviceSupport | null>(null);
     const [downloaded, setDownloaded] = useState<Set<VerseModelId>>(new Set());
@@ -51,9 +52,9 @@ export const useSpeechModel = () => {
             setSupport(getDeviceSupport());
             setDownloaded(available);
             // The saved model if it's still usable, otherwise the default
-            setSelectedId(saved && available.has(saved) ? saved : DEFAULT_MODEL_ID);
+            setSelectedId(saved && available.has(saved) && !(textOnly && getVerseModel(saved).hearsSounds) ? saved : DEFAULT_MODEL_ID);
         })();
-    }, []);
+    }, [textOnly]);
 
     // A download finished, here or on another screen: pick up the new model
     useDownloadFinished(refreshDownloaded);
