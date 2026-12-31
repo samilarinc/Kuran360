@@ -34,17 +34,12 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   const isDarkMode = themeName !== 'light';
   const common = useMemo(() => createCommonStyles(theme), [theme]);
 
-  // Geriye dönük uyum için 2 durumlu toggle; 3'lü seçim topbar'daki ThemeToggle'da.
-  const toggleDarkMode = () => {
-    updateSettings({ theme: isDarkMode ? 'light' : 'dark' });
-  };
-
-  const contextValue: ThemeContextType = {
+  const contextValue = useMemo<ThemeContextType>(() => ({
     theme,
     common,
     isDarkMode,
-    toggleDarkMode,
-  };
+    toggleDarkMode: () => updateSettings({ theme: isDarkMode ? 'light' : 'dark' }),
+  }), [theme, common, isDarkMode, updateSettings]);
 
   return (
     <ThemeContext.Provider value={contextValue}>
@@ -61,11 +56,21 @@ export const useTheme = (): ThemeContextType => {
   return context;
 };
 
+// Per theme (its `common` kit), the styles each factory made. Shared by every instance of a component: a list of
+// hundreds of rows builds its styles once, not once per row.
+const styleCache = new WeakMap<CommonStyles, WeakMap<object, unknown>>();
+
 /**
- * Memoized per-theme styles. Pass a module-level factory so the memo stays stable:
+ * Per-theme styles. Pass a module-level factory so its styles are found again:
  * `const styles = useThemedStyles(createStyles);`
  */
 export const useThemedStyles = <T,>(factory: (theme: Theme, common: CommonStyles) => T): T => {
   const { theme, common } = useTheme();
-  return useMemo(() => factory(theme, common), [factory, theme, common]);
+  let made = styleCache.get(common);
+  if (!made) {
+    made = new WeakMap();
+    styleCache.set(common, made);
+  }
+  if (!made.has(factory)) made.set(factory, factory(theme, common));
+  return made.get(factory) as T;
 };

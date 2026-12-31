@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Verse } from '@/types';
-import { useGlobalAudio } from '@/contexts/AudioContext';
+import { useAudioSelector, type useGlobalAudio } from '@/contexts/AudioContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { getWordSegments } from '@/utils/arabicText';
 import { getActiveWordIndex, getVerseWordStarts } from '@/services/wordTimings';
@@ -23,14 +23,21 @@ const EXTRAPOLATE_INTERVAL_MS = 40;
 // Further back than this is a real jump (restart, seek); less is the reports' jitter against the clock
 const BACKWARD_TOLERANCE_MS = 800;
 
+const selectSubscribe = (audio: ReturnType<typeof useGlobalAudio>) => audio.subscribeToPosition;
+
 /**
  * The word being recited while this verse plays (or is paused), else null.
  * Also null for reciters without word timings, so callers simply don't highlight anything.
  */
 export const useActiveWord = (verse: Verse): ActiveWord | null => {
-    const { audioState, subscribeToPosition } = useGlobalAudio();
     const { settings } = useSettings();
-    const isCurrent = audioState.currentVerse?.id === verse.id && settings.wordTrackingEnabled && !audioState.fromCar;
+    // Null for every verse but the one playing, so the others don't redraw as the audio changes
+    const audioState = useAudioSelector(useCallback(
+        audio => (audio.audioState.currentVerse?.id === verse.id && !audio.audioState.fromCar ? audio.audioState : null),
+        [verse.id],
+    ));
+    const subscribeToPosition = useAudioSelector(selectSubscribe);
+    const isCurrent = !!audioState && settings.wordTrackingEnabled;
     const [starts, setStarts] = useState<number[] | null>(null);
     const [active, setActive] = useState<Omit<ActiveWord, 'isPlaying'> | null>(null);
     // Position the highlight has reached; outlives the effect, which restarts on pause and resume
@@ -47,8 +54,8 @@ export const useActiveWord = (verse: Verse): ActiveWord | null => {
         return () => { cancelled = true; };
     }, [isCurrent, settings.selectedReciter, verse]);
 
-    const audioDuration = audioState.duration;
-    const isPlaying = audioState.isPlaying;
+    const audioDuration = audioState?.duration;
+    const isPlaying = !!audioState?.isPlaying;
     const playbackRate = settings.playbackRate;
     useEffect(() => {
         if (!isCurrent || !starts) {
@@ -87,5 +94,5 @@ export const useActiveWord = (verse: Verse): ActiveWord | null => {
         };
     }, [isCurrent, isPlaying, starts, subscribeToPosition, verse.id, audioDuration, playbackRate]);
 
-    return isCurrent && active ? { ...active, isPlaying: audioState.isPlaying } : null;
+    return isCurrent && active ? { ...active, isPlaying } : null;
 };

@@ -2,12 +2,14 @@ import { BookMarked, Library, NotebookPen, Repeat } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Verse } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';
-import { useGlobalAudio } from '@/contexts/AudioContext';
+import { useAudioSelector, type useGlobalAudio } from '@/contexts/AudioContext';
 import { useRepeatSheet } from '@/contexts/RepeatSheetContext';
 import { useMyVersesSheet } from '@/contexts/MyVersesSheetContext';
 import { useVerseBookmark } from '@/hooks/useVerseBookmark';
 import { removeMyVerses, useMyVerses } from '@/services/myVerses';
 import type { VerseAction } from '@/components/VerseActionsSheet';
+
+const selectRepeat = (audio: ReturnType<typeof useGlobalAudio>) => audio.repeatSession;
 
 interface VerseActionsOptions {
     verse: Verse;
@@ -33,7 +35,7 @@ export const useVerseActions = ({ verse, canSave, showMemorization, navigation, 
         verse.number,
         verse.allTranslations?.[settings.favoriteTranslation] || verse.translation || verse.arabicText,
     );
-    const { repeatSession } = useGlobalAudio();
+    const repeatSession = useAudioSelector(selectRepeat);
     const { openRepeatSheet } = useRepeatSheet();
     const { openMyVersesSheet } = useMyVersesSheet();
     const inRepeat = !!repeatSession && repeatSession.surah === verse.surahNumber

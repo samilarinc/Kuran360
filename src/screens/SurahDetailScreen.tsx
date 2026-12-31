@@ -26,9 +26,17 @@ import logger from '@/utils/logger';
 import { getSurahName } from '@/utils/surahName';
 import { followAlignment } from '@/utils/playbackFollow';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
+import { useStableMethods } from '@/hooks/useStableMethods';
 
 // A verse counts as last read once it has stayed in view this long, so scrolling past doesn't save
 const LAST_READ_SAVE_DELAY_MS = 3000;
+
+// Verses kept drawn around the screen: few while reading, so old phones scroll freely; many while the list walks to
+// a verse far down, which it can only reach by drawing what comes before it
+const FIRST_VERSES = 8;
+const READING_WINDOW = { maxToRenderPerBatch: 6, windowSize: 9 };
+const SEEKING_WINDOW = { maxToRenderPerBatch: 50, windowSize: 31 };
+const SEEK_RETRY_MS = 150;
 
 interface SurahDetailScreenProps {
   route: {
@@ -65,6 +73,9 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
   // Attempts to reach a verse that wasn't rendered yet (see onScrollToIndexFailed)
   const scrollRetries = useRef(0);
   const initialScrollDone = useRef(false);
+  const [seeking, setSeeking] = useState(false);
+  const seekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (seekTimer.current) clearTimeout(seekTimer.current); }, []);
   // Native list rows, measured to see whether the recited verse is already in view
   const verseRows = useRef(new Map<number, View>()).current;
   const reduceMotion = useReduceMotion();
@@ -244,6 +255,8 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
     // Re-enable auto-tracking after a delay
     setTimeout(() => setIsUserScrolling(false), 2000);
   };
+  // The same function on every render, so only the verse card that changes is drawn again
+  const { onVersePlay } = useStableMethods({ onVersePlay: handleVersePress });
 
   // Scrolling by hand while a verse plays turns tracking off, so the list stays where the user put it instead of
   // jumping back to the recited verse; the tracking button on the audio bar turns it back on
@@ -329,7 +342,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
       <Verse
         verse={item}
         isPlaying={isVerseCurrentlyPlaying(item)}
-        onPlayPress={handleVersePress}
+        onPlayPress={onVersePlay}
         surahVerseCount={surah.verses.length > 0 ? surah.verses.length : surah.verseCount}
         showBookmarkButton
         guided={index === guidedIndex}
@@ -403,7 +416,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
                   <Verse
                     verse={item}
                     isPlaying={isVerseCurrentlyPlaying(item)}
-                    onPlayPress={handleVersePress}
+                    onPlayPress={onVersePlay}
                     surahVerseCount={surah.verses.length > 0 ? surah.verses.length : surah.verseCount}
                     showBookmarkButton
                     guided={index === guidedIndex}
@@ -420,9 +433,8 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
               keyExtractor={(item) => `${item.surahNumber}-${item.number}`}
               contentContainerStyle={common.pbXl}
               showsVerticalScrollIndicator={false}
-              initialNumToRender={50}
-              maxToRenderPerBatch={50}
-              windowSize={31}
+              initialNumToRender={FIRST_VERSES}
+              {...(seeking ? SEEKING_WINDOW : READING_WINDOW)}
               onViewableItemsChanged={onViewableItemsChanged}
               viewabilityConfig={viewabilityConfig}
               onScrollBeginDrag={handleScrollBeginDrag}
@@ -432,6 +444,8 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
                 // verse measured so far, which renders the next stretch, then try the target again.
                 if (scrollRetries.current >= 60) return;
                 scrollRetries.current++;
+                setSeeking(true);
+                if (seekTimer.current) clearTimeout(seekTimer.current);
                 const reached = info.highestMeasuredFrameIndex;
                 if (reached >= 0) {
                   flatListRef.current?.scrollToIndex({ index: reached, animated: false, viewPosition: 0 });
@@ -444,7 +458,9 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
                     animated: false,
                     viewPosition: 0,
                   });
-                }, 150);
+                  // Another miss clears this timer: it only runs once the verse is reached
+                  seekTimer.current = setTimeout(() => setSeeking(false), SEEK_RETRY_MS * 4);
+                }, SEEK_RETRY_MS);
               }}
             />
           )}

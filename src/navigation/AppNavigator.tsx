@@ -87,6 +87,7 @@ import { Surah } from '@/types';
 import { getSurahsList, loadSurah } from '@/data/quranData';
 import { DuaGroup, getQuranDua, parseDuaAddress } from '@/data/quranDuas';
 import { rootToSlug, slugToRoot } from '@/utils/arabicText';
+import { useStableMethods } from '@/hooks/useStableMethods';
 import { NavigationProvider } from '@/contexts/NavigationContext';
 import { LoadingView } from '@/components/LoadingView';
 import { getDocumentTitle } from './documentTitle';
@@ -948,17 +949,8 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
     if (Platform.OS === 'web' && typeof document !== 'undefined') document.title = documentTitle;
   }, [documentTitle]);
 
-  if (isLoadingRoute) {
-    return (
-      // No screen in it yet: React Navigation would put "undefined" in the tab title
-      <NavigationContainer documentTitle={{ enabled: false }}>
-        <LoadingView />
-      </NavigationContainer>
-    );
-  }
-
-  // Expose navigation helpers for global components like GlobalAudioBar
-  const navHelpers = {
+  // Navigation helpers for global components like GlobalAudioBar. Stable, so a verse list doesn't redraw with the navigator.
+  const navMethods = useStableMethods({
     goToSurah: async (surahNumber: number) => {
       // A new tab or a right click needs the address now: it only takes the surah's number
       if (isNavigationTakenOver()) {
@@ -1003,8 +995,17 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
         navigateToRoute({ screen: 'OfflineAudio', params: { reciterId } }, true);
       }
     },
-    currentEntry: currentRoute,
-  };
+  });
+  const navHelpers = useMemo(() => ({ ...navMethods, currentEntry: currentRoute }), [navMethods, currentRoute]);
+
+  if (isLoadingRoute) {
+    return (
+      // No screen in it yet: React Navigation would put "undefined" in the tab title
+      <NavigationContainer documentTitle={{ enabled: false }}>
+        <LoadingView />
+      </NavigationContainer>
+    );
+  }
 
   return (
     <NavigationContainer

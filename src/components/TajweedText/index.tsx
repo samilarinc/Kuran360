@@ -43,8 +43,9 @@ export const TajweedRuns: React.FC<{ runs: TajweedRun[]; plain?: boolean }> = ({
 };
 
 /** The verse's spaced Arabic line as Text children, with the name Allah and, when on, the tajweed in color. */
-export const TajweedVerseText: React.FC<{ verse: VerseText }> = ({ verse }) => {
+export const TajweedVerseText: React.FC<{ verse: VerseText }> = React.memo(({ verse }) => {
     const text = getSpacedArabicText(verse);
     const runs = useTajweedRuns(verse, [text]);
     return runs ? <TajweedRuns runs={runs[0]} /> : <>{text}</>;
-};
+});
+TajweedVerseText.displayName = 'TajweedVerseText';
