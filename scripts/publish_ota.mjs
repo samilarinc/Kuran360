@@ -12,7 +12,7 @@
 // Setup and server config: docs/ota-updates.md.
 import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, copyFileSync, existsSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, copyFileSync, existsSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -77,6 +77,7 @@ const expoConfig = JSON.parse(run('npx', ['expo', 'config', '--type', 'public', 
 const work = mkdtempSync(join(tmpdir(), 'kuran360-ota-'));
 const upload = join(work, 'upload');
 mkdirSync(join(upload, 'assets'), { recursive: true });
+let manifestTime = Math.floor(Date.now() / 1000);
 
 try {
     for (const platform of platforms) {
@@ -115,7 +116,7 @@ try {
         for (const runtimeVersion of runtimeVersions) {
             const manifest = {
                 id: randomUUID(),
-                createdAt: new Date().toISOString(),
+                createdAt: new Date(manifestTime * 1000).toISOString(),
                 runtimeVersion,
                 launchAsset,
                 assets,
@@ -125,7 +126,13 @@ try {
             };
             const dir = join(upload, runtimeVersion, platform);
             mkdirSync(dir, { recursive: true });
-            writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest));
+            const manifestFile = join(dir, 'manifest.json');
+            writeFileSync(manifestFile, JSON.stringify(manifest));
+            // Each manifest needs a time of its own, or a phone moved to a newer store build can't update: with equal
+            // times and sizes nginx's ETags match, so it gets 304 and keeps its old build's cached manifest, and
+            // expo-updates can't store two updates with the same createdAt
+            utimesSync(manifestFile, manifestTime, manifestTime);
+            manifestTime -= 1;
             console.log(`   ${runtimeVersion}: ${assets.length} assets, update ${manifest.id}`);
         }
     }
