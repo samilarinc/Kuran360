@@ -96,7 +96,8 @@ test('the daily Seerah card can be hidden and brought back', async ({ page }, te
     await openSheet();
     await page.waitForTimeout(500);
     await page.screenshot({ path: testInfo.outputPath('home-sheet.png') });
-    await page.getByRole('switch').first().click();
+    // The switches have no names of their own: the Seerah card's is the second, after the daily hadith's
+    await page.getByRole('switch').nth(1).click();
     await page.waitForTimeout(1000);
     await page.goto('/');
     await expect(card).toHaveCount(1);
