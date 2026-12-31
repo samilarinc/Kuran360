@@ -1,7 +1,7 @@
 import { logPageRead, PAGE_READ_DWELL_MS } from '@/services/activityLog';
 import { useUserData } from '@/contexts/UserDataContext';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, GestureResponderEvent, LayoutChangeEvent, View, Text, TouchableOpacity, useWindowDimensions } from 'react-native';
+import { Animated, GestureResponderEvent, LayoutChangeEvent, Pressable, View, Text, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -413,6 +413,7 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
             fontSize={fontSize}
             verseNumberStyle={settings.verseNumberStyle}
             onPress={() => selectVerse(focusVerse)}
+            onPressBlank={selectedVerse ? () => setSelectedVerse(null) : undefined}
             playing={isPlayingVerse(focusVerse) && audioState.isPlaying}
           />
         ) : (
@@ -426,84 +427,87 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}
           >
-            <View style={styles.pageColumn}>
-              {segments.map(segment => (
-                <View key={segment.surahNumber}>
-                  {segment.isSurahStart && (
-                    <SurahBand surahNumber={segment.surahNumber} />
-                  )}
-                  {settings.quranPageTranslation === NO_TRANSLATION_ID ? (
-                    // Mushaf mode: verses flow together in one continuous, justified paragraph.
-                    <ArabicText
-                      style={[
-                        styles.pageArabicText,
-                        { fontSize, lineHeight: fontSize * 2.2 },
-                      ]}
-                    >
-                      {segment.verses.map(verse => (
-                        <React.Fragment key={verse.number}>
-                          <Text
-                            style={isSelected(verse) ? styles.selectedVerse : isPlayingVerse(verse) && styles.playingVerse}
-                            onPress={event => selectVerse(verse, event)}
-                            {...verseMenu.bind(verse)}
-                          >
-                            <TajweedVerseText verse={verse} />
-                            {'\u00A0'}
-                            <Text style={[styles.verseNumberMark, { fontSize: Math.max(14, fontSize * 0.6) }]}>
-                              {`\ufd3f${formatVerseNumber(verse.number, settings.verseNumberStyle)}\ufd3e`}
+            {/* Taps the verses don't take close the verse's actions */}
+            <Pressable style={styles.pageBlank} onPress={() => setSelectedVerse(null)} disabled={!selectedVerse} accessible={false} focusable={false}>
+              <View style={styles.pageColumn}>
+                {segments.map(segment => (
+                  <View key={segment.surahNumber}>
+                    {segment.isSurahStart && (
+                      <SurahBand surahNumber={segment.surahNumber} />
+                    )}
+                    {settings.quranPageTranslation === NO_TRANSLATION_ID ? (
+                      // Mushaf mode: verses flow together in one continuous, justified paragraph.
+                      <ArabicText
+                        style={[
+                          styles.pageArabicText,
+                          { fontSize, lineHeight: fontSize * 2.2 },
+                        ]}
+                      >
+                        {segment.verses.map(verse => (
+                          <React.Fragment key={verse.number}>
+                            <Text
+                              style={isSelected(verse) ? styles.selectedVerse : isPlayingVerse(verse) && styles.playingVerse}
+                              onPress={event => selectVerse(verse, event)}
+                              {...verseMenu.bind(verse)}
+                            >
+                              <TajweedVerseText verse={verse} />
+                              {'\u00A0'}
+                              <Text style={[styles.verseNumberMark, { fontSize: Math.max(14, fontSize * 0.6) }]}>
+                                {`\ufd3f${formatVerseNumber(verse.number, settings.verseNumberStyle)}\ufd3e`}
+                              </Text>
                             </Text>
-                          </Text>
-                          {' '}
-                        </React.Fragment>
-                      ))}
-                    </ArabicText>
-                  ) : (
-                    // Translation mode: verses still share lines like a normal wrapping paragraph
-                    // (via flex-wrap), but each verse is its own column so its translation renders
-                    // directly underneath it, naturally spanning about the same width as the verse.
-                    <View style={styles.versesRow}>
-                      {segment.verses.map(verse => (
-                        <View key={verse.number} style={[styles.verseColumn, isSelected(verse) ? styles.selectedVerse : isPlayingVerse(verse) && styles.playingVerse]} {...verseMenu.bind(verse)}>
-                          <ArabicText
-                            style={[
-                              styles.verseColumnArabicText,
-                              { fontSize, lineHeight: fontSize * 2.2 },
-                            ]}
-                            onPress={event => selectVerse(verse, event)}
-                          >
-                            <TajweedVerseText verse={verse} />
-                            {'\u00A0'}
-                            <Text style={[styles.verseNumberMark, { fontSize: Math.max(14, fontSize * 0.6) }]}>
-                              {`\ufd3f${formatVerseNumber(verse.number, settings.verseNumberStyle)}\ufd3e`}
-                            </Text>
-                          </ArabicText>
+                            {' '}
+                          </React.Fragment>
+                        ))}
+                      </ArabicText>
+                    ) : (
+                      // Translation mode: verses still share lines like a normal wrapping paragraph
+                      // (via flex-wrap), but each verse is its own column so its translation renders
+                      // directly underneath it, naturally spanning about the same width as the verse.
+                      <View style={styles.versesRow}>
+                        {segment.verses.map(verse => (
+                          <View key={verse.number} style={[styles.verseColumn, isSelected(verse) ? styles.selectedVerse : isPlayingVerse(verse) && styles.playingVerse]} {...verseMenu.bind(verse)}>
+                            <ArabicText
+                              style={[
+                                styles.verseColumnArabicText,
+                                { fontSize, lineHeight: fontSize * 2.2 },
+                              ]}
+                              onPress={event => selectVerse(verse, event)}
+                            >
+                              <TajweedVerseText verse={verse} />
+                              {'\u00A0'}
+                              <Text style={[styles.verseNumberMark, { fontSize: Math.max(14, fontSize * 0.6) }]}>
+                                {`\ufd3f${formatVerseNumber(verse.number, settings.verseNumberStyle)}\ufd3e`}
+                              </Text>
+                            </ArabicText>
 
-                          {settings.quranPageTranslation === WORD_BY_WORD_TRANSLATION_ID ? (
-                            <View style={styles.wordByWordGrid}>
-                              {getWordSegments(verse).map((word, idx) => (
-                                <TouchableOpacity
-                                  key={idx}
-                                  style={[common.wordItem, settings.showWordRoots && !!word.root && common.wordItemWithRoot]}
-                                  disabled={!settings.showWordRoots || !word.root}
-                                  onPress={() => setSelectedWord(word)}
-                                >
-                                  <ArabicText style={common.wordArabic} singleWord>{word.arabic}</ArabicText>
-                                  <Text style={[common.wordTranslation, styles.translationFont]}>{word.translation}</Text>
-                                </TouchableOpacity>
-                              ))}
-                            </View>
-                          ) : (
-                            <Text onPress={event => selectVerse(verse, event)} style={[styles.verseColumnTranslationText, { fontSize: Math.max(14, fontSize * 0.65) }]}>
-                              {verse.allTranslations?.[settings.quranPageTranslation] || verse.translation}
-                            </Text>
-                          )}
-                        </View>
-                      ))}
-                    </View>
-                  )}
-                </View>
-              ))}
-            </View>
+                            {settings.quranPageTranslation === WORD_BY_WORD_TRANSLATION_ID ? (
+                              <View style={styles.wordByWordGrid}>
+                                {getWordSegments(verse).map((word, idx) => (
+                                  <TouchableOpacity
+                                    key={idx}
+                                    style={[common.wordItem, settings.showWordRoots && !!word.root && common.wordItemWithRoot]}
+                                    disabled={!settings.showWordRoots || !word.root}
+                                    onPress={() => setSelectedWord(word)}
+                                  >
+                                    <ArabicText style={common.wordArabic} singleWord>{word.arabic}</ArabicText>
+                                    <Text style={[common.wordTranslation, styles.translationFont]}>{word.translation}</Text>
+                                  </TouchableOpacity>
+                                ))}
+                              </View>
+                            ) : (
+                              <Text onPress={event => selectVerse(verse, event)} style={[styles.verseColumnTranslationText, { fontSize: Math.max(14, fontSize * 0.65) }]}>
+                                {verse.allTranslations?.[settings.quranPageTranslation] || verse.translation}
+                              </Text>
+                            )}
+                          </View>
+                        ))}
+                      </View>
+                    )}
+                  </View>
+                ))}
+              </View>
+            </Pressable>
           </ScrollView>
         )}
       </Animated.View>
@@ -546,8 +550,9 @@ export const QuranPageScreen: React.FC<QuranPageScreenProps> = ({
       <AudioOptionsSheet
         visible={audioOptionsVisible}
         onClose={() => setAudioOptionsVisible(false)}
-        // The modes of the reading that plays, or of the one the play button would start
-        pageModes={playingPage ? true : playing ? false : readWholePages}
+        pageModes={readWholePages}
+        pageNumber={pageNumber}
+        firstVerse={focusMode ? focusVerse : pageVerses[0]}
       />
 
       {verseMenu.element}

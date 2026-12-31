@@ -137,6 +137,21 @@
       "continue": "Sonraki Sayfalarla Devam Et",
       "loopPage": "Aynı Sayfayı Tekrarla"
     },
+    "endTitle": "Durma ve Tekrar",
+    "idle": "Çalmıyor",
+    "pageEnds": {
+      "stopAtPage": "Sayfada Dur",
+      "stopAtSurah": "Surede Dur",
+      "continue": "Devam Et",
+      "loopPage": "Sayfayı Tekrarla"
+    },
+    "verseEnds": {
+      "singleVerse": "Ayette Dur",
+      "nextSurah": "Devam Et",
+      "loopSurah": "Sureyi Tekrarla",
+      "stopAtEnd": "Surede Dur",
+      "loopVerse": "Ayeti Tekrarla"
+    },
     "subtitles": "Meal Altyazı Penceresi",
     "subtitlesOn": "Meal altyazısı ayrı pencerede açıldı",
     "tracking": "Okunan Ayeti Takip Et",
@@ -2582,9 +2597,10 @@
         "date": "1 Ocak 2027",
         "bullets": [
           "Sayfa görünümünde üstteki sure adına dokun, istediğin sureye git; sure başları artık yaldızlı bir başlıkla belli",
-          "Sayfada bir ayete dokununca dinleme, tefsir, not ve kaydetme tuşları adlarıyla altta açılıyor",
+          "Sayfada bir ayete dokununca dinleme, tefsir, not ve kaydetme tuşları adlarıyla altta açılıyor, boşluğa dokununca kapanıyor",
           "Dil, tema, ana menü kartları ve hata bildirimi Ayarlar'da toplandı; tekrar eden ayarlar kalktı",
-          "Uzun surelerde kaydırma eski telefonlar için hafifletildi"
+          "Uzun surelerde kaydırma eski telefonlar için hafifletildi",
+          "Dinleme Ayarları sadeleşti; çalarken de dururken de aynı seçenekler görünüyor"
         ]
       },
       {

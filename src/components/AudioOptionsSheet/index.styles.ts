@@ -23,8 +23,8 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         gap: SPACING.md,
         paddingHorizontal: SPACING.md,
         paddingVertical: SPACING.sm,
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: theme.border,
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopColor: theme.border,
     },
     nowInfo: {
         flex: 1,
@@ -46,6 +46,13 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
     },
     inset: {
         paddingHorizontal: SPACING.md,
+        paddingBottom: SPACING.sm,
+    },
+    // Two-word names on two lines, with room below for the gilded rule
+    modeSegment: {
+        paddingHorizontal: 2,
+        paddingTop: SPACING.sm,
+        paddingBottom: SPACING.sm + SPACING.xs,
     },
     // A row that opens another sheet: its name, the current value, a chevron
     linkRow: {
@@ -76,9 +83,6 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         fontSize: FONT_SIZES.small,
         fontWeight: '600',
         color: theme.textSecondary,
-    },
-    linkChevron: {
-        marginLeft: 'auto',
     },
     repeatClose: {
         width: TAP_SIZE,

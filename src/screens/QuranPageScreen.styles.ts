@@ -10,6 +10,10 @@ export const createStyles = (theme: Theme) => {
     // Web: the browser keeps vertical scrolling and pinch zoom, horizontal swipes are left to turn pages
     pageScroll: Platform.OS === 'web' ? ({ touchAction: 'pan-y pinch-zoom' } as unknown as ViewStyle) : {},
     content: {
+      flexGrow: 1,
+    },
+    pageBlank: {
+      flexGrow: 1,
       paddingVertical: SPACING.lg,
       paddingHorizontal: SPACING.md,
       paddingBottom: SPACING.xl,

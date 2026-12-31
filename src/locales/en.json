@@ -137,6 +137,21 @@
       "continue": "Continue with the Next Pages",
       "loopPage": "Repeat the Same Page"
     },
+    "endTitle": "Stop and Repeat",
+    "idle": "Not playing",
+    "pageEnds": {
+      "stopAtPage": "Stop at Page",
+      "stopAtSurah": "Stop at Surah",
+      "continue": "Keep Going",
+      "loopPage": "Repeat Page"
+    },
+    "verseEnds": {
+      "singleVerse": "Stop at Verse",
+      "nextSurah": "Keep Going",
+      "loopSurah": "Repeat Surah",
+      "stopAtEnd": "Stop at Surah",
+      "loopVerse": "Repeat Verse"
+    },
     "subtitles": "Translation Subtitle Window",
     "subtitlesOn": "Translation subtitles opened in a separate window",
     "tracking": "Follow the Playing Verse",
@@ -2586,9 +2601,10 @@
         "date": "January 1, 2027",
         "bullets": [
           "In the page view, tap the surah name at the top to go to any surah; surah openings now have a gilded heading",
-          "Tap a verse on the page and listen, tafsir, note and save open below, each with its name",
+          "Tap a verse on the page and listen, tafsir, note and save open below, each with its name; tap a blank spot to close them",
           "Language, theme, main menu cards and bug reports are now together in Settings; duplicate settings are gone",
-          "Scrolling long surahs is lighter on older phones"
+          "Scrolling long surahs is lighter on older phones",
+          "Listening Options are simpler and look the same whether or not something is playing"
         ]
       },
       {
