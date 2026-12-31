@@ -106,3 +106,7 @@ Arayüz metinleri `src/locales/tr.json` ve `en.json` içindedir; yeni metin ikis
 - **Tilavetler:** [EveryAyah](https://everyayah.com), ayet zamanlamaları [VerseByVerseQuran.com](https://versebyversequran.com)
 
 Tam liste uygulamada Hakkında sayfasında.
+
+## Lisans
+
+Kuran360'ın kodu [GPL-3.0](LICENSE) ile lisanslıdır. Lisans sadece kod içindir: mealler, tefsirler, hadisler, ses kayıtları, yazı tipleri, ses modelleri ve `third_party/` kendi lisanslarındadır.
