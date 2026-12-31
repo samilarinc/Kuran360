@@ -6,7 +6,7 @@ import {
   Platform,
   LayoutChangeEvent,
 } from 'react-native';
-import { Bookmark, Play, Square, BookOpenText, Ellipsis } from 'lucide-react-native';
+import { Bookmark, Play, Square, BookOpenText, Ellipsis, NotebookPen } from 'lucide-react-native';
 import { Verse as VerseType, WordTranslation } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -190,7 +190,8 @@ interface VerseProps {
   /** Translation-only reading: just the translations, sized with the surah font size; no Arabic, transliteration, word boxes or memorization */
 }
 
-export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, surahVerseCount, showBookmarkButton = false, showMemorization = true, navigation, label, showActions = true, showTransliteration, showTranslations = true, guided = false }) => {
+/** Memoized: in a long surah only the card whose own props change is drawn again */
+export const Verse: React.FC<VerseProps> = React.memo(({ verse, isPlaying, onPlayPress, surahVerseCount, showBookmarkButton = false, showMemorization = true, navigation, label, showActions = true, showTransliteration, showTranslations = true, guided = false }) => {
   const { settings } = useSettings();
   const { theme, common } = useTheme();
   const { t } = useTranslation();
@@ -200,15 +201,17 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
   // Matches common.arabicText's fontWeight: '600' below
   const arabicFontFamily = getArabicFontFamily(arabicFontOption, true);
   const canSave = showActions && showBookmarkButton;
-  // Note, repeat and all translations sit behind the "more" button so the header keeps four buttons
+  // My Verses, repeat and all translations sit behind the "more" button
   const [moreOpen, setMoreOpen] = useState(false);
-  const { saved, inRepeat, more: moreActions } = useVerseActions({
+  const { saved, inRepeat, more: allActions } = useVerseActions({
     verse,
     canSave,
     showMemorization,
     navigation: showActions ? navigation : undefined,
     surahVerseCount,
   });
+  // The note has a button of its own in the header
+  const moreActions = allActions.filter(action => action.key !== 'note');
   const [selectedWord, setSelectedWord] = useState<WordTranslation | null>(null);
   // Web: a right click on the verse offers the same actions at the pointer
   const verseMenu = useVerseContextMenu({
@@ -318,6 +321,16 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
               <BookOpenText size={17} color={theme.iconPrimary} />
             </TouchableOpacity>
           )}
+          {canSave && (
+            <TouchableOpacity
+              style={styles.iconButton}
+              onPress={saved.openNote}
+              accessibilityRole="button"
+              accessibilityLabel={t(saved.note ? 'noteSheet.editLabel' : 'noteSheet.addLabel')}
+            >
+              <NotebookPen size={17} color={saved.note ? theme.accent : theme.iconPrimary} />
+            </TouchableOpacity>
+          )}
           {moreActions.length > 0 && (
             <TouchableOpacity
               ref={guided ? guideTarget('verse-more') : undefined}
@@ -326,7 +339,7 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
               accessibilityRole="button"
               accessibilityLabel={t('verseActions.more')}
             >
-              <Ellipsis size={18} color={saved.note || inRepeat ? theme.accent : theme.iconPrimary} />
+              <Ellipsis size={18} color={inRepeat ? theme.accent : theme.iconPrimary} />
             </TouchableOpacity>
           )}
           <TouchableOpacity
@@ -392,5 +405,5 @@ export const Verse: React.FC<VerseProps> = ({ verse, isPlaying, onPlayPress, sur
       </View>
     </View>
   );
-};
-
+});
+Verse.displayName = 'Verse';

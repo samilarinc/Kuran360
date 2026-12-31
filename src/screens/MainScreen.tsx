@@ -9,7 +9,8 @@ import {
     Settings,
     Info,
     ChevronRight,
-    Plus, LayoutGrid } from 'lucide-react-native';
+    Plus,
+} from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { isDataUpdateAvailable } from '@/data/quranData';
@@ -26,8 +27,6 @@ import { recordToolUse } from '@/services/menuShortcuts';
 import { linkMenuProps, screenLinkProps } from '@/navigation/webLinks';
 import { ThreeMonthsCard } from '@/components/ThreeMonthsCard';
 import { FastQuestionCard } from '@/components/FastQuestionCard';
-import { HeaderIconButton } from '@/components/HeaderIconButton';
-import { HomeCardsSheet } from '@/components/HomeCardsSheet';
 import { DailyHadithCard } from '@/components/DailyHadithCard';
 import { DailySiyerCard } from '@/components/DailySiyerCard';
 import { IhramHomeCard } from '@/components/IhramHomeCard';
@@ -49,7 +48,6 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
     const shortcuts = useMenuShortcuts();
     const shortcutTool = useShortcutTool();
     const [shortcutsSheetOpen, setShortcutsSheetOpen] = useState(false);
-    const [homeCardsOpen, setHomeCardsOpen] = useState(false);
 
     // A newer app version can bring newer data (translations, word meanings): offer to download it
     useEffect(() => {
@@ -118,7 +116,6 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                 title={t('mainScreen.appTitle')}
                 subtitle={t('mainScreen.appSubtitle')}
                 large
-                extraControls={<HeaderIconButton icon={LayoutGrid} accessibilityLabel={t('mainScreen.customize')} onPress={() => setHomeCardsOpen(true)} />}
             />
 
             {/* Main Content */}
@@ -237,7 +234,6 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
                 </View>
             </ScrollView>
             <ShortcutsSheet visible={shortcutsSheetOpen} onClose={() => setShortcutsSheetOpen(false)} />
-            <HomeCardsSheet visible={homeCardsOpen} onClose={() => setHomeCardsOpen(false)} />
         </SafeAreaView>
     );
 };

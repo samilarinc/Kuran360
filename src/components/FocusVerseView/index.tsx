@@ -18,7 +18,7 @@ interface FocusVerseViewProps {
     /** The Arabic size the reader chose; the verse is set a little larger on its own screen */
     fontSize: number;
     verseNumberStyle: VerseNumberStyle;
-    /** A tap on the verse plays it, or stops it while it plays */
+    /** A tap on the verse opens its actions */
     onPress: () => void;
     playing: boolean;
 }

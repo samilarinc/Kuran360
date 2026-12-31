@@ -19,23 +19,6 @@ export const createStyles = (theme: Theme) => {
       width: '100%',
       maxWidth: 960,
     },
-    surahHeader: {
-      alignItems: 'center',
-      marginTop: SPACING.lg,
-      marginBottom: SPACING.md,
-      paddingVertical: SPACING.sm,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.border,
-    },
-    surahHeaderArabic: {
-      fontSize: FONT_SIZES.xlarge,
-      color: theme.text,
-    },
-    surahHeaderName: {
-      fontSize: FONT_SIZES.small,
-      color: theme.textSecondary,
-      marginTop: SPACING.xs,
-    },
     pageArabicText: {
       color: theme.text,
       textAlign: 'justify',
@@ -82,6 +65,11 @@ export const createStyles = (theme: Theme) => {
     },
     translationFont: {
       fontFamily: TRANSLATION_FONT_FAMILY,
+    },
+    // The verse tapped, whose actions are open
+    selectedVerse: {
+      backgroundColor: theme.accent + '33',
+      borderRadius: RADIUS.sm,
     },
     // The verse being recited
     playingVerse: {

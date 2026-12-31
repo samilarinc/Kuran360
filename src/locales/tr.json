@@ -2,7 +2,7 @@
   "header": {
     "backButton": "Geri",
     "homeButton": "Ana Sayfa",
-    "menu": "Görünüm Ayarları"
+    "menu": "Okuma Ayarları"
   },
   "bugReport": {
     "title": "Hata Raporu / Öneri",
@@ -1373,8 +1373,7 @@
     "juz": "{{number}}. Cüz",
     "nextPageA11y": "Sonraki sayfa",
     "previousPageA11y": "Önceki sayfa",
-    "folioA11y": "Sayfa {{page}}, {{juz}}. Cüz. Sayfaya veya cüze git",
-    "goToPage": "Sayfaya Git",
+    "folioA11y": "Sayfa {{page}}, {{juz}}. Cüz. Sureye, sayfaya veya cüze git",
     "pageNumberA11y": "Sayfa numarası",
     "go": "Git",
     "juzTitle": "Cüz",
@@ -1384,7 +1383,9 @@
     "goToSurah": "Sureye Git",
     "surahNumberA11y": "Sure numarası",
     "close": "Kapat",
-    "readingElsewhereA11y": "Sayfa {{page}} okunuyor, o sayfaya git"
+    "readingElsewhereA11y": "Sayfa {{page}} okunuyor, o sayfaya git",
+    "goTo": "Git",
+    "surahTitle": "Sure"
   },
   "hatimDetailScreen": {
     "loadErrorTitle": "Hata",
@@ -2406,10 +2407,10 @@
       "audioTitle": "Ses Ayarları",
       "displayTitle": "Görünüm Seçenekleri",
       "fontsTitle": "Yazı Tipi",
-      "translationsTitle": "Meal Seçimi"
+      "translationsTitle": "Meal Seçimi",
+      "homeTitle": "Ana Menü"
     },
     "items": {
-      "autoplayTitle": "Otomatik Oynatma",
       "pageAudioTitle": "Sayfa Okuma",
       "pageAudioModes": {
         "page": "Kesintisiz Sayfa",
@@ -2418,17 +2419,13 @@
       "autoPipTitle": "Sekme Değişince Altyazı Penceresi",
       "wordTrackingTitle": "Kelime Takibi",
       "wordTrackingWarning": "Yalnızca Sudais kıraatinde çalışır.",
-      "menuShortcutsTitle": "Ana Menüde Kısayollar",
       "transliterationTitle": "Türkçe Okunuş",
       "wordTranslationsTitle": "Kelime Çevirileri",
       "inlineWordTranslationsTitle": "Kelime Üstüne Gelince Çeviri",
       "wordRootsTitle": "Kelime Kökleri",
-      "wordRootsWarning": "Önce kelime çevirilerinden birini açın.",
       "tajweedColorsTitle": "Renkli Tecvit",
       "paginatedViewTitle": "Sayfalı Görünüm",
-      "arabicVerseNumbersTitle": "Arapça Durak Numaraları",
-      "dailyHadithTitle": "Ana Menüde Günün Hadisi",
-      "dailySiyerTitle": "Ana Menüde Siyer Kartı"
+      "arabicVerseNumbersTitle": "Arapça Durak Numaraları"
     },
     "fonts": {
       "readingFont": "Okuma",
@@ -2446,7 +2443,8 @@
       "downloadFailedMessage": "\"{{name}}\" indirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin; seçiminiz değişmedi.",
       "retry": "Tekrar Dene",
       "cancel": "Vazgeç"
-    }
+    },
+    "languageLabel": "Dil"
   },
   "homeScreen": {
     "arabicTitle": "القرآن الكريم",
@@ -2493,7 +2491,6 @@
     },
     "footerQuote": "\"Yaratan Rabbinin adıyla oku.\"",
     "footerReference": "(Alak Suresi, 1. Ayet)",
-    "customize": "Ana Menüyü Düzenle",
     "submenus": {
       "reading": "Meal ve Tefsir",
       "memorizing": "Ezber ve Hatim",
@@ -2581,6 +2578,15 @@
       "appImage": "Linux (AppImage)"
     },
     "updates": [
+      {
+        "date": "1 Ocak 2027",
+        "bullets": [
+          "Sayfa görünümünde üstteki sure adına dokun, istediğin sureye git; sure başları artık yaldızlı bir başlıkla belli",
+          "Sayfada bir ayete dokununca dinleme, tefsir, not ve kaydetme tuşları adlarıyla altta açılıyor",
+          "Dil, tema, ana menü kartları ve hata bildirimi Ayarlar'da toplandı; tekrar eden ayarlar kalktı",
+          "Uzun surelerde kaydırma eski telefonlar için hafifletildi"
+        ]
+      },
       {
         "date": "31 Aralık 2026",
         "bullets": [
@@ -2700,11 +2706,8 @@
     "collapse": "Daralt"
   },
   "themeToggle": {
-    "system": "Sistem",
     "light": "Aydınlık",
-    "dark": "Karanlık",
-    "lightsOut": "Siyah",
-    "accessibilityLabel": "Tema: {{current}}. Değiştirmek için dokun, sıradaki: {{next}}"
+    "dark": "Karanlık"
   },
   "dataManagement": {
     "settingsTitle": "Veri Yönetimi",
@@ -3928,8 +3931,8 @@
         "text": "Okunan bir ayeti dinletin, hangi ayet olduğunu bulsun."
       },
       "header-controls": {
-        "title": "Görünüm ve Düzen",
-        "text": "Dil, tema ve ana menüde görünen kartlar burada."
+        "title": "Ayarlar",
+        "text": "Dil, tema, ana menüde görünen kartlar ve hata bildirimi burada."
       },
       "verse-play": {
         "title": "Dinleme",
@@ -3946,7 +3949,7 @@
       },
       "verse-more": {
         "title": "Diğer İşlemler",
-        "text": "Ayete not ekleyin, tekrar ettirin, bütün mealleri görün."
+        "text": "Ayeti ezberlerinize ekleyin, tekrar ettirin, bütün mealleri görün."
       },
       "home-search": {
         "title": "Sure Arama",
@@ -3958,7 +3961,7 @@
       },
       "quran-page-bar": {
         "title": "Sayfa Çubuğu",
-        "text": "Meal seçin, sayfa numarasından başka yere gidin, sayfayı dinleyin."
+        "text": "Bir ayete dokunun: dinleme, tefsir ve not burada açılır. Sayfa numarasından sureye, cüze ya da sayfaya gidin."
       },
       "meal-reader-bar": {
         "title": "Okuma Çubuğu",
@@ -4425,8 +4428,8 @@
         "text": "Liste ile harita arasında geçin ya da konum kaynağını seçin."
       },
       "settings-theme": {
-        "title": "Tema",
-        "text": "Sistem, aydınlık, karanlık ya da siyah temayı seçin."
+        "title": "Tema ve Dil",
+        "text": "Temayı ve uygulamanın dilini seçin."
       },
       "settings-audio": {
         "title": "Ses Ayarları",

@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, StyleProp, TextStyle } from 'react-native';
+import { GestureResponderEvent, StyleSheet, Text, StyleProp, TextStyle } from 'react-native';
 import { useSettings } from '@/contexts/SettingsContext';
 import { getFontOption, getArabicFontFamily, withArabicMarkRoom } from '@/constants/fonts';
 import { WORD_END, wordEndStyle } from '@/utils/wordEndRoom';
@@ -8,7 +8,7 @@ interface ArabicTextProps {
     children: React.ReactNode;
     style?: StyleProp<TextStyle>;
     numberOfLines?: number;
-    onPress?: () => void;
+    onPress?: (event: GestureResponderEvent) => void;
     selectable?: boolean;
     /** A word or name in a box as wide as itself: keeps its last letter from wrapping out of sight on Android. */
     singleWord?: boolean;

@@ -7,6 +7,7 @@ import { FontSizeToggle } from '@msarinc/ui';
 import { AppHeader } from '@/components/AppHeader';
 import { LoadingView } from '@/components/LoadingView';
 import { MushafPager } from '@/components/MushafPager';
+import { SurahBand } from '@/components/SurahBand';
 import { useVerseContextMenu } from '@/components/VerseContextMenu';
 import { TranslationPickerModal, TranslationPickerOption } from '@/components/TranslationPickerModal';
 import { READING_FONT_SIZE } from '@/constants/fonts';
@@ -63,6 +64,7 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
     const position = mode === 'page' ? settings.mealReaderPage : settings.mealReaderSurah;
     const lastPosition = mode === 'page' ? TOTAL_MUSHAF_PAGES : TOTAL_SURAHS;
 
+    const [jumpVisible, setJumpVisible] = useState(false);
     const [segments, setSegments] = useState<Segment[]>([]);
     const [loading, setLoading] = useState(true);
     // Which page or surah `segments` hold, e.g. "page-12"
@@ -219,6 +221,8 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
         <SafeAreaView edges={['left', 'right']} style={common.container}>
             <AppHeader
                 title={title}
+                onTitlePress={() => setJumpVisible(true)}
+                titleAccessibilityLabel={`${title}. ${t('quranPageScreen.goToSurah')}`}
                 showBackButton
                 onBackPress={() => navigation.goBack()}
                 showHomeButton
@@ -246,9 +250,7 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
                         {segments.map(segment => (
                             <View key={segment.surahNumber}>
                                 {segment.isSurahStart && (
-                                    <View style={pageStyles.surahHeader}>
-                                        <Text style={styles.surahName}>{getSurahNameByNumber(t, segment.surahNumber)}</Text>
-                                    </View>
+                                    <SurahBand surahNumber={segment.surahNumber} />
                                 )}
                                 {layout === 'flow' ? (
                                     <Text style={textStyle}>
@@ -302,6 +304,7 @@ export const MealReaderScreen: React.FC<MealReaderScreenProps> = ({ navigation }
                     translationLabel={translation}
                     translationActive
                     onOpenTranslation={() => setPickerVisible(true)}
+                    jump={{ visible: jumpVisible, onChange: setJumpVisible }}
                     onOpenSettings={() => setSettingsVisible(true)}
                 />
             </View>
