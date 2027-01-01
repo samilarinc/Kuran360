@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { NativeScrollEvent, NativeSyntheticEvent, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react-native';
@@ -17,8 +17,8 @@ import { LINE_HEIGHTS, SPACING, Theme } from '@/theme';
 import { matchesSearch } from '@/utils/searchFold';
 import { guideTarget } from '@/services/guide';
 
-/** Where each list was left, so coming back from a dua finds the same place */
-const places = new Map<DuaGroup | 'index', { query: string; offset: number }>();
+/** What was searched in each list, so coming back from a dua finds it as it was */
+const queries = new Map<DuaGroup | 'index', string>();
 
 const OTHERS = DUA_PEOPLE.filter(person => !DUA_PROPHETS.includes(person));
 
@@ -34,10 +34,8 @@ export const QuranDuasScreen: React.FC<QuranDuasScreenProps> = ({ navigation, gr
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
     const placeKey = group ?? 'index';
-    const [place] = useState(() => places.get(placeKey));
-    const [query, setQuery] = useState(place?.query ?? '');
+    const [query, setQuery] = useState(() => queries.get(placeKey) ?? '');
     const scrollRef = useRef<any>(null);
-    const restored = useRef(!place?.offset);
     const searching = query.trim().length > 1;
 
     const duas = useMemo(() => {
@@ -52,16 +50,9 @@ export const QuranDuasScreen: React.FC<QuranDuasScreenProps> = ({ navigation, gr
     }, [group, searching, query, t]);
 
     const changeQuery = (text: string) => {
-        restored.current = true;
         setQuery(text);
-        places.set(placeKey, { query: text, offset: 0 });
+        queries.set(placeKey, text);
         scrollRef.current?.scrollTo({ y: 0, animated: false });
-    };
-
-    const restorePlace = () => {
-        if (restored.current) return;
-        restored.current = true;
-        scrollRef.current?.scrollTo({ y: place!.offset, animated: false });
     };
 
     const cell = (index: number, count: number) => [
@@ -138,13 +129,9 @@ export const QuranDuasScreen: React.FC<QuranDuasScreenProps> = ({ navigation, gr
             )}
             <ScrollView
                 ref={scrollRef}
+                keepPlace={`app:${placeKey}`}
                 style={common.flex1}
                 contentContainerStyle={styles.content}
-                onContentSizeChange={restorePlace}
-                onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
-                    if (restored.current) places.set(placeKey, { query, offset: event.nativeEvent.contentOffset.y });
-                }}
-                scrollEventThrottle={100}
                 keyboardShouldPersistTaps="handled"
             >
                 {group || searching ? (

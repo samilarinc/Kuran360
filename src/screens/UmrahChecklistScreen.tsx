@@ -270,7 +270,7 @@ export const UmrahChecklistScreen: React.FC<UmrahChecklistScreenProps> = ({ onNa
                 onHomePress={() => navigation.navigate('Main')}
             />
 
-            <ScrollView ref={scrollRef} style={common.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            <ScrollView keepPlace="visit" ref={scrollRef} style={common.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
                 <Text style={[common.groupLabel, { marginTop: SPACING.sm }]}>{t('flightDays.title')}</Text>
                 <View ref={guideTarget('umrah-checklist-flights')} collapsable={false}>
                     <FlightDaysCard

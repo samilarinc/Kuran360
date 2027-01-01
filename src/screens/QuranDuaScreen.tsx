@@ -108,7 +108,7 @@ export const QuranDuaScreen: React.FC<QuranDuaScreenProps> = ({ navigation, dua,
                 onHomePress={() => navigation.navigate('Main')}
             />
             {/* Keyed by the dua, so each one opens at its top */}
-            <ScrollView key={dua.id} style={common.flex1} contentContainerStyle={styles.content}>
+            <ScrollView keepPlace="visit" key={dua.id} style={common.flex1} contentContainerStyle={styles.content}>
                 <Text style={[common.mealText, styles.context]}>{t(`quranDuas.items.${dua.id}`)}</Text>
                 {!isDataAvailable ? (
                     <DownloadRequired

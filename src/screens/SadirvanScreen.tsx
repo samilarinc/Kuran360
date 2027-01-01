@@ -305,6 +305,7 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
     } else {
         body = (
             <FlatList
+                keepPlace="visit"
                 data={rows}
                 keyExtractor={row => row.key}
                 keyboardShouldPersistTaps="handled"

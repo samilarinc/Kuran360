@@ -154,6 +154,7 @@ export const TestingScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                 </View>
             ) : (
                 <ScrollView
+                    keepPlace="visit"
                     style={common.flex1}
                     contentContainerStyle={common.listContent}
                     keyboardShouldPersistTaps="handled"

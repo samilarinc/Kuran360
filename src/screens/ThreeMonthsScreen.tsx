@@ -303,7 +303,7 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                 showHomeButton
                 onHomePress={() => navigation.navigate('Main')}
             />
-            <ScrollView contentContainerStyle={styles.content}>
+            <ScrollView keepPlace="visit" contentContainerStyle={styles.content}>
                 {/* Headed by the month's name like a surah's band: the season as a path with the kandil nights as stations, then today */}
                 <View style={styles.hero}>
                     {season.phase !== 'bayram' && <Text style={styles.heroArabic}>{ARABIC_MONTHS[currentMonth]}</Text>}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { View, Platform } from 'react-native';
+import { View, Platform, StyleSheet } from 'react-native';
 import { FlatList, ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FontSizeToggle } from '@msarinc/ui';
@@ -37,6 +37,8 @@ const FIRST_VERSES = 8;
 const READING_WINDOW = { maxToRenderPerBatch: 6, windowSize: 9 };
 const SEEKING_WINDOW = { maxToRenderPerBatch: 50, windowSize: 31 };
 const SEEK_RETRY_MS = 150;
+/** A verse not reached by then is walked to in view */
+const PLACING_AT_MOST_MS = 3000;
 
 interface SurahDetailScreenProps {
   route: {
@@ -74,6 +76,8 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
   const scrollRetries = useRef(0);
   const initialScrollDone = useRef(false);
   const [seeking, setSeeking] = useState(false);
+  // Hidden until the list is at the verse it opens on, so it isn't seen moving there
+  const [placing, setPlacing] = useState(!settings.usePaginatedView && (route.params.verseIndex ?? 0) > 0);
   const seekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (seekTimer.current) clearTimeout(seekTimer.current); }, []);
   // Native list rows, measured to see whether the recited verse is already in view
@@ -151,6 +155,21 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [audioState.currentVerse?.surahNumber]);
 
+  useEffect(() => {
+    if (!placing) return;
+    const timer = setTimeout(() => setPlacing(false), PLACING_AT_MOST_MS);
+    return () => clearTimeout(timer);
+  }, [placing]);
+
+  /** Goes to the verse the page opens on; a miss goes on in onScrollToIndexFailed, which runs within the call */
+  const { placeAt } = useStableMethods({
+    placeAt: (index: number) => {
+      const misses = scrollRetries.current;
+      flatListRef.current?.scrollToIndex({ index: Math.min(index, surah.verses.length - 1), animated: false, viewPosition: 0 });
+      if (scrollRetries.current === misses) setPlacing(false);
+    },
+  });
+
   // Scroll to bookmark/verse index on load (non-paginated view)
   useEffect(() => {
     const targetIndex = route.params.verseIndex;
@@ -164,17 +183,14 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
         // Web: all items already in DOM via ScrollView, scrollIntoView works directly
         (typeof document !== 'undefined') &&
           document.getElementById(`verse-item-${targetIndex}`)?.scrollIntoView({ block: 'start' });
+        setPlacing(false);
       } else {
         scrollRetries.current = 0;
-        flatListRef.current?.scrollToIndex({
-          index: Math.min(targetIndex, surah.verses.length - 1),
-          animated: false,
-          viewPosition: 0,
-        });
+        placeAt(targetIndex);
       }
     }, 100);
     return () => clearTimeout(timer);
-  }, [surah.verses.length, route.params.verseIndex, settings.usePaginatedView]);
+  }, [surah.verses.length, route.params.verseIndex, settings.usePaginatedView, placeAt]);
 
   // Brings the recited verse into view; one that is already wholly visible stays where it is
   const followVerse = useCallback((index: number) => {
@@ -405,6 +421,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
             // so scrollIntoView works reliably for bookmark navigation
             <ScrollView
               ref={webScrollRef}
+              style={placing && styles.placing}
               contentContainerStyle={common.pbXl}
               showsVerticalScrollIndicator={false}
               onScroll={handleWebScroll}
@@ -428,6 +445,7 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
           ) : (
             <FlatList
               ref={flatListRef}
+              style={placing && styles.placing}
               data={surah.verses}
               renderItem={renderVerse}
               keyExtractor={(item) => `${item.surahNumber}-${item.number}`}
@@ -442,7 +460,10 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
                 // The verse isn't measured yet. Jumping by the average height overshot or fell short on surahs whose
                 // verses grow longer (Bakara 2:280 landed near 2:70), so walk forward instead: land on the furthest
                 // verse measured so far, which renders the next stretch, then try the target again.
-                if (scrollRetries.current >= 60) return;
+                if (scrollRetries.current >= 60) {
+                  setPlacing(false);
+                  return;
+                }
                 scrollRetries.current++;
                 setSeeking(true);
                 if (seekTimer.current) clearTimeout(seekTimer.current);
@@ -453,19 +474,22 @@ export const SurahDetailScreen: React.FC<SurahDetailScreenProps> = ({
                   flatListRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: false });
                 }
                 setTimeout(() => {
-                  flatListRef.current?.scrollToIndex({
-                    index: Math.min(info.index, surah.verses.length - 1),
-                    animated: false,
-                    viewPosition: 0,
-                  });
+                  placeAt(info.index);
                   // Another miss clears this timer: it only runs once the verse is reached
                   seekTimer.current = setTimeout(() => setSeeking(false), SEEK_RETRY_MS * 4);
                 }, SEEK_RETRY_MS);
               }}
             />
           )}
+          {/* Only a verse far down takes long enough to need it */}
+          {placing && seeking && <LoadingView style={[StyleSheet.absoluteFill, styles.untouchable]} />}
         </>
       )}
     </SafeAreaView>
   );
 };
+
+const styles = StyleSheet.create({
+  untouchable: { pointerEvents: 'none' },
+  placing: { opacity: 0, pointerEvents: 'none' },
+});

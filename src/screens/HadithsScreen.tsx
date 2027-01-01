@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react-native';
@@ -30,8 +30,8 @@ const hadithRows = (hadiths: HadithSummary[]): Row[] => hadiths.map((hadith, i) 
     kind: 'hadith', key: `hadith-${hadith.id}`, hadith, first: i === 0, last: i === hadiths.length - 1,
 }));
 
-/** Where each list was left (0 is the topics page), so coming back from a hadith finds the same place */
-const places = new Map<number, { query: string; offset: number; rows: number }>();
+/** What was searched in each list (0 is the topics page), so coming back from a hadith finds it as it was */
+const queries = new Map<number, string>();
 
 const ROWS_AT_ONCE = 20;
 
@@ -50,11 +50,8 @@ export const HadithsScreen: React.FC<HadithsScreenProps> = ({ navigation, topicI
     const [index, setIndex] = useState<HadithIndex | null>(null);
     const [failed, setFailed] = useState(false);
     const [attempt, setAttempt] = useState(0);
-    const [place] = useState(() => places.get(topicId));
-    const [query, setQuery] = useState(place?.query ?? '');
+    const [query, setQuery] = useState(() => queries.get(topicId) ?? '');
     const listRef = useRef<any>(null);
-    const restored = useRef(!place?.offset);
-    const seenRows = useRef(place?.rows ?? ROWS_AT_ONCE);
 
     useEffect(() => {
         let cancelled = false;
@@ -84,27 +81,11 @@ export const HadithsScreen: React.FC<HadithsScreenProps> = ({ navigation, topicI
         return [...topicRows(subtopics), { kind: 'heading', key: 'all', title: t('hadiths.all') }, ...hadithRows(hadiths)];
     }, [index, topicId, searching, query, t]);
 
-    const remember = useCallback((offset: number) => {
-        places.set(topicId, { query, offset, rows: seenRows.current });
-    }, [topicId, query]);
-
     const changeQuery = (text: string) => {
-        restored.current = true;
         setQuery(text);
-        places.set(topicId, { query: text, offset: 0, rows: ROWS_AT_ONCE });
+        queries.set(topicId, text);
         listRef.current?.scrollToOffset({ offset: 0, animated: false });
     };
-
-    const restorePlace = () => {
-        if (restored.current || rows.length === 0) return;
-        restored.current = true;
-        listRef.current?.scrollToOffset({ offset: place!.offset, animated: false });
-    };
-
-    const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: { index: number | null }[] }) => {
-        const last = viewableItems[viewableItems.length - 1]?.index;
-        if (last != null) seenRows.current = last + ROWS_AT_ONCE;
-    }).current;
 
     const firstTopicKey = rows.find(row => row.kind === 'topic')?.key;
     const firstHadithKey = rows.find(row => row.kind === 'hadith')?.key;
@@ -173,19 +154,13 @@ export const HadithsScreen: React.FC<HadithsScreenProps> = ({ navigation, topicI
                     </View>
                     <FlatList
                         ref={listRef}
+                        keepPlace={`app:${topicId}`}
                         style={common.flex1}
                         contentContainerStyle={styles.content}
                         data={rows}
                         keyExtractor={(row: Row) => row.key}
                         renderItem={renderRow}
-                        // The rows down to the remembered place have to be there before it can be scrolled to
-                        initialNumToRender={place?.rows ?? ROWS_AT_ONCE}
-                        onContentSizeChange={restorePlace}
-                        onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
-                            if (restored.current) remember(event.nativeEvent.contentOffset.y);
-                        }}
-                        scrollEventThrottle={100}
-                        onViewableItemsChanged={onViewableItemsChanged}
+                        initialNumToRender={ROWS_AT_ONCE}
                         keyboardShouldPersistTaps="handled"
                         ListFooterComponent={topicId || searching ? null : (
                             <Text

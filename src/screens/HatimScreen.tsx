@@ -203,6 +203,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
             ) : (
                 <View style={styles.listWrapper}>
                     <FlatList
+                        keepPlace="visit"
                         data={hatims}
                         renderItem={renderHatimItem}
                         keyExtractor={item => item.id}

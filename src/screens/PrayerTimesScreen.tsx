@@ -176,7 +176,7 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
                 onHomePress={() => navigation.navigate('Main')}
             />
 
-            <ScrollView contentContainerStyle={[common.pMd, common.pbXl]}>
+            <ScrollView keepPlace="visit" contentContainerStyle={[common.pMd, common.pbXl]}>
                 <View style={styles.hero}>
                     <View style={styles.heroTopRow}>
                         <TouchableOpacity

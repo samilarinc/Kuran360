@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useIsRestoredScreen, useScreenScroll, useScreenState } from '@/hooks/useScreenState';
+import { useIsRestoredScreen, useScreenState } from '@/hooks/useScreenState';
 import { Text, StyleSheet, View } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -68,7 +68,6 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
     const latestSearch = useRef(0);
     // Back from a verse: the kept results are shown as they were, without searching again
     const skipRestoredSearch = useRef(useIsRestoredScreen());
-    const scroll = useScreenScroll();
     // The model download lives in the shared store: it keeps going if the user leaves the screen
     const topicDownload = useDownload(DOWNLOAD_KEYS.topic);
 
@@ -231,7 +230,7 @@ export const TopicSearchScreen: React.FC<TopicSearchScreenProps> = ({ navigation
         <SafeAreaView edges={['left', 'right']} style={common.container}>
             {header}
             <ScrollView
-                {...scroll}
+                keepPlace="visit"
                 style={common.flex1}
                 contentContainerStyle={styles.content}
                 keyboardShouldPersistTaps="handled"

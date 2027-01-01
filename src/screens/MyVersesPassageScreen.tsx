@@ -106,6 +106,7 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
             />
 
             <FlatList
+                keepPlace="visit"
                 data={verses}
                 keyExtractor={verse => String(verse.id)}
                 contentContainerStyle={styles.list}

@@ -120,6 +120,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
 
             {/* Main Content */}
             <ScrollView
+                keepPlace="app"
                 contentContainerStyle={styles.contentContainer}
                 showsVerticalScrollIndicator={false}
             >

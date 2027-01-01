@@ -218,7 +218,7 @@ export const SadirvanDetailScreen: React.FC<SadirvanDetailScreenProps> = ({ navi
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
             {header}
-            <ScrollView contentContainerStyle={[common.listContent, styles.content]}>
+            <ScrollView keepPlace="visit" contentContainerStyle={[common.listContent, styles.content]}>
                 <LeafletMap center={sadirvan} zoom={17} markers={[{ id: sadirvan.id, lat: sadirvan.lat, lng: sadirvan.lng, label: sadirvan.name }]} style={styles.map} />
 
                 <View style={common.sectionCardCompact}>

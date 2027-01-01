@@ -101,7 +101,7 @@ export const AllTranslationsScreen: React.FC<AllTranslationsScreenProps> = ({ na
                 onHomePress={() => navigation.navigate('Main')}
             />
 
-            <ScrollView style={common.flex1} contentContainerStyle={common.pbXl} showsVerticalScrollIndicator={false}>
+            <ScrollView keepPlace="visit" style={common.flex1} contentContainerStyle={common.pbXl} showsVerticalScrollIndicator={false}>
                 {/* Ayet Header */}
                 <View style={styles.verseHeader}>
                     <ArabicText style={styles.arabicText}>

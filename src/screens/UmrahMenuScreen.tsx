@@ -61,7 +61,7 @@ export const UmrahMenuScreen: React.FC<UmrahMenuScreenProps> = ({ navigation }) 
                 showHomeButton={true}
                 onHomePress={() => navigation.navigate('Main')}
             />
-            <ScrollView style={common.flex1} contentContainerStyle={common.listContent}>
+            <ScrollView keepPlace="visit" style={common.flex1} contentContainerStyle={common.listContent}>
                 <View style={styles.header}>
                     <Text style={styles.headerTitle}>
                         {t('umrahMenuScreen.header')}

@@ -1,6 +1,7 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { FlatList } from '@/components/Scrollable';
+import type { KeepPlace } from '@/hooks/useScreenState';
 import { SHADOW } from '@msarinc/ui';
 import { useTranslation } from 'react-i18next';
 import { Surah } from '@/types';
@@ -19,7 +20,7 @@ const FIRST_ROWS = 12;
 interface SurahListProps {
   surahs: Surah[];
   onSurahSelect: (surah: Surah) => void;
-  scrollToSurah?: Surah;
+  keepPlace?: KeepPlace;
   /** Numbers the rows by revelation; the mushaf number moves to the detail line */
   byRevelation?: boolean;
 }
@@ -65,36 +66,13 @@ const SurahItem: React.FC<SurahItemProps> = React.memo(({ surah, onPress, theme,
 });
 SurahItem.displayName = 'SurahItem';
 
-export const SurahList: React.FC<SurahListProps> = ({ surahs, onSurahSelect, scrollToSurah, byRevelation = false }) => {
-  const flatListRef = useRef<FlatList>(null);
+export const SurahList: React.FC<SurahListProps> = ({ surahs, onSurahSelect, keepPlace, byRevelation = false }) => {
   const { theme, common } = useTheme();
   const { select } = useStableMethods({ select: onSurahSelect });
-  // Phones draw the rows as they come into view, down to the surah opened last so the list can go to it at once
-  const [firstRows] = useState(() => Platform.OS === 'web'
-    ? surahs.length
-    : Math.max(FIRST_ROWS, surahs.findIndex(surah => surah.number === scrollToSurah?.number) + FIRST_ROWS));
-
-  // Scroll to the surah opened last once; filtering the list afterwards must not keep jumping back to it
-  const scrolledTo = useRef<number | null>(null);
-  useEffect(() => {
-    if (!scrollToSurah || scrolledTo.current === scrollToSurah.number) return;
-    const index = surahs.findIndex(surah => surah.number === scrollToSurah.number);
-    if (index === -1) return;
-    // Use a timeout to ensure the FlatList is fully rendered
-    const timer = setTimeout(() => {
-      scrolledTo.current = scrollToSurah.number;
-      flatListRef.current?.scrollToIndex({
-        index,
-        animated: true,
-        viewPosition: 0.5, // Center the item in the view
-      });
-    }, 100);
-    return () => clearTimeout(timer);
-  }, [scrollToSurah, surahs]);
 
   return (
     <FlatList
-      ref={flatListRef}
+      keepPlace={keepPlace}
       data={surahs}
       renderItem={({ item }) => (
         <SurahItem surah={item} onPress={select} theme={theme} byRevelation={byRevelation} />
@@ -106,15 +84,8 @@ export const SurahList: React.FC<SurahListProps> = ({ surahs, onSurahSelect, scr
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       removeClippedSubviews={false}
-      initialNumToRender={firstRows}
+      initialNumToRender={Platform.OS === 'web' ? surahs.length : FIRST_ROWS}
       {...(Platform.OS === 'web' ? { windowSize: 150, maxToRenderPerBatch: 150 } : { windowSize: 9, maxToRenderPerBatch: 12 })}
-      // A row not drawn yet: go near it by the average height, then to the row itself
-      onScrollToIndexFailed={(info) => {
-        flatListRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: false });
-        setTimeout(() => {
-          if (info.index < surahs.length) flatListRef.current?.scrollToIndex({ index: info.index, animated: false, viewPosition: 0.5 });
-        }, 300);
-      }}
     />
   );
 };

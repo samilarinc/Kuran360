@@ -377,7 +377,7 @@ export const TalkSeriesScreen: React.FC<TalkSeriesScreenProps> = ({ navigation, 
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
             {header}
-            <ScrollView contentContainerStyle={[styles.content, wide && styles.contentWide]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+            <ScrollView keepPlace="visit" contentContainerStyle={[styles.content, wide && styles.contentWide]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
                 {wide ? (
                     // Wide screens: the notes beside the player, the episodes under it
                     <View style={styles.columns}>

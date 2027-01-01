@@ -9,7 +9,6 @@ import { LoadingView } from '@/components/LoadingView';
 import { RuledHeading } from '@/components/RuledHeading';
 import { ScrollView } from '@/components/Scrollable';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { useScreenScroll } from '@/hooks/useScreenState';
 import { screenLinkProps } from '@/navigation/webLinks';
 import { getSermonIndex, groupByMonth, SermonEntry } from '@/services/hutbe';
 import { SPACING, Theme } from '@/theme';
@@ -24,7 +23,6 @@ export const HutbeArchiveScreen: React.FC<{ navigation: any }> = ({ navigation }
     const [sermons, setSermons] = useState<SermonEntry[] | null>(null);
     const [failed, setFailed] = useState(false);
     const [attempt, setAttempt] = useState(0);
-    const scroll = useScreenScroll();
     const locale = i18n.language === 'en' ? 'en-US' : 'tr-TR';
 
     useEffect(() => {
@@ -68,10 +66,7 @@ export const HutbeArchiveScreen: React.FC<{ navigation: any }> = ({ navigation }
                 <LoadingView />
             ) : (
                 <ScrollView
-                    ref={scroll.ref}
-                    onScroll={scroll.onScroll}
-                    onContentSizeChange={scroll.onContentSizeChange}
-                    scrollEventThrottle={scroll.scrollEventThrottle}
+                    keepPlace="visit"
                     style={common.flex1}
                     contentContainerStyle={styles.content}
                 >

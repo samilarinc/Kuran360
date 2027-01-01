@@ -21,7 +21,6 @@ import { CommonStyles, useTheme, useThemedStyles } from '@/contexts/ThemeContext
 import { loadVerse } from '@/data/quranData';
 import { useDhikrAudio } from '@/hooks/useDhikrAudio';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
-import { useScreenScroll } from '@/hooks/useScreenState';
 import { copyToClipboard, externalLinkProps, screenLinkProps } from '@/navigation/webLinks';
 import { buildSermonText, OpenedSermon, openSermon, Sermon, SERMON_SOURCE_NAME } from '@/services/hutbe';
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
@@ -62,7 +61,7 @@ export const HutbeScreen: React.FC<HutbeScreenProps> = ({ navigation, sermonId }
     const { settings, updateSettings } = useSettings();
     const { isDataAvailable } = useDataAvailability();
     const reduceMotion = useReduceMotion();
-    const scroll = useScreenScroll();
+    const scroll = useRef<ScrollView>(null);
     const textTop = useRef(0);
     const [state, setState] = useState<State>({ status: 'loading' });
     const [attempt, setAttempt] = useState(0);
@@ -114,10 +113,8 @@ export const HutbeScreen: React.FC<HutbeScreenProps> = ({ navigation, sermonId }
         return (
             <>
                 <ScrollView
-                    ref={scroll.ref}
-                    onScroll={scroll.onScroll}
-                    onContentSizeChange={scroll.onContentSizeChange}
-                    scrollEventThrottle={scroll.scrollEventThrottle}
+                    ref={scroll}
+                    keepPlace="visit"
                     style={common.flex1}
                     contentContainerStyle={styles.content}
                 >
@@ -140,7 +137,7 @@ export const HutbeScreen: React.FC<HutbeScreenProps> = ({ navigation, sermonId }
                                     sermon={sermon}
                                     verses={verses ?? new Map()}
                                     fontSize={fontSize}
-                                    onScrollTo={y => scroll.ref.current?.scrollTo({ y: Math.max(0, textTop.current + y), animated: !reduceMotion })}
+                                    onScrollTo={y => scroll.current?.scrollTo({ y: Math.max(0, textTop.current + y), animated: !reduceMotion })}
                                 />
                             </View>
                             <View style={styles.source}>

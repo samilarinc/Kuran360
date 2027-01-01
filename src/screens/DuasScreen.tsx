@@ -66,7 +66,7 @@ export const DuasScreen: React.FC<DuasScreenProps> = ({ navigation, duaId }) => 
                 showHomeButton
                 onHomePress={() => navigation.navigate('Main')}
             />
-            <ScrollView style={common.flex1} contentContainerStyle={common.listContent}>
+            <ScrollView keepPlace="visit" style={common.flex1} contentContainerStyle={common.listContent}>
                 <MenuTileGrid items={menuItems} />
             </ScrollView>
         </SafeAreaView>

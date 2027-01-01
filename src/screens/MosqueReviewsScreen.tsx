@@ -194,6 +194,7 @@ export const MosqueReviewsScreen: React.FC<{ navigation: any }> = ({ navigation 
     } else {
         body = (
             <FlatList
+                keepPlace="visit"
                 data={items}
                 keyExtractor={item => item.id}
                 contentContainerStyle={[common.listContent, styles.list]}

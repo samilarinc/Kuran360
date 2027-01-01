@@ -49,7 +49,7 @@ export const SearchMenuScreen: React.FC<SearchMenuScreenProps> = ({ navigation }
                 showHomeButton={true}
                 onHomePress={() => navigation.navigate('Main')}
             />
-            <ScrollView style={common.flex1} contentContainerStyle={common.listContent}>
+            <ScrollView keepPlace="visit" style={common.flex1} contentContainerStyle={common.listContent}>
                 <MenuTileGrid items={menuItems} />
             </ScrollView>
         </SafeAreaView>

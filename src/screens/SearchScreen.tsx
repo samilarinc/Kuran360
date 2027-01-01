@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { useIsRestoredScreen, useScreenScroll, useScreenState } from '@/hooks/useScreenState';
+import { useIsRestoredScreen, useScreenState } from '@/hooks/useScreenState';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -54,7 +54,6 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
     const [searchHistory, setSearchHistory] = useState<string[]>([]);
     // Back from a verse: the kept results are shown as they were, without searching again
     const skipRestoredSearch = useRef(useIsRestoredScreen() && scanned === SURAH_COUNT);
-    const scroll = useScreenScroll();
     const {
         downloading,
         downloadProgress,
@@ -309,7 +308,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ navigation, isDataAv
             />
 
             <ScrollView
-                {...scroll}
+                keepPlace="visit"
                 style={common.flex1}
                 contentContainerStyle={styles.content}
                 keyboardShouldPersistTaps="handled"

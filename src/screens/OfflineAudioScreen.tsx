@@ -153,7 +153,7 @@ export const OfflineAudioScreen: React.FC<OfflineAudioScreenProps> = ({ navigati
                 showHomeButton
                 onHomePress={() => navigation.navigate('Main')}
             />
-            <ScrollView style={common.flex1} contentContainerStyle={styles.content}>
+            <ScrollView keepPlace="visit" style={common.flex1} contentContainerStyle={styles.content}>
                 <View style={styles.column}>
                     <View ref={guideTarget('offline-audio-summary')} collapsable={false} style={[common.groupCard, styles.summary]}>
                         <View style={[common.rowBetween, common.gapSm]}>

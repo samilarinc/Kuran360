@@ -106,7 +106,7 @@ export const ZakatScreen: React.FC<ZakatScreenProps> = ({ navigation }) => {
                 showHomeButton
                 onHomePress={() => navigation.navigate('Main')}
             />
-            <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            <ScrollView keepPlace="visit" contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
                 <View ref={guideTarget('zakat-mode')} collapsable={false} style={[common.segmented, common.mbLg]} accessibilityRole="radiogroup">
                     {(['fitre', 'zakat'] as Mode[]).map(m => {
                         const selected = m === mode;

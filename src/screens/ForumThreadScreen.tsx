@@ -57,6 +57,7 @@ export const ForumThreadScreen: React.FC<{ navigation: any; route: any }> = ({ n
       {/* The reply box sits at the bottom: keep it above the keyboard */}
       <KeyboardAvoidingView style={styles.flex1} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <FlatList
+          keepPlace="visit"
           data={posts}
           keyExtractor={(item) => item.id}
           keyboardShouldPersistTaps="handled"

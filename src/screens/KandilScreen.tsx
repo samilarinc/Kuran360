@@ -85,7 +85,7 @@ export const KandilScreen: React.FC<KandilScreenProps> = ({ navigation, id }) =>
                 showHomeButton
                 onHomePress={() => navigation.navigate('Main')}
             />
-            <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            <ScrollView keepPlace="visit" contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
                 {/* The night: its evening, then what it is */}
                 <View style={styles.intro}>
                     {kandil && (

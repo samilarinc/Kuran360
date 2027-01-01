@@ -328,6 +328,7 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                 </View>
             ) : (
                 <ScrollView
+                    keepPlace="visit"
                     style={common.flex1}
                     contentContainerStyle={styles.content}
                     keyboardShouldPersistTaps="handled"

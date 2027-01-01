@@ -591,7 +591,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                 onHomePress={() => navigation.navigate('Main')}
             />
 
-            <ScrollView contentContainerStyle={styles.content}>
+            <ScrollView keepPlace="visit" contentContainerStyle={styles.content}>
                 {/* Where the times come from */}
                 <View ref={guideTarget('prayer-notification-settings-location')} collapsable={false} style={styles.group}>
                     <TouchableOpacity

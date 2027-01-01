@@ -56,7 +56,7 @@ export const MyVersesScreen: React.FC<{ navigation: any }> = ({ navigation }) =>
                 onHomePress={() => navigation.navigate('Main')}
             />
 
-            <ScrollView contentContainerStyle={styles.list}>
+            <ScrollView keepPlace="visit" contentContainerStyle={styles.list}>
                 <RuledHeading title={t('myVerses.readyTitle')} />
                 {MY_VERSES_PRESETS.map(({ surah, from, to }, index) => renderRow({ surah, from, to }, index, index === 0))}
 

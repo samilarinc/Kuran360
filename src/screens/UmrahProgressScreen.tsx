@@ -71,7 +71,7 @@ export const UmrahProgressScreen: React.FC<UmrahProgressScreenProps> = ({ onNavi
                 showHomeButton={true}
                 onHomePress={onNavigate}
             />
-            <ScrollView ref={scroll} style={common.contentLarge}>
+            <ScrollView keepPlace="visit" ref={scroll} style={common.contentLarge}>
                 {stored && (
                     <View ref={guideTarget('umrah-progress-ihram')} collapsable={false}>
                         <IhramCard

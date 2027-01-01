@@ -294,7 +294,7 @@ export const MosqueReviewDetailScreen: React.FC<MosqueReviewDetailScreenProps> =
                     <ScrollView style={common.flex1} contentContainerStyle={styles.side}>{reviews}</ScrollView>
                 </View>
             ) : (
-                <ScrollView contentContainerStyle={styles.content}>
+                <ScrollView keepPlace="visit" contentContainerStyle={styles.content}>
                     {place.name.length > headerFits(width) && <Text style={[common.title, common.mb0]}>{place.name}</Text>}
                     {map}
                     {reviews}

@@ -185,7 +185,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                 onHomePress={() => navigation.navigate('Main')}
             />
 
-            <ScrollView style={common.flex1} contentContainerStyle={styles.content}>
+            <ScrollView keepPlace="visit" style={common.flex1} contentContainerStyle={styles.content}>
                 <View style={[common.groupCard, styles.usedRow]}>
                     <Text style={[common.textStrong, common.flex1]}>{t('dataManagement.used')}</Text>
                     <Text style={styles.usedSize}>{t('dataManagement.size', { size: usedMb })}</Text>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useScreenScroll, useScreenState } from '@/hooks/useScreenState';
+import { useScreenState } from '@/hooks/useScreenState';
 import { View, Text, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -76,7 +76,6 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
     const [fileTruncated, setFileTruncated] = useScreenState('fileTruncated', false);
     const [listenedAt, setListenedAt] = useScreenState('listenedAt', 0);
     const recordingRef = useRef<Recording | null>(null);
-    const scroll = useScreenScroll();
     // A recording or check cut short by leaving the screen doesn't come back half done
     useEffect(() => {
         if (phase === 'recording' || phase === 'recognizing') setPhase(transcript ? 'done' : 'idle');
@@ -264,7 +263,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
             {header}
-            <ScrollView {...scroll} contentContainerStyle={styles.content}>
+            <ScrollView keepPlace="visit" contentContainerStyle={styles.content}>
                 {support && !support.secureContext && (
                     <View style={[common.sectionCard, styles.warningCard]}>
                         <TriangleAlert size={20} color={theme.warning} />

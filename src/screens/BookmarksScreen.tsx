@@ -147,7 +147,7 @@ export const BookmarksScreen: React.FC<{ navigation: any }> = ({ navigation }) =
                     <Text style={styles.emptyText}>{t('bookmarks.emptyText')}</Text>
                 </View>
             ) : (
-                <ScrollView style={common.flex1} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+                <ScrollView keepPlace="visit" style={common.flex1} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
                     <SearchInput
                         value={search}
                         onChangeText={setSearch}

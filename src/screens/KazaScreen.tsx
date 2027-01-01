@@ -180,7 +180,7 @@ export const KazaScreen: React.FC<KazaScreenProps> = ({ navigation }) => {
                 showHomeButton={true}
                 onHomePress={() => navigation.navigate('Main')}
             />
-            <ScrollView contentContainerStyle={styles.content}>
+            <ScrollView keepPlace="visit" contentContainerStyle={styles.content}>
                 {/* What is owed, at a glance */}
                 <View style={styles.summary}>
                     <View style={styles.summaryPart}>

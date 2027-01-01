@@ -164,7 +164,7 @@ export const ProfileScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                 onHomePress={() => navigation.navigate('Main')}
             />
 
-            <ScrollView style={common.flex1} contentContainerStyle={common.listContent}>
+            <ScrollView keepPlace="visit" style={common.flex1} contentContainerStyle={common.listContent}>
                 {user ? (
                     <View style={styles.page}>
                         {/* The one bold block: the reader's name on the binding green, the initial gilded */}

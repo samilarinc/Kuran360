@@ -235,6 +235,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
             />
 
             <ScrollView
+                keepPlace="visit"
                 style={common.flex1}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingHorizontal: SPACING.lg, paddingTop: SPACING.md, paddingBottom: SPACING.xl }}

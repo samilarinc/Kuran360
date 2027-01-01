@@ -284,6 +284,7 @@ export const TalksScreen: React.FC<TalksScreenProps> = ({ navigation }) => {
                 onHomePress={() => navigation.navigate('Main')}
             />
             <ScrollView
+                keepPlace="visit"
                 contentContainerStyle={[styles.content, state?.series.length === 0 && styles.contentEmpty]}
                 keyboardShouldPersistTaps="handled"
                 // iOS: the link field at the bottom of the list stays above the keyboard

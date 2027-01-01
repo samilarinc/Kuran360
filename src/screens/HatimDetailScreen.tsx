@@ -377,7 +377,7 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
                 onHomePress={() => navigation.navigate('Main')}
             />
 
-            <ScrollView contentContainerStyle={{ padding: SPACING.lg }}>
+            <ScrollView keepPlace="visit" contentContainerStyle={{ padding: SPACING.lg }}>
                 <View ref={guideTarget('hatim-detail-stats')} collapsable={false}>
                     <HatimStatsCard
                         hatim={hatim}

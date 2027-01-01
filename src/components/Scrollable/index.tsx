@@ -10,7 +10,15 @@ import {
     View,
 } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
+import { KeepPlace, useKeptPlace } from '@/hooks/useScreenState';
 import { guideLists } from '@/services/guide';
+
+declare module 'react-native' {
+    interface ScrollViewProps {
+        /** Comes back to where it was left (see useKeptPlace). For one list of a screen, and only from '@/components/Scrollable'. */
+        keepPlace?: KeepPlace;
+    }
+}
 
 const THUMB_WIDTH = 4;
 const THUMB_MIN_HEIGHT = 36;
@@ -25,13 +33,45 @@ const IDLE_MS = 900;
  * (CSS-styled) scrollbar, and horizontal lists are left alone.
  */
 function withScrollbar<P extends Record<string, any>>(Component: React.ComponentType<any>) {
-    const Scrollable = forwardRef<any, P>((props, ref) => {
+    const Scrollable = forwardRef<any, P>(({ keepPlace, ...props }, ref) => {
+        if (keepPlace) return <WithPlace List={Scrollable} forwardedRef={ref} keepPlace={keepPlace} {...props} />;
         if (Platform.OS === 'web' || props.horizontal) return <Component ref={ref} {...props} />;
         return <WithThumb Component={Component} forwardedRef={ref} {...props} />;
     });
     Scrollable.displayName = `Scrollbar(${(Component as any).displayName || (Component as any).name || 'List'})`;
     return Scrollable;
 }
+
+const assignRef = (ref: any, node: any) => {
+    if (typeof ref === 'function') ref(node);
+    else if (ref) ref.current = node;
+};
+
+/** The rows a list draws at first when it isn't told (React Native's own default) */
+const FIRST_ROWS = 10;
+
+const WithPlace: React.FC<any> = ({ List, forwardedRef, keepPlace, style, onScroll, onLayout, onContentSizeChange, onScrollBeginDrag,
+    scrollEventThrottle, ...rest }) => {
+    const place = useKeptPlace(keepPlace, rest.data?.length);
+    const placeRef = place.ref;
+    const setList = useCallback((node: any) => {
+        placeRef.current = node;
+        assignRef(forwardedRef, node);
+    }, [placeRef, forwardedRef]);
+    return (
+        <List
+            ref={setList}
+            {...rest}
+            {...(rest.data && { initialNumToRender: Math.max(rest.initialNumToRender ?? FIRST_ROWS, place.rows) })}
+            style={[style, place.hidden && { opacity: 0 }]}
+            scrollEventThrottle={scrollEventThrottle ?? (Platform.OS === 'web' ? 100 : 16)}
+            onScroll={(e: NativeSyntheticEvent<NativeScrollEvent>) => { place.onScroll(e); onScroll?.(e); }}
+            onLayout={(e: LayoutChangeEvent) => { place.onLayout(e); onLayout?.(e); }}
+            onContentSizeChange={(w: number, h: number) => { place.onContentSizeChange(w, h); onContentSizeChange?.(w, h); }}
+            onScrollBeginDrag={(e: any) => { place.onScrollBeginDrag(); onScrollBeginDrag?.(e); }}
+        />
+    );
+};
 
 const WithThumb: React.FC<any> = ({ Component, forwardedRef, style, onScroll, onLayout, onContentSizeChange,
     onScrollBeginDrag, onScrollEndDrag, onMomentumScrollEnd, scrollEventThrottle, ...rest }) => {
@@ -47,8 +87,7 @@ const WithThumb: React.FC<any> = ({ Component, forwardedRef, style, onScroll, on
     const position = useRef(0);
     const setList = useCallback((node: any) => {
         list.current = node;
-        if (typeof forwardedRef === 'function') forwardedRef(node);
-        else if (forwardedRef) forwardedRef.current = node;
+        assignRef(forwardedRef, node);
     }, [forwardedRef]);
 
     // The guided tours scroll to controls further down

@@ -96,6 +96,7 @@ export const ForumScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
         onHomePress={() => navigation.navigate('Main')}
       />
       <FlatList
+        keepPlace="visit"
         data={threads}
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"

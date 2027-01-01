@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useIsRestoredScreen, useScreenScroll, useScreenState } from '@/hooks/useScreenState';
+import { useIsRestoredScreen, useScreenState } from '@/hooks/useScreenState';
 import { Text, View } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -42,7 +42,6 @@ export const RootVersesScreen: React.FC<RootVersesScreenProps> = ({ navigation, 
     const download = useDownloadData({ isDataAvailable });
     // Back from a verse: keep the "show more" pages that were open
     const keepVisibleCount = useRef(useIsRestoredScreen());
-    const scroll = useScreenScroll();
 
     useEffect(() => {
         if (!isDataAvailable) {
@@ -121,7 +120,7 @@ export const RootVersesScreen: React.FC<RootVersesScreenProps> = ({ navigation, 
                 <ErrorView text={t('rootVerses.loadError')} retryText={t('rootVerses.retry')} onRetry={() => setAttempt(n => n + 1)} />
             ) : (
                 <ScrollView
-                    {...scroll}
+                    keepPlace="visit"
                     style={common.contentLarge}
                     contentContainerStyle={common.listContent}
                     showsVerticalScrollIndicator={false}

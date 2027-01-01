@@ -145,7 +145,6 @@ type NavigationHistoryItem = {
     seriesId?: string;
     kandilId?: string;
     userId?: string;
-    lastSelectedSurah?: Surah;
     verse?: any;
     pageNumber?: number;
     surahNumber?: number; // Tafsir, MyVersesPassage
@@ -919,23 +918,6 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
     replaceRouteUrl(route);
   }, [navigateToRoute, replaceRouteUrl]);
 
-  const handleSurahSelect = (surah: Surah) => {
-    // Update the current Home route to remember the selected surah
-    setNavigationHistory(prev => {
-      const newHistory = [...prev];
-      if (newHistory[currentIndex].screen === 'Home') {
-        newHistory[currentIndex] = {
-          screen: 'Home',
-          params: { lastSelectedSurah: surah }
-        };
-      }
-      return newHistory;
-    });
-
-    // Navigate to the surah detail
-    navigation.navigate('SurahDetail', { surah });
-  };
-
   const currentRoute = navigationHistory[currentIndex];
   // The first launch's tour stands in for the main menu; a link to any other page still opens that page
   const [welcoming, setWelcoming] = useState(() => isWelcomePending() && !isViewAsActive());
@@ -1054,8 +1036,6 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
             ) : currentRoute.screen === 'Home' ? (
               <HomeScreen
                 navigation={navigation}
-                onSurahSelect={handleSurahSelect}
-                lastSelectedSurah={currentRoute.params?.lastSelectedSurah}
                 isDataAvailable={isDataAvailable}
               />
             ) : currentRoute.screen === 'Settings' ? (

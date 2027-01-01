@@ -185,7 +185,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                 showHomeButton={true}
                 onHomePress={() => navigation.navigate('Main')}
             />
-            <ScrollView style={common.content} keyboardShouldPersistTaps="handled">
+            <ScrollView keepPlace="visit" style={common.content} keyboardShouldPersistTaps="handled">
                 {/* The request link opens in a modal */}
                 <TouchableOpacity
                     ref={guideTarget('dua-list-link')}

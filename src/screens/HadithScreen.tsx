@@ -73,7 +73,7 @@ export const HadithScreen: React.FC<HadithScreenProps> = ({ navigation, hadithNu
                 <ErrorView text={t('hadiths.loadError')} retryText={t('hadiths.retry')} onRetry={() => setAttempt(n => n + 1)} />
             )}
             {state.status === 'done' && (
-                <ScrollView style={common.flex1} contentContainerStyle={styles.content}>
+                <ScrollView keepPlace="visit" style={common.flex1} contentContainerStyle={styles.content}>
                     <View style={styles.leaf}>
                         <ArabicText style={styles.arabic} selectable>{state.hadith.arabic}</ArabicText>
                         <View style={styles.divider}>

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SurahList } from '@/components/SurahList';
@@ -8,11 +8,12 @@ import { foldForSearch } from '@/utils/searchFold';
 import { SearchInput } from '@/components/SearchInput';
 import { quranData } from '@/data/quranData';
 import { SURAHS_BY_REVELATION, revelationOrderOf } from '@/data/revelationOrder';
-import { AppSettings, Surah } from '@/types';
+import { AppSettings } from '@/types';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { SPACING } from '@/theme';
 import { useDownloadData } from '@/hooks/useDownloadData';
+import { useScreenState } from '@/hooks/useScreenState';
 import { useTranslation } from 'react-i18next';
 import { getSurahName } from '@/utils/surahName';
 import { guideTarget } from '@/services/guide';
@@ -24,15 +25,11 @@ const ORDERS: { id: NonNullable<AppSettings['surahListOrder']>; labelKey: string
 
 interface HomeScreenProps {
   navigation: any;
-  onSurahSelect?: (surah: Surah) => void;
-  lastSelectedSurah?: Surah;
   isDataAvailable: boolean;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   navigation,
-  onSurahSelect,
-  lastSelectedSurah,
   isDataAvailable
 }) => {
   const { common } = useTheme();
@@ -53,7 +50,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     totalBytes: totalBytesFromDownload,
     handleDownloadData,
   } = useDownloadData({ isDataAvailable });
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useScreenState('searchQuery', '');
 
   // Filter surahs based on search query
   const filteredSurahs = useMemo(() => {
@@ -69,14 +66,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       (byRevelation && revelationOrderOf(surah.number).toString() === query)
     );
   }, [surahs, searchQuery, t, byRevelation]);
-
-  const handleSurahSelect = (surah: Surah) => {
-    if (onSurahSelect) {
-      onSurahSelect(surah);
-    } else {
-      navigation.navigate('SurahDetail', { surah });
-    }
-  };
 
   // Show download screen if data is not available
   if (!isDataAvailable) {
@@ -144,12 +133,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         })}
       </View>
       <SurahList
-        // A new list per order: it opens at the top, or at the surah read last
+        // A new list per order, each with a place of its own
         key={order}
+        keepPlace={`visit:${order}`}
         byRevelation={byRevelation}
         surahs={filteredSurahs}
-        onSurahSelect={handleSurahSelect}
-        scrollToSurah={lastSelectedSurah}
+        onSurahSelect={surah => navigation.navigate('SurahDetail', { surah })}
       />
     </SafeAreaView>
   );
