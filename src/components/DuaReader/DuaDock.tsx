@@ -1,12 +1,10 @@
 import React, { useRef } from 'react';
 import { ActivityIndicator, Pressable, Text, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Pause, Play } from 'lucide-react-native';
 import { formatClock, RATES } from '@/components/DhikrAudioBar';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import type { DhikrAudioState } from '@/hooks/useDhikrAudio';
-import { SPACING } from '@/theme';
 import { createStyles } from './index.styles';
 
 /** Play, pause or loading, in gilding on ink green */
@@ -33,13 +31,12 @@ interface DuaDockProps {
 export const DuaDock: React.FC<DuaDockProps> = ({ stretches, titles, state, rate, onToggle, onSeek, onRateChange }) => {
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
-    const insets = useSafeAreaInsets();
     const widths = useRef<number[]>([]);
     const { position, duration } = state;
     const current = stretches.reduce((at, { from }, index) => (from <= position ? index : at), 0);
 
     return (
-        <View style={[styles.dock, { paddingBottom: SPACING.sm + insets.bottom }]}>
+        <View style={styles.dock}>
             <View style={styles.dockColumn}>
                 <View style={styles.seekLine}>
                     {stretches.map(({ from, to }, index) => (

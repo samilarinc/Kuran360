@@ -109,7 +109,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
     },
     articleText: { ...common.textStrong, fontSize: FONT_SIZES.medium, color: theme.iconPrimary, flexShrink: 1 },
 
-    dock: { backgroundColor: theme.featured, paddingHorizontal: SPACING.md },
+    dock: { backgroundColor: theme.featured, paddingHorizontal: SPACING.md, paddingBottom: SPACING.sm },
     dockColumn: { width: '100%', maxWidth: COLUMN_WIDTH, alignSelf: 'center' },
     seekLine: { flexDirection: 'row', gap: 3 },
     // Taller than the line so it's easy to hit
