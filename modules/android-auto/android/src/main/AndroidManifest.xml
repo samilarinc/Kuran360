@@ -19,5 +19,19 @@
         <action android:name="android.media.browse.MediaBrowserService" />
       </intent-filter>
     </service>
+
+    <!-- "Hey Google, play ... on Kuran360": Google starts it with the request; Android Auto looks for it too -->
+    <activity
+        android:name="expo.modules.androidauto.VoicePlayActivity"
+        android:excludeFromRecents="true"
+        android:exported="true"
+        android:noHistory="true"
+        android:taskAffinity=""
+        android:theme="@style/VoicePlayTheme">
+      <intent-filter>
+        <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+    </activity>
   </application>
 </manifest>

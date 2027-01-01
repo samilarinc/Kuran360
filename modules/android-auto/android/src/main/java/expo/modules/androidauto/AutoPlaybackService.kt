@@ -1,5 +1,6 @@
 package expo.modules.androidauto
 
+import android.app.PendingIntent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -23,7 +24,6 @@ import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import java.io.ByteArrayOutputStream
-import java.util.Locale
 
 /**
  * The Quran in Android Auto: a media library (surahs, juz, settings) the car browses, and the player that
@@ -73,7 +73,14 @@ class AutoPlaybackService : MediaLibraryService() {
       }
     })
     // A unique id: expo-audio's lock-screen session uses the default "" and Media3 throws on duplicate ids
-    session = MediaLibrarySession.Builder(this, player, LibraryCallback()).setId("kuran360-auto").build()
+    session = MediaLibrarySession.Builder(this, player, LibraryCallback()).setId("kuran360-auto")
+      // A tap on the playback notification opens the app
+      .apply {
+        packageManager.getLaunchIntentForPackage(packageName)?.let {
+          setSessionActivity(PendingIntent.getActivity(this@AutoPlaybackService, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+        }
+      }
+      .build()
     updateButtons()
   }
 
@@ -308,29 +315,10 @@ class AutoPlaybackService : MediaLibraryService() {
     return surahItems(surah) to verse - 1
   }
 
-  private fun normalize(text: String): String = text.lowercase(Locale("tr"))
-    .replace('ç', 'c').replace('ş', 's').replace('ğ', 'g').replace('ı', 'i').replace('ö', 'o').replace('ü', 'u')
-    .replace('â', 'a').replace('î', 'i').replace('û', 'u').replace("'", "").replace("-", " ").trim()
-
-  /**
-   * The item a spoken request means: "Bakara", "Bakara 255", "Yasin suresi", "3. cüz", "cüz 30";
-   * nothing recognised (or an empty request, "play something") goes on from the last position.
-   */
+  /** The item a spoken request means; nothing recognised (or an empty request, "play something") goes on from the last position */
   private fun searchTarget(query: String): String {
     val state = AutoStore.state(this)
-    val q = normalize(query)
-    val numbers = Regex("\\d+").findAll(q).map { it.value.toInt() }.toList()
-    if (Regex("\\b(cuz|juz)\\b").containsMatchIn(q)) {
-      numbers.firstOrNull { it in 1..30 }?.let { return "j:$it" }
-    }
-    val surah = (1..114).filter { normalize(state.surahName(it)).let { name -> name.isNotEmpty() && q.contains(name) } }
-      .maxByOrNull { normalize(state.surahName(it)).length }
-    if (surah != null) {
-      // A number after the name is the verse: "Bakara 255"
-      val verse = numbers.firstOrNull { it in 1..AutoStore.VERSE_COUNTS[surah - 1] }
-      return if (verse != null) "v:$surah:$verse" else "s:$surah"
-    }
-    return "resume"
+    return VoiceQuery.target(query, (1..114).map { state.surahName(it) }) ?: "resume"
   }
 
   /** The buttons on the now playing screen: previous and next surah, repeat the verse, speed */
@@ -472,9 +460,8 @@ class AutoPlaybackService : MediaLibraryService() {
       mediaSession: MediaSession, controller: MediaSession.ControllerInfo, mediaItems: MutableList<MediaItem>, startIndex: Int, startPositionMs: Long,
     ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
       val first = mediaItems.firstOrNull() ?: return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
-      // "Hey Google, play ...": the query comes in the request metadata of an item without an id
-      val query = first.requestMetadata.searchQuery
-      val id = if (first.mediaId.isEmpty() && query != null) searchTarget(query) else first.mediaId
+      // "Hey Google, play ...": an item without an id, with the query in its request metadata (none for "play something")
+      val id = first.mediaId.ifEmpty { searchTarget(first.requestMetadata.searchQuery.orEmpty()) }
       val isSetting = id.length > 1 && id[1] == ':' && id[0] in "rpm"
       val queue = queueFor(id) ?: (if (isSetting) applySetting(id) else null)
         ?: return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
