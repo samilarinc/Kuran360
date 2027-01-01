@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from 'r
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { AppHeader } from '@/components/AppHeader';
 import { UmrahDuaText } from '@/components/UmrahDuaText';
 import { UMRAH_DUAS, tawafLapDuas } from '@/data/umrahDuas';
@@ -50,6 +50,7 @@ export const UmrahDuasScreen: React.FC<UmrahDuasScreenProps> = ({ onNavigate, na
     const [pickedLap, setPickedLap] = useState<{ lap: number; at: number } | null>(null);
 
     const stage = UMRAH_DUAS.find(({ id }) => id === (pickedStage ?? stageOf(progress))) ?? UMRAH_DUAS[0];
+    const previous = UMRAH_DUAS[UMRAH_DUAS.indexOf(stage) - 1];
     const next = UMRAH_DUAS[UMRAH_DUAS.indexOf(stage) + 1];
     const isTawaf = stage.id === 'tawaf';
     // A finished tawaf stays on its last lap, where the closing dua is
@@ -120,19 +121,34 @@ export const UmrahDuasScreen: React.FC<UmrahDuasScreenProps> = ({ onNavigate, na
         </View>
     );
 
-    const nextLap = isTawaf && lap < LAPS;
-    const onward = (nextLap || next) && (
-        <TouchableOpacity
-            style={styles.onward}
-            onPress={() => (nextLap ? pickLap(lap + 1) : setPickedStage(next.id))}
-            accessibilityRole="button"
-        >
-            <Text style={styles.onwardText}>
-                {nextLap ? t(`umrahDuasScreen.duas.lap-${lap + 1}.title`).split(':')[0] : stageName(next.id)}
-            </Text>
-            <ChevronRight size={20} color={theme.iconPrimary} />
-        </TouchableOpacity>
-    );
+    const renderStep = (forward: boolean) => {
+        const toLap = lap + (forward ? 1 : -1);
+        const toStage = forward ? next : previous;
+        const staysInTawaf = isTawaf && toLap >= 1 && toLap <= LAPS;
+        // An empty half keeps the other one on its side
+        if (!staysInTawaf && !toStage) return <View style={common.flex1} />;
+        const name = staysInTawaf ? t(`umrahDuasScreen.duas.lap-${toLap}.title`).split(':')[0] : stageName(toStage.id);
+        const Icon = forward ? ChevronRight : ChevronLeft;
+        return (
+            <TouchableOpacity
+                style={[styles.step, forward && styles.stepForward]}
+                onPress={() => {
+                    if (staysInTawaf) {
+                        pickLap(toLap);
+                        return;
+                    }
+                    // Back into the tawaf is back to its end
+                    if (!forward && toStage.id === 'tawaf') pickLap(LAPS);
+                    setPickedStage(toStage.id);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`${t(forward ? 'quranDuas.next' : 'quranDuas.previous')}: ${name}`}
+            >
+                <Icon size={20} color={theme.iconPrimary} />
+                <Text style={styles.stepText}>{name}</Text>
+            </TouchableOpacity>
+        );
+    };
 
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
@@ -170,7 +186,10 @@ export const UmrahDuasScreen: React.FC<UmrahDuasScreenProps> = ({ onNavigate, na
                                 <UmrahDuaText dua={dua} />
                             </View>
                         ))}
-                        {onward}
+                        <View style={styles.steps}>
+                            {renderStep(false)}
+                            {renderStep(true)}
+                        </View>
                         <Text style={[common.smallText, styles.source]}>{t('umrahDuasScreen.source')}</Text>
                     </ScrollView>
                 </View>
@@ -259,14 +278,23 @@ const createStyles = (theme: Theme) => StyleSheet.create({
         fontWeight: '700',
         color: theme.accent,
     },
-    onward: {
+    steps: {
+        flexDirection: 'row',
+        gap: SPACING.md,
+    },
+    step: {
+        flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'flex-end',
         gap: SPACING.xs,
         minHeight: TOUCH.primary,
     },
-    onwardText: {
+    // Mirrored, so its arrow points outward at the right edge
+    stepForward: {
+        flexDirection: 'row-reverse',
+    },
+    stepText: {
+        flexShrink: 1,
         fontSize: FONT_SIZES.medium,
         fontWeight: '600',
         color: theme.iconPrimary,
