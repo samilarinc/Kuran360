@@ -427,36 +427,38 @@
     "verseLabel": "{{surah}}, {{verse}}"
   },
   "duaListScreen": {
-    "topicRequired": "Please enter a topic",
-    "nameRequired": "Please enter a name",
-    "errorTitle": "Error",
     "deleteConfirm": "Are you sure you want to delete this dua?",
-    "deleteTitle": "Delete",
-    "cancel": "Cancel",
-    "delete": "Delete",
     "signInToShare": "You need to sign in to create a link",
+    "signInToAdd": "You need to sign in to add a dua",
     "linkCopiedTitle": "Success",
     "linkCopiedMessage": "Your dua request link was copied! Send it to your friends so they can request your duas.",
     "shareLinkTitle": "Dua Request Link",
-    "ok": "OK",
     "rejectConfirm": "Are you sure you want to reject this dua request?",
     "rejectAll": "Reject All",
     "rejectAllConfirm": "{{count}} dua requests will be deleted.",
-    "rejectTitle": "Reject",
     "giveUp": "Cancel",
     "reject": "Reject",
-    "shareBoxText": "Share the Link to Collect Dua Requests",
-    "copy": "Copy",
-    "newRequests": "New Dua Requests ({{count}})",
     "accept": "Accept",
-    "personalTitle": "My Duas for Myself",
-    "personalTopicPlaceholder": "Dua topic (e.g. Health, career...)",
+    "copy": "Copy",
+    "newRequests_one": "{{count}} New Dua Request",
+    "newRequests_other": "{{count}} New Dua Requests",
+    "collectRequests": "Collect Dua Requests",
+    "empty": "No duas added yet",
+    "myself": "Myself",
+    "others": "Others",
+    "pray": "Make Dua",
+    "restart": "Start Over",
     "add": "Add",
-    "noPersonalDuas": "No personal duas added yet",
-    "othersTitle": "My Duas for Others",
-    "personPlaceholder": "For whom? (e.g. Mother, friend...)",
-    "othersTopicPlaceholder": "What topic? (e.g. Health, peace...)",
-    "noOthersDuas": "No duas for others added yet"
+    "addDua": "Add Dua",
+    "editDua": "Edit Dua",
+    "forWhom": "For Whom",
+    "newName": "New Name",
+    "name": "Name",
+    "dua": "Dua",
+    "previous": "Previous",
+    "next": "Next",
+    "fromStart": "From the Start",
+    "amin": "Ameen"
   },
   "duaRequestScreen": {
     "unknownUser": "Unknown User",
@@ -474,7 +476,7 @@
     "topicLabel": "Dua Topic or Personal Request",
     "topicPlaceholder": "What would you like prayed for?",
     "submit": "Send Dua Request",
-    "footer": "This request will appear in the user's \"My Duas for Others\" tab and will be added to their list once accepted."
+    "footer": "Once accepted, this request will be added to the user's dua list under your name."
   },
   "forumScreen": {
     "titleLabel": "Title",
@@ -2607,7 +2609,7 @@
           "Tap a verse on the page and listen, tafsir, note and save open below, each with its name; tap a blank spot to close them",
           "Language, theme, home cards and bug reports are now together in Settings, with the app and OTA versions at the bottom",
           "Going back, or to the home page, opens it where you left off; scrolling long surahs is lighter too",
-          "Listening Options are simpler, and Umrah Duas now lets you step back to the previous dua too"
+          "My Duas is renewed: duas grouped by person, and read one by one on the full screen; Umrah Duas can now step back too"
         ]
       },
       {
@@ -4299,6 +4301,14 @@
         "title": "Other Duas",
         "text": "Move to the previous or next dua in the list."
       },
+      "dua-list-pray": {
+        "title": "Make Dua",
+        "text": "Read your duas one by one on the full screen; the star of each one you read turns gold."
+      },
+      "dua-list-add": {
+        "title": "Add",
+        "text": "Add a dua for yourself or for someone else."
+      },
       "dua-list-link": {
         "title": "Request Link",
         "text": "Share a link to collect dua requests from others."
@@ -4306,14 +4316,6 @@
       "dua-list-requests": {
         "title": "New Requests",
         "text": "Accept a request into your list, or reject it."
-      },
-      "dua-list-personal": {
-        "title": "For Myself",
-        "text": "Tap the plus to add a dua for yourself."
-      },
-      "dua-list-others": {
-        "title": "For Others",
-        "text": "Add who you will pray for and what about."
       },
       "dua-request-topic": {
         "title": "Dua Topic",

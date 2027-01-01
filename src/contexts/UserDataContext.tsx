@@ -49,6 +49,8 @@ type UserDataContextType = {
     addDua: (person: string, topic: string, isPersonal: boolean) => Promise<void>;
     updateDua: (duaId: string, updates: Partial<DuaItem>) => Promise<void>;
     deleteDua: (duaId: string) => Promise<void>;
+    /** Unchecks every dua, to say them all again */
+    restartDuas: () => Promise<void>;
     acceptDuaRequest: (request: DuaRequest) => Promise<void>;
     rejectDuaRequest: (requestId: string) => Promise<void>;
     /** Rejects every request loaded */
@@ -448,10 +450,10 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         setLocalLastRead((current) => mergeLastRead([newLastRead], current));
     }, []);
 
-    const changeDuas = async (change: UserDataChange, errorText: string) => {
+    const changeDuas = async (changes: UserDataChange[], errorText: string) => {
         if (!user?.uid) return;
         try {
-            await queueChanges(user.uid, [change]);
+            await queueChanges(user.uid, changes);
         } catch (error) {
             console.error(errorText, error);
         }
@@ -466,15 +468,22 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
             isPersonal,
             createdAt: Date.now(),
         };
-        await changeDuas({ type: 'addDua', dua: newDua }, 'Error adding dua:');
+        await changeDuas([{ type: 'addDua', dua: newDua }], 'Error adding dua:');
     };
 
     const updateDua = async (duaId: string, updates: Partial<DuaItem>) => {
-        await changeDuas({ type: 'updateDua', duaId, updates }, 'Error updating dua:');
+        await changeDuas([{ type: 'updateDua', duaId, updates }], 'Error updating dua:');
     };
 
     const deleteDua = async (duaId: string) => {
-        await changeDuas({ type: 'deleteDua', duaId }, 'Error deleting dua:');
+        await changeDuas([{ type: 'deleteDua', duaId }], 'Error deleting dua:');
+    };
+
+    const restartDuas = async () => {
+        await changeDuas(
+            duaList.filter(dua => dua.isChecked).map(dua => ({ type: 'updateDua', duaId: dua.id, updates: { isChecked: false } })),
+            'Error restarting duas:',
+        );
     };
 
     const rejectDuaRequestMutation = useMutation({
@@ -487,7 +496,7 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
 
     // Adding the dua and removing the request are one transaction
     const acceptDuaRequest = async (request: DuaRequest) => {
-        await changeDuas({ type: 'addDua', dua: duaFromRequest(request, Date.now()), requestId: request.id }, 'Error accepting dua request:');
+        await changeDuas([{ type: 'addDua', dua: duaFromRequest(request, Date.now()), requestId: request.id }], 'Error accepting dua request:');
     };
 
     const rejectDuaRequest = async (requestId: string) => {
@@ -522,6 +531,7 @@ export const UserDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         addDua,
         updateDua,
         deleteDua,
+        restartDuas,
         acceptDuaRequest,
         rejectDuaRequest,
         rejectAllDuaRequests,

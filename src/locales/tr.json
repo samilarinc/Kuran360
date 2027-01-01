@@ -424,36 +424,38 @@
     "verseLabel": "{{surah}}, {{verse}}"
   },
   "duaListScreen": {
-    "topicRequired": "Lütfen bir konu girin",
-    "nameRequired": "Lütfen bir isim girin",
-    "errorTitle": "Hata",
     "deleteConfirm": "Bu duayı silmek istediğinizden emin misiniz?",
-    "deleteTitle": "Sil",
-    "cancel": "İptal",
-    "delete": "Sil",
     "signInToShare": "Link oluşturmak için giriş yapmalısınız",
+    "signInToAdd": "Dua eklemek için giriş yapmalısınız",
     "linkCopiedTitle": "Başarılı",
     "linkCopiedMessage": "Dua isteme linki kopyalandı! Bu linki arkadaşlarınıza göndererek onlardan dua isteği alabilirsiniz.",
     "shareLinkTitle": "Dua İsteme Linki",
-    "ok": "Tamam",
     "rejectConfirm": "Bu dua isteğini reddetmek istediğinizden emin misiniz?",
     "rejectAll": "Tümünü Reddet",
     "rejectAllConfirm": "{{count}} dua isteği silinecek.",
-    "rejectTitle": "Reddet",
     "giveUp": "Vazgeç",
     "reject": "Reddet",
-    "shareBoxText": "Linki Paylaş Dua İsteği Topla",
-    "copy": "Kopyala",
-    "newRequests": "Yeni Dua İstekleri ({{count}})",
     "accept": "Kabul Et",
-    "personalTitle": "Kendim İçin Dualarım",
-    "personalTopicPlaceholder": "Dua konusu (örn: Sağlık, kariyer...)",
+    "copy": "Kopyala",
+    "newRequests_one": "{{count}} Yeni Dua İsteği",
+    "newRequests_other": "{{count}} Yeni Dua İsteği",
+    "collectRequests": "Dua İsteği Topla",
+    "empty": "Henüz dua eklenmedi",
+    "myself": "Kendim",
+    "others": "Başkaları",
+    "pray": "Dua Et",
+    "restart": "Yeniden Başla",
     "add": "Ekle",
-    "noPersonalDuas": "Henüz kişisel dua eklenmedi",
-    "othersTitle": "Başkaları İçin Dualarım",
-    "personPlaceholder": "Kimin için? (örn: Anne, arkadaş...)",
-    "othersTopicPlaceholder": "Hangi konu? (örn: Sağlık, huzur...)",
-    "noOthersDuas": "Henüz başkaları için dua eklenmedi"
+    "addDua": "Dua Ekle",
+    "editDua": "Duayı Düzenle",
+    "forWhom": "Kimin İçin",
+    "newName": "Yeni İsim",
+    "name": "İsim",
+    "dua": "Dua",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "fromStart": "Baştan",
+    "amin": "Âmin"
   },
   "duaRequestScreen": {
     "unknownUser": "Bilinmeyen Kullanıcı",
@@ -471,7 +473,7 @@
     "topicLabel": "Dua Konusu veya Özel Duanız",
     "topicPlaceholder": "Neyin için dua edilmesini istersiniz?",
     "submit": "Dua İsteğini Gönder",
-    "footer": "Bu istek, kullanıcının \"Başkaları İçin Dualarım\" sekmesinde görünecek ve kabul edildiğinde listesine eklenecektir."
+    "footer": "Bu istek, kabul edildiğinde kullanıcının dua listesine isminizle eklenecektir."
   },
   "forumScreen": {
     "titleLabel": "Başlık",
@@ -2603,7 +2605,7 @@
           "Sayfada bir ayete dokununca dinleme, tefsir, not ve kaydetme tuşları adlarıyla altta açılıyor, boşluğa dokununca kapanıyor",
           "Dil, tema, ana menü kartları ve hata bildirimi Ayarlar'da toplandı; en altta uygulama ve OTA sürümü yazıyor",
           "Geri ya da ana sayfaya dönünce sayfa kaldığın yerden açılıyor; uzun surelerde kaydırma da hafifledi",
-          "Dinleme Ayarları sadeleşti; Umre Duaları'nda artık önceki duaya da dönebiliyorsun"
+          "Dua Listem yenilendi: dualar isim isim, Dua Et ile tam ekranda tek tek; Umre Duaları'nda da önceki duaya dönebiliyorsun"
         ]
       },
       {
@@ -4294,6 +4296,14 @@
         "title": "Dualar Arası",
         "text": "Listedeki önceki ya da sonraki duaya geçin."
       },
+      "dua-list-pray": {
+        "title": "Dua Et",
+        "text": "Dualarınızı tam ekranda tek tek okuyun; okuduğunuzun yıldızı yaldızlanır."
+      },
+      "dua-list-add": {
+        "title": "Ekle",
+        "text": "Kendiniz ya da bir başkası için dua ekleyin."
+      },
       "dua-list-link": {
         "title": "Dua İsteme Linki",
         "text": "Bir link paylaşarak başkalarından dua isteği toplayın."
@@ -4301,14 +4311,6 @@
       "dua-list-requests": {
         "title": "Yeni İstekler",
         "text": "Gelen isteği kabul edip listenize ekleyin ya da reddedin."
-      },
-      "dua-list-personal": {
-        "title": "Kendim İçin",
-        "text": "Artıya dokunup kendiniz için bir dua ekleyin."
-      },
-      "dua-list-others": {
-        "title": "Başkaları İçin",
-        "text": "Kimin için ve hangi konuda dua edeceğinizi ekleyin."
       },
       "dua-request-topic": {
         "title": "Dua Konusu",

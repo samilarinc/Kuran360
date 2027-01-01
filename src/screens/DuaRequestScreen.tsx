@@ -13,10 +13,9 @@ import { createWithQuota } from '@/services/quota';
 
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
 import { guideTarget } from '@/services/guide';
+import { DUA_NAME_MAX, DUA_TOPIC_MAX } from '@/utils/duaList';
 
 // Same limits as the duaRequests rule in firestore.rules
-const MAX_NAME_LENGTH = 100;
-const MAX_TOPIC_LENGTH = 1000;
 
 interface DuaRequestScreenProps {
     navigation: any;
@@ -137,7 +136,7 @@ export const DuaRequestScreen: React.FC<DuaRequestScreenProps> = ({ navigation, 
                             placeholder={t('duaRequestScreen.namePlaceholder')}
                             placeholderTextColor={theme.textSecondary}
                             value={requesterName}
-                            maxLength={MAX_NAME_LENGTH}
+                            maxLength={DUA_NAME_MAX}
                             onChangeText={setRequesterName}
                         />
                     </View>
@@ -151,7 +150,7 @@ export const DuaRequestScreen: React.FC<DuaRequestScreenProps> = ({ navigation, 
                             multiline
                             numberOfLines={4}
                             value={topic}
-                            maxLength={MAX_TOPIC_LENGTH}
+                            maxLength={DUA_TOPIC_MAX}
                             onChangeText={setTopic}
                         />
                     </View>

@@ -46,7 +46,7 @@ export const GUIDES = {
     Duas: ['duas-play', 'duas-part'],
     QuranDuas: ['quran-duas-search', 'quran-duas-all', 'quran-duas-dua'],
     QuranDua: ['quran-dua-listen', 'quran-dua-open', 'quran-dua-steps'],
-    DuaList: ['dua-list-link', 'dua-list-requests', 'dua-list-personal', 'dua-list-others'],
+    DuaList: ['dua-list-pray', 'dua-list-add', 'dua-list-requests', 'dua-list-link'],
     DuaRequest: ['dua-request-topic'],
     EsmaulHusna: ['esmaul-husna-tabs', 'esmaul-husna-day', 'esmaul-husna-search', 'esmaul-husna-tile', 'esmaul-husna-attribute'],
     Hadiths: ['hadiths-search', 'hadiths-topic', 'hadiths-hadith'],
