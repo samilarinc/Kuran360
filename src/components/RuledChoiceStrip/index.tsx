@@ -9,10 +9,12 @@ interface RuledChoiceStripProps<T extends string> {
     value: T;
     onChange: (value: T) => void;
     accessibilityLabel: string;
+    /** `start` lines the choices up with the text around them; the default centers them */
+    align?: 'center' | 'start';
 }
 
 /** Choices side by side in one line that scrolls sideways when they don't fit; the chosen one is kept in view */
-export const RuledChoiceStrip = <T extends string>({ options, value, onChange, accessibilityLabel }: RuledChoiceStripProps<T>) => {
+export const RuledChoiceStrip = <T extends string>({ options, value, onChange, accessibilityLabel, align = 'center' }: RuledChoiceStripProps<T>) => {
     const scroll = useRef<ScrollView>(null);
     const placed = useRef(false);
     const [width, setWidth] = useState(0);
@@ -31,7 +33,7 @@ export const RuledChoiceStrip = <T extends string>({ options, value, onChange, a
             ref={scroll}
             horizontal
             style={styles.strip}
-            contentContainerStyle={styles.content}
+            contentContainerStyle={[styles.content, align === 'start' && styles.contentStart]}
             showsHorizontalScrollIndicator={false}
             onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
             accessibilityLabel={accessibilityLabel}
@@ -64,5 +66,9 @@ const styles = StyleSheet.create({
         minHeight: TOUCH.min,
         gap: SPACING.lg,
         paddingHorizontal: SPACING.md,
+    },
+    contentStart: {
+        justifyContent: 'flex-start',
+        paddingHorizontal: 0,
     },
 });

@@ -1,12 +1,11 @@
-import React from 'react';
-import { Alert, Platform, Pressable, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Alert, Platform, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Copy, Link2, Share2 } from 'lucide-react-native';
+import { Check, Copy, Share2 } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
-import { SlidingModal } from '@/components/SlidingModal';
+import { PaperSheet } from '@/components/PaperSheet';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
+import { RADIUS, SPACING, Theme, TOUCH } from '@/theme';
 
 declare const navigator: any;
 
@@ -41,96 +40,92 @@ interface DuaLinkSheetProps {
 
 /** Bottom sheet with the link others send their dua requests through */
 export const DuaLinkSheet: React.FC<DuaLinkSheetProps> = ({ visible, requestLink, onClose }) => {
-    const { theme, common } = useTheme();
+    const { theme } = useTheme();
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
-    const insets = useSafeAreaInsets();
+
+    const [copied, setCopied] = useState(false);
+    useEffect(() => {
+        if (visible) setCopied(false);
+    }, [visible]);
+
+    const isWeb = Platform.OS === 'web';
+    // Desktop browsers mostly have no share sheet: there the button copies
+    const canShare = !isWeb || typeof navigator.share === 'function';
 
     const copyRequestLink = async () => {
         if (!requestLink) return;
         // Safari can refuse the async clipboard API, so the old copy command is the fallback. If both fail the link
-        // is on screen to select by hand.
-        if (await copyTextOnWeb(requestLink)) {
-            Alert.alert(t('duaListScreen.linkCopiedTitle'), t('duaListScreen.linkCopiedMessage'));
-        } else {
-            Alert.alert(t('duaListScreen.shareLinkTitle'), requestLink);
-        }
+        // can be selected by hand.
+        if (await copyTextOnWeb(requestLink)) setCopied(true);
+        else Alert.alert(t('duaListScreen.shareLinkTitle'), requestLink);
     };
 
     const shareRequestLink = async () => {
         if (!requestLink) return;
-        // A browser without a share sheet (desktop) copies instead
-        if (Platform.OS === 'web' && typeof navigator.share !== 'function') {
-            await copyRequestLink();
-            return;
-        }
         try {
-            if (Platform.OS === 'web') await navigator.share({ url: requestLink });
+            if (isWeb) await navigator.share({ url: requestLink });
             else await Share.share({ message: requestLink, title: t('duaListScreen.shareLinkTitle') });
         } catch {
             // Closing the share sheet counts as an error on some platforms: nothing to do
         }
     };
 
+    const CopyIcon = copied ? Check : Copy;
+    const copyLabel = t(copied ? 'common.copied' : 'common.copy');
+
     return (
-        <SlidingModal visible={visible} onRequestClose={onClose}>
-            <View style={common.sheetOverlay}>
-                <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('common.close')} />
-                <View style={[common.sheetContainer, { paddingBottom: SPACING.lg + insets.bottom }]}>
-                    <View style={common.sheetHandle} />
-                    <View style={common.pickerHeader}>
-                        <Text style={common.pickerHeaderTitle}>{t('duaListScreen.shareLinkTitle')}</Text>
-                        <TouchableOpacity onPress={onClose} style={common.pickerCloseButton} accessibilityLabel={t('common.close')}>
-                            <Text style={common.pickerCloseButtonText}>✕</Text>
-                        </TouchableOpacity>
-                    </View>
-                    <View style={styles.body}>
-                        <View style={styles.linkBox}>
-                            <Link2 size={18} color={theme.primary} />
-                            <Text selectable style={styles.linkText}>{requestLink}</Text>
-                        </View>
-                        <AppButton
-                            title={t('common.share')}
-                            onPress={shareRequestLink}
-                            variant="primary"
-                            size="large"
-                            icon={<Share2 size={18} color={theme.headerText} />}
-                        />
-                        {Platform.OS === 'web' && (
-                            <AppButton
-                                title={t('duaListScreen.copy')}
-                                onPress={copyRequestLink}
-                                variant="outline"
-                                size="large"
-                                icon={<Copy size={18} color={theme.primary} />}
-                            />
-                        )}
-                    </View>
-                </View>
+        <PaperSheet
+            visible={visible}
+            title={t('duaListScreen.shareLinkTitle')}
+            onClose={onClose}
+            actions={(
+                <>
+                    <AppButton title={t('common.close')} onPress={onClose} variant="ghost" style={styles.button} />
+                    <AppButton
+                        title={canShare ? t('common.share') : copyLabel}
+                        onPress={canShare ? shareRequestLink : copyRequestLink}
+                        icon={canShare ? <Share2 size={20} color={theme.headerText} /> : <CopyIcon size={20} color={theme.headerText} />}
+                        style={styles.button}
+                    />
+                </>
+            )}
+        >
+            <View style={styles.linkRow}>
+                <Text selectable style={styles.linkText}>{requestLink}</Text>
+                {isWeb && canShare && (
+                    <TouchableOpacity style={styles.copy} onPress={copyRequestLink} accessibilityRole="button" accessibilityLabel={copyLabel}>
+                        <CopyIcon size={20} color={theme.accent} />
+                    </TouchableOpacity>
+                )}
             </View>
-        </SlidingModal>
+        </PaperSheet>
     );
 };
 
 const createStyles = (theme: Theme) => StyleSheet.create({
-    body: {
-        paddingHorizontal: SPACING.lg,
-        paddingTop: SPACING.sm,
-        gap: SPACING.md,
-    },
-    linkBox: {
+    linkRow: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: SPACING.sm,
-        backgroundColor: theme.background,
-        borderWidth: 1,
-        borderColor: theme.border,
-        borderRadius: RADIUS.md,
-        padding: SPACING.md,
+        minHeight: TOUCH.min,
+        borderBottomWidth: 1,
+        borderBottomColor: theme.accent,
     },
     linkText: {
         flex: 1,
-        fontSize: FONT_SIZES.small,
+        paddingVertical: SPACING.sm,
+        fontSize: 14,
         color: theme.text,
+    },
+    copy: {
+        width: TOUCH.min,
+        height: TOUCH.min,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    button: {
+        minHeight: TOUCH.min,
+        borderRadius: RADIUS.md,
     },
 });

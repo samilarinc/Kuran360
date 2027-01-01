@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronRight, EllipsisVertical, HandHeart, Link2, Plus } from 'lucide-react-native';
@@ -15,9 +15,10 @@ import { TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useUserData } from '@/contexts/UserDataContext';
+import { keepNativeContextMenu } from '@/navigation/webLinks';
 import { guideTarget } from '@/services/guide';
 import { FONT_SIZES, RADIUS, SPACING, Theme, TOUCH } from '@/theme';
-import { DuaRequest } from '@/types';
+import { DuaItem, DuaRequest } from '@/types';
 import { groupDuas } from '@/utils/duaList';
 
 interface DuaListScreenProps {
@@ -73,6 +74,18 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
         setSheet(next);
         setSheetOpen(true);
     };
+
+    const editDua = (person: string | null, { id, topic, isPersonal }: DuaItem) =>
+        openSheet({ id, draft: { person: person ?? '', topic, isPersonal } });
+
+    /** On the web a right click on a dua opens what its three dots open */
+    const rightClickProps = (edit: () => void) => (Platform.OS === 'web' ? {
+        onContextMenu: (event: any) => {
+            if (keepNativeContextMenu(event.nativeEvent)) return;
+            event.preventDefault();
+            edit();
+        },
+    } as object : {});
 
     const openLink = () => {
         if (requestLink) setLinkOpen(true);
@@ -168,7 +181,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                     <View key={group.person === null ? 'own' : `person:${group.person}`}>
                         <RuledHeading title={nameOf(group.person)} align="start" />
                         {group.duas.map(dua => (
-                            <View key={dua.id} style={common.rowBetween}>
+                            <View key={dua.id} style={common.rowBetween} {...rightClickProps(() => editDua(group.person, dua))}>
                                 <TouchableOpacity
                                     style={styles.dua}
                                     onPress={() => { void updateDua(dua.id, { isChecked: !dua.isChecked }); }}
@@ -180,7 +193,7 @@ export const DuaListScreen: React.FC<DuaListScreenProps> = ({ onNavigate, naviga
                                 </TouchableOpacity>
                                 <TouchableOpacity
                                     style={styles.more}
-                                    onPress={() => openSheet({ id: dua.id, draft: { person: group.person ?? '', topic: dua.topic, isPersonal: dua.isPersonal } })}
+                                    onPress={() => editDua(group.person, dua)}
                                     accessibilityRole="button"
                                     accessibilityLabel={t('duaListScreen.editDua')}
                                 >
