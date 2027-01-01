@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, TextInput, Text, TouchableOpacity, ActivityIndicator, StyleProp, ViewStyle, TextStyle, TextInputProps, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { FONT_SIZES, SPACING, Theme, RADIUS } from '@/theme';
 

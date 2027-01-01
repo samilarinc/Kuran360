@@ -1,3 +1,5 @@
+const { createHash } = require('crypto');
+const { readFileSync } = require('fs');
 const path = require('path');
 const { getDefaultConfig } = require('expo/metro-config');
 const { mergeConfig } = require('@react-native/metro-config');
@@ -18,6 +20,7 @@ config.resolver = {
     react: path.resolve(__dirname, 'node_modules/react'),
     'react-native': path.resolve(__dirname, 'node_modules/react-native'),
     'react-native-svg': path.resolve(__dirname, 'node_modules/react-native-svg'),
+    'lucide-react-native': path.resolve(__dirname, 'node_modules/lucide-react-native'),
   },
   blockList: exclusionList([
     /msarinc-common\/.*node_modules\/react\/.*/,
@@ -27,10 +30,17 @@ config.resolver = {
     /msarinc-common\/.*node_modules\/react-dom\/.*/,
     // A second copy registers the native SVG views twice and crashes on Android
     /msarinc-common\/.*node_modules\/react-native-svg\/.*/,
+    // Two copies of the same icons
+    /msarinc-common\/.*node_modules\/lucide-react-native\/.*/,
   ]),
 };
 
+// Metro's cache doesn't notice a change in these, and would go on using files they compiled before
+const compilerFiles = ['babel.config.js', 'scripts/babel/lucide_icons.js', 'node_modules/lucide-react-native/package.json'];
+const cacheVersion = createHash('md5').update(compilerFiles.map(file => readFileSync(path.join(__dirname, file), 'utf8')).join('\n')).digest('hex');
+
 module.exports = mergeConfig(config, {
+  cacheVersion,
   transformer: {
     getTransformOptions: async () => ({
       transform: {
