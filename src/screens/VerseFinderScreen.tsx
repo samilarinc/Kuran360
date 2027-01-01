@@ -44,6 +44,8 @@ const SHAMSA_SIZE_DONE = 176;
 interface VerseFinderScreenProps {
     navigation: any;
     isDataAvailable: boolean;
+    /** When the Quick Settings tile opened the page: it starts listening by itself, once per tap */
+    listenAt?: number;
 }
 
 type Phase = 'idle' | 'recording' | 'recognizing' | 'done';
@@ -53,7 +55,7 @@ interface ResultItem extends VerseMatch {
     verses: { number: number; words: { text: string; matched: boolean }[] }[];
 }
 
-export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation, isDataAvailable }) => {
+export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation, isDataAvailable, listenAt }) => {
     const { theme, common } = useTheme();
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
@@ -72,6 +74,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
     const [transcript, setTranscript] = useScreenState('transcript', '');
     const [results, setResults] = useScreenState<ResultItem[]>('results', []);
     const [fileTruncated, setFileTruncated] = useScreenState('fileTruncated', false);
+    const [listenedAt, setListenedAt] = useScreenState('listenedAt', 0);
     const recordingRef = useRef<Recording | null>(null);
     const scroll = useScreenScroll();
     // A recording or check cut short by leaving the screen doesn't come back half done
@@ -188,6 +191,14 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
             if (seconds >= MAX_RECORDING_SECONDS) stopRecording();
         }, 250);
     };
+
+    // Waits for the data and the model; without a model the page stays at its download, as nobody tapped for that
+    useEffect(() => {
+        if (!listenAt || listenAt === listenedAt || !isDataAvailable || !support?.microphone || !activeModel) return;
+        setListenedAt(listenAt);
+        if (phase !== 'recording') void handleMicPress();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [listenAt, isDataAvailable, support, activeModel]);
 
     const handlePickFile = async () => {
         setError(null);

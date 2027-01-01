@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/verse_listen_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+  <ImageButton
+      android:id="@+id/verse_listen_close"
+      android:layout_width="48dp"
+      android:layout_height="48dp"
+      android:layout_marginStart="12dp"
+      android:layout_marginTop="8dp"
+      android:background="?android:attr/selectableItemBackgroundBorderless"
+      android:src="@drawable/ic_verse_listen_close" />
+
+  <TextView
+      android:id="@+id/verse_listen_status"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginHorizontal="24dp"
+      android:layout_marginTop="24dp"
+      android:accessibilityLiveRegion="polite"
+      android:gravity="center"
+      android:textColor="@color/verse_listen_muted"
+      android:textSize="19sp" />
+
+  <expo.modules.quranspeech.GlobeView
+      android:id="@+id/verse_listen_globe"
+      android:layout_width="match_parent"
+      android:layout_height="@dimen/verse_listen_globe"
+      android:layout_marginTop="16dp" />
+
+  <ScrollView
+      android:id="@+id/verse_listen_result"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingVertical="16dp">
+
+      <TextView
+          android:id="@+id/verse_listen_place"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:accessibilityLiveRegion="polite"
+          android:gravity="center"
+          android:textColor="@color/verse_listen_text"
+          android:textSize="25sp" />
+
+      <TextView
+          android:id="@+id/verse_listen_others"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="4dp"
+          android:gravity="center"
+          android:textColor="@color/verse_listen_muted"
+          android:textSize="15sp" />
+
+      <TextView
+          android:id="@+id/verse_listen_arabic"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="16dp"
+          android:gravity="center"
+          android:textColor="@color/verse_listen_text"
+          android:textDirection="rtl"
+          android:textSize="30sp" />
+
+      <TextView
+          android:id="@+id/verse_listen_meal"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="12dp"
+          android:gravity="center"
+          android:lineSpacingMultiplier="1.25"
+          android:textColor="@color/verse_listen_text"
+          android:textSize="17sp" />
+    </LinearLayout>
+  </ScrollView>
+
+  <LinearLayout
+      android:id="@+id/verse_listen_buttons"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginHorizontal="18dp"
+      android:layout_marginVertical="20dp"
+      android:orientation="horizontal"
+      android:visibility="gone">
+
+    <Button
+        android:id="@+id/verse_listen_again"
+        style="@style/VerseListenButton"
+        android:background="@drawable/verse_listen_button"
+        android:textColor="@color/verse_listen_gilding" />
+
+    <Button
+        android:id="@+id/verse_listen_open"
+        style="@style/VerseListenButton"
+        android:background="@drawable/verse_listen_button_filled"
+        android:textColor="@color/verse_listen_on_gilding" />
+  </LinearLayout>
+</LinearLayout>

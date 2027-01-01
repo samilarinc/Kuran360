@@ -14,6 +14,8 @@ interface QuranSpeechEvents {
 }
 
 interface QuranSpeechModule {
+    /** This build has the Quick Settings tile (Android). */
+    hasVerseTile?: boolean;
     startRecording(): Promise<void>;
     stopRecording(): Promise<NativeSamples>;
     cancelRecording(): void;

@@ -124,6 +124,9 @@ class QuranSpeechModule : Module() {
 
     Events("onHeard", "onListeningError")
 
+    /** This build has the Quick Settings tile, which needs files from the app (src/services/verseTile.ts). */
+    Constants("hasVerseTile" to true)
+
     OnDestroy {
       recorder?.stop()
       listening?.cancel()

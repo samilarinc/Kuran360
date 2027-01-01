@@ -716,8 +716,8 @@ export const onQuranDataChanged = (listener: () => void) => { dataListeners.add(
 // A pack installed or removed changes every verse's translations
 onPacksChanged(() => loadedSurahs.clear());
 
-// Load verses for a specific surah - optimized for IndexedDB and SQLite
-async function loadSurahVerses(surahNumber: number): Promise<Verse[]> {
+// Reads a surah's verses without keeping them in memory (see loadSurah) - optimized for IndexedDB and SQLite
+export async function readSurahVerses(surahNumber: number): Promise<Verse[]> {
   const surahMeta = SURAH_METADATA.find(s => s.number === surahNumber);
   if (!surahMeta) return [];
 
@@ -743,7 +743,7 @@ export async function loadSurah(surahNumber: number): Promise<Surah | null> {
   const surahMeta = SURAH_METADATA.find(s => s.number === surahNumber);
   if (!surahMeta) return null;
 
-  const verses = await loadSurahVerses(surahNumber);
+  const verses = await readSurahVerses(surahNumber);
 
   const surah: Surah = {
     number: surahMeta.number,

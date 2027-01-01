@@ -3183,6 +3183,14 @@
     }
   },
   "verseFinder": {
+    "tile": {
+      "listening": "Recite the verse or play it",
+      "notFound": "Verse not found",
+      "failed": "Couldn't listen",
+      "others": "Other places: {{count}}",
+      "again": "Listen Again",
+      "open": "Open in Kuran360"
+    },
     "title": "Verse Shazam",
     "downloadTitle": "Quran data required",
     "downloadDescription": "To find recited verses, download the Quran text first.",

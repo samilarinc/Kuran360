@@ -39,9 +39,12 @@ private fun openMicrophone(source: Int): AudioRecord {
 }
 
 /** Hands over what the microphone hears, a tenth of a second at a time, on its own thread until stopped. */
-class LiveMicrophone(private val onSamples: (FloatArray) -> Unit) {
+class LiveMicrophone(
   // Without the device's gain control, like live following on the web
-  private val record = openMicrophone(MediaRecorder.AudioSource.VOICE_RECOGNITION)
+  source: Int = MediaRecorder.AudioSource.VOICE_RECOGNITION,
+  private val onSamples: (FloatArray) -> Unit,
+) {
+  private val record = openMicrophone(source)
 
   @Volatile
   private var running = true

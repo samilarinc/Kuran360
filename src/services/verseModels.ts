@@ -31,7 +31,7 @@ const isWeb = Platform.OS === 'web';
 /** How every verse, and every word of every surah, sounds (scripts/build_verse_sounds.py). */
 export const VERSE_SOUNDS_PATH = '/phonemes/verses.json';
 export const SURAH_SOUNDS_PATH = '/phonemes/surahs.json';
-const SITE = 'https://kuran360.com';
+export const SITE = 'https://kuran360.com';
 
 /** The models offered: FastConformer runs everywhere, the small one in browsers and in the Android builds that have it */
 export const VERSE_MODELS: VerseModel[] = [

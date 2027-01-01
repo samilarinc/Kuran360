@@ -129,6 +129,8 @@ let webSession = newWebSession();
 type NavigationHistoryItem = {
   screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'HutbeArchive' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'QuranDua' | 'RootVerses' | 'BugReports' | 'Users' | 'Testing' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'DesktopSignIn' | 'ToolMenu';
   params?: {
+    /** VerseFinder: when the Quick Settings tile asked it to listen */
+    listenAt?: number;
     menu?: SubmenuId;
     surah?: Surah;
     verseIndex?: number;
@@ -478,6 +480,12 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
       return { screen: 'HijriCalendar' };
     }
 
+    // The Quick Settings tile (modules/quran-speech): starts listening by itself. Not on the web, where a link
+    // shouldn't turn the microphone on.
+    if (pathname === '/verse-finder/listen' && Platform.OS !== 'web') {
+      return { screen: 'VerseFinder', params: { listenAt: Date.now() } };
+    }
+
     if (pathname === '/verse-finder') {
       return { screen: 'VerseFinder' };
     }
@@ -783,7 +791,10 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
     const openLink = async (url: string | null) => {
       if (!url) return;
       const route = await parseUrl('/' + url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').replace(/^\/+/, ''));
-      if (route && route.screen !== 'Main') navigateToRoute(route, true);
+      if (!route || route.screen === 'Main') return;
+      // The tile tapped again on its own page listens there instead of opening a second one
+      const again = !!route.params?.listenAt && historyRef.current[currentIndexRef.current]?.screen === route.screen;
+      navigateToRoute(route, !again);
     };
     Linking.getInitialURL().then(openLink).catch(() => { });
     const subscription = Linking.addEventListener('url', ({ url }) => { openLink(url).catch(() => { }); });
@@ -1127,7 +1138,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
             ) : currentRoute.screen === 'TopicSearch' ? (
               <TopicSearchScreen navigation={navigation} isDataAvailable={isDataAvailable} />
             ) : currentRoute.screen === 'VerseFinder' ? (
-              <VerseFinderScreen navigation={navigation} isDataAvailable={isDataAvailable} />
+              <VerseFinderScreen navigation={navigation} isDataAvailable={isDataAvailable} listenAt={currentRoute.params?.listenAt} />
             ) : currentRoute.screen === 'Memorization' ? (
               <MemorizationScreen navigation={navigation} isDataAvailable={isDataAvailable} />
             ) : currentRoute.screen === 'Zikirmatik' ? (

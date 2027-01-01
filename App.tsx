@@ -27,6 +27,7 @@ import { ThemeSyncBridge } from './src/components/ThemeSyncBridge';
 import { PrayerTimesSync } from './src/components/PrayerTimesSync';
 import { AndroidAutoSync } from './src/components/AndroidAutoSync';
 import { OfflineAudioSync } from './src/components/OfflineAudioSync';
+import { VerseTileSync } from './src/components/VerseTileSync';
 import { IhramNotificationSync } from './src/components/IhramNotificationSync';
 import { LIGHT_COLORS as COLORS, LIBRARY_PALETTES } from './src/theme';
 import { hasAnyData } from './src/data/quranData';
@@ -253,6 +254,7 @@ const App: React.FC = () => {
                   {!isViewAsActive() && <AndroidAutoSync />}
                   {!isViewAsActive() && <OfflineAudioSync />}
                   {!isViewAsActive() && <IhramNotificationSync />}
+                  {!isViewAsActive() && <VerseTileSync />}
                   <ThemeProvider>
                     <AudioProvider>
                       <StatusBarManager />

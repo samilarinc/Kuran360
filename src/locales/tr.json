@@ -3179,6 +3179,14 @@
     }
   },
   "verseFinder": {
+    "tile": {
+      "listening": "Ayeti okuyun ya da dinletin",
+      "notFound": "Ayet bulunamadı",
+      "failed": "Dinlenemedi",
+      "others": "{{count}} yerde daha geçiyor",
+      "again": "Tekrar Dinle",
+      "open": "Kuran360'ta Aç"
+    },
     "title": "Ayet Shazam",
     "downloadTitle": "Kur'an verisi gerekli",
     "downloadDescription": "Okunan ayeti bulabilmek için önce Kur'an metnini indirmeniz gerekiyor.",
