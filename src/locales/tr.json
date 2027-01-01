@@ -1346,6 +1346,9 @@
     "increaseFontSize": "Yazıyı Büyüt"
   },
   "appUpdate": {
+    "build": "{{platform}} sürümü: {{version}} ({{build}})",
+    "ota": "OTA sürümü: {{date}} ({{id}})",
+    "noOta": "OTA sürümü: yok",
     "check": "Güncellemeleri Denetle",
     "checking": "Denetleniyor…",
     "downloading": "Güncelleme indiriliyor…",
@@ -2598,7 +2601,7 @@
         "bullets": [
           "Sayfa görünümünde üstteki sure adına dokun, istediğin sureye git; sure başları artık yaldızlı bir başlıkla belli",
           "Sayfada bir ayete dokununca dinleme, tefsir, not ve kaydetme tuşları adlarıyla altta açılıyor, boşluğa dokununca kapanıyor",
-          "Dil, tema, ana menü kartları ve hata bildirimi Ayarlar'da toplandı; tekrar eden ayarlar kalktı",
+          "Dil, tema, ana menü kartları ve hata bildirimi Ayarlar'da toplandı; en altta uygulama ve OTA sürümü yazıyor",
           "Uzun surelerde kaydırma eski telefonlar için hafifletildi",
           "Dinleme Ayarları sadeleşti; çalarken de dururken de aynı seçenekler görünüyor"
         ]
@@ -4831,6 +4834,7 @@
     "ongoing": "sürüyor",
     "commitLabel": "{{commit}} commit'ini GitHub'da aç",
     "status": {
+      "testing": "Test edilecek",
       "soon": "Yakında",
       "designing": "Tasarlanıyor",
       "permission": "İzin bekleniyor",

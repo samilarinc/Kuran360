@@ -1350,6 +1350,9 @@
     "increaseFontSize": "Increase Text Size"
   },
   "appUpdate": {
+    "build": "{{platform}} version: {{version}} ({{build}})",
+    "ota": "OTA version: {{date}} ({{id}})",
+    "noOta": "OTA version: none",
     "check": "Check for Updates",
     "checking": "Checking…",
     "downloading": "Downloading the update…",
@@ -2602,7 +2605,7 @@
         "bullets": [
           "In the page view, tap the surah name at the top to go to any surah; surah openings now have a gilded heading",
           "Tap a verse on the page and listen, tafsir, note and save open below, each with its name; tap a blank spot to close them",
-          "Language, theme, main menu cards and bug reports are now together in Settings; duplicate settings are gone",
+          "Language, theme, home cards and bug reports are now together in Settings, with the app and OTA versions at the bottom",
           "Scrolling long surahs is lighter on older phones",
           "Listening Options are simpler and look the same whether or not something is playing"
         ]
@@ -4838,6 +4841,7 @@
     "ongoing": "ongoing",
     "commitLabel": "Open commit {{commit}} on GitHub",
     "status": {
+      "testing": "To be tested",
       "soon": "Soon",
       "designing": "Being designed",
       "permission": "Waiting for permission",

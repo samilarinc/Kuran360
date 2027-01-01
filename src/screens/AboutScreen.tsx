@@ -15,6 +15,7 @@ import {
 import { useTheme } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
 import { VerseActionsSheet, type VerseAction } from '@/components/VerseActionsSheet';
+import { getAppVersionText } from '@/utils/appVersion';
 import { MENU_MAX_WIDTH } from '@/components/MenuTileGrid/index.styles';
 import { SPACING } from '@/theme';
 
@@ -26,7 +27,7 @@ interface AboutScreenProps {
 }
 
 const AboutScreenContent: React.FC<AboutScreenProps> = ({ navigation }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [showsDownloads, setShowsDownloads] = useState(false);
     const [copied, setCopied] = useState(false);
 
@@ -81,6 +82,7 @@ const AboutScreenContent: React.FC<AboutScreenProps> = ({ navigation }) => {
                     },
                 }}
                 sections={sections}
+                footer={getAppVersionText(t, i18n.language) ?? undefined}
                 contentStyle={CONTENT_STYLE}
             />
             <VerseActionsSheet

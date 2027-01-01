@@ -29,7 +29,7 @@ export interface RoadmapPhase {
     to: string;
 }
 
-export type PlanStatus = 'soon' | 'designing' | 'permission' | 'source';
+export type PlanStatus = 'testing' | 'soon' | 'designing' | 'permission' | 'source';
 
 export interface RoadmapPlan {
     status: PlanStatus;
@@ -96,6 +96,15 @@ export const PHASES: RoadmapPhase[] = [
 ];
 
 export const PLANS: RoadmapPlan[] = [
+    {
+        status: 'testing',
+        area: 'listening',
+        title: { tr: 'Kontrol Panelinde Ayet Shazam', en: 'Verse Shazam in Quick Settings' },
+        detail: {
+            tr: "Android'de kontrol panelindeki tuşa dokununca, uygulamayı açmadan okunan ayet bulunacak. Yeni Android sürümüyle denenecek.",
+            en: 'On Android, a Quick Settings tile will find the verse being recited without opening the app. To be tested with the next Android version.',
+        },
+    },
     {
         status: 'permission',
         area: 'dua',

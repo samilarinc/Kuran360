@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, Platform, View } from 'react-native';
+import { Alert, Platform, Text, View } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -50,6 +50,7 @@ import { AppUpdateSettingsRow } from '@/components/AppUpdateSettingsRow';
 import { ArabicFontPicker } from '@/components/ArabicFontPicker';
 import { TranslationsSection } from '@/components/TranslationsSection';
 import { SPACING } from '@/theme';
+import { getAppVersionText } from '@/utils/appVersion';
 import { areWidgetsSupported, isPrayerNotificationSupported } from '@/services/prayerTimes';
 import { WidgetSettingsSection } from '@/components/WidgetSettingsSection';
 import { AppIconSettingsSection } from '@/components/AppIconSettingsSection';
@@ -70,7 +71,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
     const { openBugReport } = useBugReport();
     // Every settings icon takes the app's ink green; the section titles already tell them apart
     const iconColor = theme.iconPrimary;
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const appVersion = getAppVersionText(t, i18n.language);
     const styles = useTheme().common;
     const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
         home: false,
@@ -457,6 +459,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                 <AppUpdateSettingsRow color={iconColor} />
 
                 <CollapsibleSettingsSection title={t('bugReport.title')} icon={Bug} color={iconColor} onToggle={openBugReport} link />
+
+                {appVersion && <Text selectable style={[common.smallText, { textAlign: 'center' }]}>{appVersion}</Text>}
             </ScrollView>
         </SafeAreaView>
     );
