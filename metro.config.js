@@ -22,6 +22,12 @@ config.resolver = {
     'react-native-svg': path.resolve(__dirname, 'node_modules/react-native-svg'),
     'lucide-react-native': path.resolve(__dirname, 'node_modules/lucide-react-native'),
   },
+  // Pictures of the cards: loaded with the first one made, see the file itself
+  resolveRequest: (context, moduleName, platform) => (
+    platform === 'web' && moduleName === 'html2canvas' && context.originModulePath.includes('/react-native-view-shot/')
+      ? { type: 'sourceFile', filePath: path.resolve(__dirname, 'src/utils/html2canvasLazy.ts') }
+      : context.resolveRequest(context, moduleName, platform)
+  ),
   blockList: exclusionList([
     /msarinc-common\/.*node_modules\/react\/.*/,
     /msarinc-common\/.*node_modules\/react-native\/.*/,
