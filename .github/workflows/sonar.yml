@@ -34,8 +34,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
-      # The shared library's build output is not in git and the theme tests import it
-      - run: npm run build -w @msarinc/theme-core --prefix msarinc-common
+      # The shared library's build output is not in git and the tests import these two packages
+      - run: npm run build -w @msarinc/theme-core -w @msarinc/i18n-common --prefix msarinc-common
       - run: npx --no-install jest --coverage --coverageReporters=lcovonly --coverageReporters=text-summary
       - uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         env:
