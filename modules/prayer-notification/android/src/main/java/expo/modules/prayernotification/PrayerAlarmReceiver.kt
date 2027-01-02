@@ -33,12 +33,14 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
       ACTION_ALARM_DISMISS -> PrayerMorningAlarm.dismiss(context)
       ACTION_WIDGET_REFRESH -> PrayerWidgets.updateAll(context)
       ACTION_WIDGET_NEXT_VERSE -> PrayerWidgets.nextVerse(context)
-      ACTION_SLOT_TAP -> WidgetSlots.onTap(context, intent)
+      ACTION_SLOT_TAP -> WidgetSlots.onTap(context, intent, goAsync())
+      ACTION_SLOT_REFRESH -> WidgetSlots.updateSoon(context)
       ACTION_LEAF_TURN, ACTION_LEAF_TEAR, ACTION_LEAF_PUT_BACK -> CalendarLeaf.onTap(context, intent.action!!, goAsync())
       in HANDLED_ACTIONS -> {
         PrayerNotifier.refresh(context)
         PrayerWidgets.updateAll(context)
       }
     }
+    WidgetSlots.holdWhileDrawing { goAsync() }
   }
 }

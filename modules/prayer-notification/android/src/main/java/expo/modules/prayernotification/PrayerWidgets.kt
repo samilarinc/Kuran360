@@ -29,6 +29,8 @@ private const val KEY_VERSES = "verses"
 private const val KEY_VERSE_INDEX = "verse_index"
 /** The prayer time ("yyyy-MM-dd:index") the verse was last changed for, so it changes once per prayer time */
 private const val KEY_VERSE_PERIOD = "verse_period"
+/** When the next rebuild is due */
+private const val KEY_REFRESH_AT = "refresh_at"
 const val ACTION_WIDGET_REFRESH = "expo.modules.prayernotification.WIDGET_REFRESH"
 const val ACTION_WIDGET_NEXT_VERSE = "expo.modules.prayernotification.WIDGET_NEXT_VERSE"
 
@@ -76,6 +78,11 @@ class CombinedMealWidget : PrayerWidgetProvider()
 
 /** Every widget is rebuilt together, so the providers only differ in their class (and layout, see PrayerWidgets). */
 open class PrayerWidgetProvider : AppWidgetProvider() {
+  override fun onReceive(context: Context, intent: Intent) {
+    super.onReceive(context, intent)
+    WidgetSlots.holdWhileDrawing { goAsync() }
+  }
+
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = PrayerWidgets.updateAll(context)
 
   override fun onDisabled(context: Context) = PrayerWidgets.updateAll(context)
@@ -101,6 +108,13 @@ private class VerseData(
   val verses: List<WidgetVerse>,
 )
 
+/** The last text read, so that each tap on a widget doesn't parse it again */
+internal class Parsed<T> {
+  @Volatile private var last: Pair<String, T>? = null
+
+  fun read(text: String, parse: () -> T): T = last?.takeIf { it.first == text }?.second ?: parse().also { last = text to it }
+}
+
 /** Today's times at this moment; null in the widgets when the app hasn't sent them or the year's data ran out. */
 private class Times(val config: Config, val state: State)
 
@@ -111,6 +125,9 @@ private class Times(val config: Config, val state: State)
  * the next prayer time (or midnight) rebuilds the widgets, which is also when the verse changes.
  */
 object PrayerWidgets {
+  private val parsedData = Parsed<Config?>()
+  private val parsedVerses = Parsed<VerseData?>()
+
   fun setData(context: Context, json: String) {
     PrayerNotifier.parseConfig(json) // reject bad data before replacing the stored one
     prefs(context).edit().putString(KEY_DATA, json).apply()
@@ -144,7 +161,7 @@ object PrayerWidgets {
     val combinedMealIds = widgetIds(context, manager, CombinedMealWidget::class.java)
     // The widgets whose pictures come from the server and change at midnight
     val pictured = CalendarLeaf.widgetIds(context).isNotEmpty() || DailyCard.widgetIds(context).isNotEmpty()
-    val slotted = WidgetSlots.placed(context).isNotEmpty()
+    val slotted = WidgetSlots.isPlaced(context)
     val now = System.currentTimeMillis()
     val config = loadData(context)
     val times = config?.let { PrayerNotifier.computeState(it, now) }?.let { Times(config, it) }
@@ -160,7 +177,7 @@ object PrayerWidgets {
       cancelRefresh(context)
       return
     }
-    val verseData = if (verseIds.isNotEmpty() || combinedIds.isNotEmpty() || combinedMealIds.isNotEmpty()) loadVerses(context) else null
+    val verseData = if (slotted || verseIds.isNotEmpty() || combinedIds.isNotEmpty() || combinedMealIds.isNotEmpty()) loadVerses(context) else null
     val verse = verseData?.let { currentVerse(context, it, times) }
 
     if (countdownIds.isNotEmpty()) manager.updateAppWidget(countdownIds, countdownViews(context, times, now))
@@ -198,17 +215,33 @@ object PrayerWidgets {
       })
     }
 
-    val slotsChangeAt = if (slotted) WidgetSlots.update(context, slotValues(context, config, times?.state, now), now) else null
-
     // No times for today: the app hasn't sent them yet, or the year's data ran out; JS sends new ones when the app opens
     // (the calendar leaf, daily card and widget slots still change at midnight)
-    val timesChangeAt = times?.state?.refreshAt ?: PrayerNotifier.startOfDay(now, 1).timeInMillis.takeIf { pictured || slotted }
-    val refreshAt = listOfNotNull(timesChangeAt, slotsChangeAt).minOrNull()
-    if (refreshAt == null) cancelRefresh(context) else PrayerNotifier.scheduleScreenUpdate(context, refreshAt, refreshIntent(context))
+    val refreshAt = times?.state?.refreshAt ?: PrayerNotifier.startOfDay(now, 1).timeInMillis.takeIf { pictured || slotted }
+    if (refreshAt == null) cancelRefresh(context) else scheduleRefresh(context, refreshAt)
+    // Last, as they are drawn on their own thread and may bring the alarm forward
+    if (slotted) WidgetSlots.updateSoon(context)
+  }
+
+  private fun scheduleRefresh(context: Context, at: Long) = synchronized(this) {
+    PrayerNotifier.scheduleScreenUpdate(context, at, refreshIntent(context))
+    prefs(context).edit().putLong(KEY_REFRESH_AT, at).apply()
+  }
+
+  /** Brings the next rebuild forward; one that is already overdue stays, or it would be put off */
+  internal fun refreshBy(context: Context, at: Long) = synchronized(this) {
+    val due = prefs(context).getLong(KEY_REFRESH_AT, 0)
+    if (due == 0L || at < due) scheduleRefresh(context, at)
   }
 
   /** What the designs of the widget slots can write without JS: the times, the date and the verse of this moment */
-  internal fun slotValues(context: Context, config: Config?, state: State?, now: Long): Map<String, String> = buildMap {
+  internal fun slotValues(context: Context, now: Long): Map<String, String> = buildMap {
+    val config = loadData(context)
+    val state = config?.let { PrayerNotifier.computeState(it, now) }
+    val today = PrayerNotifier.startOfDay(now)
+    put("now", now.toString())
+    put("dayStart", today.timeInMillis.toString())
+    put("dayEnd", PrayerNotifier.startOfDay(now, 1).timeInMillis.toString())
     for ((name, pattern) in SLOT_DATES) put(name, SimpleDateFormat(pattern, Locale.getDefault()).format(Date(now)))
     val times = if (config != null && state != null) Times(config, state) else null
     if (times != null) {
@@ -221,13 +254,17 @@ object PrayerWidgets {
       put("until", PrayerNotifier.untilTitle(times.config, times.state))
       put("current", labels[times.state.currentIndex])
       put("currentIndex", times.state.currentIndex.toString())
+      // Before imsak the current prayer began yesterday
+      val began = if (times.state.currentDate == day.date) today else PrayerNotifier.startOfDay(now, -1)
+      times.config.days[times.state.currentDate]?.let { put("currentAt", PrayerNotifier.timeOn(began, it.times[times.state.currentIndex]).toString()) }
       put("kerahat", if (times.state.inKerahat) "1" else "0")
       for (i in 0 until PRAYER_COUNT) {
         put("label$i", labels[i])
         put("time$i", day.times[i])
+        put("at$i", PrayerNotifier.timeOn(today, day.times[i]).toString())
       }
     }
-    loadVerses(context)?.let { currentVerse(context, it, times) }?.let {
+    loadVerses(context)?.let { shownVerse(context, it) }?.let {
       put("verseArabic", it.arabic)
       put("verseMeal", it.meal)
       put("verseRef", it.ref)
@@ -359,6 +396,10 @@ object PrayerWidgets {
     return data.verses[Math.floorMod(index, data.verses.size)]
   }
 
+  /** The verse currentVerse last moved to */
+  private fun shownVerse(context: Context, data: VerseData): WidgetVerse? =
+    if (data.verses.isEmpty()) null else data.verses[Math.floorMod(prefs(context).getInt(KEY_VERSE_INDEX, 0), data.verses.size)]
+
   internal fun font(context: Context, id: Int): Typeface? =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.resources.getFont(id) else Typeface.DEFAULT_BOLD
 
@@ -366,19 +407,23 @@ object PrayerWidgets {
 
   internal fun loadData(context: Context): Config? {
     val json = prefs(context).getString(KEY_DATA, null) ?: return null
-    return try {
-      PrayerNotifier.parseConfig(json)
-    } catch (e: Exception) {
-      null
+    return parsedData.read(json) {
+      try {
+        PrayerNotifier.parseConfig(json)
+      } catch (e: Exception) {
+        null
+      }
     }
   }
 
   private fun loadVerses(context: Context): VerseData? {
     val json = prefs(context).getString(KEY_VERSES, null) ?: return null
-    return try {
-      parseVerses(json)
-    } catch (e: Exception) {
-      null
+    return parsedVerses.read(json) {
+      try {
+        parseVerses(json)
+      } catch (e: Exception) {
+        null
+      }
     }
   }
 
@@ -402,11 +447,13 @@ object PrayerWidgets {
    * intent, which React Native hands to JS as a link (Linking), sent straight to the app's own activity.
    */
   internal fun openAppIntent(context: Context, path: String): PendingIntent? {
-    val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("kuran360://$path"))
-      .setComponent(launch.component)
-      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val intent = appIntent(context, path) ?: return null
     return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+  }
+
+  internal fun appIntent(context: Context, path: String): Intent? {
+    val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
+    return Intent(Intent.ACTION_VIEW, Uri.parse("kuran360://$path")).setComponent(launch.component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
   }
 
   private fun nextVerseIntent(context: Context): PendingIntent {
@@ -419,7 +466,8 @@ object PrayerWidgets {
     return PendingIntent.getBroadcast(context, 3, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
   }
 
-  private fun cancelRefresh(context: Context) {
+  private fun cancelRefresh(context: Context) = synchronized(this) {
+    prefs(context).edit().remove(KEY_REFRESH_AT).apply()
     (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(refreshIntent(context))
   }
 }

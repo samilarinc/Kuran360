@@ -207,6 +207,13 @@
           android:resource="@xml/widget_slot_large_info" />
     </receiver>
 
+    <activity
+        android:name="expo.modules.prayernotification.SlotTapActivity"
+        android:exported="false"
+        android:theme="@android:style/Theme.NoDisplay"
+        android:taskAffinity=""
+        android:excludeFromRecents="true"
+        android:noHistory="true" />
     <service
         android:name="expo.modules.prayernotification.FirstSlotTile"
         android:enabled="false"

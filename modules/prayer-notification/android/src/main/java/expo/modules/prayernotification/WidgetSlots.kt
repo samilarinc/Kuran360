@@ -1,63 +1,99 @@
 package expo.modules.prayernotification
 
+import android.app.Activity
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.util.SizeF
 import android.util.TypedValue
 import android.view.Gravity
 import android.widget.RemoteViews
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.roundToInt
-import kotlin.math.sqrt
 import org.json.JSONObject
 
 const val ACTION_SLOT_TAP = "expo.modules.prayernotification.SLOT_TAP"
+const val ACTION_SLOT_REFRESH = "expo.modules.prayernotification.SLOT_REFRESH"
 
 private const val TAG = "WidgetSlots"
 private const val PREFS = "widget_slots"
 private const val KEY_DESIGNS = "designs"
 private const val KEY_DATA = "data"
-/** + the widget's id */
+/** + the widget's slot and id ("small_12"), its `key` below */
 private const val KEY_DESIGN = "design_"
 private const val KEY_VARIABLES = "variables_"
+/** The day ("yyyy-MM-dd") the variables were last changed */
+private const val KEY_VARIABLES_DAY = "variables_day_"
 /** + the slot's code: the design waiting for the widget the user was asked to add, and since when */
 private const val KEY_PINNED = "pinned_"
 private const val KEY_PINNED_AT = "pinned_at_"
 /** Asked longer ago, the user said no; a widget added later gets the first design */
 private const val PIN_WAIT_MS = 5 * 60_000L
 
-private const val EXTRA_WIDGET = "widget"
+private const val EXTRA_ID = "id"
+private const val EXTRA_SLOT = "slot"
 private const val EXTRA_DESIGN = "design"
 private const val EXTRA_TAPS = "taps"
+internal const val EXTRA_PATH = "path"
 
-/** Countdowns and tap areas a widget may hold */
+/** Countdowns, clocks and tap areas a widget may hold */
 private const val MAX_LIVE = 30
+/** Sizes a widget is drawn in: a foldable asks for both ways up on both screens */
+private const val MAX_SIZES = 6
+/** How often a design that shows the time passing (`{now}`) is drawn again; the alarm is inexact and doesn't wake the phone */
+private const val NOW_REFRESH_MS = 15 * 60_000L
+/** The next tap isn't delivered before the last one is done with, so a slow drawing goes on without it */
+private const val TAP_HOLD_MS = 100L
+/** Stands for every widget in the queue */
+private const val ALL = -1
 
 /** Resizable widgets without a look of their own: 2x2, 4x2, 2x4 and 4x4 by default (see WidgetSlots) */
-class SmallSlotWidget : SlotWidgetProvider()
+class SmallSlotWidget : SlotWidgetProvider(Slot.SMALL)
 
-class WideSlotWidget : SlotWidgetProvider()
+class WideSlotWidget : SlotWidgetProvider(Slot.WIDE)
 
-class TallSlotWidget : SlotWidgetProvider()
+class TallSlotWidget : SlotWidgetProvider(Slot.TALL)
 
-class LargeSlotWidget : SlotWidgetProvider()
+class LargeSlotWidget : SlotWidgetProvider(Slot.LARGE)
 
-open class SlotWidgetProvider : PrayerWidgetProvider() {
-  override fun onDeleted(context: Context, ids: IntArray) = WidgetSlots.forget(context, ids)
+open class SlotWidgetProvider internal constructor(private val slot: Slot) : PrayerWidgetProvider() {
+  override fun onDeleted(context: Context, ids: IntArray) = WidgetSlots.forget(context, slot, ids)
+
+  /** The home screen came from a backup, where the widgets had other ids; onUpdate follows */
+  override fun onRestored(context: Context, oldIds: IntArray, newIds: IntArray) = WidgetSlots.move(context, slot, oldIds, newIds)
+}
+
+/** A tap that changes variables and opens a page: a receiver may not open one on every phone, so this unseen page does both */
+class SlotTapActivity : Activity() {
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    WidgetSlots.onTap(this, intent, null)
+    PrayerWidgets.appIntent(this, intent.getStringExtra(EXTRA_PATH).orEmpty())?.let(::startActivity)
+    finish()
+  }
 }
 
 /**
  * The widget slots: blank widgets that show designs sent by JS (src/services/widgetSlots.ts), so a new design needs no
  * new app, only a new drawing ability does (SLOT_ENGINE). A design is drawn to a picture for light and one for dark
- * (SlotPainter); its countdowns and tap areas are views over it. Each widget keeps its design and its variables, which
- * its taps can change. Without a design it can draw, a widget is a plain panel that opens the app.
+ * (SlotPainter); its countdowns, clocks and tap areas are views over it. Each widget keeps its design and its variables,
+ * which its taps can change. Without a design it can draw, a widget is a plain panel that opens the app.
+ *
+ * Everything is drawn on one thread, in turn. A tap only stores its change before the drawing is queued, and a drawing
+ * takes in every change stored until then, so quick taps are all counted and drawn together.
  */
 internal object WidgetSlots {
   private val PROVIDERS = mapOf(
@@ -70,74 +106,123 @@ internal object WidgetSlots {
   /** In dp, until the launcher tells a widget's size */
   private val DEFAULT_SIZES = mapOf(Slot.SMALL to (160f to 160f), Slot.WIDE to (330f to 160f), Slot.TALL to (160f to 330f), Slot.LARGE to (330f to 330f))
 
+  private val parsedDesigns = Parsed<List<SlotDesign>>()
+  private val parsedData = Parsed<SlotData>()
+
+  private val painter = Executors.newSingleThreadExecutor()
+  /** Ids of the widgets to draw again, or ALL */
+  private val queue = HashSet<Int>()
+  private val drawings = AtomicInteger()
+
   private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+  private fun key(slot: Slot, id: Int) = "${slot.code}_$id"
+
   /** The slot widgets on the home screen */
-  fun placed(context: Context): Map<Int, Slot> {
+  private fun placed(context: Context): Map<Int, Slot> {
     val manager = AppWidgetManager.getInstance(context)
     return PROVIDERS.entries.flatMap { (slot, provider) -> manager.getAppWidgetIds(ComponentName(context, provider)).map { it to slot } }.toMap()
+  }
+
+  /** Never throws, as the other widgets are updated in the same go */
+  fun isPlaced(context: Context): Boolean = try {
+    placed(context).isNotEmpty()
+  } catch (e: Exception) {
+    Log.w(TAG, "Widgets not listed", e)
+    false
   }
 
   /** Returns the ids of the designs this build can draw; throws on unreadable data, before it replaces the stored one */
   fun save(context: Context, designsJson: String, dataJson: String): List<String> {
     val designs = SlotParser.designs(designsJson)
     SlotData.parse(dataJson)
-    for ((slot, provider) in PROVIDERS) if (designs.any { slot in it.views }) offer(context, provider)
     val prefs = prefs(context)
     if (designsJson != prefs.getString(KEY_DESIGNS, null) || dataJson != prefs.getString(KEY_DATA, null)) {
-      synchronized(this) { prefs.edit().putString(KEY_DESIGNS, designsJson).putString(KEY_DATA, dataJson).apply() }
+      prefs.edit().putString(KEY_DESIGNS, designsJson).putString(KEY_DATA, dataJson).apply()
       PrayerWidgets.updateAll(context)
     }
+    for ((slot, provider) in PROVIDERS) if (designs.any { slot in it.views }) offer(context, provider)
     return designs.map { it.id }
   }
 
-  private fun designs(context: Context): List<SlotDesign> = try {
-    prefs(context).getString(KEY_DESIGNS, null)?.let(SlotParser::designs).orEmpty()
-  } catch (e: Exception) {
-    Log.w(TAG, "Unreadable designs", e)
-    emptyList()
+  private fun designs(context: Context): List<SlotDesign> {
+    val json = prefs(context).getString(KEY_DESIGNS, null) ?: return emptyList()
+    return parsedDesigns.read(json) {
+      try {
+        SlotParser.designs(json)
+      } catch (e: Exception) {
+        Log.w(TAG, "Unreadable designs", e)
+        emptyList()
+      }
+    }
   }
 
-  private fun data(context: Context): SlotData = try {
-    prefs(context).getString(KEY_DATA, null)?.let(SlotData::parse) ?: SlotData.NONE
-  } catch (e: Exception) {
-    Log.w(TAG, "Unreadable values", e)
-    SlotData.NONE
+  private fun data(context: Context): SlotData {
+    val json = prefs(context).getString(KEY_DATA, null) ?: return SlotData.NONE
+    return parsedData.read(json) {
+      try {
+        SlotData.parse(json)
+      } catch (e: Exception) {
+        Log.w(TAG, "Unreadable values", e)
+        SlotData.NONE
+      }
+    }
   }
 
   fun list(context: Context): List<Map<String, Any>> {
     val manager = AppWidgetManager.getInstance(context)
     return placed(context).map { (id, slot) ->
       val (width, height) = PrayerWidgets.widgetSizeDp(manager, id)
-      mapOf("id" to id, "slot" to slot.code, "design" to prefs(context).getString(KEY_DESIGN + id, null).orEmpty(), "width" to width.toDouble(), "height" to height.toDouble())
+      mapOf("id" to id, "slot" to slot.code, "design" to prefs(context).getString(KEY_DESIGN + key(slot, id), null).orEmpty(), "width" to width.toDouble(), "height" to height.toDouble())
     }
   }
 
   fun setDesign(context: Context, id: Int, design: String) {
-    if (id !in placed(context)) return
-    synchronized(this) { prefs(context).edit().putString(KEY_DESIGN + id, design).remove(KEY_VARIABLES + id).apply() }
-    redraw(context, id)
+    val key = key(placed(context)[id] ?: return, id)
+    synchronized(this) {
+      prefs(context).edit().putString(KEY_DESIGN + key, design).remove(KEY_VARIABLES + key).remove(KEY_VARIABLES_DAY + key).apply()
+    }
+    drawSoon(context, id)
   }
 
-  fun variables(context: Context, id: Int): Map<String, Long> = try {
-    prefs(context).getString(KEY_VARIABLES + id, null)?.let { JSONObject(it) }?.let { v -> v.keys().asSequence().associateWith { v.getLong(it) } }.orEmpty()
+  /** The ones changed since the widget was placed, without those that started over at midnight */
+  fun variables(context: Context, id: Int): Map<String, Long> {
+    val key = key(placed(context)[id] ?: return emptyMap(), id)
+    return synchronized(this) { variables(context, key, ownDesign(context, key)) }
+  }
+
+  private fun variables(context: Context, key: String, design: SlotDesign?): Map<String, Long> = try {
+    val stored = prefs(context).getString(KEY_VARIABLES + key, null)?.let { JSONObject(it) }?.let { v -> v.keys().asSequence().associateWith { v.getLong(it) } }.orEmpty()
+    variablesOn(CalendarLeaf.today(), stored, prefs(context).getString(KEY_VARIABLES_DAY + key, null), design?.daily.orEmpty())
   } catch (e: Exception) {
     emptyMap()
   }
 
   /** Changes the named ones and leaves the rest */
   fun setVariables(context: Context, id: Int, variables: Map<String, Long>) {
-    if (id !in placed(context)) return
-    synchronized(this) { storeVariables(context, id, variables(context, id) + variables) }
-    redraw(context, id)
+    val key = key(placed(context)[id] ?: return, id)
+    synchronized(this) { storeVariables(context, key, variables(context, key, ownDesign(context, key)) + variables) }
+    drawSoon(context, id)
   }
 
-  private fun storeVariables(context: Context, id: Int, variables: Map<String, Long>) =
-    prefs(context).edit().putString(KEY_VARIABLES + id, JSONObject(variables).toString()).apply()
+  private fun storeVariables(context: Context, key: String, variables: Map<String, Long>) =
+    prefs(context).edit().putString(KEY_VARIABLES + key, JSONObject(variables).toString()).putString(KEY_VARIABLES_DAY + key, CalendarLeaf.today()).apply()
 
-  fun forget(context: Context, ids: IntArray) {
+  private fun ownDesign(context: Context, key: String): SlotDesign? =
+    prefs(context).getString(KEY_DESIGN + key, null)?.let { own -> designs(context).find { it.id == own } }
+
+  private fun statePrefixes(slot: Slot) = listOf(KEY_DESIGN, KEY_VARIABLES, KEY_VARIABLES_DAY).map { "$it${slot.code}_" }
+
+  fun forget(context: Context, slot: Slot, ids: IntArray) = synchronized(this) {
     val edit = prefs(context).edit()
-    for (id in ids) edit.remove(KEY_DESIGN + id).remove(KEY_VARIABLES + id)
+    for (prefix in statePrefixes(slot)) for (id in ids) edit.remove(prefix + id)
+    edit.apply()
+  }
+
+  fun move(context: Context, slot: Slot, oldIds: IntArray, newIds: IntArray) = synchronized(this) {
+    val edit = prefs(context).edit()
+    // putString with null removes
+    for ((key, value) in movedState(prefs(context).all, statePrefixes(slot), oldIds, newIds)) edit.putString(key, value)
     edit.apply()
   }
 
@@ -151,70 +236,115 @@ internal object WidgetSlots {
     val slot = Slot.of(slotCode) ?: return false
     val design = designs(context).find { it.id == designId && slot in it.views } ?: return false
     val now = System.currentTimeMillis()
-    val preview = Bundle().apply {
-      val views = views(context, -1, slot, listOf(DEFAULT_SIZES.getValue(slot)), design, currentValues(context, now), data(context), now)
-      putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, views)
+    val preview = try {
+      val drawing = drawing(context, slot, ALL, listOf(DEFAULT_SIZES.getValue(slot)), 0.5f, design, PrayerWidgets.slotValues(context, now), data(context), now)
+      Bundle().apply { putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, drawing.views) }
+    } catch (e: Exception) {
+      Log.w(TAG, "No preview of $designId", e)
+      null
     }
     prefs(context).edit().putString(KEY_PINNED + slot.code, designId).putLong(KEY_PINNED_AT + slot.code, now).apply()
     return manager.requestPinAppWidget(ComponentName(context, PROVIDERS.getValue(slot)), preview, null)
   }
 
   /** The widget's design. A new widget takes the one waiting for it, or the first one for its size, and keeps it. */
-  private fun designOf(context: Context, id: Int, slot: Slot, designs: List<SlotDesign>, now: Long): SlotDesign? {
+  private fun designOf(context: Context, slot: Slot, id: Int, designs: List<SlotDesign>, now: Long): SlotDesign? = synchronized(this) {
     val prefs = prefs(context)
-    val own = prefs.getString(KEY_DESIGN + id, null)
-    if (own != null) return designs.find { it.id == own && slot in it.views }
-    val pinned = prefs.getString(KEY_PINNED + slot.code, null).takeIf { now - prefs.getLong(KEY_PINNED_AT + slot.code, 0) in 0..PIN_WAIT_MS }
+    val own = prefs.getString(KEY_DESIGN + key(slot, id), null)
     val fitting = designs.filter { slot in it.views }
+    if (own != null) return fitting.find { it.id == own }
+    val pinned = prefs.getString(KEY_PINNED + slot.code, null).takeIf { now - prefs.getLong(KEY_PINNED_AT + slot.code, 0) in 0..PIN_WAIT_MS }
     val design = fitting.find { it.id == pinned } ?: fitting.firstOrNull() ?: return null
-    prefs.edit().putString(KEY_DESIGN + id, design.id).remove(KEY_PINNED + slot.code).remove(KEY_PINNED_AT + slot.code).apply()
+    prefs.edit().putString(KEY_DESIGN + key(slot, id), design.id).remove(KEY_PINNED + slot.code).remove(KEY_PINNED_AT + slot.code).apply()
     return design
   }
 
-  /** Called with every widget update; returns when the designs' own values change next, null when they don't. */
-  fun update(context: Context, builtIn: Map<String, String>, now: Long): Long? = synchronized(this) {
-    val designs = designs(context)
-    val data = data(context)
-    val countdowns = placed(context).mapNotNull { (id, slot) -> draw(context, id, slot, designs, builtIn, data, now) }
-    (countdowns + listOfNotNull(data.nextChange(now))).minOrNull()
-  }
+  /** Draws every slot widget for this moment, with every widget update */
+  fun updateSoon(context: Context) = drawSoon(context, ALL)
 
-  private fun currentValues(context: Context, now: Long): Map<String, String> {
-    val config = PrayerWidgets.loadData(context)
-    return PrayerWidgets.slotValues(context, config, config?.let { PrayerNotifier.computeState(it, now) }, now)
-  }
-
-  /** One widget alone, after a tap or a change from the app */
-  private fun redraw(context: Context, id: Int) = synchronized(this) {
-    val now = System.currentTimeMillis()
-    val slot = placed(context)[id] ?: return@synchronized
-    draw(context, id, slot, designs(context), currentValues(context, now), data(context), now)
-  }
-
-  /** Returns when the widget's first countdown ends */
-  private fun draw(context: Context, id: Int, slot: Slot, designs: List<SlotDesign>, builtIn: Map<String, String>, data: SlotData, now: Long): Long? {
-    val manager = AppWidgetManager.getInstance(context)
-    try {
-      val design = designOf(context, id, slot, designs, now)
-      if (design != null) {
-        manager.updateAppWidget(id, views(context, id, slot, sizes(manager, id, slot), design, builtIn, data, now))
-        return countdownEnds(design.views.getValue(slot).root, values(context, id, design, builtIn, data, now)).filter { it > now }.minOrNull()
+  /** `done` is called in any case, after the drawing */
+  private fun drawSoon(context: Context, id: Int, done: () -> Unit = {}) {
+    val app = context.applicationContext
+    synchronized(queue) { queue += id }
+    drawings.incrementAndGet()
+    painter.execute {
+      // An error here would end the app
+      try {
+        val ids = synchronized(queue) { queue.toSet().also { queue.clear() } }
+        if (ids.isNotEmpty()) draw(app, ids)
+      } catch (e: Throwable) {
+        Log.w(TAG, "Widgets not drawn", e)
+      } finally {
+        drawings.decrementAndGet()
+        done()
       }
+    }
+  }
+
+  /** For a receiver at its end: its process is kept until the widgets it queued are drawn */
+  fun holdWhileDrawing(goAsync: () -> BroadcastReceiver.PendingResult?) {
+    if (drawings.get() == 0) return
+    val pending = goAsync() ?: return
+    painter.execute { pending.finish() }
+  }
+
+  private fun draw(context: Context, ids: Set<Int>) {
+    val now = System.currentTimeMillis()
+    val (designs, data) = designs(context) to data(context)
+    val builtIn = try {
+      PrayerWidgets.slotValues(context, now)
     } catch (e: Exception) {
-      Log.w(TAG, "Widget $id not drawn", e)
-    } catch (e: OutOfMemoryError) {
-      Log.w(TAG, "Widget $id too large", e)
+      Log.w(TAG, "No times or verse for the widgets", e)
+      emptyMap()
+    }
+    val drawings = placed(context).filterKeys { ALL in ids || it in ids }.mapNotNull { (id, slot) ->
+      try {
+        draw(context, slot, id, designs, builtIn, data, now)
+      } catch (e: Exception) {
+        Log.w(TAG, "Widget $id not updated", e)
+        null
+      }
+    }
+    if (drawings.isNotEmpty()) {
+      slotRefreshAt(now, drawings.mapNotNull { it.next } + listOfNotNull(data.nextChange(now)))?.let { PrayerWidgets.refreshBy(context, it) }
+    }
+    refreshForNow(context, drawings.any { it.readsNow }, ALL in ids)
+  }
+
+  /** `next`: when a countdown ends or a count-up starts */
+  private class Drawing(val views: RemoteViews, val next: Long?, val readsNow: Boolean)
+
+  /** Null when the widget shows the plain panel */
+  private fun draw(context: Context, slot: Slot, id: Int, designs: List<SlotDesign>, builtIn: Map<String, String>, data: SlotData, now: Long): Drawing? {
+    val manager = AppWidgetManager.getInstance(context)
+    val design = designOf(context, slot, id, designs, now)
+    // Out of memory, or the launcher's limit is lower than ours: pictures of half the size take a quarter of the room
+    if (design != null) for (quality in listOf(1f, 0.5f)) {
+      try {
+        return drawing(context, slot, id, sizes(manager, slot, id), quality, design, builtIn, data, now).also { manager.updateAppWidget(id, it.views) }
+      } catch (e: Exception) {
+        Log.w(TAG, "Widget $id not drawn", e)
+      } catch (e: OutOfMemoryError) {
+        Log.w(TAG, "Widget $id too large", e)
+      }
     }
     manager.updateAppWidget(id, plain(context))
     return null
   }
 
-  private fun countdownEnds(node: SlotNode, values: SlotValues): List<Long> =
-    if (!values.shows(node)) emptyList()
-    else node.children.flatMap { countdownEnds(it, values) } + listOfNotNull(if (node.type == NodeType.COUNTDOWN) values.text(node.to).toLongOrNull() else null)
-
-  private fun values(context: Context, id: Int, design: SlotDesign, builtIn: Map<String, String>, data: SlotData, now: Long) =
-    SlotValues(builtIn + data.at(now) + (design.variables + variables(context, id)).mapValues { it.value.toString() })
+  /** Draws the designs with `{now}` again later; `all`: every widget was drawn, so without one the alarm isn't needed */
+  private fun refreshForNow(context: Context, needed: Boolean, all: Boolean) {
+    val intent = Intent(context, PrayerAlarmReceiver::class.java).setAction(ACTION_SLOT_REFRESH)
+    val set = PendingIntent.getBroadcast(context, 8, intent, PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
+    val alarms = context.getSystemService(AlarmManager::class.java)
+    if (needed && (all || set == null)) {
+      val pending = PendingIntent.getBroadcast(context, 8, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+      alarms.set(AlarmManager.RTC, System.currentTimeMillis() + NOW_REFRESH_MS, pending)
+    } else if (!needed && all && set != null) {
+      alarms.cancel(set)
+      set.cancel()
+    }
+  }
 
   private fun plain(context: Context) = RemoteViews(context.packageName, R.layout.widget_slot_plain).apply {
     setTextViewText(R.id.slot_name, context.applicationInfo.loadLabel(context.packageManager))
@@ -222,13 +352,13 @@ internal object WidgetSlots {
   }
 
   /** The sizes in dp the launcher may show the widget in: portrait first, and landscape where the two differ */
-  private fun sizes(manager: AppWidgetManager, id: Int, slot: Slot): List<Pair<Float, Float>> {
+  private fun sizes(manager: AppWidgetManager, slot: Slot, id: Int): List<Pair<Float, Float>> {
     val options = manager.getAppWidgetOptions(id)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       @Suppress("DEPRECATION")
       val told = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
       val sizes = told.orEmpty().filter { it.width > 0f && it.height > 0f }.map { it.width to it.height }.distinct()
-      if (sizes.isNotEmpty()) return sizes.take(2)
+      if (sizes.isNotEmpty()) return sizes.take(MAX_SIZES)
     }
     val portrait = PrayerWidgets.widgetSizeDp(manager, id)
     if (portrait.first <= 0f || portrait.second <= 0f) return listOf(DEFAULT_SIZES.getValue(slot))
@@ -236,30 +366,36 @@ internal object WidgetSlots {
     return listOf(portrait, landscape).filter { it.first > 0f && it.second > 0f }.distinct()
   }
 
-  private fun views(
-    context: Context, id: Int, slot: Slot, sizes: List<Pair<Float, Float>>, design: SlotDesign, builtIn: Map<String, String>, data: SlotData, now: Long,
-  ): RemoteViews {
-    val values = values(context, id, design, builtIn, data, now)
-    val all = sizes.map { it to views(context, id, design, design.views.getValue(slot), it, sizes.size, values, now) }
-    return when {
-      all.size == 1 -> all[0].second
-      Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> RemoteViews(all.associate { (size, views) -> SizeF(size.first, size.second) to views })
-      else -> RemoteViews(all[1].second, all[0].second)
+  private fun drawing(
+    context: Context, slot: Slot, id: Int, sizes: List<Pair<Float, Float>>, quality: Float, design: SlotDesign, builtIn: Map<String, String>, data: SlotData, now: Long,
+  ): Drawing {
+    val own = synchronized(this) { variables(context, key(slot, id), design) }
+    val shared = builtIn + data.at(now) + (design.variables + own).mapValues { it.value.toString() }
+    val metrics = context.resources.displayMetrics
+    val pixels = pictureScale(sizes, metrics.widthPixels.toFloat() * metrics.heightPixels, metrics.density) * quality
+    val all = sizes.map { size ->
+      val (width, height) = size
+      val values = SlotValues(shared + mapOf("width" to width.roundToInt().toString(), "height" to height.roundToInt().toString(), "widget" to id.toString()))
+      val look = design.views.getValue(slot).at(width, height)
+      val views = views(context, slot, id, design, look, size, pixels, values, now)
+      Drawing(views, values.nextMoment(look.root, now), values.readNow)
     }
+    val views = when {
+      all.size == 1 -> all[0].views
+      Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> RemoteViews(sizes.zip(all).associate { (size, drawing) -> SizeF(size.first, size.second) to drawing.views })
+      else -> RemoteViews(all[1].views, all[0].views)
+    }
+    return Drawing(views, all.mapNotNull { it.next }.minOrNull(), all.any { it.readsNow })
   }
 
   private fun views(
-    context: Context, id: Int, design: SlotDesign, view: SlotView, size: Pair<Float, Float>, sizeCount: Int, values: SlotValues, now: Long,
+    context: Context, slot: Slot, id: Int, design: SlotDesign, look: SlotLook, size: Pair<Float, Float>, pixels: Float, values: SlotValues, now: Long,
   ): RemoteViews {
     val (widthDp, heightDp) = size
-    val metrics = context.resources.displayMetrics
     // The design grows with the widget and gets the room left over in one direction
-    val zoom = view.base?.let { minOf(widthDp / it.first, heightDp / it.second) } ?: 1f
-    // A widget may hold pictures of 1.5 screens in all, and it holds two for each size
-    val most = sqrt(0.6f / sizeCount * metrics.widthPixels * metrics.heightPixels / (widthDp * heightDp))
-    val pixels = minOf(metrics.density, most)
-    val painter = SlotPainter(context, values, zoom * pixels)
-    val frames = SlotLayout(values, painter).place(view.root, widthDp / zoom, heightDp / zoom)
+    val zoom = look.base?.let { minOf(widthDp / it.first, heightDp / it.second) } ?: 1f
+    val painter = SlotPainter(context, values, zoom * pixels, now)
+    val frames = SlotLayout(values, painter).place(look.root, widthDp / zoom, heightDp / zoom)
     return RemoteViews(context.packageName, R.layout.widget_slot).apply {
       val description = values.text(design.description)
       for ((image, dark) in listOf(R.id.slot_light to false, R.id.slot_dark to true)) {
@@ -269,10 +405,10 @@ internal object WidgetSlots {
       setOnClickPendingIntent(R.id.slot_open, PrayerWidgets.openAppIntent(context, values.path(design.path)))
       removeAllViews(R.id.slot_live)
       // Screen pixels per unit: the views over the picture aren't held to its budget
-      val unit = zoom * metrics.density
-      frames.filter { it.node.type == NodeType.COUNTDOWN || it.node.taps.isNotEmpty() }.take(MAX_LIVE).forEachIndexed { index, frame ->
-        if (frame.node.type == NodeType.COUNTDOWN) countdown(context, painter, frame, size, unit, values, now)?.let { addView(R.id.slot_live, it) }
-        if (frame.node.taps.isNotEmpty()) addView(R.id.slot_live, tapArea(context, id, index, design, frame, size, unit, values))
+      val unit = zoom * context.resources.displayMetrics.density
+      for (frame in frames.filter { it.node.type in LIVE_TYPES || it.node.taps.isNotEmpty() }.take(MAX_LIVE)) {
+        if (frame.node.type in LIVE_TYPES) live(context, painter, frame, size, unit, values, now)?.let { addView(R.id.slot_live, it) }
+        if (frame.node.taps.isNotEmpty()) addView(R.id.slot_live, tapArea(context, slot, id, design, frame, size, unit, values))
       }
     }
   }
@@ -289,72 +425,98 @@ internal object WidgetSlots {
     )
   }
 
-  private fun countdown(context: Context, painter: SlotPainter, frame: SlotFrame, size: Pair<Float, Float>, unit: Float, values: SlotValues, now: Long): RemoteViews? {
+  /** A countdown, count-up or clock; null for one that doesn't run now */
+  private fun live(context: Context, painter: SlotPainter, frame: SlotFrame, size: Pair<Float, Float>, unit: Float, values: SlotValues, now: Long): RemoteViews? {
     val node = frame.node
-    val at = values.text(node.to).toLongOrNull()?.takeIf { it > now } ?: return null
-    return RemoteViews(context.packageName, R.layout.widget_slot_countdown).apply {
+    val clock = node.type == NodeType.CLOCK
+    if (!clock && values.runningSample(node, now) == null) return null
+    return RemoteViews(context.packageName, if (clock) R.layout.widget_slot_clock else R.layout.widget_slot_countdown).apply {
       // Only a pixel's worth of room on the sides could cut the last digit, so the text is free to the widget's edge there
       val (left, right) = frame.x + node.pad.left to frame.x + frame.width - node.pad.right
-      val end = size.first * context.resources.displayMetrics.density / unit
+      val (top, bottom) = frame.y + node.pad.top to frame.y + frame.height - node.pad.bottom
+      val edge = size.first * context.resources.displayMetrics.density / unit
       when (node.alignX) {
-        SlotAlign.END -> place(R.id.slot_countdown, context, size, unit, 0f, frame.y + node.pad.top, right, frame.y + frame.height - node.pad.bottom)
-        SlotAlign.CENTER -> place(R.id.slot_countdown, context, size, unit, left - 2, frame.y + node.pad.top, right + 2, frame.y + frame.height - node.pad.bottom)
-        else -> place(R.id.slot_countdown, context, size, unit, left, frame.y + node.pad.top, end, frame.y + frame.height - node.pad.bottom)
+        SlotAlign.END -> place(R.id.slot_live_part, context, size, unit, 0f, top, right, bottom)
+        SlotAlign.CENTER -> place(R.id.slot_live_part, context, size, unit, left - 2, top, right + 2, bottom)
+        else -> place(R.id.slot_live_part, context, size, unit, left, top, edge, bottom)
       }
       val across = when (node.alignX) {
         SlotAlign.END -> Gravity.RIGHT
         SlotAlign.CENTER -> Gravity.CENTER_HORIZONTAL
         else -> Gravity.LEFT
       }
-      setInt(R.id.slot_countdown, "setGravity", across or Gravity.CENTER_VERTICAL)
-      val textSize = painter.countdownSize(frame) * unit
-      for ((view, color) in listOf(R.id.slot_countdown_light to node.color.light, R.id.slot_countdown_dark to node.color.dark)) {
-        setChronometer(view, SystemClock.elapsedRealtime() + (at - now), null, true)
-        setChronometerCountDown(view, true)
+      setInt(R.id.slot_live_part, "setGravity", across or Gravity.CENTER_VERTICAL)
+      val textSize = painter.liveSize(frame) * unit
+      for ((view, color) in listOf(R.id.slot_live_light to node.color.light, R.id.slot_live_dark to node.color.dark)) {
+        if (clock) setClock(view, node, values) else {
+          setChronometer(view, SystemClock.elapsedRealtime() + (values.moment(node)!! - now), null, true)
+          setChronometerCountDown(view, node.type == NodeType.COUNTDOWN)
+        }
         setTextViewTextSize(view, TypedValue.COMPLEX_UNIT_PX, textSize)
         setTextColor(view, color)
       }
     }
   }
 
+  private fun RemoteViews.setClock(view: Int, node: SlotNode, values: SlotValues) {
+    values.text(node.zone).takeIf { it.isNotEmpty() }?.let { setString(view, "setTimeZone", it) }
+    node.formats?.let { (twelve, twentyFour) ->
+      setCharSequence(view, "setFormat12Hour", twelve)
+      setCharSequence(view, "setFormat24Hour", twentyFour)
+    }
+  }
+
   private fun tapArea(
-    context: Context, id: Int, index: Int, design: SlotDesign, frame: SlotFrame, size: Pair<Float, Float>, unit: Float, values: SlotValues,
+    context: Context, slot: Slot, id: Int, design: SlotDesign, frame: SlotFrame, size: Pair<Float, Float>, unit: Float, values: SlotValues,
   ) = RemoteViews(context.packageName, R.layout.widget_slot_tap).apply {
     place(R.id.slot_tap, context, size, unit, frame.x, frame.y, frame.x + frame.width, frame.y + frame.height)
     val taps = frame.node.taps
-    val open = taps.firstNotNullOfOrNull { it as? SlotTap.Open }
-    setOnClickPendingIntent(R.id.slot_tap_area, if (open != null) PrayerWidgets.openAppIntent(context, values.path(open.path)) else changeIntent(context, id, index, design, taps))
+    val path = taps.firstNotNullOfOrNull { it as? SlotTap.Open }?.let { values.path(it.path) }
+    val changes = taps.any { it !is SlotTap.Open }
+    setOnClickPendingIntent(R.id.slot_tap_area, if (path != null && !changes) PrayerWidgets.openAppIntent(context, path) else changeIntent(context, slot, id, design, taps, path))
     values.text(frame.node.description).takeIf { it.isNotEmpty() }?.let { setContentDescription(R.id.slot_tap_area, it) }
   }
 
-  private fun changeIntent(context: Context, id: Int, index: Int, design: SlotDesign, taps: List<SlotTap>): PendingIntent {
-    val intent = Intent(context, PrayerAlarmReceiver::class.java)
+  private fun changeIntent(context: Context, slot: Slot, id: Int, design: SlotDesign, taps: List<SlotTap>, path: String?): PendingIntent {
+    val changes = SlotParser.write(taps)
+    val intent = Intent(context, if (path == null) PrayerAlarmReceiver::class.java else SlotTapActivity::class.java)
       .setAction(ACTION_SLOT_TAP)
-      // Extras don't tell PendingIntents apart, the address does: one for each tap area of each widget
-      .setData(Uri.parse("slot:$id/$index"))
-      .putExtra(EXTRA_WIDGET, id)
+      // Extras don't tell PendingIntents apart, the address does. It says what the tap does, so an area still on the
+      // screen from the last picture never turns into another one.
+      .setData(Uri.fromParts("slot", "${key(slot, id)}/${design.id}/$changes/${path.orEmpty()}", null))
+      .putExtra(EXTRA_ID, id)
+      .putExtra(EXTRA_SLOT, slot.code)
       .putExtra(EXTRA_DESIGN, design.id)
-      .putExtra(EXTRA_TAPS, SlotParser.write(taps))
-      .addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
-    return PendingIntent.getBroadcast(context, 7, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+      .putExtra(EXTRA_TAPS, changes)
+    val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    if (path == null) return PendingIntent.getBroadcast(context, 7, intent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND), flags)
+    return PendingIntent.getActivity(context, 7, intent.putExtra(EXTRA_PATH, path).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags)
   }
 
-  /** A tap that changes variables. Only this app's own PendingIntents get here: the receiver isn't exported. */
-  fun onTap(context: Context, intent: Intent) {
-    val id = intent.getIntExtra(EXTRA_WIDGET, -1)
-    try {
-      val taps = SlotParser.read(intent.getStringExtra(EXTRA_TAPS) ?: return)
-      synchronized(this) {
-        val own = prefs(context).getString(KEY_DESIGN + id, null)
-        // The widget was given another design since it was drawn
-        if (own == null || own != intent.getStringExtra(EXTRA_DESIGN)) return
-        val first = designs(context).find { it.id == own }?.variables.orEmpty()
-        storeVariables(context, id, changedVariables(variables(context, id), first, taps))
-      }
-    } catch (e: Exception) {
-      Log.w(TAG, "Unreadable tap", e)
+  /** A tap that changes variables. Only this app's own PendingIntents get here: neither the receiver nor the activity is exported. */
+  fun onTap(context: Context, intent: Intent, pending: BroadcastReceiver.PendingResult?) {
+    val finished = AtomicBoolean()
+    val finish = { if (finished.compareAndSet(false, true)) pending?.finish() }
+    if (!change(context, intent)) {
+      finish()
       return
     }
-    redraw(context, id)
+    drawSoon(context, intent.getIntExtra(EXTRA_ID, ALL)) { finish() }
+    if (pending != null) Handler(Looper.getMainLooper()).postDelayed({ finish() }, TAP_HOLD_MS)
+  }
+
+  private fun change(context: Context, intent: Intent): Boolean = try {
+    val key = key(requireNotNull(Slot.of(intent.getStringExtra(EXTRA_SLOT).orEmpty())), intent.getIntExtra(EXTRA_ID, ALL))
+    val taps = SlotParser.read(intent.getStringExtra(EXTRA_TAPS).orEmpty())
+    synchronized(this) {
+      val design = ownDesign(context, key)
+      // Otherwise the widget was given another design since it was drawn
+      (design != null && design.id == intent.getStringExtra(EXTRA_DESIGN)).also { same ->
+        if (same) storeVariables(context, key, changedVariables(variables(context, key, design), design!!.variables, taps))
+      }
+    }
+  } catch (e: Exception) {
+    Log.w(TAG, "Unreadable tap", e)
+    false
   }
 }

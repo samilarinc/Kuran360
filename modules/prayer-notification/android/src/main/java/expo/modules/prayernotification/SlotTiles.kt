@@ -4,13 +4,11 @@ import android.annotation.SuppressLint
 import android.app.StatusBarManager
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.Icon
-import android.net.Uri
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -97,9 +95,8 @@ open class SlotTileService(private val index: Int) : TileService() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
       startActivityAndCollapse(PrayerWidgets.openAppIntent(this, path) ?: return)
     } else {
-      val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return
       @Suppress("DEPRECATION")
-      startActivityAndCollapse(Intent(Intent.ACTION_VIEW, Uri.parse("kuran360://$path")).setComponent(launch.component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+      startActivityAndCollapse(PrayerWidgets.appIntent(this, path) ?: return)
     }
   }
 }

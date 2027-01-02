@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A countdown in a widget slot, placed by padding. layout and layout-night differ only in which one shows. -->
+<!-- A countdown or count-up in a widget slot, placed by padding. layout and layout-night differ only in which one shows. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/slot_countdown"
+    android:id="@+id/slot_live_part"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="horizontal">
 
   <Chronometer
-      android:id="@+id/slot_countdown_light"
+      android:id="@+id/slot_live_light"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
       android:fontFamily="sans-serif-medium"
@@ -17,7 +17,7 @@
       android:visibility="gone" />
 
   <Chronometer
-      android:id="@+id/slot_countdown_dark"
+      android:id="@+id/slot_live_dark"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
       android:fontFamily="sans-serif-medium"

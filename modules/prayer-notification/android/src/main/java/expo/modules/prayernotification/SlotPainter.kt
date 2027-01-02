@@ -13,19 +13,23 @@ import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import android.text.TextUtils
+import android.text.format.DateFormat
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 private const val MAX_TEXT = 2000
-/** The widest a countdown gets */
-private const val COUNTDOWN_SAMPLE = "00:00:00"
-/** The look of the countdowns, which the launcher draws (widget_slot_countdown.xml) */
-private const val COUNTDOWN_FONT = "medium"
+/** The look of the countdowns and clocks, which the launcher draws (widget_slot_countdown.xml, widget_slot_clock.xml) */
+private const val LIVE_FONT = "medium"
+private const val HALF_DAY_MS = 12 * 60 * 60 * 1000L
+
+/** Kept between draws, as each tap draws a widget again; files by path and date */
+private val fonts = ConcurrentHashMap<String, Typeface>()
 
 /** Draws a design laid out by SlotLayout. `scale`: pixels per unit of the design. */
-internal class SlotPainter(private val context: Context, private val values: SlotValues, private val scale: Float) : SlotMeasurer {
-  private val fonts = HashMap<String, Typeface?>()
+internal class SlotPainter(private val context: Context, private val values: SlotValues, private val scale: Float, private val now: Long) : SlotMeasurer {
 
   override fun measure(node: SlotNode, maxWidth: Float, maxHeight: Float): Pair<Float, Float> {
     val layout = text(node, maxWidth, maxHeight)
@@ -34,8 +38,8 @@ internal class SlotPainter(private val context: Context, private val values: Slo
     return minOf((ceil(width) + 1) / scale, maxWidth) to layout.height / scale
   }
 
-  /** The size a countdown's text has in its place, in the design's units */
-  fun countdownSize(frame: SlotFrame) =
+  /** The size a countdown's or clock's text has in its place, in the design's units */
+  fun liveSize(frame: SlotFrame) =
     text(frame.node, frame.width - frame.node.pad.x, frame.height - frame.node.pad.y).paint.textSize / scale
 
   fun draw(frames: List<SlotFrame>, width: Int, height: Int, dark: Boolean): Bitmap {
@@ -66,7 +70,7 @@ internal class SlotPainter(private val context: Context, private val values: Slo
         NodeType.PROGRESS -> drawProgress(canvas, node, inner, paint, dark)
         NodeType.RING -> drawRing(canvas, node, inner, paint, dark)
         NodeType.ICON -> drawIcon(canvas, node, inner, paint)
-        NodeType.BOX, NodeType.ROW, NodeType.COLUMN, NodeType.COUNTDOWN -> Unit
+        NodeType.BOX, NodeType.ROW, NodeType.COLUMN, NodeType.COUNTDOWN, NodeType.COUNTUP, NodeType.CLOCK -> Unit
       }
     }
     if (node.stroke != null && node.strokeWidth > 0f) {
@@ -100,21 +104,35 @@ internal class SlotPainter(private val context: Context, private val values: Slo
 
   /** The text in the largest size that fits; cut short when even the smallest doesn't */
   private fun text(node: SlotNode, maxWidth: Float, maxHeight: Float): StaticLayout {
-    val countdown = node.type == NodeType.COUNTDOWN
-    val text = if (countdown) COUNTDOWN_SAMPLE else values.text(node.text).take(MAX_TEXT)
+    val live = node.type in LIVE_TYPES
+    val text = when (node.type) {
+      NodeType.TEXT -> values.text(node.text).take(MAX_TEXT)
+      NodeType.CLOCK -> clockSample(node)
+      else -> values.runningSample(node, now).orEmpty()
+    }
     val width = (maxWidth * scale).roundToInt().coerceAtLeast(1)
     val height = maxHeight * scale + 1
-    val font = font(if (countdown) COUNTDOWN_FONT else node.font)
-    var size = node.size
+    val font = font(if (live) LIVE_FONT else node.font)
+    // Text more than twice as high as its room never fits, so it isn't tried
+    val most = (2 * maxHeight).coerceAtLeast(1f)
+    val smallest = minOf(node.minSize, most)
+    var size = minOf(node.size, most)
     while (true) {
       val layout = layout(node, text, font, size, width, Int.MAX_VALUE)
       if (layout.lineCount <= node.maxLines && layout.height <= height && wholeWords(layout, text)) return layout
-      if (size <= node.minSize) {
+      if (size <= smallest) {
         val lines = (0 until layout.lineCount).count { layout.getLineBottom(it) <= height }.coerceIn(1, node.maxLines)
         return layout(node, text, font, size, width, lines)
       }
-      size = maxOf(size * 0.94f, node.minSize)
+      size = maxOf(size * 0.94f, smallest)
     }
+  }
+
+  /** The longest a clock's text gets in the coming week */
+  private fun clockSample(node: SlotNode): String {
+    val format = node.formats?.let { if (DateFormat.is24HourFormat(context)) it.second else it.first }
+      ?: (DateFormat.getTimeFormat(context) as? SimpleDateFormat)?.toPattern() ?: "HH:mm"
+    return (0..13).map { DateFormat.format(format, now + it * HALF_DAY_MS).toString() }.maxBy { it.length }
   }
 
   private fun wholeWords(layout: StaticLayout, text: String) =
@@ -124,7 +142,7 @@ internal class SlotPainter(private val context: Context, private val values: Slo
     val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
       typeface = font
       textSize = size * scale
-      if (node.type == NodeType.COUNTDOWN) fontFeatureSettings = "tnum"
+      if (node.type in LIVE_TYPES) fontFeatureSettings = "tnum"
     }
     return StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
       // Arabic starts on the right
@@ -144,18 +162,21 @@ internal class SlotPainter(private val context: Context, private val values: Slo
   }
 
   /** A font of the app by name, or a file the app has saved */
-  private fun font(name: String): Typeface? = fonts.getOrPut(name) {
+  private fun font(name: String): Typeface {
+    val file = if ('/' in name) file(name) else null
+    return fonts.getOrPut(if (file == null) name else "$name ${file.lastModified()}") { load(name, file) ?: Typeface.DEFAULT }
+  }
+
+  private fun load(name: String, file: File?): Typeface? =
     when (name) {
-      "" -> Typeface.DEFAULT
       "bold" -> Typeface.DEFAULT_BOLD
       "medium" -> Typeface.create("sans-serif-medium", Typeface.NORMAL)
       "arabic" -> PrayerWidgets.font(context, R.font.widget_arabic)
       "meal" -> PrayerWidgets.font(context, R.font.widget_meal)
       "classic" -> PrayerWidgets.font(context, R.font.leaf_classic)
       "gilded" -> PrayerWidgets.font(context, R.font.leaf_gilded)
-      else -> file(name)?.let { runCatching { Typeface.createFromFile(it) }.getOrNull() } ?: Typeface.DEFAULT
+      else -> file?.let { runCatching { Typeface.createFromFile(it) }.getOrNull() }
     }
-  }
 
   private fun file(path: String) = File(path.removePrefix("file://")).takeIf { it.isAbsolute && it.isFile }
 

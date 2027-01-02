@@ -1,5 +1,6 @@
 package expo.modules.prayernotification
 
+import kotlin.math.sqrt
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -14,10 +15,18 @@ internal const val SLOT_ENGINE = 1
 
 private const val MAX_NODES = 300
 private const val MAX_DEPTH = 16
+private const val MAX_TEXT_SIZE = 400f
+/** An alarm wakes the phone, so the designs don't get one sooner than this */
+internal const val MIN_REFRESH_MS = 60_000L
+/** The pictures of a widget may take 1.5 screens in all; some is left for rounding and the launcher's own count */
+private const val PICTURE_SCREENS = 1.2f
 private val NAME = Regex("[A-Za-z0-9_]+")
+private val OPERATORS = setOf("=", "!=", "<", "<=", ">", ">=")
+/** Letters of android.text.format.DateFormat; quotes are left out, as the launcher would have to read unclosed ones */
+private val CLOCK_FORMAT = Regex("[hHkKmsaEdMLyz :.,/-]+")
 private val BINDING = Regex("\\{([A-Za-z0-9_]+)\\}")
-/** A page of the app */
-internal val APP_PATH = Regex("[0-9a-zA-Z/_?=&.-]*")
+/** A page of the app; other characters percent-encoded. It always goes after "kuran360://", to the app's own activity. */
+internal val APP_PATH = Regex("(?:[0-9a-zA-Z/_?=&.-]|%[0-9A-Fa-f]{2})*")
 
 internal enum class Slot(val code: String) {
   SMALL("small"), WIDE("wide"), TALL("tall"), LARGE("large");
@@ -27,7 +36,10 @@ internal enum class Slot(val code: String) {
   }
 }
 
-internal enum class NodeType { BOX, ROW, COLUMN, TEXT, IMAGE, LINE, PROGRESS, RING, ICON, COUNTDOWN }
+internal enum class NodeType { BOX, ROW, COLUMN, TEXT, IMAGE, LINE, PROGRESS, RING, ICON, COUNTDOWN, COUNTUP, CLOCK }
+
+/** Kept running by the launcher, as views over the picture */
+internal val LIVE_TYPES = setOf(NodeType.COUNTDOWN, NodeType.COUNTUP, NodeType.CLOCK)
 
 internal enum class SlotAlign { START, CENTER, END, BETWEEN }
 
@@ -45,6 +57,9 @@ internal sealed class SlotTap {
   class Add(val variable: String, val by: Long, val modulo: Long) : SlotTap()
   class Reset(val variable: String) : SlotTap()
 }
+
+/** `left` and `right` are compared once their values are filled in: as numbers when both are, else as text */
+internal class SlotCondition(val left: String, val operator: String, val right: String)
 
 /** A step of an icon's outline: M (2 numbers), L (2), C (6) or Z (none), always absolute */
 internal class PathStep(val command: Char, val at: FloatArray)
@@ -66,9 +81,9 @@ internal class SlotNode(
   val stroke: SlotColor?,
   val strokeWidth: Float,
   val radius: Float,
-  /** Shown only while these two are equal (or, with `unless`, different) once their values are filled in */
-  val onlyWhen: Pair<String, String>?,
-  val unless: Pair<String, String>?,
+  /** Shown only while all of these hold, and not while all of `unless` do */
+  val onlyWhen: List<SlotCondition>,
+  val unless: List<SlotCondition>,
   val taps: List<SlotTap>,
   /** What a tap area says to a screen reader */
   val description: String,
@@ -86,23 +101,40 @@ internal class SlotNode(
   val src: Pair<String, String>,
   val cover: Boolean,
   val value: String,
+  val min: String,
   val max: String,
   val thickness: Float,
   val vertical: Boolean,
   val path: List<PathStep>,
   val viewBox: Float,
-  /** Epoch millis the countdown runs to */
-  val to: String,
+  /** Epoch millis a countdown runs to or a count-up from */
+  val moment: String,
+  /** A clock's time zone ("Asia/Riyadh"); the phone's without one */
+  val zone: String,
+  /** A clock's patterns for 12 and 24 hours; the phone's own without them */
+  val formats: Pair<String, String>?,
 )
 
 /** `base`: the size the design is made for; the whole design is scaled from it to the widget's size */
-internal class SlotView(val base: Pair<Float, Float>?, val root: SlotNode)
+internal class SlotLook(val base: Pair<Float, Float>?, val root: SlotNode)
+
+/** A look for the widgets whose size in dp is in these ranges */
+internal class SlotBreakpoint(private val widths: ClosedFloatingPointRange<Float>, private val heights: ClosedFloatingPointRange<Float>, val look: SlotLook) {
+  fun fits(width: Float, height: Float) = width in widths && height in heights
+}
+
+internal class SlotView(private val look: SlotLook, private val breakpoints: List<SlotBreakpoint>) {
+  /** The first breakpoint that fits, or the view's own look */
+  fun at(width: Float, height: Float) = breakpoints.find { it.fits(width, height) }?.look ?: look
+}
 
 internal class SlotDesign(
   val id: String,
   val views: Map<Slot, SlotView>,
   /** With their first values; every widget has its own */
   val variables: Map<String, Long>,
+  /** The variables that start over at midnight */
+  val daily: Set<String>,
   /** What the widget says to a screen reader */
   val description: String,
   /** The page a tap outside the design's own tap areas opens */
@@ -121,17 +153,31 @@ internal object SlotParser {
     val id = o.getString("id").also { require(it.matches(NAME)) { "Bad id" } }
     val colors = o.optJSONObject("colors")?.let { c -> c.keys().asSequence().associateWith { color(c.get(it), emptyMap()) } }.orEmpty()
     val views = o.getJSONObject("views")
+    val variables = o.optJSONObject("variables")?.let { v -> v.keys().asSequence().associateWith { v.get(it) } }.orEmpty()
     return SlotDesign(
       id,
       views.keys().asSequence().associate { code ->
-        val view = views.getJSONObject(code)
-        val base = view.optJSONArray("base")?.let { positive(it, 0) to positive(it, 1) }
-        requireNotNull(Slot.of(code)) { "Unknown size $code" } to SlotView(base, Reader(colors).node(view.getJSONObject("root"), 0))
+        requireNotNull(Slot.of(code)) { "Unknown size $code" } to view(views.getJSONObject(code), colors)
       }.also { require(it.isNotEmpty()) { "No view" } },
-      o.optJSONObject("variables")?.let { v -> v.keys().asSequence().associateWith { v.getLong(it) } }.orEmpty(),
+      variables.mapValues { (_, value) -> if (value is JSONObject) value.getLong("first") else (value as Number).toLong() },
+      variables.filterValues { it is JSONObject && it.optBoolean("daily") }.keys,
       o.optString("description"),
       o.optString("path"),
     )
+  }
+
+  private fun view(o: JSONObject, colors: Map<String, SlotColor>): SlotView {
+    fun look(o: JSONObject) = SlotLook(
+      o.optJSONArray("base")?.let { positive(it, 0) to positive(it, 1) },
+      Reader(colors).node(o.getJSONObject("root"), 0),
+    )
+    fun range(o: JSONObject, side: String) =
+      o.optDouble("min$side", 0.0).toFloat()..o.optDouble("max$side", Double.MAX_VALUE).toFloat()
+    val sizes = o.optJSONArray("sizes")
+    return SlotView(look(o), List(sizes?.length() ?: 0) { i ->
+      val size = sizes!!.getJSONObject(i)
+      SlotBreakpoint(range(size, "Width"), range(size, "Height"), look(size))
+    })
   }
 
   private fun positive(a: JSONArray, i: Int) = a.getDouble(i).toFloat().also { require(it > 0f && it.isFinite()) { "Bad size" } }
@@ -159,7 +205,7 @@ internal object SlotParser {
       require(++count <= MAX_NODES && depth <= MAX_DEPTH) { "Design too large" }
       val type = NodeType.entries.find { it.name.equals(o.getString("type"), true) } ?: throw IllegalArgumentException("Unknown node")
       val children = o.optJSONArray("children")
-      val size = number(o, "size", 14f)
+      val size = number(o, "size", 14f).coerceAtMost(MAX_TEXT_SIZE)
       val textAlign = align(o, "align", SlotAlign.START)
       return SlotNode(
         type = type,
@@ -170,14 +216,14 @@ internal object SlotParser {
         pad = edges(o.opt("pad")),
         gap = number(o, "gap", 0f),
         // A text's `align` places its lines; for the others alignX and alignY place what is inside
-        alignX = if (type == NodeType.TEXT || type == NodeType.COUNTDOWN) textAlign else align(o, "alignX", SlotAlign.START),
+        alignX = if (type == NodeType.TEXT || type in LIVE_TYPES) textAlign else align(o, "alignX", SlotAlign.START),
         alignY = align(o, "alignY", SlotAlign.START),
         fill = colorOf(o, "fill"),
         stroke = colorOf(o, "stroke"),
         strokeWidth = number(o, "strokeWidth", if (type == NodeType.ICON) 0f else 1f),
         radius = number(o, "radius", 0f),
-        onlyWhen = pair(o, "when"),
-        unless = pair(o, "unless"),
+        onlyWhen = conditions(o.optJSONArray("when")),
+        unless = conditions(o.optJSONArray("unless")),
         taps = taps(o.opt("tap")),
         description = o.optString("description"),
         text = o.optString("text"),
@@ -195,12 +241,19 @@ internal object SlotParser {
         },
         cover = o.optString("fit") == "cover",
         value = o.optString("value", "0"),
+        min = o.optString("min", "0"),
         max = o.optString("max", "100"),
         thickness = number(o, "thickness", if (type == NodeType.LINE) 1f else 6f),
         vertical = o.optBoolean("vertical"),
         path = if (type == NodeType.ICON) SvgPath(o.getString("path")).steps() else emptyList(),
         viewBox = number(o, "viewBox", 24f).also { require(it > 0f) { "Bad viewBox" } },
-        to = o.optString("to", "{nextAt}"),
+        moment = if (type == NodeType.COUNTUP) o.optString("from", "{currentAt}") else o.optString("to", "{nextAt}"),
+        zone = o.optString("zone"),
+        formats = when (val format = o.opt("format")) {
+          null -> null
+          is JSONArray -> clockFormat(format.getString(0)) to clockFormat(format.getString(1))
+          else -> clockFormat(format.toString()).let { it to it }
+        },
       )
     }
 
@@ -236,14 +289,22 @@ internal object SlotParser {
 
     private fun colorOf(o: JSONObject, key: String) = if (o.has(key)) color(o.get(key), colors) else null
 
-    private fun pair(o: JSONObject, key: String) = o.optJSONArray(key)?.let { it.get(0).toString() to it.get(1).toString() }
+    private fun clockFormat(pattern: String) = pattern.also { require(it.matches(CLOCK_FORMAT)) { "Bad clock format" } }
+
+    /** [a, b] when equal, [a, "<", b], or a list of those */
+    private fun conditions(a: JSONArray?): List<SlotCondition> {
+      if (a == null) return emptyList()
+      if (a.opt(0) is JSONArray) return List(a.length()) { conditions(a.getJSONArray(it)).single() }
+      val operator = if (a.length() == 2) "=" else a.getString(1).also { require(a.length() == 3 && it in OPERATORS) { "Bad condition" } }
+      return listOf(SlotCondition(a.get(0).toString(), operator, a.get(a.length() - 1).toString()))
+    }
 
     private fun taps(value: Any?): List<SlotTap> = when (value) {
       null -> emptyList()
       is JSONObject -> listOf(tap(value))
       is JSONArray -> List(value.length()) { tap(value.getJSONObject(it)) }
       else -> throw IllegalArgumentException("Bad tap")
-    }.also { taps -> require(taps.size <= 1 || taps.none { it is SlotTap.Open }) { "A tap opens a page or changes variables" } }
+    }.also { taps -> require(taps.count { it is SlotTap.Open } <= 1) { "A tap opens one page" } }
   }
 
   fun tap(o: JSONObject): SlotTap = when {
@@ -292,21 +353,94 @@ internal class SlotData(private val constants: Map<String, String>, private val 
 
 /** Fills in `{name}`; a name nobody knows is left empty */
 internal class SlotValues(private val values: Map<String, String>) {
-  fun text(template: String) = if ('{' in template) BINDING.replace(template) { values[it.groupValues[1]].orEmpty() } else template
+  /** Whether `{now}` was asked for: the widget is then drawn again every now and then */
+  var readNow = false
+    private set
 
-  fun number(template: String): Float = text(template).trim().toFloatOrNull()?.takeIf { it.isFinite() } ?: 0f
+  fun text(template: String): String {
+    if ('{' !in template) return template
+    return BINDING.replace(template) {
+      val name = it.groupValues[1]
+      if (name == "now") readNow = true
+      values[name].orEmpty()
+    }
+  }
 
-  fun shows(node: SlotNode) =
-    (node.onlyWhen == null || text(node.onlyWhen.first) == text(node.onlyWhen.second)) &&
-      (node.unless == null || text(node.unless.first) != text(node.unless.second))
+  private fun number(template: String): Double? = text(template).trim().toDoubleOrNull()?.takeIf { it.isFinite() }
+
+  fun shows(node: SlotNode) = node.onlyWhen.all(::holds) && (node.unless.isEmpty() || !node.unless.all(::holds))
+
+  private fun holds(condition: SlotCondition): Boolean {
+    val (left, right) = text(condition.left) to text(condition.right)
+    if (condition.operator == "=") return left == right
+    if (condition.operator == "!=") return left != right
+    // Nothing is before or after a value that isn't there
+    if (left.isBlank() || right.isBlank()) return false
+    val (a, b) = number(left) to number(right)
+    val order = if (a != null && b != null) a.compareTo(b) else left.compareTo(right)
+    return when (condition.operator) {
+      "<" -> order < 0
+      "<=" -> order <= 0
+      ">" -> order > 0
+      else -> order >= 0
+    }
+  }
 
   /** A page of the app; "" (the home page) for anything that doesn't look like one */
   fun path(template: String) = text(template).takeIf { it.matches(APP_PATH) }.orEmpty()
 
   /** How full a bar or ring is, 0 to 1 */
   fun share(node: SlotNode): Float {
-    val max = number(node.max)
-    return if (max > 0f) (number(node.value) / max).coerceIn(0f, 1f) else 0f
+    val (min, max) = (number(node.min) ?: 0.0) to (number(node.max) ?: 0.0)
+    val value = number(node.value) ?: return 0f
+    return if (max > min) ((value - min) / (max - min)).coerceIn(0.0, 1.0).toFloat() else 0f
+  }
+
+  /** When a countdown ends or a count-up began */
+  fun moment(node: SlotNode): Long? = text(node.moment).trim().toLongOrNull()
+
+  /**
+   * Text as wide as a countdown or count-up gets before the widget is drawn again (at midnight at the latest); null
+   * while it doesn't run, as the launcher would go on past zero.
+   */
+  fun runningSample(node: SlotNode, now: Long): String? {
+    val moment = moment(node) ?: return null
+    val up = node.type == NodeType.COUNTUP
+    val length = if (up) now - moment else moment - now
+    if (length < 0 || (!up && length == 0L)) return null
+    val hours = length / 3_600_000 + if (up) 24 else 0
+    return if (hours == 0L) "00:00" else "0".repeat(hours.toString().length) + ":00:00"
+  }
+
+  /** When a countdown in this look ends or a count-up starts */
+  fun nextMoment(node: SlotNode, now: Long): Long? {
+    if (!shows(node)) return null
+    val own = if (node.type == NodeType.COUNTDOWN || node.type == NodeType.COUNTUP) moment(node)?.takeIf { it > now } else null
+    return (node.children.mapNotNull { nextMoment(it, now) } + listOfNotNull(own)).minOrNull()
+  }
+}
+
+/** When the designs need an alarm, from the moments something in them changes */
+internal fun slotRefreshAt(now: Long, changes: List<Long>): Long? = changes.filter { it > now }.minOrNull()?.coerceAtLeast(now + MIN_REFRESH_MS)
+
+/** Pixels per dp of the pictures, a light and a dark one for each size the launcher asked for, within the widget's budget */
+internal fun pictureScale(sizes: List<Pair<Float, Float>>, screenPixels: Float, density: Float): Float {
+  val area = 2 * sizes.sumOf { (width, height) -> (width * height).toDouble() }
+  return minOf(density, sqrt(PICTURE_SCREENS * screenPixels / area).toFloat())
+}
+
+/** What is left of the stored variables today: those that start over at midnight are gone when they are from an earlier day */
+internal fun variablesOn(today: String, stored: Map<String, Long>, storedOn: String?, daily: Set<String>) =
+  if (storedOn != null && storedOn < today) stored - daily else stored
+
+/**
+ * The stored entries to write (null to remove) when a restored home screen gives widgets new ids. An id can be one
+ * widget's old and another's new one, so everything is read from `stored` and nothing from what was moved.
+ */
+internal fun movedState(stored: Map<String, *>, prefixes: List<String>, oldIds: IntArray, newIds: IntArray): Map<String, String?> = buildMap {
+  for (prefix in prefixes) {
+    for (id in oldIds) put(prefix + id, null)
+    for ((old, new) in oldIds.zip(newIds)) put(prefix + new, stored[prefix + old] as? String)
   }
 }
 
@@ -326,7 +460,7 @@ internal fun changedVariables(variables: Map<String, Long>, first: Map<String, L
 /** A node in its place, in the design's units */
 internal class SlotFrame(val node: SlotNode, val x: Float, val y: Float, val width: Float, val height: Float)
 
-/** Measures a text or countdown that may take up at most this much room */
+/** Measures a text, countdown or clock that may take up at most this much room */
 internal fun interface SlotMeasurer {
   fun measure(node: SlotNode, maxWidth: Float, maxHeight: Float): Pair<Float, Float>
 }
@@ -415,7 +549,7 @@ internal class SlotLayout(private val values: SlotValues, private val measurer: 
   private fun content(node: SlotNode, roomX: Float, roomY: Float): Pair<Float, Float> {
     val children = node.children.filter(values::shows)
     return when (node.type) {
-      NodeType.TEXT, NodeType.COUNTDOWN -> measurer.measure(node, roomX, roomY)
+      NodeType.TEXT, NodeType.COUNTDOWN, NodeType.COUNTUP, NodeType.CLOCK -> measurer.measure(node, roomX, roomY)
       NodeType.IMAGE -> roomX to roomY
       NodeType.LINE -> if (node.vertical) node.thickness to roomY else roomX to node.thickness
       NodeType.PROGRESS -> roomX to node.thickness
