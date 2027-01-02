@@ -50,6 +50,7 @@ local.properties
 #
 node_modules/
 npm-debug.log
+firestore-debug.log
 yarn-error.log
 
 # fastlane

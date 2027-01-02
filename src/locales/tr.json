@@ -4712,6 +4712,10 @@
         "title": "Madde Ekleme",
         "text": "Her satıra bir madde yazıp listeye ekleyin."
       },
+      "testing-mcp": {
+        "title": "Yapay Zekâ Bağlantısı",
+        "text": "Kuran360'ı Claude ya da ChatGPT gibi uygulamalara bu bağlantıyla ekleyin."
+      },
       "testing-pages": {
         "title": "Test Sayfaları",
         "text": "Testteki sayfaları buradan açın."
@@ -5308,6 +5312,19 @@
     },
     "works_one": "{{count}} kişide çalışıyor",
     "works_other": "{{count}} kişide çalışıyor",
-    "problems": "Sorun yaşayan: {{names}}"
+    "problems": "Sorun yaşayan: {{names}}",
+    "mcp": {
+      "title": "Yapay Zekâ Bağlantısı",
+      "create": "Bağlantı Oluştur",
+      "elsewhere": "Bağlantın başka bir cihazda",
+      "personal": "Sana özel, paylaşma",
+      "renew": "Yenile",
+      "renewTitle": "Bağlantıyı Yenile",
+      "renewConfirm": "Eski bağlantı çalışmayacak; kullandığın uygulamalara yenisini eklemen gerekir.",
+      "deleteTitle": "Bağlantıyı Sil",
+      "deleteConfirm": "Bu bağlantıyı kullanan uygulamalar Kuran360'a ulaşamayacak.",
+      "loadError": "Bağlantı yüklenemedi.",
+      "saveError": "Olmadı, tekrar dene."
+    }
   }
 }

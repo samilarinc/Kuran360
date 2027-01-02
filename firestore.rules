@@ -188,6 +188,26 @@ service cloud.firestore {
       allow delete: if isSignedIn() && request.auth.uid == uid;
     }
 
+    // Links testers make for AI apps, by the SHA-256 of their secret. The MCP server (server/mcp) asks for one without
+    // signing in and gets it only while its holder is a tester, so taking the role away closes the link. Fields match
+    // src/services/mcpLink.ts
+    match /mcpLinks/{hash} {
+      // Like isTester, for somebody who is not the one asking
+      function isTesterUid(uid) {
+        let given = get(/databases/$(database)/documents/roles/$(uid));
+        return uid == 'gxQzSuAVefQzDlIGMiKUKiSa6Xk1' || (given != null && given.data.role in ['admin', 'tester']);
+      }
+
+      // "rules" is no link and never exists: the server asks for it to see that these rules are deployed
+      allow get: if hash == 'rules' || (resource != null && isTesterUid(resource.data.uid));
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isTester() && hash.matches('^[0-9a-f]{64}$')
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isSignedIn() && (resource.data.uid == request.auth.uid || isOwner());
+    }
+
     // Bug reports: anyone (even signed out) may send one; senders see their own, the admin sees and manages all.
     // Limits match src/services/bugReport.ts
     match /bugReports/{reportId} {

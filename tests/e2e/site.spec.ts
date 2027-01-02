@@ -83,7 +83,7 @@ test('the daily Seerah card can be hidden and brought back', async ({ page }, te
         await page.getByText('Ana Menü', { exact: true }).click();
     };
     await page.goto('/');
-    await page.getByLabel('Ana Menüden Gizle').click();
+    await page.getByRole('button', { name: /^Siyerden Bir Kesit/ }).getByLabel('Ana Menüden Gizle').click();
     await expect(page).toHaveURL(/\/$/);
     await page.getByText('Gizle', { exact: true }).click();
     await expect(card).toHaveCount(0);

@@ -7,6 +7,7 @@ import { AppButton } from '@/components/AppButton';
 import { AppHeader } from '@/components/AppHeader';
 import { guideTarget } from '@/services/guide';
 import { LoadingView } from '@/components/LoadingView';
+import { McpLinkCard } from '@/components/McpLinkCard';
 import { RuledChoice } from '@/components/RuledChoice';
 import { ScrollView } from '@/components/Scrollable';
 import { ToolAccessList } from '@/components/ToolAccessList';
@@ -29,7 +30,7 @@ export const TestingScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     const { t } = useTranslation();
     const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
-    const { user, userProfile, loading: authLoading } = useAuth();
+    const { user, viewAs, userProfile, loading: authLoading } = useAuth();
     const { openBugReport } = useBugReport();
     const { isOwner, isAdmin, isTester } = useRole();
     const { testing } = useTestingTools();
@@ -42,6 +43,7 @@ export const TestingScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     const [error, setError] = useState('');
     const [draft, setDraft] = useState('');
     const [adding, setAdding] = useState(false);
+    const [refreshes, setRefreshes] = useState(0);
 
     const load = useCallback(async () => {
         if (!uid || !isTester) return;
@@ -60,6 +62,11 @@ export const TestingScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
     }, [uid, isTester, isAdmin, t]);
 
     useEffect(() => { void load(); }, [load]);
+
+    const refresh = () => {
+        setRefreshes(count => count + 1);
+        void load();
+    };
 
     const answer = async (id: string, value: TestAnswer) => {
         if (!uid) return;
@@ -158,7 +165,7 @@ export const TestingScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                     style={common.flex1}
                     contentContainerStyle={common.listContent}
                     keyboardShouldPersistTaps="handled"
-                    refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor={theme.primary} />}
+                    refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={theme.primary} />}
                 >
                     {!!error && <Text style={styles.error}>{error}</Text>}
                     {items.length > 0
@@ -178,6 +185,9 @@ export const TestingScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                             <AppButton title={t('testing.add')} onPress={add} loading={adding} disabled={adding || !splitTestItems(draft).length} size="small" />
                         </View>
                     )}
+
+                    {/* Viewing as someone else writes nothing, so a link made there would not exist */}
+                    {uid && !viewAs && <McpLinkCard uid={uid} refresh={refreshes} />}
 
                     {links.length > 0 && <Text style={common.groupLabel}>{t('testing.pages')}</Text>}
                     <View

@@ -174,6 +174,8 @@ export const getDocs = async (source: { path: string; constraints?: Constraint[]
     return { docs: found };
 };
 
+export const getDocsFromServer = getDocs;
+
 const writeQueue = () => {
     const queue: [op: 'set' | 'update' | 'delete', path: string, data?: Data][] = [];
     const writer = {

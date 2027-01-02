@@ -39,7 +39,7 @@ function tabularJd2h(jd: number): [number, number] {
  * on the American mainland). The rule gives all 38 months of the tables. Compare the calculated ones with each new
  * yearly table. The months after the last one are only estimated.
  */
-const MONTH_STARTS = [
+export const MONTH_STARTS = [
     // 1446, from Recep on
     '2025-01-01', '2025-01-31', '2025-03-01', '2025-03-30', '2025-04-29', '2025-05-28',
     // 1447
