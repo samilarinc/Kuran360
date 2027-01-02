@@ -4572,6 +4572,10 @@
         "title": "Add Items",
         "text": "Write one item per line and add them to the list."
       },
+      "testing-mcp": {
+        "title": "AI Link",
+        "text": "Add Kuran360 to apps such as Claude or ChatGPT with this link."
+      },
       "testing-pages": {
         "title": "Test Pages",
         "text": "Open the pages being tested from here."
@@ -5174,6 +5178,19 @@
     },
     "works_one": "Works for {{count}} person",
     "works_other": "Works for {{count}} people",
-    "problems": "Has a problem: {{names}}"
+    "problems": "Has a problem: {{names}}",
+    "mcp": {
+      "title": "AI Link",
+      "create": "Create a Link",
+      "elsewhere": "Your link is on another device",
+      "personal": "Private, don't share it",
+      "renew": "Renew",
+      "renewTitle": "Renew the Link",
+      "renewConfirm": "The old link will stop working; you need to add the new one to the apps you use.",
+      "deleteTitle": "Delete the Link",
+      "deleteConfirm": "Apps that use this link will no longer reach Kuran360.",
+      "loadError": "Couldn't load the link.",
+      "saveError": "That didn't work, try again."
+    }
   }
 }

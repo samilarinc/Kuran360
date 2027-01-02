@@ -1,7 +1,8 @@
 export { };
 
 let mockOS = 'web';
-jest.mock('react-native', () => ({ Platform: { get OS() { return mockOS; } } }));
+const mockSetString = jest.fn();
+jest.mock('react-native', () => ({ Platform: { get OS() { return mockOS; } }, Clipboard: { setString: mockSetString } }));
 
 const g = globalThis as any;
 const load = () => require('@/navigation/webLinks') as typeof import('@/navigation/webLinks');
@@ -314,5 +315,12 @@ describe('on the phone', () => {
         expect(links.externalLinkProps('https://other.test/')).toEqual({});
         links.listenForWebLinkClicks()();
         expect(listeners).toEqual({});
+    });
+
+    it('copies with the phone\'s clipboard', () => {
+        mockOS = 'android';
+        load().copyToClipboard('https://example.test/about');
+        expect(mockSetString).toHaveBeenCalledWith('https://example.test/about');
+        expect(win.navigator.clipboard.writeText).not.toHaveBeenCalled();
     });
 });

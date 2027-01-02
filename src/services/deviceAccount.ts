@@ -33,6 +33,7 @@ const PRIVATE_KEYS = [
     'talks.v1',
     'userData.copy.v1',
     'userData.pending.v1',
+    'mcpLink.v1',
 ];
 const SETTINGS_KEYS = ['quran_app_settings', 'quran_app_prayer_location', 'quran_app_settings_pending'];
 

@@ -71,7 +71,7 @@ export const GUIDES = {
     ForumThread: ['forum-thread-reply'],
     BugReports: ['bug-reports-tabs', 'bug-reports-new', 'bug-reports-filters', 'bug-reports-report'],
     Users: ['users-search', 'users-requests', 'users-user'],
-    Testing: ['testing-list', 'testing-add', 'testing-pages', 'testing-tools'],
+    Testing: ['testing-list', 'testing-add', 'testing-mcp', 'testing-pages', 'testing-tools'],
     ToolMenu: [],
 } as const;
 

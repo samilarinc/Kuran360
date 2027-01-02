@@ -2,6 +2,7 @@ import { collection, deleteDoc, doc, getDocs, query, where } from '@/services/fi
 import { db } from '@/services/firebase';
 import { deleteAuthorKeys } from '@/services/authorKeys';
 import { deleteMyMosqueReviews } from '@/services/mosqueReviews';
+import { deleteMcpLinkWithAccount } from '@/services/mcpLink';
 import { leaveSadirvans } from '@/services/sadirvan';
 
 const HATIMS_COLLECTION = 'hatims';
@@ -9,7 +10,8 @@ const HATIMS_COLLECTION = 'hatims';
 /**
  * Deletes everything stored for a user before their auth account is removed (App Store guideline 5.1.1(v)):
  * profile, synced data and settings, activity log, received dua requests, the hatims they created, their mosque
- * comments and all their ratings, their role and what they answered as a tester. Şadırvans they added stay, without their id.
+ * comments and all their ratings, their role, what they answered as a tester and their link for AI apps. Şadırvans they
+ * added stay, without their id.
  * Bug reports stay (only the admin may delete them) and parts claimed in others' hatims keep the name shown there.
  * Call setDeletingAccount(true) first, or the running syncs send the data back.
  */
@@ -17,7 +19,7 @@ export const deleteUserData = async (uid: string): Promise<void> => {
     const requests = await getDocs(collection(db, 'users', uid, 'duaRequests'));
     const activity = await getDocs(collection(db, 'users', uid, 'activity'));
     const hatims = await getDocs(query(collection(db, HATIMS_COLLECTION), where('creatorId', '==', uid)));
-    await Promise.all([leaveSadirvans(uid), deleteMyMosqueReviews(uid)]);
+    await Promise.all([leaveSadirvans(uid), deleteMyMosqueReviews(uid), deleteMcpLinkWithAccount(uid)]);
     await deleteAuthorKeys(uid);
     await Promise.all([
         ...requests.docs.map(d => deleteDoc(d.ref)),
