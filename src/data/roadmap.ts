@@ -1,7 +1,7 @@
 /**
  * The app's road so far and what comes next, shown on the Roadmap screen (opened from About). Only the big steps:
- * every milestone has the date and commit it landed in (github.com/samilarinc/Kuran360). docs/roadmap.html is the
- * developer's version of the same page; add a milestone or flip a plan in both.
+ * every milestone has the date and commit it landed in (github.com/samilarinc/Kuran360). New work is written among the
+ * plans first and built from there; once it ships, the plan becomes a milestone.
  */
 import MILESTONE_DATA from './roadmap.json';
 
@@ -29,7 +29,7 @@ export interface RoadmapPhase {
     to: string;
 }
 
-export type PlanStatus = 'testing' | 'soon' | 'designing' | 'permission' | 'source';
+export type PlanStatus = 'testing' | 'soon' | 'designing' | 'planned' | 'permission' | 'source';
 
 export interface RoadmapPlan {
     status: PlanStatus;
@@ -98,11 +98,110 @@ export const PHASES: RoadmapPhase[] = [
 export const PLANS: RoadmapPlan[] = [
     {
         status: 'testing',
+        area: 'prayer',
+        title: { tr: 'Dünyanın Her Yerinde Namaz Vakti', en: 'Prayer Times Anywhere in the World' },
+        detail: {
+            tr: 'Vakitler telefonda hesaplanacak, internetsiz de hazır olacak. 63 bin şehir, 12 hesaplama yöntemi, yöntemlerin karşılaştırması ve ayrı bir ikindi ayarı.',
+            en: 'Times will be calculated on the phone and ready without internet. 63,000 cities, 12 calculation methods, a comparison of them and a separate asr setting.',
+        },
+    },
+    {
+        status: 'testing',
         area: 'listening',
         title: { tr: 'Kontrol Panelinde Ayet Shazam', en: 'Verse Shazam in Quick Settings' },
         detail: {
             tr: "Android'de kontrol panelindeki tuşa dokununca, uygulamayı açmadan okunan ayet bulunacak. Yeni Android sürümüyle denenecek.",
             en: 'On Android, a Quick Settings tile will find the verse being recited without opening the app. To be tested with the next Android version.',
+        },
+    },
+    {
+        status: 'designing',
+        area: 'prayer',
+        title: { tr: 'Güneş ve Ezan', en: 'The Sun and the Adhan' },
+        detail: {
+            tr: 'Güneşi parmağınızla kaydırıp her vaktin neden o saatte girdiğini gökyüzünde ve gölgede göreceksiniz.',
+            en: 'Drag the sun and see in the sky and the shadow why each prayer begins when it does.',
+        },
+    },
+    {
+        status: 'designing',
+        area: 'dua',
+        title: { tr: 'Çevrimdışı Mekke ve Medine Haritası', en: 'Offline Map of Mecca and Medina' },
+        detail: {
+            tr: 'Oteller, mescit kapıları ve tuvaletler internetsiz aranacak. Yürüyerek ve arabayla yol tarifi, tek dokunuşla otele dönüş.',
+            en: 'Search hotels, mosque gates and toilets without internet. Directions on foot and by car, and the way back to your hotel in one tap.',
+        },
+    },
+    {
+        status: 'planned',
+        area: 'prayer',
+        title: { tr: 'Daha Çok Hesaplama Yöntemi', en: 'More Calculation Methods' },
+        detail: {
+            tr: 'Necef ve Tahran seçilebilecek. Körfez ülkeleri, Balkanlar, Orta Asya, Güneydoğu Asya ve Afrika takvimleri sırayla eklenecek.',
+            en: 'Najaf and Tehran will be selectable. The timetables of the Gulf, the Balkans, Central Asia, Southeast Asia and Africa will follow.',
+        },
+    },
+    {
+        status: 'planned',
+        area: 'dua',
+        title: { tr: 'Umrede Yardım', en: 'Help During Umrah' },
+        detail: {
+            tr: 'Kaybolanlar için Arapça otel kartı, acil numaralar, ziyaret yerleri ve Mekke otobüsleri.',
+            en: 'An Arabic hotel card for anyone lost, emergency numbers, places to visit and the buses of Mecca.',
+        },
+    },
+    {
+        status: 'planned',
+        area: 'prayer',
+        title: { tr: 'Namaz Takibi', en: 'Prayer Log' },
+        detail: {
+            tr: 'Kıldığınız namazları işaretleyip geçmişinizi göreceksiniz. Kadınlar için özel gün modu, kaza borcu için bitiş tarihi.',
+            en: 'Mark the prayers you have prayed and look back on them. A mode for women\'s special days, and an end date for make-up prayers.',
+        },
+    },
+    {
+        status: 'planned',
+        area: 'prayer',
+        title: { tr: 'Her Vakitte Sessiz Telefon', en: 'Silent Phone at Every Prayer' },
+        detail: {
+            tr: 'Bugün yalnız cumada olan sessize alma beş vakte gelecek. Ezan bildirimini engelleyen ayarları bulan bir kontrol de eklenecek.',
+            en: 'Silencing, now only for Friday prayer, will cover all five prayers. A check will find the settings that block prayer alerts.',
+        },
+    },
+    {
+        status: 'planned',
+        area: 'prayer',
+        title: { tr: 'Kuşluk ve İşrak Vakitleri', en: 'Duha and Ishraq Times' },
+        detail: {
+            tr: 'İki vakit de Ezan Vakitleri\'nde görünecek, isteyene hatırlatılacak.',
+            en: 'Both will show among the prayer times, with a reminder if you want one.',
+        },
+    },
+    {
+        status: 'planned',
+        area: 'quran',
+        title: { tr: 'Hatimde Günlük Hedef', en: 'A Daily Goal for Your Khatm' },
+        detail: {
+            tr: 'Üç aylardaki hatim planı yılın her günü açık olacak: bitiş tarihini seçersiniz, günlük sayfanızı söyler.',
+            en: 'The khatm plan of the three holy months will work all year: choose the day to finish and it tells you your pages for the day.',
+        },
+    },
+    {
+        status: 'planned',
+        area: 'dua',
+        title: { tr: 'Sabah ve Akşam Duaları', en: 'Morning and Evening Duas' },
+        detail: {
+            tr: 'Arapçası, meali, kaynağı ve sayacıyla.',
+            en: 'With the Arabic, the translation, the source and a counter.',
+        },
+    },
+    {
+        status: 'planned',
+        area: 'dua',
+        title: { tr: 'Hac Rehberi ve Sesli Dualar', en: 'Hajj Guide and Spoken Duas' },
+        detail: {
+            tr: 'Umre rehberi gibi adım adım hac. Umre duaları da dinlenerek tekrar edilebilecek.',
+            en: 'Hajj step by step, like the umrah guide. The umrah duas can also be heard and repeated.',
         },
     },
     {
@@ -117,7 +216,7 @@ export const PLANS: RoadmapPlan[] = [
     {
         status: 'permission',
         area: 'tafsir',
-        title: { tr: 'Klasik tefsirler', en: 'The classical tafsirs' },
+        title: { tr: 'Klasik Tefsirler', en: 'The Classical Tafsirs' },
         detail: {
             tr: "Sa'dî, Celâleyn, İbn Kesîr, Taberî ve Kurtubî tefsirleri hazır; yayın izinleri bekleniyor.",
             en: "The tafsirs of Sa'di, Jalalayn, Ibn Kathir, Tabari and Qurtubi are ready, waiting for permission to publish.",
