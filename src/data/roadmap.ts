@@ -172,15 +172,6 @@ export const PLANS: RoadmapPlan[] = [
     {
         status: 'planned',
         area: 'prayer',
-        title: { tr: 'Her Vakitte Sessiz Telefon', en: 'Silent Phone at Every Prayer' },
-        detail: {
-            tr: 'Bugün yalnız cumada olan sessize alma beş vakte gelecek. Ezan bildirimini engelleyen ayarları bulan bir kontrol de eklenecek.',
-            en: 'Silencing, now only for Friday prayer, will cover all five prayers. A check will find the settings that block prayer alerts.',
-        },
-    },
-    {
-        status: 'planned',
-        area: 'prayer',
         title: { tr: 'Kuşluk ve İşrak Vakitleri', en: 'Duha and Ishraq Times' },
         detail: {
             tr: 'İki vakit de Ezan Vakitleri\'nde görünecek, isteyene hatırlatılacak.',
