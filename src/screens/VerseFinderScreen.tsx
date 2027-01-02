@@ -13,6 +13,7 @@ import { VerseModelManager } from '@/components/VerseModelManager';
 import { VoiceBars } from '@/components/VoiceBars';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
+import { useRole } from '@/hooks/useRole';
 import { useSpeechModel } from '@/hooks/useSpeechModel';
 import { useDownloadData } from '@/hooks/useDownloadData';
 import { loadSurah } from '@/data/quranData';
@@ -31,7 +32,7 @@ import {
     speechModel,
     startRecording,
 } from '@/services/verseFinder';
-import { DEFAULT_MODEL_ID, getVerseModel, VERSE_MODELS } from '@/services/verseModels';
+import { DEFAULT_MODEL_ID, getVerseModel, offeredModels } from '@/services/verseModels';
 import { screenLinkProps } from '@/navigation/webLinks';
 import { SPACING } from '@/theme';
 import { createStyles, FILE_BUTTON_HEIGHT } from './VerseFinderScreen.styles';
@@ -67,6 +68,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
         support, activeModel, modelState, modelProgress, modelDownloadError, downloadDefaultModel, loadModel,
         selectedId, downloaded, selectModel, refreshDownloaded,
     } = useSpeechModel();
+    const { isTester } = useRole();
     const [phase, setPhase] = useScreenState<Phase>('phase', 'idle');
     const [modelsVisible, setModelsVisible] = useState(false);
     const [elapsed, setElapsed] = useState(0);
@@ -316,7 +318,7 @@ export const VerseFinderScreen: React.FC<VerseFinderScreenProps> = ({ navigation
                             <Text style={styles.fileButtonText}>{t('verseFinder.pickFile')}</Text>
                         </TouchableOpacity>
                     )}
-                    {VERSE_MODELS.length > 1 && (
+                    {offeredModels(isTester, downloaded).length > 1 && (
                         <TouchableOpacity
                             style={[styles.fileButton, busy && common.disabled]}
                             onPress={() => setModelsVisible(true)}

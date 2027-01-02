@@ -8,7 +8,8 @@ import { AppButton } from '@/components/AppButton';
 import { ProgressBar } from '@/components/ProgressBar';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { SPACING, Theme } from '@/theme';
-import { deleteModel, downloadModel, VERSE_MODELS, VerseModel, VerseModelId } from '@/services/verseModels';
+import { deleteModel, downloadModel, offeredModels, VerseModel, VerseModelId } from '@/services/verseModels';
+import { useRole } from '@/hooks/useRole';
 import { speechModel } from '@/services/verseFinder';
 import { DOWNLOAD_KEYS, useDownloadFinished, useDownloads } from '@/services/downloads';
 import { SlidingModal } from '@/components/SlidingModal';
@@ -38,6 +39,7 @@ export const VerseModelManager: React.FC<VerseModelManagerProps> = ({
     const { theme, common } = useTheme();
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
+    const { isTester } = useRole();
     const downloads = useDownloads();
     // A download (here or on another screen) ended: the caller re-checks what's downloaded
     useDownloadFinished(onChanged);
@@ -69,7 +71,7 @@ export const VerseModelManager: React.FC<VerseModelManagerProps> = ({
                     </View>
 
                     <ScrollView style={common.pickerList} showsVerticalScrollIndicator={false}>
-                        {VERSE_MODELS.filter(model => !(textOnly && model.hearsSounds)).map(model => {
+                        {offeredModels(isTester, downloaded).filter(model => !(textOnly && model.hearsSounds)).map(model => {
                             const isDownloaded = downloaded.has(model.id);
                             const isSelected = model.id === selectedId && isDownloaded;
                             const key = DOWNLOAD_KEYS.model(model.id);

@@ -136,6 +136,15 @@ describe('files on the phone', () => {
         expect(await readSounds(VERSE_SOUNDS_PATH)).toEqual(['file:///my%20docs/speech-models/kuran360.com/phonemes/verses.json']);
     });
 
+    it('keeps the small model for testers, and for who still has it on the device', async () => {
+        mockSpeech = { loadSoundModel: () => { } };
+        const { offeredModels } = load();
+        const ids = (...args: Parameters<typeof offeredModels>) => offeredModels(...args).map(({ id }) => id);
+        expect(ids(false, new Set())).toEqual(['fastconformer']);
+        expect(ids(true, new Set())).toEqual(['fastconformer', 'quranlab']);
+        expect(ids(false, new Set(['quranlab']))).toEqual(['fastconformer', 'quranlab']);
+    });
+
     it('are removed with the model', async () => {
         const { VERSE_MODELS, deleteModel, downloadModel, getDownloadedModels } = load();
         await downloadModel(VERSE_MODELS[0], () => { });
@@ -150,8 +159,8 @@ describe('files in the browser', () => {
     beforeEach(() => { mockOS = 'web'; });
 
     it('offers the small model, and reads how the verses sound from the site', async () => {
-        const { readSounds, VERSE_MODELS } = load();
-        expect(VERSE_MODELS[1].files).toHaveLength(2);
+        const { offeredModels, readSounds } = load();
+        expect(offeredModels(false, new Set())[1].files).toHaveLength(2);
         fetchMock.mockResolvedValueOnce(new Response('[1]'));
         expect(await readSounds('/phonemes/93.json')).toEqual([1]);
         expect(fetchMock).toHaveBeenCalledWith('/phonemes/93.json');

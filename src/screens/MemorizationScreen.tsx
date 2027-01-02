@@ -19,6 +19,7 @@ import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useDownloadData } from '@/hooks/useDownloadData';
 import { useLiveRecitation } from '@/hooks/useLiveRecitation';
+import { useRole } from '@/hooks/useRole';
 import { useSpeechRecognizer } from '@/hooks/useSpeechRecognizer';
 import { getSurahsList, loadSurah } from '@/data/quranData';
 import { getSurahName } from '@/utils/surahName';
@@ -27,7 +28,7 @@ import { checkRecitation, isFlawless, WordResult, WordStatus } from '@/utils/rec
 import { toSkeleton } from '@/utils/verseMatcher';
 import { isLiveRecitationSupported, LIVE_MODEL_MB, loadSurahSounds } from '@/services/liveRecitationEngine';
 import { MAX_RECORDING_SECONDS, Transcript } from '@/services/verseFinder';
-import { DEFAULT_MODEL_ID, VERSE_MODELS } from '@/services/verseModels';
+import { DEFAULT_MODEL_ID, offeredModels } from '@/services/verseModels';
 import { checkSounds, LiveRecitation } from '@/utils/liveRecitation';
 import { loadMemorizationSession, saveMemorizationSession } from '@/services/memorizationSession';
 import { createStyles } from './MemorizationScreen.styles';
@@ -116,6 +117,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
     }, []);
 
     const recognizer = useSpeechRecognizer(handleTranscript);
+    const { isTester } = useRole();
     const { support, activeModel, modelState, phase, elapsed, error, lastAudio, playing, canRecord, busy, modelProgress, modelDownloadError } = recognizer;
     const soundModel = activeModel?.hearsSounds ? activeModel : null;
     const liveSupported = isLiveRecitationSupported(soundModel);
@@ -420,7 +422,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                             <ModernSwitch value={liveMode} onValueChange={toggleLiveMode} theme={theme} accessibilityLabel={t('memorization.liveSwitch')} />
                         </View>
                     )}
-                    {VERSE_MODELS.length > 1 && (
+                    {offeredModels(isTester, recognizer.downloaded).length > 1 && (
                         <TouchableOpacity
                             style={[styles.autoRow, screenBusy && common.disabled]}
                             onPress={() => setModelsVisible(true)}

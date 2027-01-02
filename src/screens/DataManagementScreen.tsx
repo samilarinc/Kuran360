@@ -5,6 +5,7 @@ import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
+import { useRole } from '@/hooks/useRole';
 import { guideTarget } from '@/services/guide';
 import { SettingItem } from '@/components/SettingItem';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -21,7 +22,7 @@ import {
     VERSES_URL,
 } from '@/data/quranData';
 import { deleteEdition, downloadEdition, getEdition, isEditionDownloaded, TAFSIR_SOURCES } from '@/services/tafsir';
-import { deleteModel, downloadModel, getDownloadedModels, VERSE_MODELS, VerseModelId } from '@/services/verseModels';
+import { deleteModel, downloadModel, getDownloadedModels, offeredModels, VERSE_MODELS, VerseModelId } from '@/services/verseModels';
 import { speechModel } from '@/services/verseFinder';
 import { deleteTopicModel, downloadTopicModel, isTopicModelDownloaded, TOPIC_MODEL_SIZE_MB } from '@/services/topicSearch';
 import { SPACING, Theme } from '@/theme';
@@ -64,6 +65,8 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
     const [tafsirs, setTafsirs] = useState<Set<string>>(new Set());
     const [models, setModels] = useState<Set<VerseModelId>>(new Set());
     const [topicModel, setTopicModel] = useState(false);
+    const { isTester } = useRole();
+    const speechModels = offeredModels(isTester, models);
     const downloads = useDownloads();
     const { goToOfflineAudio } = useNavigationHelpers();
     const { settings, updateSettings } = useSettings();
@@ -286,7 +289,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                 <View ref={guideTarget('data-management-speech')} collapsable={false}>
                     <Text style={common.groupLabel}>{t('dataManagement.sections.speech')}</Text>
                     <View style={common.groupCard}>
-                        {VERSE_MODELS.map((model, index) => {
+                        {speechModels.map((model, index) => {
                             const key = modelKey(model.id);
                             const name = t(`verseFinder.models.${model.id}.name`);
                             return (
@@ -306,7 +309,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                                             await deleteModel(model);
                                         })
                                     }
-                                    isLast={index === VERSE_MODELS.length - 1}
+                                    isLast={index === speechModels.length - 1}
                                 />
                             );
                         })}

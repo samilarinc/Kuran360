@@ -18,6 +18,8 @@ export interface VerseModel {
     sizeMb: number;
     /** It writes down sounds instead of Arabic text (src/utils/phonemeAligner.ts); its worker also follows live. */
     hearsSounds?: boolean;
+    /** Offered to testers only, see offeredModels; take this off to open the model to everyone. */
+    inTesting?: boolean;
 }
 
 const CACHE_NAME = 'transformers-cache';
@@ -33,7 +35,7 @@ export const VERSE_SOUNDS_PATH = '/phonemes/verses.json';
 export const SURAH_SOUNDS_PATH = '/phonemes/surahs.json';
 export const SITE = 'https://kuran360.com';
 
-/** The models offered: FastConformer runs everywhere, the small one in browsers and in the Android builds that have it */
+/** The models that can run here: FastConformer everywhere, the small one in browsers and in the Android builds that have it */
 export const VERSE_MODELS: VerseModel[] = [
     {
         id: 'fastconformer',
@@ -49,8 +51,13 @@ export const VERSE_MODELS: VerseModel[] = [
         ],
         sizeMb: isWeb ? 73 : 78,
         hearsSounds: true,
+        inTesting: !isWeb,
     }] : []),
 ];
+
+/** The models a user may pick. One already on the device stays listed, so it can be changed or deleted after the role is gone. */
+export const offeredModels = (isTester: boolean, downloaded: ReadonlySet<VerseModelId>): VerseModel[] =>
+    VERSE_MODELS.filter(model => !model.inTesting || isTester || downloaded.has(model.id));
 
 /** The model used unless another one is picked in the verse finder */
 export const DEFAULT_MODEL_ID: VerseModelId = 'fastconformer';
