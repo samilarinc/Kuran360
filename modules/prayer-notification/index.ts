@@ -156,13 +156,17 @@ export type SlotSize = 'small' | 'wide' | 'tall' | 'large';
 /** "#RRGGBB", "#AARRGGBB" or a name from the design's `colors`; a pair is for light and dark */
 export type SlotColor = string | [light: string, dark: string];
 
-/** Opens a page of the app, or changes the widget's own variables */
-export type SlotVariableTap = { add: string; by?: number; modulo?: number } | { reset: string };
-export type SlotTap = { open: string } | SlotVariableTap | SlotVariableTap[];
+/** Opens a page of the app (`open`, percent-encoded) or changes the widget's own variables; a list does all of it, with one `open` at most */
+export type SlotAction = { open: string } | { add: string; by?: number; modulo?: number } | { reset: string };
+export type SlotTap = SlotAction | SlotAction[];
 
 type SlotAlign = 'start' | 'center' | 'end';
 /** Needed for a value with `{name}` in it */
 type SlotNumber = number | string;
+
+type SlotComparison = [SlotNumber, SlotNumber] | [SlotNumber, '=' | '!=' | '<' | '<=' | '>' | '>=', SlotNumber];
+/** Two of them are equal, or compared: as numbers when both are, else as text. In a list all must hold. */
+export type SlotCondition = SlotComparison | SlotComparison[];
 
 interface SlotNodeBase {
     /** In the design's units; as large as its content without one */
@@ -176,9 +180,9 @@ interface SlotNodeBase {
     stroke?: SlotColor;
     strokeWidth?: number;
     radius?: number;
-    /** Shown only while the two are equal, e.g. ['{next}', 'Akşam']; with `unless`, while they differ */
-    when?: [SlotNumber, SlotNumber];
-    unless?: [SlotNumber, SlotNumber];
+    /** Shown only while it holds, e.g. ['{next}', 'Akşam'] or ['{count}', '>=', 33]; with `unless`, while it doesn't */
+    when?: SlotCondition;
+    unless?: SlotCondition;
     tap?: SlotTap;
     /** What a tap area says to a screen reader */
     description?: string;
@@ -204,16 +208,35 @@ export type SlotNode = SlotNodeBase & (
     | ({ type: 'row' | 'column'; gap?: number } & SlotParent)
     /** `font`: 'bold', 'medium', 'arabic', 'meal', 'classic', 'gilded' or a font file's path */
     | ({ type: 'text'; text: string; font?: string; maxLines?: number; lineSpacing?: number } & SlotTextLook)
-    /** Ticks down to `to` (epoch millis), the next prayer without one; always in the system's font */
-    | ({ type: 'countdown'; to?: string } & SlotTextLook)
+    /** These three run by themselves, in the system's font. Down to `to` (epoch millis), the next prayer without one */
+    | ({ type: 'countdown'; to?: SlotNumber } & SlotTextLook)
+    /** Up from `from` (epoch millis), the start of the current prayer's time without one */
+    | ({ type: 'countup'; from?: SlotNumber } & SlotTextLook)
+    /** The phone's time and 12 or 24 hours, or `zone`'s ("Asia/Riyadh"); `format`: DateFormat letters, a pair is for 12 and 24 hours */
+    | ({ type: 'clock'; zone?: string; format?: string | [h12: string, h24: string] } & SlotTextLook)
     /** Files on the device; a pair is for light and dark */
     | { type: 'image'; src: string | [light: string, dark: string]; fit?: 'contain' | 'cover' }
     | { type: 'line'; color?: SlotColor; thickness?: number; vertical?: boolean }
-    | { type: 'progress'; value: SlotNumber; max?: SlotNumber; color?: SlotColor; track?: SlotColor; thickness?: number; vertical?: boolean }
-    | ({ type: 'ring'; value: SlotNumber; max?: SlotNumber; color?: SlotColor; track?: SlotColor; thickness?: number } & SlotParent)
+    /** Filled from `min` (0) to `max` (100). With `{now}` in it, it is drawn again about every 15 minutes, or later */
+    | { type: 'progress'; value: SlotNumber; min?: SlotNumber; max?: SlotNumber; color?: SlotColor; track?: SlotColor; thickness?: number; vertical?: boolean }
+    | ({ type: 'ring'; value: SlotNumber; min?: SlotNumber; max?: SlotNumber; color?: SlotColor; track?: SlotColor; thickness?: number } & SlotParent)
     /** An SVG path in a square of `viewBox` units (24); outlined with a `strokeWidth` */
     | { type: 'icon'; path: string; viewBox?: number; color?: SlotColor }
 );
+
+/** `base`: the size in dp the design is made for; it grows and shrinks with the widget from there */
+export interface SlotLook {
+    base?: [width: number, height: number];
+    root: SlotNode;
+}
+
+/** In place of the view's own look while the widget's size in dp is in these limits; the first that fits */
+export interface SlotBreakpoint extends SlotLook {
+    minWidth?: number;
+    maxWidth?: number;
+    minHeight?: number;
+    maxHeight?: number;
+}
 
 /**
  * A look for the widget slots, drawn by SlotPainter.kt. Texts and values may hold `{name}`: a variable, a value from
@@ -224,14 +247,13 @@ export interface SlotDesign {
     /** The SLOT_ENGINE it needs, when it uses something newer than the first */
     engine?: number;
     colors?: Record<string, SlotColor>;
-    /** Whole numbers each widget keeps for itself, with their first values */
-    variables?: Record<string, number>;
+    /** Whole numbers each widget keeps for itself, with their first values; `daily`: starts over at midnight */
+    variables?: Record<string, number | { first: number; daily: true }>;
     /** What the widget says to a screen reader */
     description?: string;
     /** The app page a tap outside the design's own tap areas opens */
     path?: string;
-    /** `base`: the size in dp the design is made for; it grows and shrinks with the widget from there */
-    views: Partial<Record<SlotSize, { base?: [number, number]; root: SlotNode }>>;
+    views: Partial<Record<SlotSize, SlotLook & { sizes?: SlotBreakpoint[] }>>;
 }
 
 /** Values for every design: fixed ones, and ones that replace them from a time on (`at`, epoch millis) */

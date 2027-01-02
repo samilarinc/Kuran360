@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Alert, AppState } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { IS_DEV_APP } from '@/constants/appVariant';
+import { HAS_SLOTS_NATIVE } from '@/constants/nativeFeatures';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useRole } from '@/hooks/useRole';
 import {
@@ -16,6 +18,7 @@ import {
 import { syncLeafWidget } from '@/services/widgetCatalog';
 import { syncVerseWidget } from '@/services/widgets';
 import { syncWidgetSlots } from '@/services/widgetSlots';
+import { followSlotTestLinks } from '@/services/widgetSlotShowcase';
 
 /**
  * Background upkeep for prayer times while the app is open, wherever the user is:
@@ -109,7 +112,8 @@ export const PrayerTimesSync: React.FC = () => {
 
     const { isTester } = useRole();
     useEffect(() => {
-        syncWidgetSlots(isTester, t).catch(error => console.warn('Widget slots refresh failed:', error));
+        const synced = syncWidgetSlots(isTester, t).catch(error => console.warn('Widget slots refresh failed:', error));
+        return IS_DEV_APP && HAS_SLOTS_NATIVE ? followSlotTestLinks(synced, t) : undefined;
     }, [isTester, t, i18n.language]);
 
     return null;

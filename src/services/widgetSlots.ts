@@ -3,6 +3,7 @@ import { IS_DEV_APP } from '@/constants/appVariant';
 import { HAS_SLOTS_NATIVE } from '@/constants/nativeFeatures';
 import { DARK_COLORS, LIGHT_COLORS } from '@/theme';
 import { isViewAsActive } from '@/services/viewAsMode';
+import { loadSlotShowcase } from '@/services/widgetSlotShowcase';
 import { PrayerNotification, SlotData, SlotDesign, SlotNode, SlotTap } from '../../modules/prayer-notification';
 
 /**
@@ -12,10 +13,13 @@ import { PrayerNotification, SlotData, SlotDesign, SlotNode, SlotTap } from '../
 
 const NAME = /^[A-Za-z0-9_]+$/;
 const BINDING = /\{([A-Za-z0-9_]+)\}/g;
-/** What slotValues in PrayerWidgets.kt fills in */
+/** APP_PATH in SlotDesign.kt; anything else opens the home page */
+const PATH = /^(?:[0-9a-zA-Z/_?=&.-]|%[0-9A-Fa-f]{2})*$/;
+/** What slotValues in PrayerWidgets.kt and the widget's size fill in */
 const BUILT_IN = new Set([
-    'date', 'day', 'month', 'year', 'weekday', 'location', 'hijri', 'next', 'nextIndex', 'nextAt', 'until', 'current', 'currentIndex', 'kerahat',
-    ...Array.from({ length: 6 }, (_, i) => [`label${i}`, `time${i}`]).flat(),
+    'now', 'dayStart', 'dayEnd', 'width', 'height', 'widget',
+    'date', 'day', 'month', 'year', 'weekday', 'location', 'hijri', 'next', 'nextIndex', 'nextAt', 'until', 'current', 'currentIndex', 'currentAt', 'kerahat',
+    ...Array.from({ length: 6 }, (_, i) => [`label${i}`, `time${i}`, `at${i}`]).flat(),
     'verseArabic', 'verseMeal', 'verseRef', 'versePath',
 ]);
 
@@ -32,11 +36,16 @@ export const findDesignMistakes = (design: SlotDesign, data: SlotData): string[]
             if (!variables.has(name) && !values.has(name) && !BUILT_IN.has(name)) mistakes.push(`Unknown value ${name}`);
         }
     };
+    const checkPath = (path = '') => {
+        checkText(path);
+        if (!PATH.test(path.replace(BINDING, ''))) mistakes.push(`Bad path ${path}`);
+    };
     const check = (node: SlotNode) => {
-        Object.entries(node).filter(([key]) => key !== 'children' && key !== 'tap').forEach(([, value]) => [value].flat().forEach(checkText));
+        Object.entries(node).filter(([key]) => key !== 'children' && key !== 'tap').forEach(([, value]) => [value].flat(2).forEach(checkText));
+        if (tapsOf(node.tap).filter(action => 'open' in action).length > 1) mistakes.push('Two pages in one tap');
         for (const action of tapsOf(node.tap)) {
             if ('open' in action) {
-                checkText(action.open);
+                checkPath(action.open);
                 continue;
             }
             const name = 'add' in action ? action.add : action.reset;
@@ -46,10 +55,12 @@ export const findDesignMistakes = (design: SlotDesign, data: SlotData): string[]
     };
     if (!NAME.test(design.id)) mistakes.push('Bad id');
     if (Object.keys(design.views).length === 0) mistakes.push('No view');
-    for (const name of variables) if (!NAME.test(name) || !Number.isInteger(design.variables?.[name])) mistakes.push(`Bad variable ${name}`);
+    for (const [name, value] of Object.entries(design.variables ?? {})) {
+        if (!NAME.test(name) || !Number.isInteger(typeof value === 'number' ? value : value.first)) mistakes.push(`Bad variable ${name}`);
+    }
     checkText(design.description);
-    checkText(design.path);
-    Object.values(design.views).forEach(view => check(view.root));
+    checkPath(design.path);
+    Object.values(design.views).forEach(view => [view, ...(view.sizes ?? [])].forEach(look => check(look.root)));
     return mistakes;
 };
 
@@ -99,9 +110,11 @@ export const dhikrCounterDesign = (t: TFunction): SlotDesign => ({
 /** Sends the designs to the widgets, which also puts the blank widgets in the launcher's list the first time. */
 export const syncWidgetSlots = async (isTester: boolean, t: TFunction): Promise<void> => {
     if (!HAS_SLOTS_NATIVE || isViewAsActive() || !(IS_DEV_APP || isTester)) return;
-    const data: SlotData = {};
+    const showcase = IS_DEV_APP ? await loadSlotShowcase(t) : null;
+    const data: SlotData = showcase?.data ?? {};
     const engine = PrayerNotification?.getSlotEngine?.() ?? 1;
-    const designs = [dhikrCounterDesign(t)].filter(design => {
+    // New widgets take the first design for their size
+    const designs = [...(showcase ? [showcase.design] : []), dhikrCounterDesign(t)].filter(design => {
         if ((design.engine ?? 1) > engine) return false;
         const mistakes = findDesignMistakes(design, data);
         if (mistakes.length > 0) console.warn(`Widget design ${design.id} left out:`, mistakes.join(', '));
