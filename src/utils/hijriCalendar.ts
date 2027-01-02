@@ -44,7 +44,7 @@ const monthStarts: Record<string, number> = {};
 let version = 0;
 export const monthStartsVersion = () => version;
 
-const BUNDLED_MONTH_STARTS: Record<string, string> = {
+export const BUNDLED_MONTH_STARTS: Record<string, string> = {
     '1447-8': '2026-01-20', '1447-9': '2026-02-19', '1447-10': '2026-03-20', '1447-11': '2026-04-18',
     '1447-12': '2026-05-18', '1448-1': '2026-06-16', '1448-2': '2026-07-15', '1448-3': '2026-08-14',
     '1448-4': '2026-09-12', '1448-5': '2026-10-12', '1448-6': '2026-11-10', '1448-7': '2026-12-10',

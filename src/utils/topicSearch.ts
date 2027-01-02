@@ -3,7 +3,9 @@
  * many translations and stored as int8) combined with a keyword score and with each verse's topic tags
  * (data/topicTags.json), so both "sabır" and a topic described in other words find their verses. Pure
  * functions; the model and data live in services/topicSearch.ts.
+ * server/mcp/topics.go is this ranking without the embeddings. Change both: tests/unit/topicSearchGolden.test.ts says how.
  */
+import searchWords from '@/data/topicSearchWords.json';
 
 /** Translations the keyword index is built from (the embeddings average many more). */
 export const KEYWORD_MEALS = [
@@ -124,9 +126,7 @@ export interface TagIndex {
 }
 
 /** Words that turn any topic into an action or a question ("dedikodu yapmak", "abdest nasıl alınır"). */
-const FILLER_WORDS = new Set([
-    'yapmak', 'yapma', 'etmek', 'etme', 'olmak', 'olma', 'nasıl', 'nedir', 'neler', 'neden', 'niçin', 'hangi', 'hakkında', 'ilgili',
-]);
+const FILLER_WORDS = new Set(searchWords.fillers);
 
 /** The query without filler words, unless it has nothing else. */
 const topicOf = (query: string): string => {
@@ -135,7 +135,7 @@ const topicOf = (query: string): string => {
 };
 
 /** Everyday words and the ones the translations use for the same thing. */
-const SYNONYMS = [['dedikodu', 'gıybet'], ['alkol', 'içki'], ['tefecilik', 'faiz'], ['tesettür', 'örtünmek']];
+const SYNONYMS: string[][] = searchWords.synonyms;
 
 /** The query with its words replaced by their synonyms; null when none has any. */
 const inOtherWords = (query: string): string | null => {
