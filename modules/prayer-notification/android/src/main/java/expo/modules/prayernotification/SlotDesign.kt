@@ -113,7 +113,9 @@ internal class SlotNode(
   val zone: String,
   /** A clock's patterns for 12 and 24 hours; the phone's own without them */
   val formats: Pair<String, String>?,
-)
+) {
+  fun withChildren(): List<SlotNode> = listOf(this) + children.flatMap { it.withChildren() }
+}
 
 /** `base`: the size the design is made for; the whole design is scaled from it to the widget's size */
 internal class SlotLook(val base: Pair<Float, Float>?, val root: SlotNode)

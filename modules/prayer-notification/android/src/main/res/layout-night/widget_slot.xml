@@ -28,4 +28,166 @@
       android:id="@+id/slot_live"
       android:layout_width="match_parent"
       android:layout_height="match_parent" />
+
+  <!-- The tap areas, placed by padding. They stay in the widget when it is drawn again, or a tap at that moment would be lost. -->
+  <FrameLayout
+      android:id="@+id/slot_tap_0"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone">
+    <FrameLayout
+        android:id="@+id/slot_tap_area_0"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+  </FrameLayout>
+  <FrameLayout
+      android:id="@+id/slot_tap_1"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone">
+    <FrameLayout
+        android:id="@+id/slot_tap_area_1"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+  </FrameLayout>
+  <FrameLayout
+      android:id="@+id/slot_tap_2"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone">
+    <FrameLayout
+        android:id="@+id/slot_tap_area_2"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+  </FrameLayout>
+  <FrameLayout
+      android:id="@+id/slot_tap_3"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone">
+    <FrameLayout
+        android:id="@+id/slot_tap_area_3"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+  </FrameLayout>
+  <FrameLayout
+      android:id="@+id/slot_tap_4"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone">
+    <FrameLayout
+        android:id="@+id/slot_tap_area_4"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+  </FrameLayout>
+  <FrameLayout
+      android:id="@+id/slot_tap_5"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone">
+    <FrameLayout
+        android:id="@+id/slot_tap_area_5"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+  </FrameLayout>
+  <FrameLayout
+      android:id="@+id/slot_tap_6"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone">
+    <FrameLayout
+        android:id="@+id/slot_tap_area_6"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+  </FrameLayout>
+  <FrameLayout
+      android:id="@+id/slot_tap_7"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone">
+    <FrameLayout
+        android:id="@+id/slot_tap_area_7"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+  </FrameLayout>
+  <FrameLayout
+      android:id="@+id/slot_tap_8"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone">
+    <FrameLayout
+        android:id="@+id/slot_tap_area_8"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+  </FrameLayout>
+  <FrameLayout
+      android:id="@+id/slot_tap_9"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone">
+    <FrameLayout
+        android:id="@+id/slot_tap_area_9"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+  </FrameLayout>
+  <FrameLayout
+      android:id="@+id/slot_tap_10"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone">
+    <FrameLayout
+        android:id="@+id/slot_tap_area_10"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+  </FrameLayout>
+  <FrameLayout
+      android:id="@+id/slot_tap_11"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone">
+    <FrameLayout
+        android:id="@+id/slot_tap_area_11"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+  </FrameLayout>
+  <FrameLayout
+      android:id="@+id/slot_tap_12"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone">
+    <FrameLayout
+        android:id="@+id/slot_tap_area_12"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+  </FrameLayout>
+  <FrameLayout
+      android:id="@+id/slot_tap_13"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone">
+    <FrameLayout
+        android:id="@+id/slot_tap_area_13"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+  </FrameLayout>
+  <FrameLayout
+      android:id="@+id/slot_tap_14"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone">
+    <FrameLayout
+        android:id="@+id/slot_tap_area_14"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+  </FrameLayout>
+  <FrameLayout
+      android:id="@+id/slot_tap_15"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:visibility="gone">
+    <FrameLayout
+        android:id="@+id/slot_tap_area_15"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+  </FrameLayout>
 </FrameLayout>

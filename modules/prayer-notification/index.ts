@@ -183,6 +183,7 @@ interface SlotNodeBase {
     /** Shown only while it holds, e.g. ['{next}', 'Akşam'] or ['{count}', '>=', 33]; with `unless`, while it doesn't */
     when?: SlotCondition;
     unless?: SlotCondition;
+    /** In the first 16 nodes that have one, hidden ones included */
     tap?: SlotTap;
     /** What a tap area says to a screen reader */
     description?: string;

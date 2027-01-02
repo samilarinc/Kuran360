@@ -18,6 +18,7 @@ import android.util.Log
 import android.util.SizeF
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.widget.RemoteViews
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -49,8 +50,27 @@ private const val EXTRA_DESIGN = "design"
 private const val EXTRA_TAPS = "taps"
 internal const val EXTRA_PATH = "path"
 
-/** Countdowns, clocks and tap areas a widget may hold */
+/** Countdowns and clocks a widget may hold */
 private const val MAX_LIVE = 30
+/** The tap areas of widget_slot.xml: the view that places one and the one that is tapped */
+private val TAP_IDS = listOf(
+  R.id.slot_tap_0 to R.id.slot_tap_area_0,
+  R.id.slot_tap_1 to R.id.slot_tap_area_1,
+  R.id.slot_tap_2 to R.id.slot_tap_area_2,
+  R.id.slot_tap_3 to R.id.slot_tap_area_3,
+  R.id.slot_tap_4 to R.id.slot_tap_area_4,
+  R.id.slot_tap_5 to R.id.slot_tap_area_5,
+  R.id.slot_tap_6 to R.id.slot_tap_area_6,
+  R.id.slot_tap_7 to R.id.slot_tap_area_7,
+  R.id.slot_tap_8 to R.id.slot_tap_area_8,
+  R.id.slot_tap_9 to R.id.slot_tap_area_9,
+  R.id.slot_tap_10 to R.id.slot_tap_area_10,
+  R.id.slot_tap_11 to R.id.slot_tap_area_11,
+  R.id.slot_tap_12 to R.id.slot_tap_area_12,
+  R.id.slot_tap_13 to R.id.slot_tap_area_13,
+  R.id.slot_tap_14 to R.id.slot_tap_area_14,
+  R.id.slot_tap_15 to R.id.slot_tap_area_15,
+)
 /** Sizes a widget is drawn in: a foldable asks for both ways up on both screens */
 private const val MAX_SIZES = 6
 /** How often a design that shows the time passing (`{now}`) is drawn again; the alarm is inexact and doesn't wake the phone */
@@ -406,9 +426,17 @@ internal object WidgetSlots {
       removeAllViews(R.id.slot_live)
       // Screen pixels per unit: the views over the picture aren't held to its budget
       val unit = zoom * context.resources.displayMetrics.density
-      for (frame in frames.filter { it.node.type in LIVE_TYPES || it.node.taps.isNotEmpty() }.take(MAX_LIVE)) {
-        if (frame.node.type in LIVE_TYPES) live(context, painter, frame, size, unit, values, now)?.let { addView(R.id.slot_live, it) }
-        if (frame.node.taps.isNotEmpty()) addView(R.id.slot_live, tapArea(context, slot, id, design, frame, size, unit, values))
+      for (frame in frames.filter { it.node.type in LIVE_TYPES }.take(MAX_LIVE)) {
+        live(context, painter, frame, size, unit, values, now)?.let { addView(R.id.slot_live, it) }
+      }
+      val shown = frames.associateBy { it.node }
+      // Each node keeps its own area, also while it is hidden: a finger already down must not end up on another action
+      val tapped = look.root.withChildren().filter { it.taps.isNotEmpty() }
+      if (tapped.size > TAP_IDS.size) Log.w(TAG, "${design.id} has more than ${TAP_IDS.size} tap areas")
+      for ((i, ids) in TAP_IDS.withIndex()) {
+        val frame = tapped.getOrNull(i)?.let { shown[it] }
+        setViewVisibility(ids.first, if (frame == null) View.GONE else View.VISIBLE)
+        if (frame != null) tapArea(ids, context, slot, id, design, frame, size, unit, values)
       }
     }
   }
@@ -466,15 +494,16 @@ internal object WidgetSlots {
     }
   }
 
-  private fun tapArea(
-    context: Context, slot: Slot, id: Int, design: SlotDesign, frame: SlotFrame, size: Pair<Float, Float>, unit: Float, values: SlotValues,
-  ) = RemoteViews(context.packageName, R.layout.widget_slot_tap).apply {
-    place(R.id.slot_tap, context, size, unit, frame.x, frame.y, frame.x + frame.width, frame.y + frame.height)
+  private fun RemoteViews.tapArea(
+    ids: Pair<Int, Int>, context: Context, slot: Slot, id: Int, design: SlotDesign, frame: SlotFrame, size: Pair<Float, Float>, unit: Float, values: SlotValues,
+  ) {
+    val (place, area) = ids
+    place(place, context, size, unit, frame.x, frame.y, frame.x + frame.width, frame.y + frame.height)
     val taps = frame.node.taps
     val path = taps.firstNotNullOfOrNull { it as? SlotTap.Open }?.let { values.path(it.path) }
     val changes = taps.any { it !is SlotTap.Open }
-    setOnClickPendingIntent(R.id.slot_tap_area, if (path != null && !changes) PrayerWidgets.openAppIntent(context, path) else changeIntent(context, slot, id, design, taps, path))
-    values.text(frame.node.description).takeIf { it.isNotEmpty() }?.let { setContentDescription(R.id.slot_tap_area, it) }
+    setOnClickPendingIntent(area, if (path != null && !changes) PrayerWidgets.openAppIntent(context, path) else changeIntent(context, slot, id, design, taps, path))
+    setContentDescription(area, values.text(frame.node.description))
   }
 
   private fun changeIntent(context: Context, slot: Slot, id: Int, design: SlotDesign, taps: List<SlotTap>, path: String?): PendingIntent {
