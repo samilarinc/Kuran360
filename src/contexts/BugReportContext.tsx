@@ -58,6 +58,7 @@ export const BugReportProvider: React.FC<{ children: ReactNode }> = ({ children 
                 namePlaceholder: t('bugReport.namePlaceholder'),
                 email: t('bugReport.emailLabel'),
                 emailPlaceholder: t('bugReport.emailPlaceholder'),
+                changeContact: t('bugReport.changeContact'),
                 attached: t('bugReport.attachedInfo'),
                 submit: t('bugReport.submit'),
                 close: t('bugReport.close'),
