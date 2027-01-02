@@ -4833,12 +4833,12 @@
     "ongoing": "sürüyor",
     "commitLabel": "{{commit}} commit'ini GitHub'da aç",
     "status": {
-      "testing": "Test edilecek",
+      "testing": "Test Edilecek",
       "soon": "Yakında",
       "designing": "Tasarlanıyor",
       "planned": "Planlandı",
-      "permission": "İzin bekleniyor",
-      "source": "Kaynak aranıyor"
+      "permission": "İzin Bekleniyor",
+      "source": "Kaynak Aranıyor"
     },
     "ahead": "sırada",
     "nowIn": "Şimdi {{number}}. fazda:",

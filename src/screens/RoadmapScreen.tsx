@@ -16,7 +16,7 @@ import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { MILESTONES, PHASES, PLANS, REPO_COMMIT_URL, RoadmapArea, RoadmapLang } from '@/data/roadmap';
 import { fetchRoadmapIssues, newIssueUrl, REPO_URL, RoadmapIssue } from '@/services/githubIssues';
 import { externalLinkProps } from '@/navigation/webLinks';
-import { createStyles, PHASE_STAR, STAR } from './RoadmapScreen.styles';
+import { createStyles, GROUP_STAR, PHASE_STAR } from './RoadmapScreen.styles';
 
 interface RoadmapScreenProps {
     navigation: any;
@@ -65,8 +65,8 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
     const first = MILESTONES[0]?.date ?? PHASES[0].from;
 
     const [area, setArea] = useState<RoadmapArea | null>(null);
-    // Opened rows: a phase by its number, a step by its commit, a plan by its title
-    const [open, setOpen] = useState<ReadonlySet<number | string>>(new Set());
+    // Opened rows: a phase by its number, a group of plans by its status, a step by its commit, a plan by its title
+    const [open, setOpen] = useState<ReadonlySet<number | string>>(() => new Set(PLANS.map((p) => p.status)));
     const scrollRef = useRef<ScrollView>(null);
     const pastY = useRef(0);
     const phaseY = useRef<Record<number, number>>({});
@@ -143,20 +143,39 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
         if (area === null) requestAnimationFrame(() => scrollToPhase(number));
     };
 
-    /** One line of the road: a title that opens what belongs to it underneath */
-    const renderTitle = (key: number | string, title: React.ReactNode, expanded: boolean) => {
+    /** A heading on the road (a group of plans or a phase) that opens its items */
+    const renderHeading = (key: number | string, title: React.ReactNode, expanded: boolean) => {
         const Chevron = expanded ? ChevronUp : ChevronDown;
         return (
             <Pressable
-                style={styles.row}
+                style={styles.heading}
                 onPress={() => toggle(key)}
                 accessibilityRole="button"
                 accessibilityState={{ expanded }}
                 aria-expanded={expanded}
             >
                 {title}
-                <Chevron size={16} color={theme.textSecondary} style={styles.chevron} />
+                <Chevron size={20} color={theme.accent} />
             </Pressable>
+        );
+    };
+
+    /** An item inside a heading; its text opens underneath */
+    const renderItem = (key: string, title: string, content: React.ReactNode) => {
+        const expanded = open.has(key);
+        return (
+            <View key={key} style={styles.item}>
+                <Pressable
+                    style={styles.itemRow}
+                    onPress={() => toggle(key)}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded }}
+                    aria-expanded={expanded}
+                >
+                    <Text style={[styles.itemTitle, expanded && styles.itemTitleOpen]}>{title}</Text>
+                </Pressable>
+                {expanded && content}
+            </View>
         );
     };
 
@@ -224,53 +243,51 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                                 <Line x1={1} y1={0} x2={1} y2="100%" stroke={theme.accent} strokeWidth={2} strokeDasharray="4 5" />
                             </Svg>
                         </View>
-                        {planGroups.map((group) => (
-                            <View key={group.status} style={styles.planGroup}>
-                                <Text style={styles.planStatus} accessibilityRole="header">{t(`roadmap.status.${group.status}`)}</Text>
-                                {group.plans.map((plan) => {
-                                    const expanded = open.has(plan.title.tr);
-                                    return (
-                                        <View key={plan.title.tr} style={styles.item}>
-                                            <View style={styles.star}>
-                                                <RubElHizb size={STAR} color={theme.accent} fill={expanded ? theme.accent : theme.background} />
-                                            </View>
-                                            {renderTitle(plan.title.tr, <Text style={styles.planTitle}>{plan.title[lang]}</Text>, expanded)}
-                                            {expanded && <Text style={styles.detail}>{plan.detail[lang]}</Text>}
-                                        </View>
-                                    );
-                                })}
-                            </View>
-                        ))}
+                        {planGroups.map((group) => {
+                            const expanded = open.has(group.status);
+                            return (
+                                <View key={group.status} style={styles.group}>
+                                    <View style={styles.star}>
+                                        <RubElHizb size={GROUP_STAR} color={theme.accent} fill={theme.background} />
+                                    </View>
+                                    {renderHeading(
+                                        group.status,
+                                        <Text style={styles.headingText} accessibilityRole="header">{t(`roadmap.status.${group.status}`)}</Text>,
+                                        expanded,
+                                    )}
+                                    {expanded && group.plans.map((plan) => renderItem(
+                                        plan.title.tr, plan.title[lang], <Text style={styles.detail}>{plan.detail[lang]}</Text>,
+                                    ))}
+                                </View>
+                            );
+                        })}
                     </View>
                 )}
 
                 <View style={styles.thread} onLayout={(e) => { pastY.current = e.nativeEvent.layout.y; }}>
-                    <View style={styles.item}>
+                    <View style={[styles.group, styles.today]}>
                         {shownPhases.length > 0 && <View style={styles.rail} pointerEvents="none" />}
-                        <View style={styles.phaseStar}>
+                        <View style={styles.star}>
                             <RubElHizb size={PHASE_STAR} color={theme.accent} fill={theme.accent} />
                         </View>
-                        <View style={styles.row}>
-                            <Text style={styles.todayText} accessibilityRole="header">{t('roadmap.today', { date: formatDate(today, lang) })}</Text>
-                        </View>
+                        <Text style={styles.todayText} accessibilityRole="header">{t('roadmap.today', { date: formatDate(today, lang) })}</Text>
+                        <View style={styles.todayRule} />
                     </View>
 
                     {shownPhases.map((phase, p) => {
                         // A topic filter shows every phase's matching steps at once
                         const filtered = area !== null;
                         const expanded = filtered || open.has(phase.number);
-                        const lastPhase = p === shownPhases.length - 1;
                         const title = (
                             <View style={styles.phaseHeading}>
-                                <Text style={styles.phaseName} accessibilityRole="header">{phase.name[lang]}</Text>
-                                <Text style={styles.phaseDates}>
-                                    {phase.to ? formatDate(phase.to, lang, false) : t('roadmap.ongoing')}
-                                </Text>
+                                <Text style={styles.headingText} accessibilityRole="header">{phase.name[lang]}</Text>
+                                <Text style={styles.phaseDates}>{phase.to ? formatDate(phase.to, lang, false) : t('roadmap.ongoing')}</Text>
                             </View>
                         );
                         return (
                             <View
                                 key={phase.number}
+                                style={styles.group}
                                 onLayout={(e) => {
                                     phaseY.current[phase.number] = e.nativeEvent.layout.y;
                                     if (pendingJump.current === phase.number) {
@@ -279,43 +296,29 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                                     }
                                 }}
                             >
-                                <View style={styles.item}>
-                                    {(expanded || !lastPhase) && <View style={styles.rail} pointerEvents="none" />}
-                                    <View style={styles.phaseStar}>
-                                        <RubElHizb size={PHASE_STAR} color={theme.accent} fill={theme.background} />
-                                        <Text style={styles.phaseNumber} accessibilityLabel={t('roadmap.phase', { number: phase.number })}>{phase.number}</Text>
-                                    </View>
-                                    {filtered ? <View style={styles.row}>{title}</View> : renderTitle(phase.number, title, expanded)}
-                                    {expanded && !filtered && <Text style={styles.phaseText}>{phase.text[lang]}</Text>}
+                                {p < shownPhases.length - 1 && <View style={styles.rail} pointerEvents="none" />}
+                                <View style={styles.star}>
+                                    <RubElHizb size={PHASE_STAR} color={theme.accent} fill={theme.background} />
+                                    <Text style={styles.phaseNumber} accessibilityLabel={t('roadmap.phase', { number: phase.number })}>{phase.number}</Text>
                                 </View>
-                                {expanded && phase.shown.map((m, i) => {
-                                    const stepOpen = open.has(m.commit);
-                                    return (
-                                        <View key={m.commit} style={styles.item}>
-                                            {(i < phase.shown.length - 1 || !lastPhase) && <View style={styles.rail} pointerEvents="none" />}
-                                            <View style={styles.star}>
-                                                <RubElHizb size={STAR} color={theme.accent} fill={stepOpen ? theme.accent : theme.background} />
-                                            </View>
-                                            {renderTitle(m.commit, <Text style={styles.stepTitle}>{m[lang].title}</Text>, stepOpen)}
-                                            {stepOpen && (
-                                                <>
-                                                    <Text style={styles.detail}>{m[lang].detail}</Text>
-                                                    <View style={styles.stepMeta}>
-                                                        <Text style={styles.stepDate}>{formatDate(m.date, lang)}</Text>
-                                                        <Text
-                                                            style={styles.stepCommit}
-                                                            onPress={() => Linking.openURL(REPO_COMMIT_URL + m.commit)} {...externalLinkProps(REPO_COMMIT_URL + m.commit)}
-                                                            accessibilityRole="link"
-                                                            accessibilityLabel={t('roadmap.commitLabel', { commit: m.commit })}
-                                                        >
-                                                            {m.commit}
-                                                        </Text>
-                                                    </View>
-                                                </>
-                                            )}
+                                {filtered ? <View style={styles.heading}>{title}</View> : renderHeading(phase.number, title, expanded)}
+                                {expanded && !filtered && <Text style={styles.phaseText}>{phase.text[lang]}</Text>}
+                                {expanded && phase.shown.map((m) => renderItem(m.commit, m[lang].title, (
+                                    <>
+                                        <Text style={styles.detail}>{m[lang].detail}</Text>
+                                        <View style={styles.stepMeta}>
+                                            <Text style={styles.stepDate}>{formatDate(m.date, lang)}</Text>
+                                            <Text
+                                                style={styles.stepCommit}
+                                                onPress={() => Linking.openURL(REPO_COMMIT_URL + m.commit)} {...externalLinkProps(REPO_COMMIT_URL + m.commit)}
+                                                accessibilityRole="link"
+                                                accessibilityLabel={t('roadmap.commitLabel', { commit: m.commit })}
+                                            >
+                                                {m.commit}
+                                            </Text>
                                         </View>
-                                    );
-                                })}
+                                    </>
+                                )))}
                             </View>
                         );
                     })}

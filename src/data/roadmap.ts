@@ -116,21 +116,21 @@ export const PLANS: RoadmapPlan[] = [
         },
     },
     {
+        status: 'testing',
+        area: 'prayer',
+        title: { tr: 'Güneş ve Ezan', en: 'The Sun and the Adhan' },
+        detail: {
+            tr: 'Güneşi parmağınızla kaydırıp her vaktin neden o saatte girdiğini gökyüzünde ve gölgede görüyorsunuz.',
+            en: 'Drag the sun and see in the sky and the shadow why each prayer begins when it does.',
+        },
+    },
+    {
         status: 'soon',
         area: 'listening',
         title: { tr: 'Hızlı Panelde Ayet Shazam', en: 'Verse Shazam in Quick Settings' },
         detail: {
             tr: 'Android\'in yeni sürümüyle geliyor: kutucuğa dokununca uygulamayı açmadan okunan ayeti buluyor. "Hey Google" ile sure açtırmak da bu sürümde.',
             en: 'Coming with the next Android version: a tile finds the verse being recited without opening the app. Asking "Hey Google" to play a surah comes with it.',
-        },
-    },
-    {
-        status: 'designing',
-        area: 'prayer',
-        title: { tr: 'Güneş ve Ezan', en: 'The Sun and the Adhan' },
-        detail: {
-            tr: 'Güneşi parmağınızla kaydırıp her vaktin neden o saatte girdiğini gökyüzünde ve gölgede göreceksiniz.',
-            en: 'Drag the sun and see in the sky and the shadow why each prayer begins when it does.',
         },
     },
     {
