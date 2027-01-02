@@ -75,7 +75,7 @@ describe('the comparison', () => {
         const times = sorted.map(({ times: all }) => all.yatsi);
         const known = times.filter(time => time !== null);
         expect(known).toEqual([...known].sort((a, b) => a - b));
-        expect(times.slice(known.length)).toEqual([null, null]);
+        expect(times.slice(known.length)).toEqual([null]);
         const same = sorted.filter(({ times: all }) => all.yatsi === sorted.find(({ id }) => id === 'egypt')!.times.yatsi);
         expect(same[0].id).toBe('egypt');
     });
@@ -124,7 +124,7 @@ describe('the rules', () => {
                 for (const { id } of compareMethods(place, { ...WINTER, month }, null)) {
                     const { missing, maghribAngle, ishaMinutes, asrFactor } = PRAYER_METHODS[id];
                     const expected = [
-                        'sunBelow', 'sunrise', 'noon', asrFactor === 2 ? 'shadowTwice' : 'shadowOnce', maghribAngle === null ? 'sunset' : 'sunBelow',
+                        'sunBelow', 'sunrise', 'noon', asrFactor === 2 ? 'shadowTwice' : asrFactor === 1 ? 'shadowOnce' : 'shadowTwoSevenths', maghribAngle === null ? 'sunset' : 'sunBelow',
                         ishaMinutes ? 'afterMaghrib' : 'sunBelow',
                     ].map((kind, i) => (missing.includes(PRAYERS[i]) ? 'notPrinted' : kind));
                     expect([id, month, ...rules(place, { ...WINTER, month }, id)]).toEqual([id, month, ...expected]);

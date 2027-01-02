@@ -69,7 +69,7 @@ export const horizonOf = ({ horizon = HORIZON, height }: PrayerMethod, metres: n
 };
 
 /** A day by angles as the method states it; far north and south the times can run into each other, see `inOrder` */
-const statedMinutes = (method: PrayerMethod, place: PrayerPlace, day: CalendarDay, asrFactor: AsrFactor | null, offset: number): DayMinutes | null => {
+const statedMinutes = (method: PrayerMethod, place: PrayerPlace, day: CalendarDay, asrFactor: number | null, offset: number): DayMinutes | null => {
     const margins = marginsAt(method, place);
     if (!margins) return null;
     const at = (date: CalendarDay, latitude = place.lat) => solarDay(latitude, place.lng, date, offset);
@@ -152,7 +152,7 @@ const inOrder = (times: DayMinutes, nextImsak: () => number | null): DayMinutes 
     };
 };
 
-const solarMinutes = (method: PrayerMethod, place: PrayerPlace, day: CalendarDay, asrFactor: AsrFactor | null, offset: number) => {
+const solarMinutes = (method: PrayerMethod, place: PrayerPlace, day: CalendarDay, asrFactor: number | null, offset: number) => {
     const times = statedMinutes(method, place, day, asrFactor, offset);
     return times && inOrder(times, () => {
         const imsak = statedMinutes(method, place, shiftDay(day, 1), asrFactor, offset)!.imsak;
@@ -160,7 +160,7 @@ const solarMinutes = (method: PrayerMethod, place: PrayerPlace, day: CalendarDay
     });
 };
 
-const diyanetMinutes = (place: PrayerPlace, day: CalendarDay, asrFactor: AsrFactor, offset: number): DayMinutes => {
+const diyanetMinutes = (place: PrayerPlace, day: CalendarDay, asrFactor: number, offset: number): DayMinutes => {
     const times = diyanetDay(place, day, asrFactor);
     const shift = MINUTES_PER_DAY * daysAhead(times.ogle!, offset);
     const rounded = (time: number | null) => (time === null ? null : ROUND.nearest(time) - shift);

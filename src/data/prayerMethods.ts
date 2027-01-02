@@ -7,6 +7,8 @@ export type PrayerName = 'imsak' | 'gunes' | 'ogle' | 'ikindi' | 'aksam' | 'yats
 export type Rounding = 'nearest' | 'up' | 'down';
 type PerPrayer<T> = Record<PrayerName, T>;
 
+export const TWO_SEVENTHS = 2 / 7;
+
 export type PrayerMethodId =
     | 'diyanet' | 'turkiyeTakvimi' | 'ummAlQura' | 'egypt' | 'karachi' | 'mwl'
     | 'isna' | 'tehran' | 'najaf' | 'kemenag' | 'jakim' | 'morocco';
@@ -24,8 +26,8 @@ export interface PrayerMethod {
     ishaMinutes?: { usual: number; ramadan: number };
     /** null: maghrib is sunset */
     maghribAngle: number | null;
-    /** Length of the shadow; null: the institution prints no asr */
-    asrFactor: 1 | 2 | null;
+    /** How much longer than at noon the shadow is at asr, in lengths of its object; null: no asr */
+    asrFactor: 1 | 2 | typeof TWO_SEVENTHS | null;
     /** Minutes added before rounding; null: no such time */
     margins: PerPrayer<number | null>;
     rounding: PerPrayer<Rounding | null>;
@@ -44,8 +46,10 @@ export interface PrayerMethod {
         | { rule: 'fajrNightShare'; share: number; from: number }
         /** The same share of the night as on that day at `latitude`, for places between `from` and `to` */
         | { rule: 'referenceLatitude'; latitude: number; from: number; to: number };
-    /** Times the institution itself doesn't print */
+    /** Times the institution doesn't print and the app has no rule for */
     missing: PrayerName[];
+    /** Times it doesn't print either, worked out from a ruling in `sources` */
+    unprinted?: PrayerName[];
     evidence: {
         /** 'timetable': measured against the institution's tables; 'rule': only its written rule was found */
         level: 'timetable' | 'rule';
@@ -201,17 +205,20 @@ export const PRAYER_METHODS: Record<PrayerMethodId, PrayerMethod> = {
     najaf: {
         calculation: 'angles',
         fajrAngle: 18,
-        ishaAngle: null,
+        // Sistani's rulings 504 and 505: the best time of asr begins when the shadow has grown by two sevenths of its object,
+        // that of isha when the redness has left the west. 14° for that is the usual reckoning, not a number of the office
+        ishaAngle: 14,
         maghribAngle: 4,
-        asrFactor: null,
-        margins: { ...all(0), ikindi: null, yatsi: null },
-        rounding: { ...all('nearest' as const), ikindi: null, yatsi: null },
-        missing: ['ikindi', 'yatsi'],
+        asrFactor: TWO_SEVENTHS,
+        margins: all(0),
+        rounding: all('nearest'),
+        missing: [],
+        unprinted: ['ikindi', 'yatsi'],
         evidence: { level: 'timetable', seasons: 'several' },
         // That Najaf's table is the usual one in Iraq is only inferred; there is a separate Sunni timetable
         countries: [],
         alsoUsedIn: ['IQ'],
-        sources: ['https://www.sistani.org/arabic/archive/26953/'],
+        sources: ['https://www.sistani.org/arabic/archive/26953/', 'https://www.sistani.org/arabic/book/23720/4623/'],
     },
     kemenag: {
         calculation: 'angles',

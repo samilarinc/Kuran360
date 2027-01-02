@@ -12,7 +12,7 @@ const MINUTE = 60000;
 const HALF_DAY = 720;
 const NAMES: PrayerName[] = ['imsak', 'gunes', 'ogle', 'ikindi', 'aksam', 'yatsi'];
 /** Rules that are about a place of the sun; the others have no moment of their own before the margin */
-const SUN_RULES: PrayerRule['kind'][] = ['sunBelow', 'sunrise', 'noon', 'shadowOnce', 'shadowTwice', 'sunset'];
+const SUN_RULES: PrayerRule['kind'][] = ['sunBelow', 'sunrise', 'noon', 'shadowTwoSevenths', 'shadowOnce', 'shadowTwice', 'sunset'];
 
 export interface SunMoment {
     name: PrayerName;
@@ -46,7 +46,7 @@ export interface SunDay {
     /** Which way one looks to have the sun's arc in front: it runs to the right facing south, to the left facing north */
     facesSouth: boolean;
     /** The shadow at noon and how much longer it has grown at ikindi, in lengths of the stick; null while noon is dark */
-    shadow: { noon: number; growth: AsrFactor } | null;
+    shadow: { noon: number; growth: number } | null;
 }
 
 const sunPlace = (place: PrayerPlace, method: PrayerMethodId) =>
@@ -99,6 +99,7 @@ export const makeSunDay = (place: PrayerPlace, method: PrayerMethodId, asrFactor
                 case 'sunset': return crossing(ms => altitude(ms) - horizon, about);
                 case 'sunBelow': return crossing(ms => altitude(ms) + rule.angle, about);
                 case 'noon': return noon;
+                case 'shadowTwoSevenths':
                 case 'shadowOnce':
                 case 'shadowTwice': return crossing(ms => altitude(ms) - Math.atan(1 / (growth + shadow!.noon)) / RAD, about);
                 default: return at;

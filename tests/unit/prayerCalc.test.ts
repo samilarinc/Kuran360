@@ -95,6 +95,13 @@ describe('the other methods', () => {
         }
     });
 
+    it('has Najaf\'s asr and isha by the rulings, which its timetable leaves out', () => {
+        const najaf = placeOf({ lat: 32, lng: 44.335, zone: 'Asia/Baghdad', country: 'IQ' });
+        // From the calculator of its own (Python): the shadow 2/7 longer than at noon, the sun 14° down
+        expect(clocks(najaf, '2027-01-02', 'najaf')).toEqual(['05:36', '07:03', '12:07', '13:44', '17:26', '18:17']);
+        expect(clocks(najaf, '2027-06-21', 'najaf')).toEqual(['03:17', '04:57', '12:04', '13:44', '19:29', '20:27']);
+    });
+
     it('has no Türkiye Takvimi outside Türkiye, where its caution is not known', () => {
         expect(missing(BERLIN, '2027-01-05', 'turkiyeTakvimi')).toEqual(NAMES);
     });
