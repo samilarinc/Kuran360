@@ -174,7 +174,7 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                 >
                     <Text style={[styles.itemTitle, expanded && styles.itemTitleOpen]}>{title}</Text>
                 </Pressable>
-                {expanded && content}
+                {expanded && <View style={styles.itemBody}>{content}</View>}
             </View>
         );
     };
