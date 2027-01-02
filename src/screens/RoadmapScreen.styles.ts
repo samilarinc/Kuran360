@@ -224,7 +224,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         fontSize: 15,
         lineHeight: 23,
         color: theme.textSecondary,
-        marginTop: -2,
+        marginTop: SPACING.xs,
         paddingBottom: SPACING.sm,
     },
     stepMeta: {
