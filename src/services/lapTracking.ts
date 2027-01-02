@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
-import Constants from 'expo-constants';
 import * as Location from 'expo-location';
+import { IS_DEV_APP } from '@/constants/appVariant';
 import i18n from '@/i18n';
 import { requestNotificationPermission } from '@/services/prayerTimes';
 import { loadUmrahProgress, updateUmrahProgress } from '@/services/umrahProgress';
@@ -17,7 +17,7 @@ import { TawafAlert, TawafNative } from '../../modules/tawaf-tracker';
 
 export const isLapTrackingSupported = !!TawafNative && !Platform.isTV;
 /** The dev app can count laps around any spot, to try it out away from Mecca. */
-export const canTestLapTracking = isLapTrackingSupported && Constants.expoConfig?.name === 'Kuran360 Dev';
+export const canTestLapTracking = isLapTrackingSupported && IS_DEV_APP;
 
 /** Someone away from the mosque for this long is done or has gone elsewhere. */
 const STOP_WHEN_FAR_MS = 5 * 60_000;

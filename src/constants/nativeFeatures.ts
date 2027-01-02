@@ -9,3 +9,6 @@ export const HAS_VC56_NATIVE = Platform.OS !== 'android' || !!requireOptionalNat
 
 /** False on the builds before the calendar leaf widget, whose default app icon is still the green one (no Green to pick). */
 export const HAS_LEAF_NATIVE = !!requireOptionalNativeModule<{ setLeafSettings?: unknown }>('PrayerNotification')?.setLeafSettings;
+
+/** False on the builds before the widget slots, the blank widgets whose designs come from JavaScript. */
+export const HAS_SLOTS_NATIVE = !!requireOptionalNativeModule<{ setSlots?: unknown }>('PrayerNotification')?.setSlots;

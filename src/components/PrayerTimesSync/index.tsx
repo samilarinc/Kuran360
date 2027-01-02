@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Alert, AppState } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
+import { useRole } from '@/hooks/useRole';
 import {
     TRAVEL_CHECK_INTERVAL_MS,
     checkTravelLocation,
@@ -14,6 +15,7 @@ import {
 } from '@/services/prayerTimes';
 import { syncLeafWidget } from '@/services/widgetCatalog';
 import { syncVerseWidget } from '@/services/widgets';
+import { syncWidgetSlots } from '@/services/widgetSlots';
 
 /**
  * Background upkeep for prayer times while the app is open, wherever the user is:
@@ -24,6 +26,7 @@ import { syncVerseWidget } from '@/services/widgets';
  * - the verse widgets: re-sent when their settings, the favorite translation or the language change, and
  *   on every return to the app (a new verse pool every two weeks, the data once it is downloaded)
  * - the calendar leaf and daily card widgets: re-sent when their settings change
+ * - the widget slots (dev app and testers): their designs are re-sent when the language changes
  */
 export const PrayerTimesSync: React.FC = () => {
     const { settings, updateSettings } = useSettings();
@@ -103,6 +106,11 @@ export const PrayerTimesSync: React.FC = () => {
         syncLeafWidget({ style: widgetLeafStyle, card: widgetCard, tearByHand: widgetLeafTearByHand })
             .catch(error => console.warn('Calendar leaf widget refresh failed:', error));
     }, [widgetLeafStyle, widgetCard, widgetLeafTearByHand]);
+
+    const { isTester } = useRole();
+    useEffect(() => {
+        syncWidgetSlots(isTester, t).catch(error => console.warn('Widget slots refresh failed:', error));
+    }, [isTester, t, i18n.language]);
 
     return null;
 };

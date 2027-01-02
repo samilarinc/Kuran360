@@ -79,6 +79,22 @@ interface PrayerNotificationModule {
     setWidgetVerses(json: string): Promise<void>;
     /** Android only: stores the calendar leaf widget's settings (a LeafWidgetSettings) and updates it */
     setLeafSettings?(json: string): Promise<void>;
+    /** Android only, as all of the widget slots: the newest `engine` of a SlotDesign this build can draw */
+    getSlotEngine?(): number;
+    /** Stores the widget slots' designs (`{ designs: SlotDesign[] }`) and values (a SlotData); returns the ids of those it can draw */
+    setSlots?(designsJson: string, dataJson: string): Promise<string[]>;
+    getSlotWidgets?(): SlotWidget[];
+    /** Gives a placed widget another design; its variables start over */
+    setSlotDesign?(id: number, design: string): void;
+    /** Asks to put a widget with this design on the home screen; false when the launcher can't */
+    pinSlot?(slot: SlotSize, design: string): Promise<boolean>;
+    /** The ones changed since the widget was placed */
+    getSlotVariables?(id: number): Record<string, number>;
+    setSlotVariables?(id: number, variables: Record<string, number>): void;
+    /** Sets up the two blank Quick Settings tiles (a SlotTile[]) */
+    setSlotTiles?(json: string): Promise<void>;
+    /** Android 13+: asks to add a tile (0 or 1); true once it is in Quick Settings */
+    requestSlotTile?(index: number): Promise<boolean>;
     /** Whether the ongoing notification is on (always false on iOS, which has none) */
     isActive(): boolean;
     /** Copies a picked audio file into the sound library (on iOS converted to caf and cut to 30 seconds); returns the name to use as a prayer's `sound` */
@@ -132,6 +148,114 @@ export interface LeafWidgetSettings {
     /** The user tears off each day's leaf; otherwise it changes at midnight */
     tearByHand: boolean;
     url: string;
+}
+
+/** The blank widgets of Android, 2x2, 4x2, 2x4 and 4x4 until resized */
+export type SlotSize = 'small' | 'wide' | 'tall' | 'large';
+
+/** "#RRGGBB", "#AARRGGBB" or a name from the design's `colors`; a pair is for light and dark */
+export type SlotColor = string | [light: string, dark: string];
+
+/** Opens a page of the app, or changes the widget's own variables */
+export type SlotVariableTap = { add: string; by?: number; modulo?: number } | { reset: string };
+export type SlotTap = { open: string } | SlotVariableTap | SlotVariableTap[];
+
+type SlotAlign = 'start' | 'center' | 'end';
+/** Needed for a value with `{name}` in it */
+type SlotNumber = number | string;
+
+interface SlotNodeBase {
+    /** In the design's units; as large as its content without one */
+    width?: number | 'fill';
+    height?: number | 'fill';
+    /** In a row or column: its share of the room the others leave */
+    weight?: number;
+    /** Every side, [sides, top and bottom], or [left, top, right, bottom] */
+    pad?: number | [number, number] | [number, number, number, number];
+    fill?: SlotColor;
+    stroke?: SlotColor;
+    strokeWidth?: number;
+    radius?: number;
+    /** Shown only while the two are equal, e.g. ['{next}', 'Akşam']; with `unless`, while they differ */
+    when?: [SlotNumber, SlotNumber];
+    unless?: [SlotNumber, SlotNumber];
+    tap?: SlotTap;
+    /** What a tap area says to a screen reader */
+    description?: string;
+}
+
+interface SlotParent {
+    alignX?: SlotAlign | 'between';
+    alignY?: SlotAlign | 'between';
+    children?: SlotNode[];
+}
+
+interface SlotTextLook {
+    size?: number;
+    /** Shrinks down to this to fit */
+    minSize?: number;
+    align?: SlotAlign;
+    alignY?: SlotAlign;
+    color?: SlotColor;
+}
+
+export type SlotNode = SlotNodeBase & (
+    | ({ type: 'box' } & SlotParent)
+    | ({ type: 'row' | 'column'; gap?: number } & SlotParent)
+    /** `font`: 'bold', 'medium', 'arabic', 'meal', 'classic', 'gilded' or a font file's path */
+    | ({ type: 'text'; text: string; font?: string; maxLines?: number; lineSpacing?: number } & SlotTextLook)
+    /** Ticks down to `to` (epoch millis), the next prayer without one; always in the system's font */
+    | ({ type: 'countdown'; to?: string } & SlotTextLook)
+    /** Files on the device; a pair is for light and dark */
+    | { type: 'image'; src: string | [light: string, dark: string]; fit?: 'contain' | 'cover' }
+    | { type: 'line'; color?: SlotColor; thickness?: number; vertical?: boolean }
+    | { type: 'progress'; value: SlotNumber; max?: SlotNumber; color?: SlotColor; track?: SlotColor; thickness?: number; vertical?: boolean }
+    | ({ type: 'ring'; value: SlotNumber; max?: SlotNumber; color?: SlotColor; track?: SlotColor; thickness?: number } & SlotParent)
+    /** An SVG path in a square of `viewBox` units (24); outlined with a `strokeWidth` */
+    | { type: 'icon'; path: string; viewBox?: number; color?: SlotColor }
+);
+
+/**
+ * A look for the widget slots, drawn by SlotPainter.kt. Texts and values may hold `{name}`: a variable, a value from
+ * SlotData, or one the widget knows itself (slotValues in PrayerWidgets.kt).
+ */
+export interface SlotDesign {
+    id: string;
+    /** The SLOT_ENGINE it needs, when it uses something newer than the first */
+    engine?: number;
+    colors?: Record<string, SlotColor>;
+    /** Whole numbers each widget keeps for itself, with their first values */
+    variables?: Record<string, number>;
+    /** What the widget says to a screen reader */
+    description?: string;
+    /** The app page a tap outside the design's own tap areas opens */
+    path?: string;
+    /** `base`: the size in dp the design is made for; it grows and shrinks with the widget from there */
+    views: Partial<Record<SlotSize, { base?: [number, number]; root: SlotNode }>>;
+}
+
+/** Values for every design: fixed ones, and ones that replace them from a time on (`at`, epoch millis) */
+export interface SlotData {
+    values?: Record<string, string | number>;
+    timeline?: { at: number; values: Record<string, string | number> }[];
+}
+
+export interface SlotWidget {
+    id: number;
+    slot: SlotSize;
+    /** '' before it is first drawn */
+    design: string;
+    /** In dp */
+    width: number;
+    height: number;
+}
+
+export interface SlotTile {
+    label: string;
+    /** An SVG path in a 24x24 box */
+    icon: string;
+    /** The app page it opens */
+    path: string;
 }
 
 /**
