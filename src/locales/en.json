@@ -504,6 +504,7 @@
       "sunBelow": "Sun {{angle}}° below the horizon",
       "sunrise": "As the sun rises",
       "noon": "Once the sun passes its highest point",
+      "shadowTwoSevenths": "Shadow longer by two sevenths of a length",
       "shadowOnce": "Shadow longer by one length",
       "shadowTwice": "Shadow longer by two lengths",
       "noShadow": "Same as dhuhr, as there is no shadow",
@@ -514,7 +515,8 @@
       "notPrinted": "Not in its timetable",
       "notToday": "Doesn't occur today",
       "withMargin": "{{rule}}, with {{minutes}} min of margin",
-      "withTemkin": "{{rule}}, with a margin of caution"
+      "withTemkin": "{{rule}}, with a margin of caution",
+      "unprinted": "{{rule}}, not printed in the timetable"
     }
   },
   "sun": {

@@ -501,6 +501,7 @@
       "sunBelow": "Güneş ufkun {{angle}}° altında",
       "sunrise": "Güneş doğarken",
       "noon": "Güneş tepeyi geçince",
+      "shadowTwoSevenths": "Gölge boyun yedide ikisi kadar uzayınca",
       "shadowOnce": "Gölge bir boy uzayınca",
       "shadowTwice": "Gölge iki boy uzayınca",
       "noShadow": "Gölge oluşmadığı için öğle ile aynı",
@@ -511,7 +512,8 @@
       "notPrinted": "Takvimde yok",
       "notToday": "Bugün bu vakit çıkmıyor",
       "withMargin": "{{rule}}, {{minutes}} dk payla",
-      "withTemkin": "{{rule}}, temkin payıyla"
+      "withTemkin": "{{rule}}, temkin payıyla",
+      "unprinted": "{{rule}}, takvimde yazmaz"
     }
   },
   "sun": {

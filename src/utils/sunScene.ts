@@ -231,7 +231,7 @@ export const makeScene = (day: SunDay, size: SceneSize, focused: PrayerName | nu
         if (stick < LEAST_STICK) return null;
         return {
             x: width / 2, y: horizonY + groundHeight * 0.46, stick, noon: noon * stick, ikindi: outer,
-            steps: Array.from({ length: growth }, (_, i) => (noon + i + 1) * stick),
+            steps: Array.from({ length: Math.ceil(growth) }, (_, i) => (noon + Math.min(i + 1, growth)) * stick),
         };
     }
 

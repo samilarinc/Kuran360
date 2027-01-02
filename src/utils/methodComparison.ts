@@ -1,4 +1,4 @@
-import { PRAYER_METHODS, PRAYER_METHOD_IDS, PrayerMethodId, PrayerName } from '@/data/prayerMethods';
+import { PRAYER_METHODS, PRAYER_METHOD_IDS, TWO_SEVENTHS, PrayerMethodId, PrayerName } from '@/data/prayerMethods';
 import { yatsiAngle } from '@/utils/diyanetCalc';
 import { MethodProblem, methodProblem } from '@/utils/methodChoice';
 import { AsrFactor, PrayerInstants, PrayerPlace, calcPrayerTimes } from '@/utils/prayerCalc';
@@ -97,7 +97,7 @@ export const timeLine = (place: PrayerPlace, times: (number | null)[], maxTicks:
 /** What brings a prayer's time in a method on a day */
 export type PrayerRule =
     | { kind: 'sunBelow'; angle: number }
-    | { kind: 'sunrise' | 'noon' | 'shadowOnce' | 'shadowTwice' | 'sunset' }
+    | { kind: 'sunrise' | 'noon' | 'shadowTwoSevenths' | 'shadowOnce' | 'shadowTwice' | 'sunset' }
     | { kind: 'afterMaghrib'; usual: number; ramadan: number }
     /** The night doesn't get dark enough, or hardly, and the method takes a share of it */
     | { kind: 'nightShare' }
@@ -129,6 +129,7 @@ export const prayerRule = (place: PrayerPlace, { id, times }: ComparedMethod, pr
         case 'ogle': return { kind: 'noon' };
         case 'ikindi':
             if (method.calculation === 'diyanet' && time === times.ogle) return { kind: 'noShadow' };
+            if ((asrFactor ?? method.asrFactor) === TWO_SEVENTHS) return { kind: 'shadowTwoSevenths' };
             return { kind: (asrFactor ?? method.asrFactor) === 2 ? 'shadowTwice' : 'shadowOnce' };
         case 'aksam': return method.maghribAngle === null ? atHorizon('sunset') : below(method.maghribAngle);
         case 'yatsi':

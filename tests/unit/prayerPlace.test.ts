@@ -133,7 +133,7 @@ describe('the methods of a place', () => {
     const problems = (place: PrayerLocation) => Object.fromEntries(methods().methodsAt(place).map(({ id, problem }) => [id, problem]));
 
     it('say why one can\'t be chosen', () => {
-        expect(problems(prayers().findPrayerLocation())).toMatchObject({ diyanet: null, turkiyeTakvimi: null, egypt: null, tehran: 'timesMissing', najaf: 'timesMissing' });
+        expect(problems(prayers().findPrayerLocation())).toMatchObject({ diyanet: null, turkiyeTakvimi: null, egypt: null, tehran: 'timesMissing', najaf: null });
         expect(problems(at('BERLIN'))).toMatchObject({ diyanet: null, mwl: null, turkiyeTakvimi: 'turkiyeOnly', egypt: 'noNight', karachi: 'noNight' });
         expect(problems(at('USHUAIA'))).toMatchObject({ diyanet: 'noNight', mwl: null });
     });
