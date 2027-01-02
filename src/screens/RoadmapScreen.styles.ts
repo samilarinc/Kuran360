@@ -106,29 +106,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         flexWrap: 'wrap',
         marginBottom: SPACING.lg,
     },
-    filter: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        minHeight: 44,
-    },
-    filterText: {
-        fontSize: FONT_SIZES.medium,
-        color: theme.textSecondary,
-    },
-    filterTextActive: {
-        fontWeight: '600',
-        color: theme.text,
-    },
-    filterRule: {
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        bottom: 7,
-        height: 2,
-        borderRadius: 1,
-        backgroundColor: theme.accent,
-    },
-
     sectionLabel: {
         ...common.groupLabel,
     },

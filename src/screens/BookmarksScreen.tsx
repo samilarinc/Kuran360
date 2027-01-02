@@ -7,7 +7,7 @@ import { Bookmark as BookmarkIcon, NotebookPen, Trash2 } from 'lucide-react-nati
 import { AppHeader } from '@/components/AppHeader';
 import { NoteSheet } from '@/components/NoteSheet';
 import { RowIconButton } from '@/components/RowIconButton';
-import { SearchFilterPill } from '@/components/SearchFilterPill';
+import { ChoiceWord } from '@/components/ChoiceWord';
 import { SearchInput } from '@/components/SearchInput';
 import { UndoSnackbar } from '@/components/UndoSnackbar';
 import { VerseNote } from '@/components/VerseNote';
@@ -181,9 +181,9 @@ export const BookmarksScreen: React.FC<{ navigation: any }> = ({ navigation }) =
 
                     <View style={styles.filterRow}>
                         <Text style={styles.count}>{t('bookmarks.count', { count: bookmarks.length })}</Text>
-                        <View ref={guideTarget('bookmarks-filter')} collapsable={false} style={styles.pills}>
-                            <SearchFilterPill label={t('bookmarks.filterAll')} selected={!notedOnly} onPress={() => setNotedOnly(false)} />
-                            <SearchFilterPill
+                        <View ref={guideTarget('bookmarks-filter')} collapsable={false} style={common.choices} accessibilityRole="radiogroup">
+                            <ChoiceWord label={t('bookmarks.filterAll')} selected={!notedOnly} onPress={() => setNotedOnly(false)} />
+                            <ChoiceWord
                                 label={t('bookmarks.filterNoted', { count: notedCount })}
                                 selected={notedOnly}
                                 onPress={() => setNotedOnly(true)}

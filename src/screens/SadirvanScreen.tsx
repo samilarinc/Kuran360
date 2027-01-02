@@ -8,7 +8,7 @@ import { ArrowDownUp, Plus, Search, Star, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
-import { FilterChip } from '@/components/FilterChip';
+import { ChoiceWord } from '@/components/ChoiceWord';
 import { LoadingView } from '@/components/LoadingView';
 import { LocateButton } from '@/components/LocateButton';
 import { SelectBox } from '@/components/SelectBox';
@@ -246,7 +246,8 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
                 contentContainerStyle={styles.chips}
             >
                 {FEATURES.map(feature => (
-                    <FilterChip
+                    <ChoiceWord
+                        role="checkbox"
                         key={feature}
                         label={t(`sadirvan.filters.${feature}`)}
                         icon={FEATURE_ICONS[feature]}
@@ -254,7 +255,8 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
                         onPress={() => toggleFeature(feature)}
                     />
                 ))}
-                <FilterChip
+                <ChoiceWord
+                        role="checkbox"
                     label={t('sadirvan.filters.goodRating')}
                     icon={Star}
                     selected={filter.goodRating}
@@ -447,7 +449,7 @@ const createStyles = (theme: Theme, _common: CommonStyles) =>
             flexGrow: 0,
         },
         chips: {
-            gap: SPACING.sm,
+            gap: SPACING.lg,
             paddingHorizontal: SPACING.lg,
         },
         sort: {

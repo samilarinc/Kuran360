@@ -20,31 +20,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         paddingHorizontal: SPACING.lg,
         paddingTop: SPACING.md,
     },
-    tabs: {
-        flexDirection: 'row',
-        padding: 3,
-        borderRadius: RADIUS.pill,
-        backgroundColor: theme.cardBackground,
-        borderWidth: 1,
-        borderColor: theme.border,
-    },
-    tab: {
-        flex: 1,
-        paddingVertical: SPACING.sm,
-        borderRadius: RADIUS.pill,
-        alignItems: 'center',
-    },
-    tabSelected: {
-        backgroundColor: theme.primary,
-    },
-    tabText: {
-        fontSize: BODY_SMALL,
-        fontWeight: '600',
-        color: theme.textSecondary,
-    },
-    tabTextSelected: {
-        color: theme.headerText,
-    },
 
     // ----- Shared list chrome -----
     listContent: {
@@ -308,11 +283,8 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         flexDirection: 'row',
         alignItems: 'center',
         gap: SPACING.sm,
-        marginTop: SPACING.lg,
-        paddingVertical: SPACING.sm,
-        paddingHorizontal: SPACING.md,
-        borderRadius: RADIUS.pill,
-        backgroundColor: theme.featuredIconBackground,
+        minHeight: 44,
+        marginTop: SPACING.md,
     },
     verseButtonText: {
         fontSize: BODY_SMALL,

@@ -171,7 +171,7 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
                         accessibilityElementsHidden={isToday}
                         importantForAccessibility={isToday ? 'no-hide-descendants' : 'auto'}
                     >
-                        <AppButton title={t('hijriCalendar.goToToday')} onPress={goToday} variant="outline" shape="pill" size="small" />
+                        <AppButton title={t('hijriCalendar.goToToday')} onPress={goToday} variant="outline" size="small" />
                     </View>
                 </View>
                 <TouchableOpacity style={styles.arrow} onPress={() => goMonth(1)} accessibilityRole="button" accessibilityLabel={t('hijriCalendar.nextMonth')}>

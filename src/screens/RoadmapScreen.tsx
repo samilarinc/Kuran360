@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Bug, ChevronDown, ChevronUp, Lightbulb, MessageSquarePlus } from 'lucide-react-native';
 import { GitHubLogo } from '@/components/BrandLogos';
 import { AppHeader } from '@/components/AppHeader';
+import { ChoiceWord } from '@/components/ChoiceWord';
 import { guideTarget } from '@/services/guide';
 import { RubElHizb } from '@/components/RubElHizb';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -140,27 +141,12 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
         if (area === null) requestAnimationFrame(() => scrollToPhase(number));
     };
 
-    const renderFilter = (value: RoadmapArea | null, label: string) => {
-        const active = area === value;
-        return (
-            <Pressable
-                key={label}
-                style={styles.filter}
-                onPress={() => pickArea(active ? null : value)}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: active }}
-                aria-checked={active}
-            >
-                <Text style={[styles.filterText, active && styles.filterTextActive]}>{label}</Text>
-                {active && <View style={styles.filterRule} />}
-            </Pressable>
-        );
-    };
-
     const filters = (
         <>
-            {renderFilter(null, t('roadmap.filterAll'))}
-            {areas.map((a) => renderFilter(a, t(`roadmap.area.${a}`)))}
+            <ChoiceWord label={t('roadmap.filterAll')} selected={area === null} onPress={() => pickArea(null)} />
+            {areas.map((a) => (
+                <ChoiceWord key={a} label={t(`roadmap.area.${a}`)} selected={area === a} onPress={() => pickArea(area === a ? null : a)} />
+            ))}
         </>
     );
 

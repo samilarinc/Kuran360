@@ -118,9 +118,9 @@ export const MemorizationSummary: React.FC<MemorizationSummaryProps> = ({
                             </View>
                             <View style={[common.row, common.gapSm]}>
                                 {attempt && attempt.hints > 0 && (
-                                    <View style={styles.hintBadge}>
+                                    <View style={styles.hints}>
                                         <Lightbulb size={12} color={theme.warning} />
-                                        <Text style={styles.hintBadgeText}>{t('memorization.summaryView.hints', { count: attempt.hints })}</Text>
+                                        <Text style={styles.hintsText}>{t('memorization.summaryView.hints', { count: attempt.hints })}</Text>
                                     </View>
                                 )}
                                 <Text style={[styles.percent, { color }]}>
@@ -169,15 +169,11 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             gap: SPACING.sm,
             borderRadius: RADIUS.md,
         },
-        hintBadge: {
+        hints: {
             ...common.row,
-            gap: 2,
-            paddingHorizontal: SPACING.xs + 2,
-            paddingVertical: 2,
-            borderRadius: RADIUS.pill,
-            backgroundColor: theme.warning + '20',
+            gap: 3,
         },
-        hintBadgeText: {
+        hintsText: {
             fontSize: FONT_SIZES.small - 1,
             fontWeight: '600',
             color: theme.warning,

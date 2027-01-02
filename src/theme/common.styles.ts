@@ -388,6 +388,37 @@ export const createCommonStyles = (theme: Theme) => {
             backgroundColor: theme.featuredIcon,
         },
 
+        // Plain words to choose from, a gilded rule under the chosen one (ChoiceWord)
+        choices: {
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            columnGap: SPACING.lg,
+        },
+        choice: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: SPACING.xs + 2,
+            minHeight: 44,
+        },
+        choiceText: {
+            fontSize: FONT_SIZES.medium,
+            color: theme.textSecondary,
+        },
+        choiceTextChosen: {
+            fontWeight: '600',
+            color: theme.text,
+        },
+        choiceRule: {
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 8,
+            height: 2,
+            borderRadius: 1,
+            backgroundColor: theme.accent,
+        },
+
         // Bottom sheet: slides up from the bottom edge, for choosing from a longer list
         // Inside SlidingModal, which draws the backdrop
         sheetOverlay: {
@@ -425,7 +456,7 @@ export const createCommonStyles = (theme: Theme) => {
             paddingRight: SPACING.lg,
             gap: SPACING.sm,
             flexDirection: 'row',
-            borderRadius: 26,
+            borderRadius: RADIUS.md,
             justifyContent: 'center',
             alignItems: 'center',
             ...SHADOW.md,
