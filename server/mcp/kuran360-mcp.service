@@ -44,8 +44,9 @@ SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
 SystemCallErrorNumber=EPERM
 UMask=0077
-# It answers nginx on this machine and calls nobody
-IPAddressDeny=any
+# It answers nginx and asks Firestore, whose addresses change, so what is closed is the rest: the networks around this
+# machine. Names are looked up through systemd-resolved on localhost.
+IPAddressDeny=link-local multicast 10.0.0.0/8 100.64.0.0/10 172.16.0.0/12 192.168.0.0/16
 IPAddressAllow=localhost
 
 [Install]

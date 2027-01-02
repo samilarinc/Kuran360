@@ -1,5 +1,5 @@
 // The MCP server of kuran360.com: the site's Quran, tafsirs, hadiths, prayer times and the rest as read-only tools for
-// AI assistants, at https://kuran360.com/mcp. See README.md.
+// AI assistants, at https://kuran360.com/mcp/<secret>. See README.md.
 package main
 
 import (
@@ -25,20 +25,27 @@ func main() {
 	hosts := flag.String("hosts", "kuran360.com,dev.kuran360.com,localhost,127.0.0.1", "names the server answers to")
 	origins := flag.String("origins", "https://kuran360.com,https://dev.kuran360.com,https://claude.ai,https://claude.com,https://chatgpt.com,https://gemini.google.com",
 		"sites whose pages may call it; programs send no origin and are always let in")
+	open := flag.Bool("open", false, "let everybody in, without a link made in the app")
+	linksAt := flag.String("links", "https://firestore.googleapis.com/v1/projects/kuran-360/databases/(default)/documents/mcpLinks/",
+		"where the links are looked up")
 	flag.Parse()
 	log.SetFlags(0)
-	if err := run(*port, *data, *site, strings.Split(*hosts, ","), strings.Split(*origins, ",")); err != nil {
+	var links *guard
+	if !*open {
+		links = newGuard(*linksAt)
+	}
+	if err := run(*port, *data, *site, links, strings.Split(*hosts, ","), strings.Split(*origins, ",")); err != nil {
 		log.Fatal(err)
 	}
 }
 
-func run(port, data, site string, hosts, origins []string) error {
+func run(port, data, site string, links *guard, hosts, origins []string) error {
 	library, err := openLibrary(data, site)
 	if err != nil {
 		return err
 	}
 	server := &http.Server{
-		Handler:           newHandler(newServer(library, version), newGate(maxRunning, maxWaiting, maxWait), hosts, origins),
+		Handler:           newHandler(newServer(library, version), newGate(maxRunning, maxWaiting, maxWait), links, hosts, origins),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      30 * time.Second,
@@ -54,6 +61,11 @@ func run(port, data, site string, hosts, origins []string) error {
 	failed := make(chan error, 1)
 	go func() { failed <- server.Serve(&limitedListener{listener, make(chan struct{}, maxConnections)}) }()
 	log.Printf("Kuran360 MCP %s on %s", version, listener.Addr())
+	if links == nil {
+		log.Print("Open to everybody")
+	} else {
+		go links.tryOut()
+	}
 
 	select {
 	case err := <-failed:

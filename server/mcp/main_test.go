@@ -67,7 +67,7 @@ func post(t *testing.T, handler http.Handler, body string, change func(*http.Req
 }
 
 func testHandler(lib *library) http.Handler {
-	return newHandler(newServer(lib, "test"), newGate(2, 2, 50*time.Millisecond), []string{"kuran360.com"}, []string{"https://claude.ai"})
+	return newHandler(newServer(lib, "test"), newGate(2, 2, 50*time.Millisecond), nil, []string{"kuran360.com"}, []string{"https://claude.ai"})
 }
 
 func TestTools(t *testing.T) {
@@ -601,7 +601,7 @@ func TestHTTP(t *testing.T) {
 
 func TestGate(t *testing.T) {
 	gate := newGate(1, 1, 30*time.Millisecond)
-	handler := newHandler(newServer(&library{}, "test"), gate, []string{"kuran360.com"}, nil)
+	handler := newHandler(newServer(&library{}, "test"), gate, nil, []string{"kuran360.com"}, nil)
 	const list = `{"jsonrpc":"2.0","id":1,"method":"tools/list"}`
 	gate.running <- struct{}{}
 	busy := make(chan answer)

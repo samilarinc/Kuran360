@@ -93,7 +93,8 @@ func fromHere(hosts, origins []string, r *http.Request) bool {
 	return true
 }
 
-func newHandler(server *mcp.Server, limit *gate, hosts, origins []string) http.Handler {
+// newHandler answers everybody when links is nil
+func newHandler(server *mcp.Server, limit *gate, links *guard, hosts, origins []string) http.Handler {
 	protocol := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return server }, &mcp.StreamableHTTPOptions{
 		Stateless:                    true,
 		JSONResponse:                 true,
@@ -101,9 +102,7 @@ func newHandler(server *mcp.Server, limit *gate, hosts, origins []string) http.H
 		MaxRequestBodyBytes:          maxBody,
 		PropagateRequestCancellation: true,
 	})
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, "ok\n") })
-	mux.HandleFunc("/mcp", func(w http.ResponseWriter, r *http.Request) {
+	serveMCP := func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		if !fromHere(hosts, origins, r) {
@@ -113,6 +112,9 @@ func newHandler(server *mcp.Server, limit *gate, hosts, origins []string) http.H
 		if r.Method != http.MethodPost {
 			w.Header().Set("Allow", "POST")
 			refuse(w, http.StatusMethodNotAllowed, -32600, "This is an MCP server: add its address to an AI app as a connector. It answers POST only.")
+			return
+		}
+		if links != nil && !admit(w, r, links) {
 			return
 		}
 		// Read before it takes a place among the running ones, so a slow sender holds up nobody
@@ -137,10 +139,46 @@ func newHandler(server *mcp.Server, limit *gate, hosts, origins []string) http.H
 			return
 		}
 		defer limit.leave()
+		// What follows never sees the secret, so it can't get into a log or an answer from there
+		r.URL = &url.URL{Path: "/mcp"}
+		r.RequestURI = "/mcp"
+		r.Header.Del("Authorization")
 		r.Body = io.NopCloser(bytes.NewReader(body))
 		protocol.ServeHTTP(w, r)
+	}
+	// Not a ServeMux, which answers an address like /mcp//x with a redirect
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch path := r.URL.Path; {
+		case path == "/mcp" || strings.HasPrefix(path, "/mcp/"):
+			serveMCP(w, r)
+		case path == "/healthz":
+			_, _ = io.WriteString(w, "ok\n")
+		default:
+			http.NotFound(w, r)
+		}
 	})
-	return mux
+}
+
+// addressHeader is set by nginx (nginx-location.conf) on every request, over whatever the visitor sent
+const addressHeader = "X-Mcp-Client"
+
+// admit answers those it turns away. Without a valid link it is 404 and not 401 or 403: those tell a client to start an
+// OAuth login, which there is none of here.
+func admit(w http.ResponseWriter, r *http.Request, links *guard) bool {
+	answer, requests := links.check(r.Context(), secretOf(r), r.Header.Get(addressHeader))
+	switch {
+	case answer == denied:
+		refuse(w, http.StatusNotFound, -32600, "No MCP server at this address. Links to it are made in the Kuran360 app.")
+	case answer == unavailable:
+		w.Header().Set("Retry-After", "10")
+		refuse(w, http.StatusServiceUnavailable, -32000, "The link can't be checked right now, try again in a few seconds")
+	case !requests.AllowN(links.now(), 1):
+		w.Header().Set("Retry-After", "2")
+		refuse(w, http.StatusTooManyRequests, -32000, "Too many requests with this link, try again in a few seconds")
+	default:
+		return true
+	}
+	return false
 }
 
 // limitedListener accepts only so many connections at once; the others wait in the system's queue
