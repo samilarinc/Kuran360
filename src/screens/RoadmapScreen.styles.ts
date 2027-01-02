@@ -89,23 +89,22 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         color: theme.featuredIcon,
     },
 
-    // ----- Topic filter -----
-    filters: {
-        columnGap: SPACING.lg,
-    },
-    filtersScroll: {
-        marginHorizontal: -SPACING.lg,
-        marginBottom: SPACING.lg,
-    },
-    filtersInner: {
-        paddingHorizontal: SPACING.lg,
-    },
-    // Wide screens: every topic in view, wrapped
-    filtersWrap: {
+    // ----- What comes next, and the topic shown -----
+    listHead: {
         flexDirection: 'row',
-        flexWrap: 'wrap',
-        marginBottom: SPACING.lg,
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: SPACING.md,
+        marginBottom: SPACING.md,
     },
+    listTitle: {
+        flex: 1,
+        fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
+        fontSize: 22,
+        lineHeight: 28,
+        color: theme.text,
+    },
+
     sectionLabel: {
         ...common.groupLabel,
     },
