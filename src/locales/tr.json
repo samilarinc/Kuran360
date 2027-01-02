@@ -191,7 +191,9 @@
   "floatingButton": {
     "resumeSetting": "Kaldığım Yer Tuşu",
     "reminderSetting": "Namaz Hatırlatma Tuşu",
+    "minutes_zero": "<1 dk",
     "minutes": "{{count}} dk",
+    "timeLeft_zero": "Vaktin çıkmasına 1 dakikadan az",
     "timeLeft": "Vaktin çıkmasına {{count}} dakika"
   },
   "resumeReading": {
