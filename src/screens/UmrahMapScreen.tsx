@@ -562,7 +562,16 @@ export const UmrahMapScreen: React.FC<UmrahMapScreenProps> = ({ navigation, para
 
     const body = () => {
         if (!installed) return <LoadingView />;
-        if (!pack) return <><View style={styles.top}>{cities}</View><DownloadPane key={region} region={region} offered={offered[region]} /></>;
+        if (!pack) {
+            const missing = MAP_REGIONS.map(({ id }) => id).filter(id => !installed[id]);
+            const none = missing.length === MAP_REGIONS.length;
+            return (
+                <>
+                    {!none && <View style={styles.top}>{cities}</View>}
+                    <DownloadPane regions={none ? missing : [region]} offered={offered} onStart={chooseRegion} />
+                </>
+            );
+        }
         return (
             <>
                 {!followed && (

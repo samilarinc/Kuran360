@@ -1245,9 +1245,7 @@
       "medina": "Medina"
     },
     "region": "City",
-    "download": "Download Map of {{city}} ({{size}})",
     "downloadReason": "The map, search and directions are kept on your device and also work without internet.",
-    "downloading": "Downloading, {{percent}}%",
     "downloadFailed": "The map could not be downloaded. Check your connection and try again.",
     "storageFull": "Your device is full. Free up {{size}} and try again.",
     "loadFailed": "The map could not be opened. Delete it in Data Management and download it again.",
