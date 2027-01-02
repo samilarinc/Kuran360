@@ -13,8 +13,6 @@ export const RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
 
 interface DhikrAudioBarProps {
     title: string;
-    /** Shown under the title until the recording is loaded. */
-    hint?: string;
     state: DhikrAudioState;
     rate: number;
     onToggle: () => void;
@@ -28,7 +26,7 @@ export const formatClock = (seconds: number) => {
 };
 
 /** Play/pause, a title, a seekable progress line and the speed for a recording. */
-export const DhikrAudioBar: React.FC<DhikrAudioBarProps> = ({ title, hint, state, rate, onToggle, onSeek, onRateChange }) => {
+export const DhikrAudioBar: React.FC<DhikrAudioBarProps> = ({ title, state, rate, onToggle, onSeek, onRateChange }) => {
     const { theme, common } = useTheme();
     const { t } = useTranslation();
     const styles = useThemedStyles(createStyles);
@@ -58,7 +56,7 @@ export const DhikrAudioBar: React.FC<DhikrAudioBarProps> = ({ title, hint, state
                 </View>
                 {failed ? (
                     <Text style={[common.smallText, { color: theme.error }]}>{t('zikirmatik.audio.loadError')}</Text>
-                ) : duration > 0 ? (
+                ) : duration > 0 && (
                     <Pressable
                         style={styles.seekArea}
                         onLayout={event => setWidth(event.nativeEvent.layout.width)}
@@ -67,8 +65,6 @@ export const DhikrAudioBar: React.FC<DhikrAudioBarProps> = ({ title, hint, state
                     >
                         <ProgressBar progress={(position / duration) * 100} height={4} />
                     </Pressable>
-                ) : (
-                    hint ? <Text style={common.smallText}>{hint}</Text> : null
                 )}
             </View>
             <TouchableOpacity

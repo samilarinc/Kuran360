@@ -6,7 +6,6 @@
   },
   "bugReport": {
     "title": "Hata Raporu / Öneri",
-    "intro": "Karşılaştığınız sorunu ya da önerinizi yazın, en kısa sürede inceleyelim.",
     "messageLabel": "Mesajınız",
     "messagePlaceholder": "Bir sorun mu var, yoksa bir fikriniz mi? Sorunsa neyi yaparken oldu?",
     "nameLabel": "İsim (İsteğe Bağlı)",
@@ -1321,7 +1320,6 @@
     "nights_other": "{{count}} gece",
     "searchHotels": "{{city}} Otelleri",
     "searchFlights": "Uçuşları Ara",
-    "flightsHint": "Kalkış ve dönüş şehrini, iki tarihi seçince açılır",
     "progress": "{{done}} / {{total}} hazır",
     "left_one": "{{count}} kaldı",
     "left_other": "{{count}} kaldı",
@@ -1656,7 +1654,7 @@
     "modelError": "Model yüklenemedi: {{message}}",
     "retry": "Tekrar Dene",
     "placeholder": "Bir konu veya kavram yazın…",
-    "hint": "Örneğin \"sabır\", \"yetim hakkı\" veya \"anne babaya iyi davranmak\". Kelime geçmese bile konuyla ilgili ayetleri bulur.",
+    "hint": "Örneğin \"sabır\", \"yetim hakkı\" veya \"anne babaya iyi davranmak\".",
     "noResults": "Bu konuyla ilgili ayet bulunamadı. Farklı kelimelerle veya klasik aramayla deneyin.",
     "searchError": "Arama sırasında bir hata oluştu: {{message}}",
     "level": {
@@ -1702,7 +1700,7 @@
     "nameOfDay": "Günün İsmi",
     "openVerse": "Ayeti Aç",
     "verseRef": "{{surah}} {{verse}}",
-    "attributesIntro": "Allah'ın sıfatları, O'nu nasıl tanıdığımızı anlatır. Her sıfata dokunarak açıklamasını ve ilgili ayeti görün.",
+    "attributesIntro": "Allah'ın sıfatları, O'nu nasıl tanıdığımızı anlatır.",
     "attributesSource": "Sınıflandırma ilmihal kitaplarındaki yaygın tasnife göredir; açıklamalar özetlenmiştir.",
     "attributes": {
       "groups": {
@@ -2260,7 +2258,6 @@
     },
     "audio": {
       "title": "{{reciter}} ile birlikte okuyun",
-      "hint": "Sayaç okuyanı takip eder, sayılar kendiliğinden ilerler",
       "play": "Sesi Oynat",
       "pause": "Sesi Duraklat",
       "loadError": "Ses yüklenemedi, internet bağlantınızı kontrol edin",
@@ -2280,8 +2277,7 @@
     },
     "presets": {
       "free": {
-        "name": "Serbest Sayaç",
-        "description": "Zikrinizi söyleyin, dokunarak sayın"
+        "name": "Serbest Sayaç"
       },
       "postPrayer": {
         "name": "Namaz Sonrası Tesbihat",
@@ -2530,7 +2526,6 @@
       "preparing": "Video hazırlanıyor... %{{percent}}",
       "download": "Videoyu İndir",
       "share": "Videoyu Paylaş",
-      "hint": "Resim, {{reciter}} okumasıyla videoya dönüştürülür. Video tarayıcınızda hazırlanır.",
       "error": "Video oluşturulamadı. Ses dosyalarına ulaşılamamış ya da tarayıcınız video üretmeyi desteklemiyor olabilir.",
       "recreate": "Yeniden Oluştur"
     },
@@ -2598,7 +2593,8 @@
       {
         "date": "2 Ocak 2027",
         "bullets": [
-          "Android'in yeni sürümünde Ayet Shazam hızlı panelde: kutucuğuna dokun, uygulamayı açmadan okunan ayeti bulsun"
+          "Android'in yeni sürümünde Ayet Shazam hızlı panelde: kutucuğuna dokun, uygulamayı açmadan okunan ayeti bulsun",
+          "Ekranlar sadeleşti: gereksiz açıklama yazıları kalktı"
         ]
       },
       {
@@ -3100,7 +3096,6 @@
     "liveTapToStart": "Mikrofona dokunup okumaya başlayın.",
     "liveListening": "Dinleniyor… Bitirince mikrofona dokunun.",
     "autoAdvanceSwitch": "Otomatik İlerle",
-    "autoAdvanceSwitchHint": "Ayeti hatasız okuyunca sonrakine geçer",
     "stay": "Bu Ayette Kal",
     "showSummary": "Özeti Gör",
     "finish": "Bitir",
@@ -3236,7 +3231,7 @@
       "note": "Modeller bir kez indirilir ve cihazınızda saklanır; tanıma tamamen cihazınızda yapılır, ses hiçbir yere gönderilmez.",
       "fastconformer": {
         "name": "FastConformer",
-        "description": "Hızlı ve hafif, her cihazda işlemciyle çalışır. Önerilen."
+        "description": "Önerilen"
       },
       "quranlab": {
         "name": "Küçük Model",
@@ -3303,30 +3298,24 @@
     "before": "Önceden Hatırlat",
     "off": "Yok",
     "ongoingTitle": "Kalıcı Bildirim",
-    "ongoingDescription": "Sonraki vakte kalan süre bildirim panelinde hep görünür.",
     "ongoingTitleIos": "Kilit Ekranında Geri Sayım",
-    "ongoingDescriptionIos": "Sonraki vakte kalan süre kilit ekranında ve Dynamic Island'da görünür. iPhone bunu en fazla 8 saat gösterir; uygulamayı açtığınızda yenilenir.",
+    "ongoingDescriptionIos": "iPhone bunu en fazla 8 saat gösterir; uygulamayı açtığınızda yenilenir.",
     "ongoingUntil": "{{label}} vaktine kalan",
     "styles": {
       "line": {
-        "name": "Tek Satır",
-        "description": "Yalnızca sonraki vakit ve kalan süre. Açılmaz."
+        "name": "Tek Satır"
       },
       "simple": {
-        "name": "Sade",
-        "description": "Kapalıyken tek satır, açınca günün vakitleri."
+        "name": "Sade"
       },
       "simpleTimes": {
-        "name": "Sade ve Vakitler",
-        "description": "Günün vakitleri kapalıyken de görünür."
+        "name": "Sade ve Vakitler"
       },
       "classic": {
-        "name": "Klasik",
-        "description": "Altın çizgi, sıradaki vakit altın çerçevede."
+        "name": "Klasik"
       },
       "gold": {
-        "name": "Altın",
-        "description": "Altın sayaç, sıradaki vakit altın zeminde."
+        "name": "Altın"
       }
     },
     "previewHijri": "23 Cemaziyelahir 1448",
@@ -3506,8 +3495,7 @@
     },
     "verseRef": "{{surah}}, {{verse}}",
     "tapHint": "Yeni ayet için dokunun",
-    "mealOnlyTitle": "Sadece Meal",
-    "mealOnlyDescription": "Ayet widget'larında Arapça metin olmadan yalnızca meali gösterir",
+    "mealOnlyTitle": "Ayet Widget'larında Sadece Meal",
     "changeVerse": "Değiştir",
     "pickerTitle": "Widget Ayeti",
     "pickerConfirm": "Seç"
@@ -4919,11 +4907,10 @@
     "editA11y": "{{name}}: {{count}}, değiştirmek için dokunun",
     "makeUpA11y": "Bir {{name}} kazası kıldım",
     "addA11y": "Bir {{name}} kazası ekle",
-    "footnote": "Sayıya dokunup elle yazabilirsiniz. Bildirimde \"Kılmadım\" dediğiniz namazlar buraya kendiliğinden eklenir."
+    "footnote": "Bildirimde \"Kılmadım\" dediğiniz namazlar buraya kendiliğinden eklenir."
   },
   "talks": {
     "addOpen": "Video ya da Playlist Ekle",
-    "emptyNote": "Videoların, kaldığın yer ve notların burada durur.",
     "resumeLabel": "Kaldığın Yer",
     "resumeEpisode": "{{n}}. bölüm",
     "resumeEpisodeAt": "{{n}}. bölüm, {{time}}",

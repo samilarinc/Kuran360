@@ -409,10 +409,7 @@ export const MemorizationScreen: React.FC<MemorizationScreenProps> = ({ navigati
                     {sequential && <ProgressBar progress={(readCount / sessionVerses.length) * 100} height={6} />}
                     <View style={styles.autoRow}>
                         <ChevronsLeft size={20} color={theme.accent} />
-                        <View style={common.flex1}>
-                            <Text style={common.text}>{t('memorization.autoAdvanceSwitch')}</Text>
-                            <Text style={common.smallText}>{t('memorization.autoAdvanceSwitchHint')}</Text>
-                        </View>
+                        <Text style={[common.text, common.flex1]}>{t('memorization.autoAdvanceSwitch')}</Text>
                         <ModernSwitch value={autoAdvanceEnabled} onValueChange={toggleAutoAdvance} theme={theme} />
                     </View>
                     {liveSupported && (

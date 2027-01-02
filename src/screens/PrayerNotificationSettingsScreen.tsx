@@ -673,7 +673,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                                         <>
                                             <SettingItem
                                                 title={t(Platform.OS === 'ios' ? 'prayerNotifications.ongoingTitleIos' : 'prayerNotifications.ongoingTitle')}
-                                                description={t(Platform.OS === 'ios' ? 'prayerNotifications.ongoingDescriptionIos' : 'prayerNotifications.ongoingDescription')}
+                                                description={Platform.OS === 'ios' ? t('prayerNotifications.ongoingDescriptionIos') : undefined}
                                                 value={settings.ongoing}
                                                 onValueChange={value => update({ ...settings, ongoing: value })}
                                                 icon={<BellRing size={16} color={iconColor} />}

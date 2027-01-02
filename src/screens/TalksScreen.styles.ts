@@ -151,12 +151,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
         emptyMark: {
             marginBottom: SPACING.lg,
         },
-        emptyNote: {
-            ...common.smallText,
-            color: theme.textSecondary,
-            textAlign: 'center',
-            marginTop: SPACING.md,
-        },
         removeButton: {
             width: 40,
             height: 40,

@@ -52,7 +52,6 @@ export const BugReportProvider: React.FC<{ children: ReactNode }> = ({ children 
             initialEmail={user?.email || undefined}
             labels={{
                 title: t('bugReport.title'),
-                intro: t('bugReport.intro'),
                 message: t('bugReport.messageLabel'),
                 messagePlaceholder: t('bugReport.messagePlaceholder'),
                 name: t('bugReport.nameLabel'),

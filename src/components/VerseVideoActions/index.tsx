@@ -129,7 +129,7 @@ export const VerseVideoActions: React.FC<VerseVideoActionsProps> = ({ verseData,
             )}
 
             <Text style={[common.smallText, common.mtSm]}>
-                {hasError ? t('share.video.error') : t('share.video.hint', { reciter: reciter?.name ?? '' })}
+                {hasError ? t('share.video.error') : reciter?.name}
             </Text>
         </View>
     );

@@ -45,10 +45,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         fontWeight: '700',
         color: theme.featuredText,
     },
-    featuredSubtitle: {
-        fontSize: BODY_SMALL,
-        color: theme.featuredMuted,
-    },
     featuredCount: {
         fontSize: FONT_SIZES.medium,
         fontWeight: '600',

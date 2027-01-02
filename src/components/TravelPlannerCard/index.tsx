@@ -218,7 +218,6 @@ export const TravelPlannerCard: React.FC<TravelPlannerCardProps> = ({
                     disabled={!flightsReady}
                     onPress={onOpenFlights} linkProps={externalLinkProps(buildSkyscannerUrl(trip))}
                 />
-                {!flightsReady && <Text style={styles.footerHint}>{t('umrahChecklistScreen.flightsHint')}</Text>}
             </View>
 
             <CityPickerModal

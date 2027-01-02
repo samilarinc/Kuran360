@@ -172,7 +172,6 @@ export const TalksScreen: React.FC<TalksScreenProps> = ({ navigation }) => {
                 </TouchableOpacity>
             </View>
             {error && <Text style={styles.error}>{error}</Text>}
-            {s.series.length === 0 && <Text style={styles.emptyNote}>{t('talks.emptyNote')}</Text>}
         </View>
     );
 

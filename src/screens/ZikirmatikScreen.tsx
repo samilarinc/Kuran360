@@ -315,7 +315,6 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                 </View>
                 <View style={styles.featuredText}>
                     <Text style={styles.featuredTitle}>{getName(FREE_COUNTER_ID)}</Text>
-                    <Text style={styles.featuredSubtitle}>{t(`zikirmatik.presets.${FREE_COUNTER_ID}.description`)}</Text>
                 </View>
                 {freeProgress && freeProgress.count > 0 && !freeProgress.done ? (
                     <Text style={styles.featuredCount}>{freeTarget ? `${freeProgress.count} / ${freeTarget}` : freeProgress.count}</Text>
@@ -483,7 +482,6 @@ export const ZikirmatikScreen: React.FC<ZikirmatikScreenProps> = ({ navigation }
                 {showPlayer && (
                     <DhikrAudioBar
                         title={t('zikirmatik.audio.title', { reciter: audio.reciter })}
-                        hint={t('zikirmatik.audio.hint')}
                         state={player.state}
                         rate={state.audioRate}
                         onToggle={toggleAudio}

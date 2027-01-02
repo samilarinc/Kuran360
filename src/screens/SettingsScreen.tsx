@@ -427,7 +427,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                         <WidgetSettingsSection />
                         <SettingItem
                             title={t('widgets.mealOnlyTitle')}
-                            description={t('widgets.mealOnlyDescription')}
                             value={settings.widgetVerseMealOnly}
                             onValueChange={(value) => updateSettings({ widgetVerseMealOnly: value })}
                             icon={<BookOpenText size={16} color={iconColor} />}

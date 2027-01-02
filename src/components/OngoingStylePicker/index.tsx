@@ -45,9 +45,6 @@ export const OngoingStylePicker: React.FC<OngoingStylePickerProps> = ({ value, l
                                 {t(`prayerNotifications.styles.${style}.name`)}
                             </Text>
                         </View>
-                        <Text style={[common.smallText, common.pickerRadioIndented]}>
-                            {t(`prayerNotifications.styles.${style}.description`)}
-                        </Text>
                         <View style={common.pickerRadioIndented}>
                             <StylePreview style={style} location={location} />
                         </View>

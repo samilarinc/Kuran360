@@ -158,9 +158,4 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         minHeight: 48,
         borderRadius: RADIUS.md,
     },
-    footerHint: {
-        fontSize: FONT_SIZES.small,
-        textAlign: 'center',
-        color: theme.textSecondary,
-    },
 });

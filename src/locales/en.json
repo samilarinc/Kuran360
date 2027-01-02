@@ -6,7 +6,6 @@
   },
   "bugReport": {
     "title": "Bug Report / Suggestion",
-    "intro": "Describe the problem you ran into or your suggestion, and we'll look into it as soon as possible.",
     "messageLabel": "Your Message",
     "messagePlaceholder": "A problem, or an idea? For a problem, what were you doing?",
     "nameLabel": "Name (Optional)",
@@ -1325,7 +1324,6 @@
     "nights_other": "{{count}} nights",
     "searchHotels": "Hotels in {{city}}",
     "searchFlights": "Search Flights",
-    "flightsHint": "Opens once you pick both cities and both dates",
     "progress": "{{done}} / {{total}} ready",
     "left_one": "{{count}} left",
     "left_other": "{{count}} left",
@@ -1660,7 +1658,7 @@
     "modelError": "The model could not be loaded: {{message}}",
     "retry": "Try Again",
     "placeholder": "Type a topic or concept…",
-    "hint": "For example \"patience\", \"orphans' rights\" or \"being good to parents\". It finds related verses even when the word does not appear in them.",
+    "hint": "For example \"patience\", \"orphans' rights\" or \"being good to parents\".",
     "noResults": "No verses found for this topic. Try different words or the classic search.",
     "searchError": "An error occurred while searching: {{message}}",
     "level": {
@@ -1706,7 +1704,7 @@
     "nameOfDay": "Name of the Day",
     "openVerse": "Open Verse",
     "verseRef": "{{surah}} {{verse}}",
-    "attributesIntro": "Allah's attributes describe how we come to know Him. Tap an attribute to see its explanation and a verse that mentions it.",
+    "attributesIntro": "Allah's attributes describe how we come to know Him.",
     "attributesSource": "Grouped as in the common classification of the ilmihal books; explanations are summarized.",
     "attributes": {
       "groups": {
@@ -2264,7 +2262,6 @@
     },
     "audio": {
       "title": "Recite along with {{reciter}}",
-      "hint": "The counter follows the recitation and counts by itself",
       "play": "Play Audio",
       "pause": "Pause Audio",
       "loadError": "The audio could not be loaded; check your internet connection",
@@ -2284,8 +2281,7 @@
     },
     "presets": {
       "free": {
-        "name": "Free Counter",
-        "description": "Say your dhikr and tap to count it"
+        "name": "Free Counter"
       },
       "postPrayer": {
         "name": "Post-Prayer Tasbihat",
@@ -2534,7 +2530,6 @@
       "preparing": "Preparing video... {{percent}}%",
       "download": "Download Video",
       "share": "Share Video",
-      "hint": "The image is turned into a video with {{reciter}}'s recitation. The video is made in your browser.",
       "error": "The video could not be created. The audio files may be unreachable or your browser may not support video encoding.",
       "recreate": "Recreate"
     },
@@ -2602,7 +2597,8 @@
       {
         "date": "January 2, 2027",
         "bullets": [
-          "In the new Android version, Verse Shazam is in Quick Settings: tap its tile to find the recited verse without opening the app"
+          "In the new Android version, Verse Shazam is in Quick Settings: tap its tile to find the recited verse without opening the app",
+          "Simpler screens: needless explanations are gone"
         ]
       },
       {
@@ -3104,7 +3100,6 @@
     "liveTapToStart": "Tap the microphone and start reciting.",
     "liveListening": "Listening… Tap the microphone when you're done.",
     "autoAdvanceSwitch": "Auto-advance",
-    "autoAdvanceSwitchHint": "Moves to the next verse after a flawless read",
     "stay": "Stay on This Verse",
     "showSummary": "See Summary",
     "finish": "Finish",
@@ -3240,7 +3235,7 @@
       "note": "Models are downloaded once and kept on your device; recognition runs entirely on your device and no audio is sent anywhere.",
       "fastconformer": {
         "name": "FastConformer",
-        "description": "Fast and light, runs on the CPU on any device. Recommended."
+        "description": "Recommended"
       },
       "quranlab": {
         "name": "Small Model",
@@ -3307,30 +3302,24 @@
     "before": "Remind Me Before",
     "off": "None",
     "ongoingTitle": "Persistent Notification",
-    "ongoingDescription": "Time left until the next prayer stays in the notification shade.",
     "ongoingTitleIos": "Countdown on the Lock Screen",
-    "ongoingDescriptionIos": "Time left until the next prayer shows on the lock screen and in the Dynamic Island. iPhone shows it for up to 8 hours; it is renewed when you open the app.",
+    "ongoingDescriptionIos": "iPhone shows it for up to 8 hours; it is renewed when you open the app.",
     "ongoingUntil": "{{label}} in",
     "styles": {
       "line": {
-        "name": "One Line",
-        "description": "Only the next prayer and the time left. Does not expand."
+        "name": "One Line"
       },
       "simple": {
-        "name": "Simple",
-        "description": "One line when collapsed, today's times when expanded."
+        "name": "Simple"
       },
       "simpleTimes": {
-        "name": "Simple with Times",
-        "description": "Today's times show when collapsed too."
+        "name": "Simple with Times"
       },
       "classic": {
-        "name": "Classic",
-        "description": "A gold rule, the next prayer in a gold frame."
+        "name": "Classic"
       },
       "gold": {
-        "name": "Gold",
-        "description": "A gold countdown, the next prayer on gold."
+        "name": "Gold"
       }
     },
     "previewHijri": "23 Cemaziyelahir 1448",
@@ -3511,8 +3500,7 @@
     },
     "verseRef": "{{surah}}, {{verse}}",
     "tapHint": "Tap for a new verse",
-    "mealOnlyTitle": "Translation Only",
-    "mealOnlyDescription": "Verse widgets show only the translation, without the Arabic text",
+    "mealOnlyTitle": "Translation Only in Verse Widgets",
     "changeVerse": "Change",
     "pickerTitle": "Widget Verse",
     "pickerConfirm": "Select"
@@ -4929,11 +4917,10 @@
     "editA11y": "{{name}}: {{count}}, tap to change",
     "makeUpA11y": "Made up one {{name}}",
     "addA11y": "Add one {{name}}",
-    "footnote": "Tap a number to type it. Prayers you answer \"Not prayed\" on a notification are added here on their own."
+    "footnote": "Prayers you answer \"Not prayed\" on a notification are added here on their own."
   },
   "talks": {
     "addOpen": "Add a Video or Playlist",
-    "emptyNote": "Your videos, where you left off and your notes live here.",
     "resumeLabel": "Continue",
     "resumeEpisode": "Episode {{n}}",
     "resumeEpisodeAt": "Episode {{n}}, {{time}}",
