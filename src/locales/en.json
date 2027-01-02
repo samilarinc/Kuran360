@@ -5047,12 +5047,12 @@
     "ongoing": "ongoing",
     "commitLabel": "Open commit {{commit}} on GitHub",
     "status": {
-      "testing": "To be tested",
+      "testing": "To Be Tested",
       "soon": "Soon",
-      "designing": "Being designed",
+      "designing": "Being Designed",
       "planned": "Planned",
-      "permission": "Waiting for permission",
-      "source": "Looking for a source"
+      "permission": "Waiting for Permission",
+      "source": "Looking for a Source"
     },
     "ahead": "ahead",
     "nowIn": "Now in phase {{number}}:",

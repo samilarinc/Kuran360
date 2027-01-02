@@ -4,13 +4,13 @@ import type { CommonStyles } from '@/contexts/ThemeContext';
 import { TRANSLATION_FONT_FAMILY, TRANSLATION_FONT_FAMILY_SEMIBOLD } from '@/constants/fonts';
 
 export const CONTENT_MAX_WIDTH = 720;
-/** The star that marks a plan or a step on the thread */
-export const STAR = 14;
+/** The star of a group of plans */
+export const GROUP_STAR = 20;
 /** The bigger star of today and of a phase, with the phase's number in it */
 export const PHASE_STAR = 30;
 const RAIL = 2;
-const ROW = 44;
-// The thread runs through the stars' centres; a row's star sits at the height of its first line
+const ROW = 48;
+// The thread runs through the stars' centres, level with the headings
 const CENTRE = PHASE_STAR / 2;
 const TEXT_LEFT = PHASE_STAR + SPACING.md;
 
@@ -119,7 +119,8 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         left: CENTRE - RAIL / 2,
         width: RAIL,
         top: ROW / 2,
-        bottom: -ROW / 2,
+        // Down through the next heading's star, also over today's margin
+        bottom: -(ROW / 2 + SPACING.sm),
         backgroundColor: theme.accent,
         opacity: 0.4,
     },
@@ -131,15 +132,12 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         bottom: -ROW / 2,
         opacity: 0.6,
     },
-    item: {
+    // A heading with its items; the padding keeps the thread whole down to the next heading
+    group: {
         paddingLeft: TEXT_LEFT,
+        paddingBottom: SPACING.sm,
     },
     star: {
-        position: 'absolute',
-        left: CENTRE - STAR / 2,
-        top: (ROW - STAR) / 2,
-    },
-    phaseStar: {
         position: 'absolute',
         left: 0,
         top: (ROW - PHASE_STAR) / 2,
@@ -148,44 +146,63 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         alignItems: 'center',
         justifyContent: 'center',
     },
-    row: {
+    heading: {
         flexDirection: 'row',
+        alignItems: 'center',
         gap: SPACING.sm,
         minHeight: ROW,
-        paddingVertical: 10,
     },
-    chevron: {
-        marginTop: 4,
+    headingText: {
+        flexShrink: 1,
+        flexGrow: 1,
+        fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
+        fontSize: 20,
+        lineHeight: 26,
+        color: theme.text,
+    },
+    item: {
+        marginLeft: SPACING.md,
+    },
+    itemRow: {
+        minHeight: 40,
+        justifyContent: 'center',
+        paddingVertical: 7,
+    },
+    itemTitle: {
+        fontSize: 15,
+        lineHeight: 22,
+        color: theme.textSecondary,
+    },
+    itemTitleOpen: {
+        fontWeight: '600',
+        color: theme.text,
     },
     detail: {
         fontSize: 15,
         lineHeight: 22,
         color: theme.textSecondary,
-        marginTop: -4,
+        marginTop: -2,
         paddingBottom: SPACING.md,
     },
 
-    planGroup: {
-        paddingBottom: SPACING.md,
+    today: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: SPACING.md,
+        minHeight: ROW,
+        paddingBottom: 0,
+        marginBottom: SPACING.sm,
     },
-    planStatus: {
+    todayText: {
         fontSize: FONT_SIZES.small,
         fontWeight: '600',
         color: theme.accent,
-        paddingLeft: TEXT_LEFT,
     },
-    planTitle: {
+    todayRule: {
         flex: 1,
-        fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
-        fontSize: 17,
-        lineHeight: 24,
-        color: theme.text,
-    },
-    todayText: {
-        fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
-        fontSize: 18,
-        lineHeight: 24,
-        color: theme.accent,
+        height: 1,
+        backgroundColor: theme.accent,
+        opacity: 0.4,
     },
 
     phaseNumber: {
@@ -196,16 +213,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
     },
     phaseHeading: {
         flex: 1,
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        alignItems: 'baseline',
-        columnGap: SPACING.sm,
-    },
-    phaseName: {
-        fontFamily: TRANSLATION_FONT_FAMILY_SEMIBOLD,
-        fontSize: 18,
-        lineHeight: 24,
-        color: theme.text,
+        paddingVertical: SPACING.xs,
     },
     phaseDates: {
         fontSize: FONT_SIZES.small,
@@ -218,12 +226,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         color: theme.textSecondary,
         marginTop: -2,
         paddingBottom: SPACING.sm,
-    },
-    stepTitle: {
-        flex: 1,
-        fontSize: FONT_SIZES.medium,
-        lineHeight: 24,
-        color: theme.text,
     },
     stepMeta: {
         flexDirection: 'row',
