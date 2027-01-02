@@ -169,20 +169,26 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         paddingVertical: 7,
     },
     itemTitle: {
-        fontSize: 15,
+        fontSize: 16,
         lineHeight: 22,
-        color: theme.textSecondary,
+        color: theme.text,
     },
     itemTitleOpen: {
         fontWeight: '600',
-        color: theme.text,
+    },
+    // Set off from the titles around it by a gilded rule, like an open prayer time method
+    itemBody: {
+        gap: SPACING.xs,
+        marginTop: SPACING.xs,
+        marginBottom: SPACING.md,
+        paddingLeft: SPACING.md,
+        borderLeftWidth: 2,
+        borderLeftColor: theme.accent,
     },
     detail: {
-        fontSize: 15,
-        lineHeight: 22,
+        fontSize: 14,
+        lineHeight: 21,
         color: theme.textSecondary,
-        marginTop: -2,
-        paddingBottom: SPACING.md,
     },
 
     today: {
@@ -230,8 +236,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
     stepMeta: {
         flexDirection: 'row',
         gap: SPACING.md,
-        marginTop: -SPACING.sm,
-        paddingBottom: SPACING.md,
     },
     stepDate: {
         fontSize: FONT_SIZES.small,
