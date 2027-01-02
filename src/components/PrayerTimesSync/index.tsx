@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { IS_DEV_APP } from '@/constants/appVariant';
 import { HAS_SLOTS_NATIVE } from '@/constants/nativeFeatures';
 import { useSettings } from '@/contexts/SettingsContext';
-import { useRole } from '@/hooks/useRole';
 import {
     TRAVEL_CHECK_INTERVAL_MS,
     checkTravelLocation,
@@ -29,7 +28,7 @@ import { followSlotTestLinks } from '@/services/widgetSlotShowcase';
  * - the verse widgets: re-sent when their settings, the favorite translation or the language change, and
  *   on every return to the app (a new verse pool every two weeks, the data once it is downloaded)
  * - the calendar leaf and daily card widgets: re-sent when their settings change
- * - the widget slots (dev app and testers): their designs are re-sent when the language changes
+ * - the widget slots (dev app only): their designs are re-sent when the language changes
  */
 export const PrayerTimesSync: React.FC = () => {
     const { settings, updateSettings } = useSettings();
@@ -110,11 +109,10 @@ export const PrayerTimesSync: React.FC = () => {
             .catch(error => console.warn('Calendar leaf widget refresh failed:', error));
     }, [widgetLeafStyle, widgetCard, widgetLeafTearByHand]);
 
-    const { isTester } = useRole();
     useEffect(() => {
-        const synced = syncWidgetSlots(isTester, t).catch(error => console.warn('Widget slots refresh failed:', error));
+        const synced = syncWidgetSlots(t).catch(error => console.warn('Widget slots refresh failed:', error));
         return IS_DEV_APP && HAS_SLOTS_NATIVE ? followSlotTestLinks(synced, t) : undefined;
-    }, [isTester, t, i18n.language]);
+    }, [t, i18n.language]);
 
     return null;
 };

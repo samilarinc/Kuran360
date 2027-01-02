@@ -17,16 +17,14 @@ const setSlots = PrayerNotification!.setSlots as jest.Mock;
 describe('widget slots', () => {
     beforeEach(() => setSlots.mockClear());
 
-    it('sends designs to the dev app and testers only', async () => {
+    it('sends designs to the dev app only', async () => {
         mockVariant.IS_DEV_APP = false;
-        await syncWidgetSlots(false, t);
+        await syncWidgetSlots(t);
         expect(setSlots).not.toHaveBeenCalled();
-        await syncWidgetSlots(true, t);
         mockVariant.IS_DEV_APP = true;
-        await syncWidgetSlots(false, t);
-        expect(setSlots).toHaveBeenCalledTimes(2);
+        await syncWidgetSlots(t);
         const sent = setSlots.mock.calls.map(([json]) => JSON.parse(json).designs.map((design: SlotDesign) => design.id));
-        expect(sent).toEqual([['dhikr'], ['showcase', 'dhikr']]);
+        expect(sent).toEqual([['showcase', 'dhikr']]);
     });
 
     it('finds nothing wrong with the example', () => {

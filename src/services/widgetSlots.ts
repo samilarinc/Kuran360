@@ -8,7 +8,8 @@ import { PrayerNotification, SlotData, SlotDesign, SlotNode, SlotTap } from '../
 
 /**
  * The widget slots (Android): blank widgets in the app that draw the designs sent from here, so a new design reaches
- * phones with an update over the air. Only the dev app and testers get them until the first designs are approved.
+ * phones with an update over the air. Only the dev app gets them until the first designs are approved: once
+ * offered, a slot can't be taken back.
  */
 
 const NAME = /^[A-Za-z0-9_]+$/;
@@ -108,13 +109,13 @@ export const dhikrCounterDesign = (t: TFunction): SlotDesign => ({
 });
 
 /** Sends the designs to the widgets, which also puts the blank widgets in the launcher's list the first time. */
-export const syncWidgetSlots = async (isTester: boolean, t: TFunction): Promise<void> => {
-    if (!HAS_SLOTS_NATIVE || isViewAsActive() || !(IS_DEV_APP || isTester)) return;
-    const showcase = IS_DEV_APP ? await loadSlotShowcase(t) : null;
-    const data: SlotData = showcase?.data ?? {};
+export const syncWidgetSlots = async (t: TFunction): Promise<void> => {
+    if (!HAS_SLOTS_NATIVE || isViewAsActive() || !IS_DEV_APP) return;
+    const showcase = await loadSlotShowcase(t);
+    const data = showcase.data;
     const engine = PrayerNotification?.getSlotEngine?.() ?? 1;
     // New widgets take the first design for their size
-    const designs = [...(showcase ? [showcase.design] : []), dhikrCounterDesign(t)].filter(design => {
+    const designs = [showcase.design, dhikrCounterDesign(t)].filter(design => {
         if ((design.engine ?? 1) > engine) return false;
         const mistakes = findDesignMistakes(design, data);
         if (mistakes.length > 0) console.warn(`Widget design ${design.id} left out:`, mistakes.join(', '));
