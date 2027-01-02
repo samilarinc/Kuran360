@@ -125,21 +125,21 @@ export const PLANS: RoadmapPlan[] = [
         },
     },
     {
+        status: 'testing',
+        area: 'dua',
+        title: { tr: 'Çevrimdışı Mekke ve Medine Haritası', en: 'Offline Map of Mecca and Medina' },
+        detail: {
+            tr: 'Oteller, mescit kapıları ve tuvaletler internetsiz aranacak. Yürüyerek ve arabayla yol tarifi, tek dokunuşla otele dönüş.',
+            en: 'Search hotels, mosque gates and toilets without internet. Directions on foot and by car, and the way back to your hotel in one tap.',
+        },
+    },
+    {
         status: 'soon',
         area: 'listening',
         title: { tr: 'Hızlı Panelde Ayet Shazam', en: 'Verse Shazam in Quick Settings' },
         detail: {
             tr: 'Android\'in yeni sürümüyle geliyor: kutucuğa dokununca uygulamayı açmadan okunan ayeti buluyor. "Hey Google" ile sure açtırmak da bu sürümde.',
             en: 'Coming with the next Android version: a tile finds the verse being recited without opening the app. Asking "Hey Google" to play a surah comes with it.',
-        },
-    },
-    {
-        status: 'designing',
-        area: 'dua',
-        title: { tr: 'Çevrimdışı Mekke ve Medine Haritası', en: 'Offline Map of Mecca and Medina' },
-        detail: {
-            tr: 'Oteller, mescit kapıları ve tuvaletler internetsiz aranacak. Yürüyerek ve arabayla yol tarifi, tek dokunuşla otele dönüş.',
-            en: 'Search hotels, mosque gates and toilets without internet. Directions on foot and by car, and the way back to your hotel in one tap.',
         },
     },
     {
