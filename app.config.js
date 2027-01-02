@@ -120,7 +120,7 @@ export default ({ config }) => ({
     name: IS_DEV_VARIANT ? "Kuran360 Dev" : "Kuran360",
     owner: "msarinc",
     slug: "kuran360",
-    version: "1.5.0",
+    version: "1.6.0",
     orientation: "portrait",
     // Over-the-air JS updates from our own server (scripts/publish_ota.mjs, docs/ota-updates.md). The fingerprint
     // runtime version changes with every native change, so an update only reaches binaries built from the same native code

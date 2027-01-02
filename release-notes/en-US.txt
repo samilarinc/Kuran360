@@ -1,7 +1,6 @@
-• New widget: a tear-off calendar leaf with prayer times and a hadith, and a verse and menu of the day on its back (in Turkish)
-• New widget: Daily Card, a new verse every day in two designs
-• New app icon; the old one is among the icon choices
-• Search by Topic understands everyday Turkish words
-• Translations download on phones with little memory too
-• Repeat a passage as many times as you like in My Verses
-• An "i" button on every page shows you around it
+• Verse Shazam in Quick Settings: add its tile and find the recited verse without opening the app
+• In the page view, tap the surah name at the top to go to any surah
+• Tap a verse on the page and listen, tafsir, note and save open below
+• My Duas is renewed: grouped by person, read one by one on the full screen
+• Language, theme and home cards are now together in Settings
+• Pages open where you left off, and long surahs scroll smoother

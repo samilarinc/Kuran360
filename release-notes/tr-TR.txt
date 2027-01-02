@@ -1,7 +1,6 @@
-• Yeni widget: duvar takvimi gibi takvim yaprağı. Vakitler, günün hadisi, arkasında günün ayeti ve menüsü; çevir, yırt, geri tak
-• Yeni widget: her gün yeni bir ayetle Günlük Kart, iki tasarımla
-• Yeni uygulama ikonu; eskisi ikon seçeneklerinde
-• Konuya Göre Ara gündelik kelimeleri de anlıyor: "kul hakkı", "dedikodu"
-• Meal, belleği az telefonlarda da sorunsuz iniyor
-• Ezberlerim'de bir bölümü istediğin kadar tekrar dinle
-• Her sayfada "i" tuşu: dokun, sayfayı adım adım gezdirsin
+• Ayet Shazam hızlı panelde: kutucuğunu ekle, uygulamayı açmadan okunan ayeti bul
+• Sayfa görünümünde üstteki sure adına dokun, istediğin sureye git
+• Sayfada bir ayete dokununca dinleme, tefsir, not ve kaydetme tuşları altta açılıyor
+• Dua Listem yenilendi: dualar isim isim, tam ekranda tek tek
+• Dil, tema ve ana menü kartları Ayarlar'da toplandı
+• Sayfalar kaldığın yerden açılıyor, uzun sureler daha akıcı

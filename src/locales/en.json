@@ -2600,6 +2600,12 @@
     },
     "updates": [
       {
+        "date": "January 2, 2027",
+        "bullets": [
+          "In the new Android version, Verse Shazam is in Quick Settings: tap its tile to find the recited verse without opening the app"
+        ]
+      },
+      {
         "date": "January 1, 2027",
         "bullets": [
           "In the page view, tap the surah name at the top to go to any surah; surah openings now have a gilded heading",
