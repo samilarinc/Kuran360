@@ -147,8 +147,8 @@ export const PLANS: RoadmapPlan[] = [
         area: 'prayer',
         title: { tr: 'Daha Çok Hesaplama Yöntemi', en: 'More Calculation Methods' },
         detail: {
-            tr: 'Necef ve Tahran seçilebilecek. Körfez ülkeleri, Balkanlar, Orta Asya, Güneydoğu Asya ve Afrika takvimleri sırayla eklenecek.',
-            en: 'Najaf and Tehran will be selectable. The timetables of the Gulf, the Balkans, Central Asia, Southeast Asia and Africa will follow.',
+            tr: 'Tahran seçilebilecek. Körfez ülkeleri, Balkanlar, Orta Asya, Güneydoğu Asya ve Afrika takvimleri sırayla eklenecek.',
+            en: 'Tehran will be selectable. The timetables of the Gulf, the Balkans, Central Asia, Southeast Asia and Africa will follow.',
         },
     },
     {
