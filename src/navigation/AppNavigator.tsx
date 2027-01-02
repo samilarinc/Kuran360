@@ -38,6 +38,7 @@ import { PrayerNotificationSettingsScreen } from '@/screens/PrayerNotificationSe
 import { QiblaScreen } from '@/screens/QiblaScreen';
 import { HutbeArchiveScreen } from '@/screens/HutbeArchiveScreen';
 import { HutbeScreen } from '@/screens/HutbeScreen';
+import { UmrahMapScreen } from '@/screens/UmrahMapScreen';
 import { UmrahProgressScreen } from '@/screens/UmrahProgressScreen';
 import { DuaListScreen } from '@/screens/DuaListScreen';
 import { UmrahDuasScreen } from '@/screens/UmrahDuasScreen';
@@ -127,10 +128,12 @@ const newWebSession = () => Math.random().toString(36).slice(2);
 let webSession = newWebSession();
 
 type NavigationHistoryItem = {
-  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'HutbeArchive' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'QuranDua' | 'RootVerses' | 'BugReports' | 'Users' | 'Testing' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'DesktopSignIn' | 'ToolMenu';
+  screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'HutbeArchive' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'UmrahMap' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'QuranDua' | 'RootVerses' | 'BugReports' | 'Users' | 'Testing' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'DesktopSignIn' | 'ToolMenu';
   params?: {
     /** VerseFinder: when the Quick Settings tile asked it to listen */
     listenAt?: number;
+    /** UmrahMap: lead to the saved hotel at once */
+    toHotel?: boolean;
     menu?: SubmenuId;
     surah?: Surah;
     verseIndex?: number;
@@ -266,6 +269,8 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
         return '/umrah-guide';
       case 'UmrahChecklist':
         return '/umrah-checklist';
+      case 'UmrahMap':
+        return '/umrah-map';
       case 'DuaRequest':
         return route.params?.userId ? `/dua-request/${route.params.userId}` : '/dua-list';
       case 'HijriCalendar':
@@ -419,6 +424,10 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
 
     if (pathname === '/umrah-guide') {
       return { screen: 'UmrahGuide' };
+    }
+
+    if (pathname === '/umrah-map') {
+      return { screen: 'UmrahMap' };
     }
 
     if (pathname === '/umrah-checklist') {
@@ -810,7 +819,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
   }, [user, pendingRedirect, navigateToRoute]);
 
   const navigation = useMemo(() => ({
-    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'HutbeArchive' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'QuranDua' | 'RootVerses' | 'BugReports' | 'Users' | 'Testing' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'DesktopSignIn' | 'ToolMenu', params?: any) => {
+    navigate: (screen: 'Main' | 'Home' | 'SurahDetail' | 'Settings' | 'Search' | 'SearchMenu' | 'TopicSearch' | 'About' | 'Profile' | 'Forum' | 'ForumThread' | 'RandomVerse' | 'AllTranslations' | 'Hatim' | 'HatimDetail' | 'PrayerTimes' | 'PrayerNotificationSettings' | 'Qibla' | 'Hutbe' | 'HutbeArchive' | 'UmrahMenu' | 'UmrahProgress' | 'DuaList' | 'UmrahDuas' | 'UmrahGuide' | 'UmrahChecklist' | 'UmrahMap' | 'DuaRequest' | 'HijriCalendar' | 'QuranPage' | 'MealReader' | 'VerseFinder' | 'Memorization' | 'Zikirmatik' | 'Kaza' | 'Talks' | 'TalkSeries' | 'EsmaulHusna' | 'Duas' | 'QuranDuas' | 'QuranDua' | 'RootVerses' | 'BugReports' | 'Users' | 'Testing' | 'Tafsir' | 'DataManagement' | 'OfflineAudio' | 'Bookmarks' | 'MyVerses' | 'MyVersesPassage' | 'Roadmap' | 'ThreeMonths' | 'Kandil' | 'Zakat' | 'Sadirvan' | 'SadirvanDetail' | 'MosqueReviews' | 'MosqueReviewDetail' | 'Siyer' | 'Mosques' | 'Hadiths' | 'Hadith' | 'Welcome' | 'DesktopSignIn' | 'ToolMenu', params?: any) => {
       const route: NavigationHistoryItem = { screen, params };
 
       // Auth protection for Hatim screens (a new tab, or a right click asking for the address, asks in its own tab)
@@ -1016,7 +1025,7 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
                 {/* Downloads on the left, the reading / prayer button on the right; one goes above the other where both don't fit */}
                 <View style={styles.floatingRow} pointerEvents="box-none">
                   {/* The data management and offline audio pages show the same downloads themselves */}
-                  {currentRoute.screen !== 'DataManagement' && currentRoute.screen !== 'OfflineAudio' && <DownloadPill />}
+                  {!['DataManagement', 'OfflineAudio', 'UmrahMap'].includes(currentRoute.screen) && <DownloadPill />}
                   {!showsWelcome && currentRoute.screen !== 'DesktopSignIn' && <FloatingButton screen={currentRoute.screen} />}
                 </View>
                 {guide && !showsWelcome && <GuideTour key={`${guide}-${currentIndex}`} id={guide} />}
@@ -1109,6 +1118,8 @@ export const AppNavigator: React.FC<{ isDataAvailable: boolean }> = ({ isDataAva
               <UmrahGuideScreen navigation={navigation} params={currentRoute.params} />
             ) : currentRoute.screen === 'UmrahChecklist' ? (
               <UmrahChecklistScreen onNavigate={() => navigation.goBack()} navigation={navigation} />
+            ) : currentRoute.screen === 'UmrahMap' ? (
+              <UmrahMapScreen navigation={navigation} params={currentRoute.params} />
             ) : currentRoute.screen === 'DuaRequest' && currentRoute.params?.userId ? (
               <DuaRequestScreen navigation={navigation} userId={currentRoute.params.userId} />
             ) : currentRoute.screen === 'HijriCalendar' ? (

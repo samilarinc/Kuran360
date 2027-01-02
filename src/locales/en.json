@@ -1238,6 +1238,170 @@
       }
     }
   },
+  "umrahMap": {
+    "title": "Map of Mecca and Medina",
+    "regions": {
+      "mecca": "Mecca",
+      "medina": "Medina"
+    },
+    "region": "City",
+    "download": "Download Map of {{city}} ({{size}})",
+    "downloadReason": "The map, search and directions are kept on your device and also work without internet.",
+    "downloading": "Downloading, {{percent}}%",
+    "downloadFailed": "The map could not be downloaded. Check your connection and try again.",
+    "storageFull": "Your device is full. Free up {{size}} and try again.",
+    "loadFailed": "The map could not be opened. Delete it in Data Management and download it again.",
+    "search": "Hotel, gate, toilet",
+    "noMatch": "No matching place",
+    "nearest": "Nearby",
+    "point": "Chosen Place",
+    "directions": "Directions",
+    "call": "Call",
+    "away": "{{distance}} away",
+    "modes": {
+      "foot": "On Foot",
+      "car": "By Car"
+    },
+    "fewStairs": "Fewer Stairs",
+    "someStairs": "This way has stairs too",
+    "mode": "Travel by",
+    "traffic": "Traffic and closed roads are not known.",
+    "from": {
+      "mecca": "From Masjid al-Haram",
+      "medina": "From the Prophet's Mosque"
+    },
+    "outside": "You are outside this map",
+    "noRoute": {
+      "foot": "No way found on foot",
+      "car": "No way found by car"
+    },
+    "calculating": "Finding the way",
+    "start": "Start",
+    "finish": "Finish",
+    "arrived": "You have arrived",
+    "arriving": "You will arrive",
+    "offRoute": "You are off the route",
+    "rerouted": "The route was updated",
+    "then": "In {{distance}}",
+    "left": "{{distance}} left",
+    "minutes": "{{minutes}} min",
+    "hours": "{{hours}} h {{minutes}} min",
+    "hotel": {
+      "go": "Back to My Hotel",
+      "mine": "My Hotel",
+      "save": "Save My Hotel",
+      "saveThis": "Save as My Hotel",
+      "here": "Save Where I Am",
+      "find": "Search for a Hotel",
+      "mark": "Your position is not exact enough. Tap the place of your hotel on the map.",
+      "keepMark": "Save This Place",
+      "remove": "Remove Hotel",
+      "saved": "Hotel saved"
+    },
+    "position": {
+      "refused": "Location permission was not given",
+      "allow": "Allow",
+      "settings": "Open Settings",
+      "missing": "No position found. It is tried again once you are in the open.",
+      "weak": "Your position is approximate, up to {{metres}} m off",
+      "lost": "No position right now, the dot on the map is your last known place"
+    },
+    "gate": "Gate {{number}}",
+    "women": "Women",
+    "men": "Men",
+    "kinds": {
+      "airport": "Airport",
+      "area": "Neighborhood",
+      "atm": "ATM",
+      "bank": "Bank",
+      "bus": "Bus Stop",
+      "cafe": "Cafe",
+      "camp": "Tent Camp",
+      "car_rental": "Car Rental",
+      "clinic": "Clinic",
+      "elevator": "Elevator",
+      "exchange": "Currency Exchange",
+      "food": "Restaurant",
+      "fuel": "Gas Station",
+      "gate": "Gate",
+      "hospital": "Hospital",
+      "hotel": "Hotel",
+      "info": "Information",
+      "library": "Library",
+      "market": "Grocery Store",
+      "mosque": "Mosque",
+      "parking": "Parking",
+      "peak": "Mountain",
+      "pharmacy": "Pharmacy",
+      "police": "Police",
+      "post": "Post Office",
+      "shop": "Shop",
+      "sight": "Place to Visit",
+      "station": "Station",
+      "taxi": "Taxi Stand",
+      "toilets": "Toilet",
+      "water": "Drinking Water",
+      "wudu": "Ablution Area"
+    },
+    "steps": {
+      "start": {
+        "foot": "Walk {{towards}}",
+        "car": "Head {{towards}}"
+      },
+      "startOn": {
+        "foot": "Walk {{towards}} on {{name}}",
+        "car": "Head {{towards}} on {{name}}"
+      },
+      "towards": {
+        "north": "north",
+        "northEast": "northeast",
+        "east": "east",
+        "southEast": "southeast",
+        "south": "south",
+        "southWest": "southwest",
+        "west": "west",
+        "northWest": "northwest"
+      },
+      "turn": {
+        "straight": "Continue straight",
+        "slight-left": "Turn slightly left",
+        "left": "Turn left",
+        "sharp-left": "Turn sharply left",
+        "slight-right": "Turn slightly right",
+        "right": "Turn right",
+        "sharp-right": "Turn sharply right",
+        "uturn": "Turn back"
+      },
+      "keep": {
+        "straight": "Continue straight",
+        "slight-left": "Keep left",
+        "left": "Keep left",
+        "sharp-left": "Keep left",
+        "slight-right": "Keep right",
+        "right": "Keep right",
+        "sharp-right": "Keep right",
+        "uturn": "Turn back"
+      },
+      "onto": "{{action}} onto {{name}}",
+      "intoTunnel": "{{action}} and enter the tunnel",
+      "both": "{{turn}} and {{action}}",
+      "continueOn": "Continue on {{name}}",
+      "roundabout": "At the roundabout, take exit {{exit}}",
+      "roundaboutOnto": "At the roundabout, take exit {{exit}} onto {{name}}",
+      "steps": {
+        "up": "Go up the stairs",
+        "down": "Go down the stairs",
+        "unknown": "Take the stairs"
+      },
+      "escalator": {
+        "up": "Take the escalator up",
+        "down": "Take the escalator down",
+        "unknown": "Take the escalator"
+      },
+      "square": "Cross the square",
+      "arrive": "You have arrived"
+    }
+  },
   "flightDays": {
     "title": "Cheapest Days to Fly",
     "nights": "{{range}} nights",
@@ -2585,6 +2749,8 @@
     "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal offers Muhammed Hüseyin (R.A.)'s verse-by-verse expanded Turkish translation alongside the Arabic text, to read verse by verse, study word by word and listen to, and keeps translating it into other languages. Thank you very much for sharing this work with us.\nWebsite: kuranvemeal.com\nLicense: Used with the author's written permission.",
     "hadithCreditsTitle": "Hadiths",
     "hadithCreditsText": "The text, translation and explanations of the hadiths come from HadeethEnc.com (Encyclopedia of Translated Prophetic Hadiths) and are used without modification.\nRetrieved: December 28, 2026\nWebsite: hadeethenc.com",
+    "mapCreditsTitle": "Maps",
+    "mapCreditsText": "Maps of Mecca and Medina © OpenStreetMap contributors, under the Open Database License (ODbL) 1.0 (openstreetmap.org/copyright). The downloadable map packs are made from this data and offered under the same licence.\nDrawing data: Protomaps (protomaps.com)\nHeights: SRTM and GMTED2010 courtesy of the U.S. Geological Survey\nSoftware: Leaflet (BSD 2-Clause), protomaps-leaflet and PMTiles (BSD 3-Clause)",
     "updatesSectionTitle": "Release Notes",
     "desktop": {
       "title": "Desktop Version",
@@ -2597,6 +2763,7 @@
       {
         "date": "January 2, 2027",
         "bullets": [
+          "New map of Mecca and Medina for umrah: works offline, gives directions, and Back to My Hotel leads you to your hotel",
           "In the new Android version, Verse Shazam is in Quick Settings: tap its tile to find the recited verse without opening the app",
           "Simpler screens: needless explanations are gone"
         ]
@@ -2749,7 +2916,8 @@
       "quran": "Quran and Translations",
       "tafsir": "Tafsirs",
       "speech": "Speech Recognition",
-      "topic": "Topic Search"
+      "topic": "Topic Search",
+      "maps": "Maps"
     },
     "quran": {
       "title": "Quran Data",
@@ -3179,6 +3347,7 @@
       "tafsir": "tafsir",
       "model": "speech model",
       "translation": "translation",
+      "map": "map",
       "audio": "recitation"
     }
   },
@@ -3804,6 +3973,10 @@
       "UmrahGuide": {
         "title": "Umrah Step by Step",
         "text": "Walks through the steps of the umrah with their rulings and duas."
+      },
+      "UmrahMap": {
+        "title": "Map of Mecca and Medina",
+        "text": "Download the city's map. Search for places, get directions, and save your hotel to find your way back with one tap."
       },
       "UmrahDuas": {
         "title": "Umrah Duas",

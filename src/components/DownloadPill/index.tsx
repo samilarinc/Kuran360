@@ -17,6 +17,7 @@ const labelKey = (key: string) => {
     if (key === 'topic') return 'downloadPill.items.topic';
     if (key.startsWith('tafsir:')) return 'downloadPill.items.tafsir';
     if (key.startsWith('translation:')) return 'downloadPill.items.translation';
+    if (key.startsWith('map:')) return 'downloadPill.items.map';
     if (key.startsWith('audio:')) return 'downloadPill.items.audio';
     return 'downloadPill.items.model';
 };

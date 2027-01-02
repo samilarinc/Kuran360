@@ -31,6 +31,7 @@ export const DOWNLOAD_KEYS = {
     tafsir: (edition: string) => `tafsir:${edition}`,
     model: (id: string) => `model:${id}`,
     translation: (id: string) => `translation:${id}`,
+    map: (id: string) => `map:${id}`,
     /** An offline reciter download: unit is 'surah:2', 'juz:30' or 'all' (utils/offlineAudioUnits) */
     audio: (reciterId: string, unit: string) => `audio:${reciterId}:${unit}`,
 };

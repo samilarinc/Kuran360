@@ -3,10 +3,12 @@ import { View, Text, StyleSheet } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Footprints, ListChecks, Navigation, BookHeart } from 'lucide-react-native';
+import { Footprints, House, ListChecks, MapPinned, Navigation, BookHeart } from 'lucide-react-native';
+import { AppButton } from '@/components/AppButton';
 import { AppHeader } from '@/components/AppHeader';
 import { MenuTileGrid, type MenuTile } from '@/components/MenuTileGrid';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
+import { useSavedHotel } from '@/services/savedHotel';
 import { FONT_SIZES, SPACING, Theme } from '@/theme';
 
 interface UmrahMenuScreenProps {
@@ -16,6 +18,7 @@ interface UmrahMenuScreenProps {
 export const UmrahMenuScreen: React.FC<UmrahMenuScreenProps> = ({ navigation }) => {
     const { theme, common } = useTheme();
     const { t } = useTranslation();
+    const hotel = useSavedHotel();
 
     const menuItems: MenuTile[] = [
         {
@@ -48,6 +51,13 @@ export const UmrahMenuScreen: React.FC<UmrahMenuScreenProps> = ({ navigation }) 
             color: theme.accent,
             onPress: () => navigation.navigate('UmrahDuas'),
         },
+        {
+            id: 'umrah-map',
+            title: t('umrahMap.title'),
+            Icon: MapPinned,
+            color: theme.accent,
+            onPress: () => navigation.navigate('UmrahMap'),
+        },
     ];
 
     const styles = useThemedStyles(createStyles);
@@ -69,6 +79,15 @@ export const UmrahMenuScreen: React.FC<UmrahMenuScreenProps> = ({ navigation }) 
                 </View>
 
                 <MenuTileGrid items={menuItems} />
+                {!!hotel && (
+                    <AppButton
+                        title={t('umrahMap.hotel.go')}
+                        size="large"
+                        icon={<House size={20} color={theme.headerText} />}
+                        onPress={() => navigation.navigate('UmrahMap', { toHotel: true })}
+                        style={styles.hotel}
+                    />
+                )}
 
             </ScrollView>
         </SafeAreaView>
@@ -80,6 +99,9 @@ const createStyles = (theme: Theme) => {
     header: {
         marginBottom: SPACING.xl,
         alignItems: 'center',
+    },
+    hotel: {
+        marginTop: SPACING.lg,
     },
     headerTitle: {
         fontSize: FONT_SIZES.xlarge,
