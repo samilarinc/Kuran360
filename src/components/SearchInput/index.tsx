@@ -89,6 +89,8 @@ const createStyles = (theme: Theme) => StyleSheet.create({
     },
     input: {
         flex: 1,
+        // A browser's input is never narrower than its default width otherwise
+        minWidth: 0,
         height: 44,
         fontSize: FONT_SIZES.medium,
         color: theme.text,

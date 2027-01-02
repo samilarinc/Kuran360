@@ -13,8 +13,6 @@ interface PrayerReminderModalProps {
     onClose: () => void;
 }
 
-const clock = (time: Date) => `${String(time.getHours()).padStart(2, '0')}:${String(time.getMinutes()).padStart(2, '0')}`;
-
 /** The prayer running out: its time as a line from beginning to end with now on it, and the one answer */
 export const PrayerReminderModal: React.FC<PrayerReminderModalProps> = ({ prayer, onPrayed, onClose }) => {
     const { t } = useTranslation();
@@ -39,8 +37,8 @@ export const PrayerReminderModal: React.FC<PrayerReminderModalProps> = ({ prayer
                         <View style={[styles.now, { left: passed }]} />
                     </View>
                     <View style={styles.ends}>
-                        <Text style={styles.time}>{clock(prayer.startsAt)}</Text>
-                        <Text style={styles.time}>{clock(prayer.endsAt)}</Text>
+                        <Text style={styles.time}>{prayer.startsAt}</Text>
+                        <Text style={styles.time}>{prayer.endsAt}</Text>
                     </View>
 
                     <TouchableOpacity style={styles.answer} onPress={onPrayed} activeOpacity={0.8} accessibilityRole="button">

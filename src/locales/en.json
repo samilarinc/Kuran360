@@ -225,6 +225,7 @@
     "umrahDuas": "Umrah Duas",
     "qibla": "Qibla Compass",
     "prayerTimes": "Prayer Times",
+    "prayerMethod": "Calculation Method",
     "hutbe": "Friday Sermon",
     "bugReports": "Bug Reports",
     "myBugReports": "My Bug Reports",
@@ -371,7 +372,7 @@
     "permissionDeniedTitle": "Permission Denied",
     "permissionDeniedMessage": "You need to grant location access to use this.",
     "locationNotFoundTitle": "Location Not Found",
-    "locationNotFoundMessage": "No prayer times were found for where you are (times are only available for Turkey). Please choose from the list.",
+    "locationNotFoundMessage": "Your place couldn't be found. Please choose from the list.",
     "errorTitle": "Error",
     "locationErrorMessage": "Couldn't get your location.",
     "prayers": {
@@ -390,9 +391,127 @@
     "now": "Now",
     "changeLocation": "Change Location",
     "useMyLocation": "Use My Location",
-    "loadErrorMessage": "Couldn't load the prayer times. Check your internet connection and try again.",
+    "travelModeTitle": "Travel Mode",
+    "worldLoading": "Loading the world's cities",
+    "worldFailed": "The world's cities couldn't be loaded, this needs internet",
     "retry": "Try Again",
-    "travelModeTitle": "Travel Mode"
+    "noPlaces": "No place found by this name",
+    "citySource": "Cities: {{name}}",
+    "placeClock": "Time in {{place}} {{time}}",
+    "cannotNotify": "This version can't show prayer alerts or widgets for places with a very different clock",
+    "lateYatsi": "In this version the alert for an isha after midnight may not come",
+    "timesOf": "Times of {{place}}"
+  },
+  "prayerMethods": {
+    "names": {
+      "diyanet": "Diyanet",
+      "turkiyeTakvimi": "Türkiye Takvimi",
+      "ummAlQura": "Umm al-Qura (Makkah)",
+      "egypt": "Egyptian General Authority of Survey",
+      "karachi": "Karachi",
+      "mwl": "Muslim World League",
+      "isna": "Fiqh Council of North America (ISNA)",
+      "tehran": "Institute of Geophysics, University of Tehran",
+      "najaf": "Najaf (Sistani)",
+      "kemenag": "Ministry of Religious Affairs, Indonesia (Kemenag)",
+      "jakim": "Department of Islamic Development Malaysia (JAKIM)",
+      "morocco": "Ministry of Habous, Morocco"
+    },
+    "countries": {
+      "AF": "Afghanistan",
+      "AL": "Albania",
+      "AT": "Austria",
+      "BE": "Belgium",
+      "BR": "Brazil",
+      "DE": "Germany",
+      "DK": "Denmark",
+      "EG": "Egypt",
+      "EH": "Western Sahara",
+      "ES": "Spain",
+      "FI": "Finland",
+      "FR": "France",
+      "ID": "Indonesia",
+      "IE": "Ireland",
+      "IN": "India",
+      "IQ": "Iraq",
+      "IR": "Iran",
+      "JP": "Japan",
+      "KR": "South Korea",
+      "MA": "Morocco",
+      "MY": "Malaysia",
+      "NL": "Netherlands",
+      "NO": "Norway",
+      "PK": "Pakistan",
+      "SA": "Saudi Arabia",
+      "SE": "Sweden",
+      "SY": "Syria",
+      "TR": "Türkiye",
+      "US": "United States",
+      "ZA": "South Africa"
+    },
+    "method": "Method",
+    "prayer": "Prayer",
+    "views": {
+      "choose": "Choose",
+      "compare": "Compare"
+    },
+    "asr": {
+      "own": "By the Method",
+      "once": "Shadow of One Length",
+      "twice": "Shadow of Two Lengths (Abu Hanifa)"
+    },
+    "usedHere": {
+      "TR": "Used in Türkiye",
+      "AL": "Used in Albania",
+      "AT": "Used in Austria",
+      "DE": "Also Used in Germany",
+      "SE": "Also Used in Sweden",
+      "SA": "Used in Saudi Arabia",
+      "EG": "Used in Egypt",
+      "PK": "Also Used in Pakistan",
+      "KR": "Also Used in South Korea",
+      "SY": "Used in Syria",
+      "US": "Also Used in the United States",
+      "ID": "Used in Indonesia",
+      "MY": "Used in Malaysia",
+      "MA": "Used in Morocco"
+    },
+    "problems": {
+      "turkiyeOnly": "For Türkiye only",
+      "timesMissing": "Has no asr and isha",
+      "noNight": "Some days here lack a prayer time"
+    },
+    "fallback": "{{method}} can't be used here, the times are by {{used}}",
+    "use": "Use This Method",
+    "usedIn": "Used In",
+    "partlyUsedIn": "Partly Used In",
+    "usedBy": "Used By",
+    "followers": {
+      "najaf": "Followers of Sistani in Iraq and other countries"
+    },
+    "difference": {
+      "before": "{{minutes}} min earlier",
+      "after": "{{minutes}} min later",
+      "same": "Same",
+      "used": "In Use",
+      "none": "None"
+    },
+    "rules": {
+      "sunBelow": "Sun {{angle}}° below the horizon",
+      "sunrise": "As the sun rises",
+      "noon": "Once the sun passes its highest point",
+      "shadowOnce": "Shadow longer by one length",
+      "shadowTwice": "Shadow longer by two lengths",
+      "noShadow": "Same as dhuhr, as there is no shadow",
+      "sunset": "Once the sun sets",
+      "afterMaghrib": "{{usual}} minutes after maghrib, {{ramadan}} in Ramadan",
+      "nightShare": "By a share of the night, which is short",
+      "shortestDay": "Day and night count as at least five hours",
+      "notPrinted": "Not in its timetable",
+      "notToday": "Doesn't occur today",
+      "withMargin": "{{rule}}, with {{minutes}} min of margin",
+      "withTemkin": "{{rule}}, with a margin of caution"
+    }
   },
   "qiblaScreen": {
     "compass": "Compass",
@@ -2597,6 +2716,8 @@
       {
         "date": "January 2, 2027",
         "bullets": [
+          "Prayer times are now worked out on your device: ready every year without internet, and for any place in the world",
+          "In Calculation Method, choose and compare Diyanet, Makkah, Egypt and other methods, and set asr on its own",
           "In the new Android version, Verse Shazam is in Quick Settings: tap its tile to find the recited verse without opening the app",
           "Simpler screens: needless explanations are gone"
         ]
@@ -3349,6 +3470,10 @@
     "cumaSilenceFor": "Silent For",
     "cumaSilenceOfferTitle": "Put your phone on vibrate at Friday prayer time?",
     "cumaSilenceOfferButton": "Turn on",
+    "followAbroadTitle": "You are in {{place}}",
+    "followAbroadMessage": "Show the prayer times for this place?",
+    "followAbroadYes": "Yes",
+    "followAbroadNo": "No",
     "kazaTitle": "Missed Prayer Tracking",
     "fastingTitle": "Fasting",
     "ramadanTitle": "Suhoor and Iftar Alerts in Ramadan",
@@ -3757,6 +3882,10 @@
         "title": "Prayer Time Settings",
         "text": "Choose which prayers alert you, when, and with which sound."
       },
+      "PrayerMethod": {
+        "title": "Calculation Method",
+        "text": "Choose how the prayer times are worked out, and compare the methods."
+      },
       "Qibla": {
         "title": "Qibla Compass",
         "text": "Shows the qibla direction from where you are, on a compass or a map."
@@ -4090,11 +4219,15 @@
       },
       "prayer-times-location": {
         "title": "Location",
-        "text": "Tap to see the times for another city or district."
+        "text": "Tap to see the times for another place in Türkiye or the world."
       },
       "prayer-times-actions": {
         "title": "Location and Settings",
         "text": "Find your location; on phones, alert settings open here too."
+      },
+      "prayer-times-method": {
+        "title": "Calculation Method",
+        "text": "Change the method the times are worked out by here."
       },
       "prayer-notification-settings-location": {
         "title": "Location",
@@ -4111,6 +4244,18 @@
       "prayer-notification-settings-sound": {
         "title": "Add a Sound",
         "text": "Add your own sound file and use it as an alert sound."
+      },
+      "prayer-method-views": {
+        "title": "Choose and Compare",
+        "text": "Compare shows today's time by every method side by side; tap a method for its rules."
+      },
+      "prayer-method-asr": {
+        "title": "Asr",
+        "text": "Choose whether asr begins when the shadow is longer by one length or two."
+      },
+      "prayer-method-list": {
+        "title": "Method",
+        "text": "The method used in your place's country is at the top, if it is known."
       },
       "qibla-view": {
         "title": "Compass and Map",

@@ -221,6 +221,7 @@
     "umrahProgress": "Şu An Neredeyim?",
     "umrahDuas": "Umre Duaları",
     "prayerTimes": "Ezan Vakitleri",
+    "prayerMethod": "Hesaplama Yöntemi",
     "qibla": "Kıble Pusulası",
     "hutbe": "Cuma Hutbesi",
     "bugReports": "Hata Raporları",
@@ -368,7 +369,7 @@
     "permissionDeniedTitle": "İzin Reddedildi",
     "permissionDeniedMessage": "Konumunuza erişmek için izin vermeniz gerekmektedir.",
     "locationNotFoundTitle": "Konum Bulunamadı",
-    "locationNotFoundMessage": "Bulunduğunuz yer için vakit bilgisi bulunamadı (vakitler yalnızca Türkiye için var). Lütfen listeden seçin.",
+    "locationNotFoundMessage": "Bulunduğunuz yer bulunamadı. Lütfen listeden seçin.",
     "errorTitle": "Hata",
     "locationErrorMessage": "Konum bilgisi alınamadı.",
     "prayers": {
@@ -387,9 +388,127 @@
     "now": "Şimdi",
     "changeLocation": "Konumu Değiştir",
     "useMyLocation": "Konumumu Kullan",
-    "loadErrorMessage": "Vakitler yüklenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+    "travelModeTitle": "Seyahat Modu",
+    "worldLoading": "Dünya şehirleri yükleniyor",
+    "worldFailed": "Dünya şehirleri yüklenemedi, internet gerekiyor",
     "retry": "Tekrar Dene",
-    "travelModeTitle": "Seyahat Modu"
+    "noPlaces": "Bu adla bir yer bulunamadı",
+    "citySource": "Şehirler: {{name}}",
+    "placeClock": "{{place}} Saati {{time}}",
+    "cannotNotify": "Bu sürüm, saati çok farklı yerler için ezan bildirimi ve widget gösteremiyor",
+    "lateYatsi": "Bu sürümde gece yarısından sonraki yatsının bildirimi gelmeyebilir",
+    "timesOf": "{{place}} vakitleri"
+  },
+  "prayerMethods": {
+    "names": {
+      "diyanet": "Diyanet",
+      "turkiyeTakvimi": "Türkiye Takvimi",
+      "ummAlQura": "Ümmü’l-Kurâ (Mekke)",
+      "egypt": "Mısır Mesaha Kurumu",
+      "karachi": "Karaçi",
+      "mwl": "Dünya İslam Birliği (Râbıta)",
+      "isna": "Kuzey Amerika Fıkıh Konseyi (ISNA)",
+      "tehran": "Tahran Üniversitesi Jeofizik Enstitüsü",
+      "najaf": "Necef (Sistânî)",
+      "kemenag": "Endonezya Din İşleri Bakanlığı (Kemenag)",
+      "jakim": "Malezya İslami Gelişim Dairesi (JAKIM)",
+      "morocco": "Fas Vakıflar Bakanlığı"
+    },
+    "countries": {
+      "AF": "Afganistan",
+      "AL": "Arnavutluk",
+      "AT": "Avusturya",
+      "BE": "Belçika",
+      "BR": "Brezilya",
+      "DE": "Almanya",
+      "DK": "Danimarka",
+      "EG": "Mısır",
+      "EH": "Batı Sahra",
+      "ES": "İspanya",
+      "FI": "Finlandiya",
+      "FR": "Fransa",
+      "ID": "Endonezya",
+      "IE": "İrlanda",
+      "IN": "Hindistan",
+      "IQ": "Irak",
+      "IR": "İran",
+      "JP": "Japonya",
+      "KR": "Güney Kore",
+      "MA": "Fas",
+      "MY": "Malezya",
+      "NL": "Hollanda",
+      "NO": "Norveç",
+      "PK": "Pakistan",
+      "SA": "Suudi Arabistan",
+      "SE": "İsveç",
+      "SY": "Suriye",
+      "TR": "Türkiye",
+      "US": "Amerika Birleşik Devletleri",
+      "ZA": "Güney Afrika"
+    },
+    "method": "Yöntem",
+    "prayer": "Vakit",
+    "views": {
+      "choose": "Seç",
+      "compare": "Karşılaştır"
+    },
+    "asr": {
+      "own": "Yönteme Göre",
+      "once": "Gölge Bir Boy",
+      "twice": "Gölge İki Boy (İmam-ı Âzam)"
+    },
+    "usedHere": {
+      "TR": "Türkiye'de Kullanılan",
+      "AL": "Arnavutluk'ta Kullanılan",
+      "AT": "Avusturya'da Kullanılan",
+      "DE": "Almanya'da da Kullanılan",
+      "SE": "İsveç'te de Kullanılan",
+      "SA": "Suudi Arabistan'da Kullanılan",
+      "EG": "Mısır'da Kullanılan",
+      "PK": "Pakistan'da da Kullanılan",
+      "KR": "Güney Kore'de de Kullanılan",
+      "SY": "Suriye'de Kullanılan",
+      "US": "Amerika Birleşik Devletleri'nde de Kullanılan",
+      "ID": "Endonezya'da Kullanılan",
+      "MY": "Malezya'da Kullanılan",
+      "MA": "Fas'ta Kullanılan"
+    },
+    "problems": {
+      "turkiyeOnly": "Yalnızca Türkiye için",
+      "timesMissing": "İkindi ve yatsı vakti yok",
+      "noNight": "Burada bazı günlerin vakitleri eksik"
+    },
+    "fallback": "{{method}} burada kullanılamıyor, vakitler {{used}} yöntemine göre",
+    "use": "Bu Yöntemi Kullan",
+    "usedIn": "Kullanıldığı Yerler",
+    "partlyUsedIn": "Kısmen Kullanıldığı Yerler",
+    "usedBy": "Kullananlar",
+    "followers": {
+      "najaf": "Irak ve başka ülkelerde Sistânî'yi takip edenler"
+    },
+    "difference": {
+      "before": "{{minutes}} dk önce",
+      "after": "{{minutes}} dk sonra",
+      "same": "Aynı",
+      "used": "Kullanılan",
+      "none": "Yok"
+    },
+    "rules": {
+      "sunBelow": "Güneş ufkun {{angle}}° altında",
+      "sunrise": "Güneş doğarken",
+      "noon": "Güneş tepeyi geçince",
+      "shadowOnce": "Gölge bir boy uzayınca",
+      "shadowTwice": "Gölge iki boy uzayınca",
+      "noShadow": "Gölge oluşmadığı için öğle ile aynı",
+      "sunset": "Güneş batınca",
+      "afterMaghrib": "Akşamdan {{usual}} dakika sonra, Ramazan'da {{ramadan}}",
+      "nightShare": "Gece kısa olduğu için geceye oranla",
+      "shortestDay": "Gündüz ve gece en az beş saat sayılır",
+      "notPrinted": "Takvimde yok",
+      "notToday": "Bugün bu vakit çıkmıyor",
+      "withMargin": "{{rule}}, {{minutes}} dk payla",
+      "withTemkin": "{{rule}}, temkin payıyla"
+    }
   },
   "qiblaScreen": {
     "compass": "Pusula",
@@ -2593,6 +2712,8 @@
       {
         "date": "2 Ocak 2027",
         "bullets": [
+          "Ezan vakitleri artık telefonunda hesaplanıyor: internetsiz de her yıl hazır, üstelik dünyanın her yeri için",
+          "Hesaplama Yöntemi'nde Diyanet, Mekke, Mısır ve diğer yöntemleri seçip karşılaştırabilir, ikindiyi ayrıca ayarlayabilirsin",
           "Android'in yeni sürümünde Ayet Shazam hızlı panelde: kutucuğuna dokun, uygulamayı açmadan okunan ayeti bulsun",
           "Ekranlar sadeleşti: gereksiz açıklama yazıları kalktı"
         ]
@@ -3345,6 +3466,10 @@
     "cumaSilenceFor": "Sessiz Kalma Süresi",
     "cumaSilenceOfferTitle": "Cuma vaktinde telefon titreşime alınsın mı?",
     "cumaSilenceOfferButton": "Aç",
+    "followAbroadTitle": "Şu an {{place}} konumundasınız",
+    "followAbroadMessage": "Vakitler buraya göre gösterilsin mi?",
+    "followAbroadYes": "Evet",
+    "followAbroadNo": "Hayır",
     "kazaTitle": "Kaza Takibi",
     "fastingTitle": "Oruç",
     "ramadanTitle": "Ramazan'da Sahur ve İftar Bildirimleri",
@@ -3752,6 +3877,10 @@
         "title": "Ezan Vakti Ayarları",
         "text": "Hangi vakitlerde, ne zaman ve hangi sesle bildirim alacağınızı belirlersiniz."
       },
+      "PrayerMethod": {
+        "title": "Hesaplama Yöntemi",
+        "text": "Vakitlerin hangi yönteme göre hesaplanacağını seçer, yöntemleri karşılaştırırsınız."
+      },
       "Qibla": {
         "title": "Kıble Pusulası",
         "text": "Bulunduğunuz yerden kıble yönünü pusulada veya haritada gösterir."
@@ -4085,11 +4214,15 @@
       },
       "prayer-times-location": {
         "title": "Konum",
-        "text": "Vakitleri başka bir şehir veya ilçe için görmek üzere dokunun."
+        "text": "Vakitleri Türkiye'de veya dünyada başka bir yer için görmek üzere dokunun."
       },
       "prayer-times-actions": {
         "title": "Konum ve Ayarlar",
         "text": "Konumunuzu otomatik bulun; telefonda bildirim ayarları da buradan açılır."
+      },
+      "prayer-times-method": {
+        "title": "Hesaplama Yöntemi",
+        "text": "Vakitlerin hesaplandığı yöntemi buradan değiştirin."
       },
       "prayer-notification-settings-location": {
         "title": "Konum",
@@ -4106,6 +4239,18 @@
       "prayer-notification-settings-sound": {
         "title": "Ses Ekle",
         "text": "Kendi ses dosyanızı ekleyip bildirim sesi olarak seçebilirsiniz."
+      },
+      "prayer-method-views": {
+        "title": "Seç ve Karşılaştır",
+        "text": "Karşılaştır'da her yöntemin bugünkü vaktini yan yana görün; bir yönteme dokununca kuralları açılır."
+      },
+      "prayer-method-asr": {
+        "title": "İkindi",
+        "text": "İkindinin gölge bir boy mu iki boy mu uzayınca gireceğini seçin."
+      },
+      "prayer-method-list": {
+        "title": "Yöntem",
+        "text": "Seçtiğiniz yerin ülkesinde kullanılan yöntem, biliniyorsa en üsttedir."
       },
       "qibla-view": {
         "title": "Pusula ve Harita",

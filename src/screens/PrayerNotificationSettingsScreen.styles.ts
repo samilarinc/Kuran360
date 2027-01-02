@@ -127,14 +127,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             color: theme.secondary,
             marginTop: SPACING.sm,
         },
-        // A setting whose value is picked from a list: name on the left, the choice and a chevron on the right
-        valueRow: {
-            flexDirection: 'row',
-            alignItems: 'center',
-            paddingHorizontal: SPACING.md,
-            paddingVertical: SPACING.sm + SPACING.xs,
-            ...separator,
-        },
+        // The chosen value, spelled out on the right of its setting
         valueText: {
             ...common.text,
             color: theme.secondary,

@@ -32,6 +32,14 @@ export const createStyles = (theme: Theme, common: CommonStyles) => {
             color: theme.headerText,
             flexShrink: 1,
         },
+        placeClock: {
+            fontSize: FONT_SIZES.medium + 1,
+            fontWeight: '700',
+            textAlign: 'center',
+            color: theme.headerText,
+            fontVariant: ['tabular-nums'],
+            marginBottom: 2,
+        },
         dateText: {
             fontSize: 15,
             color: 'rgba(255,255,255,0.9)',

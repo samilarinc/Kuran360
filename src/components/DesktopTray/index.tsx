@@ -2,29 +2,28 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGlobalAudio } from '@/contexts/AudioContext';
 import { useNavigationHelpers } from '@/contexts/NavigationContext';
-import { useSettings } from '@/contexts/SettingsContext';
 import { useUserData } from '@/contexts/UserDataContext';
+import { usePrayerLocation } from '@/hooks/usePrayerLocation';
 import { useToday } from '@/hooks/useToday';
 import { desktopBridge, DesktopTrayItem } from '@/services/desktopBridge';
 import { loadDesktopSound } from '@/services/desktopPrayerNotification';
-import { fetchPrayerTimes, findPrayerLocation, formatLocationName, getPrayerStatus, PRAYER_KEYS } from '@/services/prayerTimes';
+import { fetchPrayerTimes, getPrayerStatus, PRAYER_KEYS } from '@/services/prayerTimes';
 import { PrayerTime } from '@/types';
+import { formatLocationName } from '@/utils/placeNames';
+import { shownTime } from '@/utils/placeTime';
 import { getSurahNameByNumber } from '@/utils/surahName';
 
 const TICK_MS = 15_000;
-
-const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Fills the tray menu of the desktop app (desktop/tray.js) and answers its clicks; shows nothing itself */
 export const DesktopTray: React.FC<{ onOpenPrayerTimes: () => void }> = ({ onOpenPrayerTimes }) => {
     const bridge = desktopBridge();
     const { t, i18n } = useTranslation();
-    const { settings } = useSettings();
     const { lastRead } = useUserData();
     const { audioState, pause, resume } = useGlobalAudio();
     const { goToSurahVerse } = useNavigationHelpers();
-    const today = useToday();
-    const locationId = settings.prayerLocation?.id;
+    const location = usePrayerLocation();
+    const today = useToday(location.zone);
     const [times, setTimes] = useState<PrayerTime[] | null>(null);
     const [now, setNow] = useState(() => new Date());
 
@@ -32,11 +31,9 @@ export const DesktopTray: React.FC<{ onOpenPrayerTimes: () => void }> = ({ onOpe
         setTimes(null);
         if (!bridge?.setTray) return;
         let cancelled = false;
-        fetchPrayerTimes(findPrayerLocation(locationId))
-            .then(loaded => { if (!cancelled) setTimes(loaded); })
-            .catch(error => console.warn('Prayer times for the tray failed:', error));
+        void fetchPrayerTimes(location).then(loaded => { if (!cancelled) setTimes(loaded); });
         return () => { cancelled = true; };
-    }, [bridge, locationId, today]);
+    }, [bridge, location, today]);
 
     useEffect(() => {
         if (!times) return;
@@ -46,7 +43,7 @@ export const DesktopTray: React.FC<{ onOpenPrayerTimes: () => void }> = ({ onOpe
     }, [times]);
 
     const items: DesktopTrayItem[] = [];
-    const status = times && getPrayerStatus(times, now);
+    const status = times && getPrayerStatus(times, now, location.zone);
     if (status) {
         const minutes = Math.max(0, Math.ceil((status.nextAt.getTime() - now.getTime()) / 60_000));
         items.push({
@@ -54,8 +51,8 @@ export const DesktopTray: React.FC<{ onOpenPrayerTimes: () => void }> = ({ onOpe
             opens: true,
             label: t(minutes < 60 ? 'desktopTray.prayerMinutes' : 'desktopTray.prayerHours', {
                 prayer: t(`prayerTimesScreen.prayers.${PRAYER_KEYS[status.nextIndex]}`),
-                time: `${pad(status.nextAt.getHours())}:${pad(status.nextAt.getMinutes())}`,
-                place: formatLocationName(findPrayerLocation(locationId)),
+                time: shownTime(status.nextTime),
+                place: formatLocationName(location),
                 hours: Math.floor(minutes / 60),
                 minutes: minutes % 60,
             }),

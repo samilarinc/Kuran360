@@ -6,6 +6,8 @@ import { BellRing, Check, ChevronLeft, ChevronRight, Languages, LocateFixed, Mou
 import { AppButton } from '@/components/AppButton';
 import { HomeCardSwitches } from '@/components/HomeCardSwitches';
 import { PrayerLocationPicker } from '@/components/PrayerLocationPicker';
+import { usePrayerLocation } from '@/hooks/usePrayerLocation';
+import { prayerLocationSetting } from '@/services/prayerPlace';
 import { QuickThemeSetting } from '@/components/QuickThemeSetting';
 import { ReciterPickerModal } from '@/components/ReciterPickerModal';
 import { RoseOrnament } from '@/components/Rose';
@@ -21,11 +23,12 @@ import { useDownloadData } from '@/hooks/useDownloadData';
 import { useMenuShortcuts } from '@/hooks/useMenuShortcuts';
 import { useTestingTools } from '@/hooks/useTestingTools';
 import {
-    detectPrayerLocation, findPrayerLocation, getNotificationSettings, isPrayerNotificationSupported, PRAYER_KEYS, PrayerLocation,
+    detectPrayerLocation, getNotificationSettings, isPrayerNotificationSupported, PRAYER_KEYS, PrayerLocation,
     PrayerNotificationSettings, requestNotificationPermission, saveNotificationSettings, syncPrayerNotifications,
 } from '@/services/prayerTimes';
 import { getPackForTranslation, isPackInstalled } from '@/services/translationPacks';
 import { FONT_SIZES, LINE_HEIGHTS, RADIUS, SPACING, Theme } from '@/theme';
+import { formatLocationName } from '@/utils/placeNames';
 
 const STEPS = ['look', 'shortcuts', 'reading', 'prayer', 'home'] as const;
 type Step = (typeof STEPS)[number];
@@ -289,7 +292,7 @@ const PrayerStep: React.FC = () => {
     const [notifications, setNotifications] = useState<PrayerNotificationSettings | null>(null);
     // Turning the switch off and on again brings back the prayers that were chosen one by one
     const chosenAlerts = useRef<PrayerNotificationSettings['alerts'] | null>(null);
-    const location = findPrayerLocation(settings.prayerLocation?.id);
+    const location = usePrayerLocation();
 
     useEffect(() => {
         if (!isPrayerNotificationSupported()) return;
@@ -300,7 +303,7 @@ const PrayerStep: React.FC = () => {
     }, []);
 
     const choose = (selected: PrayerLocation) => {
-        updateSettings({ prayerLocation: { id: selected.id, cityName: selected.cityName, districtName: selected.districtName || null } });
+        updateSettings({ prayerLocation: prayerLocationSetting(selected, settings.prayerLocation) });
         setPicking(false);
     };
 
@@ -343,7 +346,7 @@ const PrayerStep: React.FC = () => {
     return (
         <>
             <View style={[common.groupCard, common.mbMd]}>
-                <ChoiceRow label={t('welcome.location')} value={location.districtName || location.cityName} onPress={() => setPicking(true)} />
+                <ChoiceRow label={t('welcome.location')} value={formatLocationName(location)} onPress={() => setPicking(true)} />
                 {notifications && (
                     <SettingItem
                         title={t('welcome.alerts')}

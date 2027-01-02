@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   PRAYER_KEYS, PRAYER_LOCATIONS, PrayerLocation, findPrayerLocation, formatLocationName, formatPrayerDate, getPrayerStatus, formatCountdown,
 } from '../../../src/services/prayerTimes';
+import { placeNames } from '../../../src/utils/placeNames';
 import { colors, fontSize, s } from '../theme';
 import Focusable from '../components/Focusable';
 import { cancelPrayerAlerts, ensureAlertPermission, loadAlertsEnabled, saveAlertsEnabled, schedulePrayerAlerts } from '../services/prayerAlerts';
@@ -16,7 +17,7 @@ const PROVINCES = PRAYER_LOCATIONS.filter(l => !l.districtName);
 /** A wall-clock style screen: the time, the countdown to the next prayer and today's six times */
 export default function PrayerTimesScreen({ data }: { data: PrayerData }) {
   const { t, i18n } = useTranslation();
-  const { locationId, location, times, failed, now, reload: load, setLocation } = data;
+  const { locationId, location, times, now, setLocation } = data;
   const [picking, setPicking] = React.useState(false);
   const [province, setProvince] = React.useState<string | null>(null);
   const [help, setHelp] = React.useState(false);
@@ -40,6 +41,7 @@ export default function PrayerTimesScreen({ data }: { data: PrayerData }) {
     if (!alerts || !times) return;
     schedulePrayerAlerts(
       times,
+      findPrayerLocation(locationId).zone,
       key => t(`prayerTimesScreen.prayers.${key}`),
       formatLocationName(findPrayerLocation(locationId)),
       prayer => t('tv.alertBody', { prayer }),
@@ -56,8 +58,8 @@ export default function PrayerTimesScreen({ data }: { data: PrayerData }) {
     else setPicking(false);
   };
 
-  const status = times ? getPrayerStatus(times, now) : null;
-  const ramadan = times ? nextRamadanMeal(times, now) : null;
+  const status = times ? getPrayerStatus(times, now, location.zone) : null;
+  const ramadan = times ? nextRamadanMeal(times, now, location.zone) : null;
 
   return (
     <View style={styles.root}>
@@ -78,14 +80,9 @@ export default function PrayerTimesScreen({ data }: { data: PrayerData }) {
         </View>
       </View>
 
-      {failed || (times && !status) ? (
-        <View style={styles.center}>
-          <Text style={styles.message}>{t('prayerTimesScreen.loadErrorMessage')}</Text>
-          <Focusable style={styles.retry} onPress={load}><Text style={styles.retryText}>{t('prayerTimesScreen.retry')}</Text></Focusable>
-        </View>
-      ) : !times ? (
+      {!status ? (
         <View style={styles.center}><ActivityIndicator size="large" color={colors.accent} /></View>
-      ) : status && (
+      ) : (
         <>
           <View style={styles.clock}>
             <Text style={styles.remaining}>
@@ -117,14 +114,14 @@ export default function PrayerTimesScreen({ data }: { data: PrayerData }) {
               <Text key={i} style={styles.step}>{i + 1}. {step}</Text>
             ))}
           </View>
-          <Focusable style={styles.retry} hasTVPreferredFocus onPress={() => setHelp(false)}>
-            <Text style={styles.retryText}>{t('common.ok')}</Text>
+          <Focusable style={styles.close} hasTVPreferredFocus onPress={() => setHelp(false)}>
+            <Text style={styles.closeText}>{t('common.ok')}</Text>
           </Focusable>
         </PickerOverlay>
       )}
 
       {picking && (
-        <PickerOverlay title={province ?? t('prayerTimesScreen.selectLocation')} onClose={closePicker}>
+        <PickerOverlay title={province ? placeNames({ cityName: province }).province : t('prayerTimesScreen.selectLocation')} onClose={closePicker}>
           <FlatList
             data={province ? PRAYER_LOCATIONS.filter(l => l.cityName === province) : PROVINCES}
             keyExtractor={l => l.id}
@@ -140,7 +137,7 @@ export default function PrayerTimesScreen({ data }: { data: PrayerData }) {
                   else choose(item);
                 }}>
                 <Text style={[styles.optionText, item.id === location.id && styles.optionActive]}>
-                  {province && !item.districtName ? item.cityName : formatLocationName(item)}
+                  {province && !item.districtName ? placeNames(item).province : formatLocationName(item)}
                 </Text>
               </Focusable>
             )}
@@ -160,10 +157,9 @@ const styles = StyleSheet.create({
   dates: { marginLeft: 'auto', alignItems: 'flex-end', flexShrink: 1 },
   date: { color: colors.text, fontSize: fontSize.body },
   hijri: { color: colors.accent, fontSize: fontSize.body },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: s(24) },
-  message: { color: colors.textMuted, fontSize: fontSize.body },
-  retry: { backgroundColor: colors.surface, paddingVertical: s(16), paddingHorizontal: s(40) },
-  retryText: { color: colors.text, fontSize: fontSize.body },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  close: { backgroundColor: colors.surface, paddingVertical: s(16), paddingHorizontal: s(40) },
+  closeText: { color: colors.text, fontSize: fontSize.body },
   clock: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   remaining: { color: colors.textMuted, fontSize: fontSize.menu },
   countdown: { color: colors.accent, fontSize: s(200), fontWeight: '200' },

@@ -22,6 +22,7 @@ const TITLE_KEYS: Record<string, string> = {
     HatimDetail: 'screenTitles.hatim',
     PrayerTimes: 'screenTitles.prayerTimes',
     PrayerNotificationSettings: 'prayerNotifications.title',
+    PrayerMethod: 'screenTitles.prayerMethod',
     Qibla: 'screenTitles.qibla',
     Hutbe: 'screenTitles.hutbe',
     HutbeArchive: 'hutbeScreen.archive',

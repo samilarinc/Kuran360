@@ -115,14 +115,13 @@ test('static pages for the stores are served', async ({ page }) => {
     await expect(page.getByRole('link', { name: 'gizlilik politikasına' })).toHaveAttribute('href', '/privacy.html');
 });
 
-test('prayer times load from the Diyanet data', async ({ page }) => {
+test('prayer times show', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/prayer-times');
     await expect(page.getByText('Ezan Vakitleri')).toBeVisible();
     for (const name of ['İmsak', 'Güneş', 'Öğle', 'İkindi', 'Akşam', 'Yatsı']) {
         await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
     }
-    // A time like 06:24 shows once the data has loaded
     await expect(page.getByText(/^\d{2}:\d{2}$/).first()).toBeVisible();
     expect(errors).toEqual([]);
 });

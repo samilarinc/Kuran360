@@ -1,8 +1,8 @@
 /* eslint-env node */
 /**
  * Serves the exported site (dist/) the way nginx does on the server: files as they are, any other
- * path falls back to index.html. The large media folders the deploy never uploads (prayer times,
- * recitations) are fetched from the live site so those screens work in tests.
+ * path falls back to index.html. The large media folders the deploy never uploads
+ * (recitations) are fetched from the live site so those screens work in tests.
  * Usage: node tests/e2e/serve.js [port]
  */
 const http = require('http');
@@ -12,7 +12,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '../../dist');
 const PORT = Number(process.argv[2] || 4173);
 const REMOTE = 'https://kuran360.com';
-const REMOTE_DIRS = ['/2025_ezan/', '/2027_ezan/', '/sudais_all_verse/', '/abdulsamad_all_verse/'];
+const REMOTE_DIRS = ['/sudais_all_verse/', '/abdulsamad_all_verse/'];
 
 const TYPES = {
     '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css',

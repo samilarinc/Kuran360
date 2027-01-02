@@ -3,10 +3,10 @@ import { AppState, StyleSheet, Text, TouchableOpacity, View } from 'react-native
 import { useTranslation } from 'react-i18next';
 import { UtensilsCrossed } from 'lucide-react-native';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
-import { useSettings } from '@/contexts/SettingsContext';
-import { findPrayerLocation } from '@/services/prayerTimes';
+import { usePrayerLocation } from '@/hooks/usePrayerLocation';
 import { pendingFastQuestion, recordFastAnswer, subscribeFastLog } from '@/services/fastLog';
 import { FONT_SIZES, RADIUS, SPACING, Theme } from '@/theme';
+import { placeNow } from '@/utils/placeTime';
 
 /** Checks again this often while the app is open, so the question appears once iftar comes */
 const RECHECK_MS = 60_000;
@@ -20,13 +20,12 @@ export const FastQuestionCard: React.FC = () => {
     const { t } = useTranslation();
     const { theme, common } = useTheme();
     const styles = useThemedStyles(createStyles);
-    const { settings } = useSettings();
-    const locationId = settings.prayerLocation?.id;
+    const location = usePrayerLocation();
     const [day, setDay] = useState<Date | null>(null);
 
     const check = useCallback(() => {
-        pendingFastQuestion(findPrayerLocation(locationId)).then(setDay).catch(() => setDay(null));
-    }, [locationId]);
+        pendingFastQuestion(location).then(setDay).catch(() => setDay(null));
+    }, [location]);
 
     useEffect(() => {
         check();
@@ -43,7 +42,7 @@ export const FastQuestionCard: React.FC = () => {
 
     if (!day) return null;
 
-    const isToday = day.toDateString() === new Date().toDateString();
+    const isToday = day.toDateString() === placeNow(location.zone).toDateString();
     const answer = (fasted: boolean) => {
         setDay(null);
         // Not saved: ask again

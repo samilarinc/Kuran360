@@ -22,10 +22,15 @@ Both deploys stop before uploading if the typecheck, the unit tests or the brows
 ## Running the browser tests
 
 - `npm run test:e2e` needs a fresh `dist/` (`npx expo export --platform web`). `tests/e2e/serve.js` serves it
-  like nginx does and fetches prayer time and recitation files from kuran360.com, since those are never in `dist/`.
+  like nginx does and fetches recitation files from kuran360.com, since those are never in `dist/`.
 - Against a deployed site: `E2E_BASE_URL=https://dev.kuran360.com npx playwright test`.
 - First time on a machine: `npx playwright install chromium`.
 - A failed test leaves a trace: `npx playwright show-trace test-results/<test>/trace.zip`.
+
+## Data files the apps download
+
+- `public/cities/<version>.json` (places outside Türkiye, `scripts/build_world_cities.py`): a changed list is a new file with
+  `CITIES_VERSION` in `src/services/worldCities.ts` raised; the old file stays for older apps. Deploy the site before the OTA.
 
 ## Server
 

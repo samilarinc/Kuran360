@@ -1,18 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-const times = Array.from({ length: 365 }, (_, i) => ({
-    date_index: i + 1, miladi: `${new Date(2026, 0, i + 1).getDate()} Ocak 2026`, hicri: '1 Recep 1400',
-    imsak: '06:00', gunes: '08:00', ogle: '13:00', ikindi: '15:00', aksam: '17:00', yatsi: '19:00',
-}));
-
 test('floating button: back to the last-read verse, or the prayer running out until it is prayed', async ({ page }) => {
     const shown = (text: string | RegExp) => page.getByText(text, { exact: true }).filter({ visible: true }).first();
-    await page.route(/\/20\d\d_ezan\//, route => route.fulfill({ json: times }));
     await page.addInitScript(() => localStorage.setItem('quran_app_last_read', JSON.stringify([
         { surahNumber: 2, verseNumber: 255, surahName: 'Bakara', verseText: '', timestamp: 2, url: '' },
         { surahNumber: 18, verseNumber: 10, surahName: 'Kehf', verseText: '', timestamp: 1, url: '' },
     ])));
-    await page.clock.install({ time: new Date(2026, 11, 26, 16, 20) });
+    await page.clock.install({ time: new Date(2026, 11, 26, 17, 8) });
 
     await page.goto('/');
     const resume = page.getByRole('button', { name: /^Kaldığın yerden devam et: Bakara 255$/ });
@@ -30,8 +24,8 @@ test('floating button: back to the last-read verse, or the prayer running out un
 
     // Closing the question leaves the reminder
     await prayer.click();
-    await expect(shown('15:00')).toBeVisible();
-    await expect(shown('17:00')).toBeVisible();
+    await expect(shown('15:28')).toBeVisible();
+    await expect(shown('17:48')).toBeVisible();
     await page.clock.runFor(500);
     await page.screenshot({ path: test.info().outputPath('ask.png') });
     await page.emulateMedia({ colorScheme: 'dark' });

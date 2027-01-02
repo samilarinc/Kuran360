@@ -64,6 +64,8 @@ const DEFAULT_SETTINGS: AppSettings = {
         id: '9541',
         cityName: 'Istanbul',
     },
+    prayerMethod: 'diyanet',
+    asrFactor: null,
     useGPSForPrayer: false,
     widgetVerseMode: 'prayer',
     widgetVerseMealOnly: true,

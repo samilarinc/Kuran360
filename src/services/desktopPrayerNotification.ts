@@ -1,5 +1,6 @@
 import type { PrayerNotificationConfig, PrayerNotification as NativeModule } from '../../modules/prayer-notification';
 import { DesktopAlert, desktopBridge } from '@/services/desktopBridge';
+import { shownTime } from '@/utils/placeTime';
 
 /**
  * The desktop app's stand-in for the phones' native notification module: plans the alerts here and hands them to
@@ -17,23 +18,20 @@ export const planDesktopAlerts = (config: PrayerNotificationConfig, now: Date): 
     const until = now.getTime() + PLAN_DAYS * 24 * 60 * 60 * 1000;
     const alerts: DesktopAlert[] = [];
     for (const day of config.days) {
-        const [year, month, date] = day.date.split('-').map(Number);
-        const at = (index: number, minutesBefore: number) => {
-            const [hours, minutes] = day.times[index].split(':').map(Number);
-            return new Date(year, month - 1, date, hours, minutes - minutesBefore).getTime();
-        };
+        // Always there: this code and the one that sends it come together
+        const at = (index: number, minutesBefore: number) => day.at![index] - minutesBefore * 60_000;
         if (at(IMSAK, 24 * 60) > until) break;
         const add = (text: string, index: number, minutesBefore: number) => {
             const { sound } = config.alerts[index];
             alerts.push({
                 at: at(index, minutesBefore),
                 title: text.replace('%1', config.labels[index]).replace('%2', String(minutesBefore)),
-                body: `${config.location}, ${day.times[index]}`,
+                body: `${config.location}, ${shownTime(day.times[index])}`,
                 // One's own sound (an adhan) belongs to the time itself, not to a reminder before it
                 sound: minutesBefore > 0 && sound !== 'silent' ? 'default' : sound,
             });
         };
-        const cumaBefore = config.cuma.enabled && new Date(year, month - 1, date).getDay() === FRIDAY ? config.cuma.before : 0;
+        const cumaBefore = config.cuma.enabled && new Date(`${day.date}T12:00`).getDay() === FRIDAY ? config.cuma.before : 0;
         config.alerts.forEach(({ atTime, before }, index) => {
             if (atTime) add(config.texts.alertAt, index, 0);
             // On Fridays the Cuma reminder replaces an öğle reminder set to the same time

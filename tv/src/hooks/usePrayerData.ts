@@ -12,7 +12,6 @@ export function usePrayerData() {
   const { t } = useTranslation();
   const [locationId, setLocationId] = React.useState<string | undefined>(undefined);
   const [times, setTimes] = React.useState<PrayerTime[] | null>(null);
-  const [failed, setFailed] = React.useState(false);
   const [now, setNow] = React.useState(() => new Date());
 
   React.useEffect(() => {
@@ -22,34 +21,18 @@ export function usePrayerData() {
       .catch(() => { });
   }, []);
 
-  // Bumped on every reload so a slow response for an earlier location cannot overwrite a newer one
-  const requestRef = React.useRef(0);
-  const reload = React.useCallback(() => {
-    if (locationId === undefined) return;
-    const request = ++requestRef.current;
-    setFailed(false);
-    setTimes(null);
-    fetchPrayerTimes(findPrayerLocation(locationId))
-      .then(result => { if (request === requestRef.current) setTimes(result); })
-      .catch(() => { if (request === requestRef.current) setFailed(true); });
-  }, [locationId]);
-  React.useEffect(reload, [reload]);
-
   React.useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  // A TV stays on for days: fetch again on a new day (free unless the year turned), keeping what is on screen
+  // Again on a new day: a TV stays on for days, and the times are renewed when the year turns
   const day = now.toDateString();
-  const dayRef = React.useRef(day);
   React.useEffect(() => {
-    if (dayRef.current === day || locationId === undefined) return;
-    dayRef.current = day;
-    const request = requestRef.current;
-    fetchPrayerTimes(findPrayerLocation(locationId))
-      .then(result => { if (request === requestRef.current) { setTimes(result); setFailed(false); } })
-      .catch(() => { });
+    if (locationId === undefined) return;
+    let cancelled = false;
+    void fetchPrayerTimes(findPrayerLocation(locationId)).then(result => { if (!cancelled) setTimes(result); });
+    return () => { cancelled = true; };
   }, [day, locationId]);
 
   // The screen saver (a native service) reads the times from a file
@@ -58,11 +41,12 @@ export function usePrayerData() {
   }, [times, locationId, t]);
 
   const setLocation = (picked: PrayerLocation) => {
+    if (picked.id !== locationId) setTimes(null);
     setLocationId(picked.id);
     AsyncStorage.setItem(STORAGE_KEY, picked.id).catch(() => { });
   };
 
-  return { locationId, location: findPrayerLocation(locationId), times, failed, now, reload, setLocation };
+  return { locationId, location: findPrayerLocation(locationId), times, now, setLocation };
 }
 
 export type PrayerData = ReturnType<typeof usePrayerData>;

@@ -9,20 +9,24 @@ interface RadioListRowProps {
     selected: boolean;
     onPress: () => void;
     /** A short line under the title, only where something needs saying */
-    note?: string;
+    note?: React.ReactNode;
     /** Shown at the right inside the choosing area, e.g. a font sample */
     accessory?: React.ReactNode;
     /** A separate control after the row, e.g. a play button; tapping it doesn't choose the row */
     action?: React.ReactNode;
     /** A checkbox instead of the radio, for lists where several can be chosen */
     checkbox?: boolean;
+    /** Can't be chosen: the title fades, the note, which says why, doesn't */
+    disabled?: boolean;
+    /** Long titles go on to more lines instead of being cut */
+    wrapTitle?: boolean;
 }
 
 /**
  * One choice in a settings list: lined up with the switch rows (same padding and hairline separator), the shared
  * picker radio on the left and a tinted background when chosen.
  */
-export const RadioListRow: React.FC<RadioListRowProps> = ({ title, selected, onPress, note, accessory, action, checkbox }) => {
+export const RadioListRow: React.FC<RadioListRowProps> = ({ title, selected, onPress, note, accessory, action, checkbox, disabled, wrapTitle }) => {
     const { common } = useTheme();
     const styles = useThemedStyles(createStyles);
 
@@ -31,21 +35,23 @@ export const RadioListRow: React.FC<RadioListRowProps> = ({ title, selected, onP
             <TouchableOpacity
                 style={styles.choose}
                 onPress={onPress}
+                disabled={disabled}
                 activeOpacity={0.7}
                 accessibilityRole={checkbox ? 'checkbox' : 'radio'}
-                accessibilityState={checkbox ? { checked: selected } : { selected }}
+                accessibilityState={{ checked: selected, disabled }}
+                aria-checked={selected}
             >
                 {checkbox ? (
                     <View style={[common.checkbox, styles.checkbox, selected && common.selected]}>
                         {selected && <Check size={11} color="#FFFFFF" strokeWidth={3} />}
                     </View>
                 ) : (
-                    <View style={[common.pickerRadio, selected && common.pickerRadioSelected]}>
+                    <View style={[common.pickerRadio, selected && common.pickerRadioSelected, disabled && common.disabled]}>
                         {selected && <View style={common.pickerRadioDot} />}
                     </View>
                 )}
                 <View style={common.flex1}>
-                    <Text style={[styles.title, selected && styles.titleSelected]} numberOfLines={1}>
+                    <Text style={[styles.title, selected && styles.titleSelected, disabled && common.disabled]} numberOfLines={wrapTitle ? undefined : 1}>
                         {title}
                     </Text>
                     {note && <Text style={styles.note}>{note}</Text>}

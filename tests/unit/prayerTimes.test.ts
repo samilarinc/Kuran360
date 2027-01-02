@@ -45,6 +45,7 @@ jest.mock('expo-file-system/legacy', () => ({ documentDirectory: 'file:///app/Do
 jest.mock('@react-native-async-storage/async-storage', () => ({
     getItem: async (key: string) => mockStore.get(key) ?? null,
     setItem: async (key: string, value: string) => { mockStore.set(key, value); },
+    getAllKeys: async () => [...mockStore.keys()],
 }));
 jest.mock('@/services/viewAsMode', () => ({ isViewAsActive: () => mockViewAs }));
 jest.mock('@/constants/nativeFeatures', () => ({ get HAS_VC56_NATIVE() { return mockVc56; } }));
@@ -67,7 +68,7 @@ const yearFile = (year: number): PrayerTime[] => Array.from({ length: 365 }, (_,
         imsak: '06:00', gunes: '08:00', ogle: '13:00', ikindi: '15:00', aksam: '17:00', yatsi: '19:00',
     };
 });
-const json = (body: unknown, status = 200) => ({ ok: status === 200, status, json: async () => body });
+const json = (body: unknown) => ({ json: async () => body });
 const fix = (coords: typeof ISTANBUL) => ({ coords });
 /** The device is at `coords`, which its geocoder names */
 const standAt = (coords: typeof ISTANBUL, region: string, isoCountryCode = 'TR') => {
@@ -77,7 +78,6 @@ const standAt = (coords: typeof ISTANBUL, region: string, isoCountryCode = 'TR')
 /** Saves the settings, syncs and returns the config the native side got */
 const sync = async (settings: object) => {
     mockStore.set(SETTINGS, JSON.stringify(settings));
-    g.fetch = jest.fn(async () => json(yearFile(2026)));
     const { syncPrayerNotifications, findPrayerLocation } = load();
     await syncPrayerNotifications(findPrayerLocation(), ((key: string) => key) as any, 'tr');
     const call = mockNative.start.mock.calls.at(-1);
@@ -111,37 +111,8 @@ afterEach(() => {
     g.fetch = realFetch;
 });
 
-describe('fetching the times', () => {
-    it.each([['web', ''], ['android', 'https://kuran360.com']])('asks the right server on %s', async (os, base) => {
-        mockOS = os;
-        g.fetch = jest.fn(async () => json(yearFile(2026)));
-        const { fetchPrayerTimes, findPrayerLocation } = load();
-        const location = findPrayerLocation('unknown-id');
-        expect(location.id).toBe('9541');
-        await fetchPrayerTimes(location);
-        expect(g.fetch.mock.calls[0][0]).toBe(`${base}/2025_ezan/${location.fileName}`);
-    });
-
-    it('fails offline when nothing was downloaded before', async () => {
-        g.fetch = jest.fn(async () => json(null, 500));
-        const { fetchPrayerTimes, findPrayerLocation } = load();
-        await expect(fetchPrayerTimes(findPrayerLocation())).rejects.toThrow('HTTP 500');
-    });
-
-    it('drops the finished year from the stored copy, but keeps an old copy when it is all there is', async () => {
-        g.fetch = jest.fn(async () => { throw new Error('offline'); });
-        const { fetchPrayerTimes, findPrayerLocation, dataYear } = load();
-        const location = findPrayerLocation();
-        const other = findPrayerLocation('9949');
-        mockStore.set(`prayerTimes.file.${location.fileName}`, JSON.stringify([...yearFile(2025), ...yearFile(2026)]));
-        mockStore.set(`prayerTimes.file.${other.fileName}`, JSON.stringify(yearFile(2025)));
-        expect(dataYear(await fetchPrayerTimes(location))).toBe(2026);
-        expect(await fetchPrayerTimes(other)).toHaveLength(365);
-    });
-});
-
 describe('the prayer now and next', () => {
-    const status = (hours: number, minutes: number) => load().getPrayerStatus(yearFile(2026), new Date(2026, 5, 15, hours, minutes));
+    const status = (hours: number, minutes: number) => load().getPrayerStatus(yearFile(2026), new Date(2026, 5, 15, hours, minutes), 'Europe/Istanbul');
 
     it('is between two of today\'s times', () => {
         expect(status(14, 0)).toMatchObject({ currentIndex: 2, nextIndex: 3, nextAt: new Date(2026, 5, 15, 15) });
@@ -156,7 +127,7 @@ describe('the prayer now and next', () => {
     });
 
     it('is unknown without the day\'s data', () => {
-        expect(load().getPrayerStatus(yearFile(2026), new Date(2028, 5, 15))).toBeNull();
+        expect(load().getPrayerStatus(yearFile(2026), new Date(2028, 5, 15), 'Europe/Istanbul')).toBeNull();
     });
 });
 
@@ -166,7 +137,7 @@ it('writes countdowns, dates, places and the alarm time', () => {
     expect(formatCountdown(-5)).toBe('00:00:00');
     expect(formatPrayerDate(NOW, 'en-US')).toBe('Friday, December 25, 2026');
     expect(formatLocationName({ cityName: 'Ankara', districtName: null })).toBe('Ankara');
-    expect(formatLocationName({ cityName: 'Ankara', districtName: 'Polatli' })).toBe('Ankara, Polatli');
+    expect(formatLocationName({ cityName: 'Ankara', districtName: 'Polatli' })).toBe('Ankara, Polatlı');
     const day = { imsak: '05:50', gunes: '07:10' };
     const alarm = { enabled: true, sound: 'alarm', vibrate: true, snooze: 10 };
     expect(morningAlarmTime({ ...alarm, anchor: 'imsak', offset: 15 }, day)).toBe('06:05');
@@ -223,13 +194,14 @@ describe('finding the location', () => {
     ])('asks OpenStreetMap when the device geocoder %s', async (_name, os, geocoder, identifies) => {
         mockOS = os;
         geocoder();
+        mockLocation.getCurrentPositionAsync.mockResolvedValue(fix(ANKARA));
         g.fetch = jest.fn(async () => json({ address: { country_code: 'tr', province: 'Ankara', town: 'Polatlı' } }));
         expect(await load().detectPrayerLocation()).toMatchObject({ status: 'found', location: { districtName: 'Polatli' } });
         expect('User-Agent' in g.fetch.mock.calls[0][1].headers).toBe(identifies);
     });
 
     it.each([
-        ['abroad', () => standAt(ISTANBUL, 'Bayern', 'DE')],
+        ['for a namesake far from the one in Türkiye', () => standAt({ latitude: 48.14, longitude: 11.58 }, 'Ankara', '')],
         ['at sea', () => { mockLocation.reverseGeocodeAsync.mockResolvedValue([]); g.fetch = jest.fn(async () => json({ error: 'x' })); }],
     ])('finds nothing %s', async (_name, arrange) => {
         arrange();
@@ -242,6 +214,7 @@ describe('travel mode', () => {
     const lastCheck = (hoursAgo: number, id = '9541') =>
         mockStore.set(LAST_CHECK, JSON.stringify({ ...ISTANBUL, at: NOW.getTime() - hoursAgo * 3600_000, id }));
     const stored = () => JSON.parse(mockStore.get(LAST_CHECK)!);
+    const check = (id: string) => load().checkTravelLocation(load().findPrayerLocation(id));
 
     it('is on until turned off', async () => {
         const times = load();
@@ -249,50 +222,50 @@ describe('travel mode', () => {
         await times.setTravelMode(false);
         expect(await times.isTravelModeOn()).toBe(false);
         standAt(ANKARA, 'Ankara');
-        expect(await times.checkTravelLocation('9541')).toBeNull();
+        expect(await check('9541')).toBeNull();
         await times.setTravelMode(true);
-        expect(await times.checkTravelLocation('9541')).toMatchObject({ cityName: 'Ankara' });
+        expect(await check('9541')).toMatchObject({ cityName: 'Ankara' });
     });
 
     it('never asks for permission', async () => {
         mockLocation.getForegroundPermissionsAsync.mockResolvedValue({ granted: false });
-        expect(await load().checkTravelLocation('9541')).toBeNull();
+        expect(await check('9541')).toBeNull();
         expect(mockLocation.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
     });
 
     it('looks at most once an hour', async () => {
         lastCheck(0.5);
         standAt(ANKARA, 'Ankara');
-        expect(await load().checkTravelLocation('9541')).toBeNull();
+        expect(await check('9541')).toBeNull();
         expect(mockLocation.getCurrentPositionAsync).not.toHaveBeenCalled();
     });
 
     it('does not look the place up again near the last one', async () => {
         lastCheck(2);
         standAt({ latitude: 41.03, longitude: 28.98 }, 'Ankara');
-        expect(await load().checkTravelLocation('9541')).toBeNull();
+        expect(await check('9541')).toBeNull();
         expect(mockLocation.reverseGeocodeAsync).not.toHaveBeenCalled();
         expect(stored().at).toBe(NOW.getTime());
     });
 
     it('looks it up nearby too when another location was picked since', async () => {
         lastCheck(2);
-        expect(await load().checkTravelLocation('9949')).toMatchObject({ cityName: 'Istanbul' });
+        expect(await check('9949')).toMatchObject({ cityName: 'Istanbul' });
     });
 
     it('switches after a journey and stays quiet in the same place', async () => {
         lastCheck(2);
         standAt(ANKARA, 'Ankara');
-        const moved = await load().checkTravelLocation('9541');
+        const moved = await check('9541');
         expect(moved).toMatchObject({ cityName: 'Ankara' });
         lastCheck(2, moved!.id);
-        expect(await load().checkTravelLocation(moved!.id)).toBeNull();
+        expect(await check(moved!.id)).toBeNull();
     });
 
-    it('keeps the location abroad and waits an hour', async () => {
+    it('keeps the location where the place has no name and waits an hour', async () => {
         lastCheck(2);
-        standAt(ANKARA, 'Bayern', 'DE');
-        expect(await load().checkTravelLocation('9541')).toBeNull();
+        standAt(ANKARA, 'Bilinmeyen');
+        expect(await check('9541')).toBeNull();
         expect(stored()).toEqual({ ...ANKARA, at: NOW.getTime(), id: '9541' });
     });
 });
@@ -369,7 +342,7 @@ describe('sending the settings to the phone', () => {
         expect(await sync(quiet)).toBeNull();
         expect(mockNative.stop).toHaveBeenCalledTimes(1);
         const widgets = JSON.parse(mockNative.setWidgetData.mock.calls[0][0]);
-        expect(widgets.days[0]).toMatchObject({ date: '2026-12-24', times: ['06:00', '08:00', '13:00', '15:00', '17:00', '19:00'] });
+        expect(widgets.days[0]).toMatchObject({ date: '2026-12-24', times: ['06:47', '08:20', '13:08', '15:27', '17:47', '19:14'], info: '15 Recep 1448' });
     });
 
     it('replaces sounds that were removed from the library', async () => {

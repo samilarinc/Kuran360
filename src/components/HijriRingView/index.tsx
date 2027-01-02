@@ -27,8 +27,6 @@ interface HijriRingViewProps {
     today: { y: number; m: number; d: number };
     /** Today's local date (midnight); moves at midnight, so the banner and countdowns follow it */
     todayDate: Date;
-    /** Changes when Diyanet's month starts are learned, so the ring redraws on them */
-    calendarVersion: number;
     /** Home indicator height; the ring keeps clear of it */
     bottomInset: number;
     notes: NotesByDay;
@@ -53,7 +51,7 @@ const toDateJD = (date: Date) => g2jd(date.getFullYear(), date.getMonth() + 1, d
  * The ring turns so the selected day sits at the top; swiping turns the month like a carousel.
  */
 export const HijriRingView: React.FC<HijriRingViewProps> = ({
-    year, month, day, today, todayDate, calendarVersion, bottomInset, notes, onSelectDay, onMonthChange, onGoToday, onOpenSiyer, onAddNote, onDeleteNote,
+    year, month, day, today, todayDate, bottomInset, notes, onSelectDay, onMonthChange, onGoToday, onOpenSiyer, onAddNote, onDeleteNote,
 }) => {
     const { isDarkMode } = useTheme();
     const { t, i18n } = useTranslation();
@@ -99,8 +97,7 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
         const next = soon.find(s => daysBetween(now, s.date) > 0 && s !== current);
         const withHijri = (s?: typeof soon[number]) => s && { ...s, hijri: jd2h(toDateJD(s.date)) };
         return { current: withHijri(current), next: withHijri(next) };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [now, calendarVersion]);
+    }, [now]);
 
     const banner = upcoming.current && t(upcoming.current.def.night ? 'hijriCalendar.tonight' : 'hijriCalendar.todayIs', {
         name: t(`specialDays.names.${upcoming.current.def.id}`),
@@ -199,8 +196,7 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
             ly: -ringR * Math.cos(angle),
             phase: moonPhase(h2jd(year, month, d)),
         };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }), [year, month, len, ringR, calendarVersion]);
+    }), [year, month, len, ringR]);
 
     // ── Ring rotation: the selected day turns to the top ──────────────────────
     const rotationDeg = useRef(0);
@@ -241,8 +237,7 @@ export const HijriRingView: React.FC<HijriRingViewProps> = ({
             to: endsHere ? ed : len,
             label: endsHere ? t('hijriCalendar.ringDaysLeft', { count: daysBetween(now, next.date) }) : undefined,
         };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [upcoming, year, month, today, isCurrentMonth, len, now, t, calendarVersion]);
+    }, [upcoming, year, month, today, isCurrentMonth, len, now, t]);
 
     // ── Labels ────────────────────────────────────────────────────────────────
     const monthNames = t('hijriCalendar.months', { returnObjects: true }) as string[];
