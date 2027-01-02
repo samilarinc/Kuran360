@@ -33,49 +33,51 @@ function tabularJd2h(jd: number): [number, number] {
 // ── Diyanet month starts ──────────────────────────────────────────────────────
 
 /**
- * Diyanet sets each month's first day by its own calculation, which the tabular calendar can miss
- * by a day or two. Known first days, key `<Hijri year>-<month>`, value the Gregorian day ("yyyy-mm-dd").
- * Bundled from Diyanet's prayer time data (2026) and its 2027 dini günler takvimi; more are learned
- * at runtime from the prayer time data (learnMonthStarts), so each new year fills itself in.
+ * First days of the Hijri months as Diyanet sets them by its own calculation, which the tabular calendar can miss by a
+ * day or two; from its yearly tables (namazvakitleri.diyanet.gov.tr), and after them by its rule: a month begins when the
+ * crescent can be seen the evening before somewhere on earth (8° from the sun, 5° high at sunset; after midnight UT only
+ * on the American mainland). The rule gives all 38 months of the tables. Compare the calculated ones with each new
+ * yearly table. The months after the last one are only estimated.
  */
-const monthStarts: Record<string, number> = {};
+const MONTH_STARTS = [
+    // 1446, from Recep on
+    '2025-01-01', '2025-01-31', '2025-03-01', '2025-03-30', '2025-04-29', '2025-05-28',
+    // 1447
+    '2025-06-26', '2025-07-26', '2025-08-24', '2025-09-23', '2025-10-23', '2025-11-21',
+    '2025-12-21', '2026-01-20', '2026-02-19', '2026-03-20', '2026-04-18', '2026-05-18',
+    // 1448
+    '2026-06-16', '2026-07-15', '2026-08-14', '2026-09-12', '2026-10-12', '2026-11-10',
+    '2026-12-10', '2027-01-09', '2027-02-08', '2027-03-09', '2027-04-08', '2027-05-07',
+    // 1449, up to Şaban
+    '2027-06-06', '2027-07-05', '2027-08-03', '2027-09-02', '2027-10-01', '2027-10-31',
+    '2027-11-29', '2027-12-29',
+    // From here on by the same rule, as Diyanet's tables don't reach further yet
+    // 1449, from Ramazan on
+    '2028-01-28', '2028-02-26', '2028-03-27', '2028-04-26',
+    // 1450
+    '2028-05-25', '2028-06-24', '2028-07-23', '2028-08-21', '2028-09-20', '2028-10-19',
+    '2028-11-18', '2028-12-17', '2029-01-16', '2029-02-14', '2029-03-16', '2029-04-15',
+    // 1451
+    '2029-05-14', '2029-06-13', '2029-07-13', '2029-08-11', '2029-09-09', '2029-10-09',
+    '2029-11-07', '2029-12-07', '2030-01-05', '2030-02-04', '2030-03-05', '2030-04-04',
+    // 1452
+    '2030-05-03', '2030-06-02', '2030-07-02', '2030-08-01', '2030-08-30', '2030-09-28',
+    '2030-10-28', '2030-11-26', '2030-12-26', '2031-01-24', '2031-02-22', '2031-03-24',
+    // 1453, up to Şaban
+    '2031-04-23', '2031-05-22', '2031-06-21', '2031-07-21', '2031-08-19', '2031-09-18',
+    '2031-10-17', '2031-11-16',
+];
+/** The last known month start; the Hijri dates of the days after that month are estimates */
+export const LAST_MONTH_START = MONTH_STARTS[MONTH_STARTS.length - 1];
 
-/** Bumped whenever a month start changes, so screens can redraw on newly learned starts */
-let version = 0;
-export const monthStartsVersion = () => version;
-
-const BUNDLED_MONTH_STARTS: Record<string, string> = {
-    '1447-8': '2026-01-20', '1447-9': '2026-02-19', '1447-10': '2026-03-20', '1447-11': '2026-04-18',
-    '1447-12': '2026-05-18', '1448-1': '2026-06-16', '1448-2': '2026-07-15', '1448-3': '2026-08-14',
-    '1448-4': '2026-09-12', '1448-5': '2026-10-12', '1448-6': '2026-11-10', '1448-7': '2026-12-10',
-    // From Diyanet's 2027 yearly table (namazvakitleri.diyanet.gov.tr)
-    '1448-8': '2027-01-09', '1448-9': '2027-02-08', '1448-10': '2027-03-09', '1448-11': '2027-04-08',
-    '1448-12': '2027-05-07', '1449-1': '2027-06-06', '1449-2': '2027-07-05', '1449-3': '2027-08-03',
-    '1449-4': '2027-09-02', '1449-5': '2027-10-01', '1449-6': '2027-10-31', '1449-7': '2027-11-29',
-    '1449-8': '2027-12-29',
-};
+const MONTH_START_JDS = MONTH_STARTS.map(date => {
+    const [y, m, d] = date.split('-').map(Number);
+    return g2jd(y, m, d);
+});
 
 const monthIndex = (y: number, m: number) => y * 12 + (m - 1);
-
-const setMonthStart = (y: number, m: number, gy: number, gm: number, gd: number) => {
-    monthStarts[`${y}-${m}`] = g2jd(gy, gm, gd);
-    version++;
-};
-
-for (const [key, date] of Object.entries(BUNDLED_MONTH_STARTS)) {
-    const [y, m] = key.split('-').map(Number);
-    const [gy, gm, gd] = date.split('-').map(Number);
-    setMonthStart(y, m, gy, gm, gd);
-}
-
-/** Turkish month names as Diyanet writes them in the prayer time data, folded to ASCII lowercase */
-const DIYANET_MONTH_NAMES = [
-    'muharrem', 'safer', 'rebiulevvel', 'rebiulahir', 'cemaziyelevvel', 'cemaziyelahir',
-    'recep', 'saban', 'ramazan', 'sevval', 'zilkade', 'zilhicce',
-];
-const foldTurkish = (s: string) => s.toLocaleLowerCase('tr-TR')
-    .replace(/ş/g, 's').replace(/ı/g, 'i').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/ğ/g, 'g')
-    .replace(/[âà]/g, 'a').replace(/[îì]/g, 'i').replace(/[ûù]/g, 'u');
+const FIRST_KNOWN = monthIndex(1446, 7);
+const LAST_KNOWN = FIRST_KNOWN + MONTH_STARTS.length - 1;
 
 /** Month names spelled as in the prayer time data */
 const DIYANET_HICRI_MONTHS = [
@@ -90,60 +92,12 @@ export function diyanetHijriText(date: Date) {
 }
 
 /**
- * Learns Diyanet's month starts from prayer time days: a day whose Hijri text is "1 <month> <year>"
- * starts that month on its Gregorian date. Returns whether anything new was learned.
- */
-export function learnMonthStarts(days: { date: Date; hicri: string }[]) {
-    let learned = false;
-    for (const { date, hicri } of days) {
-        const match = hicri.trim().match(/^0?1\s+(\S(?:.*\S)?)\s+(\d{4})$/);
-        if (!match) continue;
-        const m = DIYANET_MONTH_NAMES.indexOf(foldTurkish(match[1]).replace(/\s+/g, '')) + 1;
-        if (!m) continue;
-        const y = Number(match[2]);
-        const jd = g2jd(date.getFullYear(), date.getMonth() + 1, date.getDate());
-        if (monthStarts[`${y}-${m}`] !== jd) {
-            monthStarts[`${y}-${m}`] = jd;
-            learned = true;
-        }
-    }
-    if (learned) version++;
-    return learned;
-}
-
-const tabularMonthLength = (index: number) => {
-    const at = (i: number) => tabularH2jd(Math.floor(i / 12), mod(i, 12) + 1, 1);
-    return at(index + 1) - at(index);
-};
-
-/**
  * Julian day of a Hijri month's first day: Diyanet's when known, otherwise the tabular date
  * shifted by how far the tabular calendar was off at the nearest month that is known.
  */
 function monthStartJD(y: number, m: number) {
-    const known = monthStarts[`${y}-${m}`];
-    if (known !== undefined) return known;
-    const target = monthIndex(y, m);
-    let prev: { index: number; jd: number } | undefined;
-    let next: { index: number; jd: number } | undefined;
-    for (const [key, jd] of Object.entries(monthStarts)) {
-        const [ky, km] = key.split('-').map(Number);
-        const index = monthIndex(ky, km);
-        if (index < target && (!prev || index > prev.index)) prev = { index, jd };
-        if (index > target && (!next || index < next.index)) next = { index, jd };
-    }
-    // Between two known months the two shifts may differ, so the gap is filled month by month with 29 or 30 days
-    if (prev && next) {
-        let jd = prev.jd;
-        for (let i = prev.index + 1; i <= target; i++) {
-            const left = next.index - i;
-            const wanted = Math.max(jd + tabularMonthLength(i - 1), jd + 29, next.jd - 30 * left);
-            jd = Math.min(wanted, jd + 30, next.jd - 29 * left);
-        }
-        return jd;
-    }
-    const nearest = (prev ?? next)!;
-    const shift = nearest.jd - tabularH2jd(Math.floor(nearest.index / 12), mod(nearest.index, 12) + 1, 1);
+    const nearest = Math.min(LAST_KNOWN, Math.max(FIRST_KNOWN, monthIndex(y, m)));
+    const shift = MONTH_START_JDS[nearest - FIRST_KNOWN] - tabularH2jd(Math.floor(nearest / 12), mod(nearest, 12) + 1, 1);
     return tabularH2jd(y, m, 1) + shift;
 }
 

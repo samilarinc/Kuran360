@@ -1,4 +1,5 @@
 import {
+    diyanetHijriText,
     g2jd, jd2g, jd2h, hMonthLen, hijriToDate, getSpecialDay, specialDaysOfYear, specialDaysBetween, leapG, addHM,
 } from '@/utils/hijriCalendar';
 
@@ -60,16 +61,6 @@ describe('month lengths', () => {
             expect([29, 30]).toContain(hMonthLen(Math.floor(index / 12), (index % 12) + 1));
         }
     });
-
-    it('stay 29 or 30 between two learned years with a gap', () => {
-        jest.isolateModules(() => {
-            const calendar = require('@/utils/hijriCalendar') as typeof import('@/utils/hijriCalendar');
-            calendar.learnMonthStarts([{ date: new Date(2029, 1, 16), hicri: '1 Sevval 1450' }]);
-            for (let index = 1448 * 12; index < 1452 * 12; index++) {
-                expect([29, 30]).toContain(calendar.hMonthLen(Math.floor(index / 12), (index % 12) + 1));
-            }
-        });
-    });
 });
 
 describe('special days', () => {
@@ -107,5 +98,16 @@ describe('special days', () => {
         expect(ymd(miraj.startDate)).toEqual([2027, 1, 4]);
         const ids = days.map(d => d.def.id);
         expect(ids).toEqual(['miraj', 'berat']);
+    });
+});
+
+describe('the feasts of the coming years', () => {
+    // Ramazan 2030 from Diyanet's own announcement (Anadolu Ajansı, 15 March 2025), 2028 from its rule
+    it.each([
+        ['2028-01-28', '1 Ramazan 1449'], ['2028-02-26', '1 Şevval 1449'], ['2028-05-05', '10 Zilhicce 1449'],
+        ['2030-01-05', '1 Ramazan 1451'], ['2030-12-26', '1 Ramazan 1452'],
+    ])('%s is %s', (date, hijri) => {
+        const [y, m, d] = date.split('-').map(Number);
+        expect(diyanetHijriText(new Date(y, m - 1, d))).toBe(hijri);
     });
 });
