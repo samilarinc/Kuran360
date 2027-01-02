@@ -194,7 +194,9 @@
   "floatingButton": {
     "resumeSetting": "Where I Left Off Button",
     "reminderSetting": "Prayer Reminder Button",
+    "minutes_zero": "<1 min",
     "minutes": "{{count}} min",
+    "timeLeft_zero": "less than 1 min left",
     "timeLeft": "{{count}} min left"
   },
   "resumeReading": {

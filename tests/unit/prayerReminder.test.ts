@@ -34,6 +34,9 @@ describe('the prayer running out', () => {
             id: '2026-12-26:3', key: 'ikindi', minutes: 30, startsAt: '15:00', endsAt: '17:00', passed: 0.75,
         });
         expect(at(26, 16, 59)?.minutes).toBe(1);
+        const atSecond = (minutes: number, seconds: number) => endingPrayer(times, new Date(2026, 11, 26, 16, minutes, seconds), 'Europe/Istanbul');
+        expect(atSecond(57, 32)?.minutes).toBe(2);
+        expect(atSecond(59, 30)?.minutes).toBe(0);
         expect(at(26, 17, 0)).toBeNull();
     });
 

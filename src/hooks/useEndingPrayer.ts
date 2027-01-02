@@ -7,7 +7,7 @@ import { fetchPrayerTimes, isPrayerAnswered } from '@/services/prayerTimes';
 import { EndingPrayer, endingPrayer, loadPrayed, markPrayed } from '@/services/prayerReminder';
 import { PrayerTime } from '@/types';
 
-const TICK_MS = 15_000;
+const TICK_MS = 5_000;
 
 /** The prayer about to run out and not yet marked as prayed, kept up to date while the app is open */
 export const useEndingPrayer = () => {

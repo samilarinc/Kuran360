@@ -45,7 +45,7 @@ export const DesktopTray: React.FC<{ onOpenPrayerTimes: () => void }> = ({ onOpe
     const items: DesktopTrayItem[] = [];
     const status = times && getPrayerStatus(times, now, location.zone);
     if (status) {
-        const minutes = Math.max(0, Math.ceil((status.nextAt.getTime() - now.getTime()) / 60_000));
+        const minutes = Math.max(0, Math.floor((status.nextAt.getTime() - now.getTime()) / 60_000));
         items.push({
             id: 'prayer',
             opens: true,

@@ -18,6 +18,7 @@ export interface EndingPrayer {
     /** "yyyy-MM-dd:index", the notifications' own key for a prayer */
     id: string;
     key: (typeof PRAYER_KEYS)[number];
+    /** Whole minutes left, as on the countdown; 0 in the last one */
     minutes: number;
     /** "19:42" on the place's clock */
     startsAt: string;
@@ -36,7 +37,7 @@ export const endingPrayer = (times: PrayerTime[], now: Date, zone: string): Endi
     return {
         id: `${isoDate(currentDate)}:${currentIndex}`,
         key: PRAYER_KEYS[currentIndex],
-        minutes: Math.max(1, Math.ceil(left / 60_000)),
+        minutes: Math.floor(left / 60_000),
         startsAt: shownTime(status.currentTime),
         endsAt: shownTime(status.nextTime),
         passed: 1 - left / (nextAt.getTime() - currentAt.getTime()),
