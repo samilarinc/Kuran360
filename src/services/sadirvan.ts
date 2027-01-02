@@ -4,11 +4,13 @@ import {
 } from '@/services/firestore';
 import { geohashForLocation, geohashQueryBounds } from 'geofire-common';
 import { isOwnerUid } from '@/constants/admin';
+import i18n from '@/i18n';
 import { ensureAuthorKeys, fetchAuthorKeys } from '@/services/authorKeys';
 import { auth, db } from '@/services/firebase';
 import { distanceM, LinkedMosque } from '@/services/places';
 import { inChunks } from '@/utils/inChunks';
 import { initialStats, nextStats, normalizeStats, ratingDocument, SadirvanRating, SadirvanStats } from '@/utils/sadirvanStats';
+import { titleCaseName } from '@/utils/titleCaseName';
 
 export * from '@/utils/sadirvanStats';
 export * from '@/services/places';
@@ -24,6 +26,7 @@ const COLLECTION = 'sadirvans';
 const QUOTA_COLLECTION = 'sadirvanQuota';
 
 export const MAX_NAME_LENGTH = 80;
+const storedName = (name: string) => titleCaseName(name.trim(), i18n.language).slice(0, MAX_NAME_LENGTH);
 /** How far fetchNearby looks unless told otherwise */
 const NEARBY_RADIUS_M = 10_000;
 /** Closer than this to an existing one, a new şadırvan is probably the same */
@@ -144,7 +147,7 @@ export const addSadirvan = async (uid: string, name: string, point: { lat: numbe
         ? { windowStart, adds: (quota.data()!.adds as number) + 1, lastAt: serverTimestamp(), lastId: ref.id }
         : { windowStart: serverTimestamp(), adds: 1, lastAt: serverTimestamp(), lastId: ref.id });
     batch.set(ref, {
-        name: name.trim().slice(0, MAX_NAME_LENGTH),
+        name: storedName(name),
         lat: point.lat,
         lng: point.lng,
         geohash: geohashForLocation([point.lat, point.lng]),
@@ -175,7 +178,7 @@ export const rateSadirvan = (id: string, uid: string, rating: SadirvanRating) =>
 
 /** Renames a şadırvan (its creator or the admin) */
 export const renameSadirvan = (id: string, name: string) =>
-    updateDoc(doc(db, COLLECTION, id), { name: name.trim().slice(0, MAX_NAME_LENGTH), updatedAt: serverTimestamp() });
+    updateDoc(doc(db, COLLECTION, id), { name: storedName(name), updatedAt: serverTimestamp() });
 
 /** Deletes a şadırvan (its creator or an admin). Only the owner may see its ratings, so only then are they deleted too. */
 export const deleteSadirvan = async (id: string) => {
