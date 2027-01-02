@@ -13,6 +13,7 @@ import { ProgressBar } from '@/components/ProgressBar';
 import { MethodNotice } from '@/components/MethodNotice';
 import { NoticeLine } from '@/components/NoticeLine';
 import { PrayerLocationPicker } from '@/components/PrayerLocationPicker';
+import { SunTeaser } from '@/components/SunTeaser';
 import { ValueRow } from '@/components/ValueRow';
 import { usePrayerLocation } from '@/hooks/usePrayerLocation';
 import { prayerLocationSetting } from '@/services/prayerPlace';
@@ -252,6 +253,10 @@ export const PrayerTimesScreen: React.FC<{ navigation: any }> = ({ navigation })
                             </View>
                         );
                     })}
+                </View>
+
+                <View ref={guideTarget('prayer-times-sun')} collapsable={false} style={common.mbMd}>
+                    <SunTeaser location={location} method={usedMethod} now={now} onPress={() => navigation.navigate('Sun')} />
                 </View>
 
                 <View ref={guideTarget('prayer-times-method')} collapsable={false} style={common.groupCard}>

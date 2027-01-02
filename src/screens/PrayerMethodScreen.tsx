@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Sunrise } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { MethodComparison } from '@/components/MethodComparison';
 import { MethodNotice } from '@/components/MethodNotice';
 import { RadioListRow } from '@/components/RadioListRow';
 import { ScrollView } from '@/components/Scrollable';
+import { ValueRow } from '@/components/ValueRow';
 import { useSettings } from '@/contexts/SettingsContext';
 import { CommonStyles, useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { PRAYER_METHODS, PrayerMethodId } from '@/data/prayerMethods';
@@ -13,6 +15,7 @@ import { usePrayerLocation } from '@/hooks/usePrayerLocation';
 import { useScreenState } from '@/hooks/useScreenState';
 import { useToday } from '@/hooks/useToday';
 import { useUsedMethod } from '@/hooks/useUsedMethod';
+import { screenLinkProps } from '@/navigation/webLinks';
 import { guideTarget } from '@/services/guide';
 import type { PrayerLocation } from '@/services/prayerTimes';
 import { SPACING, Theme } from '@/theme';
@@ -108,6 +111,10 @@ export const PrayerMethodScreen: React.FC<{ navigation: any }> = ({ navigation }
                 </View>
 
                 <MethodNotice chosen={chosen} used={used} />
+
+                <View style={[common.groupCard, common.mbMd]}>
+                    <ValueRow icon={Sunrise} title={t('screenTitles.sun')} onPress={() => navigation.navigate('Sun')} linkProps={screenLinkProps} />
+                </View>
 
                 {view === 'choose' && (
                     <>

@@ -48,7 +48,8 @@ const winterDescent = (latitude: number, depth: number) => {
     return end === null || start === null ? null : end - start;
 };
 
-const marginsAt = (method: PrayerMethod, place: PrayerPlace): PrayerMethod['margins'] | null => {
+/** Minutes the method adds to its rules at the place, before rounding; null where it gives no times */
+export const marginsAt = (method: PrayerMethod, place: PrayerPlace): PrayerMethod['margins'] | null => {
     if (!method.temkin) return method.margins;
     if (countryCode(place.country) !== method.temkin.country) return null;
     const temkin = winterDescent(place.lat, method.temkin.depth);
@@ -61,7 +62,7 @@ const marginsAt = (method: PrayerMethod, place: PrayerPlace): PrayerMethod['marg
 };
 
 /** Altitude of the sun at sunrise and sunset as the method sees them from this height */
-const horizonOf = ({ horizon = HORIZON, height }: PrayerMethod, metres: number) => {
+export const horizonOf = ({ horizon = HORIZON, height }: PrayerMethod, metres: number) => {
     if (height?.rule === 'dip') return horizon - height.degreesPerRootMetre * Math.sqrt(Math.max(0, metres));
     if (height?.rule === 'highland' && metres >= height.from) return height.horizon;
     return horizon;

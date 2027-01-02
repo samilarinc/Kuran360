@@ -228,6 +228,7 @@
     "qibla": "Qibla Compass",
     "prayerTimes": "Prayer Times",
     "prayerMethod": "Calculation Method",
+    "sun": "Sun and Adhan",
     "hutbe": "Friday Sermon",
     "bugReports": "Bug Reports",
     "myBugReports": "My Bug Reports",
@@ -513,6 +514,40 @@
       "notToday": "Doesn't occur today",
       "withMargin": "{{rule}}, with {{minutes}} min of margin",
       "withTemkin": "{{rule}}, with a margin of caution"
+    }
+  },
+  "sun": {
+    "sun": "Sun",
+    "wholeDay": "Whole Day",
+    "now": "Now",
+    "times": "Times",
+    "previousDay": "Previous Day",
+    "nextDay": "Next Day",
+    "pickDate": "Choose a Date",
+    "east": "East",
+    "west": "West",
+    "oneLength": "+1 Length",
+    "twoLengths": "+2 Lengths",
+    "minutes": "{{minutes}} min",
+    "above": "{{angle}}° above the horizon",
+    "below": "{{angle}}° below the horizon",
+    "after": {
+      "imsak": "Sun {{angle}}° below the horizon, {{minutes}} min to fajr",
+      "gunes": "The sun has risen, {{minutes}} min to the sunrise time",
+      "ogle": "The sun is past its highest point, {{minutes}} min to the dhuhr adhan",
+      "ikindi": "Shadow longer by one length, {{minutes}} min to the asr adhan",
+      "ikindiTwice": "Shadow longer by two lengths, {{minutes}} min to the asr adhan",
+      "aksam": "The sun has set, {{minutes}} min to the maghrib adhan",
+      "yatsi": "Sun {{angle}}° below the horizon, {{minutes}} min to the isha adhan"
+    },
+    "before": {
+      "imsak": "Sun {{angle}}° below the horizon in {{minutes}} min",
+      "gunes": "{{minutes}} min until the sun rises",
+      "ogle": "{{minutes}} min until the sun passes its highest point",
+      "ikindi": "{{minutes}} min until the shadow is longer by one length",
+      "ikindiTwice": "{{minutes}} min until the shadow is longer by two lengths",
+      "aksam": "{{minutes}} min until the sun sets",
+      "yatsi": "Sun {{angle}}° below the horizon in {{minutes}} min"
     }
   },
   "qiblaScreen": {
@@ -2721,7 +2756,8 @@
           "Prayer times are now worked out on your device: ready every year without internet, and for any place in the world",
           "In Calculation Method, choose and compare Diyanet, Makkah, Egypt and other methods, and set asr on its own",
           "In the new Android version, Verse Shazam is in Quick Settings: tap its tile to find the recited verse without opening the app",
-          "Simpler screens: needless explanations are gone"
+          "Simpler screens: needless explanations are gone",
+          "Sun and Adhan: drag the sun, watch the sky and the shadow change, and see why each prayer time begins when it does"
         ]
       },
       {
@@ -3888,6 +3924,10 @@
         "title": "Calculation Method",
         "text": "Choose how the prayer times are worked out, and compare the methods."
       },
+      "Sun": {
+        "title": "Sun and Adhan",
+        "text": "Shows where the sun is through the day and why each prayer time begins when it does."
+      },
       "Qibla": {
         "title": "Qibla Compass",
         "text": "Shows the qibla direction from where you are, on a compass or a map."
@@ -4227,6 +4267,10 @@
         "title": "Location and Settings",
         "text": "Find your location; on phones, alert settings open here too."
       },
+      "prayer-times-sun": {
+        "title": "Sun and Adhan",
+        "text": "See where the sun is now; tap to follow it through all the prayer times of the day."
+      },
       "prayer-times-method": {
         "title": "Calculation Method",
         "text": "Change the method the times are worked out by here."
@@ -4258,6 +4302,18 @@
       "prayer-method-list": {
         "title": "Method",
         "text": "The method used in your place's country is at the top, if it is known."
+      },
+      "sun-scene": {
+        "title": "Sun",
+        "text": "Drag the sun sideways; the clock, the sky and the shadow follow it."
+      },
+      "sun-events": {
+        "title": "Times",
+        "text": "Look at a prayer time up close; the band shows the minutes between the sun and the adhan."
+      },
+      "sun-date": {
+        "title": "Date",
+        "text": "Go to another day; Now brings you back to this moment."
       },
       "qibla-view": {
         "title": "Compass and Map",
