@@ -1400,9 +1400,7 @@
       "medina": "Medine"
     },
     "region": "Şehir",
-    "download": "{{city}} Haritasını İndir ({{size}})",
     "downloadReason": "Harita, arama ve yol tarifi cihazınıza iner, internet olmadan da çalışır.",
-    "downloading": "İndiriliyor, %{{percent}}",
     "downloadFailed": "Harita indirilemedi. Bağlantınızı kontrol edip tekrar deneyin.",
     "storageFull": "Cihazda yer kalmadı. {{size}} yer açıp tekrar deneyin.",
     "loadFailed": "Harita açılamadı. Veri Yönetimi'nden silip yeniden indirin.",
