@@ -413,7 +413,7 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                 onPress={() => setModalVisible(true)}
                 accessibilityRole="button"
             >
-                <Plus size={20} color={theme.headerText} />
+                <Plus size={20} color={theme.featuredIcon} />
                 <Text style={common.fabText}>{t('hatimScreen.newHatim')}</Text>
             </TouchableOpacity>
         </SafeAreaView>
