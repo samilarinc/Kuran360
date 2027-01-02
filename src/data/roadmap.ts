@@ -45,7 +45,7 @@ export const MILESTONES = MILESTONE_DATA as RoadmapMilestone[];
 export const PHASES: RoadmapPhase[] = [
     {
         number: 1,
-        name: { tr: 'Temel okuma uygulaması', en: 'A reading app' },
+        name: { tr: 'Temel Okuma Uygulaması', en: 'A Reading App' },
         text: {
             tr: "Kur'an metni, karanlık tema, dinleme, arama, Google ile giriş ve ayet paylaşma.",
             en: 'The Quran text, a dark theme, listening, search, Google sign-in and verse sharing.',
@@ -55,7 +55,7 @@ export const PHASES: RoadmapPhase[] = [
     },
     {
         number: 2,
-        name: { tr: 'İbadet araçları ve Android', en: 'Worship tools and Android' },
+        name: { tr: 'İbadet Araçları ve Android', en: 'Worship Tools and Android' },
         text: {
             tr: 'Android uygulaması; hatim, namaz vakitleri, hutbe, umre, internetsiz kullanım ve Hicri takvim.',
             en: 'The Android app; hatim, prayer times, sermons, umrah, offline use and the Hijri calendar.',
@@ -65,7 +65,7 @@ export const PHASES: RoadmapPhase[] = [
     },
     {
         number: 3,
-        name: { tr: 'Yeniden kuruluş ve akıllı özellikler', en: 'Rebuilt, and smarter' },
+        name: { tr: 'Yeniden Kuruluş ve Akıllı Özellikler', en: 'Rebuilt, and Smarter' },
         text: {
             tr: 'İki dil ve Mushaf görünümü; telefonda çalışan ayet tanıma ve konu araması, widget\'lar, vakit bildirimleri, zikirmatik ve dualar.',
             en: 'Two languages and the Mushaf view; verse recognition and topic search on the phone, widgets, prayer alerts, a dhikr counter and duas.',
@@ -75,7 +75,7 @@ export const PHASES: RoadmapPhase[] = [
     },
     {
         number: 4,
-        name: { tr: 'Tefsir, yeni tasarım ve iPhone', en: 'Tafsir, a new look and iPhone' },
+        name: { tr: 'Tefsir, Yeni Tasarım ve iPhone', en: 'Tafsir, a New Look and iPhone' },
         text: {
             tr: 'Tefsir bölümü, mürekkep yeşili ve yaldızlı yeni tasarım, iPhone uygulaması, kilit ekranından dinleme ve Kur\'an\'daki dualar.',
             en: 'The tafsir section, the new ink-green and gilded look, the iPhone app, listening from the lock screen and the duas of the Quran.',
@@ -85,12 +85,22 @@ export const PHASES: RoadmapPhase[] = [
     },
     {
         number: 5,
-        name: { tr: 'Mağazalarda', en: 'In the stores' },
+        name: { tr: 'Mağazalarda', en: 'In the Stores' },
         text: {
             tr: 'Google Play\'de herkese açık sürüm, sık güncellemeler, yeni mealler ve tefsirler; üç aylar, Android Auto, TV, internetsiz dinleme, umre rehberi, hadisler ve bilgisayar uygulaması.',
             en: 'Open to everyone on Google Play, frequent updates, new translations and tafsirs; the three holy months, Android Auto, TV, offline listening, an umrah guide, hadiths and a desktop app.',
         },
         from: '2026-12-01',
+        to: '2026-12-31',
+    },
+    {
+        number: 6,
+        name: { tr: 'İleri Seviye', en: 'Going Further' },
+        text: {
+            tr: 'Dünyanın her yeri için telefonda hesaplanan namaz vakitleri, güneşle anlatılan ezan, internetsiz Mekke ve Medine haritası, umrede yardım ve namaz takibi.',
+            en: 'Prayer times calculated on the phone for anywhere in the world, the adhan explained by the sun, an offline map of Mecca and Medina, help during umrah and a prayer log.',
+        },
+        from: '2027-01-01',
         to: '',
     },
 ];
