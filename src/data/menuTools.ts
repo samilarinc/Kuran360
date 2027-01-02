@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 import {
     AudioLines, BookCheck, Droplets, BookText, Coins, BookHeart, Footprints, Bookmark, BookMarked, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
     HandHeart, History, Landmark, Lightbulb, ListChecks, LucideIcon, MapPin, MonitorPlay, Quote, Moon, MoonStar, Navigation, Navigation2, Scroll, Search,
-    Sparkle, Sparkles, Star,
+    Sparkle, Sparkles, Star, Sunrise,
 } from 'lucide-react-native';
 import { RoseIcon } from '@/components/Rose/Rose';
 import { QuranSpeech } from '../../modules/quran-speech';
@@ -48,6 +48,7 @@ const TOOLS = {
     'my-verses': { titleKey: 'myVerses.title', Icon: BookMarked, tone: 'quran', screen: 'MyVerses' },
     bookmarks: { titleKey: 'mainScreen.menu.bookmarks', Icon: Bookmark, tone: 'quran', screen: 'Bookmarks' },
     'prayer-times': { titleKey: 'mainScreen.menu.prayerTimes', Icon: Landmark, tone: 'worship', screen: 'PrayerTimes' },
+    sun: { titleKey: 'screenTitles.sun', Icon: Sunrise, tone: 'worship', screen: 'Sun' },
     qibla: { titleKey: 'mainScreen.menu.qibla', Icon: Navigation2, tone: 'worship', screen: 'Qibla' },
     sadirvan: { titleKey: 'mainScreen.menu.sadirvan', Icon: Droplets, tone: 'worship', screen: 'Sadirvan' },
     'mosque-reviews': { titleKey: 'mainScreen.menu.mosqueReviews', Icon: Star, tone: 'worship', screen: 'MosqueReviews' },
@@ -117,7 +118,7 @@ export const TOOL_GROUPS: { id: string; titleKey: string; tools: MenuToolId[] }[
     {
         id: 'worship',
         titleKey: 'mainScreen.sections.worship',
-        tools: ['prayer-times', 'qibla', 'sadirvan', 'mosque-reviews', 'mosques', 'kaza', 'hijri-calendar', 'three-months', 'zakat'],
+        tools: ['prayer-times', 'sun', 'qibla', 'sadirvan', 'mosque-reviews', 'mosques', 'kaza', 'hijri-calendar', 'three-months', 'zakat'],
     },
     { id: 'umrah', titleKey: 'mainScreen.menu.umrah', tools: ['umrah', 'umrah-guide', 'umrah-checklist', 'umrah-progress', 'umrah-duas'] },
     {

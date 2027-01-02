@@ -1,29 +1,16 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { AppButton } from '@/components/AppButton';
 import { CommonStyles, useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { PRAYER_METHODS, PrayerMethodId, PrayerName } from '@/data/prayerMethods';
+import { PRAYER_METHODS } from '@/data/prayerMethods';
 import { PRAYER_KEYS } from '@/services/prayerTimes';
 import { LINE_HEIGHTS, SPACING, Theme } from '@/theme';
 import type { MethodProblem } from '@/utils/methodChoice';
-import { ComparedMethod, PrayerRule, prayerMargin, prayerRule } from '@/utils/methodComparison';
+import { ComparedMethod, prayerRule } from '@/utils/methodComparison';
 import type { AsrFactor, PrayerPlace } from '@/utils/prayerCalc';
+import { describeRule } from '@/utils/prayerRuleText';
 import { zoneClock } from '@/utils/timeZones';
-
-const ruleText = (t: TFunction, language: string, rule: PrayerRule) => {
-    const { kind, ...values } = rule;
-    return t(`prayerMethods.rules.${kind}`, 'angle' in values ? { angle: values.angle.toLocaleString(language) } : values);
-};
-
-const describe = (t: TFunction, language: string, id: PrayerMethodId, prayer: PrayerName, rule: PrayerRule) => {
-    const text = ruleText(t, language, rule);
-    if (['notPrinted', 'notToday', 'noShadow'].includes(rule.kind)) return text;
-    const margin = prayerMargin(id, prayer);
-    if (margin === 'temkin') return t('prayerMethods.rules.withTemkin', { rule: text });
-    return margin > 0 ? t('prayerMethods.rules.withMargin', { rule: text, minutes: margin }) : text;
-};
 
 interface MethodDetailsProps {
     place: PrayerPlace;
@@ -51,7 +38,7 @@ export const MethodDetails: React.FC<MethodDetailsProps> = ({ place, method, asr
                 return (
                     <View key={key} style={styles.line} accessible>
                         <Text style={styles.prayer}>{t(`prayerTimesScreen.prayers.${key}`)}</Text>
-                        <Text style={styles.rule}>{describe(t, i18n.language, method.id, key, prayerRule(place, method, key, asrFactor))}</Text>
+                        <Text style={styles.rule}>{describeRule(t, i18n.language, method.id, key, prayerRule(place, method, key, asrFactor))}</Text>
                         {time !== null && <Text style={styles.time}>{zoneClock(place.zone, time)}</Text>}
                     </View>
                 );

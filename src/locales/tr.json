@@ -224,6 +224,7 @@
     "umrahDuas": "Umre Duaları",
     "prayerTimes": "Ezan Vakitleri",
     "prayerMethod": "Hesaplama Yöntemi",
+    "sun": "Güneş ve Ezan",
     "qibla": "Kıble Pusulası",
     "hutbe": "Cuma Hutbesi",
     "bugReports": "Hata Raporları",
@@ -510,6 +511,40 @@
       "notToday": "Bugün bu vakit çıkmıyor",
       "withMargin": "{{rule}}, {{minutes}} dk payla",
       "withTemkin": "{{rule}}, temkin payıyla"
+    }
+  },
+  "sun": {
+    "sun": "Güneş",
+    "wholeDay": "Tüm Gün",
+    "now": "Şu An",
+    "times": "Vakitler",
+    "previousDay": "Önceki Gün",
+    "nextDay": "Sonraki Gün",
+    "pickDate": "Tarih Seç",
+    "east": "Doğu",
+    "west": "Batı",
+    "oneLength": "+1 Boy",
+    "twoLengths": "+2 Boy",
+    "minutes": "{{minutes}} dk",
+    "above": "ufkun {{angle}}° üstünde",
+    "below": "ufkun {{angle}}° altında",
+    "after": {
+      "imsak": "Güneş ufkun {{angle}}° altında, imsaka {{minutes}} dk",
+      "gunes": "Güneş doğdu, güneş vaktine {{minutes}} dk",
+      "ogle": "Güneş tepeyi geçti, öğle ezanına {{minutes}} dk",
+      "ikindi": "Gölge bir boy uzadı, ikindi ezanına {{minutes}} dk",
+      "ikindiTwice": "Gölge iki boy uzadı, ikindi ezanına {{minutes}} dk",
+      "aksam": "Güneş battı, akşam ezanına {{minutes}} dk",
+      "yatsi": "Güneş ufkun {{angle}}° altında, yatsı ezanına {{minutes}} dk"
+    },
+    "before": {
+      "imsak": "{{minutes}} dk sonra güneş ufkun {{angle}}° altında",
+      "gunes": "Güneşin doğmasına {{minutes}} dk",
+      "ogle": "Güneşin tepeyi geçmesine {{minutes}} dk",
+      "ikindi": "Gölgenin bir boy uzamasına {{minutes}} dk",
+      "ikindiTwice": "Gölgenin iki boy uzamasına {{minutes}} dk",
+      "aksam": "Güneşin batmasına {{minutes}} dk",
+      "yatsi": "{{minutes}} dk sonra güneş ufkun {{angle}}° altında"
     }
   },
   "qiblaScreen": {
@@ -2717,7 +2752,8 @@
           "Ezan vakitleri artık telefonunda hesaplanıyor: internetsiz de her yıl hazır, üstelik dünyanın her yeri için",
           "Hesaplama Yöntemi'nde Diyanet, Mekke, Mısır ve diğer yöntemleri seçip karşılaştırabilir, ikindiyi ayrıca ayarlayabilirsin",
           "Android'in yeni sürümünde Ayet Shazam hızlı panelde: kutucuğuna dokun, uygulamayı açmadan okunan ayeti bulsun",
-          "Ekranlar sadeleşti: gereksiz açıklamalar ve çerçeveli düğmeler kalktı, Yol Haritası'nda dokununca açıklaması açılan başlıklar kaldı"
+          "Ekranlar sadeleşti: gereksiz açıklamalar ve çerçeveli düğmeler kalktı, Yol Haritası'nda dokununca açıklaması açılan başlıklar kaldı",
+          "Güneş ve Ezan: güneşi sürükle, gökyüzü ve gölge değişsin, her vaktin neden o an girdiğini gör"
         ]
       },
       {
@@ -3883,6 +3919,10 @@
         "title": "Hesaplama Yöntemi",
         "text": "Vakitlerin hangi yönteme göre hesaplanacağını seçer, yöntemleri karşılaştırırsınız."
       },
+      "Sun": {
+        "title": "Güneş ve Ezan",
+        "text": "Güneşin bir gün boyunca nerede olduğunu ve her vaktin o an neden girdiğini gösterir."
+      },
       "Qibla": {
         "title": "Kıble Pusulası",
         "text": "Bulunduğunuz yerden kıble yönünü pusulada veya haritada gösterir."
@@ -4222,6 +4262,10 @@
         "title": "Konum ve Ayarlar",
         "text": "Konumunuzu otomatik bulun; telefonda bildirim ayarları da buradan açılır."
       },
+      "prayer-times-sun": {
+        "title": "Güneş ve Ezan",
+        "text": "Güneşin şu an nerede olduğunu görün; dokununca günün bütün vakitlerini güneşle izleyin."
+      },
       "prayer-times-method": {
         "title": "Hesaplama Yöntemi",
         "text": "Vakitlerin hesaplandığı yöntemi buradan değiştirin."
@@ -4253,6 +4297,18 @@
       "prayer-method-list": {
         "title": "Yöntem",
         "text": "Seçtiğiniz yerin ülkesinde kullanılan yöntem, biliniyorsa en üsttedir."
+      },
+      "sun-scene": {
+        "title": "Güneş",
+        "text": "Güneşi yana sürükleyin; saat, gökyüzü ve gölge onunla değişir."
+      },
+      "sun-events": {
+        "title": "Vakitler",
+        "text": "Bir vakte yakından bakın; güneş ile ezan arasındaki dakikalar şeritte görünür."
+      },
+      "sun-date": {
+        "title": "Tarih",
+        "text": "Başka bir güne geçin; Şu An sizi bugüne ve bu saate döndürür."
       },
       "qibla-view": {
         "title": "Pusula ve Harita",
