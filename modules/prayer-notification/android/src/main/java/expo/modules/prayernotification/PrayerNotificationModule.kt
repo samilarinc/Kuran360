@@ -6,6 +6,7 @@ import android.os.Build
 import android.provider.Settings
 import java.io.File
 import java.util.UUID
+import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.functions.Coroutine
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +40,48 @@ class PrayerNotificationModule : Module() {
     /** Stores the calendar leaf widget's settings (a LeafWidgetSettings) and updates it. */
     AsyncFunction("setLeafSettings") { json: String ->
       CalendarLeaf.saveSettings(context, json)
+    }
+
+    /** What this build can draw; designs made for a later engine are left out */
+    Function("getSlotEngine") {
+      SLOT_ENGINE
+    }
+
+    /** Stores the designs of the widget slots (`{ designs }`) and their values (SlotData), and returns the ids of the designs that can be drawn. */
+    AsyncFunction("setSlots") { designsJson: String, dataJson: String ->
+      WidgetSlots.save(context, designsJson, dataJson)
+    }
+
+    /** The slot widgets on the home screen, with their design and size in dp */
+    Function("getSlotWidgets") {
+      WidgetSlots.list(context)
+    }
+
+    Function("setSlotDesign") { id: Int, design: String ->
+      WidgetSlots.setDesign(context, id, design)
+    }
+
+    /** Asks the launcher to put a widget with this design on the home screen; false when it can't */
+    AsyncFunction("pinSlot") { slot: String, design: String ->
+      WidgetSlots.pin(context, slot, design)
+    }
+
+    Function("getSlotVariables") { id: Int ->
+      WidgetSlots.variables(context, id).mapValues { it.value.toDouble() }
+    }
+
+    Function("setSlotVariables") { id: Int, variables: Map<String, Double> ->
+      WidgetSlots.setVariables(context, id, variables.mapValues { it.value.toLong() })
+    }
+
+    /** Sets up the blank Quick Settings tiles: a list of `{ label, icon, path }`, the first tile first */
+    AsyncFunction("setSlotTiles") { json: String ->
+      SlotTiles.save(context, json)
+    }
+
+    /** Android 13+: asks to add a tile; true once it is in Quick Settings */
+    AsyncFunction("requestSlotTile") { index: Int, promise: Promise ->
+      SlotTiles.request(context, index) { promise.resolve(it) }
     }
 
     AsyncFunction("stop") {

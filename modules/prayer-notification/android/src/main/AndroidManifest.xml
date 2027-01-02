@@ -154,6 +154,83 @@
           android:resource="@xml/widget_card_info" />
     </receiver>
 
+    <!-- Blank widgets and tiles whose designs come from JS; off until there is one for them (WidgetSlots, SlotTiles) -->
+    <receiver
+        android:name="expo.modules.prayernotification.SmallSlotWidget"
+        android:enabled="false"
+        android:exported="false"
+        android:label="@string/widget_slot_small_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+          android:name="android.appwidget.provider"
+          android:resource="@xml/widget_slot_small_info" />
+    </receiver>
+
+    <receiver
+        android:name="expo.modules.prayernotification.WideSlotWidget"
+        android:enabled="false"
+        android:exported="false"
+        android:label="@string/widget_slot_wide_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+          android:name="android.appwidget.provider"
+          android:resource="@xml/widget_slot_wide_info" />
+    </receiver>
+
+    <receiver
+        android:name="expo.modules.prayernotification.TallSlotWidget"
+        android:enabled="false"
+        android:exported="false"
+        android:label="@string/widget_slot_tall_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+          android:name="android.appwidget.provider"
+          android:resource="@xml/widget_slot_tall_info" />
+    </receiver>
+
+    <receiver
+        android:name="expo.modules.prayernotification.LargeSlotWidget"
+        android:enabled="false"
+        android:exported="false"
+        android:label="@string/widget_slot_large_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+          android:name="android.appwidget.provider"
+          android:resource="@xml/widget_slot_large_info" />
+    </receiver>
+
+    <service
+        android:name="expo.modules.prayernotification.FirstSlotTile"
+        android:enabled="false"
+        android:exported="true"
+        android:icon="@drawable/ic_stat_prayer"
+        android:label="@string/slot_tile_first"
+        android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE" />
+      </intent-filter>
+    </service>
+
+    <service
+        android:name="expo.modules.prayernotification.SecondSlotTile"
+        android:enabled="false"
+        android:exported="true"
+        android:icon="@drawable/ic_stat_prayer"
+        android:label="@string/slot_tile_second"
+        android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE" />
+      </intent-filter>
+    </service>
+
     <!-- Fetches the coming days' calendar leaves while their widget is on the home screen -->
     <service
         android:name="expo.modules.prayernotification.LeafDownload"

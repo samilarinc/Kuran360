@@ -15,6 +15,9 @@ import android.os.SystemClock
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import org.json.JSONObject
 
 private const val PREFS = "prayer_widgets"
@@ -53,6 +56,8 @@ private const val TIMES_CELL_TIME_SIZE = 16f
 /** The widgets' padding (widget_times.xml, widget_combined*.xml) and, in the combined ones, the divider with its margins */
 private const val WIDGET_PADDING_DP = 10f
 private const val COMBINED_DIVIDER_DP = 17f
+
+private val SLOT_DATES = mapOf("date" to "d MMMM yyyy EEEE", "day" to "d", "month" to "LLLL", "year" to "yyyy", "weekday" to "EEEE")
 
 /** Resizable (1x1 by default): the next prayer's name and the countdown to it. */
 class CountdownWidget : PrayerWidgetProvider()
@@ -139,6 +144,7 @@ object PrayerWidgets {
     val combinedMealIds = widgetIds(context, manager, CombinedMealWidget::class.java)
     // The widgets whose pictures come from the server and change at midnight
     val pictured = CalendarLeaf.widgetIds(context).isNotEmpty() || DailyCard.widgetIds(context).isNotEmpty()
+    val slotted = WidgetSlots.placed(context).isNotEmpty()
     val now = System.currentTimeMillis()
     val config = loadData(context)
     val times = config?.let { PrayerNotifier.computeState(it, now) }?.let { Times(config, it) }
@@ -150,7 +156,7 @@ object PrayerWidgets {
     } else {
       LeafDownload.cancel(context)
     }
-    if (!pictured && countdownIds.isEmpty() && timesIds.isEmpty() && verseIds.isEmpty() && combinedIds.isEmpty() && combinedMealIds.isEmpty()) {
+    if (!pictured && !slotted && countdownIds.isEmpty() && timesIds.isEmpty() && verseIds.isEmpty() && combinedIds.isEmpty() && combinedMealIds.isEmpty()) {
       cancelRefresh(context)
       return
     }
@@ -192,10 +198,41 @@ object PrayerWidgets {
       })
     }
 
+    val slotsChangeAt = if (slotted) WidgetSlots.update(context, slotValues(context, config, times?.state, now), now) else null
+
     // No times for today: the app hasn't sent them yet, or the year's data ran out; JS sends new ones when the app opens
-    // (the calendar leaf and daily card still change at midnight)
-    val refreshAt = times?.state?.refreshAt ?: PrayerNotifier.startOfDay(now, 1).timeInMillis.takeIf { pictured }
+    // (the calendar leaf, daily card and widget slots still change at midnight)
+    val timesChangeAt = times?.state?.refreshAt ?: PrayerNotifier.startOfDay(now, 1).timeInMillis.takeIf { pictured || slotted }
+    val refreshAt = listOfNotNull(timesChangeAt, slotsChangeAt).minOrNull()
     if (refreshAt == null) cancelRefresh(context) else PrayerNotifier.scheduleScreenUpdate(context, refreshAt, refreshIntent(context))
+  }
+
+  /** What the designs of the widget slots can write without JS: the times, the date and the verse of this moment */
+  internal fun slotValues(context: Context, config: Config?, state: State?, now: Long): Map<String, String> = buildMap {
+    for ((name, pattern) in SLOT_DATES) put(name, SimpleDateFormat(pattern, Locale.getDefault()).format(Date(now)))
+    val times = if (config != null && state != null) Times(config, state) else null
+    if (times != null) {
+      val (day, labels) = times.state.day to times.config.labels
+      put("location", times.config.location)
+      put("hijri", day.info)
+      put("next", labels[times.state.nextIndex])
+      put("nextIndex", times.state.nextIndex.toString())
+      put("nextAt", times.state.nextAt.toString())
+      put("until", PrayerNotifier.untilTitle(times.config, times.state))
+      put("current", labels[times.state.currentIndex])
+      put("currentIndex", times.state.currentIndex.toString())
+      put("kerahat", if (times.state.inKerahat) "1" else "0")
+      for (i in 0 until PRAYER_COUNT) {
+        put("label$i", labels[i])
+        put("time$i", day.times[i])
+      }
+    }
+    loadVerses(context)?.let { currentVerse(context, it, times) }?.let {
+      put("verseArabic", it.arabic)
+      put("verseMeal", it.meal)
+      put("verseRef", it.ref)
+      put("versePath", "surah/${it.surah}/verse/${it.verse}")
+    }
   }
 
   /**

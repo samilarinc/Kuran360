@@ -19,6 +19,12 @@
   <string name="widget_leaf_description">Duvar takvimi: tarih, vakitler ve günün hadisi; arkasında ayet, menü, isimler ve tarihte bugün</string>
   <string name="widget_card_label">Günlük kart</string>
   <string name="widget_card_description">Her gün yeni bir resim; dokununca uygulamada açılır</string>
+  <string name="widget_slot_small_label">Küçük Widget</string>
+  <string name="widget_slot_wide_label">Geniş Widget</string>
+  <string name="widget_slot_tall_label">Uzun Widget</string>
+  <string name="widget_slot_large_label">Büyük Widget</string>
+  <string name="slot_tile_first">Kısayol 1</string>
+  <string name="slot_tile_second">Kısayol 2</string>
   <string name="widget_no_verse">Ayetler için Kuran360\'ı açın</string>
   <string name="widget_preview_until">Öğle vaktine kalan</string>
   <string name="widget_preview_meal">Rahmân ve Rahîm olan Allah\'ın adıyla.</string>

@@ -19,6 +19,12 @@
   <string name="widget_leaf_description">A tear-off wall calendar: the date, prayer times and a hadith, more on its back (in Turkish)</string>
   <string name="widget_card_label">Daily card</string>
   <string name="widget_card_description">A new picture every day; tap it to open its page (in Turkish)</string>
+  <string name="widget_slot_small_label">Small Widget</string>
+  <string name="widget_slot_wide_label">Wide Widget</string>
+  <string name="widget_slot_tall_label">Tall Widget</string>
+  <string name="widget_slot_large_label">Large Widget</string>
+  <string name="slot_tile_first">Shortcut 1</string>
+  <string name="slot_tile_second">Shortcut 2</string>
   <string name="widget_no_verse">Open Kuran360 to load the verses</string>
   <string name="widget_preview_until">Dhuhr in</string>
   <string name="widget_preview_meal">In the name of Allah, the Most Gracious, the Most Merciful.</string>

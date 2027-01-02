@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tap area in a widget slot, placed by padding -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/slot_tap"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+  <FrameLayout
+      android:id="@+id/slot_tap_area"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent" />
+</FrameLayout>

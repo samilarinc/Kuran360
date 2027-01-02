@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A widget slot (WidgetSlots.kt): its picture, with the countdowns and tap areas on top. layout and layout-night differ only in which picture shows. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/slot_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+  <ImageView
+      android:id="@+id/slot_light"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:scaleType="fitXY"
+      android:visibility="gone" />
+
+  <ImageView
+      android:id="@+id/slot_dark"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:scaleType="fitXY"
+      android:visibility="visible" />
+
+  <FrameLayout
+      android:id="@+id/slot_open"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent" />
+
+  <FrameLayout
+      android:id="@+id/slot_live"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent" />
+</FrameLayout>

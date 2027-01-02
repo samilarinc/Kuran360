@@ -13,3 +13,9 @@ android {
     versionName '1.0.0'
   }
 }
+
+dependencies {
+  testImplementation "junit:junit:4.13.2"
+  // The one in android.jar is only a stub in unit tests
+  testImplementation "org.json:json:20180813"
+}

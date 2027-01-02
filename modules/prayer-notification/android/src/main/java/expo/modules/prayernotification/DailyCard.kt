@@ -12,6 +12,13 @@ import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.sqrt
 
+/** Turns on a widget or tile that is off in the manifest. Never taken back: that would remove the ones already placed. */
+internal fun offer(context: Context, component: Class<*>) {
+  val name = ComponentName(context, component)
+  if (context.packageManager.getComponentEnabledSetting(name) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return
+  context.packageManager.setComponentEnabledSetting(name, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+}
+
 /** Resizable: a picture that changes every day and opens a page of the app. */
 class DailyCardWidget : PrayerWidgetProvider()
 
@@ -23,12 +30,7 @@ internal object DailyCard {
   fun widgetIds(context: Context): IntArray =
     AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, DailyCardWidget::class.java))
 
-  /** Never taken back: turning it off would remove the widgets already on home screens */
-  fun offer(context: Context) {
-    val widget = ComponentName(context, DailyCardWidget::class.java)
-    if (context.packageManager.getComponentEnabledSetting(widget) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return
-    context.packageManager.setComponentEnabledSetting(widget, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
-  }
+  fun offer(context: Context) = offer(context, DailyCardWidget::class.java)
 
   private fun pictureName(card: CardDesign, day: String, theme: LeafTheme, size: String) = "$day-card-${card.id}-${theme.code}-$size"
 
