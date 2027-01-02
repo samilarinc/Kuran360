@@ -223,22 +223,4 @@ export const PLANS: RoadmapPlan[] = [
             en: 'Permission is awaited to publish a reliable Turkish translation of the major hadith books in full.',
         },
     },
-    {
-        status: 'permission',
-        area: 'tafsir',
-        title: { tr: 'Klasik Tefsirler', en: 'The Classical Tafsirs' },
-        detail: {
-            tr: "Sa'dî, Celâleyn, İbn Kesîr, Taberî ve Kurtubî tefsirleri hazır; yayın izinleri bekleniyor.",
-            en: "The tafsirs of Sa'di, Jalalayn, Ibn Kathir, Tabari and Qurtubi are ready, waiting for permission to publish.",
-        },
-    },
-    {
-        status: 'source',
-        area: 'tafsir',
-        title: { tr: "Hülâsatü'l-Beyân", en: "Hulasat al-Bayan" },
-        detail: {
-            tr: 'Mehmed Vehbi Efendi\'nin tefsiri için okunabilir bir dijital metin aranıyor.',
-            en: "A readable digital text of Mehmed Vehbi Efendi's tafsir is being sought.",
-        },
-    },
 ];
