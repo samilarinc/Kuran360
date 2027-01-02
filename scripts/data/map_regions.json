@@ -1,0 +1,26 @@
+[
+    {
+        "id": "mecca",
+        "name": { "tr": "Mekke", "en": "Mecca", "ar": "مكة المكرمة" },
+        "zoom": [8, 15],
+        "dryRivers": true,
+        "areas": [
+            { "detail": "full", "box": [39.6, 21.28, 40.05, 21.6], "note": "Mecca, Mina, Muzdalifah, Arafat, Hira, Thawr, Tan'im, Ji'ranah, Hudaybiyyah" },
+            { "detail": "full", "box": [39.12, 21.6, 39.23, 21.73], "note": "Jeddah airport and its Haramain station" },
+            { "detail": "main", "box": [39.08, 21.28, 39.6, 21.8], "note": "The way from the airport: main roads only" }
+        ],
+        "holy": [[21.4225, 39.8262]],
+        "mosque": ["relation(1472531)"]
+    },
+    {
+        "id": "medina",
+        "name": { "tr": "Medine", "en": "Medina", "ar": "المدينة المنورة" },
+        "zoom": [8, 15],
+        "dryRivers": true,
+        "areas": [
+            { "detail": "full", "box": [39.5, 24.37, 39.78, 24.59], "note": "The city, Quba, Uhud, Dhu'l-Hulayfah, the airport and the Haramain station" }
+        ],
+        "holy": [[24.4672, 39.6111]],
+        "mosque": ["way(461699097)"]
+    }
+]

@@ -5,7 +5,7 @@ import { SPACING, FONT_SIZES, RADIUS } from '@/theme';
 
 export type AppButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'translucent';
 export type AppButtonSize = 'small' | 'medium' | 'large';
-export type AppButtonShape = 'default' | 'pill' | 'circle';
+export type AppButtonShape = 'default' | 'circle';
 
 interface AppButtonProps {
     title?: string;
@@ -44,7 +44,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
     const [background, foreground] = disabled
         ? [theme.border, theme.textSecondary]
         : ({
-            primary: [theme.primary, theme.headerText],
+            primary: [theme.featured, theme.featuredText],
             secondary: [theme.secondary, theme.headerText],
             danger: [theme.error, theme.headerText],
             translucent: ['rgba(255, 255, 255, 0.2)', theme.headerText],
@@ -57,8 +57,8 @@ export const AppButton: React.FC<AppButtonProps> = ({
     const buttonStyles = [
         styles.button,
         { backgroundColor: background },
+        variant === 'primary' && !disabled && { borderWidth: 1, borderColor: theme.featuredBorder },
         variant === 'outline' && { borderWidth: 1, borderColor: disabled ? theme.border : theme.primary },
-        shape === 'pill' && styles.pill,
         shape === 'circle'
             ? { width: sizing.circle, height: sizing.circle, borderRadius: sizing.circle / 2 }
             : { paddingVertical: sizing.paddingVertical, paddingHorizontal: sizing.paddingHorizontal },
@@ -70,6 +70,10 @@ export const AppButton: React.FC<AppButtonProps> = ({
         if (!icon) return null;
         if (typeof icon === 'string') {
             return <Text style={[styles.icon, textColor]}>{icon}</Text>;
+        }
+        // The gilded icon of the featured cards
+        if (variant === 'primary' && !disabled && React.isValidElement<{ color?: string }>(icon)) {
+            return React.cloneElement(icon, { color: theme.featuredIcon });
         }
         return icon;
     };
@@ -104,7 +108,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
 const SIZES = {
     small: { paddingVertical: SPACING.xs, paddingHorizontal: SPACING.sm, fontSize: FONT_SIZES.small, circle: 36 },
     medium: { paddingVertical: SPACING.sm, paddingHorizontal: SPACING.md, fontSize: FONT_SIZES.medium, circle: 48 },
-    large: { paddingVertical: SPACING.md, paddingHorizontal: SPACING.xl, fontSize: FONT_SIZES.large, circle: 60 },
+    large: { paddingVertical: SPACING.sm + SPACING.xs, paddingHorizontal: SPACING.lg, fontSize: FONT_SIZES.medium, circle: 60 },
 };
 
 const styles = StyleSheet.create({
@@ -112,11 +116,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: SPACING.xs,
-        borderRadius: RADIUS.sm,
-    },
-    pill: {
-        borderRadius: RADIUS.pill,
+        gap: SPACING.sm,
+        borderRadius: RADIUS.md,
     },
     text: {
         fontWeight: '600',

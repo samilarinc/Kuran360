@@ -66,8 +66,12 @@ export interface PrayerNotificationConfig {
         /** Closes the full-screen alert and stops the morning alarm */
         dismiss: string;
     };
-    /** Upcoming days; `times` are the six "HH:mm" times, `info` the Hijri date under them; `fasting`: Ramadan, or fasting mode on */
-    days: { date: string; times: string[]; info: string; ramadan: boolean; fasting?: boolean }[];
+    /**
+     * Upcoming days by the place's date; `times` are the six "HH:mm" times as shown there ("24:39" comes after midnight),
+     * `at` their instants in epoch millis, `info` the Hijri date under them; `fasting`: Ramadan, or fasting mode on.
+     * The builds without readsInstants get no `at`, and `times` on the phone's clock.
+     */
+    days: { date: string; times: string[]; at?: number[]; info: string; ramadan: boolean; fasting?: boolean }[];
 }
 
 interface PrayerNotificationModule {
@@ -77,6 +81,8 @@ interface PrayerNotificationModule {
     setWidgetData(json: string): Promise<void>;
     /** Stores the verses for the verse widgets (a PrayerWidgetVerses) and updates them */
     setWidgetVerses(json: string): Promise<void>;
+    /** There on the builds that take the instants of the times (`at` of a day), see HAS_INSTANTS_NATIVE */
+    readsInstants?(): boolean;
     /** Android only: stores the calendar leaf widget's settings (a LeafWidgetSettings) and updates it */
     setLeafSettings?(json: string): Promise<void>;
     /** Android only, as all of the widget slots: the newest `engine` of a SlotDesign this build can draw */

@@ -1,7 +1,7 @@
 /**
  * The three holy months (Recep, Şaban, Ramazan): where in the season today is, its kandil nights, the reading plan
  * that finishes the Quran by Kadir Gecesi, the fasts marked in it, and the fitre/zekat sums.
- * Dates follow the Hijri calendar of utils/hijriCalendar, which uses Diyanet's month starts once prayer times taught them.
+ * Dates follow the Hijri calendar of utils/hijriCalendar, which uses Diyanet's month starts as far as they are known.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { readStored } from '@/utils/readStored';

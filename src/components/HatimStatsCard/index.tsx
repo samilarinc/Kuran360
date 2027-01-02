@@ -39,8 +39,7 @@ export const HatimStatsCard: React.FC<HatimStatsCardProps> = ({
                     </Text>
                     <Badge
                         label={t('hatimDetailScreen.timeRemaining', { time: timeLeft })}
-                        variant="tint"
-                        shape="pill"
+                        variant="plain"
                         style={styles.countdownBadge}
                         textStyle={common.textStrong}
                     />
@@ -96,7 +95,6 @@ const createStyles = (theme: Theme, common: CommonStyles) => {
             color: theme.primary,
         },
         countdownBadge: {
-            paddingHorizontal: 12,
             marginTop: 4,
             alignSelf: 'center',
         },

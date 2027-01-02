@@ -1,0 +1,13 @@
+{
+ "format": 1,
+ "sermons": [
+  {
+   "id": "2026-12-25",
+   "date": "2026-12-25",
+   "title": "Deneme",
+   "pdf": "https://example.org/a.pdf",
+   "audio": "",
+   "text": true
+  }
+ ]
+}

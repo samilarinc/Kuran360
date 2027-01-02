@@ -27,6 +27,11 @@ class PrayerNotificationModule : Module() {
       PrayerNotifier.start(context, configJson)
     }
 
+    /** Its presence tells JS that this build reads the instants of the times (`at` of a day) */
+    Function("readsInstants") {
+      true
+    }
+
     /** Stores the times for the home screen widgets (location, labels and days, as in the config) and updates them. */
     AsyncFunction("setWidgetData") { json: String ->
       PrayerWidgets.setData(context, json)

@@ -22,7 +22,6 @@ export const ViewAsBanner: React.FC = () => {
                     label={t('viewAs.banner', { name: viewAs.name })}
                     icon={<Eye size={14} color="#fff" />}
                     color={theme.accent}
-                    shape="pill"
                     size="small"
                     style={styles.badge}
                 />

@@ -39,7 +39,7 @@ const load = () => ({
 // 10 February 2027 is in Ramazan, 11 December 2026 is 1 Recep
 const RAMADAN_DAY = new Date(2027, 1, 10);
 const RECEP_DAY = new Date(2026, 11, 11);
-const LOCATION = {} as PrayerLocation;
+const LOCATION = { zone: 'Europe/Istanbul' } as PrayerLocation;
 const answer = (date: string, fasted: boolean) => ({ entry: `${date}:${fasted ? 1 : 0}`, date, fasted });
 
 beforeEach(() => {
@@ -180,10 +180,5 @@ describe('the fasting question', () => {
         expect(await app.pendingFastQuestion(LOCATION, evening)).toEqual(RECEP_DAY);
         mockAnswers = [answer('2026-12-11', true)];
         expect(await app.pendingFastQuestion(LOCATION, evening)).toBeNull();
-    });
-
-    it('asks only about yesterday when the prayer times cannot be loaded', async () => {
-        mockTimes = async () => { throw new Error('offline'); };
-        expect(await load().pendingFastQuestion(LOCATION, new Date(2026, 11, 12, 23, 0))).toEqual(RECEP_DAY);
     });
 });

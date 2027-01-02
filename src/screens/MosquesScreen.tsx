@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/AppHeader';
 import { LeafletMap, MAP_AVAILABLE, MapMarker, MapPoint } from '@/components/LeafletMap';
 import { LoadingView } from '@/components/LoadingView';
-import { SearchFilterPill } from '@/components/SearchFilterPill';
+import { ChoiceWord } from '@/components/ChoiceWord';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { useRole } from '@/hooks/useRole';
@@ -131,16 +131,16 @@ export const MosquesScreen: React.FC<{ navigation: any }> = ({ navigation }) => 
                                 onChangeText={setQuery}
                                 autoCorrect={false}
                             />
-                            <View ref={guideTarget('mosques-filters')} collapsable={false} style={[common.rowWrap, common.mbMd]}>
+                            <View ref={guideTarget('mosques-filters')} collapsable={false} style={[common.choices, common.mbMd]}>
                                 {MAP_AVAILABLE && (
-                                    <SearchFilterPill
+                                    <ChoiceWord
                                         label={t(mapMode ? 'mosquesScreen.list' : 'mosquesScreen.map')}
                                         selected={mapMode}
                                         onPress={() => setMapMode(v => !v)}
                                     />
                                 )}
                                 {FILTERS.map(f => (
-                                    <SearchFilterPill
+                                    <ChoiceWord
                                         key={f}
                                         label={`${f === 'all' ? t('mosquesScreen.all') : f} (${counts[f]})`}
                                         selected={filter === f}

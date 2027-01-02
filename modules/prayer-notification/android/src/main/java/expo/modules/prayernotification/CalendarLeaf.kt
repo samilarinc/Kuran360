@@ -482,7 +482,7 @@ internal object CalendarLeaf {
     canvas.drawColor(colors.paper)
     canvas.drawRect(0f, 0f, width, binding, Paint().apply { color = colors.accent })
     canvas.restore()
-    val date = parse(day)
+    val date = parseDay(day)
     fun part(pattern: String) = SimpleDateFormat(pattern, Locale.getDefault()).format(date.time)
     text(scene, canvas, part("LLLL yyyy"), width / 2, 0f, if (tall) 16f else 13f, binding, colors.onAccent, true)
     val number = if (tall) 120f else 64f
@@ -503,14 +503,7 @@ internal object CalendarLeaf {
   private fun currentTheme(context: Context) =
     if (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES) LeafTheme.DARK else LeafTheme.LIGHT
 
-  private fun parse(day: String): Calendar {
-    val (y, m, d) = day.split("-").map { it.toInt() }
-    return Calendar.getInstance().apply { clear(); set(y, m - 1, d) }
-  }
-
-  private fun plusDays(day: String, days: Int) = PrayerNotifier.dateKey(parse(day).apply { add(Calendar.DAY_OF_MONTH, days) })
-
-  private fun longDate(day: String) = SimpleDateFormat("d MMMM yyyy EEEE", Locale.getDefault()).format(parse(day).time)
+  private fun longDate(day: String) = SimpleDateFormat("d MMMM yyyy EEEE", Locale.getDefault()).format(parseDay(day).time)
 
   private fun tapIntent(context: Context, action: String): PendingIntent {
     val intent = Intent(context, PrayerAlarmReceiver::class.java).setAction(action).addFlags(Intent.FLAG_RECEIVER_FOREGROUND)

@@ -25,6 +25,7 @@ import { deleteEdition, downloadEdition, getEdition, isEditionDownloaded, TAFSIR
 import { deleteModel, downloadModel, getDownloadedModels, offeredModels, VERSE_MODELS, VerseModelId } from '@/services/verseModels';
 import { speechModel } from '@/services/verseFinder';
 import { deleteTopicModel, downloadTopicModel, isTopicModelDownloaded, TOPIC_MODEL_SIZE_MB } from '@/services/topicSearch';
+import { deleteMap, hasMapUpdate, installMap, MAP_REGIONS, packBytes, STORAGE_FULL, useMapPacks } from '@/services/mapPacks';
 import { SPACING, Theme } from '@/theme';
 import { DOWNLOAD_KEYS, DownloadTask, useDownloadFinished, useDownloads } from '@/services/downloads';
 import { audioDownloadKey, getReciterUsedBytes, loadOfflineAudio, useAudioQueue, useOfflineAudioVersion } from '@/services/offlineAudio';
@@ -68,6 +69,7 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
     const { isTester } = useRole();
     const speechModels = offeredModels(isTester, models);
     const downloads = useDownloads();
+    const maps = useMapPacks(true);
     const { goToOfflineAudio } = useNavigationHelpers();
     const { settings, updateSettings } = useSettings();
     useOfflineAudioVersion();
@@ -176,7 +178,8 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
         (isDataAvailable ? quranSizeMb ?? 0 : 0) +
         editions.filter(({ edition }) => tafsirs.has(edition)).reduce((sum, { source }) => sum + source.sizeMb, 0) +
         VERSE_MODELS.filter(m => models.has(m.id)).reduce((sum, m) => sum + m.sizeMb, 0) +
-        (topicModel ? TOPIC_MODEL_SIZE_MB : 0);
+        (topicModel ? TOPIC_MODEL_SIZE_MB : 0) +
+        Math.round(Object.values(maps.installed ?? {}).reduce((sum, pack) => sum + packBytes(pack), 0) / 1e6);
 
     return (
         <SafeAreaView edges={['left', 'right']} style={common.container}>
@@ -330,6 +333,36 @@ export const DataManagementScreen: React.FC<DataManagementScreenProps> = ({ navi
                             onDelete={() => confirmDelete(t('dataManagement.topic.title'), deleteTopicModel)}
                             isLast
                         />
+                    </View>
+                </View>
+
+                <View>
+                    <Text style={common.groupLabel}>{t('dataManagement.sections.maps')}</Text>
+                    <View style={common.groupCard}>
+                        {MAP_REGIONS.map(({ id, sizeMb }, index) => {
+                            const key = DOWNLOAD_KEYS.map(id);
+                            const name = t(`umrahMap.regions.${id}`);
+                            const pack = maps.installed?.[id] ?? maps.offered[id];
+                            const download = () => run(key, (onProgress, signal) => installMap(id, onProgress, signal));
+                            const size = Math.round(pack ? packBytes(pack) / 1e6 : sizeMb);
+                            const error = errorOf(key);
+                            return (
+                                <DownloadItem
+                                    key={id}
+                                    title={name}
+                                    sizeMb={size}
+                                    downloaded={!!maps.installed?.[id]}
+                                    status={hasMapUpdate(maps, id) ? t('dataManagement.quran.updateAvailable') : undefined}
+                                    progress={progressOf(key)}
+                                    error={error === STORAGE_FULL ? t('umrahMap.storageFull', { size: `${size} MB` }) : error}
+                                    onDownload={download}
+                                    onUpdate={hasMapUpdate(maps, id) ? download : undefined}
+                                    onCancel={() => downloads.cancel(key)}
+                                    onDelete={() => confirmDelete(name, () => deleteMap(id))}
+                                    isLast={index === MAP_REGIONS.length - 1}
+                                />
+                            );
+                        })}
                     </View>
                 </View>
             </ScrollView>

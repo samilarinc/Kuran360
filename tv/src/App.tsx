@@ -27,13 +27,13 @@ export default function App() {
   const prayer = usePrayerData();
   const footer = React.useMemo(() => {
     if (!prayer.times) return [];
-    const status = getPrayerStatus(prayer.times, prayer.now);
-    const meal = nextRamadanMeal(prayer.times, prayer.now);
+    const status = getPrayerStatus(prayer.times, prayer.now, prayer.location.zone);
+    const meal = nextRamadanMeal(prayer.times, prayer.now, prayer.location.zone);
     const lines = [];
     if (status) lines.push({ label: t('prayerTimesScreen.timeRemaining', { label: t(`prayerTimesScreen.prayers.${PRAYER_KEYS[status.nextIndex]}`) }), value: formatCountdown(status.nextAt.getTime() - prayer.now.getTime()) });
     if (meal) lines.push({ label: t(meal.key === 'iftar' ? 'tv.untilIftar' : 'tv.untilSahur'), value: formatCountdown(meal.at.getTime() - prayer.now.getTime()) });
     return lines;
-  }, [prayer.times, prayer.now, t]);
+  }, [prayer.times, prayer.now, t, prayer.location.zone]);
   const items: MenuItem[] = SECTIONS.map(key => ({ key, label: t(`tv.menu.${key}`) }));
   if (!fontsLoaded) return <View style={styles.root} />;
   return (

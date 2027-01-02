@@ -29,6 +29,7 @@ import {
     isPrayerNotificationSupported,
     PrayerLocation,
 } from '@/services/prayerTimes';
+import { placeNow } from '@/utils/placeTime';
 
 type Listener = (state: ThreeMonthsState) => void;
 const listeners = new Set<Listener>();
@@ -119,14 +120,14 @@ export const loadFastQuestionPrefs = async (): Promise<FastQuestionPrefs> => {
     return { fastingMode: settings.fasting.mode, ramadanAlerts: settings.fasting.ramadan };
 };
 
-/** The day the fasting question asks about now at `location`, or null */
+/** The place's date the fasting question asks about now, or null */
 export const pendingFastQuestion = async (location: PrayerLocation, now = new Date()): Promise<Date | null> => {
     await importFastAnswers();
     const [state, prefs, times] = await Promise.all([
         loadThreeMonths(),
         loadFastQuestionPrefs(),
-        fetchPrayerTimes(location).catch(() => null),
+        fetchPrayerTimes(location),
     ]);
-    const aksam = times ? findPrayerDay(times, now)?.aksam : undefined;
-    return fastQuestionDay(now, aksam, state, prefs);
+    const placeDate = placeNow(location.zone, now);
+    return fastQuestionDay(placeDate, findPrayerDay(times, placeDate)?.aksam, state, prefs);
 };

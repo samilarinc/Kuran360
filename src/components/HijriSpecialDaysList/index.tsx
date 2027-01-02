@@ -10,20 +10,16 @@ import { dateLocale, daysBetween } from '@/utils/hijriFormat';
 
 interface HijriSpecialDaysListProps {
     year: number;
-    /** Changes when Diyanet's month starts are learned, so the dates follow them */
-    calendarVersion: number;
     today: Date;
     onSelect: (month: number, day: number) => void;
 }
 
 /** Kandils, bayrams and other blessed days of a Hijri year; past ones faded, upcoming ones with a countdown */
-export const HijriSpecialDaysList: React.FC<HijriSpecialDaysListProps> = ({ year, calendarVersion, today, onSelect }) => {
+export const HijriSpecialDaysList: React.FC<HijriSpecialDaysListProps> = ({ year, today, onSelect }) => {
     const { t, i18n } = useTranslation();
     const styles = useThemedStyles(createStyles);
     const locale = dateLocale(i18n.language);
-    const days = useMemo(() => specialDaysOfYear(year),
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        [year, calendarVersion]);
+    const days = useMemo(() => specialDaysOfYear(year), [year]);
     const months = t('hijriCalendar.months', { returnObjects: true }) as string[];
     const nextIndex = days.findIndex(({ def, date, startDate }) => daysBetween(today, def.night ? startDate : date) >= 0);
 

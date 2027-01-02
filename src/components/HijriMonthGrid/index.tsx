@@ -14,8 +14,6 @@ interface HijriMonthGridProps {
     selectedDay: number;
     /** Today's day number when this month is the current one */
     todayDay?: number;
-    /** Changes when Diyanet's month starts are learned, so the grid redraws on them */
-    calendarVersion: number;
     noteCountOf: (day: number) => number;
     onSelect: (day: number) => void;
 }
@@ -24,7 +22,7 @@ interface HijriMonthGridProps {
 const MONDAY = new Date(2024, 0, 1);
 
 /** The Hijri month as a week grid, each day with the moon of that night and its Gregorian date */
-export const HijriMonthGrid: React.FC<HijriMonthGridProps> = ({ year, month, selectedDay, todayDay, calendarVersion, noteCountOf, onSelect }) => {
+export const HijriMonthGrid: React.FC<HijriMonthGridProps> = ({ year, month, selectedDay, todayDay, noteCountOf, onSelect }) => {
     const { theme } = useTheme();
     const { t, i18n } = useTranslation();
     const styles = useThemedStyles(createStyles);
@@ -54,8 +52,7 @@ export const HijriMonthGrid: React.FC<HijriMonthGridProps> = ({ year, month, sel
             };
         });
         return [...Array<null>(lead).fill(null), ...days];
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [year, month, locale, calendarVersion]);
+    }, [year, month, locale]);
 
     return (
         <View>

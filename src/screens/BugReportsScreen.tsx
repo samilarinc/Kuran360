@@ -9,7 +9,7 @@ import { AppButton } from '@/components/AppButton';
 import { guideTarget } from '@/services/guide';
 import { LoadingView } from '@/components/LoadingView';
 import { LinkifiedText } from '@/components/LinkifiedText';
-import { SearchFilterPill } from '@/components/SearchFilterPill';
+import { ChoiceWord } from '@/components/ChoiceWord';
 import { ContentReportsList } from '@/components/ContentReportsList';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBugReport } from '@/contexts/BugReportContext';
@@ -372,9 +372,9 @@ export const BugReportsScreen: React.FC<{ navigation: any }> = ({ navigation }) 
                         </View>
                     )}
 
-                    <View ref={guideTarget('bug-reports-filters')} collapsable={false} style={[common.rowWrap, common.mbMd]}>
+                    <View ref={guideTarget('bug-reports-filters')} collapsable={false} style={[common.choices, common.mbMd]}>
                         {FILTERS.map(f => (
-                            <SearchFilterPill
+                            <ChoiceWord
                                 key={f}
                                 label={`${t(`bugReportsScreen.filter.${f}`)} (${counts[f]})`}
                                 selected={filter === f}

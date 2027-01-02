@@ -27,20 +27,21 @@ export interface PlannedReminder {
     date: Date;
 }
 
-const withTime = (day: Date, hhmm: string) => {
+/** "HH:mm" of a day on the phone's clock */
+export const withTime = (day: Date, hhmm: string) => {
     const [hours, minutes] = hhmm.split(':').map(Number);
     return new Date(day.getFullYear(), day.getMonth(), day.getDate(), hours, minutes, 0, 0);
 };
 
 /**
  * Reminders due after `now` for the special days of the next `windowDays`, soonest first.
- * `maghrib(day)` is the "HH:mm" akşam time of a Gregorian day (undefined when unknown).
+ * `maghrib(day)` is when akşam comes on a Gregorian day (undefined when unknown).
  * Nights start at the maghrib before the marked day, so their reminder is at maghrib of `startDate`.
  */
 export function planSpecialDayReminders(
     now: Date,
     settings: SpecialDayReminderSettings,
-    maghrib: (day: Date) => string | undefined,
+    maghrib: (day: Date) => Date | undefined,
     windowDays = 365,
 ): PlannedReminder[] {
     if (!settings.enabled) return [];
@@ -48,7 +49,7 @@ export function planSpecialDayReminders(
     const result: PlannedReminder[] = [];
     for (const { def, date, startDate } of specialDaysBetween(now, until)) {
         if (!def.category || !settings.categories[def.category]) continue;
-        const onTheDay = def.night ? withTime(startDate, maghrib(startDate) ?? MAGHRIB_FALLBACK_TIME) : withTime(startDate, DAY_REMINDER_TIME);
+        const onTheDay = def.night ? maghrib(startDate) ?? withTime(startDate, MAGHRIB_FALLBACK_TIME) : withTime(startDate, DAY_REMINDER_TIME);
         result.push({ at: onTheDay, def, daysBefore: 0, date });
         if (settings.leadDays > 0) {
             const early = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() - settings.leadDays);

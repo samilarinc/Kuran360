@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Download, RefreshCw, Trash2, X } from 'lucide-react-native';
 import { ProgressBar } from '@/components/ProgressBar';
@@ -26,6 +26,8 @@ interface DownloadItemProps {
     onDelete?: () => void;
     /** Offered on a downloaded item that has a newer version */
     onUpdate?: () => void;
+    /** The row itself starts the download too: where downloading is all there is to do */
+    wholeRow?: boolean;
     isLast?: boolean;
 }
 
@@ -46,6 +48,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
     onCancel,
     onDelete,
     onUpdate,
+    wholeRow,
     isLast,
 }) => {
     const { theme, common } = useTheme();
@@ -69,8 +72,12 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
         action = <RowIconButton icon={Download} onPress={onDownload} disabled={busy} accessibilityLabel={t('dataManagement.download')} />;
     }
 
+    const startsByRow = wholeRow && !downloaded && !downloading && !busy;
+    const Row = startsByRow ? TouchableOpacity : View;
+
     return (
-        <View style={[styles.item, !isLast && styles.divider]}>
+        // The button is the one screen readers get
+        <Row style={[styles.item, !isLast && styles.divider]} {...(startsByRow && { onPress: onDownload, accessible: false })}>
             <View style={common.flex1}>
                 <Text style={styles.title}>{title}</Text>
                 {!!description && <Text style={styles.description}>{description}</Text>}
@@ -86,7 +93,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
             </View>
             {showSize && <Text style={styles.size}>{t('dataManagement.size', { size: sizeMb })}</Text>}
             {action ?? (!downloading && <View style={styles.actionSpace} />)}
-        </View>
+        </Row>
     );
 };
 

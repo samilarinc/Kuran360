@@ -164,7 +164,7 @@ object PrayerWidgets {
     val slotted = WidgetSlots.isPlaced(context)
     val now = System.currentTimeMillis()
     val config = loadData(context)
-    val times = config?.let { PrayerNotifier.computeState(it, now) }?.let { Times(config, it) }
+    val times = config?.let { computeState(it, now) }?.let { Times(config, it) }
     if (pictured) {
       val index = LeafStore.index(context)
       LeafDownload.schedule(context, now = LeafStore.isMissing(context, index))
@@ -237,10 +237,9 @@ object PrayerWidgets {
   /** What the designs of the widget slots can write without JS: the times, the date and the verse of this moment */
   internal fun slotValues(context: Context, now: Long): Map<String, String> = buildMap {
     val config = loadData(context)
-    val state = config?.let { PrayerNotifier.computeState(it, now) }
-    val today = PrayerNotifier.startOfDay(now)
+    val state = config?.let { computeState(it, now) }
     put("now", now.toString())
-    put("dayStart", today.timeInMillis.toString())
+    put("dayStart", PrayerNotifier.startOfDay(now).timeInMillis.toString())
     put("dayEnd", PrayerNotifier.startOfDay(now, 1).timeInMillis.toString())
     for ((name, pattern) in SLOT_DATES) put(name, SimpleDateFormat(pattern, Locale.getDefault()).format(Date(now)))
     val times = if (config != null && state != null) Times(config, state) else null
@@ -254,14 +253,13 @@ object PrayerWidgets {
       put("until", PrayerNotifier.untilTitle(times.config, times.state))
       put("current", labels[times.state.currentIndex])
       put("currentIndex", times.state.currentIndex.toString())
-      // Before imsak the current prayer began yesterday
-      val began = if (times.state.currentDate == day.date) today else PrayerNotifier.startOfDay(now, -1)
-      times.config.days[times.state.currentDate]?.let { put("currentAt", PrayerNotifier.timeOn(began, it.times[times.state.currentIndex]).toString()) }
+      // Before imsak the current prayer is on the day before
+      times.config.days[times.state.currentDate]?.let { put("currentAt", it.at(times.state.currentIndex).toString()) }
       put("kerahat", if (times.state.inKerahat) "1" else "0")
       for (i in 0 until PRAYER_COUNT) {
         put("label$i", labels[i])
         put("time$i", day.times[i])
-        put("at$i", PrayerNotifier.timeOn(today, day.times[i]).toString())
+        put("at$i", day.at(i).toString())
       }
     }
     loadVerses(context)?.let { shownVerse(context, it) }?.let {

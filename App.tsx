@@ -171,7 +171,7 @@ const App: React.FC = () => {
           try {
             const nav = (win as any).navigator;
             if (nav && 'serviceWorker' in nav && !__DEV__) {
-              (win as any).addEventListener('load', () => {
+              const register = () => {
                 nav.serviceWorker
                   .register('/service-worker.js')
                   .then((registration: any) => {
@@ -195,15 +195,20 @@ const App: React.FC = () => {
                     console.log('SW registration failed:', error);
                   });
 
-                // Reload page when new service worker takes control
+                // Reload page when a new service worker takes over from an older one. On the first visit there is none:
+                // the page is already up to date, and a reload would cut off what the visitor is doing
+                const replacing = !!nav.serviceWorker.controller;
                 let refreshing = false;
                 nav.serviceWorker.addEventListener('controllerchange', () => {
-                  // The first visit ends here too: a reload would cut off the desktop app's sign-in
-                  if (refreshing || (win as any).location.pathname === '/masaustu-giris') return;
+                  // A reload would also cut off the desktop app's sign-in
+                  if (!replacing || refreshing || (win as any).location.pathname === '/masaustu-giris') return;
                   refreshing = true;
                   (win as any).location.reload();
                 });
-              });
+              };
+              // On a fast connection the page has finished loading before the app gets here
+              if (doc.readyState === 'complete') register();
+              else (win as any).addEventListener('load', register);
             }
           } catch { }
 

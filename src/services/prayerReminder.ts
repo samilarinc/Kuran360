@@ -3,8 +3,9 @@
  * device, here or on its notification. Nothing is counted as missed here; that is only ever the user's own answer on a notification.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { answerPrayed, getPrayerStatus, PRAYER_KEYS } from '@/services/prayerTimes';
+import { answerPrayed, getPrayerStatus, isoDate, PRAYER_KEYS } from '@/services/prayerTimes';
 import { PrayerTime } from '@/types';
+import { shownTime } from '@/utils/placeTime';
 
 const PRAYED_KEY = 'prayerReminder.prayed.v1';
 export const REMIND_BEFORE_MS = 30 * 60_000;
@@ -17,28 +18,28 @@ export interface EndingPrayer {
     /** "yyyy-MM-dd:index", the notifications' own key for a prayer */
     id: string;
     key: (typeof PRAYER_KEYS)[number];
+    /** Whole minutes left, as on the countdown; 0 in the last one */
     minutes: number;
-    startsAt: Date;
-    endsAt: Date;
+    /** "19:42" on the place's clock */
+    startsAt: string;
+    endsAt: string;
     /** How much of its time is over, 0 to 1 */
     passed: number;
 }
 
-const pad = (value: number) => String(value).padStart(2, '0');
-
 /** The prayer whose time ends within REMIND_BEFORE_MS; its day is the one its time began on (Isha after midnight) */
-export const endingPrayer = (times: PrayerTime[], now = new Date()): EndingPrayer | null => {
-    const status = getPrayerStatus(times, now);
+export const endingPrayer = (times: PrayerTime[], now: Date, zone: string): EndingPrayer | null => {
+    const status = getPrayerStatus(times, now, zone);
     if (!status || status.currentIndex === SUNRISE) return null;
     const left = status.nextAt.getTime() - now.getTime();
     if (left > REMIND_BEFORE_MS) return null;
-    const { currentAt, currentIndex, nextAt } = status;
+    const { currentAt, currentIndex, currentDate, nextAt } = status;
     return {
-        id: `${currentAt.getFullYear()}-${pad(currentAt.getMonth() + 1)}-${pad(currentAt.getDate())}:${currentIndex}`,
+        id: `${isoDate(currentDate)}:${currentIndex}`,
         key: PRAYER_KEYS[currentIndex],
-        minutes: Math.max(1, Math.ceil(left / 60_000)),
-        startsAt: currentAt,
-        endsAt: nextAt,
+        minutes: Math.floor(left / 60_000),
+        startsAt: shownTime(status.currentTime),
+        endsAt: shownTime(status.nextTime),
         passed: 1 - left / (nextAt.getTime() - currentAt.getTime()),
     };
 };

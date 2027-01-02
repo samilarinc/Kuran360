@@ -127,8 +127,8 @@ describe('finding şadırvans', () => {
 describe('renaming and removing', () => {
     it('renames within the allowed length', async () => {
         const { id, stored, renameSadirvan, MAX_NAME_LENGTH } = await added();
-        await renameSadirvan(id, ` ${'x'.repeat(200)} `);
-        expect(stored().name).toBe('x'.repeat(MAX_NAME_LENGTH));
+        await renameSadirvan(id, ` ${'X'.repeat(200)} `);
+        expect(stored().name).toBe('X'.repeat(MAX_NAME_LENGTH));
     });
 
     it('its maker removes it and its owner note; others\' ratings are for the admin', async () => {

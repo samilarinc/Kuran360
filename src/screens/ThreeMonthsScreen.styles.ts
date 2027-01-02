@@ -141,31 +141,8 @@ export const createStyles = (theme: Theme, common: CommonStyles) =>
             color: theme.textSecondary,
         },
         choices: {
-            ...common.row,
-            gap: SPACING.lg,
             paddingHorizontal: SPACING.xs,
             marginBottom: SPACING.sm,
-        },
-        choice: {
-            minHeight: 44,
-            justifyContent: 'center',
-        },
-        choiceText: {
-            fontSize: FONT_SIZES.medium,
-            color: theme.textSecondary,
-        },
-        choiceTextChosen: {
-            fontWeight: '600',
-            color: theme.text,
-        },
-        choiceRule: {
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 8,
-            height: 2,
-            borderRadius: 1,
-            backgroundColor: theme.accent,
         },
         row: {
             paddingHorizontal: SPACING.xs,

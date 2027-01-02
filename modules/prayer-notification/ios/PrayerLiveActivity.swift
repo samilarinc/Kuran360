@@ -49,16 +49,15 @@ enum PrayerLiveActivity {
   private static func contentState(_ config: PrayerConfig, _ now: Int64) -> PrayerActivityAttributes.ContentState? {
     guard let state = computePrayerState(config, now),
           let following = computePrayerState(config, state.nextAt) else { return nil }
-    func time(_ index: Int, _ at: Int64) -> PrayerActivityTime {
-      let c = PrayerTime.calendar.dateComponents([.hour, .minute], from: PrayerTime.date(at))
-      return PrayerActivityTime(
-        label: config.labels[index], time: String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0), at: PrayerTime.date(at),
-        title: prayerFastingUntil(config, nextIndex: index, nextAt: at, short: false))
+    func next(_ state: PrayerState) -> PrayerActivityTime {
+      PrayerActivityTime(
+        label: config.labels[state.nextIndex], time: state.nextDay.times[state.nextIndex], at: PrayerTime.date(state.nextAt),
+        title: prayerFastingUntil(config, state, short: false))
     }
     return PrayerActivityAttributes.ContentState(
       location: config.location,
       untilFormat: config.untilFormat,
-      next: time(state.nextIndex, state.nextAt),
-      after: time(following.nextIndex, following.nextAt))
+      next: next(state),
+      after: next(following))
   }
 }

@@ -23,7 +23,8 @@ private const val PRAYER_COUNT = 6
 internal const val IMSAK = 0
 internal const val GUNES = 1
 internal const val OGLE = 2
-private const val AKSAM = 4
+internal const val AKSAM = 4
+internal const val YATSI = 5
 
 private const val PREFS = "prayer_notification"
 private const val KEY_CONFIG = "config"
@@ -72,12 +73,6 @@ private const val ANSWERED_KEEP_DAYS = 7
 private val CELL_IDS = intArrayOf(R.id.prayer_cell_0, R.id.prayer_cell_1, R.id.prayer_cell_2, R.id.prayer_cell_3, R.id.prayer_cell_4, R.id.prayer_cell_5)
 private val LABEL_IDS = intArrayOf(R.id.prayer_label_0, R.id.prayer_label_1, R.id.prayer_label_2, R.id.prayer_label_3, R.id.prayer_label_4, R.id.prayer_label_5)
 private val TIME_IDS = intArrayOf(R.id.prayer_time_0, R.id.prayer_time_1, R.id.prayer_time_2, R.id.prayer_time_3, R.id.prayer_time_4, R.id.prayer_time_5)
-
-/**
- * One day of the config: "yyyy-MM-dd", six "HH:mm" times, the date line shown under them, whether it is in Ramadan
- * and whether it is a fasting day (Ramadan, or fasting mode on).
- */
-internal class Day(val date: String, val times: List<String>, val info: String, val ramadan: Boolean, val fasting: Boolean = false)
 
 /** The countdown's titles on fasting days: to imsak as sahur, to akşam as iftar; full and short ("İftara kalan", "İftara"). */
 internal class FastingUntil(val sahur: String, val iftar: String, val sahurShort: String, val iftarShort: String)
@@ -206,19 +201,6 @@ private class Alert(
   /** SPECIAL alerts carry their own texts */
   val title: String = "",
   val text: String = "",
-)
-
-/** What the ongoing notification shows at a given moment. */
-internal class State(
-  val day: Day,
-  /** Date the current prayer belongs to: before imsak it is still the previous night's yatsı */
-  val currentDate: String,
-  val currentIndex: Int,
-  val nextIndex: Int,
-  val nextAt: Long,
-  val inKerahat: Boolean,
-  /** When the notification has to be rebuilt: the next prayer time, kerahat boundary or midnight. */
-  val refreshAt: Long,
 )
 
 /**
@@ -369,7 +351,9 @@ object PrayerNotifier {
       val d = daysArr.getJSONObject(i)
       val times = d.getJSONArray("times").let { arr -> List(arr.length()) { arr.getString(it) } }
       require(times.size == PRAYER_COUNT) { "Expected $PRAYER_COUNT times" }
-      val day = Day(d.getString("date"), times, d.optString("info"), d.optBoolean("ramadan"), d.optBoolean("fasting"))
+      val instants = d.optJSONArray("at")?.let { arr -> List(arr.length()) { arr.getLong(it) } }
+      require(instants == null || instants.size == PRAYER_COUNT) { "Expected $PRAYER_COUNT instants" }
+      val day = Day(d.getString("date"), times, instants, d.optString("info"), d.optBoolean("ramadan"), d.optBoolean("fasting"))
       days[day.date] = day
     }
     val alerts = obj.optJSONArray("alerts")
@@ -462,44 +446,6 @@ object PrayerNotifier {
     }.timeInMillis
   }
 
-  /** Kerahat windows of a day: after güneş, before öğle (istiva) and before akşam. */
-  private fun kerahatWindows(config: Config, dayStart: Calendar, day: Day): List<LongRange> {
-    if (config.texts.kerahat.isEmpty()) return emptyList()
-    val gunes = timeOn(dayStart, day.times[GUNES])
-    val ogle = timeOn(dayStart, day.times[OGLE])
-    val aksam = timeOn(dayStart, day.times[AKSAM])
-    return listOf(
-      gunes until gunes + config.kerahatAfterSunrise * 60_000L,
-      ogle - config.kerahatBeforeOgle * 60_000L until ogle,
-      aksam - config.kerahatBeforeAksam * 60_000L until aksam,
-    ).filter { !it.isEmpty() }
-  }
-
-  internal fun computeState(config: Config, now: Long): State? {
-    val todayStart = startOfDay(now)
-    val tomorrowStart = startOfDay(now, 1)
-    val today = config.days[dateKey(todayStart)] ?: return null
-    val todayTimes = today.times.map { timeOn(todayStart, it) }
-
-    val nextToday = todayTimes.indexOfFirst { it > now }
-    val (nextIndex, nextAt) = if (nextToday >= 0) {
-      nextToday to todayTimes[nextToday]
-    } else {
-      // After yatsı: count down to tomorrow's imsak
-      val tomorrow = config.days[dateKey(tomorrowStart)] ?: return null
-      0 to timeOn(tomorrowStart, tomorrow.times[0])
-    }
-    // Before imsak it is still the previous night's yatsı
-    val currentIndex = if (nextToday == 0) PRAYER_COUNT - 1 else (if (nextToday < 0) PRAYER_COUNT else nextToday) - 1
-    val currentDate = if (nextToday == 0) dateKey(startOfDay(now, -1)) else today.date
-
-    val kerahat = kerahatWindows(config, todayStart, today)
-    val inKerahat = kerahat.any { now in it }
-    val boundaries = kerahat.flatMap { listOf(it.first, it.last + 1) }.filter { it > now }
-    val refreshAt = (boundaries + nextAt + tomorrowStart.timeInMillis).min()
-    return State(today, currentDate, currentIndex, nextIndex, nextAt, inKerahat, refreshAt)
-  }
-
   /**
    * On a fasting day the countdown to imsak is the time left for sahur and the one to akşam the time to iftar:
    * their title (`short`: the short label), or null when the countdown runs to another prayer or the day isn't one.
@@ -507,7 +453,7 @@ object PrayerNotifier {
    */
   internal fun fastingUntil(config: Config, state: State, short: Boolean): String? {
     val labels = config.fastingUntil ?: return null
-    if (config.days[dateKey(startOfDay(state.nextAt))]?.fasting != true) return null
+    if (!state.nextDay.fasting) return null
     val label = when (state.nextIndex) {
       IMSAK -> if (short) labels.sahurShort else labels.sahur
       AKSAM -> if (short) labels.iftarShort else labels.iftar
@@ -739,25 +685,25 @@ object PrayerNotifier {
 
   // --- Alerts ---
 
-  /** Every alert of the day starting at `dayStart`, unordered. */
-  private fun alertsOf(context: Context, config: Config, dayStart: Calendar, day: Day): List<Alert> {
+  /** Every alert of the day, unordered. */
+  private fun alertsOf(context: Context, config: Config, day: Day): List<Alert> {
     val result = mutableListOf<Alert>()
-    val times = day.times.map { timeOn(dayStart, it) }
+    val times = List(PRAYER_COUNT) { day.at(it) }
+    val yesterday = plusDays(day.date, -1)
     for (i in 0 until PRAYER_COUNT) {
       if (config.alertAt[i]) result.add(Alert(times[i], AlertKind.PRAYER, i, 0, day.times[i], day.date))
       if (config.alertBefore[i] > 0) {
         result.add(Alert(times[i] - config.alertBefore[i] * 60_000L, AlertKind.PRAYER, i, config.alertBefore[i], day.times[i], day.date))
       }
       // At each prayer time, remind of the same prayer of the day before if it was answered "Kılmadım"
-      if (tracksKaza(config, i)) {
-        val yesterday = dateKey(startOfDay(dayStart.timeInMillis, -1))
-        if (isMissed(context, yesterday, i)) result.add(Alert(times[i], AlertKind.KAZA_CHECK, i, 0, day.times[i], yesterday))
+      if (tracksKaza(config, i) && isMissed(context, yesterday, i)) {
+        result.add(Alert(times[i], AlertKind.KAZA_CHECK, i, 0, day.times[i], yesterday))
       }
     }
-    if (config.cumaBefore > 0 && dayStart.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) {
+    if (config.cumaBefore > 0 && day.isFriday) {
       result.add(Alert(times[OGLE] - config.cumaBefore * 60_000L, AlertKind.CUMA, OGLE, config.cumaBefore, day.times[OGLE], day.date))
     }
-    if (config.cumaSilence > 0 && dayStart.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) {
+    if (config.cumaSilence > 0 && day.isFriday) {
       for (at in listOf(times[OGLE], times[OGLE] + config.cumaSilence * 60_000L)) {
         result.add(Alert(at, AlertKind.CUMA_SILENCE, OGLE, 0, day.times[OGLE], day.date))
       }
@@ -774,17 +720,12 @@ object PrayerNotifier {
   private fun reminderAlert(reminder: Reminder) =
     Alert(reminder.at, AlertKind.SPECIAL, 0, 0, "", "", reminder.title, reminder.text)
 
-  /** The first alert due after `from`: prayer alerts of today and the next two days, or a kandil / blessed-day reminder. */
+  /** The first alert due after `from`: a prayer alert, also of yesterday's yatsı after midnight, or a kandil / blessed-day reminder. */
   private fun nextAlert(context: Context, config: Config, from: Long): Alert? {
-    var prayerAlert: Alert? = null
-    for (offset in 0..2) {
-      val dayStart = startOfDay(from, offset)
-      val day = config.days[dateKey(dayStart)] ?: continue
-      prayerAlert = alertsOf(context, config, dayStart, day).filter { it.at > from }.minByOrNull { it.at }
-      if (prayerAlert != null) break
-    }
+    // It can be far off: with only the Cuma alerts on, a week
+    val prayer = soonest(daysFrom(config, from), Alert::at) { day -> alertsOf(context, config, day).filter { it.at > from } }
     val reminder = config.reminders.filter { it.at > from }.minByOrNull { it.at }?.let { reminderAlert(it) }
-    return listOfNotNull(prayerAlert, reminder).minByOrNull { it.at }
+    return listOfNotNull(prayer, reminder).minByOrNull { it.at }
   }
 
   /** One alarm at a time: the next alert, which schedules the one after it when it fires. */
@@ -823,11 +764,9 @@ object PrayerNotifier {
   private fun showAlerts(context: Context, config: Config, first: Long, until: Long) {
     var at = first
     while (at <= until) {
-      for (offset in -1..0) {
-        val dayStart = startOfDay(at, offset)
-        val day = config.days[dateKey(dayStart)] ?: continue
+      for (day in daysNear(config, at)) {
         // alertsOf leaves out kaza reminders for prayers made up since the alarm was set
-        val due = alertsOf(context, config, dayStart, day).filter { it.at == at }
+        val due = alertsOf(context, config, day).filter { it.at == at }
         // On Fridays the Cuma reminder replaces an öğle reminder set to the same time
         val cuma = due.any { it.kind == AlertKind.CUMA }
         due.filterNot { it.kind == AlertKind.CUMA_SILENCE || (cuma && it.kind == AlertKind.PRAYER && it.index == OGLE && it.minutesBefore > 0) }

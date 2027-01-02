@@ -48,7 +48,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   // Only the site's own files are kept. Other hosts answer with the signed-in user's data (Firestore) or carry where
   // they are in the address (map lookups), and the speech models and reciters' audio have caches of their own.
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) {
+  // The app keeps the map packs itself (src/services/mapPackFiles.web.ts).
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/map-packs/')) {
     return;
   }
   const isNavigation = request.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html';

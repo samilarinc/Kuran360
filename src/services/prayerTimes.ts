@@ -5,34 +5,55 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { TFunction } from 'i18next';
-import { PrayerTime } from '@/types';
-import { HAS_VC56_NATIVE } from '@/constants/nativeFeatures';
+import i18n from '@/i18n';
+import { PrayerTime, WorldPlace } from '@/types';
+import { HAS_INSTANTS_NATIVE, HAS_VC56_NATIVE } from '@/constants/nativeFeatures';
 import locations from '@/data/locations.json';
+import { PrayerMethodId } from '@/data/prayerMethods';
 import { getDistanceKm } from '@/utils/qibla';
-import { PlannedReminder, SpecialDayReminderSettings, planSpecialDayReminders } from '@/utils/specialDayReminders';
-import { diyanetHijriText, learnMonthStarts } from '@/utils/hijriCalendar';
+import { PlannedReminder, SpecialDayReminderSettings, planSpecialDayReminders, withTime } from '@/utils/specialDayReminders';
+import { LAST_MONTH_START } from '@/utils/hijriCalendar';
+import { formatLocationName } from '@/utils/placeNames';
+import { AsrFactor, PrayerPlace } from '@/utils/prayerCalc';
+import { FALLBACK_METHODS, methodProblem } from '@/utils/methodChoice';
+import { dayNumber, placeInstant, placeNow } from '@/utils/placeTime';
+import { Calculation, prayerRows, recordDays } from '@/utils/prayerRows';
+import { readStored } from '@/utils/readStored';
 import { isFastingDay, isRamadanDay } from '@/utils/fasting';
 import { POSITION_TIMEOUT_MS, withTimeout } from '@/services/places';
+import { loadCities, nearestCity } from '@/services/worldCities';
 import { desktopSoundUrl } from '@/services/desktopPrayerNotification';
 import { PrayerNotification, PrayerNotificationConfig, PrayerWidgetData } from '../../modules/prayer-notification';
 
-/** Prayer times data: one JSON file per location (Diyanet times), downloaded from kuran360.com and cached. */
+/** Prayer times: calculated once for the chosen place and kept on the device; everything else reads that record. */
 
-export interface PrayerLocation {
+export interface PrayerLocation extends PrayerPlace {
     id: string;
     cityName: string;
+    /** Abroad the region, when the country has another city of the name */
     districtName: string | null;
-    fileName: string;
+    /** The chosen way to calculate; Diyanet's without one */
+    method?: PrayerMethodId;
+    asrFactor?: AsrFactor | null;
 }
 
-export const PRAYER_LOCATIONS = locations as PrayerLocation[];
+/** The places in Türkiye, which are always on the device */
+export const PRAYER_LOCATIONS: PrayerLocation[] = locations.map(({ id, cityName, districtName, lat, lng, height, town }) =>
+    ({ id, cityName, districtName, lat, lng, height, town, country: 'TR', zone: 'Europe/Istanbul' }));
 export const DEFAULT_PRAYER_LOCATION_ID = '9541'; // İstanbul
 
 export const PRAYER_KEYS = ['imsak', 'gunes', 'ogle', 'ikindi', 'aksam', 'yatsi'] as const;
+const AKSAM = PRAYER_KEYS.indexOf('aksam');
+const YATSI = PRAYER_KEYS.indexOf('yatsi');
 
-const CACHE_PREFIX = 'prayerTimes.file.';
+const RECORD_KEY = 'prayerTimes.record';
+/** The yearly tables that app versions until January 2027 downloaded */
+const DOWNLOADS_PREFIX = 'prayerTimes.file.';
 const TRAVEL_MODE_KEY = 'prayerTimes.travelMode';
 // v2: Yozgat and Zonguldak centres were added, so the place is looked up again instead of keeping a district picked for them
+/** FOLLOW_ABROAD, or the countries the user was asked about and stayed with their place in Türkiye ("DE,FR") */
+const TRAVEL_ABROAD_KEY = 'prayerTimes.travelAbroad';
+const FOLLOW_ABROAD = '*';
 const TRAVEL_LAST_CHECK_KEY = 'prayerTimes.travelLastCheck.v2';
 const NOTIFICATION_SETTINGS_KEY = 'prayerTimes.notificationSettings';
 const CUMA_SILENCE_OFFERED_KEY = 'prayerTimes.cumaSilenceOffered';
@@ -43,97 +64,86 @@ export const TRAVEL_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 const TRAVEL_MIN_DISTANCE_KM = 10;
 const LAST_KNOWN_MAX_AGE_MS = 5 * 60 * 1000;
 
-/** The saved location, or İstanbul when none is saved (or it is no longer in the list). */
+/** The saved location in Türkiye, or İstanbul when none is saved (or it is no longer in the list). */
 export const findPrayerLocation = (id?: string): PrayerLocation =>
     PRAYER_LOCATIONS.find(l => l.id === id) ?? PRAYER_LOCATIONS.find(l => l.id === DEFAULT_PRAYER_LOCATION_ID)!;
 
-const memoryCache = new Map<string, PrayerTime[]>();
+export const worldLocation = ({ name, region, country, lat, lng, height, zone }: Omit<WorldPlace, 'instead'>): PrayerLocation => ({
+    id: `${country}:${lat}:${lng}`, cityName: name, districtName: region, country, lat, lng, height, zone,
+});
 
-const rowYear = (row?: PrayerTime) => Number(row?.miladi.match(/\d{4}/)?.[0]);
+/** Raised when the calculation changes, so that records made before it are made again */
+const CALCULATION_VERSION = 1;
 
-/** Each year has its own folder on the server; 2025_ezan, the only one older app versions read, holds the running year */
-const yearFolders = (year: number) => (year > 2026 ? [`${year}_ezan`, '2025_ezan'] : ['2025_ezan']);
+/** All that a record's rows depend on: when any of it changes, the times are calculated again */
+interface RecordBasis extends Calculation {
+    version: number;
+    year: number;
+    lastMonthStart: string;
+}
 
-const downloadYear = async (location: PrayerLocation, folder: string): Promise<PrayerTime[]> => {
-    const baseUrl = Platform.OS === 'web' ? '' : 'https://kuran360.com';
-    const response = await fetch(`${baseUrl}/${folder}/${location.fileName}`);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return response.json();
-};
+interface PrayerRecord {
+    basis: RecordBasis;
+    /** The one the rows are by: the chosen one, unless it doesn't have all six times there every day */
+    method: PrayerMethodId;
+    /** From the last day of the year before `basis.year` to the end of the January after the next one: always 13 months ahead */
+    rows: PrayerTime[];
+}
 
-const downloadTimes = async (location: PrayerLocation, now: Date): Promise<PrayerTime[]> => {
-    const year = now.getFullYear();
-    const [folder, fallback] = yearFolders(year);
-    const times = await downloadYear(location, folder)
-        .catch(error => { if (!fallback) throw error; return downloadYear(location, fallback); });
-    if (now.getMonth() !== 11 || dataYear(times) !== year) return times;
-    // In December next year's times come along, so the new year also starts right without a connection
-    const next = await downloadYear(location, yearFolders(year + 1)[0]).catch(() => []);
-    return rowYear(next[0]) === year + 1 ? [...times, ...next] : times;
-};
+const sameBasis = (a: RecordBasis, b: RecordBasis) => JSON.stringify(a) === JSON.stringify(b);
 
-/** Without the rows of a finished year, once the following year's are there too */
-const fromThisYear = (times: PrayerTime[]) => {
-    const current = times.filter(row => rowYear(row) >= new Date().getFullYear());
-    return current.length > 0 ? current : times;
-};
-
-/** The location's times for the year (and in December the next one); falls back to the last downloaded copy when offline. */
-export const fetchPrayerTimes = async (location: PrayerLocation): Promise<PrayerTime[]> => {
-    // A copy of another year is fetched again: the app can stay in memory over New Year
-    const cached = memoryCache.get(location.fileName);
-    if (cached && dataYear(cached) === new Date().getFullYear()) return cached;
-    const cacheKey = CACHE_PREFIX + location.fileName;
-    const keep = (times: PrayerTime[]) => {
-        memoryCache.set(location.fileName, times);
-        learnHijriMonths(times);
-        return times;
-    };
-    try {
-        const data = await downloadTimes(location, new Date());
-        AsyncStorage.setItem(cacheKey, JSON.stringify(data)).catch(() => { });
-        return keep(data);
-    } catch (error) {
-        const stored = await AsyncStorage.getItem(cacheKey);
-        if (!stored) throw error;
-        return keep(fromThisYear(JSON.parse(stored)));
+const calculateRecord = (basis: RecordBasis): PrayerRecord => {
+    for (const method of [basis.method, ...FALLBACK_METHODS]) {
+        const rows = prayerRows({ ...basis, method }, ...recordDays(basis.year));
+        if (rows) return { basis, method, rows };
     }
+    throw new Error(`No method has all prayer times at ${basis.place.lat}, ${basis.place.lng}`);
 };
 
-/** How many days past either end of the data's year are approximated */
-const APPROXIMATE_DAYS = 31;
-
-/** The data's (first) calendar year, read from the Gregorian date text ("03 Ekim 2026 Cumartesi"). */
-export const dataYear = (times: PrayerTime[]) => rowYear(times[0]);
-
-/** Teaches the Hijri calendar Diyanet's month starts from the Hijri date of each day */
-const learnHijriMonths = (times: PrayerTime[]) => {
-    if (!dataYear(times)) return;
-    learnMonthStarts(times.map(day => ({ date: new Date(rowYear(day), 0, day.date_index), hicri: day.hicri })));
+const loadRecord = async (basis: RecordBasis): Promise<PrayerRecord> => {
+    const stored = await readStored(RECORD_KEY).catch(() => null) as PrayerRecord | null;
+    if (stored && sameBasis(stored.basis, basis)) return stored;
+    const record = calculateRecord(basis);
+    const store = async () => {
+        if (!stored) {
+            const downloads = (await AsyncStorage.getAllKeys()).filter(key => key.startsWith(DOWNLOADS_PREFIX));
+            if (downloads.length > 0) await AsyncStorage.multiRemove(downloads);
+        }
+        await AsyncStorage.setItem(RECORD_KEY, JSON.stringify(record));
+    };
+    store().catch(error => console.warn('Prayer times could not be stored:', error));
+    return record;
 };
 
-const dayOfYear = (date: Date) =>
-    Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 0)) / 86400000);
+let current: { basis: RecordBasis; record: Promise<PrayerRecord> } | undefined;
 
-/**
- * The data's row for `date`. The first days of the following year (and the last ones of the previous
- * year) are approximated until that year's data loads: the times of the same calendar date, which move
- * by a minute or two from year to year, with the Hijri date computed.
- */
-export const findPrayerDay = (times: PrayerTime[], date: Date): PrayerTime | undefined => {
-    const exactIndex = dayOfYear(date);
-    const exact = times.find(row => row.date_index === exactIndex && rowYear(row) === date.getFullYear());
-    if (exact) return exact;
-    const year = dataYear(times);
-    const offset = date.getFullYear() - year;
-    const sameDate = offset === 0 ? date : new Date(year, date.getMonth(), date.getDate());
-    const index = dayOfYear(sameDate);
-    const row = times.find(pt => pt.date_index === index);
-    if (offset === 0) return row;
-    const nearNewYear = (offset === 1 && dayOfYear(date) <= APPROXIMATE_DAYS)
-        || (offset === -1 && date.getMonth() === 11);
-    return row && nearNewYear ? { ...row, hicri: diyanetHijriText(date) } : undefined;
+const recordOf = ({ lat, lng, country, zone, height, town, method = 'diyanet', asrFactor = null }: PrayerLocation) => {
+    const basis: RecordBasis = {
+        version: CALCULATION_VERSION,
+        place: { lat, lng, country, zone, height, town },
+        method,
+        asrFactor,
+        year: placeNow(zone).getFullYear(),
+        lastMonthStart: LAST_MONTH_START,
+    };
+    if (!current || !sameBasis(current.basis, basis)) current = { basis, record: loadRecord(basis) };
+    return current.record;
 };
+
+/** The location's times by its chosen method, one row a day on its own clock (see shownTime); needs no connection. */
+export const fetchPrayerTimes = async (location: PrayerLocation): Promise<PrayerTime[]> => (await recordOf(location)).rows;
+
+/** The method the location's times are by: the chosen one, or Diyanet's where that one can't be used */
+export const fetchUsedMethod = async (location: PrayerLocation): Promise<PrayerMethodId> => (await recordOf(location)).method;
+
+/** Index of `date`'s row: the rows follow each other day by day from the first one's ("03 Ekim 2026 Cumartesi") */
+const rowIndex = (times: PrayerTime[], date: Date) => {
+    const [first] = times;
+    const year = Number(first.miladi.match(/\d{4}/)![0]);
+    return dayNumber(date) - dayNumber(new Date(year, 0, first.date_index));
+};
+
+export const findPrayerDay = (times: PrayerTime[], date: Date): PrayerTime | undefined => times[rowIndex(times, date)];
 
 const addDays = (date: Date, days: number) => {
     const d = new Date(date);
@@ -141,48 +151,65 @@ const addDays = (date: Date, days: number) => {
     return d;
 };
 
-/** `hhmm` ("05:09") on the day of `date`. */
-const atTime = (date: Date, hhmm: string) => {
-    const [hours, minutes] = hhmm.split(':').map(Number);
-    const d = new Date(date);
-    d.setHours(hours, minutes, 0, 0);
-    return d;
-};
-
 export interface PrayerStatus {
+    /** The row whose times are running: yesterday's while its yatsı, due after midnight, hasn't come yet */
     today: PrayerTime;
+    /** The place's date of that row, and the instants of its six times */
+    date: Date;
+    times: Date[];
     /** Index in PRAYER_KEYS of the prayer whose time it is now (yatsı until imsak) */
     currentIndex: number;
     nextIndex: number;
     currentAt: Date;
     nextAt: Date;
+    /** The same two as the rows have them, see shownTime */
+    currentTime: string;
+    nextTime: string;
+    /** The place's date of the row the current prayer is on */
+    currentDate: Date;
+    /** The row the next one is on */
+    nextDay: PrayerTime;
 }
 
-export const getPrayerStatus = (times: PrayerTime[], now = new Date()): PrayerStatus | null => {
-    const today = findPrayerDay(times, now);
+/** The prayer now and the next one at a place whose rows are `times` and whose clock is `zone` */
+export const getPrayerStatus = (times: PrayerTime[], now: Date, zone: string): PrayerStatus | null => {
+    const placeDate = placeNow(zone, now);
+    const today = findPrayerDay(times, placeDate);
     if (!today) return null;
-    const todayTimes = PRAYER_KEYS.map(key => atTime(now, today[key]));
-    const next = todayTimes.findIndex(time => time > now);
-
-    if (next > 0) {
-        return { today, currentIndex: next - 1, nextIndex: next, currentAt: todayTimes[next - 1], nextAt: todayTimes[next] };
-    }
-    if (next === 0) {
-        // Before imsak: still the previous night's yatsı
-        const yesterday = addDays(now, -1);
-        const yatsi = (findPrayerDay(times, yesterday) ?? today).yatsi;
-        return { today, currentIndex: PRAYER_KEYS.length - 1, nextIndex: 0, currentAt: atTime(yesterday, yatsi), nextAt: todayTimes[0] };
-    }
-    // After yatsı: counting down to tomorrow's imsak
-    const tomorrow = addDays(now, 1);
-    const imsak = (findPrayerDay(times, tomorrow) ?? today).imsak;
+    const entries = [-1, 0, 1].flatMap(offset => {
+        const date = addDays(placeDate, offset);
+        const row = findPrayerDay(times, date) ?? today;
+        return PRAYER_KEYS.map((key, index) => ({ offset, date, row, index, time: row[key], at: placeInstant(zone, date, row[key]) }));
+    });
+    const following = entries.findIndex(entry => entry.at > now);
+    if (following < 1) return null;
+    const [running, next] = [entries[following - 1], entries[following]];
+    const shown = entries.filter(entry => entry.offset === Math.min(next.offset, 0));
     return {
-        today,
-        currentIndex: PRAYER_KEYS.length - 1,
-        nextIndex: 0,
-        currentAt: todayTimes[PRAYER_KEYS.length - 1],
-        nextAt: atTime(tomorrow, imsak),
+        today: shown[0].row,
+        date: shown[0].date,
+        times: shown.map(entry => entry.at),
+        currentIndex: running.index,
+        nextIndex: next.index,
+        currentAt: running.at,
+        nextAt: next.at,
+        currentTime: running.time,
+        nextTime: next.time,
+        currentDate: running.date,
+        nextDay: next.row,
     };
+};
+
+/** What a fast waits for next: iftar or sahur's end (imsak) */
+export const nextFastMeal = (times: PrayerTime[], now: Date, zone: string): { kind: 'sahur' | 'iftar'; at: Date; day: PrayerTime } | null => {
+    const placeDate = placeNow(zone, now);
+    for (const [offset, key] of [[-1, 'aksam'], [0, 'imsak'], [0, 'aksam'], [1, 'imsak']] as const) {
+        const date = addDays(placeDate, offset);
+        const day = findPrayerDay(times, date);
+        const at = day && placeInstant(zone, date, day[key]);
+        if (at && at > now) return { kind: key === 'aksam' ? 'iftar' : 'sahur', at, day };
+    }
+    return null;
 };
 
 /** "02:15:07" */
@@ -221,6 +248,8 @@ interface GeocodedPlace {
     provinces: (string | null | undefined)[];
     /** Names that may be the district, most likely first */
     districts: (string | null | undefined)[];
+    /** What to call the place abroad when no city of the list is near */
+    name?: string | null;
 }
 
 /** The province from the address, then its district if it is in the list, else the province center. */
@@ -255,6 +284,7 @@ const reverseGeocode = async (coords: { latitude: number; longitude: number }): 
                 countryCode: address.isoCountryCode,
                 provinces: [address.region, address.city, address.subregion],
                 districts: [address.subregion, address.city, address.district],
+                name: address.city ?? address.subregion ?? address.region,
             };
         }
     } catch (error) {
@@ -272,11 +302,12 @@ const reverseGeocode = async (coords: { latitude: number; longitude: number }): 
         countryCode: a.country_code,
         provinces: [a.province, a.state, a.city],
         districts: [a.town, a.county, a.city_district, a.district, a.municipality, a.city, a.suburb, a.village],
+        name: a.city ?? a.town ?? a.village ?? a.municipality ?? a.county ?? a.state,
     };
 };
 
 export type DetectResult =
-    | { status: 'found'; location: PrayerLocation; coords: { latitude: number; longitude: number } }
+    | { status: 'found'; location: PrayerLocation; coords: Coords }
     | { status: 'denied' }
     | { status: 'notFound' };
 
@@ -288,6 +319,39 @@ const getRecentPosition = async () =>
     (await Location.getLastKnownPositionAsync({ maxAge: LAST_KNOWN_MAX_AGE_MS, requiredAccuracy: 5000 }).catch(() => null)) ??
     (await withTimeout(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), POSITION_TIMEOUT_MS));
 
+type Coords = { latitude: number; longitude: number };
+
+/** Further than any place is from its own district's centre, nearer than a namesake abroad ("Güzelyurt" is in Aksaray and in Cyprus) */
+const TURKISH_MATCH_KM = 200;
+/** Within this the sun is less than a minute and a half off, and the city's name says where it is */
+const CITY_NEAR_KM = 25;
+/** A download that takes longer goes on, for the next try */
+const CITY_LIST_TIMEOUT_MS = 30_000;
+
+/** All of Cyprus and no part of Türkiye: geocoders give the north no country, or a different one from street to street */
+const isInCyprus = ({ latitude, longitude }: Coords) => latitude > 34.4 && latitude < 35.75 && longitude > 32.1 && longitude < 34.7;
+
+/**
+ * A place abroad: the nearest city of the same country, or the point itself (to a kilometre) far from any. Rejects without
+ * the city list: the phone's own time zone may still be that of the country just left.
+ */
+const locationAbroad = async (coords: Coords, country: string, name: string | null | undefined): Promise<PrayerLocation | null> => {
+    const nearest = nearestCity(await withTimeout(loadCities(), CITY_LIST_TIMEOUT_MS), coords, country, i18n.language);
+    if (!nearest) return null;
+    if (nearest.distance <= CITY_NEAR_KM) return worldLocation(nearest.city);
+    if (!name) return null;
+    const round = (degrees: number) => Math.round(degrees * 100) / 100;
+    const location = worldLocation({ name, region: null, country, lat: round(coords.latitude), lng: round(coords.longitude), height: null, zone: nearest.city.zone });
+    return FALLBACK_METHODS.some(method => !methodProblem(location, method)) ? location : null;
+};
+
+const locationAt = async (coords: Coords, place: GeocodedPlace): Promise<PrayerLocation | null> => {
+    const country = isInCyprus(coords) ? 'CY' : place.countryCode?.toUpperCase();
+    if (country && country !== 'TR') return locationAbroad(coords, country, place.name);
+    const match = matchPrayerLocation(place);
+    return match && getDistanceKm(coords, { latitude: match.lat, longitude: match.lng }) < TURKISH_MATCH_KM ? match : null;
+};
+
 /** Finds the location for the device's position; asks for location permission unless `silent`. */
 export const detectPrayerLocation = async (silent = false): Promise<DetectResult> => {
     const permission = silent ? await Location.getForegroundPermissionsAsync() : await Location.requestForegroundPermissionsAsync();
@@ -295,7 +359,7 @@ export const detectPrayerLocation = async (silent = false): Promise<DetectResult
     const position = await getRecentPosition();
     const coords = { latitude: position.coords.latitude, longitude: position.coords.longitude };
     const place = await reverseGeocode(coords);
-    const location = place && matchPrayerLocation(place);
+    const location = place && await locationAt(coords, place);
     if (!location) return { status: 'notFound' };
     await AsyncStorage.setItem(TRAVEL_LAST_CHECK_KEY, JSON.stringify({ ...coords, at: Date.now(), id: location.id }));
     return { status: 'found', location, coords };
@@ -308,12 +372,27 @@ export const isTravelModeOn = async () => (await AsyncStorage.getItem(TRAVEL_MOD
 
 export const setTravelMode = (on: boolean) => AsyncStorage.setItem(TRAVEL_MODE_KEY, on ? '1' : '0');
 
+const leavesTurkiye = (from: PrayerLocation, to: PrayerLocation) => from.country === 'TR' && to.country !== 'TR';
+
+const countriesAskedAbout = async () => (await AsyncStorage.getItem(TRAVEL_ABROAD_KEY) ?? '').split(',');
+
+/** Travel mode leaves a place in Türkiye for one abroad only after the user said yes once */
+export const mustAskToFollow = async (from: PrayerLocation, to: PrayerLocation) =>
+    leavesTurkiye(from, to) && !(await countriesAskedAbout()).includes(FOLLOW_ABROAD);
+
+/** Counts as a no until followAbroad: the country is not asked about again */
+export const markFollowAsked = async (country: string) =>
+    AsyncStorage.setItem(TRAVEL_ABROAD_KEY, [...new Set([...await countriesAskedAbout(), country])].filter(Boolean).join(','));
+
+export const followAbroad = () => AsyncStorage.setItem(TRAVEL_ABROAD_KEY, FOLLOW_ABROAD);
+
 /**
  * With travel mode on, returns the location to switch to when the device is now somewhere else
- * than `currentId`. Runs at most once an hour, never asks for permission, and only geocodes after
- * moving more than TRAVEL_MIN_DISTANCE_KM from the last place it looked up.
+ * than `current`. Runs at most once an hour, never asks for permission, and only geocodes after
+ * moving more than TRAVEL_MIN_DISTANCE_KM from the last place it looked up. Rejects without a connection, and the next
+ * call tries again.
  */
-export const checkTravelLocation = async (currentId: string | undefined): Promise<PrayerLocation | null> => {
+export const checkTravelLocation = async (current: PrayerLocation): Promise<PrayerLocation | null> => {
     if (!(await isTravelModeOn())) return null;
     if (!(await Location.getForegroundPermissionsAsync()).granted) return null;
     const stored = await AsyncStorage.getItem(TRAVEL_LAST_CHECK_KEY);
@@ -322,17 +401,20 @@ export const checkTravelLocation = async (currentId: string | undefined): Promis
 
     const position = await getRecentPosition();
     const coords = { latitude: position.coords.latitude, longitude: position.coords.longitude };
-    if (last && last.id === currentId && getDistanceKm(last, coords) < TRAVEL_MIN_DISTANCE_KM) {
+    if (last && last.id === current.id && getDistanceKm(last, coords) < TRAVEL_MIN_DISTANCE_KM) {
         await AsyncStorage.setItem(TRAVEL_LAST_CHECK_KEY, JSON.stringify({ ...last, at: Date.now() }));
         return null;
     }
-    const result = await detectPrayerLocation(true);
-    if (result.status !== 'found') {
-        // Abroad or not in the list: keep the current location and try again next hour
-        await AsyncStorage.setItem(TRAVEL_LAST_CHECK_KEY, JSON.stringify({ ...coords, at: Date.now(), id: currentId }));
+    // Near a place abroad there may be a nearer one across the border, or the same one by another name: stay
+    const isNear = current.country !== 'TR' && getDistanceKm({ latitude: current.lat, longitude: current.lng }, coords) < TRAVEL_MIN_DISTANCE_KM;
+    const result = isNear ? null : await detectPrayerLocation(true);
+    const found = result?.status === 'found' ? result.location : null;
+    if (!found || (leavesTurkiye(current, found) && (await countriesAskedAbout()).includes(found.country))) {
+        // Not in the list, no geocoder, or a country the user said no to: keep the current location and try again next hour
+        await AsyncStorage.setItem(TRAVEL_LAST_CHECK_KEY, JSON.stringify({ ...coords, at: Date.now(), id: current.id }));
         return null;
     }
-    return result.location.id !== currentId ? result.location : null;
+    return found.id !== current.id ? found : null;
 };
 
 // --- Notifications (Android, iOS and the desktop app): alerts at prayer times and, on Android, the ongoing countdown ---
@@ -515,41 +597,68 @@ export const turnsOnNotification = (before: PrayerNotificationSettings, after: P
     return postingSwitches(after).some((on, i) => on && !was[i]);
 };
 
-export const formatLocationName = (location: { cityName: string; districtName?: string | null }) =>
-    location.districtName ? `${location.cityName}, ${location.districtName}` : location.cityName;
+export { formatLocationName };
 
-const isoDate = (date: Date) =>
+/** "2027-01-02" of a local date, the native side's key of a day */
+export const isoDate = (date: Date) =>
     `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
+/** Yesterday, for the night until imsak, and 13 months: alerts and widgets carry on over New Year without the app being opened */
+const NATIVE_DAYS = 397;
+
+/** A row as native code takes it; null when it can't */
+const nativeTimes = (row: PrayerTime, date: Date, { zone, country }: PrayerLocation): { times: string[]; at?: number[] } | null => {
+    const own = PRAYER_KEYS.map(key => row[key]);
+    const instants = own.map(time => placeInstant(zone, date, time));
+    if (HAS_INSTANTS_NATIVE) return { times: own, at: instants.map(Number) };
+    // Older builds read them by the phone's clock, and expect a date's imsak to akşam on that date (yatsı may be "24:39")
+    const hours = instants.map(at => (dayNumber(at) - dayNumber(date)) * 24 + at.getHours());
+    if (hours[0] >= 0 && hours[AKSAM] < 24) {
+        return { times: instants.map((at, i) => `${String(hours[i]).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`) };
+    }
+    // Somebody far away who keeps a place in Türkiye goes on seeing its own clock in the widgets
+    return country === 'TR' ? { times: own } : null;
+};
+
+export type NotifyProblem = 'tooFar' | 'lateYatsi';
+
 /**
- * The times part of the native config, from yesterday on: what both the notifications and the widgets need.
+ * What an older build can't do for the chosen place these days; null for nothing.
+ * - tooFar: it can neither ring for it nor show it in the widgets, as the phone is so many hours away from the place
+ *   abroad that the place's day falls on two of the phone's dates
+ * - lateYatsi: yatsı comes after the phone's midnight, where the build starts the next day and may leave its alert out
+ */
+export const notifyProblem = async (location: PrayerLocation): Promise<NotifyProblem | null> => {
+    if (HAS_INSTANTS_NATIVE) return null;
+    const times = await fetchPrayerTimes(location);
+    const today = placeNow(location.zone);
+    const days = [today, addDays(today, 1)].map(date => nativeTimes(findPrayerDay(times, date)!, date, location));
+    if (days.includes(null)) return 'tooFar';
+    return days.some(day => parseInt(day!.times[YATSI], 10) >= 24) ? 'lateYatsi' : null;
+};
+
+export const canNotifyFor = async (location: PrayerLocation) => (await notifyProblem(location)) !== 'tooFar';
+
+/**
+ * The times part of the native config: what both the notifications and the widgets need.
  * In fasting mode every day is a fasting day, whose countdown to imsak and akşam reads sahur and iftar.
  */
 const buildTimesData = (location: PrayerLocation, times: PrayerTime[], t: TFunction, fastingMode: boolean): PrayerWidgetData => {
-    const year = dataYear(times);
-    const yesterday = addDays(new Date(), -1);
-    const firstDate = isoDate(yesterday);
-    // On into January, so alerts and widgets carry on over New Year until the app is opened again;
-    // December before it is for next year's data being published early
-    const dates = [
-        ...Array.from({ length: APPROXIMATE_DAYS }, (_, i) => new Date(year - 1, 11, i + 1)),
-        ...times.filter(day => rowYear(day) === year).map(day => new Date(year, 0, day.date_index)),
-        ...Array.from({ length: APPROXIMATE_DAYS }, (_, i) => new Date(year + 1, 0, i + 1)),
-    ];
-    const days = dates
-        .filter(date => isoDate(date) >= firstDate)
-        .flatMap(date => {
-            const day = findPrayerDay(times, date);
-            if (!day) return [];
-            return [{
-                date: isoDate(date),
-                times: PRAYER_KEYS.map(key => day[key]),
-                // Only the Hijri date: the phone already shows the Gregorian one
-                info: day.hicri,
-                ramadan: isRamadanDay(day.hicri),
-                fasting: isFastingDay(day.hicri, fastingMode),
-            }];
-        });
+    const yesterday = addDays(HAS_INSTANTS_NATIVE ? placeNow(location.zone) : new Date(), -1);
+    const first = rowIndex(times, yesterday);
+    const days = Array.from({ length: NATIVE_DAYS }, (_, i) => i).flatMap(i => {
+        const day = times[first + i];
+        const date = addDays(yesterday, i);
+        const native = day && nativeTimes(day, date, location);
+        return native ? [{
+            date: isoDate(date),
+            ...native,
+            // Only the Hijri date: the phone already shows the Gregorian one
+            info: day.hicri,
+            ramadan: isRamadanDay(day.hicri),
+            fasting: isFastingDay(day.hicri, fastingMode),
+        }] : [];
+    });
     return {
         location: formatLocationName(location),
         labels: PRAYER_KEYS.map(key => t(`prayerTimesScreen.prayers.${key}`)),
@@ -564,12 +673,6 @@ const buildTimesData = (location: PrayerLocation, times: PrayerTime[], t: TFunct
     };
 };
 
-/** "HH:mm" akşam of a Gregorian day; the data covers one year, and maghrib moves by less than a minute from year to year, so other years use the same date. */
-const maghribOf = (times: PrayerTime[]) => (day: Date) => {
-    const sameDate = new Date(dataYear(times), day.getMonth(), day.getDate());
-    return times.find(pt => pt.date_index === dayOfYear(sameDate))?.aksam;
-};
-
 /** The text of a planned reminder: the day's name and a short line, or how soon it comes when sent ahead */
 const specialDayReminderTexts = (reminder: PlannedReminder, t: TFunction, language: string) => {
     const { id, night } = reminder.def;
@@ -582,11 +685,16 @@ const specialDayReminderTexts = (reminder: PlannedReminder, t: TFunction, langua
 };
 
 /** Reminders for the coming year of kandil nights and blessed days, with their texts. */
-const buildSpecialDayReminders = (times: PrayerTime[], settings: PrayerNotificationSettings, t: TFunction, language: string) =>
-    planSpecialDayReminders(new Date(), settings.specialDays, maghribOf(times)).map(reminder => ({
+const buildSpecialDayReminders = (days: PrayerWidgetData['days'], settings: PrayerNotificationSettings, t: TFunction, language: string) => {
+    const maghrib = (date: Date) => {
+        const day = days.find(d => d.date === isoDate(date));
+        return day && (day.at ? new Date(day.at[AKSAM]) : withTime(date, day.times[AKSAM]));
+    };
+    return planSpecialDayReminders(new Date(), settings.specialDays, maghrib).map(reminder => ({
         at: reminder.at.getTime(),
         ...specialDayReminderTexts(reminder, t, language),
     }));
+};
 
 const buildNotificationConfig = (
     timesData: PrayerWidgetData,
@@ -658,7 +766,7 @@ export const syncPrayerNotifications = async (location: PrayerLocation, t: TFunc
         await PrayerNotification.stop();
         return;
     }
-    await PrayerNotification.start(JSON.stringify(buildNotificationConfig(timesData, t, settings, buildSpecialDayReminders(times, settings, t, language))));
+    await PrayerNotification.start(JSON.stringify(buildNotificationConfig(timesData, t, settings, buildSpecialDayReminders(timesData.days, settings, t, language))));
 };
 
 /** The ongoing countdown: a notification on Android, a Live Activity (lock screen, Dynamic Island) on iOS. */

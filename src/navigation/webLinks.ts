@@ -1,4 +1,4 @@
-import { Platform, type TextStyle } from 'react-native';
+import { Clipboard, Platform, type TextStyle } from 'react-native';
 
 /**
  * Web only: makes the app's pressables behave a little like links. A middle click, or a click with Ctrl/Cmd held,
@@ -63,6 +63,11 @@ export const openInNewTab = (url: string) => {
 export const webSelectable = (isWeb ? { userSelect: 'text' } : {}) as TextStyle;
 
 export const copyToClipboard = (text: string) => {
+    if (!isWeb) {
+        // React Native's own, deprecated but in every installed build; another one would need a store release
+        Clipboard.setString(text);
+        return;
+    }
     getWindow()?.navigator?.clipboard?.writeText(text).catch(() => { });
 };
 

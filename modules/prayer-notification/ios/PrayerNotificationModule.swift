@@ -21,6 +21,11 @@ public class PrayerNotificationModule: Module {
       try await PrayerNotifier.shared.start(configJson)
     }
 
+    /// Its presence tells JS that this build reads the instants of the times (`at` of a day)
+    Function("readsInstants") { () -> Bool in
+      true
+    }
+
     AsyncFunction("stop") { () async in
       await PrayerNotifier.shared.stop()
     }

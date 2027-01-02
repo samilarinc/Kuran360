@@ -5,8 +5,8 @@
 import { Platform } from 'react-native';
 import {
     AudioLines, BookCheck, Droplets, BookText, Coins, BookHeart, Footprints, Bookmark, BookMarked, BookOpen, BookOpenText, Brain, CalendarCheck, CircleDot, Compass,
-    HandHeart, History, Landmark, Lightbulb, ListChecks, LucideIcon, MapPin, MonitorPlay, Quote, Moon, MoonStar, Navigation, Navigation2, Scroll, Search,
-    Sparkle, Sparkles, Star,
+    HandHeart, History, Landmark, Lightbulb, ListChecks, LucideIcon, MapPin, MapPinned, MonitorPlay, Quote, Moon, MoonStar, Navigation, Navigation2, Scroll, Search,
+    Sparkle, Sparkles, Star, Sunrise,
 } from 'lucide-react-native';
 import { RoseIcon } from '@/components/Rose/Rose';
 import { QuranSpeech } from '../../modules/quran-speech';
@@ -48,6 +48,7 @@ const TOOLS = {
     'my-verses': { titleKey: 'myVerses.title', Icon: BookMarked, tone: 'quran', screen: 'MyVerses' },
     bookmarks: { titleKey: 'mainScreen.menu.bookmarks', Icon: Bookmark, tone: 'quran', screen: 'Bookmarks' },
     'prayer-times': { titleKey: 'mainScreen.menu.prayerTimes', Icon: Landmark, tone: 'worship', screen: 'PrayerTimes' },
+    sun: { titleKey: 'screenTitles.sun', Icon: Sunrise, tone: 'worship', screen: 'Sun' },
     qibla: { titleKey: 'mainScreen.menu.qibla', Icon: Navigation2, tone: 'worship', screen: 'Qibla' },
     sadirvan: { titleKey: 'mainScreen.menu.sadirvan', Icon: Droplets, tone: 'worship', screen: 'Sadirvan' },
     'mosque-reviews': { titleKey: 'mainScreen.menu.mosqueReviews', Icon: Star, tone: 'worship', screen: 'MosqueReviews' },
@@ -62,6 +63,7 @@ const TOOLS = {
     'umrah-checklist': { titleKey: 'umrahMenuScreen.checklistTitle', Icon: ListChecks, tone: 'worship', screen: 'UmrahChecklist' },
     'umrah-progress': { titleKey: 'umrahMenuScreen.progressTitle', Icon: Navigation, tone: 'worship', screen: 'UmrahProgress' },
     'umrah-duas': { titleKey: 'umrahMenuScreen.duasTitle', Icon: BookHeart, tone: 'worship', screen: 'UmrahDuas' },
+    'umrah-map': { titleKey: 'umrahMap.title', Icon: MapPinned, tone: 'worship', screen: 'UmrahMap' },
     'quran-duas': { titleKey: 'quranDuas.title', Icon: BookOpenText, tone: 'worship', screen: 'QuranDuas' },
     'dua-list': { titleKey: 'mainScreen.menu.duaList', Icon: ListChecks, tone: 'worship', screen: 'DuaList' },
     'hijri-calendar': { titleKey: 'mainScreen.menu.hijriCalendar', Icon: Moon, tone: 'worship', screen: 'HijriCalendar' },
@@ -117,9 +119,9 @@ export const TOOL_GROUPS: { id: string; titleKey: string; tools: MenuToolId[] }[
     {
         id: 'worship',
         titleKey: 'mainScreen.sections.worship',
-        tools: ['prayer-times', 'qibla', 'sadirvan', 'mosque-reviews', 'mosques', 'kaza', 'hijri-calendar', 'three-months', 'zakat'],
+        tools: ['prayer-times', 'sun', 'qibla', 'sadirvan', 'mosque-reviews', 'mosques', 'kaza', 'hijri-calendar', 'three-months', 'zakat'],
     },
-    { id: 'umrah', titleKey: 'mainScreen.menu.umrah', tools: ['umrah', 'umrah-guide', 'umrah-checklist', 'umrah-progress', 'umrah-duas'] },
+    { id: 'umrah', titleKey: 'mainScreen.menu.umrah', tools: ['umrah', 'umrah-guide', 'umrah-checklist', 'umrah-progress', 'umrah-duas', 'umrah-map'] },
     {
         id: 'duaZikir',
         titleKey: 'mainScreen.sections.duaZikir',

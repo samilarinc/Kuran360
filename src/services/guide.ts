@@ -27,8 +27,10 @@ export const GUIDES = {
     MyVerses: ['my-verses-preset', 'my-verses-add'],
     MyVersesPassage: ['my-verses-passage-toolbar', 'my-verses-passage-listen', 'my-verses-passage-footer'],
     Bookmarks: ['bookmarks-sort', 'bookmarks-filter', 'bookmarks-actions'],
-    PrayerTimes: ['prayer-times-location', 'prayer-times-actions'],
+    PrayerTimes: ['prayer-times-location', 'prayer-times-actions', 'prayer-times-sun', 'prayer-times-method'],
     PrayerNotificationSettings: ['prayer-notification-settings-location', 'prayer-notification-settings-prayer', 'prayer-notification-settings-fasting', 'prayer-notification-settings-sound'],
+    PrayerMethod: ['prayer-method-views', 'prayer-method-asr', 'prayer-method-list'],
+    Sun: ['sun-scene', 'sun-events', 'sun-date'],
     Qibla: ['qibla-view', 'qibla-compass'],
     HijriCalendar: ['hijri-calendar-month', 'hijri-calendar-day', 'hijri-calendar-mode'],
     ThreeMonths: ['three-months-path', 'three-months-fasts', 'three-months-plan', 'three-months-kandils'],
@@ -40,6 +42,7 @@ export const GUIDES = {
     HatimDetail: ['hatim-detail-stats', 'hatim-detail-part'],
     UmrahMenu: [],
     UmrahProgress: ['umrah-progress-ihram', 'umrah-progress-laps'],
+    UmrahMap: [],
     UmrahGuide: ['umrah-guide-school', 'umrah-guide-step', 'umrah-guide-topic'],
     UmrahDuas: ['umrah-duas-stage', 'umrah-duas-lap'],
     UmrahChecklist: ['umrah-checklist-flights', 'umrah-checklist-trip', 'umrah-checklist-route'],
@@ -71,7 +74,7 @@ export const GUIDES = {
     ForumThread: ['forum-thread-reply'],
     BugReports: ['bug-reports-tabs', 'bug-reports-new', 'bug-reports-filters', 'bug-reports-report'],
     Users: ['users-search', 'users-requests', 'users-user'],
-    Testing: ['testing-list', 'testing-add', 'testing-pages', 'testing-tools'],
+    Testing: ['testing-list', 'testing-add', 'testing-mcp', 'testing-pages', 'testing-tools'],
     ToolMenu: [],
 } as const;
 

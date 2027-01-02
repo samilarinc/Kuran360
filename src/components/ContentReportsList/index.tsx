@@ -3,7 +3,7 @@ import { View, Text, Alert, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '@/components/AppButton';
 import { LoadingView } from '@/components/LoadingView';
-import { SearchFilterPill } from '@/components/SearchFilterPill';
+import { ChoiceWord } from '@/components/ChoiceWord';
 import { useTheme, useThemedStyles, CommonStyles } from '@/contexts/ThemeContext';
 import { ContentReport, ContentReportStatus, fetchContentReports, REPORTS_PAGE, setContentReportStatus, deleteContentReport } from '@/services/moderation';
 import { HatimService } from '@/services/HatimService';
@@ -174,9 +174,9 @@ export const ContentReportsList: React.FC<{ navigation: any; refreshKey: number 
 
     return (
         <View>
-            <View style={[common.rowWrap, common.mbMd]}>
+            <View style={[common.choices, common.mbMd]}>
                 {FILTERS.map(f => (
-                    <SearchFilterPill
+                    <ChoiceWord
                         key={f}
                         label={`${t(`bugReportsScreen.filter.${f}`)} (${counts[f]})`}
                         selected={filter === f}

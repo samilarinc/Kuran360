@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import type { PrayerTime } from '../../../src/types';
 import { PRAYER_KEYS, findPrayerDay } from '../../../src/services/prayerTimes';
+import { placeInstant, placeNow } from '../../../src/utils/placeTime';
 
 const STORAGE_KEY = 'tv_prayer_alerts';
 const CHANNEL_ID = 'prayer-times';
@@ -38,17 +39,17 @@ export const cancelPrayerAlerts = () => {
 };
 
 /** Replaces all scheduled notifications with the coming days' prayer times */
-export async function schedulePrayerAlerts(times: PrayerTime[], labelOf: (key: string) => string, place: string, body: (prayer: string) => string) {
+export async function schedulePrayerAlerts(times: PrayerTime[], zone: string, labelOf: (key: string) => string, place: string, body: (prayer: string) => string) {
   const plan = ++currentPlan;
   await Notifications.cancelAllScheduledNotificationsAsync();
   const now = new Date();
+  const today = placeNow(zone, now);
   for (let d = 0; d < DAYS_AHEAD; d++) {
-    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d);
+    const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() + d);
     const entry = findPrayerDay(times, day);
     if (!entry) continue;
     for (const key of PRAYER_KEYS) {
-      const [h, m] = entry[key].split(':').map(Number);
-      const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m, 0, 0);
+      const at = placeInstant(zone, day, entry[key]);
       if (at <= now) continue;
       if (plan !== currentPlan) return;
       await Notifications.scheduleNotificationAsync({

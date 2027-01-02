@@ -1,6 +1,7 @@
 import type { ThemePreference } from '@msarinc/theme-core';
 import type { LucideIcon } from 'lucide-react-native';
 import type { Reciter } from '../constants/reciters';
+import type { PrayerMethodId } from '../data/prayerMethods';
 
 // A renderable icon: either a lucide icon component, or a real brand logo
 // rendered via @expo/vector-icons' FontAwesome6 brands style (e.g. 'whatsapp', 'x-twitter').
@@ -56,6 +57,22 @@ export interface QuranData {
   surahs: Surah[];
   totalSurahs: number;
   totalVerses: number;
+}
+
+/** A place outside Türkiye for the prayer times, whole: the city list it comes from may not be on the device */
+export interface WorldPlace {
+  name: string;
+  region: string | null;
+  /** ISO 3166 code of two letters */
+  country: string;
+  lat: number;
+  lng: number;
+  /** Metres above the sea; null when unknown */
+  height: number | null;
+  /** IANA name of its time zone */
+  zone: string;
+  /** Id of the place in Türkiye it was chosen over: another id next to it was picked later, by an older app version */
+  instead: string;
 }
 
 export interface AppSettings {
@@ -125,7 +142,13 @@ export interface AppSettings {
     id: string;
     cityName: string;
     districtName?: string | null;
+    /** A chosen place outside Türkiye; the fields above then keep the last one in it, for app versions that only know those */
+    world?: WorldPlace | null;
   };
+  /** Kept also where the place can't have it: Diyanet's is used there */
+  prayerMethod: PrayerMethodId;
+  /** Shadow length at which ikindi begins; null: the method's own */
+  asrFactor: 1 | 2 | null;
   useGPSForPrayer?: boolean;
   // Home screen verse widgets (Android): a new verse each prayer time, a new verse on every tap, or one fixed verse
   widgetVerseMode: WidgetVerseMode;

@@ -25,15 +25,18 @@ const times: PrayerTime[] = Array.from({ length: 365 }, (_, i) => {
         imsak: '06:00', gunes: '08:00', ogle: '13:00', ikindi: '15:00', aksam: '17:00', yatsi: '19:00',
     };
 });
-const at = (day: number, hours: number, minutes: number) => endingPrayer(times, new Date(2026, 11, day, hours, minutes));
+const at = (day: number, hours: number, minutes: number) => endingPrayer(times, new Date(2026, 11, day, hours, minutes), 'Europe/Istanbul');
 
 describe('the prayer running out', () => {
     it('shows only in the last half hour', () => {
         expect(at(26, 16, 29)).toBeNull();
         expect(at(26, 16, 30)).toEqual({
-            id: '2026-12-26:3', key: 'ikindi', minutes: 30, startsAt: new Date(2026, 11, 26, 15), endsAt: new Date(2026, 11, 26, 17), passed: 0.75,
+            id: '2026-12-26:3', key: 'ikindi', minutes: 30, startsAt: '15:00', endsAt: '17:00', passed: 0.75,
         });
         expect(at(26, 16, 59)?.minutes).toBe(1);
+        const atSecond = (minutes: number, seconds: number) => endingPrayer(times, new Date(2026, 11, 26, 16, minutes, seconds), 'Europe/Istanbul');
+        expect(atSecond(57, 32)?.minutes).toBe(2);
+        expect(atSecond(59, 30)?.minutes).toBe(0);
         expect(at(26, 17, 0)).toBeNull();
     });
 
@@ -43,7 +46,7 @@ describe('the prayer running out', () => {
     });
 
     it('counts Isha after midnight to the evening before', () => {
-        expect(at(26, 5, 40)).toMatchObject({ id: '2026-12-25:5', key: 'yatsi', minutes: 20, startsAt: new Date(2026, 11, 25, 19), endsAt: new Date(2026, 11, 26, 6) });
+        expect(at(26, 5, 40)).toMatchObject({ id: '2026-12-25:5', key: 'yatsi', minutes: 20, startsAt: '19:00', endsAt: '06:00' });
     });
 
     it('keeps the marks and answers the notification too', async () => {

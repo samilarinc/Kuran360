@@ -2,6 +2,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import type { TFunction } from 'i18next';
 import type { PrayerTime } from '../../../src/types';
 import { PRAYER_KEYS, PrayerLocation, findPrayerDay } from '../../../src/services/prayerTimes';
+import { placeNames } from '../../../src/utils/placeNames';
 import { getSurahsList } from '../../../src/data/quranData';
 
 const DAYS = 14;
@@ -20,7 +21,7 @@ export async function writeDreamData(times: PrayerTime[], location: PrayerLocati
     if (entry) days[isoDay(day)] = PRAYER_KEYS.map(key => entry[key]);
   }
   const data = {
-    place: location.cityName,
+    place: placeNames(location).province,
     labels: PRAYER_KEYS.map(key => t(`prayerTimesScreen.prayers.${key}`)),
     remaining: t('prayerTimesScreen.timeRemaining', { label: '{{label}}' }),
     surahs: getSurahsList().map(surah => surah.name),

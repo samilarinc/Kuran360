@@ -1,0 +1,53 @@
+[Unit]
+Description=Kuran360 MCP server (/mcp)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# A user of its own that exists only while it runs; it can read the site and its data, and write nothing
+DynamicUser=yes
+ExecStart=/opt/kuran360-mcp/kuran360-mcp -port 8791 -data /opt/kuran360-mcp/data -site /home/ubuntu/quran
+Environment=GOMEMLIMIT=80MiB
+MemoryMax=100M
+# When the machine itself runs out of memory, this goes before the website
+OOMScoreAdjust=500
+CPUWeight=50
+TasksMax=64
+LimitNOFILE=1024
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+# Nothing of /home but the site
+ProtectHome=tmpfs
+BindReadOnlyPaths=/home/ubuntu/quran
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+UMask=0077
+# It answers nginx and asks Firestore, whose addresses change, so what is closed is the rest: the networks around this
+# machine. Names are looked up through systemd-resolved on localhost.
+IPAddressDeny=link-local multicast 10.0.0.0/8 100.64.0.0/10 172.16.0.0/12 192.168.0.0/16
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

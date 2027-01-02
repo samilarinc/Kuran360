@@ -182,6 +182,10 @@ const toLibraryPalette = (theme: Theme): Palette => ({
     border: theme.border,
     header: theme.headerBackground,
     danger: theme.error,
+    onPrimary: theme.headerText,
+    buttonFill: theme.featured,
+    buttonText: theme.featuredText,
+    buttonBorder: theme.featuredBorder,
     white: '#FFFFFF',
 });
 

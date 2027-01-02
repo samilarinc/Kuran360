@@ -20,10 +20,6 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
         flex: 1,
         marginLeft: SPACING.xs,
     },
-    pills: {
-        flexDirection: 'row',
-        gap: SPACING.xs,
-    },
     noResults: {
         marginTop: SPACING.lg,
     },

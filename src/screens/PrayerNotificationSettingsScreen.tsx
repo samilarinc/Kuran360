@@ -4,20 +4,30 @@ import { AudioPlayer, createPlayer, onStatus, releasePlayer } from '@/services/a
 import { View, Text, TouchableOpacity, Alert, AppState, Platform } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import {
-    AlarmClock, Bell, CalendarClock, BellOff, BellRing, CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Landmark,
-    MapPin, Maximize2, Moon, MoonStar, Music, Plane, Play, Plus, Square, Timer, Trash2, UtensilsCrossed, Vibrate, VolumeX,
+    AlarmClock, Bell, CalendarClock, BellOff, BellRing, CheckCircle2, ChevronDown, ChevronUp, Landmark,
+    MapPin, Maximize2, Moon, MoonStar, Music, Plane, Play, Plus, Square, SunMoon, Timer, Trash2, UtensilsCrossed, Vibrate, VolumeX,
     type LucideIcon,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
+import { screenLinkProps } from '@/navigation/webLinks';
 import { AppHeader } from '@/components/AppHeader';
 import { AppButton } from '@/components/AppButton';
 import { SettingItem } from '@/components/SettingItem';
 import { RowIconButton } from '@/components/RowIconButton';
 import { CityPickerModal } from '@/components/CityPickerModal';
 import { PrayerLocationPicker } from '@/components/PrayerLocationPicker';
+import { useNotifyProblem } from '@/hooks/useNotifyProblem';
+import { usePrayerLocation } from '@/hooks/usePrayerLocation';
+import { useUsedMethod } from '@/hooks/useUsedMethod';
+import { formatLocationName } from '@/utils/placeNames';
+import { prayerLocationSetting } from '@/services/prayerPlace';
+import { shownTime } from '@/utils/placeTime';
+import { MethodNotice } from '@/components/MethodNotice';
+import { NoticeLine } from '@/components/NoticeLine';
 import { OngoingStylePicker } from '@/components/OngoingStylePicker';
+import { ValueRow } from '@/components/ValueRow';
 import { PRAYER_ICONS } from '@/constants/prayerIcons';
 import { HAS_VC56_NATIVE } from '@/constants/nativeFeatures';
 import { PrayerTime } from '@/types';
@@ -40,8 +50,6 @@ import {
     detectPrayerLocation,
     fetchPrayerTimes,
     findPrayerDay,
-    findPrayerLocation,
-    formatLocationName,
     getMissedPrayers,
     getNotificationSettings,
     hasAnyNotification,
@@ -112,22 +120,6 @@ const Choice: React.FC<{ icon: LucideIcon; label: string; value: string; note?: 
     );
 };
 
-/** A setting picked from a list (a sound): its name, then the choice and a chevron */
-const ValueRow: React.FC<{ icon: LucideIcon; title: string; value: string; onPress: () => void }> = ({ icon: Icon, title, value, onPress }) => {
-    const { theme, common } = useTheme();
-    const styles = useThemedStyles(createStyles);
-    return (
-        <TouchableOpacity style={styles.valueRow} onPress={onPress} activeOpacity={0.7} accessibilityRole="button">
-            <View style={styles.iconWrap}>
-                <Icon size={16} color={theme.iconPrimary} />
-            </View>
-            <Text style={[common.text, common.flex1]}>{title}</Text>
-            <Text style={styles.valueText} numberOfLines={1}>{value}</Text>
-            <ChevronRight size={16} color={theme.secondary} />
-        </TouchableOpacity>
-    );
-};
-
 /** A missing permission in the notice card at the top */
 interface Notice {
     key: string;
@@ -173,7 +165,11 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
     const [soundPickerFor, setSoundPickerFor] = useState<number | null>(null);
     const [alarmSoundPicker, setAlarmSoundPicker] = useState(false);
     const [missed, setMissed] = useState(getMissedPrayers);
-    const day = useToday();
+    const location = usePrayerLocation();
+    const notifyProblem = useNotifyProblem(location);
+    const chosenMethod = location.method ?? 'diyanet';
+    const usedMethod = useUsedMethod(location);
+    const day = useToday(location.zone);
     useEffect(() => { setMissed(getMissedPrayers()); }, [day]);
     /** Sound from "Seslerim" being previewed */
     const [playing, setPlaying] = useState<string | null>(null);
@@ -205,7 +201,6 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
         }
     };
     const supported = isPrayerNotificationSupported();
-    const location = findPrayerLocation(appSettings.prayerLocation?.id);
 
     useEffect(() => {
         void isTravelModeOn().then(setTravelOn);
@@ -214,17 +209,15 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
 
     useEffect(() => {
         void getNotificationSettings().then(setSettings);
-        fetchPrayerTimes(location)
-            .then(times => {
-                setToday(findPrayerDay(times, day));
-                // Ramadan is today or starts within the next two days (the Hijri text is always Turkish)
-                setRamadanNear([0, 1, 2].some(offset => {
-                    const date = new Date(day);
-                    date.setDate(date.getDate() + offset);
-                    return findPrayerDay(times, date)?.hicri.includes('Ramazan');
-                }));
-            })
-            .catch(() => { });
+        void fetchPrayerTimes(location).then(times => {
+            setToday(findPrayerDay(times, day));
+            // Ramadan is today or starts within the next two days (the Hijri text is always Turkish)
+            setRamadanNear([0, 1, 2].some(offset => {
+                const date = new Date(day);
+                date.setDate(date.getDate() + offset);
+                return findPrayerDay(times, date)?.hicri.includes('Ramazan');
+            }));
+        });
     }, [location, day]);
 
     // Permissions are granted in the system settings; check again on return
@@ -296,7 +289,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                     Alert.alert(t('prayerTimesScreen.locationNotFoundTitle'), t('prayerTimesScreen.locationNotFoundMessage'));
                 } else {
                     const found = result.location;
-                    updateSettings({ prayerLocation: { id: found.id, cityName: found.cityName, districtName: found.districtName || null } });
+                    updateSettings({ prayerLocation: prayerLocationSetting(found, appSettings.prayerLocation) });
                 }
             } catch (error) {
                 console.error('Error getting location:', error);
@@ -483,7 +476,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                     activeOpacity={0.7}
                     accessibilityRole="button"
                     accessibilityState={{ expanded: open }}
-                    accessibilityLabel={[name, today?.[key], summary ?? t('prayerNotifications.summary.off')].filter(Boolean).join(', ')}
+                    accessibilityLabel={[name, today && shownTime(today[key]), summary ?? t('prayerNotifications.summary.off')].filter(Boolean).join(', ')}
                 >
                     <View style={[styles.prayerIcon, { backgroundColor: theme.prayerColors[index] + '1F' }]}>
                         <Icon size={18} color={theme.prayerColors[index]} />
@@ -494,7 +487,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                             {summary ?? t('prayerNotifications.summary.off')}
                         </Text>
                     </View>
-                    {today && <Text style={[styles.prayerTime, summary === null && styles.prayerTimeOff]}>{today[key]}</Text>}
+                    {today && <Text style={[styles.prayerTime, summary === null && styles.prayerTimeOff]}>{shownTime(today[key])}</Text>}
                     {open ? <ChevronUp size={16} color={theme.primary} /> : <ChevronDown size={16} color={theme.secondary} />}
                 </TouchableOpacity>
 
@@ -614,7 +607,17 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                         iconColor={iconColor}
                         theme={theme}
                     />
+                    <ValueRow
+                        icon={SunMoon}
+                        title={t('screenTitles.prayerMethod')}
+                        note={t(`prayerMethods.names.${usedMethod ?? chosenMethod}`)}
+                        onPress={() => navigation.navigate('PrayerMethod')}
+                        linkProps={screenLinkProps}
+                    />
                 </View>
+
+                <MethodNotice chosen={chosenMethod} used={usedMethod} />
+                {notifyProblem && <NoticeLine text={t(notifyProblem === 'tooFar' ? 'prayerTimesScreen.cannotNotify' : 'prayerTimesScreen.lateYatsi')} />}
 
                 {!supported && (
                     <View style={[styles.group, styles.appOnly]}>
@@ -787,7 +790,7 @@ export const PrayerNotificationSettingsScreen: React.FC<{ navigation: any }> = (
                 <PrayerLocationPicker
                     currentId={location.id}
                     onSelect={(picked) => {
-                        updateSettings({ prayerLocation: { id: picked.id, cityName: picked.cityName, districtName: picked.districtName || null } });
+                        updateSettings({ prayerLocation: prayerLocationSetting(picked, appSettings.prayerLocation) });
                         // A city picked by hand would be overridden by travel mode's next check
                         void setTravelMode(false);
                         setTravelOn(false);

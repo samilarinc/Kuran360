@@ -18,9 +18,7 @@ import { HijriSpecialDaysList } from '@/components/HijriSpecialDaysList';
 import { SiyerDayLink } from '@/components/SiyerDayLink';
 import { useHijriNotes, hijriNoteKey } from '@/hooks/useHijriNotes';
 import { useToday } from '@/hooks/useToday';
-import { useSettings } from '@/contexts/SettingsContext';
-import { fetchPrayerTimes, findPrayerLocation } from '@/services/prayerTimes';
-import { MONTHS_AR, addHM, getSpecialDay, getTodayH, hMonthLen, hijriToDate, monthStartsVersion } from '@/utils/hijriCalendar';
+import { MONTHS_AR, addHM, getSpecialDay, getTodayH, hMonthLen, hijriToDate } from '@/utils/hijriCalendar';
 import { dateLocale } from '@/utils/hijriFormat';
 import { EMERALD, LAPIS, RING_FONT } from '@/utils/hijriRing';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
@@ -45,7 +43,6 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
     // The ring view's own night palette, which the floating button takes on over it
     const ringPalette = isDarkMode ? EMERALD : LAPIS;
     const locale = dateLocale(i18n.language);
-    const { settings } = useSettings();
     const { notes, addNote, deleteNote } = useHijriNotes();
 
     const [todayH, setTodayH] = useState(getTodayH);
@@ -55,15 +52,6 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
         return next.y === prev.y && next.m === prev.m && next.d === prev.d ? prev : next;
     });
 
-    // Diyanet's month starts come with the prayer time data; once they load, the calendar is redrawn on them in place
-    const [calendarVersion, setCalendarVersion] = useState(monthStartsVersion);
-    const locationId = settings.prayerLocation?.id;
-    useEffect(() => {
-        fetchPrayerTimes(findPrayerLocation(locationId)).then(() => {
-            refreshTodayH();
-            setCalendarVersion(monthStartsVersion());
-        }).catch(() => { });
-    }, [locationId]);
     const today = useToday();
     // A new day moves today's Hijri date too
     useEffect(() => { refreshTodayH(); }, [today]);
@@ -87,7 +75,7 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
 
     // The shown month and selected day, shared by both views
     const [view, setView] = useState({ y: todayH.y, m: todayH.m, d: todayH.d });
-    // Today may move by a day or two once Diyanet's month starts are known
+    // On a new day the view moves along if it was on today
     const shownToday = useRef(todayH);
     useEffect(() => {
         const was = shownToday.current;
@@ -171,7 +159,7 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
                         accessibilityElementsHidden={isToday}
                         importantForAccessibility={isToday ? 'no-hide-descendants' : 'auto'}
                     >
-                        <AppButton title={t('hijriCalendar.goToToday')} onPress={goToday} variant="outline" shape="pill" size="small" />
+                        <AppButton title={t('hijriCalendar.goToToday')} onPress={goToday} variant="outline" size="small" />
                     </View>
                 </View>
                 <TouchableOpacity style={styles.arrow} onPress={() => goMonth(1)} accessibilityRole="button" accessibilityLabel={t('hijriCalendar.nextMonth')}>
@@ -181,7 +169,6 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
 
             <Animated.View {...swipe.panHandlers} style={{ opacity: gridFade, transform: [{ translateX: gridShift }] }}>
                 <HijriMonthGrid
-                    calendarVersion={calendarVersion}
                     year={view.y}
                     month={view.m}
                     selectedDay={view.d}
@@ -212,7 +199,6 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
 
             <HijriSpecialDaysList
                 year={view.y}
-                calendarVersion={calendarVersion}
                 today={today}
                 onSelect={(m, d) => {
                     setView({ y: view.y, m, d });
@@ -242,7 +228,6 @@ export const HijriCalendarScreen: React.FC<{ navigation: any }> = ({ navigation 
                 {mode === 'ring' ? (
                     <HijriRingView
                         bottomInset={insets.bottom}
-                        calendarVersion={calendarVersion}
                         todayDate={today}
                         year={view.y}
                         month={view.m}
