@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.util.Log
-import java.util.Calendar
 
 const val ACTION_MORNING_ALARM = "expo.modules.prayernotification.MORNING_ALARM"
 const val ACTION_ALARM_SNOOZE = "expo.modules.prayernotification.ALARM_SNOOZE"
@@ -83,26 +82,6 @@ object PrayerMorningAlarm {
     stopRinging(context)
   }
 
-  /** The ring time on the day starting at `dayStart`: imsak + minutes, or güneş - minutes. */
-  private fun ringAt(dayStart: Calendar, day: Day, alarm: MorningAlarm) =
-    if (alarm.beforeSunrise) {
-      PrayerNotifier.timeOn(dayStart, day.times[GUNES]) - alarm.minutes * 60_000L
-    } else {
-      PrayerNotifier.timeOn(dayStart, day.times[IMSAK]) + alarm.minutes * 60_000L
-    }
-
-  /** The first morning's ring after `from`, with its date; skips the morning that already rang. */
-  private fun nextRing(config: Config, alarm: MorningAlarm, from: Long, lastDate: String?): Pair<Long, String>? {
-    for (offset in 0..2) {
-      val dayStart = PrayerNotifier.startOfDay(from, offset)
-      val day = config.days[PrayerNotifier.dateKey(dayStart)] ?: continue
-      if (day.date == lastDate) continue
-      val at = ringAt(dayStart, day, alarm)
-      if (at > from) return at to day.date
-    }
-    return null
-  }
-
   /** The alarm went off (or a snooze ended): rings unless it comes too late, and schedules the next one. */
   fun onAlarm(context: Context, intent: Intent) {
     val config = PrayerNotifier.loadConfig(context)
@@ -157,7 +136,7 @@ object PrayerMorningAlarm {
 
   private fun ring(config: Config): AlarmRing? {
     val alarm = config.morningAlarm ?: return null
-    val day = config.days[PrayerNotifier.dateKey(PrayerNotifier.startOfDay(System.currentTimeMillis()))]
+    val day = computeState(config, System.currentTimeMillis())?.day
     val texts = config.texts
     val times = day?.let { "${config.labels[IMSAK]} ${it.times[IMSAK]} · ${config.labels[GUNES]} ${it.times[GUNES]}" }.orEmpty()
     return AlarmRing(

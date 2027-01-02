@@ -151,11 +151,11 @@ final class PrayerNotifier {
   /// Güneş isn't a prayer, so it is never asked about
   private func tracksKaza(_ config: PrayerConfig, _ index: Int) -> Bool { config.kaza && index != PRAYER_GUNES }
 
-  /// Every alert of the day starting at `dayStart`, unordered (same as alertsOf in PrayerNotifier.kt).
-  private func alertsOf(_ config: PrayerConfig, _ dayStart: Date, _ day: PrayerDay, _ missed: Set<String>) -> [Alert] {
+  /// Every alert of the day, unordered (same as alertsOf in PrayerNotifier.kt).
+  private func alertsOf(_ config: PrayerConfig, _ day: PrayerDay, _ missed: Set<String>) -> [Alert] {
     var result: [Alert] = []
-    let times = day.times.map { PrayerTime.timeOn(dayStart, $0) }
-    let yesterday = PrayerTime.dateKey(PrayerTime.startOfDay(PrayerTime.millis(dayStart), -1))
+    let times = (0..<PRAYER_COUNT).map { day.at($0) }
+    let yesterday = PrayerTime.plusDays(day.date, -1)
     for i in 0..<PRAYER_COUNT {
       if config.alertAt[i] {
         result.append(Alert(at: times[i], kind: .prayer, index: i, minutesBefore: 0, time: day.times[i], date: day.date))
@@ -169,7 +169,7 @@ final class PrayerNotifier {
         result.append(Alert(at: times[i], kind: .kazaCheck, index: i, minutesBefore: 0, time: day.times[i], date: yesterday))
       }
     }
-    if config.cumaBefore > 0 && PrayerTime.calendar.component(.weekday, from: dayStart) == 6 /* Friday */ {
+    if config.cumaBefore > 0 && day.isFriday {
       result.append(Alert(at: times[PRAYER_OGLE] - Int64(config.cumaBefore) * 60_000, kind: .cuma, index: PRAYER_OGLE,
                           minutesBefore: config.cumaBefore, time: day.times[PRAYER_OGLE], date: day.date))
     }
@@ -192,18 +192,10 @@ final class PrayerNotifier {
   private func upcomingAlerts(_ config: PrayerConfig, _ now: Int64) -> [Alert] {
     let missed = Set(marks(KEY_MISSED))
     var alerts: [Alert] = []
-    var missingDays = 0
-    var offset = 0
-    // The days run to the end of the year's data; stop once enough alerts are found, as later ones wouldn't fit
-    while alerts.count < MAX_PENDING && missingDays < 3 && offset < 400 {
-      let dayStart = PrayerTime.startOfDay(now, offset)
-      offset += 1
-      guard let day = config.days[PrayerTime.dateKey(dayStart)] else {
-        missingDays += 1
-        continue
-      }
-      missingDays = 0
-      alerts += alertsOf(config, dayStart, day, missed).filter { $0.at > now }
+    // From yesterday, whose yatsı may come after midnight; later days than those with enough alerts wouldn't fit
+    for day in config.days.values.sorted(by: { $0.date < $1.date }) where day.at(PRAYER_YATSI) > now {
+      if alerts.count >= MAX_PENDING { break }
+      alerts += alertsOf(config, day, missed).filter { $0.at > now }
     }
     alerts += config.reminders.filter { $0.at > now }.map {
       Alert(at: $0.at, kind: .special, index: 0, minutesBefore: 0, time: "", date: "", title: $0.title, text: $0.text)
@@ -248,9 +240,16 @@ final class PrayerNotifier {
         content.categoryIdentifier = QUESTION_CATEGORY
       }
     }
-    // Wall-clock time, so the alert keeps to the prayer time if the clock or time zone is changed
-    // (the components carry the Gregorian calendar, but not the time zone, so they are read in the current one)
-    let components = PrayerTime.calendar.dateComponents([.calendar, .year, .month, .day, .hour, .minute, .second], from: PrayerTime.date(alert.at))
+    // Wall-clock time, which iOS reads in the time zone the phone is in by then: the components carry the Gregorian
+    // calendar, but not the time zone. With one they are an instant, and the alert comes at the place's prayer time
+    // wherever the phone is.
+    var calendar = PrayerTime.calendar
+    var parts: Set<Calendar.Component> = [.calendar, .year, .month, .day, .hour, .minute, .second]
+    if config.hasInstants && alert.kind != .special {
+      calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+      parts.insert(.timeZone)
+    }
+    let components = calendar.dateComponents(parts, from: PrayerTime.date(alert.at))
     let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
     let key = alert.kind == .special ? String(UInt32(truncatingIfNeeded: alert.title.hashValue)) : "\(alert.index).\(alert.minutesBefore)"
     return UNNotificationRequest(identifier: "\(PRAYER_ID_PREFIX)\(alert.at).\(alert.kind.rawValue).\(key)", content: content, trigger: trigger)

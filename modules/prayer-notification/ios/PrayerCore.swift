@@ -2,7 +2,7 @@ import Foundation
 
 // Shared by the PrayerNotification module and the PrayerWidgets extension (targets/prayer-widgets links
 // this same file), so both read the stored times the same way. A Swift port of the parsing and state
-// parts of PrayerNotifier.kt / PrayerWidgets.kt: keep them in step.
+// parts of PrayerNotifier.kt / PrayerDays.kt / PrayerWidgets.kt: keep them in step.
 
 /// Number of prayer times in a day: imsak, güneş, öğle, ikindi, akşam, yatsı.
 let PRAYER_COUNT = 6
@@ -10,6 +10,7 @@ let PRAYER_IMSAK = 0
 let PRAYER_GUNES = 1
 let PRAYER_OGLE = 2
 let PRAYER_AKSAM = 4
+let PRAYER_YATSI = 5
 
 /// The App Group shared by the app and the widget extension (see app.config.js and targets/prayer-widgets).
 let PRAYER_APP_GROUP = "group.com.kuran360"
@@ -32,14 +33,55 @@ enum PrayerCoreError: Error {
   case invalid(String)
 }
 
-/// One day of the config: "yyyy-MM-dd", six "HH:mm" times, the date line shown under them, whether it is in Ramadan
-/// and whether it is a fasting day (Ramadan, or fasting mode on).
+private let MINUTE_MS: Int64 = 60_000
+private let DAY_MINUTES = 24 * 60
+
+/// One day of the config, by the date at the place the times are for: the phone may be in another time zone.
 struct PrayerDay {
+  /// "yyyy-MM-dd"
   let date: String
-  let times: [String]
+  /// The date line shown under the times
   let info: String
   let ramadan: Bool
-  var fasting: Bool = false
+  /// A fasting day: Ramadan, or fasting mode on
+  let fasting: Bool
+  /// The six times to show: "00:39" for "24:39"
+  let times: [String]
+  /// The six times as JS sends them: hours of 24 and over are the next date's
+  private let clock: [String]
+  /// Their epoch millis; nil in a config saved by an older version, whose times are on the phone's clock
+  private let instants: [Int64]?
+
+  init(date: String, clock: [String], instants: [Int64]?, info: String, ramadan: Bool, fasting: Bool) {
+    self.date = date
+    self.info = info
+    self.ramadan = ramadan
+    self.fasting = fasting
+    self.clock = clock
+    self.instants = instants
+    times = clock.map(shownPrayerTime)
+  }
+
+  var hasInstants: Bool { instants != nil }
+
+  /// Epoch millis of a prayer time
+  func at(_ index: Int) -> Int64 { instants?[index] ?? PrayerTime.timeOn(PrayerTime.parseDay(date), clock[index]) }
+
+  /// The place's midnights before and after the day, told from its first and its last time
+  var start: Int64 { at(PRAYER_IMSAK) - Int64(minutesOf(clock[PRAYER_IMSAK])) * MINUTE_MS }
+  var end: Int64 { at(PRAYER_YATSI) + Int64(DAY_MINUTES - minutesOf(clock[PRAYER_YATSI])) * MINUTE_MS }
+
+  var isFriday: Bool { PrayerTime.calendar.component(.weekday, from: PrayerTime.parseDay(date)) == 6 }
+}
+
+private func minutesOf(_ time: String) -> Int {
+  let parts = time.split(separator: ":").map { Int($0.trimmingCharacters(in: .whitespaces)) ?? 0 }
+  return (parts.first ?? 0) * 60 + (parts.count > 1 ? parts[1] : 0)
+}
+
+private func shownPrayerTime(_ time: String) -> String {
+  let minutes = minutesOf(time)
+  return minutes < DAY_MINUTES ? time : String(format: "%02d:%02d", minutes / 60 - 24, minutes % 60)
 }
 
 /// The countdown's titles on fasting days: to imsak as sahur, to akşam as iftar; full and short ("İftara kalan", "İftara").
@@ -103,20 +145,27 @@ struct PrayerConfig {
   let days: [String: PrayerDay]
   /// Kandil nights and blessed days, soonest first; not tied to the prayer times
   let reminders: [PrayerReminder]
+
+  /// JS sends the instants with every day or, in a config saved by an older version, with none
+  var hasInstants: Bool { days.values.first?.hasInstants ?? false }
 }
 
 /// What the countdown shows at a given moment.
 struct PrayerState {
+  /// The day whose times are shown: until a yatsı after midnight comes still the one it belongs to
   let day: PrayerDay
   /// Date the current prayer belongs to: before imsak it is still the previous night's yatsı
   let currentDate: String
   let currentIndex: Int
+  /// The day the next prayer belongs to: after yatsı already the one after `day`
+  let nextDay: PrayerDay
   let nextIndex: Int
-  /// Epoch millis
-  let nextAt: Int64
   let inKerahat: Bool
-  /// When the display has to change: the next prayer time, kerahat boundary or midnight (epoch millis).
+  /// When the display has to change: the next prayer time, kerahat boundary or midnight, the place's or the phone's (epoch millis).
   let refreshAt: Int64
+
+  /// Epoch millis
+  var nextAt: Int64 { nextDay.at(nextIndex) }
 }
 
 // MARK: - JSON helpers mirroring org.json's opt* defaults
@@ -160,7 +209,10 @@ func parsePrayerConfig(_ json: String) throws -> PrayerConfig {
     guard let date = d["date"] as? String, let times = stringArray(d["times"]), times.count == PRAYER_COUNT else {
       throw PrayerCoreError.invalid("Expected \(PRAYER_COUNT) times")
     }
-    days[date] = PrayerDay(date: date, times: times, info: optString(d, "info"), ramadan: optBool(d, "ramadan"), fasting: optBool(d, "fasting"))
+    let instants = (d["at"] as? [NSNumber])?.map(\.int64Value)
+    guard instants == nil || instants?.count == PRAYER_COUNT else { throw PrayerCoreError.invalid("Expected \(PRAYER_COUNT) instants") }
+    days[date] = PrayerDay(
+      date: date, clock: times, instants: instants, info: optString(d, "info"), ramadan: optBool(d, "ramadan"), fasting: optBool(d, "fasting"))
   }
   guard let location = obj["location"] as? String, let untilFormat = obj["untilFormat"] as? String else {
     throw PrayerCoreError.invalid("No location")
@@ -246,6 +298,17 @@ enum PrayerTime {
     return String(format: "%04d-%02d-%02d", c.year!, c.month!, c.day!)
   }
 
+  /// Midnight of a "yyyy-MM-dd" date on the phone's clock
+  static func parseDay(_ day: String) -> Date {
+    let parts = day.split(separator: "-").map { Int($0) ?? 0 }
+    guard parts.count == 3 else { return Date(timeIntervalSince1970: 0) }
+    return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) ?? Date(timeIntervalSince1970: 0)
+  }
+
+  static func plusDays(_ day: String, _ days: Int) -> String {
+    dateKey(calendar.date(byAdding: .day, value: days, to: parseDay(day))!)
+  }
+
   /// Epoch millis of "HH:mm" on the day starting at `dayStart` (local midnight).
   static func timeOn(_ dayStart: Date, _ hhmm: String) -> Int64 {
     let parts = hhmm.split(separator: ":").map { Int($0.trimmingCharacters(in: .whitespaces)) ?? 0 }
@@ -260,27 +323,25 @@ enum PrayerTime {
 }
 
 /// Kerahat windows of a day as [start, end) pairs: after güneş, before öğle (istiva) and before akşam.
-private func kerahatWindows(_ config: PrayerConfig, _ dayStart: Date, _ day: PrayerDay) -> [(Int64, Int64)] {
+private func kerahatWindows(_ config: PrayerConfig, _ day: PrayerDay) -> [(Int64, Int64)] {
   if config.texts.kerahat.isEmpty { return [] }
-  let gunes = PrayerTime.timeOn(dayStart, day.times[PRAYER_GUNES])
-  let ogle = PrayerTime.timeOn(dayStart, day.times[PRAYER_OGLE])
-  let aksam = PrayerTime.timeOn(dayStart, day.times[PRAYER_AKSAM])
+  let gunes = day.at(PRAYER_GUNES)
+  let ogle = day.at(PRAYER_OGLE)
+  let aksam = day.at(PRAYER_AKSAM)
   return [
-    (gunes, gunes + Int64(config.kerahatAfterSunrise) * 60_000),
-    (ogle - Int64(config.kerahatBeforeOgle) * 60_000, ogle),
-    (aksam - Int64(config.kerahatBeforeAksam) * 60_000, aksam),
+    (gunes, gunes + Int64(config.kerahatAfterSunrise) * MINUTE_MS),
+    (ogle - Int64(config.kerahatBeforeOgle) * MINUTE_MS, ogle),
+    (aksam - Int64(config.kerahatBeforeAksam) * MINUTE_MS, aksam),
   ].filter { $0.1 > $0.0 }
 }
 
-/// The countdown state at `now` (epoch millis); nil when there are no times for today (or tomorrow, after yatsı).
 /// On a fasting day the countdown to imsak is the time left for sahur and the one to akşam the time to iftar: their
 /// title (`short`: the short label), or nil when the countdown runs to another prayer or the day isn't one. The day
 /// is the one the countdown runs to, so after yatsı tomorrow's imsak decides.
-func prayerFastingUntil(_ config: PrayerConfig, nextIndex: Int, nextAt: Int64, short: Bool) -> String? {
-  guard let labels = config.fastingUntil,
-        config.days[PrayerTime.dateKey(PrayerTime.startOfDay(nextAt))]?.fasting == true else { return nil }
+func prayerFastingUntil(_ config: PrayerConfig, _ state: PrayerState, short: Bool) -> String? {
+  guard let labels = config.fastingUntil, state.nextDay.fasting else { return nil }
   let label: String
-  switch nextIndex {
+  switch state.nextIndex {
   case PRAYER_IMSAK: label = short ? labels.sahurShort : labels.sahur
   case PRAYER_AKSAM: label = short ? labels.iftarShort : labels.iftar
   default: return nil
@@ -289,40 +350,36 @@ func prayerFastingUntil(_ config: PrayerConfig, nextIndex: Int, nextAt: Int64, s
 }
 
 /// The countdown's title: "Akşam vaktine kalan", or "İftara kalan" on a fasting day
-func prayerUntilTitle(_ config: PrayerConfig, nextIndex: Int, nextAt: Int64) -> String {
-  prayerFastingUntil(config, nextIndex: nextIndex, nextAt: nextAt, short: false)
-    ?? config.untilFormat.replacingOccurrences(of: "%s", with: config.labels[nextIndex])
+func prayerUntilTitle(_ config: PrayerConfig, _ state: PrayerState) -> String {
+  prayerFastingUntil(config, state, short: false)
+    ?? config.untilFormat.replacingOccurrences(of: "%s", with: config.labels[state.nextIndex])
 }
 
+/// The place's yesterday to the day after its tomorrow, in order; its date is at most one off the phone's
+private func prayerDaysNear(_ config: PrayerConfig, _ now: Int64) -> [PrayerDay] {
+  (-2...3).compactMap { config.days[PrayerTime.dateKey(PrayerTime.startOfDay(now, $0))] }
+}
+
+/// The countdown state at `now` (epoch millis); nil when there are no times for now. Same as computeState in PrayerDays.kt.
 func computePrayerState(_ config: PrayerConfig, _ now: Int64) -> PrayerState? {
-  let todayStart = PrayerTime.startOfDay(now)
-  let tomorrowStart = PrayerTime.startOfDay(now, 1)
-  guard let today = config.days[PrayerTime.dateKey(todayStart)] else { return nil }
-  let todayTimes = today.times.map { PrayerTime.timeOn(todayStart, $0) }
+  guard let nextDay = prayerDaysNear(config, now).first(where: { $0.at(PRAYER_YATSI) > now }),
+        let nextIndex = (0..<PRAYER_COUNT).first(where: { nextDay.at($0) > now }) else { return nil }
+  let dateBefore = PrayerTime.plusDays(nextDay.date, -1)
+  let dayBefore = config.days[dateBefore]
+  let midnight = dayBefore?.end ?? nextDay.start
+  guard let day = nextIndex > PRAYER_IMSAK || now >= midnight ? nextDay : dayBefore else { return nil }
 
-  let nextToday = todayTimes.firstIndex { $0 > now } ?? -1
-  let nextIndex: Int
-  let nextAt: Int64
-  if nextToday >= 0 {
-    nextIndex = nextToday
-    nextAt = todayTimes[nextToday]
-  } else {
-    // After yatsı: count down to tomorrow's imsak
-    guard let tomorrow = config.days[PrayerTime.dateKey(tomorrowStart)] else { return nil }
-    nextIndex = 0
-    nextAt = PrayerTime.timeOn(tomorrowStart, tomorrow.times[0])
-  }
-  // Before imsak it is still the previous night's yatsı
-  let currentIndex = nextToday == 0 ? PRAYER_COUNT - 1 : (nextToday < 0 ? PRAYER_COUNT : nextToday) - 1
-  let currentDate = nextToday == 0 ? PrayerTime.dateKey(PrayerTime.startOfDay(now, -1)) : today.date
-
-  let kerahat = kerahatWindows(config, todayStart, today)
-  let inKerahat = kerahat.contains { now >= $0.0 && now < $0.1 }
-  let boundaries = kerahat.flatMap { [$0.0, $0.1] }.filter { $0 > now }
-  let refreshAt = (boundaries + [nextAt, PrayerTime.millis(tomorrowStart)]).min()!
+  let kerahat = kerahatWindows(config, day)
+  let edges: [Int64] = kerahat.flatMap { [$0.0, $0.1] }
+  let changes: [Int64] = edges + [nextDay.at(nextIndex), midnight, PrayerTime.millis(PrayerTime.startOfDay(now, 1))]
   return PrayerState(
-    day: today, currentDate: currentDate, currentIndex: currentIndex, nextIndex: nextIndex,
-    nextAt: nextAt, inKerahat: inKerahat, refreshAt: refreshAt
+    day: day,
+    currentDate: nextIndex == PRAYER_IMSAK ? dateBefore : nextDay.date,
+    currentIndex: nextIndex == PRAYER_IMSAK ? PRAYER_YATSI : nextIndex - 1,
+    nextDay: nextDay,
+    nextIndex: nextIndex,
+    inKerahat: kerahat.contains { now >= $0.0 && now < $0.1 },
+    refreshAt: changes.filter { $0 > now }.min()!
   )
 }
 

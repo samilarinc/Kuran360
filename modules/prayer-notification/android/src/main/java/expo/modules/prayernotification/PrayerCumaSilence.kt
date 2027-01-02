@@ -3,7 +3,6 @@ package expo.modules.prayernotification
 import android.content.Context
 import android.media.AudioManager
 import android.util.Log
-import java.util.Calendar
 
 /** The Friday the phone was last silenced on ("yyyy-MM-dd"), so it is silenced once even if the user turns the sound back on */
 private const val KEY_SILENCED_DATE = "cuma_silenced_date"
@@ -21,21 +20,10 @@ private const val KEY_RESTORE = "cuma_restore"
 internal object PrayerCumaSilence {
   private const val TAG = "PrayerCumaSilence"
 
-  /** Today's silence window (start until end, epoch millis), or null when today isn't a Friday with silence on */
-  fun window(config: Config, now: Long): LongRange? {
-    if (config.cumaSilence <= 0) return null
-    val dayStart = PrayerNotifier.startOfDay(now)
-    if (dayStart.get(Calendar.DAY_OF_WEEK) != Calendar.FRIDAY) return null
-    val day = config.days[PrayerNotifier.dateKey(dayStart)] ?: return null
-    val start = PrayerNotifier.timeOn(dayStart, day.times[OGLE])
-    return start until start + config.cumaSilence * 60_000L
-  }
-
   /** Silences the phone inside the window and turns its sound back on after it; `config` null when notifications are off. */
   fun apply(context: Context, config: Config?, now: Long = System.currentTimeMillis()) {
-    val window = config?.let { window(it, now) }
-    if (window != null && now in window) {
-      val date = PrayerNotifier.dateKey(PrayerNotifier.startOfDay(now))
+    val date = config?.let { silencedFriday(it, now) }?.date
+    if (date != null) {
       val prefs = PrayerNotifier.prefs(context)
       if (prefs.getString(KEY_SILENCED_DATE, null) == date) return
       prefs.edit().putString(KEY_SILENCED_DATE, date).apply()
