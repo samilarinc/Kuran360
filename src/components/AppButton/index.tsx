@@ -5,7 +5,7 @@ import { SPACING, FONT_SIZES, RADIUS } from '@/theme';
 
 export type AppButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'translucent';
 export type AppButtonSize = 'small' | 'medium' | 'large';
-export type AppButtonShape = 'default' | 'pill' | 'circle';
+export type AppButtonShape = 'default' | 'circle';
 
 interface AppButtonProps {
     title?: string;
@@ -58,7 +58,6 @@ export const AppButton: React.FC<AppButtonProps> = ({
         styles.button,
         { backgroundColor: background },
         variant === 'outline' && { borderWidth: 1, borderColor: disabled ? theme.border : theme.primary },
-        shape === 'pill' && styles.pill,
         shape === 'circle'
             ? { width: sizing.circle, height: sizing.circle, borderRadius: sizing.circle / 2 }
             : { paddingVertical: sizing.paddingVertical, paddingHorizontal: sizing.paddingHorizontal },
@@ -114,9 +113,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         gap: SPACING.xs,
         borderRadius: RADIUS.sm,
-    },
-    pill: {
-        borderRadius: RADIUS.pill,
     },
     text: {
         fontWeight: '600',

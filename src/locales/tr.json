@@ -2717,7 +2717,7 @@
           "Ezan vakitleri artık telefonunda hesaplanıyor: internetsiz de her yıl hazır, üstelik dünyanın her yeri için",
           "Hesaplama Yöntemi'nde Diyanet, Mekke, Mısır ve diğer yöntemleri seçip karşılaştırabilir, ikindiyi ayrıca ayarlayabilirsin",
           "Android'in yeni sürümünde Ayet Shazam hızlı panelde: kutucuğuna dokun, uygulamayı açmadan okunan ayeti bulsun",
-          "Ekranlar sadeleşti: gereksiz açıklama yazıları kalktı"
+          "Ekranlar sadeleşti: gereksiz açıklamalar ve çerçeveli düğmeler kalktı, Yol Haritası'nda dokununca açıklaması açılan başlıklar kaldı"
         ]
       },
       {
@@ -4979,9 +4979,7 @@
   },
   "roadmap": {
     "heroTitle": "Kuran360'ın Yolu",
-    "heroText": "{{since}}'te bir okuma uygulaması olarak yola çıktı. {{count}} büyük adımdan sonra bugün Android'de, iPhone'da, bilgisayarda ve web'de.",
     "plansTitle": "Sırada Ne Var",
-    "pastTitle": "Bugüne Kadar",
     "phase": "{{number}}. faz",
     "ongoing": "sürüyor",
     "commitLabel": "{{commit}} commit'ini GitHub'da aç",
@@ -4999,21 +4997,14 @@
     "filterLabel": "Konuya Göre Süz",
     "filterAll": "Hepsi",
     "today": "Bugün, {{date}}",
-    "showSteps": "{{count}} adımı göster",
-    "hideSteps": "Adımları Gizle",
     "feedbackTitle": "Sıradaki Adımı Sen Söyle",
     "feedbackText": "Eksik bulduğun bir şey ya da bir fikrin mi var? Yaz; yol haritası okuyanlarla şekilleniyor.",
     "feedbackButton": "Bize Yaz",
     "issuesTitle": "Şu An Konuşulanlar",
-    "issuesEmpty": "Bu konuda açık bir bildirim yok.",
     "issuesAll": "GitHub'daki tüm konular ({{count}} açık)",
     "issueLabel": "#{{number}} GitHub'da aç: {{title}}",
     "githubButton": "GitHub'da Konu Aç",
     "githubIssueIntro": "Ne oldu ya da ne öneriyorsun? Hata ise hangi ekranda, hangi adımlarla olduğunu yazarsan çok yardımcı olur.",
-    "issueKind": {
-      "bug": "Hata",
-      "idea": "Fikir"
-    },
     "area": {
       "quran": "Kur'an",
       "listening": "Dinleme",

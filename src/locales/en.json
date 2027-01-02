@@ -2721,7 +2721,7 @@
           "Prayer times are now worked out on your device: ready every year without internet, and for any place in the world",
           "In Calculation Method, choose and compare Diyanet, Makkah, Egypt and other methods, and set asr on its own",
           "In the new Android version, Verse Shazam is in Quick Settings: tap its tile to find the recited verse without opening the app",
-          "Simpler screens: needless explanations are gone"
+          "Simpler screens: needless explanations and boxed buttons are gone, and the Roadmap is down to titles that open their text when tapped"
         ]
       },
       {
@@ -4986,9 +4986,7 @@
   },
   "roadmap": {
     "heroTitle": "The Road of Kuran360",
-    "heroText": "It set out in {{since}} as a reading app. {{count}} big steps later, it is on Android, iPhone, the computer and the web.",
     "plansTitle": "What's Next",
-    "pastTitle": "So Far",
     "phase": "Phase {{number}}",
     "ongoing": "ongoing",
     "commitLabel": "Open commit {{commit}} on GitHub",
@@ -5006,21 +5004,14 @@
     "filterLabel": "Filter by Topic",
     "filterAll": "All",
     "today": "Today, {{date}}",
-    "showSteps": "Show {{count}} steps",
-    "hideSteps": "Hide the Steps",
     "feedbackTitle": "Tell Us the Next Step",
     "feedbackText": "Missing something, or have an idea? Write to us; the roadmap is shaped by the people who read it.",
     "feedbackButton": "Write to Us",
     "issuesTitle": "Under Discussion",
-    "issuesEmpty": "No open reports on this topic.",
     "issuesAll": "All issues on GitHub ({{count}} open)",
     "issueLabel": "Open #{{number}} on GitHub: {{title}}",
     "githubButton": "Open an Issue on GitHub",
     "githubIssueIntro": "What happened, or what do you suggest? For a bug, the screen and the steps that led to it help a lot.",
-    "issueKind": {
-      "bug": "Bug",
-      "idea": "Idea"
-    },
     "area": {
       "quran": "Quran",
       "listening": "Listening",

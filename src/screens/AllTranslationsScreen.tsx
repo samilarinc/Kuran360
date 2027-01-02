@@ -30,7 +30,7 @@ interface AllTranslationsScreenProps {
 
 export const AllTranslationsScreen: React.FC<AllTranslationsScreenProps> = ({ navigation, route }) => {
     const { verse } = route.params;
-    const { common } = useTheme();
+    const { theme, common } = useTheme();
     const { t } = useTranslation();
     const { settings } = useSettings();
     const [shareModalVisible, setShareModalVisible] = useState(false);
@@ -111,7 +111,7 @@ export const AllTranslationsScreen: React.FC<AllTranslationsScreenProps> = ({ na
                         <Text style={styles.surahInfo}>
                             {surahName}
                         </Text>
-                        <Badge label={t('allTranslationsScreen.verseBadge', { verseNumber: formatVerseNumber(verse.number, settings.verseNumberStyle) })} />
+                        <Badge variant="plain" color={theme.accent} label={t('allTranslationsScreen.verseBadge', { verseNumber: formatVerseNumber(verse.number, settings.verseNumberStyle) })} />
                     </View>
                 </View>
 

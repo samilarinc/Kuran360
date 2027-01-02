@@ -21,7 +21,7 @@ const RESUME_SCREENS = new Set(['Main', 'Home']);
 const NO_REMINDER_SCREENS = new Set([
     'SurahDetail', 'QuranPage', 'MealReader', 'Tafsir', 'MyVersesPassage', 'RandomVerse', 'RootVerses', 'Memorization', 'VerseFinder',
     'Duas', 'QuranDuas', 'QuranDua', 'UmrahDuas', 'UmrahGuide', 'Hutbe', 'Siyer', 'Zikirmatik', 'Qibla', 'UmrahProgress', 'EsmaulHusna', 'Mosques',
-    'Forum', 'ForumThread', 'DuaRequest',
+    'Forum', 'ForumThread', 'DuaRequest', 'Sadirvan', 'Hatim',
 ]);
 
 /**

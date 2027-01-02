@@ -1,10 +1,10 @@
 import React from 'react';
 import { View, Text, StyleProp, ViewStyle, TextStyle, StyleSheet } from 'react-native';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { SPACING, Theme, FONT_SIZES } from '@/theme';
+import { RADIUS, SPACING, Theme, FONT_SIZES } from '@/theme';
 
-export type BadgeVariant = 'solid' | 'tint';
-export type BadgeShape = 'rounded' | 'pill';
+/** plain: colored words without a box */
+export type BadgeVariant = 'solid' | 'plain';
 export type BadgeSize = 'small' | 'medium';
 
 interface BadgeProps {
@@ -12,7 +12,6 @@ interface BadgeProps {
     icon?: React.ReactNode;
     variant?: BadgeVariant;
     color?: string;
-    shape?: BadgeShape;
     size?: BadgeSize;
     style?: StyleProp<ViewStyle>;
     textStyle?: StyleProp<TextStyle>;
@@ -23,7 +22,6 @@ export const Badge: React.FC<BadgeProps> = ({
     icon,
     variant = 'solid',
     color,
-    shape = 'rounded',
     size = 'medium',
     style,
     textStyle,
@@ -36,9 +34,7 @@ export const Badge: React.FC<BadgeProps> = ({
         <View
             style={[
                 styles.badge,
-                size === 'small' ? styles.sizeSmall : styles.sizeMedium,
-                { borderRadius: shape === 'pill' ? 999 : (size === 'small' ? 8 : 12) },
-                { backgroundColor: variant === 'solid' ? baseColor : baseColor + '15' },
+                variant === 'solid' && [size === 'small' ? styles.sizeSmall : styles.sizeMedium, { backgroundColor: baseColor }],
                 !!icon && styles.withIcon,
                 style,
             ]}
@@ -70,17 +66,18 @@ const createStyles = (_theme: Theme) => StyleSheet.create({
     sizeSmall: {
         paddingHorizontal: SPACING.sm,
         paddingVertical: 2,
+        borderRadius: RADIUS.sm,
     },
     sizeMedium: {
         paddingHorizontal: SPACING.sm,
         paddingVertical: 4,
+        borderRadius: RADIUS.sm,
     },
     text: {
         fontWeight: '600',
     },
     textSmall: {
-        fontSize: 10,
-        fontWeight: '700',
+        fontSize: FONT_SIZES.small,
     },
     textMedium: {
         fontSize: FONT_SIZES.small,

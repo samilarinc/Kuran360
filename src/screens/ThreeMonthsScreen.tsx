@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Bell, BellRing, BookOpen, Check, ChevronDown, ChevronRight, ChevronUp, Headphones, Share2, X, type LucideIcon } from 'lucide-react-native';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { AppHeader } from '@/components/AppHeader';
+import { ChoiceWord } from '@/components/ChoiceWord';
 import { CardShareSheet } from '@/components/CardShareSheet';
 import { FastMonthStars } from '@/components/FastMonthStars';
 import { getJuzStartPage, TOTAL_JUZ, TOTAL_MUSHAF_PAGES } from '@/data/pageMapping';
@@ -273,24 +274,10 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
 
     /** Plain words to choose from, a gilded rule under the chosen one */
     const renderChoices = <T extends string | number>(options: { value: T; label: string; disabled?: boolean }[], chosen: T, onChoose: (value: T) => void) => (
-        <View style={styles.choices} accessibilityRole="radiogroup">
-            {options.map(({ value, label, disabled }) => {
-                const selected = value === chosen;
-                return (
-                    <TouchableOpacity
-                        key={value}
-                        style={[styles.choice, disabled && common.disabled]}
-                        onPress={() => onChoose(value)}
-                        disabled={disabled}
-                        activeOpacity={0.6}
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected, disabled }}
-                    >
-                        <Text style={[styles.choiceText, selected && styles.choiceTextChosen]}>{label}</Text>
-                        {selected && <View style={styles.choiceRule} />}
-                    </TouchableOpacity>
-                );
-            })}
+        <View style={[common.choices, styles.choices]} accessibilityRole="radiogroup">
+            {options.map(({ value, label, disabled }) => (
+                <ChoiceWord key={value} label={label} selected={value === chosen} disabled={disabled} onPress={() => onChoose(value)} />
+            ))}
         </View>
     );
 
@@ -418,9 +405,9 @@ export const ThreeMonthsScreen: React.FC<ThreeMonthsScreenProps> = ({ navigation
                                 accessibilityState={{ checked: !!state?.askFasts, disabled: !state }}
                             >
                                 <AskIcon size={16} color={state?.askFasts ? theme.accent : theme.textSecondary} />
-                                <View style={styles.choice}>
-                                    <Text style={[styles.choiceText, state?.askFasts && styles.choiceTextChosen]}>{t('threeMonths.askFasts')}</Text>
-                                    {state?.askFasts && <View style={styles.choiceRule} />}
+                                <View style={common.choice}>
+                                    <Text style={[common.choiceText, state?.askFasts && common.choiceTextChosen]}>{t('threeMonths.askFasts')}</Text>
+                                    {state?.askFasts && <View style={common.choiceRule} />}
                                 </View>
                             </TouchableOpacity>
                             {fasted > 0 && <WordAction label={t('threeMonths.share')} Icon={Share2} onPress={() => setSharingFasts(true)} />}

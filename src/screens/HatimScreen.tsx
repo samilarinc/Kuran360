@@ -163,9 +163,9 @@ export const HatimScreen: React.FC<HatimScreenProps> = ({ navigation }) => {
                 <View style={[common.rowBetween, styles.groupMeta]}>
                     <Text style={styles.groupCreator} numberOfLines={1}>{item.creatorName}</Text>
                     {item.isCompleted ? (
-                        <Badge label={t('hatimScreen.completed')} color={theme.primary} size="small" />
+                        <Badge variant="plain" label={t('hatimScreen.completed')} color={theme.primary} size="small" />
                     ) : item.isLocked ? (
-                        <Badge label={t('hatimScreen.locked')} color={theme.textSecondary} size="small" />
+                        <Badge variant="plain" label={t('hatimScreen.locked')} color={theme.textSecondary} size="small" />
                     ) : null}
                 </View>
                 <View style={styles.tiles} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

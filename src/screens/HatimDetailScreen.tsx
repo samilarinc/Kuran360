@@ -395,7 +395,6 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
                                 title={t('hatimDetailScreen.edit')}
                                 onPress={openEditModal}
                                 variant="outline"
-                                shape="pill"
                                 size="small"
                             />
                         )}
@@ -404,7 +403,6 @@ export const HatimDetailScreen: React.FC<HatimDetailScreenProps> = ({ navigation
                                 title={t('moderation.report')}
                                 onPress={openReportMenu}
                                 variant="ghost"
-                                shape="pill"
                                 size="small"
                             />
                         )}

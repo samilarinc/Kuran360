@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Play, Square } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
 import { AppHeader } from '@/components/AppHeader';
+import { ChoiceWord } from '@/components/ChoiceWord';
 import { MyVersesSheet } from '@/components/MyVersesSheet';
 import { PassageRepeat } from '@/components/PassageRepeat';
 import { QuranDataRequired } from '@/components/QuranDataRequired';
@@ -75,10 +76,7 @@ export const MyVersesPassageScreen: React.FC<MyVersesPassageScreenProps> = ({ na
 
     /** A plain word; the gilded rule under it says it is shown */
     const renderToggle = (label: string, shown: boolean, onPress: () => void) => (
-        <TouchableOpacity style={styles.toggle} onPress={onPress} activeOpacity={0.6} accessibilityRole="switch" accessibilityState={{ checked: shown }}>
-            <Text style={[styles.toggleText, shown && styles.toggleTextShown]}>{label}</Text>
-            {shown && <View style={styles.toggleRule} />}
-        </TouchableOpacity>
+        <ChoiceWord role="switch" label={label} selected={shown} onPress={onPress} />
     );
 
     const confirmRemove = () => Alert.alert(t('myVerses.removeTitle'), name ?? reference, [
@@ -169,27 +167,6 @@ const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.create({
         gap: SPACING.md,
         marginTop: SPACING.xs,
         marginHorizontal: SPACING.md,
-    },
-    toggle: {
-        minHeight: 44,
-        justifyContent: 'center',
-    },
-    toggleText: {
-        fontSize: FONT_SIZES.medium,
-        color: theme.textSecondary,
-    },
-    toggleTextShown: {
-        fontWeight: '600',
-        color: theme.text,
-    },
-    toggleRule: {
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        bottom: 8,
-        height: 2,
-        borderRadius: 1,
-        backgroundColor: theme.accent,
     },
     listen: {
         ...common.row,

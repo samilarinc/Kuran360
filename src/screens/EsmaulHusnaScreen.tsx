@@ -217,16 +217,17 @@ export const EsmaulHusnaScreen: React.FC<EsmaulHusnaScreenProps> = ({ navigation
                 onHomePress={() => navigation.navigate('Main')}
             />
             <View style={styles.tabsWrap}>
-                <View ref={guideTarget('esmaul-husna-tabs')} collapsable={false} style={styles.tabs} accessibilityRole="tablist">
+                <View ref={guideTarget('esmaul-husna-tabs')} collapsable={false} style={common.segmented} accessibilityRole="tablist">
                     {(['names', 'attributes'] as const).map(id => (
                         <TouchableOpacity
                             key={id}
-                            style={[styles.tab, tab === id && styles.tabSelected]}
+                            style={[common.segment, tab === id && common.segmentActive]}
                             onPress={() => setTab(id)}
                             accessibilityRole="tab"
                             accessibilityState={{ selected: tab === id }}
                         >
-                            <Text style={[styles.tabText, tab === id && styles.tabTextSelected]}>{t(`esmaulHusna.tabs.${id}`)}</Text>
+                            <Text style={[common.segmentText, tab === id && common.segmentTextActive]}>{t(`esmaulHusna.tabs.${id}`)}</Text>
+                            {tab === id && <View style={common.segmentGilding} />}
                         </TouchableOpacity>
                     ))}
                 </View>
