@@ -393,7 +393,7 @@ export const SadirvanScreen: React.FC<SadirvanScreenProps> = ({ navigation }) =>
                     accessibilityRole="button"
                     accessibilityLabel={t('sadirvan.add')}
                 >
-                    <Plus size={20} color={theme.headerText} />
+                    <Plus size={20} color={theme.featuredIcon} />
                     <Text style={common.fabText}>{t('sadirvan.add')}</Text>
                 </TouchableOpacity>
             )}

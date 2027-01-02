@@ -461,12 +461,14 @@ export const createCommonStyles = (theme: Theme) => {
             alignItems: 'center',
             ...SHADOW.md,
             zIndex: 100,
-            backgroundColor: theme.primary,
+            backgroundColor: theme.featured,
+            borderWidth: 1,
+            borderColor: theme.featuredBorder,
         },
         fabText: {
             fontSize: FONT_SIZES.medium,
             fontWeight: '600',
-            color: theme.headerText,
+            color: theme.featuredText,
         },
         fabClearance: {
             paddingBottom: 96,
