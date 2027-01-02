@@ -34,7 +34,8 @@
       ],
       "./plugins/withLargeHeap",
       "./plugins/withDream",
-      "./plugins/withNoMicrophone"
+      "./plugins/withNoMicrophone",
+      "./plugins/withReleaseMinify"
     ],
     "android": {
       "package": "com.kuran360",
