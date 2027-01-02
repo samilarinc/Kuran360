@@ -98,8 +98,7 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
 
     // ----- Topic filter -----
     filters: {
-        gap: SPACING.sm,
-        paddingBottom: SPACING.xs,
+        columnGap: SPACING.lg,
     },
     filtersScroll: {
         marginHorizontal: -SPACING.lg,
@@ -117,32 +116,29 @@ export const createStyles = (theme: Theme, common: CommonStyles) => StyleSheet.c
     filter: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 6,
-        minHeight: 36,
-        paddingHorizontal: 12,
-        borderRadius: RADIUS.pill,
-        borderWidth: 1,
-        borderColor: theme.border,
-        backgroundColor: theme.surface,
-    },
-    filterActive: {
-        backgroundColor: theme.featured,
-        borderColor: theme.featured,
+        gap: 5,
+        minHeight: 44,
     },
     filterText: {
-        fontSize: 14,
-        color: theme.text,
+        fontSize: FONT_SIZES.medium,
+        color: theme.textSecondary,
     },
     filterTextActive: {
-        color: theme.featuredText,
         fontWeight: '600',
+        color: theme.text,
     },
     filterCount: {
         fontSize: FONT_SIZES.small,
         color: theme.textSecondary,
     },
-    filterCountActive: {
-        color: theme.featuredIcon,
+    filterRule: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: 7,
+        height: 2,
+        borderRadius: 1,
+        backgroundColor: theme.accent,
     },
 
     sectionLabel: {

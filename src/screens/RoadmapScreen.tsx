@@ -155,26 +155,26 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
         if (area === null) requestAnimationFrame(() => scrollToPhase(number));
     };
 
-    const renderFilter = (key: string, label: string, count: number, active: boolean, onPress: () => void, Icon?: LucideIcon) => (
+    const renderFilter = (key: string, label: string, count: number, active: boolean, onPress: () => void) => (
         <Pressable
             key={key}
-            style={[styles.filter, active && styles.filterActive]}
+            style={styles.filter}
             onPress={onPress}
             accessibilityRole="radio"
             accessibilityState={{ checked: active }}
             aria-checked={active}
         >
-            {Icon && <Icon size={16} color={active ? theme.featuredIcon : theme.iconPrimary} />}
             <Text style={[styles.filterText, active && styles.filterTextActive]}>{label}</Text>
-            <Text style={[styles.filterCount, active && styles.filterCountActive]}>{count}</Text>
+            <Text style={styles.filterCount}>{count}</Text>
+            {active && <View style={styles.filterRule} />}
         </Pressable>
     );
 
     const filters = (
         <>
             {renderFilter('all', t('roadmap.filterAll'), MILESTONES.length + PLANS.length + (issues?.length ?? 0), area === null, () => pickArea(null))}
-            {areas.map(({ area: a, icon }) =>
-                renderFilter(a, t(`roadmap.area.${a}`), counts[a] ?? 0, area === a, () => pickArea(area === a ? null : a), icon),
+            {areas.map(({ area: a }) =>
+                renderFilter(a, t(`roadmap.area.${a}`), counts[a] ?? 0, area === a, () => pickArea(area === a ? null : a)),
             )}
         </>
     );
