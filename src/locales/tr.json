@@ -1391,6 +1391,170 @@
       }
     }
   },
+  "umrahMap": {
+    "title": "Mekke ve Medine Haritası",
+    "regions": {
+      "mecca": "Mekke",
+      "medina": "Medine"
+    },
+    "region": "Şehir",
+    "download": "{{city}} Haritasını İndir ({{size}})",
+    "downloadReason": "Harita, arama ve yol tarifi cihazınıza iner, internet olmadan da çalışır.",
+    "downloading": "İndiriliyor, %{{percent}}",
+    "downloadFailed": "Harita indirilemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+    "storageFull": "Cihazda yer kalmadı. {{size}} yer açıp tekrar deneyin.",
+    "loadFailed": "Harita açılamadı. Veri Yönetimi'nden silip yeniden indirin.",
+    "search": "Otel, kapı, tuvalet ara",
+    "noMatch": "Uyan yer yok",
+    "nearest": "Yakındakiler",
+    "point": "Seçilen Yer",
+    "directions": "Yol Tarifi",
+    "call": "Ara",
+    "away": "{{distance}} uzakta",
+    "modes": {
+      "foot": "Yürüyerek",
+      "car": "Arabayla"
+    },
+    "fewStairs": "Az Merdivenli",
+    "someStairs": "Bu yolda da merdiven var",
+    "mode": "Ulaşım",
+    "traffic": "Trafik ve kapalı yollar bilinmiyor.",
+    "from": {
+      "mecca": "Mescid-i Haram'dan",
+      "medina": "Mescid-i Nebevî'den"
+    },
+    "outside": "Konumunuz bu haritanın dışında",
+    "noRoute": {
+      "foot": "Buraya yürüyerek yol bulunamadı",
+      "car": "Buraya arabayla yol bulunamadı"
+    },
+    "calculating": "Yol aranıyor",
+    "start": "Başla",
+    "finish": "Bitir",
+    "arrived": "Vardınız",
+    "arriving": "Hedefinize varacaksınız",
+    "offRoute": "Yoldan uzaklaştınız",
+    "rerouted": "Yol yeniden hesaplandı",
+    "then": "{{distance}} sonra",
+    "left": "{{distance}} kaldı",
+    "minutes": "{{minutes}} dk",
+    "hours": "{{hours}} sa {{minutes}} dk",
+    "hotel": {
+      "go": "Otelime Dön",
+      "mine": "Otelim",
+      "save": "Otelimi Kaydet",
+      "saveThis": "Otelim Olarak Kaydet",
+      "here": "Bulunduğum Yeri Kaydet",
+      "find": "Otel Ara",
+      "mark": "Konumunuz yeterince kesin değil. Otelinizin yerine haritada dokunun.",
+      "keepMark": "Burayı Kaydet",
+      "remove": "Oteli Sil",
+      "saved": "Otel kaydedildi"
+    },
+    "position": {
+      "refused": "Konum izni verilmedi",
+      "allow": "İzin Ver",
+      "settings": "Ayarları Aç",
+      "missing": "Konum bulunamadı. Açık bir yere çıkınca yeniden denenir.",
+      "weak": "Konum yaklaşık, {{metres}} m kadar sapabilir",
+      "lost": "Konum şu an alınamıyor, haritadaki nokta son bilinen yeriniz"
+    },
+    "gate": "{{number}} Numaralı Kapı",
+    "women": "Kadın",
+    "men": "Erkek",
+    "kinds": {
+      "airport": "Havalimanı",
+      "area": "Semt",
+      "atm": "ATM",
+      "bank": "Banka",
+      "bus": "Otobüs Durağı",
+      "cafe": "Kafe",
+      "camp": "Çadır Kampı",
+      "car_rental": "Araç Kiralama",
+      "clinic": "Poliklinik",
+      "elevator": "Asansör",
+      "exchange": "Döviz Bürosu",
+      "food": "Lokanta",
+      "fuel": "Benzinlik",
+      "gate": "Kapı",
+      "hospital": "Hastane",
+      "hotel": "Otel",
+      "info": "Danışma",
+      "library": "Kütüphane",
+      "market": "Market",
+      "mosque": "Cami",
+      "parking": "Otopark",
+      "peak": "Dağ",
+      "pharmacy": "Eczane",
+      "police": "Polis",
+      "post": "Postane",
+      "shop": "Mağaza",
+      "sight": "Ziyaret Yeri",
+      "station": "İstasyon",
+      "taxi": "Taksi Durağı",
+      "toilets": "Tuvalet",
+      "water": "İçme Suyu",
+      "wudu": "Abdesthane"
+    },
+    "steps": {
+      "start": {
+        "foot": "{{towards}} doğru yürüyün",
+        "car": "{{towards}} doğru ilerleyin"
+      },
+      "startOn": {
+        "foot": "{{name}} üzerinde {{towards}} doğru yürüyün",
+        "car": "{{name}} üzerinde {{towards}} doğru ilerleyin"
+      },
+      "towards": {
+        "north": "kuzeye",
+        "northEast": "kuzeydoğuya",
+        "east": "doğuya",
+        "southEast": "güneydoğuya",
+        "south": "güneye",
+        "southWest": "güneybatıya",
+        "west": "batıya",
+        "northWest": "kuzeybatıya"
+      },
+      "turn": {
+        "straight": "Düz devam edin",
+        "slight-left": "Hafif sola dönün",
+        "left": "Sola dönün",
+        "sharp-left": "Keskin sola dönün",
+        "slight-right": "Hafif sağa dönün",
+        "right": "Sağa dönün",
+        "sharp-right": "Keskin sağa dönün",
+        "uturn": "Geri dönün"
+      },
+      "keep": {
+        "straight": "Düz devam edin",
+        "slight-left": "Soldan gidin",
+        "left": "Soldan gidin",
+        "sharp-left": "Soldan gidin",
+        "slight-right": "Sağdan gidin",
+        "right": "Sağdan gidin",
+        "sharp-right": "Sağdan gidin",
+        "uturn": "Geri dönün"
+      },
+      "onto": "{{action}} ve {{name}} üzerinden devam edin",
+      "intoTunnel": "{{action}} ve tünele girin",
+      "both": "{{turn}} ve {{action}}",
+      "continueOn": "{{name}} üzerinden devam edin",
+      "roundabout": "Dönel kavşakta {{exit}}. çıkıştan çıkın",
+      "roundaboutOnto": "Dönel kavşakta {{exit}}. çıkıştan çıkın, {{name}} üzerinden devam edin",
+      "steps": {
+        "up": "Merdivenden çıkın",
+        "down": "Merdivenden inin",
+        "unknown": "Merdiveni kullanın"
+      },
+      "escalator": {
+        "up": "Yürüyen merdivenle çıkın",
+        "down": "Yürüyen merdivenle inin",
+        "unknown": "Yürüyen merdivene binin"
+      },
+      "square": "Meydandan geçin",
+      "arrive": "Hedefinize vardınız"
+    }
+  },
   "flightDays": {
     "title": "En Uygun Uçuş Günleri",
     "nights": "{{range}} gece",
@@ -2738,6 +2902,8 @@
     "mealCreditsText": "Kur'an-ı Kerim ve Âyetlere Göre Genişletilmiş Meali, Muhammed Hüseyin (R.A.)\nKur'an ve Meal, Muhammed Hüseyin (R.A.)'ın âyetlere göre genişletilmiş mealini Arapça metinle birlikte âyet âyet okumanız, kelime kelime incelemeniz ve dinlemeniz için sunuyor; meali başka dillere de çevirmeye devam ediyor. Bu emeği bizimle paylaştıkları için kendilerine çok teşekkür ederiz.\nSite: kuranvemeal.com\nLisans: Yazarın yazılı izniyle kullanılmaktadır.",
     "hadithCreditsTitle": "Hadisler",
     "hadithCreditsText": "Hadislerin metni, çevirisi ve açıklamaları HadeethEnc.com'dan (Nebevi Hadisler Ansiklopedisi Tercümesi) alındı, değiştirilmeden kullanılmaktadır.\nAlındığı tarih: 28 Aralık 2026\nSite: hadeethenc.com",
+    "mapCreditsTitle": "Haritalar",
+    "mapCreditsText": "Mekke ve Medine haritaları © OpenStreetMap katılımcıları, Open Database License (ODbL) 1.0 ile (openstreetmap.org/copyright). İndirilen harita paketleri bu veriden yapılmıştır ve aynı lisansla sunulur.\nÇizim verisi: Protomaps (protomaps.com)\nYükseklikler: SRTM ve GMTED2010, ABD Jeolojik Araştırmalar Kurumu (USGS) izniyle\nYazılım: Leaflet (BSD 2-Clause), protomaps-leaflet ve PMTiles (BSD 3-Clause)",
     "updatesSectionTitle": "Güncelleme Notları",
     "desktop": {
       "title": "Masaüstü Sürümü",
@@ -2750,8 +2916,8 @@
       {
         "date": "2 Ocak 2027",
         "bullets": [
-          "Ezan vakitleri artık telefonunda hesaplanıyor: internetsiz de her yıl hazır, üstelik dünyanın her yeri için",
-          "Hesaplama Yöntemi'nde Diyanet, Mekke, Mısır ve diğer yöntemleri seçip karşılaştırabilir, ikindiyi ayrıca ayarlayabilirsin",
+          "Ezan vakitleri artık telefonunda, internetsiz ve dünyanın her yeri için hesaplanıyor; yöntemleri karşılaştırıp seçebilirsin",
+          "Umre için Mekke ve Medine haritası: internetsiz çalışır, yol tarif eder; otelini kaydet, Otelime Dön seni götürsün",
           "Android'in yeni sürümünde Ayet Shazam hızlı panelde: kutucuğuna dokun, uygulamayı açmadan okunan ayeti bulsun",
           "Ekranlar sadeleşti: gereksiz açıklamalar ve çerçeveli düğmeler kalktı, Yol Haritası'nda dokununca açıklaması açılan başlıklar kaldı",
           "Güneş ve Ezan: güneşi sürükle, gökyüzü ve gölge değişsin, her vaktin neden o an girdiğini gör"
@@ -2905,7 +3071,8 @@
       "quran": "Kur'an ve Mealler",
       "tafsir": "Tefsirler",
       "speech": "Ses Tanıma",
-      "topic": "Konu Araması"
+      "topic": "Konu Araması",
+      "maps": "Haritalar"
     },
     "quran": {
       "title": "Kur'an Verisi",
@@ -3335,6 +3502,7 @@
       "tafsir": "Tefsir",
       "model": "Ses modeli",
       "translation": "Meal",
+      "map": "Harita",
       "audio": "Kıraat sesi"
     }
   },
@@ -3971,6 +4139,10 @@
       "UmrahGuide": {
         "title": "Adım Adım Umre",
         "text": "Umrenin adımlarını, hükümlerini ve dualarını sırasıyla anlatır."
+      },
+      "UmrahMap": {
+        "title": "Mekke ve Medine Haritası",
+        "text": "Şehrin haritasını indirin. Yer arayın, yol tarifi alın, otelinizi kaydedip tek dokunuşla geri dönün."
       },
       "UmrahDuas": {
         "title": "Umre Duaları",

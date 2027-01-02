@@ -1,0 +1,11 @@
+{
+    "name": "map-page",
+    "private": true,
+    "description": "What src/components/LeafletMap/engine.json is built from: node scripts/map-page/build.mjs",
+    "dependencies": {
+        "esbuild": "0.27.7",
+        "leaflet": "1.9.4",
+        "pmtiles": "4.5.0",
+        "protomaps-leaflet": "5.1.0"
+    }
+}

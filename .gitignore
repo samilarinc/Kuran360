@@ -114,3 +114,6 @@ playwright-report/
 
 # Hadith texts built by scripts/build_hadith.py; deployed with the web build, not kept in git
 public/hadith-data/
+
+# Offline map packs built by scripts/build_map_pack.py; deployed with the web build, not kept in git
+public/map-packs/

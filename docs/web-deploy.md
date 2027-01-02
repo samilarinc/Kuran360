@@ -37,6 +37,9 @@ Both deploys stop before uploading if the typecheck, the unit tests or the brows
 - `.env`: `DEPLOY_TARGET` (kuran360.com → `~/quran`) and `DEPLOY_DEV_TARGET` (dev.kuran360.com → `~/quran-dev`).
 - nginx: `/etc/nginx/sites-available/quran` and `kuran360-dev`. The dev site serves prayer times, recitations
   and sermons (`2025_ezan`, `*_all_verse`, `audio`, `hutbe`) from `~/quran`, and sends `X-Robots-Tag: noindex`.
+- The offline maps of Mecca and Medina (`/map-packs/`, about 12 MB) are not in git either: `python3 scripts/build_map_pack.py mecca` and
+  `... medina` in the main checkout write them to `public/map-packs/`, and the next deploy from there uploads them. A release from
+  GitHub leaves the ones on the server as they are.
 - The dev site uses the same Firebase project as the live site, so data written there is real.
 - `kuran360.com/api/youtube/` (playlist and video lookups for the Talks screen) is `server/youtube-proxy`: a Python
   service (`kuran360-youtube.service`, port 8790, `~/kuran360-youtube`) behind the `location /api/youtube/` block in

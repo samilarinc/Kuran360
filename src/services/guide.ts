@@ -42,6 +42,7 @@ export const GUIDES = {
     HatimDetail: ['hatim-detail-stats', 'hatim-detail-part'],
     UmrahMenu: [],
     UmrahProgress: ['umrah-progress-ihram', 'umrah-progress-laps'],
+    UmrahMap: [],
     UmrahGuide: ['umrah-guide-school', 'umrah-guide-step', 'umrah-guide-topic'],
     UmrahDuas: ['umrah-duas-stage', 'umrah-duas-lap'],
     UmrahChecklist: ['umrah-checklist-flights', 'umrah-checklist-trip', 'umrah-checklist-route'],

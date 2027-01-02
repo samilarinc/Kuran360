@@ -5,6 +5,7 @@ import { Check, Copy, Download, Mail, CodeXml, Compass, Monitor, Droplet, Globe,
 import { LinkedInLogo } from '@/components/BrandLogos';
 import { useTranslation } from 'react-i18next';
 import { restartGuides } from '@/services/guide';
+import { MAP_REGIONS } from '@/services/mapPacks';
 import { copyToClipboard } from '@/navigation/webLinks';
 import { DESKTOP_DOWNLOADS, LINUX_INSTALL_COMMAND, OFFERS_DESKTOP_APP } from '@/utils/desktopApp';
 import {
@@ -52,6 +53,15 @@ const AboutScreenContent: React.FC<AboutScreenProps> = ({ navigation }) => {
         },
         { title: t('about.mealCreditsTitle'), text: t('about.mealCreditsText') },
         { title: t('about.hadithCreditsTitle'), text: t('about.hadithCreditsText') },
+        {
+            title: t('about.mapCreditsTitle'),
+            text: t('about.mapCreditsText'),
+            // The packs' own descriptions: an address without a file name would open the app
+            items: MAP_REGIONS.map(({ id }) => {
+                const url = `kuran360.com/map-packs/${id}.json`;
+                return { title: t(`umrahMap.regions.${id}`), subtitle: url, onPress: () => { void Linking.openURL(`https://${url}`); } };
+            }),
+        },
         {
             title: t('about.updatesSectionTitle'),
             updates: t('about.updates', { returnObjects: true }) as AboutUpdate[],
