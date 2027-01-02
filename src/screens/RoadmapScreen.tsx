@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { LayoutAnimation, Linking, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { LayoutAnimation, Linking, Pressable, Text, View } from 'react-native';
 import { ScrollView } from '@/components/Scrollable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Line } from 'react-native-svg';
@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Bug, ChevronDown, ChevronUp, Lightbulb, MessageSquarePlus } from 'lucide-react-native';
 import { GitHubLogo } from '@/components/BrandLogos';
 import { AppHeader } from '@/components/AppHeader';
-import { ChoiceWord } from '@/components/ChoiceWord';
+import { SelectBox } from '@/components/SelectBox';
 import { guideTarget } from '@/services/guide';
 import { RubElHizb } from '@/components/RubElHizb';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -46,6 +46,9 @@ const AREAS: RoadmapArea[] = ['quran', 'listening', 'prayer', 'tafsir', 'dua', '
 /** The share of the bar the plans ahead take, next to the road so far */
 const AHEAD_SHARE = 0.12;
 
+/** The topic filter's first choice */
+const ALL = 'all';
+
 /** Open issues listed before the link to all of them */
 const ISSUES_SHOWN = 5;
 
@@ -55,7 +58,6 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
     const styles = useThemedStyles(createStyles);
     const { openBugReport } = useBugReport();
     const reduceMotion = useReduceMotion();
-    const wide = useWindowDimensions().width >= 768;
     const lang: RoadmapLang = i18n.language?.startsWith('en') ? 'en' : 'tr';
 
     const today = isoDay(new Date());
@@ -141,15 +143,6 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
         if (area === null) requestAnimationFrame(() => scrollToPhase(number));
     };
 
-    const filters = (
-        <>
-            <ChoiceWord label={t('roadmap.filterAll')} selected={area === null} onPress={() => pickArea(null)} />
-            {areas.map((a) => (
-                <ChoiceWord key={a} label={t(`roadmap.area.${a}`)} selected={area === a} onPress={() => pickArea(area === a ? null : a)} />
-            ))}
-        </>
-    );
-
     /** One line of the road: a title that opens what belongs to it underneath */
     const renderTitle = (key: number | string, title: React.ReactNode, expanded: boolean) => {
         const Chevron = expanded ? ChevronUp : ChevronDown;
@@ -211,53 +204,44 @@ export const RoadmapScreen: React.FC<RoadmapScreenProps> = ({ navigation }) => {
                     </View>
                 </View>
 
-                <View ref={guideTarget('roadmap-filters')} collapsable={false}>
-                    {wide ? (
-                        <View style={[styles.filters, styles.filtersWrap]} accessibilityRole="radiogroup" accessibilityLabel={t('roadmap.filterLabel')}>
-                            {filters}
-                        </View>
-                    ) : (
-                        <ScrollView
-                            horizontal
-                            showsHorizontalScrollIndicator={false}
-                            style={styles.filtersScroll}
-                            contentContainerStyle={[styles.filters, styles.filtersInner]}
-                            accessibilityRole="radiogroup"
+                <View style={styles.listHead}>
+                    <Text style={styles.listTitle} accessibilityRole="header">{plans.length > 0 && t('roadmap.plansTitle')}</Text>
+                    <View ref={guideTarget('roadmap-filters')} collapsable={false}>
+                        <SelectBox
+                            variant="text"
                             accessibilityLabel={t('roadmap.filterLabel')}
-                        >
-                            {filters}
-                        </ScrollView>
-                    )}
+                            options={[{ value: ALL, label: t('roadmap.filterAll') }, ...areas.map((a) => ({ value: a, label: t(`roadmap.area.${a}`) }))]}
+                            value={area ?? ALL}
+                            onChange={(value) => pickArea(value === ALL ? null : (value as RoadmapArea))}
+                        />
+                    </View>
                 </View>
 
                 {plans.length > 0 && (
-                    <>
-                        <Text style={styles.sectionLabel} accessibilityRole="header">{t('roadmap.plansTitle')}</Text>
-                        <View style={styles.thread}>
-                            <View style={styles.railAhead} pointerEvents="none">
-                                <Svg width={2} height="100%">
-                                    <Line x1={1} y1={0} x2={1} y2="100%" stroke={theme.accent} strokeWidth={2} strokeDasharray="4 5" />
-                                </Svg>
-                            </View>
-                            {planGroups.map((group) => (
-                                <View key={group.status} style={styles.planGroup}>
-                                    <Text style={styles.planStatus} accessibilityRole="header">{t(`roadmap.status.${group.status}`)}</Text>
-                                    {group.plans.map((plan) => {
-                                        const expanded = open.has(plan.title.tr);
-                                        return (
-                                            <View key={plan.title.tr} style={styles.item}>
-                                                <View style={styles.star}>
-                                                    <RubElHizb size={STAR} color={theme.accent} fill={expanded ? theme.accent : theme.background} />
-                                                </View>
-                                                {renderTitle(plan.title.tr, <Text style={styles.planTitle}>{plan.title[lang]}</Text>, expanded)}
-                                                {expanded && <Text style={styles.detail}>{plan.detail[lang]}</Text>}
-                                            </View>
-                                        );
-                                    })}
-                                </View>
-                            ))}
+                    <View style={styles.thread}>
+                        <View style={styles.railAhead} pointerEvents="none">
+                            <Svg width={2} height="100%">
+                                <Line x1={1} y1={0} x2={1} y2="100%" stroke={theme.accent} strokeWidth={2} strokeDasharray="4 5" />
+                            </Svg>
                         </View>
-                    </>
+                        {planGroups.map((group) => (
+                            <View key={group.status} style={styles.planGroup}>
+                                <Text style={styles.planStatus} accessibilityRole="header">{t(`roadmap.status.${group.status}`)}</Text>
+                                {group.plans.map((plan) => {
+                                    const expanded = open.has(plan.title.tr);
+                                    return (
+                                        <View key={plan.title.tr} style={styles.item}>
+                                            <View style={styles.star}>
+                                                <RubElHizb size={STAR} color={theme.accent} fill={expanded ? theme.accent : theme.background} />
+                                            </View>
+                                            {renderTitle(plan.title.tr, <Text style={styles.planTitle}>{plan.title[lang]}</Text>, expanded)}
+                                            {expanded && <Text style={styles.detail}>{plan.detail[lang]}</Text>}
+                                        </View>
+                                    );
+                                })}
+                            </View>
+                        ))}
+                    </View>
                 )}
 
                 <View style={styles.thread} onLayout={(e) => { pastY.current = e.nativeEvent.layout.y; }}>
